@@ -528,8 +528,7 @@ constitution, and checklist commands. It enforces one delivery issue per feature
 read-only requirement/delivery
 authorities, a first-class `verification.md`, and consumer-inward planning in this order:
 module architecture, public TypeScript contracts, contract evidence, then private
-implementation. The project workflow overlay inserts clarification and review gates for
-the added artifacts without modifying the upstream workflow definition.
+implementation. The project workflow overlay inserts clarification and replaces the review gates and the implement step with stops that hand each phase to the lead as its own loop task and pull request; the workflow never implements. It works without modifying the upstream workflow definition.
 
 Run Spec Kit from the repository root. Set `SPECIFY_INIT_DIR` to this checkout's
 root when invoking its scripts from another working directory. A delivery-issue
@@ -538,7 +537,7 @@ specify and clarify, plan, and implement each planned slice as its own task thro
 orchestration loop, each branched from `main` after the previous pull request merges
 ([Spec Kit features](docs/engineering/git-workflow.md#spec-kit-features)). Start with `speckit-specify`
 using exactly one authorized delivery issue. Specification produces `spec.md` and
-`verification.md`; planning produces `contracts/modules.md`, `contracts/telemetry.md`,
+`verification.md`; planning produces `contracts/modules.md`, `contracts/telemetry.md` when a claim needs one,
 implementation slices, and a planned `quickstart.md`. The loop's verifier checks
 each verifier-required slice against the running application, as described in the
 [verification harness](docs/engineering/verification-harness.md). The constitution

@@ -134,7 +134,7 @@ interface contracts only when the feature actually needs them.
 
 Do not report planning complete until the seven design phases are explicit,
 `contracts/modules.md` covers every affected public module, when `verification.md` has telemetry-channel claims, `contracts/telemetry.md` covers every
-telemetry-channel observation without forbidden data, every contract, telemetry row, and claim is
+telemetry-channel observation without forbidden data, every contract, telemetry row, claim part and `quickstart.md` procedure section is
 assigned to an implementation slice, proposed external APIs were
 checked against installed declarations, module evidence is claim-based, and
 `quickstart.md` operationalizes the approved feature verification plan. No unresolved

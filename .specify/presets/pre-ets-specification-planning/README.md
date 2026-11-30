@@ -15,9 +15,9 @@ It establishes this flow:
 4. Planning proceeds through module architecture, public contracts and type
    signatures, contract evidence, private implementation architecture, feature
    verification integration, the verification telemetry contract in
-   `contracts/telemetry.md`, then implementation slices.
+   `contracts/telemetry.md` (created only when a claim uses a server or browser telemetry channel), then implementation slices.
 5. Task generation consumes feature verification, module contracts, and the
-   telemetry contract, grouped by slice; each slice runs as its own loop task. The person runs task generation outside
+   telemetry contract (only when one exists), grouped by slice; each slice runs as its own loop task. The person runs task generation outside
    the loop, on the first implementation branch.
 6. Implementation runs one slice per loop task: the implementer resolves the slice
    from the branch name and executes only that slice's tasks; the lead counts files

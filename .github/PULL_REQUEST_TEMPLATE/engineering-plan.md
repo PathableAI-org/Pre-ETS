@@ -34,7 +34,7 @@ above the floor. An R3 line names the irreversible change. Policy: docs/engineer
 - Modules introduced, extended, subdivided, extracted, or promoted, and why:
 - Public contracts and error ownership:
 - Evidence at each module boundary:
-- Telemetry added for verification, and facts deliberately not emitted:
+- Telemetry added for verification, and facts deliberately not emitted (or none needed):
 - Implementation slices, with estimated counted files and the claims each advances:
 
 Contributes to #<issue>. This pull request does not close the issue.
@@ -84,7 +84,8 @@ Stops for the person:
 
 - [ ] `contracts/modules.md` covers every affected public module
 - [ ] Proposed external APIs were checked against installed declarations
-- [ ] `contracts/telemetry.md` covers every telemetry-channel observation and emits no forbidden data class
+- [ ] When a claim uses a telemetry channel, `contracts/telemetry.md` covers every telemetry-channel observation and emits no forbidden data class
+- [ ] Every claim part and `quickstart.md` procedure section is assigned to a slice whose head can run it
 - [ ] Each implementation slice is one decision, vertical, and within the size rule (about 10 counted files, about 20 at most) or says why
 - [ ] `quickstart.md` records the planned execution mapping, not executed results
 - [ ] Local formatting check, or the reason it was not run

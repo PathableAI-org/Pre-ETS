@@ -27,7 +27,7 @@ claim without replacing the approved feature verification design or duplicating 
 
 ### Phase 6 — Verification telemetry contract
 
-[Link to `contracts/telemetry.md`. Summarize which claims the telemetry observes, the spans, logs, and metrics it
+[Link to `contracts/telemetry.md` only when `verification.md` has a server or browser telemetry claim; otherwise state "No telemetry contract: no claim uses a telemetry channel." Summarize which claims the telemetry observes, the spans, logs, and metrics it
 adds, and the facts deliberately not emitted with how each is verified instead. Do not duplicate the signal table.]
 
 ### Phase 7 — Implementation slices

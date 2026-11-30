@@ -68,7 +68,7 @@ Loop tasks that do not require the verifier use the checker and the other review
 manual procedure for a feature.
 
 For a Spec Kit slice ([implementation slices](git-workflow.md#implementation-slices)), the approved claims are the parts
-the plan assigns to it. A `not established` or `blocked` result passes only with a limitation that `verification.md` or
+the plan assigns to it, and its manual procedure is the `quickstart.md` sections the plan assigns to it. A `not established` or `blocked` result passes only with a limitation that `verification.md` or
 `plan.md` approved for that slice; every other claim must be `established`. A task with no behavior, such as a Spec Kit specification or plan, has no verifier.
 
 ## Claims
