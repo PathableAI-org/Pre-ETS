@@ -2,7 +2,7 @@
 
 A Spec Kit feature runs as separate agent sessions: specification, plan, implementation, verification, and review.
 The orchestrator is the session that starts them, briefs them, and relays what needs a person. This guide owns the
-orchestrator's lifecycle by risk tier, its stop points, its concurrency limits, what it may read, and the model and
+orchestrator's lifecycle by risk, its stop points, its concurrency limits, what it may read, and the model and
 effort each role runs on. The `orchestrate-stack` skill supplies the procedure and the brief templates.
 
 [Git and pull request workflow](git-workflow.md) owns phases, branches, merges, and corrections.
@@ -34,16 +34,16 @@ sessions). When it fires, the orchestrator reads pull request and session status
 does not reschedule the check-in as a loop; a new one follows only a new brief. This bounds a lost report to one
 check-in interval instead of until a person asks.
 
-## Lifecycle by tier
+## Lifecycle by risk
 
-The [risk tier](git-workflow.md#risk-tiers) on the delivery issue decides the phases:
+The [risk](git-workflow.md#process-by-risk) on the delivery issue decides the phases:
 
-| Work                    | Sessions the orchestrator starts                                                                                                         |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| High, new behavior      | Specification; after approval, plan; after approval, one implementation, one verification, and one review session for the stack's slices |
-| High, fix               | One implementation, one verification, and one review session for the single pull request                                                 |
-| Standard, new behavior  | One combined specification-and-plan session; after approval, implementation, verification, and review sessions for the slices            |
-| Standard fix, and Light | One implementation session. No verifier or reviewer; normal CI and human review apply                                                    |
+| Work                                | Sessions the orchestrator starts                                                                                                         |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Verifier-required, new behavior     | Specification; after approval, plan; after approval, one implementation, one verification, and one review session for the stack's slices |
+| Verifier-required fix               | One implementation, one verification, and one review session for the single pull request                                                 |
+| Other behavior, new behavior        | One combined specification-and-plan session; after approval, implementation, verification, and review sessions for the slices            |
+| Other-behavior fix, and no behavior | One implementation session. No verifier or reviewer; normal CI and human review apply                                                    |
 
 The verification and review sessions start when the implementation session first reports `pushed`, not with it.
 Until then they would only wait, holding a full context whose prompt cache expires before the first request arrives,
@@ -51,8 +51,8 @@ and the verifier would start local services nobody needs yet. The orchestrator b
 draft pull request's metadata, puts it in their briefs, and then sends the implementation session their session IDs
 for later rounds. The verifier's setup is then on the critical path of the first round only.
 
-A tier that rises during the work changes the sessions from the next phase on, as the Git workflow's tier rules
-require. The orchestrator never lowers a tier.
+A risk that rises during the work changes the sessions from the next phase on, as the Git workflow's risk rules
+require. The orchestrator never lowers a risk value.
 
 ## Autonomy and stop points
 
@@ -74,7 +74,7 @@ The orchestrator always stops and waits for a person at these points:
 - An escalation from the verifier or reviewer: a specification or plan correction under the
   [corrections table](git-workflow.md#corrections), a claim still failing after three verification rounds, a blocking
   finding open in round three, or a disagreement between the implementation session and the verifier or reviewer.
-- Any correction that goes back to an earlier phase, a delivery-slice or requirement discovery, or a tier change.
+- Any correction that goes back to an earlier phase, a delivery-slice or requirement discovery, or a risk change.
 - A forbidden-data finding.
 - A session that failed, stopped, or hit a usage limit.
 
@@ -125,20 +125,20 @@ line that leads with what to act on.
 This table is the one place a role's model and effort are set. The briefs and the skill read it. Change a role by
 editing its row.
 
-| Role                         | Model                                                                     | Effort                         |
-| ---------------------------- | ------------------------------------------------------------------------- | ------------------------------ |
-| Specification, plan          | `claude-opus-5-5`                                                         | `high`; `xhigh` for High work  |
-| Implementation               | `claude-opus-5-5`                                                         | `medium`; `high` for High work |
-| Verification                 | `claude-opus-5-5`                                                         | `medium`                       |
-| Review                       | `claude-opus-5-5`                                                         | `high`, fixed                  |
-| Scope self-review            | `opus` (`claude-opus-5-5`), a subagent                                    | `high`, fixed                  |
-| Pre-push self-review         | `opus` (`claude-opus-5-5`), a subagent                                    | `high`                         |
-| Orchestrator                 | `claude-sonnet-5-5`                                                       | `medium`                       |
-| Drift review                 | `claude-opus-5-5`                                                         | `high`                         |
-| Lookups, read-only subagents | `claude-haiku-5-5`, or `claude-sonnet-5-5` when the lookup needs judgment | `low`                          |
-| Guidance retrospective       | `claude-opus-5-5`                                                         | `high`                         |
+| Role                         | Model                                                                     | Effort                                      |
+| ---------------------------- | ------------------------------------------------------------------------- | ------------------------------------------- |
+| Specification, plan          | `claude-opus-5-5`                                                         | `high`; `xhigh` for verifier-required work  |
+| Implementation               | `claude-opus-5-5`                                                         | `medium`; `high` for verifier-required work |
+| Verification                 | `claude-opus-5-5`                                                         | `medium`                                    |
+| Review                       | `claude-opus-5-5`                                                         | `high`, fixed                               |
+| Scope self-review            | `opus` (`claude-opus-5-5`), a subagent                                    | `high`, fixed                               |
+| Pre-push self-review         | `opus` (`claude-opus-5-5`), a subagent                                    | `high`                                      |
+| Orchestrator                 | `claude-sonnet-5-5`                                                       | `medium`                                    |
+| Drift review                 | `claude-opus-5-5`                                                         | `high`                                      |
+| Lookups, read-only subagents | `claude-haiku-5-5`, or `claude-sonnet-5-5` when the lookup needs judgment | `low`                                       |
+| Guidance retrospective       | `claude-opus-5-5`                                                         | `high`                                      |
 
-Set effort explicitly. `claude-opus-5-5` defaults to `medium`. A `fixed` effort does not rise for High work.
+Set effort explicitly. `claude-opus-5-5` defaults to `medium`. A `fixed` effort does not rise for verifier-required work.
 
 Implementation and its reviewers run on the same model family, so a reviewer's independence comes from its clean
 context and fixed brief, not from a different model. [Model choice](code-review.md#model-choice) says why a different
@@ -181,7 +181,7 @@ costs.
 ### Table changes
 
 - **2026-11-30.** Dropped `claude-fable-5-2` from every role in favour of `claude-opus-5-5`. Re-tuned effort:
-  specification and plan `high`, `xhigh` for High work; implementation lowered to `medium`, `high` for High work;
+  specification and plan `high`, `xhigh` for verifier-required work; implementation lowered to `medium`, `high` for verifier-required work;
   review fixed at `high`. Added the scope self-review subagent.
 
 ## Wrap-up

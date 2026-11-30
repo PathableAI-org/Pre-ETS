@@ -1,0 +1,54 @@
+{
+  "name": "frontend package.json gains a dependency",
+  "requirements": [],
+  "changes": {
+    "base": "base",
+    "head": "head",
+    "files": [
+      {
+        "path": "packages/frontend/package.json",
+        "status": "M",
+        "addedLines": [],
+        "before": "{\"dependencies\":{\"a\":\"1.0.0\"}}",
+        "after": "{\"dependencies\":{\"a\":\"1.0.0\",\"b\":\"2.0.0\"}}"
+      }
+    ]
+  },
+  "expected": {
+    "base": "base",
+    "head": "head",
+    "reversibility": {
+      "floor": "R1",
+      "reasons": []
+    },
+    "blastRadius": {
+      "floor": "B1",
+      "reasons": []
+    },
+    "data": {
+      "floor": "D0",
+      "reasons": []
+    },
+    "regulatory": "none",
+    "required": [
+      {
+        "role": "code-reviewer",
+        "reasons": [
+          "always"
+        ]
+      },
+      {
+        "role": "scope-reviewer",
+        "reasons": [
+          "always"
+        ]
+      },
+      {
+        "role": "architecture-reviewer",
+        "reasons": [
+          "packages/frontend/package.json: new dependency b"
+        ]
+      }
+    ]
+  }
+}

@@ -85,17 +85,20 @@ win on any conflict, and the
    decision becomes a dependency.
 4. **Dependencies**: prerequisites and unresolved decisions, with start
    dependencies kept apart from shipping gates.
-5. **Risk tier**. Recommend a tier with every trigger that matched, from
-   [Risk tiers](../../../docs/engineering/git-workflow.md#risk-tiers). When it
-   is unclear whether a trigger matches, recommend the higher tier. The
-   maintainer sets the tier. Say so when a trigger comes from a requirement
-   classified `Regulatory` or `Security`: the maintainer cannot lower that one
+5. **Risk**. Recommend a value on each axis of the
+   [risk matrix](../../../docs/engineering/git-workflow.md#risk), reversibility,
+   blast radius, and data, with its reason, from the floors the classifier's
+   path lists would set. Name the regulatory attribute from the linked
+   requirement IDs, and name the irreversible change for R3. When it is
+   unclear which value applies, recommend the higher one. The maintainer sets
+   the values. Say so when the regulatory attribute comes from a requirement
+   classified `Regulatory` or `Security`: the maintainer cannot set it aside
    without a feature-specific exception under the
    [constitution's governance](../../../.specify/memory/constitution.md#governance).
 
-**Completion evidence** follows from the earlier answers and from what the tier
+**Completion evidence** follows from the earlier answers and from what the risk
 requires in
-[Verification by risk tier](../../../docs/engineering/verification-harness.md#verification-by-risk-tier)
+[Verification by risk](../../../docs/engineering/verification-harness.md#verification-by-risk)
 and [Testing as evidence](../../../docs/engineering/testing/README.md); confirm
 it last.
 

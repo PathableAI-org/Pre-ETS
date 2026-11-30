@@ -1,0 +1,70 @@
+{
+  "name": "session store modified",
+  "requirements": [],
+  "changes": {
+    "base": "base",
+    "head": "head",
+    "files": [
+      {
+        "path": "packages/frontend-services/src/session/store.ts",
+        "status": "M",
+        "addedLines": []
+      }
+    ]
+  },
+  "expected": {
+    "base": "base",
+    "head": "head",
+    "reversibility": {
+      "floor": "R1",
+      "reasons": []
+    },
+    "blastRadius": {
+      "floor": "B3",
+      "reasons": [
+        "packages/frontend-services/src/session/store.ts: sessions"
+      ]
+    },
+    "data": {
+      "floor": "D2",
+      "reasons": [
+        "packages/frontend-services/src/session/store.ts: user identity"
+      ]
+    },
+    "regulatory": "none",
+    "required": [
+      {
+        "role": "code-reviewer",
+        "reasons": [
+          "always"
+        ]
+      },
+      {
+        "role": "scope-reviewer",
+        "reasons": [
+          "always"
+        ]
+      },
+      {
+        "role": "security-reviewer",
+        "reasons": [
+          "data D2",
+          "packages/frontend-services/src/session/store.ts: authentication, sessions, or tenant binding"
+        ]
+      },
+      {
+        "role": "architecture-reviewer",
+        "reasons": [
+          "blast radius B3"
+        ]
+      },
+      {
+        "role": "verifier",
+        "reasons": [
+          "blast radius B3",
+          "data D2"
+        ]
+      }
+    ]
+  }
+}

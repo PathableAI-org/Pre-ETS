@@ -215,8 +215,8 @@ const highFixLabel = "risk:high"
 
 /**
  * Whether `target` is a Spec Kit specification or plan branch: it names a feature directory, `{number}-{slug}` or
- * `{number}-{slug}-plan`, that exists in the tree at its head. Such a pull request carries the feature's tier label,
- * risk:high included, but has no slice to verify or review. A head missing from the clone shows no directory.
+ * `{number}-{slug}-plan`, that exists in the tree at its head. Such a pull request may carry a legacy risk:high label
+ * from before the risk matrix, but has no slice to verify or review. A head missing from the clone shows no directory.
  */
 const isPhaseBranch = (cwd: string, target: GateTarget): boolean =>
   target.branch !== undefined

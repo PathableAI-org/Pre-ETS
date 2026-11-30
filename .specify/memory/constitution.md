@@ -1,22 +1,19 @@
 <!--
 Sync Impact Report
-Version change: 1.3.1 → 1.4.0 (MINOR: materially expanded workflow guidance; no principle removed or redefined)
-Reason: Every delivery-issue feature received the same full process (separate specification and plan pull requests,
-a telemetry contract, and a verifier report per slice), which slowed low-risk work and invited rubber-stamp approval
-of long stacks. Process weight now follows a risk tier that docs/engineering/git-workflow.md defines with objective
-triggers.
-Modified principles: none. Principle I (sibling verification.md), Principle V (a manual feature procedure for every
-feature; telemetry only for telemetry-channel claims), and the Governance exception process are unchanged.
-Modified sections: Development Workflow and Review gains a risk-tier rule (agents never lower a tier; a Regulatory or
-Security requirement keeps work High unless a feature-specific exception is approved). Step 3 limits the seven-phase
-plan with a telemetry contract to High features and lets a Standard plan omit the telemetry contract and be reviewed
-with the specification. Step 5 scales the verification-agent gate by tier.
+Version change: 1.4.0 → 1.5.0 (MINOR: workflow guidance materially changed; no principle removed or redefined)
+Reason: The High, Standard, and Light tiers folded several independent risks into one label. A risk matrix of
+reversibility, blast radius, and data, plus a regulatory attribute, decides which reviewers and evidence the work
+needs, with floors that scripts/classify computes from the change's paths and the linked requirements.
+Modified principles: none.
+Modified sections: Development Workflow and Review replaces the risk-tier rule with the risk matrix (agents never set
+a value below its classifier floor; a Regulatory or Security requirement keeps the regulatory attribute, and so the
+verifier, unless a feature-specific exception is approved). Steps 3 and 5 name the matrix rows instead of tiers.
 Affected artifacts: docs/engineering/git-workflow.md, docs/engineering/verification-harness.md,
-.github/PULL_REQUEST_TEMPLATE/*, .github/ISSUE_TEMPLATE/delivery.md, .github/instructions/*review*.instructions.md
-(updated in the preceding commit).
-Follow-up: Spec Kit skills and .specify templates (speckit-assess-decide, speckit-specify, speckit-plan,
-speckit-tasks, speckit-stack, verification-harness, delivery-plan, delivery-issues; spec, plan, and tasks templates)
-must record and scale by the tier; the risk:high, risk:standard, and risk:light labels must be created.
+.github/PULL_REQUEST_TEMPLATE/*, .github/ISSUE_TEMPLATE/delivery.md, .github/instructions/*review*.instructions.md,
+the grilling skill, scripts/classify.ts and scripts/risk/ (same pull request).
+Follow-up: delete the risk:standard and risk:light labels. Keep risk:high, which the ready hook's fix gate still
+reads, until the later pull request that retires that hook; the orchestration loop and the retirement of the
+tier-based skills and gates follow in later pull requests.
 -->
 
 # Pre-ETS Constitution
@@ -213,22 +210,24 @@ implementation and verification status MUST be established from repository evide
 
 ## Development Workflow and Review
 
-Process weight follows the risk tier that the
-[Git and pull request workflow](../../docs/engineering/git-workflow.md#risk-tiers) defines and the delivery issue
-records. Work that touches PHI data flow, authentication, sessions, authorization, tenant binding, or exported
-telemetry is High. Agents MUST NOT lower a tier. Work linked to a requirement classified Regulatory or Security MUST
-remain High unless a feature-specific exception under Governance is approved. The steps below apply to features;
-fixes inside an approved contract follow the Git workflow's one-pull-request rules for their tier.
+Process weight follows the risk matrix that the
+[Git and pull request workflow](../../docs/engineering/git-workflow.md#risk) defines and the delivery issue and pull
+request record: reversibility, blast radius, and data, plus a regulatory attribute. Its classifier sets a floor for
+each value from the change's paths and linked requirements. Work that is one-way, cross-cutting, touches personal or
+protected health information, or links a Regulatory or Security requirement is verifier-required work. Agents MUST NOT
+set a value below its floor. Work linked to a requirement classified Regulatory or Security MUST keep that regulatory
+attribute unless a feature-specific exception under Governance is approved. The steps below apply to features; fixes
+inside an approved contract follow the Git workflow's one-pull-request rules for their risk.
 
 1. Start from one authorized delivery issue. Read its reviewed delivery slice and accepted
    requirements from current `origin/main`; report material authority conflicts in the required
    five-part format instead of guessing or editing an authority.
 2. Specify the stakeholder-observable workflow, scope, acceptance criteria, and feature verification.
    Complete `spec.md` and `verification.md` together before planning dependent behavior.
-3. Plan a High feature in seven reviewable phases: module architecture, public module contracts in
+3. Plan verifier-required work in seven reviewable phases: module architecture, public module contracts in
    `contracts/modules.md`, module-contract evidence, private implementation architecture,
    feature-verification integration in `quickstart.md`, the verification telemetry contract in
-   `contracts/telemetry.md`, and implementation slices. A Standard feature's plan omits the telemetry
+   `contracts/telemetry.md`, and implementation slices. Other behavior's plan omits the telemetry
    contract, because none of its claims uses a telemetry channel, and is reviewed in the same pull
    request as its specification. Record a Constitution Check for each applicable principle and explain
    any non-applicable principle.
@@ -238,9 +237,9 @@ fixes inside an approved contract follow the Git workflow's one-pull-request rul
    verification-handoff, and cleanup tasks required by the plan.
 5. Implement each slice as its own reviewable pull request and validate its behavior. A slice is
    ready for review only after a verification agent has reported on its claims from the running
-   application, at the depth its tier requires, as described in
-   [the verification harness](../../docs/engineering/verification-harness.md#verification-by-risk-tier).
-   A High fix inside an approved contract also needs that report. For UI, review the
+   application, at the depth its risk requires, as described in
+   [the verification harness](../../docs/engineering/verification-harness.md#verification-by-risk).
+   A verifier-required fix inside an approved contract also needs that report. For UI, review the
    installed PathAble guidance and report library gaps upstream as required by Principle IV.
 6. Before committing, run the repository checks in
    [AGENTS.md](../../AGENTS.md#before-committing), plus feature-specific checks, and preserve the
@@ -275,4 +274,4 @@ amended date while preserving the original ratification date.
 Plans and pull requests MUST be reviewed against the applicable principles. Any required follow-up
 synchronization MUST be recorded; this constitution workflow modifies only this file.
 
-**Version**: 1.4.0 | **Ratified**: 2026-09-13 | **Last Amended**: 2026-11-13
+**Version**: 1.5.0 | **Ratified**: 2026-09-13 | **Last Amended**: 2026-11-30

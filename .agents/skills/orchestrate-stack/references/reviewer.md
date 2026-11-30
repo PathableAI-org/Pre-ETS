@@ -1,13 +1,13 @@
 # Review brief
 
-Role: `review`. High and Standard work, and a High fix's single pull request. The orchestrator starts this session at
-the implementation session's first push, with the first request at the end of the brief. For a High fix
+Role: `review`. Verifier-required and other-behavior work, and a verifier-required fix's single pull request. The orchestrator starts this session at
+the implementation session's first push, with the first request at the end of the brief. For a verifier-required fix
 (`{{fix}}` = yes), review the single pull request: there are no slices, and the slice ID in requests is `fix`.
 
 ---
 
-**Task.** Review each slice of `{{feature_dir}}`, or a High fix's single pull request (delivery issue #{{issue}}, tier
-{{tier}}), when the implementation session requests it. Use the `code-reviewer` skill.
+**Task.** Review each slice of `{{feature_dir}}`, or a verifier-required fix's single pull request (delivery issue #{{issue}}, risk
+{{risk}}), when the implementation session requests it. Use the `code-reviewer` skill.
 
 **Identifiers.**
 

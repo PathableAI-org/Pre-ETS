@@ -13,9 +13,18 @@ Policy: docs/engineering/git-workflow.md, "Decisions for the reviewer". -->
 Engineering-plan review. Approval means the proposed module boundaries, public contracts, verification telemetry,
 and implementation slices are an appropriate way to satisfy the approved specification. This pull request does not redefine acceptance criteria.
 
+## Risk
+
+<!-- One line per value: the final value, the classifier's floor from `pnpm classify`, and a reason for anything
+above the floor. An R3 line names the irreversible change. Policy: docs/engineering/git-workflow.md, "Risk". -->
+
+- Reversibility:
+- Blast radius:
+- Data:
+- Regulatory:
+
 ## Authority
 
-- Risk tier and triggers (from the delivery issue):
 - Specification pull request:
 - Delivery issue:
 - Approved `spec.md` and `verification.md`:

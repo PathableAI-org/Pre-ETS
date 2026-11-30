@@ -8,12 +8,18 @@ title: ""
 
 <!-- State the capability or enabling result this issue delivers. -->
 
-## Risk tier
+## Risk
 
-<!-- High, Standard, or Light, with every trigger that matched or the condition that makes it Standard or Light.
-The drafting agent proposes; the maintainer sets it at publication. Only the maintainer may lower it, with a reason
-here, and never below High for a Regulatory or Security requirement without a constitution exception. See the Git
-workflow's "Risk tiers" section. -->
+<!-- One line per value: Reversibility R1-R3, Blast radius B1-B3, Data D0-D3, each with the reason for it, and
+Regulatory as the qualifying requirement IDs with their classification, or none. An R3 line names the irreversible
+change. The drafting agent proposes values from the classifier's lists in scripts/risk/risk-paths.json; the
+maintainer sets them at publication. A value may be raised with a reason, never set below its floor. See the Git
+workflow's "Risk" section. -->
+
+- Reversibility:
+- Blast radius:
+- Data:
+- Regulatory:
 
 ## Requirements
 

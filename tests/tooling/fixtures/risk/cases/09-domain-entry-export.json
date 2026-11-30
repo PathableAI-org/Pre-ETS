@@ -1,0 +1,69 @@
+{
+  "name": "domain entry point exports a new module",
+  "requirements": [],
+  "changes": {
+    "base": "base",
+    "head": "head",
+    "files": [
+      {
+        "path": "packages/domain/src/index.ts",
+        "status": "M",
+        "addedLines": [
+          "export { X } from \"./x.js\""
+        ],
+        "before": "export { Y } from \"./y.js\"\n",
+        "after": "export { Y } from \"./y.js\"\nexport { X } from \"./x.js\"\n"
+      }
+    ]
+  },
+  "expected": {
+    "base": "base",
+    "head": "head",
+    "reversibility": {
+      "floor": "R2",
+      "reasons": [
+        "packages/domain/src/index.ts: exported package types"
+      ]
+    },
+    "blastRadius": {
+      "floor": "B3",
+      "reasons": [
+        "packages/domain/src/index.ts: shared domain types"
+      ]
+    },
+    "data": {
+      "floor": "D1",
+      "reasons": [
+        "packages/domain/src/index.ts: application data"
+      ]
+    },
+    "regulatory": "none",
+    "required": [
+      {
+        "role": "code-reviewer",
+        "reasons": [
+          "always"
+        ]
+      },
+      {
+        "role": "scope-reviewer",
+        "reasons": [
+          "always"
+        ]
+      },
+      {
+        "role": "architecture-reviewer",
+        "reasons": [
+          "blast radius B3",
+          "packages/domain/src/index.ts: new module exported from a package entry point (./x.js)"
+        ]
+      },
+      {
+        "role": "verifier",
+        "reasons": [
+          "blast radius B3"
+        ]
+      }
+    ]
+  }
+}

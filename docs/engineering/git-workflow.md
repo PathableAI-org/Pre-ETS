@@ -13,68 +13,118 @@ the Git and review boundaries around those processes.
 Use the `speckit-stack` skill for the commands. It is project-owned and uses GitHub stacked pull requests through
 the `gh stack` extension. Do not add another stack manager or a custom Git orchestrator.
 
-## Risk tiers
+## Risk
 
 Process weight follows risk. Each delivery issue, and each pull request outside the requirements and delivery-plan
-workflows, has one tier: High, Standard, or Light. The tier decides what evidence the work needs. Whether the work
-adds behavior or fixes it inside an approved contract decides how many pull requests it uses.
+workflows, is placed on a **risk matrix** of three axes and one attribute. Together they decide which reviewers and
+evidence the work needs. Whether the work adds behavior or fixes it inside an approved contract decides how many pull
+requests it uses.
 
-### Triggers
+### The risk matrix
 
-Work is **High** when any of these holds:
+| Axis                   | Values                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Reversibility          | **R1** two-way: a revert fully undoes it (code, docs, tooling, UI). **R2** costly: a migration with a tested down path, a configuration or flag change, a renamed internal contract others rely on. **R3** one-way: data dropped or transformed, data sent externally, PHI exposed, a public contract consumers rely on, an identifier or token format in use.                                                                      |
+| Blast radius           | **B1** local: one module's internals. **B2** feature: one feature's users. **B3** cross-cutting: every user or tenant, such as authentication, sessions, tenant resolution, the request pipeline, shared domain types, and observability.                                                                                                                                                                                           |
+| Data                   | **D0** none: docs, tooling, presentation-only UI, synthetic test fixtures. **D1** application data: tenant configuration, operational records, session or application state, with no personal identifiers. **D2** PII: identifies a person, not linked to services or health. **D3** PHI: links a person to services, disability, health, or case records, including exports. Data that passes through counts at its highest level. |
+| Regulatory (attribute) | The linked requirements whose classification is `Regulatory` or `Security`, or whose ID is in the `HIPAA`, `SECURITY`, `SESSION`, or `TENANT` area, each as `ID (classification)`; otherwise `none`. It does not raise the data axis.                                                                                                                                                                                               |
 
-1. A linked requirement is classified `Regulatory` or `Security`, or its ID is in the `HIPAA`, `SECURITY`, `SESSION`,
-   or `TENANT` area.
-2. It changes how participant records or other protected health information (PHI) are stored, transmitted, accessed,
-   exported, retained, or deleted. Any change under `packages/backend/`, `packages/domain/`, or a database migration
-   counts. So does a frontend Server Action, route handler, or form that adds or changes the record data it reads or
-   sends. UI work on participant records that leaves that data flow unchanged does not count.
-3. It changes authentication, sessions, authorization, or tenant binding. Changes under
-   `packages/frontend-services/src/` in `authentication`, `session`, `tenant`, `config`, `request-host.ts`, or
-   `opaque-token.ts`, or under `packages/frontend/src/` in `proxy.ts` or `shared/session-recovery`, count.
-4. It adds or changes an exported telemetry signal, attribute, resource attribute, or exporter, in either process.
-   Changes under `packages/frontend-services/src/observability`, `packages/frontend/src/instrumentation*.ts`, or
-   `packages/frontend/src/shared/browser-tracing` count.
+### Floors and the classifier
 
-Otherwise, work is **Standard** when it adds or changes behavior a stakeholder can observe, and **Light** when it
-does not: refactors, tooling, documentation, dependency updates, generated Spec Kit upgrades, and fixes that stay
-inside an approved contract. When it is unclear whether a trigger matches, use the higher tier.
+`pnpm classify --base <rev> --head <rev> --requirements <ID,...>` prints, as JSON, each axis's **floor** with its
+reasons, the regulatory attribute looked up from the requirement IDs in [`docs/requirements/`](../requirements/), and
+the reviewers the floors require. It compares the head with its merge base, `<base>...<head>`. Its path and pattern
+lists live in one file, [`scripts/risk/risk-paths.json`](../../scripts/risk/risk-paths.json), which this guide owns.
+Change the lists there, in a pull request that says why. Test files and fixtures are ignored. The lists set these
+floors:
 
-### Process by tier
+- **Blast radius.** B3 for authentication, sessions, tenant resolution, configuration, the request pipeline,
+  observability, and shared domain types under `packages/domain/src/`. B2 for frontend features, routes and providers,
+  and backend modules and migrations. B1 otherwise.
+- **Data.** D3 for the participant-record modules it lists, D2 for the identity modules (authentication and
+  sessions), and D1 for `packages/backend/`, `packages/domain/`, tenant configuration, and frontend Server Actions and
+  route handlers. D0 otherwise.
+- **Reversibility.** R3 for a change to an observability module, and for added code in `packages/*/src/` that sets
+  a telemetry attribute (a span or log annotation, span attributes, or resource attributes) or names a telemetry exporter,
+  and for any added `preets.*` attribute key. Comment lines and span names alone do not count. R3 for every migration change:
+  a migration that is destructive, removed, or renamed is one-way, and every other migration has no down path, because
+  the repository's migrations are forward-only, as the
+  [migrations README](../../packages/backend/migrations/README.md) sets out. R2 for configuration schemas and exported
+  package types. R1 otherwise. A migration reaches R2 only once that README adopts a tested down path and the
+  classifier learns it, in one pull request.
 
-| Tier     | New behavior or contract                                                                                                                                              | Fix inside an approved contract                                                                                                                |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| High     | A specification pull request, an engineering-plan pull request with a telemetry contract, and verified implementation slices, as in [the full stack](#the-full-stack) | One pull request that names its triggers and [numbers its claims](verification-harness.md#verification-by-risk-tier) for a verification report |
-| Standard | One combined specification-and-plan pull request without a telemetry contract, then verified implementation slices, as in [the combined stack](#the-combined-stack)   | One pull request with normal CI, naming the tests that cover the fix                                                                           |
-| Light    | Not applicable: new behavior is Standard or High                                                                                                                      | One pull request with normal CI. No `verification.md` and no verification report.                                                              |
+The task, the maintainer, or the agent doing the work may raise any value above its floor, with a reason. Nobody
+lowers a value below its floor. Rerun the classifier on every review round and paste its output in the round summary.
 
-[The verification harness](verification-harness.md#verification-by-risk-tier) owns what `verification.md` contains
-and what the verifier does at each tier. Requirements and delivery-plan changes are not tiered. They use their own
+### Required reviewers
+
+These reviewers belong to the subagent loop that [Orchestration](orchestration.md) introduces in a later change. Until
+that loop is in place, work runs the sessions its [process row](#process-by-risk) and Orchestration's current
+lifecycle give it, and open stacks finish that way. The classifier's `required` list then shows what the new loop
+will run. In that loop the code reviewer and the scope reviewer always run, and the others run on the final values:
+
+| Reviewer     | Runs when                                                                                                            |
+| ------------ | -------------------------------------------------------------------------------------------------------------------- |
+| Security     | Data D2 or D3, regulatory not `none`, or a change to authentication, session, or tenant paths                        |
+| Architecture | Blast radius B3, a new package, a new `package.json` dependency, or a new module exported from a package entry point |
+| UX           | A change to UI paths under `packages/frontend/`                                                                      |
+| Verifier     | Reversibility R3, blast radius B3, data D2 or D3, or regulatory not `none`                                           |
+
+The classifier lists the reviewers its floors require. A value raised above its floor can require more, and
+those run too.
+
+### Process by risk
+
+Work whose final values are R3, B3, D2 or D3, or a regulatory attribute other than `none` is **verifier-required**
+work. In the current process, other behavior's slices also get a verification report, without telemetry, as the
+table says.
+
+| Risk                                                               | New behavior or contract                                                                                                                                              | Fix inside an approved contract                                                                                    |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Verifier required                                                  | A specification pull request, an engineering-plan pull request with a telemetry contract, and verified implementation slices, as in [the full stack](#the-full-stack) | One pull request that [numbers its claims](verification-harness.md#verification-by-risk) for a verification report |
+| Other behavior                                                     | One combined specification-and-plan pull request without a telemetry contract, then verified implementation slices, as in [the combined stack](#the-combined-stack)   | One pull request with normal CI, naming the tests that cover the fix                                               |
+| No behavior: refactors, tooling, documentation, dependency updates | Not applicable: new behavior is one of the rows above                                                                                                                 | One pull request with normal CI. No `verification.md` and no verification report                                   |
+
+[The verification harness](verification-harness.md#verification-by-risk) owns what `verification.md` contains and
+what the verifier does for each row. Requirements and delivery-plan changes are not classified. They use their own
 workflows and land on `main` directly.
 
-### Recording and changing a tier
+Pull requests and issues opened before the matrix use tiers. Read **High** as verifier-required,
+**Standard** as other behavior, and **Light** as no behavior.
 
-- The delivery issue's **Risk tier** section names the tier and every trigger that matched, or the condition that
-  makes the work Standard or Light. An agent drafting the issue proposes the tier. The maintainer sets it when the
-  issue is published.
-- `spec.md` repeats the tier and its triggers in its header. Each pull request carries the matching
-  `risk:high`, `risk:standard`, or `risk:light` label and states the tier in its body. A one-pull-request change
-  without a delivery issue sets its tier in the pull request body by the same triggers.
-- Anyone, including an agent, may raise a tier at any phase by recording the trigger in the issue, or in the pull
-  request when there is no issue. Approved phases stay approved. Add what the higher tier requires through the
-  [corrections](#corrections) path before the next phase starts, for example a corrective plan pull request that
-  adds the telemetry contract.
-- Only the maintainer may lower a tier below what the triggers produce, with the reason recorded in the delivery
-  issue. A trigger from a requirement classified `Regulatory` or `Security` cannot be lowered that way. It needs a
-  feature-specific exception under the
+### Recording and changing risk
+
+- The delivery issue's **Risk** section records each value, as the pull request body does. An agent drafting the
+  issue proposes the values from the classifier's lists. The maintainer sets them when the issue is published.
+- Every pull request body has a **Risk** section with one line per value: the final value, the classifier's floor,
+  and a reason for anything above the floor. An R3 line names the irreversible change. For example:
+
+  ```markdown
+  ## Risk
+
+  - Reversibility: R3 (floor R2) — drops the legacy `session_tokens` column; data not restorable
+  - Blast radius: B3 (floor B3) — tenant resolution runs on every request
+  - Data: D1 (floor D1) — tenant config only
+  - Regulatory: PREETS-HIPAA-004 (Regulatory), PREETS-SESSION-002 (Security)
+  ```
+
+- Anyone, including an agent, may raise a value at any phase by recording the reason in the issue, or in the pull
+  request when there is no issue. Approved phases stay approved. Add what the higher value requires through the
+  [corrections](#corrections) path before the next phase starts, for example a corrective plan pull request that adds
+  the telemetry contract.
+- No one lowers a value below its floor. Changing a floor means changing `risk-paths.json` in its own pull request. A
+  regulatory attribute cannot be set aside that way; it needs a feature-specific exception under the
   [constitution's governance](../../.specify/memory/constitution.md#governance).
-- An agent never lowers a tier, and never chooses a lower tier when a trigger matches.
+- Risk is recorded in the Risk section, not a label. The one exception is temporary: a verifier-required fix's pull
+  request still carries the legacy `risk:high` label, because the ready hook's
+  [fix gate](verification-harness.md#gate-and-escalation) recognizes a fix by it until that hook retires. No other
+  `risk:` label is applied.
 
 ## When to open a stack
 
 ### The full stack
 
-A High feature for one delivery issue uses a specification pull request, an engineering-plan pull request, and one
+Verifier-required work that adds behavior uses a specification pull request, an engineering-plan pull request, and one
 or more implementation-slice pull requests:
 
 | Pull request         | Reviewer                        | Typical artifacts                                                                                     | Approval means                                                           |
@@ -88,15 +138,15 @@ not redefine acceptance criteria. Tasks belong on the first implementation branc
 are not a separate gate. [The verification harness](verification-harness.md) describes how telemetry is planned and
 how each slice is verified.
 
-A High feature combines specification and plan only as the maintainer's explicit review choice for a small, coherent
+Verifier-required work combines specification and plan only as the maintainer's explicit review choice for a small, coherent
 feature. Record that choice in the pull request body. Do not collapse gates only to avoid a pull request.
 
 ### The combined stack
 
-A Standard feature puts `spec.md`, `verification.md`, the specification checklist, `plan.md`, `contracts/modules.md`,
+Other behavior puts `spec.md`, `verification.md`, the specification checklist, `plan.md`, `contracts/modules.md`,
 and `quickstart.md` in one pull request on the specification branch, using the specification template. Approval
 means both that the expectations are defined and that the architecture and slices fit them. The plan has no
-`contracts/telemetry.md`. A claim that needs server or browser telemetry is trigger 4 and makes the work High.
+`contracts/telemetry.md`. A claim that needs server or browser telemetry needs the verifier, so the work is verifier-required.
 Implementation slices follow as in the full stack, starting at `{number}-{slug}-impl` on top of the specification
 branch.
 
@@ -111,12 +161,12 @@ The engineering plan divides implementation into slices. Each slice is one pull 
 - **Vertical.** Each slice passes CI, `pnpm check:unused`, and `pnpm check:health` on its own. A public contract
   lands with its first consumer and its evidence, not ahead of them.
 - **Verified.** A slice is marked ready for review only after the verification agent's latest report passes the
-  [verification gate](verification-harness.md#gate-and-escalation) for its tier.
+  [verification gate](verification-harness.md#gate-and-escalation).
 
 If implementation shows that the planned slices cannot meet these rules, change the plan's slices through the
 [corrections](#corrections) path rather than letting one slice grow.
 
-A fix inside an approved contract, and Light work, use one pull request with the
+A fix inside an approved contract, and work with no behavior, use one pull request with the
 [change template](../../.github/PULL_REQUEST_TEMPLATE/change.md). Say why a stack does not apply.
 
 ## Branches
@@ -299,7 +349,7 @@ images in the pull request body through GitHub's web editor instead. Never commi
 Human review is the approval. Copilot advice is input to that review.
 
 Keep a pull request in draft until that phase has passed its local checks and is ready for one review. An
-implementation slice also needs a verification report first, and for High and Standard work a
+implementation slice also needs a verification report first, and for work with behavior a
 [code review](code-review.md#gate-and-escalation) with no open blocking finding. The
 organization requests a Copilot review on every push to a non-draft pull request, including stacked layers, and
 skips drafts. Mark a pull request draft again before a series of intermediate pushes, then mark it ready once.
@@ -311,7 +361,7 @@ Path-scoped instructions in `.github/instructions/` set the review lens:
 - Plan and contract files: boundaries, public contracts, Effect shape, telemetry contract, slices, and evidence. Acceptance criteria stay as approved.
 - Implementation files: conformance, tests, security, telemetry data classes, and unapproved contract drift.
 - Every phase: the [Decisions for the reviewer](#decisions-for-the-reviewer) section is present and honest, and the
-  stated risk tier matches its triggers.
+  Risk section matches the classifier's floors.
 
 Respond to each Copilot finding as accepted, rejected with a reason, or waiting on a human decision. Do not apply
 findings automatically.

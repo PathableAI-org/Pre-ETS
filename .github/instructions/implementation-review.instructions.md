@@ -41,7 +41,7 @@ Review the implementation against the approved specification and engineering pla
   approved limitation (the slice cannot create one), any change after the verified SHA other than `quickstart.md`
   execution results, and a slice well over 15 hand-written files without a stated reason. A single pull request
   that the [Git workflow](../../docs/engineering/git-workflow.md#implementation-slices) exempts from the stack
-  needs no slice; check that it says why the stack does not apply. A High fix still needs a verification report.
+  needs no slice; check that it says why the stack does not apply. A verifier-required fix still needs a verification report.
 - A planned `quickstart.md` procedure is not defective because it has not yet been executed. On an implementation
   review, identify evidence the pull request claims but does not show.
 - Do not treat a Copilot suggestion as approval to change an accepted requirement, delivery slice, or public contract.
@@ -52,7 +52,7 @@ Review the implementation against the approved specification and engineering pla
   honest: every `not established` or `blocked` result, accepted limitation, library workaround, change beyond the
   plan's text, substituted observation, and manual check still waiting for a person recorded further down the body
   appears there. Flag `None` when the body records any of them.
-- Check the pull request states a [risk tier](../../docs/engineering/git-workflow.md#risk-tiers) and that the evidence
-  matches it. Flag a High fix without a verification report for the claims it lists, or whose report's claim IDs
-  are not the body's numbered claims, a High or Standard slice without one, and a change that matches a trigger in
-  the Git workflow while claiming a lower tier without the maintainer's recorded reason.
+- Check the pull request has a [Risk section](../../docs/engineering/git-workflow.md#recording-and-changing-risk) and
+  that the evidence matches it. Flag a verifier-required fix without a verification report for the claims it lists,
+  or whose report's claim IDs are not the body's numbered claims, a slice with behavior without one, a value below
+  the floor the change's paths set in `scripts/risk/risk-paths.json`, and a value above its floor without a reason.

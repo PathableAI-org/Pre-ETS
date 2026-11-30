@@ -1,13 +1,13 @@
 # Verification brief
 
-Role: `verification`. High and Standard work, and a High fix's single pull request. The orchestrator starts this
-session at the implementation session's first push, with the first request at the end of the brief. For a High fix
+Role: `verification`. Verifier-required and other-behavior work, and a verifier-required fix's single pull request. The orchestrator starts this
+session at the implementation session's first push, with the first request at the end of the brief. For a verifier-required fix
 (`{{fix}}` = yes), use the fix lines below in place of the slice lines.
 
 ---
 
-**Task.** Verify each slice of `{{feature_dir}}`, or a High fix's single pull request (delivery issue #{{issue}}, tier
-{{tier}}), when the implementation session requests it. Use the `verification-harness` skill.
+**Task.** Verify each slice of `{{feature_dir}}`, or a verifier-required fix's single pull request (delivery issue #{{issue}}, risk
+{{risk}}), when the implementation session requests it. Use the `verification-harness` skill.
 
 **Identifiers.**
 
@@ -17,9 +17,9 @@ session at the implementation session's first push, with the first request at th
 
 **Read first.**
 
-- [Verification harness](docs/engineering/verification-harness.md), including Verification by risk tier for
-  {{tier}}
-- [Observability](docs/observability.md#verification-telemetry-conventions) (High only) and
+- [Verification harness](docs/engineering/verification-harness.md), including Verification by risk for
+  {{risk}}
+- [Observability](docs/observability.md#verification-telemetry-conventions) (verifier-required only) and
   [Testing as evidence](docs/engineering/testing/README.md)
 
 **Do.** Start with the first request below. Start local services only when a request needs the running application.
@@ -36,8 +36,8 @@ that line, then `waiting next=request` until the next one.
 - **BDD:** run the scenarios tagged for the claims whose channel is requirements BDD, at the requested SHA. Do not
   run the full suite or dispatch the BDD workflow, as
   [Requirements BDD runs](docs/engineering/verification-harness.md#requirements-bdd-runs) describes.
-- **High fix:** there is no plan, so do not run `pnpm verify:request`. Take the numbered claims, observations, and
-  channels from the pull request body at the requested SHA, as Verification by risk tier says for a High fix, and
+- **Verifier-required fix:** there is no plan, so do not run `pnpm verify:request`. Take the numbered claims, observations, and
+  channels from the pull request body at the requested SHA, as Verification by risk says for a verifier-required fix, and
   report each claim under the body's ID. Record the report with slice ID `fix`, and with feature directory
   `{{feature_dir}}` when the brief names one; otherwise omit `featureDir`. Every claim must be `established` for the
   fix to pass.

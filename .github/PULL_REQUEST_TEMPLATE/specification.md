@@ -13,12 +13,21 @@ Policy: docs/engineering/git-workflow.md, "Decisions for the reviewer". -->
 Specification review for one delivery issue. Approval means the feature's expectations and verification obligations
 are defined. This pull request does not decide module boundaries or public types.
 
-For a Standard feature this pull request is the combined stack: it also carries `plan.md`, `contracts/modules.md`,
+For other behavior (no verifier required) this pull request is the combined stack: it also carries `plan.md`, `contracts/modules.md`,
 and `quickstart.md`, and approval also means the architecture and implementation slices fit the specification.
+
+## Risk
+
+<!-- One line per value: the final value, the classifier's floor from `pnpm classify`, and a reason for anything
+above the floor. An R3 line names the irreversible change. Policy: docs/engineering/git-workflow.md, "Risk". -->
+
+- Reversibility:
+- Blast radius:
+- Data:
+- Regulatory:
 
 ## Authority
 
-- Risk tier and triggers (from the delivery issue):
 - Delivery issue:
 - Accepted requirements and criteria:
 - Reviewed delivery plan and slice:
@@ -32,7 +41,7 @@ This pull request does not change requirements or the delivery plan.
 
 ## Decision
 
-Standard tier only, the plan:
+Other behavior only (no verifier required), the plan:
 
 - Modules introduced, extended, subdivided, extracted, or promoted, and why:
 - Public contracts and error ownership:
@@ -47,7 +56,7 @@ Contributes to #<issue>. This pull request does not close the issue.
 - [ ] `verification.md` maps claims to planned automated, manual, and operational evidence
 - [ ] Each claim names the observation that distinguishes it and the evidence channel for that observation
 - [ ] Planned evidence is labeled as planned
-- [ ] Standard tier: no claim uses a server or browser telemetry channel, and the plan meets the engineering-plan template's checks other than telemetry
+- [ ] Other behavior: no claim uses a server or browser telemetry channel, and the plan meets the engineering-plan template's checks other than telemetry
 - [ ] Local formatting check, or the reason it was not run
 
 ## Review notes

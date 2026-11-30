@@ -13,9 +13,18 @@ Policy: docs/engineering/git-workflow.md, "Decisions for the reviewer". -->
 Implementation review. Approval means this increment matches the approved specification and engineering plan,
 including its public contracts and evidence. Unapproved contract or acceptance changes belong in an earlier phase.
 
+## Risk
+
+<!-- One line per value: the final value, the classifier's floor from `pnpm classify`, and a reason for anything
+above the floor. An R3 line names the irreversible change. Policy: docs/engineering/git-workflow.md, "Risk". -->
+
+- Reversibility:
+- Blast radius:
+- Data:
+- Regulatory:
+
 ## Authority
 
-- Risk tier and triggers (from the delivery issue):
 - Specification pull request:
 - Engineering-plan pull request:
 - Delivery issue:
@@ -39,7 +48,7 @@ after it may only record `quickstart.md` execution results. Name the approved li
 | -------- | ------ | -------- | ----------------------------- | ------ |
 |          |        |          |                               |        |
 
-Forbidden telemetry data observed (High tier): none / describe
+Forbidden telemetry data observed (verifier required): none / describe
 
 Use `Closes #<issue>` only when this pull request satisfies the issue's completion evidence. Otherwise use
 `Contributes to #<issue>`.
@@ -50,7 +59,7 @@ Use `Closes #<issue>` only when this pull request satisfies the issue's completi
 - [ ] Manual or operational evidence, including what was not run
 - [ ] Temporary probes and generated output are absent
 - [ ] `tasks.md` and `quickstart.md` agree with the evidence actually collected
-- [ ] High tier: instrumentation matches `contracts/telemetry.md`. Any tier: no durable test asserts telemetry
+- [ ] Verifier required: instrumentation matches `contracts/telemetry.md`. Always: no durable test asserts telemetry
 
 ## Review notes
 

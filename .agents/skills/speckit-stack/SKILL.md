@@ -108,7 +108,7 @@ report must cover the pushed SHA, or the diff from its verified SHA must be evid
 `git diff <verified-SHA>..<pushed-SHA>` touches only the feature's `quickstart.md` execution results, and the pull
 request body names the verified SHA. After a restack the verified SHA may be off the branch; `git fetch origin
 <verified-SHA>` brings it in. Any other change after the verified SHA, including a change to `quickstart.md`
-steps, needs a new verification request. For High and Standard work, also require that the latest
+steps, needs a new verification request. For verifier-required and other-behavior work, also require that the latest
 [code review](../../../docs/engineering/code-review.md#gate-and-escalation) has no open blocking finding or
 escalation and covers the pushed SHA under the same evidence-only rule; `pnpm verify:gate` checks both.
 Before more intermediate pushes, return it to draft with

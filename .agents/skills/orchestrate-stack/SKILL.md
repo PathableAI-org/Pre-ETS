@@ -1,14 +1,14 @@
 ---
 name: orchestrate-stack
-description: Act as the orchestrator for one Pre-ETS delivery issue. Start and brief the specification, plan, implementation, verification, and review sessions its risk tier needs, with each role's model and effort; relay approvals and escalations; print stack status from pull request and notes state. Never edits branches, reads code, merges, approves, or marks ready.
+description: Act as the orchestrator for one Pre-ETS delivery issue. Start and brief the specification, plan, implementation, verification, and review sessions its risk needs, with each role's model and effort; relay approvals and escalations; print stack status from pull request and notes state. Never edits branches, reads code, merges, approves, or marks ready.
 ---
 
 # Orchestrate a stack
 
-Read [Orchestration](../../../docs/engineering/orchestration.md) first. It owns the lifecycle by tier, the stop
+Read [Orchestration](../../../docs/engineering/orchestration.md) first. It owns the lifecycle by risk, the stop
 points, the concurrency cap, what you may read, notifications, and the models-and-effort table. This skill supplies
 the procedure and the brief templates under `references/`. Also read the
-[Risk tiers](../../../docs/engineering/git-workflow.md#risk-tiers) and
+[Risk](../../../docs/engineering/git-workflow.md#risk) and
 [Sessions and roles](../../../docs/engineering/verification-harness.md#sessions-and-roles) sections.
 
 Follow the [requirements guide](../../../docs/requirements/README.md#public-source-attribution)'s public-source
@@ -35,9 +35,12 @@ attribution rule in every brief and message.
 
 From the person: the delivery issue number. Then:
 
-1. `gh api repos/{owner}/{repo}/issues/<N> --jq .body` and read its **Risk tier** section: the tier, its triggers, and whether the work is new
-   behavior or a fix inside an approved contract. If the tier is missing or a trigger obviously matches a higher tier,
-   stop and ask. Never lower it.
+1. `gh api repos/{owner}/{repo}/issues/<N> --jq .body` and read its **Risk** section. Work out the process row from its values as
+   [Process by risk](../../../docs/engineering/git-workflow.md#process-by-risk) says: verifier-required when
+   reversibility is R3, blast radius is B3, data is D2 or D3, or regulatory is not `none`; otherwise other behavior if
+   the work adds or changes stakeholder-observable behavior, else no behavior. Also note whether the work is new
+   behavior or a fix inside an approved contract. If the section or a value is missing, or a value is obviously below
+   what the change's paths would set, stop and ask. Never lower it.
 2. Look up the feature directory if one exists (`specs/{number}-{slug}/` naming the issue) and any open stack:
 
    ```sh
@@ -58,7 +61,7 @@ For each session:
    write a brief freehand or shorten the templates: a freehand brief drops the rules sessions depend on.
    `{{orchestrator_id}}` is mandatory in every brief, because a session can report only by messaging that ID; take it
    from your own session status. Take `{{model}}` and `{{effort}}` from the doc's models-and-effort table for the
-   role and tier. A slot you cannot fill means a missing identifier: get it from state or ask, never guess.
+   role and risk. A slot you cannot fill means a missing identifier: get it from state or ask, never guess.
 2. Start it in its own worktree, cut from the branch the brief names. When the role's model or effort is above
    yours, start it with the holding prompt `Reply "ready" and wait for your brief.`, raise its model and effort with
    the session tools, then send the brief with the session messaging tool (`send_message` in cloud sessions). Otherwise pass `model` and `effort` at start with the
@@ -74,16 +77,16 @@ For each session:
 
 ## Phases
 
-| Phase                         | Session and template                                        | Identifiers to pass                                                                                                        | Next trigger                                                             |
-| ----------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| Specification (High)          | `spec`, `references/spec.md`                                | Issue, tier and triggers, base `origin/main`                                                                               | Its report names the draft pull request and the feature directory. Stop. |
-| Combined (Standard)           | `spec`, `references/spec.md` with `{{combined}}` = yes      | Same                                                                                                                       | Same. Stop.                                                              |
-| Plan (High)                   | `plan`, `references/plan.md`                                | Issue, tier, feature directory, `SPECIFY_FEATURE_DIRECTORY`, spec branch and whether it is merged                          | Its report names the draft plan pull request. Stop.                      |
-| Implementation                | `impl`, `references/implementer.md`                         | Issue, tier, feature directory, slice table IDs, first slice and its base branch, merged or not                            | Each slice's push, results, and readiness, below                         |
-| Verification (High, Standard) | `verify`, `references/verifier.md`, at the first `pushed`   | Feature directory, tier, implementation session ID, orchestrator ID, first request                                         | Its pointer to the implementation session; later requests come from it   |
-| Review (High, Standard)       | `review`, `references/reviewer.md`, at the first `pushed`   | Same                                                                                                                       | Same                                                                     |
-| High fix                      | All three with `{{fix}}` = yes; peers at the first `pushed` | Issue, tier, triggers, base `origin/main`; no slices. `{{feature_dir}}` is the feature the fix records evidence in, if any | One pull request through the same loop                                   |
-| Standard fix, Light           | `impl` with `{{fix}}` = yes, no peers                       | Issue, tier                                                                                                                | Its pull request is ready. Stop.                                         |
+| Phase                                            | Session and template                                        | Identifiers to pass                                                                                                             | Next trigger                                                             |
+| ------------------------------------------------ | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Specification (verifier-required)                | `spec`, `references/spec.md`                                | Issue, risk and its values, base `origin/main`                                                                                  | Its report names the draft pull request and the feature directory. Stop. |
+| Combined (other behavior)                        | `spec`, `references/spec.md` with `{{combined}}` = yes      | Same                                                                                                                            | Same. Stop.                                                              |
+| Plan (verifier-required)                         | `plan`, `references/plan.md`                                | Issue, risk, feature directory, `SPECIFY_FEATURE_DIRECTORY`, spec branch and whether it is merged                               | Its report names the draft plan pull request. Stop.                      |
+| Implementation                                   | `impl`, `references/implementer.md`                         | Issue, risk, feature directory, slice table IDs, first slice and its base branch, merged or not                                 | Each slice's push, results, and readiness, below                         |
+| Verification (verifier-required, other behavior) | `verify`, `references/verifier.md`, at the first `pushed`   | Feature directory, risk, implementation session ID, orchestrator ID, first request                                              | Its pointer to the implementation session; later requests come from it   |
+| Review (verifier-required, other behavior)       | `review`, `references/reviewer.md`, at the first `pushed`   | Same                                                                                                                            | Same                                                                     |
+| Verifier-required fix                            | All three with `{{fix}}` = yes; peers at the first `pushed` | Issue, risk and its values, base `origin/main`; no slices. `{{feature_dir}}` is the feature the fix records evidence in, if any | One pull request through the same loop                                   |
+| Other-behavior fix, no behavior                  | `impl` with `{{fix}}` = yes, no peers                       | Issue, risk                                                                                                                     | Its pull request is ready. Stop.                                         |
 
 Approval of a stop is the trigger for the next phase: start it without asking again. When the approved predecessor
 has not merged, the brief says the new branch is stacked on it with `gh stack add`.
@@ -95,8 +98,8 @@ verification harness and code review guides require. Your part:
 
 1. **Pushed.** On the implementation session's report message `pushed <slice> @ <sha>`, check that the draft pull request's
    head is that SHA.
-   - **First push** (High and Standard): start the verification and review sessions now, each brief ending with the
-     first request: branch, SHA, base SHA, slice ID (`fix` for a High fix), feature directory, and round 1, all from
+   - **First push** (verifier-required and other behavior): start the verification and review sessions now, each brief ending with the
+     first request: branch, SHA, base SHA, slice ID (`fix` for a verifier-required fix), feature directory, and round 1, all from
      the pull request's metadata. Then send the implementation session both session IDs; it sends later requests
      itself.
    - **Later pushes:** if the report says it did not send both requests, send them yourself. Keep the verifier's and
@@ -119,7 +122,7 @@ verification harness and code review guides require. Your part:
 ## Escalation
 
 On any stop point in the doc that is not a phase approval (escalation, third round, disagreement, a correction to an
-earlier phase, a delivery or requirement discovery, a tier change, forbidden data, or a failed session):
+earlier phase, a delivery or requirement discovery, a risk change, forbidden data, or a failed session):
 
 1. Pause the affected sessions by telling them to stop at a clean, pushed state.
 2. Notify the person with one line naming the slice, the kind, and the note pointer.
@@ -155,7 +158,7 @@ r=$(newest review <base-branch> <head-sha>)
 Print:
 
 ```text
-Stack <number>-<slug> (#<issue>, <tier>)
+Stack <number>-<slug> (#<issue>, <risk>)
 | Slice | PR | Head SHA | Verify (SHA: result) | Review (SHA: result) | PR state | Blockers |
 ```
 

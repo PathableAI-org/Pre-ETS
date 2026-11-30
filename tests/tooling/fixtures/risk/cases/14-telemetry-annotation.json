@@ -1,0 +1,60 @@
+{
+  "name": "telemetry attribute added in source",
+  "requirements": [],
+  "changes": {
+    "base": "base",
+    "head": "head",
+    "files": [
+      {
+        "path": "packages/backend/src/foo.ts",
+        "status": "M",
+        "addedLines": [
+          "yield* Effect.annotateCurrentSpan(\"preets.visit.id\", id)"
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "base": "base",
+    "head": "head",
+    "reversibility": {
+      "floor": "R3",
+      "reasons": [
+        "packages/backend/src/foo.ts: telemetry attribute or exporter (annotateCurrentSpan)"
+      ]
+    },
+    "blastRadius": {
+      "floor": "B2",
+      "reasons": [
+        "packages/backend/src/foo.ts: backend feature"
+      ]
+    },
+    "data": {
+      "floor": "D1",
+      "reasons": [
+        "packages/backend/src/foo.ts: application data"
+      ]
+    },
+    "regulatory": "none",
+    "required": [
+      {
+        "role": "code-reviewer",
+        "reasons": [
+          "always"
+        ]
+      },
+      {
+        "role": "scope-reviewer",
+        "reasons": [
+          "always"
+        ]
+      },
+      {
+        "role": "verifier",
+        "reasons": [
+          "reversibility R3"
+        ]
+      }
+    ]
+  }
+}

@@ -28,7 +28,7 @@ the finding fields, storage, the gate, and escalation. This skill supplies the p
 From the request: branch, pushed SHA, base SHA, slice ID, feature directory, round, and, for round two or later, the
 previous review ID and the implementation session's answer to each open finding. If the base SHA is missing, the
 feature directory is missing for a slice, or the SHAs are not in the repository, reply with what is missing instead
-of guessing. A High fix has slice ID `fix` and may have no feature directory; omit `featureDir` then.
+of guessing. A verifier-required fix has slice ID `fix` and may have no feature directory; omit `featureDir` then.
 
 Read at the pushed SHA, with `git show <sha>:<path>` or a detached worktree this session owns:
 
