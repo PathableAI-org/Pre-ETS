@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs"
 import { basename, join } from "node:path"
 
-import { addedLines, blobsAt, changedFiles, readAtSha, resolveSha } from "./git-access.ts"
+import { addedLines, blobsAt, changedFiles, mergeBase, readAtSha, resolveSha } from "./git-access.ts"
 import { migrationAxis } from "./risk/migrations.ts"
 import { type Axis, axisFloor, raise, relevant, type RiskConfig } from "./risk/paths.ts"
 import { parseRequirement, regulatoryLabel, type Requirement } from "./risk/requirements.ts"
@@ -67,6 +67,7 @@ export const loadRiskConfig = (path = defaultConfigPath): RiskConfig => {
 export const readChangeSet = (cwd: string, base: string, head: string, config: RiskConfig): ChangeSet => {
   const baseSha = resolveSha(cwd, base)
   const headSha = resolveSha(cwd, head)
+  const forkSha = mergeBase(cwd, baseSha, headSha)
   const files = changedFiles(cwd, baseSha, headSha).map((file): ChangedFile => {
     const lines = file.status === "D" ? [] : addedLines(cwd, baseSha, headSha, file.path)
     if (basename(file.path) !== "package.json" && !config.entryPoints.includes(file.path)) {
@@ -76,7 +77,7 @@ export const readChangeSet = (cwd: string, base: string, head: string, config: R
       ...file,
       addedLines: lines,
       after: file.status === "D" ? undefined : readAtSha(cwd, headSha, file.path),
-      before: file.status === "A" ? undefined : readAtSha(cwd, baseSha, file.previousPath ?? file.path)
+      before: file.status === "A" ? undefined : readAtSha(cwd, forkSha, file.previousPath ?? file.path)
     }
   })
   return { base: baseSha, files, head: headSha }

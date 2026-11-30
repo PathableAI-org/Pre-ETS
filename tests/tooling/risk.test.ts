@@ -162,6 +162,23 @@ void describe("reading requirements from a revision", () => {
     assert.deepEqual(architecture?.reasons, ["packages/frontend/package.json: new dependency b"])
   })
 
+  void it("reads before at the merge base when base advanced with the same dependency", () => {
+    const pkg = (dependencies: string): string => `{"dependencies":{${dependencies}}}\n`
+    repo.git("checkout", "--quiet", "main")
+    repo.commit("package", { "packages/frontend/package.json": pkg("") })
+    repo.git("checkout", "--quiet", "-b", "diverged")
+    repo.git("checkout", "--quiet", "main")
+    repo.commit("base adds b", { "packages/frontend/package.json": pkg("\"b\":\"2.0.0\"") })
+    repo.git("checkout", "--quiet", "diverged")
+    repo.commit("branch adds b", { "packages/frontend/package.json": pkg("\"b\":\"2.0.0\"") })
+    const config = loadRiskConfig()
+    const changes = readChangeSet(repo.dir, "main", "HEAD", config)
+    const architecture = classifyRisk(changes, config, []).required.find((role) =>
+      role.role === "architecture-reviewer"
+    )
+    assert.deepEqual(architecture?.reasons, ["packages/frontend/package.json: new dependency b"])
+  })
+
   void it("reports a git mv as a rename with its previous path", () => {
     repo.commit("original", { "src/old-name.ts": "export const value = 1\nexport const other = 2\n" })
     const base = repo.git("rev-parse", "HEAD")

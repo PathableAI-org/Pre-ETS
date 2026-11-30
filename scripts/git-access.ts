@@ -97,6 +97,9 @@ export interface ChangedFileEntry {
   readonly status: "A" | "D" | "M" | "R"
 }
 
+/** The best common ancestor of revisions `a` and `b`. */
+export const mergeBase = (cwd: string, a: string, b: string): string => git(cwd, ["merge-base", a, b]).trim()
+
 /** Files changed on `head` since its merge base with `base`, with renames detected. */
 export const changedFiles = (cwd: string, base: string, head: string): readonly ChangedFileEntry[] =>
   lines(git(cwd, ["diff", "--name-status", "-M", "--no-color", `${base}...${head}`])).flatMap(
