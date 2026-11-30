@@ -154,10 +154,9 @@ to every engineering-plan task, because the plan decides module boundaries and p
 ### Implementation slices
 
 After the plan merges, the person runs `speckit-tasks` on the first implementation branch and hands the lead that branch
-with the first slice; `tasks.md` is part of the first slice's pull request, not a separate one. The loop never runs
-`speckit-specify`, `speckit-clarify`, `speckit-plan` or `speckit-tasks`. A slice's build step is the loop's implementer
-running `speckit-implement` on the slice branch; the lead keeps that skill's Lead steps (the file count, the
-evidence-only commit and the push). Each slice is one task:
+with the first slice; `tasks.md` is part of the first slice's pull request, not a separate one. The loop runs no Spec Kit
+command that writes Spec Kit artifacts, with one exception: a slice's build step is the loop's implementer running
+`speckit-implement` on the slice branch, and the lead keeps that skill's Lead steps. Each slice is one task:
 
 - **One decision.** The slice carries one reviewable decision.
 - **Size.** It follows the size rule at the top of this guide
