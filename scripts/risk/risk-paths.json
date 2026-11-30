@@ -154,13 +154,15 @@
     "reason": "telemetry attribute or exporter",
     "paths": ["packages/*/src/**"],
     "patterns": [
-      "\\bannotateCurrentSpan\\s*\\(",
-      "\\bannotateSpans\\s*\\(",
-      "\\bannotateLogs\\s*\\(",
-      "\\b[sS]pan\\w*\\??\\.setAttributes?\\s*\\(",
-      "\\battributes\\s*:",
+      "\\bannotateCurrentSpan\\b(?=\\s*\\()",
+      "\\bannotateSpans\\b(?=\\s*\\()",
+      "\\bannotateLogs\\w*(?=\\s*\\()",
+      "(?:\\bgetActiveSpan\\(\\)|\\b\\w*[sS]pan\\w*)\\s*\\??\\s*\\.\\s*(?:setAttributes?|attribute|addEvent|event)\\b(?=\\s*\\()",
+      "\\b(?:withSpan|makeSpan\\w*|useSpan|startSpan|startActiveSpan|Effect\\.fn)\\s*\\(\\s*[\\\"'`][^\\\"'`]*[\\\"'`]\\s*,\\s*\\{[^}]*?\\battributes\\b",
+      "\\battributes\\s*:\\s*\\{[^}]*?[\\\"'`][\\w-]+\\.[\\w.-]+[\\\"'`]",
       "\\bresourceAttributes\\b",
-      "\\w*Exporter\\b"
+      "\\b\\w*(?:Span|Trace|LogRecord|Log|Metric)Exporter\\b",
+      "\\bOTLP\\w*Exporter\\b"
     ]
   },
   "migrations": {

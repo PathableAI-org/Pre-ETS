@@ -39,28 +39,53 @@ void describe("risk classification of a change set", () => {
 })
 
 void describe("telemetry reversibility floor by added line", () => {
-  const table: readonly (readonly [string, string])[] = [
-    ["R3", "yield* Effect.annotateCurrentSpan(\"preets.visit.id\", id)"],
-    ["R3", "span.setAttribute(\"preets.tenant\", alias)"],
-    ["R3", "Effect.withSpan(\"Visit.create\", { attributes: { \"preets.visit.id\": id } })"],
-    ["R3", "spanProcessor: new BatchSpanProcessor(new OTLPTraceExporter({ url }))"],
-    ["R3", "resourceAttributes: { \"service.name\": \"backend\" }"],
-    ["R3", "Effect.annotateLogs(\"preets.visit.id\", id)"],
-    ["R1", "export const listReports = Effect.fn(\"Report.list\")(function* () {})"],
-    ["R1", "el.setAttribute(\"aria-expanded\", \"true\")"],
-    ["R1", "// Unlike withSpan, this helper only formats dates."],
-    ["R1", " * Calls annotateCurrentSpan once."]
+  const table: readonly (readonly [string, readonly string[]])[] = [
+    ["R3", ["trace.getActiveSpan()?.setAttribute(\"preets.visit.id\", id)"]],
+    ["R3", ["currentSpan.setAttribute(\"preets.tenant\", alias)"]],
+    ["R3", ["span", "  .setAttribute(\"preets.tenant\", alias)"]],
+    ["R3", ["yield* span.attribute(\"preets.visit.id\", id)"]],
+    ["R3", ["span.event(\"visit.created\", now, { \"preets.visit.id\": id })"]],
+    ["R3", ["yield* Effect.annotateCurrentSpan(\"preets.visit.id\", id)"]],
+    ["R3", ["Effect.annotateLogsScoped({ \"preets.visit.id\": id })"]],
+    ["R3", ["Effect.withSpan(\"Visit.create\", { attributes })"]],
+    ["R3", ["Effect.withSpan(\"Visit.create\", {", "  attributes: { \"preets.visit.id\": id }", "})"]],
+    ["R3", ["attributes: { \"preets.visit.id\": id },"]],
+    ["R3", ["resourceAttributes: { \"service.name\": \"backend\" }"]],
+    ["R3", ["spanProcessor: new BatchSpanProcessor(new OTLPTraceExporter({ url }))"]],
+    ["R3", ["new SimpleSpanProcessor(new ConsoleSpanExporter())"]],
+    ["R1", ["export const listReports = Effect.fn(\"Report.list\")(function* () {})"]],
+    ["R1", ["el.setAttribute(\"aria-expanded\", \"true\")"]],
+    ["R1", ["control.setAttribute(\"aria-describedby\", id)"]],
+    ["R1", ["// Unlike withSpan, this helper only formats dates."]],
+    ["R1", [" * Calls annotateCurrentSpan once."]],
+    ["R1", ["attributes: Schema.Record(Schema.String, Schema.String),"]],
+    ["R1", ["const ReportExporter = Layer.succeed(Exporter, exporter)"]]
   ]
-  for (const [floor, line] of table) {
-    void it(`${floor} for ${line}`, () => {
+  for (const [floor, lines] of table) {
+    void it(`${floor} for ${lines.join(" / ")}`, () => {
       const changes: ChangeSet = {
         base: "base",
-        files: [{ addedLines: [line], path: "packages/backend/src/foo.ts", status: "M" }],
+        files: [{ addedLines: lines, path: "packages/backend/src/foo.ts", status: "M" }],
         head: "head"
       }
       assert.equal(classifyRisk(changes, loadRiskConfig(), []).reversibility.floor, floor)
     })
   }
+
+  void it("reports the balanced annotateCurrentSpan match", () => {
+    const changes: ChangeSet = {
+      base: "base",
+      files: [{
+        addedLines: ["yield* Effect.annotateCurrentSpan(\"preets.visit.id\", id)"],
+        path: "packages/backend/src/foo.ts",
+        status: "M"
+      }],
+      head: "head"
+    }
+    assert.deepEqual(classifyRisk(changes, loadRiskConfig(), []).reversibility.reasons, [
+      "packages/backend/src/foo.ts: telemetry attribute or exporter (annotateCurrentSpan)"
+    ])
+  })
 })
 
 void describe("reading requirements from a revision", () => {
