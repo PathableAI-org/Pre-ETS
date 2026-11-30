@@ -11,8 +11,9 @@ verifier, unless a feature-specific exception is approved). Steps 3 and 5 name t
 Affected artifacts: docs/engineering/git-workflow.md, docs/engineering/verification-harness.md,
 .github/PULL_REQUEST_TEMPLATE/*, .github/ISSUE_TEMPLATE/delivery.md, .github/instructions/*review*.instructions.md,
 the grilling skill, scripts/classify.ts and scripts/risk/ (same pull request).
-Follow-up: delete the risk:high, risk:standard, and risk:light labels; the orchestration loop and the retirement of
-the tier-based skills and gates follow in later pull requests.
+Follow-up: delete the risk:standard and risk:light labels. Keep risk:high, which the ready hook's fix gate still
+reads, until the later pull request that retires that hook; the orchestration loop and the retirement of the
+tier-based skills and gates follow in later pull requests.
 -->
 
 # Pre-ETS Constitution

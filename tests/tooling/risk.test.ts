@@ -38,6 +38,31 @@ void describe("risk classification of a change set", () => {
   }
 })
 
+void describe("telemetry reversibility floor by added line", () => {
+  const table: readonly (readonly [string, string])[] = [
+    ["R3", "yield* Effect.annotateCurrentSpan(\"preets.visit.id\", id)"],
+    ["R3", "span.setAttribute(\"preets.tenant\", alias)"],
+    ["R3", "Effect.withSpan(\"Visit.create\", { attributes: { \"preets.visit.id\": id } })"],
+    ["R3", "spanProcessor: new BatchSpanProcessor(new OTLPTraceExporter({ url }))"],
+    ["R3", "resourceAttributes: { \"service.name\": \"backend\" }"],
+    ["R3", "Effect.annotateLogs(\"preets.visit.id\", id)"],
+    ["R1", "export const listReports = Effect.fn(\"Report.list\")(function* () {})"],
+    ["R1", "el.setAttribute(\"aria-expanded\", \"true\")"],
+    ["R1", "// Unlike withSpan, this helper only formats dates."],
+    ["R1", " * Calls annotateCurrentSpan once."]
+  ]
+  for (const [floor, line] of table) {
+    void it(`${floor} for ${line}`, () => {
+      const changes: ChangeSet = {
+        base: "base",
+        files: [{ addedLines: [line], path: "packages/backend/src/foo.ts", status: "M" }],
+        head: "head"
+      }
+      assert.equal(classifyRisk(changes, loadRiskConfig(), []).reversibility.floor, floor)
+    })
+  }
+})
+
 void describe("reading requirements from a revision", () => {
   const repo = sampleRepo()
   after(repo.remove)

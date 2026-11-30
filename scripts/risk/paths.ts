@@ -37,6 +37,15 @@ export interface Rule {
 export const matchesAny = (path: string, globs: readonly string[]): boolean =>
   globs.some((glob) => matchesGlob(path, glob))
 
+/** The first text matched by any pattern, with whitespace collapsed to single spaces. */
+export const firstMatch = (text: string, patterns: readonly string[], flags: string): string | undefined => {
+  for (const pattern of patterns) {
+    const found = new RegExp(pattern, flags).exec(text)?.[0]
+    if (found !== undefined) return found.replaceAll(/\s+/g, " ").trim()
+  }
+  return undefined
+}
+
 const pathsOf = (file: PathFile): readonly string[] =>
   file.previousPath === undefined ? [file.path] : [file.path, file.previousPath]
 

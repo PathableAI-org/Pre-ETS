@@ -151,20 +151,16 @@
     }
   ],
   "telemetry": {
-    "reason": "telemetry signal or attribute",
+    "reason": "telemetry attribute or exporter",
     "paths": ["packages/*/src/**"],
     "patterns": [
-      "\\bannotateCurrentSpan\\b",
-      "\\bannotateSpans\\b",
-      "\\bannotateLogs\\b",
-      "\\bwithSpan\\b",
-      "\\bEffect\\.fn\\s*\\(\\s*[\"'`]",
-      "\\bsetAttributes?\\s*\\(",
-      "\\bstartActiveSpan\\b",
-      "\\bstartSpan\\b",
-      "\\bMetric\\.",
+      "\\bannotateCurrentSpan\\s*\\(",
+      "\\bannotateSpans\\s*\\(",
+      "\\bannotateLogs\\s*\\(",
+      "\\b[sS]pan\\w*\\??\\.setAttributes?\\s*\\(",
+      "\\battributes\\s*:",
       "\\bresourceAttributes\\b",
-      "\\bExporter\\b"
+      "\\w*Exporter\\b"
     ]
   },
   "migrations": {

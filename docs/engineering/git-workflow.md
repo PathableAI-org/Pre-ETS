@@ -44,8 +44,9 @@ floors:
 - **Data.** D3 for the participant-record modules it lists, D2 for the identity modules (authentication and
   sessions), and D1 for `packages/backend/`, `packages/domain/`, tenant configuration, and frontend Server Actions and
   route handlers. D0 otherwise.
-- **Reversibility.** R3 for a change to an observability module, and for added code in `packages/*/src/` that emits
-  or annotates a telemetry signal (a span, span or log annotation, metric, or exporter). R3 for every migration change:
+- **Reversibility.** R3 for a change to an observability module, and for added code in `packages/*/src/` that sets
+  a telemetry attribute (a span or log annotation, span attributes, or resource attributes) or names an exporter.
+  Comment lines and span names alone do not count. R3 for every migration change:
   a migration that is destructive, removed, or renamed is one-way, and every other migration has no down path, because
   the repository's migrations are forward-only, as the
   [migrations README](../../packages/backend/migrations/README.md) sets out. R2 for configuration schemas and exported

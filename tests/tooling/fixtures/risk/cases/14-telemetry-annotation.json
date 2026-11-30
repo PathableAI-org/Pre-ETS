@@ -20,7 +20,7 @@
     "reversibility": {
       "floor": "R3",
       "reasons": [
-        "packages/backend/src/foo.ts: telemetry signal or attribute (annotateCurrentSpan)"
+        "packages/backend/src/foo.ts: telemetry attribute or exporter (annotateCurrentSpan()"
       ]
     },
     "blastRadius": {
