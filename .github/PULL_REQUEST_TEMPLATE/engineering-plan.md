@@ -35,16 +35,59 @@ above the floor. An R3 line names the irreversible change. Policy: docs/engineer
 - Public contracts and error ownership:
 - Evidence at each module boundary:
 - Telemetry added for verification, and facts deliberately not emitted:
-- Implementation slices, with estimated hand-written files and the claims each advances:
+- Implementation slices, with estimated counted files and the claims each advances:
 
 Contributes to #<issue>. This pull request does not close the issue.
+
+## Evidence
+
+<!-- Fixed format, line for line: docs/engineering/orchestration.md, "Evidence section". The lead fills it from the final round. -->
+
+Risk: floors R? B? D?, required: <reviewers>
+Checker: final pass green on <short SHA>
+Procedure: <verifier, UX reviewer or checker> <result>, or not a feature
+Reviews: <reviewers run>; <n> rounds
+
+| Reviewer | ID | Severity | Closure | Summary |
+| -------- | -- | -------- | ------- | ------- |
+|          |    |          |         |         |
+
+Classifier:
+
+<details>
+<summary>pnpm classify</summary>
+
+```json
+```
+
+</details>
+
+Approved claims:
+
+<!-- When the verifier ran, keep the next block. -->
+
+Claims (when the verifier ran):
+
+| Claim | Result | Evidence | Limits |
+| ----- | ------ | -------- | ------ |
+|       |        |          |        |
+
+Telemetry rows:
+Verified SHA:
+Forbidden data observed:
+
+Step-ups:
+Lead edits:
+Stops for the person:
+
+Use `Closes #<issue>` only when this pull request satisfies the issue. Otherwise use `Contributes to #<issue>`.
 
 ## Validation
 
 - [ ] `contracts/modules.md` covers every affected public module
 - [ ] Proposed external APIs were checked against installed declarations
 - [ ] `contracts/telemetry.md` covers every telemetry-channel observation and emits no forbidden data class
-- [ ] Each implementation slice is one decision, vertical, and about 15 hand-written files at most or says why
+- [ ] Each implementation slice is one decision, vertical, and within the size rule (about 10 counted files, about 20 at most) or says why
 - [ ] `quickstart.md` records the planned execution mapping, not executed results
 - [ ] Local formatting check, or the reason it was not run
 

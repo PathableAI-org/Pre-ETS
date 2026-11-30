@@ -116,9 +116,59 @@ Pull requests and issues opened before the matrix use tiers. Read **High** as ve
 A task run through the loop branches from current `origin/main` as `<type>/<short-slug>`, using its Conventional Commit
 type. Do not put the GitHub issue number in the branch name; name the issue in the pull request title and body.
 
+Spec Kit features name their branches as [Spec Kit branches](#spec-kit-branches) sets out.
+
+## Spec Kit features
+
+Spec Kit stays as optional planning for one delivery issue. Each phase is its own task and its own pull request, run
+through the [orchestration loop](orchestration.md) and branched from current `origin/main` after the previous phase's
+pull request merges. Verifier-required work has a specification pull request, then an engineering-plan pull request,
+then one pull request per implementation slice. Other behavior has one combined specification-and-plan pull request
+(the specification template, no `contracts/telemetry.md`), then one pull request per slice. Verifier-required work
+combines specification and plan only as the maintainer's explicit choice, recorded in the pull request body. No stack
+is used unless the person approves one ([Approved stacks](#approved-stacks)).
+
+| Pull request         | Reviewer                        | Typical artifacts                                                                                     | Approval means                                                           |
+| -------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Specification        | Stakeholder or product reviewer | `spec.md`, `verification.md`, specification checklist                                                 | Expectations, observations, and verification obligations are defined     |
+| Engineering plan     | Architect or technical reviewer | `plan.md`, `contracts/modules.md`, `contracts/telemetry.md`, `quickstart.md`, supporting design notes | The architecture, telemetry, and slices are a fit for that specification |
+| Implementation slice | Engineer or quality reviewer    | Code, instrumentation, tests, evidence for one planned slice                                          | The slice matches the approved specification and plan                    |
+
+The specification pull request does not introduce module structure, public types, or telemetry names. The plan does
+not redefine acceptance criteria. `tasks.md` is generated on the first implementation branch, after the plan merges,
+and is not a separate pull request. [The verification harness](verification-harness.md) owns how telemetry is planned
+and each slice verified.
+
+### Implementation slices
+
+Each slice is one task:
+
+- **One decision.** The slice carries one reviewable decision.
+- **Size.** It follows the size rule at the top of this guide
+  ([Git and pull request workflow](#git-and-pull-request-workflow)), with lockfiles and generated output listed
+  separately. When no coherent stopping point exists below about 20, the plan and the pull request body say why. Do not
+  split one decision only to meet the number.
+- **Vertical.** It passes CI, `pnpm check:unused`, and `pnpm check:health` on its own. A public contract lands with its
+  first consumer and evidence.
+- **Verified by the loop.** Its approved claims are the slice's claim IDs, procedure, telemetry rows, and public
+  signatures from the merged artifacts, so starting it needs no new approval
+  ([claims](orchestration.md#claims)). The person approves the claims and contracts by approving the specification
+  and plan pull requests.
+
+If the planned slices cannot meet these rules, correct the plan through [Corrections](#corrections) rather than letting
+a slice grow.
+
+### Spec Kit branches
+
 Spec Kit allocates the feature number and creates the specification branch as `{number}-{slug}`, and that number must
-match `specs/{number}-{slug}/`. An approved stack's later branches keep the same number so branch validation still
-finds that directory. Before planning, tasks, or implementation, set `SPECIFY_FEATURE_DIRECTORY` to
+match `specs/{number}-{slug}/`. The plan branch is `{number}-{slug}-plan`, the first slice is `{number}-{slug}-impl`,
+and each further slice is `{number}-{slug}-impl-<slice>` with the slice ID from `plan.md`. Each later branch is created
+from updated `origin/main` once the previous pull request has merged, keeping the feature number and
+`specs/{number}-{slug}/` so branch validation finds the directory. Do not call `speckit.git.feature` for later
+branches. Do not put the GitHub issue number in a branch name, because the sequences differ; name the issue in the
+title and body.
+
+Before planning, tasks, or implementation, set `SPECIFY_FEATURE_DIRECTORY` to
 `specs/{number}-{slug}`. Spec Kit resolves the feature directory from that variable or from `.specify/feature.json`,
 which is per checkout and not committed. Set the variable again when resuming in another worktree or switching
 features, so a missing or stale `feature.json` cannot point at a different spec.

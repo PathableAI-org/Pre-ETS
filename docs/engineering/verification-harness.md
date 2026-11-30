@@ -11,7 +11,7 @@ application did. Telemetry is designed in for verification rather than added aft
 
 ## Telemetry follows verification
 
-Each phase adds one layer. A loop task has no phases: its telemetry contract rows come from the plan, or from the task's
+Each phase adds one layer. A loop task outside Spec Kit has no phases: its telemetry contract rows come from the plan, or from the task's
 approved [claims](#claims), as the [constitution](../../.specify/memory/constitution.md) sets.
 
 | Phase            | Artifact                 | Adds                                                                                                       |

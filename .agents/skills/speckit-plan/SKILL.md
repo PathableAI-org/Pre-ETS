@@ -125,12 +125,13 @@ implements the observed behavior.
 
 ### 7. Implementation slices
 
-Divide implementation into slices in `plan.md`. Each slice is one stacked pull request carrying
-one reviewable decision, with about 15 hand-written files at most; lockfiles and generated output
+Divide implementation into slices in `plan.md`. Each slice is one task and one pull request carrying
+one reviewable decision, within the size rule in `docs/engineering/git-workflow.md` (about 10 counted files,
+about 20 at most); lockfiles and generated output
 are listed separately. Each slice is vertical: it passes typecheck, lint, `pnpm check:unused`,
 and `pnpm check:health` on its own, and each public contract lands with its first consumer and its
 evidence. Assign every module contract, telemetry row, and claim ID to a slice, and order slices
-so each builds on merged or lower-stack work. When no coherent stopping point exists near the
+so each builds on merged work. When no coherent stopping point exists near the
 size limit, state why. The final slice that satisfies the issue's completion evidence is the only
 one that may close the issue.
 
@@ -306,6 +307,6 @@ assigned to an implementation slice, proposed external APIs were
 checked against installed declarations, module evidence is claim-based, and
 `quickstart.md` operationalizes the approved feature verification plan. No unresolved
 product decision may be hidden as an implementation assumption. Follow
-`docs/engineering/orchestration.md`: the engineering-plan pull request opens through
-the orchestration loop from the specification branch. Generate tasks only after it adds the
-implementation branch.
+`docs/engineering/git-workflow.md#spec-kit-features`: the engineering plan is its own task from updated
+`origin/main` after the specification merges, on the `{number}-{slug}-plan` branch, and its pull request opens
+through the orchestration loop. Generate tasks only on the first implementation branch, after the plan merges.

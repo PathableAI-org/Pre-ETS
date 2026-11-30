@@ -24,7 +24,8 @@ and [each role's model and effort and when it steps up](../../../docs/engineerin
 
 ## Start
 
-From the person, take the task: a delivery issue number, part of one, or quoted text.
+From the person, take the task: a delivery issue number, part of one, a Spec Kit phase or slice of one
+([Spec Kit features](../../../docs/engineering/git-workflow.md#spec-kit-features)), or quoted text.
 
 1. Read the task, and its parent issue when it is a child issue. Confirm the outcome, what is in scope, the exclusions
    and the requirement IDs are present. When one is missing, stop and ask; never write scope yourself.
@@ -34,7 +35,7 @@ From the person, take the task: a delivery issue number, part of one, or quoted 
    lacks from its acceptance criteria and stop once for the person's approval before implementation, as
    [Claims](../../../docs/engineering/orchestration.md#claims) sets: a feature's manual procedure; numbered claims plus
    one per irreversible change when the verifier will be required; and any telemetry rows, client-component reason and
-   new public signature. A docs or tooling task with none of these does not stop. At approval write the approved claims
+   new public signature. A docs or tooling task with none of these does not stop. A Spec Kit slice carries its claims as approved from the merged artifacts; copy them into the claims file without stopping. At approval write the approved claims
    to `<scratchpad>/claims-<task>.md`, pass that path in the `claims` field (verifier, scope, code and architecture reviewers only), pass only the procedure section of it
    (its steps and expected observations) in the `procedure` field, and copy the file into the pull request body's
    `Approved claims:` at push. The file lives in your scratchpad until push; when you resume the task in a new session

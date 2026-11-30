@@ -23,22 +23,18 @@ observability tasks it actually requires. Do not manufacture one test per operat
 force a fixed suite. Do not omit evidence merely because the core template calls tests
 optional.
 
-## Slices and verification handoff
+## Slices and loop handoff
 
 Group tasks under the implementation slices from `plan.md`, in slice order. Each slice's
 tasks implement its module contracts, its telemetry rows from `contracts/telemetry.md`, and
 the evidence for its claim IDs. Do not move work between slices; a slice that cannot be
-completed as planned is a plan correction. End each slice with these tasks:
+completed as planned is a plan correction. End each slice with one task:
 
-1. Run the repository checks, commit, and push the slice as a draft pull request.
-2. Request verification from the verification session with the branch, pushed SHA, slice
-   ID, claim IDs, and `quickstart.md` sections, as described in
-   `docs/engineering/verification-harness.md`.
-3. Address the report, repeat verification as needed, and summarize the final report in
-   `quickstart.md` and the pull request before marking it ready. Commit the summary as an
-   evidence-only commit that changes only the `quickstart.md` execution results, so it needs
-   no new verification, and name the verified SHA in the pull request body. Any other change
-   after the verified SHA, including to `quickstart.md` steps, needs a new verification request.
+Hand the slice to the lead as its own loop task
+(`docs/engineering/orchestration.md`, the `orchestrate` skill), naming the delivery issue, the slice ID, its claim
+IDs, telemetry rows and `quickstart.md` sections. The lead implements it through the loop's implementer and
+checker, runs its reviews and verification on the local head, records the final results in `quickstart.md`, and
+pushes one pull request ready for review. No draft push and no verification session.
 
 Instrumentation tasks name the telemetry row they implement. They never add durable tests
 that assert telemetry output.

@@ -112,6 +112,8 @@ implementation:
 - any telemetry contract rows (signal, attributes, allowed data classes), client-component reason
   ([Principle IV](../../.specify/memory/constitution.md)) and new public signature the task needs.
 
+A Spec Kit implementation slice already carries them as approved: its claim IDs and manual procedure come from the merged `verification.md` and `quickstart.md`, its telemetry rows from `contracts/telemetry.md` and its public signatures from `contracts/modules.md` ([Spec Kit features](git-workflow.md#spec-kit-features)).
+
 The lead drafts what the task lacks from its acceptance criteria and stops once for the approval. A task with none of
 these items to approve, such as a docs or tooling change, does not stop. At approval the lead writes the approved claims
 to `<scratchpad>/claims-<task>.md`, passes that path in the `claims` field of the requests
@@ -465,6 +467,7 @@ request.
 | Local review, replies only         | Decided 2026-11-30. Every review runs on local commits before the first push and replies to the lead only; no git notes and no pull request comments between roles                                                                                                                                               |
 | Evidence section                   | Decided 2026-11-30. A fixed format in every pull request body: one row per finding, the final classifier JSON, and a Claims table when the verifier ran, so the guidance retrospective can read it ([Evidence section](#evidence-section))                                                                       |
 | Claims approval                    | Decided 2026-11-30. One stop approves the manual procedure, the verifier's claims and the plan-held items before implementation, only when the task has something to approve; kept in a claims file during the rounds and recorded as `Approved claims:` in the pull request body after push ([Claims](#claims)) |
+| Spec Kit as separate tasks         | Decided 2026-11-30. Specification, plan and each slice are separate one-pull-request loop tasks from main; no stack without approval ([Spec Kit features](git-workflow.md#spec-kit-features))                                                                                                                    |
 | Review rounds and stop points      | Decided 2026-11-30. Repeat rounds review only what changed; scope findings are advisory; a blocking finding open in round three, or one needing a design trade-off, stops for the person ([Stop points](#stop-points))                                                                                           |
 | Defects found along the way        | Decided 2026-11-30. An unrelated defect becomes a filed bug issue, never a finding on the pull request                                                                                                                                                                                                           |
 | Agent merge and ready              | Decided 2026-11-30. An agent merges only when a person asks after approving the current head; auto-merge stays denied. Pull requests are created ready, or marked ready again after a draft, with no gate                                                                                                        |

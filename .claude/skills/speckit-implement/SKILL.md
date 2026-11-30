@@ -17,12 +17,14 @@ disable-model-invocation: false
 # Pre-ETS slice-scoped implementation
 
 Apply these rules throughout the wrapped implementation workflow. They limit one run to one implementation
-slice from `plan.md`, as described in the plan's slice list.
+slice from `plan.md`, as described in the plan's slice list. A run is the implementation step of one slice's loop
+task, run by the lead or the loop's implementer; commits, reviews, verification and the push are the lead's, as
+Orchestration sets.
 
 ## Resolve the current slice
 
 Before loading `tasks.md`, read the current branch with `git branch --show-current` and the implementation slices
-in `plan.md`. Branch names follow `docs/engineering/git-workflow.md#branches`:
+in `plan.md`. Branch names follow `docs/engineering/git-workflow.md#spec-kit-branches`:
 
 - `{number}-{slug}-impl` is the first slice listed in `plan.md`.
 - `{number}-{slug}-impl-<slice>` is the slice whose ID is `<slice>`.
@@ -46,34 +48,30 @@ infer a slice from unchecked tasks.
 
 ## File count before handoff
 
-In the slice's commit-and-push task, count files after committing and before pushing. First confirm the worktree
+Before the lead pushes, count files after committing. First confirm the worktree
 is clean (`git status --porcelain` prints nothing), so no staged, unstaged, or untracked change escapes the count.
-Then list the files the slice changes against its base branch with `git diff --name-only <base>...HEAD`, where
-`<base>` is the branch below this one in the stack. Count hand-written files, and list lockfile changes and
-generated output separately. Compare the count with the slice's estimate in `plan.md` and the limit of about 15
-hand-written files. When the count exceeds either without a reason that `plan.md` already states, stop before
-pushing and report it as a plan correction. Otherwise record the count, and any reason `plan.md` gives, for the
-pull request body.
+Then list the files the slice changes with `git diff --name-only origin/main...HEAD`. Count files by the size rule in `docs/engineering/git-workflow.md`, and
+list lockfile changes and generated output separately. Compare the count with the slice's estimate in `plan.md` and
+the size rule (about 10 counted files, about 20 at most). When the count is over about 20, or over the estimate
+without a reason that `plan.md` already states, stop before pushing and report it as a plan correction. Otherwise
+record the count, and any reason `plan.md` gives, for the pull request body.
 
-## Verification handoff and stop
+## Loop handoff and stop
 
-The slice ends with its verification-handoff tasks from `tasks.md`: run the repository checks, commit, and push the
-slice as a draft pull request; verification and review run through the orchestration loop
-([Orchestration](../../../docs/engineering/orchestration.md));
-then address the findings and record the final results in `quickstart.md` and the
-pull request. Wait for each review before continuing. Do not proceed while a requested review is outstanding.
-The slice passes when the loop's reviews are clean and the person approves.
+The slice's checks, commit, reviews and verification run through the orchestration loop on the local head
+([Orchestration](../../../docs/engineering/orchestration.md)). There is no draft push and no verification session; the lead
+pushes one pull request ready for review after a clean round.
 A result that needs a limitation not already approved in `verification.md` or `plan.md` is a correction for the
 owning phase; stop and report it rather than naming a new limitation in the pull request.
 
-Record the final report in `quickstart.md` as an evidence-only commit. Before pushing it, confirm that
+Record the final report in `quickstart.md` as an evidence-only commit, committed before the push. Before pushing, confirm that
 `git diff <verified-SHA>..HEAD` touches only the feature's `quickstart.md` execution results; such a commit needs no
 new verification. Name the verified SHA in the pull request body. Any other change after the verified SHA, including
 application code, instrumentation, tests, run instructions, or `quickstart.md` steps, needs a new verification
 request.
 
-After the final report is recorded, stop. Do not create the next slice's branch, start its tasks, or mark the
-pull request ready unless the user asks.
+After the final results are recorded, stop. The next slice is a new task, started from updated `origin/main` after
+this slice's pull request merges.
 
 
 ## User Input

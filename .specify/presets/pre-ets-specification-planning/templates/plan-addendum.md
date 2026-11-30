@@ -32,10 +32,10 @@ adds, and the facts deliberately not emitted with how each is verified instead. 
 
 ### Phase 7 — Implementation slices
 
-| Slice | Decision a reviewer accepts | Contracts and modules         | Telemetry rows | Claim IDs advanced     | Est. hand-written files |
-| ----- | --------------------------- | ----------------------------- | -------------- | ---------------------- | ----------------------- |
-| [S1]  | [One reviewable decision]   | [From `contracts/modules.md`] | [T-001]        | [V-001, partial V-002] | [≤ ~15, or the reason]  |
+| Slice | Decision a reviewer accepts | Contracts and modules         | Telemetry rows | Claim IDs advanced     | Est. counted files             |
+| ----- | --------------------------- | ----------------------------- | -------------- | ---------------------- | ------------------------------ |
+| [S1]  | [One reviewable decision]   | [From `contracts/modules.md`] | [T-001]        | [V-001, partial V-002] | [≤ ~20 counted, or the reason] |
 
 [Each slice is vertical: it passes the repository checks on its own, and each public contract lands with its first
-consumer and its evidence. Explain the order and any slice that cannot stay near 15 hand-written files. See
-`docs/engineering/git-workflow.md`.]
+consumer and its evidence. Explain the order and any slice above about 20 counted files. See
+`docs/engineering/git-workflow.md#implementation-slices`.]
