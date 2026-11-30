@@ -115,7 +115,8 @@ since: <40-character SHA it reviewed last round, or none>
 ```
 
 Scope reviewer, security reviewer and architecture reviewer: the same fields, plus
-`task: <delivery issue URL or number (a child issue's parent is read from it); with no issue, the person's task text quoted verbatim>`.
+`task: <delivery issue URL or number (a child issue's parent is read from it), and the person's bounded task text quoted verbatim when the task is only part of the issue; with no issue, the task text quoted verbatim>`.
+The scope reviewer also gets `claims: <path to the approved claims file, or none>`.
 
 UX reviewer:
 

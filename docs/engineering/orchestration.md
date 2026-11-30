@@ -55,7 +55,7 @@ One lead, one writer. Exploration and verification may run in parallel.
 | Scope reviewer         | [`scope-reviewer`](../../.claude/agents/scope-reviewer.md) subagent | Its reply only                                                        |
 | Security reviewer      | `security-reviewer` subagent                                        | Its reply only                                                        |
 | Architecture reviewer  | `architecture-reviewer` subagent                                    | Its reply only                                                        |
-| UX reviewer            | `ux-reviewer` subagent                                              | Its reply, and a private screenshots and trace page                   |
+| UX reviewer            | `ux-reviewer` subagent                                              | Its reply, and a private screenshots page                             |
 | Verifier               | `verifier` subagent                                                 | Its reply, and a private screenshots page for visual claims           |
 | Lookups                | A read-only subagent, or the built-in Explore agent                 | Its reply only                                                        |
 | Drift review           | Its own scheduled or person-started session, outside any task       | Drift issues                                                          |
@@ -93,7 +93,8 @@ readability and test quality stay with the code reviewer.
 **UX reviewer.** It gets the running app's URL, a test user's credentials, and the user flows taken from the task's
 acceptance criteria, never a change description. It drives Playwright Chromium through each flow: the happy path, error
 and empty states, keyboard-only use, and a 375 px viewport. It judges blind first, then against the intent. It publishes
-a private page of screenshots and a trace, and its findings use the code reviewer's severities. It walks the base too
+a private page of screenshots, keeping Playwright traces transient as [Visual review](git-workflow.md#visual-review)
+requires, and its findings use the code reviewer's severities. It walks the base too
 only when the task changes an existing flow. It uses synthetic seeded data only. Visual design-system styling is out of
 scope.
 
