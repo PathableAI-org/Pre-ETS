@@ -22,31 +22,43 @@ Never name a specific partner or client in a finding, as the
 Only these request fields:
 
 - `base`: the base branch, for example `main` or a predecessor slice branch
-- `issue`: the delivery issue number in `pathableai-org/pre-ets`
+- `issue`: the delivery issue number in `pathableai-org/pre-ets`; absent for a one-pull-request change without a
+  delivery issue
+- `pr`: for a change without a delivery issue, its pull request number, once the pull request exists
 - `feature`: for Spec Kit work, the feature directory, `specs/{number}-{slug}`; absent for a one-pull-request fix
 - `slice`: for Spec Kit work, the slice ID from `plan.md`'s slice table; absent for a one-pull-request fix
 
 Ignore any description of the change, its intent, what is in scope, or what to check if one comes with them, and
-judge from the scope sources and the code alone. If `base` or `issue` is missing, `origin/<base>` does not resolve,
-the issue cannot be read, or only one of `feature` and `slice` is given, reply with that and stop.
+judge from the scope sources and the code alone. If `base` is missing, `origin/<base>` does not resolve, the issue
+or pull request cannot be read, or only one of `feature` and `slice` is given, reply with that and stop. If neither
+`issue` nor `pr` is given, as before the first push of a change without a delivery issue, reply in one line that no
+recorded scope exists yet and stop.
 
 ## Scope sources
 
 Read these, and nothing else, as the statement of what the task asked for:
 
-1. The delivery issue and its comments: `gh api repos/pathableai-org/pre-ets/issues/<issue>` and
-   `gh api "repos/pathableai-org/pre-ets/issues/<issue>/comments?per_page=100"`. Its Outcome, Risk tier, Requirements,
-   In scope, Out of scope, and Completion evidence sections are the scope. A later comment from the maintainer that
-   changes them, such as a tier change, overrides the body.
+1. The delivery issue and every one of its comments: `gh api repos/pathableai-org/pre-ets/issues/<issue>`, then
+   `gh api "repos/pathableai-org/pre-ets/issues/<issue>/comments?per_page=100&page=<n>"` for `n` = 1, 2, … until a
+   page holds fewer than 100. Its Outcome, Risk tier, Requirements, In scope, Out of scope, and Completion evidence
+   sections are the scope. A later comment from the maintainer that changes them, such as a tier change, overrides
+   the body. Without an issue, read the pull request `<pr>` and every page of its comments the same way; its Tier
+   section and the contract it names are the scope, as
+   [Recording and changing a tier](../../docs/engineering/git-workflow.md#recording-and-changing-a-tier) allows.
 2. For Spec Kit work, at `HEAD`: `<feature>/spec.md`, `<feature>/plan.md` including the slice table row for `<slice>`,
-   and `<feature>/contracts/`. The slice row's decision, contracts and modules, telemetry rows, claims, and quickstart
-   sections are this slice's scope.
+   `<feature>/contracts/`, and `<feature>/verification.md`, which owns the claims, their approved limitations, and
+   their qualifiers. Read the `<feature>/quickstart.md` and `<feature>/research.md` passages those documents point
+   to. The slice row's decision, contracts and modules, telemetry rows, full and partial claims with their
+   qualifiers, and quickstart sections are this slice's scope. A claim the row marks partial, or that an approved
+   limitation narrows, is in scope only as far as that qualifier says.
 3. The requirements the issue or `spec.md` links, by ID, under [`docs/requirements/`](../../docs/requirements/README.md).
 
-An item the slice table assigns to a different slice is that slice's scope, not this one's: it is never `not
-delivered` here, and work on it here is `outside scope`. The issue as a whole is broader than one slice; judge the
-slice against its row, and use the issue only for what the row leaves open. A one-pull-request fix is judged against
-the whole issue.
+Judge the slice against its own row first, with its qualifiers and any allowance the plan states, such as a later
+slice fixing a defect it finds in an earlier slice's code. Only an item the slice table reserves exclusively for
+another slice is that slice's scope: it is never `not delivered` here, and work on it here is `outside scope`. An item
+several rows share, such as a claim two slices each deliver partly, is in scope here for this row's part. The issue as
+a whole is broader than one slice; use it only for what the row leaves open. A one-pull-request change is judged
+against the whole issue, or without one, against its pull request.
 
 ## Review
 
@@ -61,7 +73,7 @@ Then report:
 - `not delivered`: an in-scope item, requirement criterion, claim, or completion-evidence item for this slice or fix
   that the change does not deliver or only partly delivers
 - `outside scope`: behavior, files, or contracts the scope sources do not ask for, including an item listed under Out
-  of scope or assigned to another slice
+  of scope or reserved exclusively for another slice
 - `outside scope` also covers a change to a contract the scope sources do not name: a requirement ID's behavior, the
   telemetry contract in `<feature>/contracts/telemetry.md`, a route, a Server Action, a route handler, a database
   migration, or an exported type or package entry point. It covers a diff that hits a
@@ -77,7 +89,7 @@ confirm against a quoted scope source.
 
 - Read-only. Edit, create, or delete no file, and stage, commit, stash, check out, fetch, or push nothing.
 - Use Bash only for read-only commands: `git log`, `git diff`, `git show`, `git status`, `git ls-files`,
-  `git merge-base`, `git rev-parse`, `rg`, and `gh api` GET requests for the issue and its comments. Never run a
+  `git merge-base`, `git rev-parse`, `rg`, and `gh api` GET requests for the issue or pull request and its comments. Never run a
   command that writes to the repository, its refs, or GitHub.
 - Record nothing: no git notes, no `pnpm review:record`, no pull request or issue comments, no messages to other
   sessions. Your reply to the implementation session is the only output.
@@ -88,8 +100,8 @@ confirm against a quoted scope source.
 List every finding, `not delivered` first, then `outside scope`, then `unclear`. Each finding gives:
 
 - kind: `not delivered`, `outside scope`, or `unclear`
-- scope source: the issue section, `spec.md` or `plan.md` passage, slice table row, requirement ID, or trigger
-  number it rests on, with a short quote
+- scope source: the issue or pull request section, `spec.md`, `plan.md`, or `verification.md` passage, slice table
+  row, requirement ID, or trigger number it rests on, with a short quote
 - file and line, when the finding is about code in the change
 - summary: the difference in one sentence
 - verification: what you read or traced to confirm it

@@ -224,12 +224,15 @@ the pre-push self-review, it does not replace or weaken the review or verificati
 - **When.** Before each push that starts or answers a round, alongside the pre-push self-review, at every tier.
 - **Who.** A subagent from the [`scope-reviewer`](../../.claude/agents/scope-reviewer.md) definition, with its fixed
   brief, read-only tools, and model. It starts with a fresh context, never as a fork of the implementation session.
-- **Input.** Only request fields: the base branch, the delivery issue number, and for Spec Kit work the feature
-  directory and slice ID. It reviews the same range as the pre-push self-review, `origin/<base>...HEAD` plus
-  uncommitted changes, in full on every run. The implementation session never describes the change or what it
-  believes is in scope. The subagent reads the scope itself: the delivery issue and its comments, and for Spec Kit
-  work `spec.md`, `plan.md` and its slice table, `contracts/`, and the linked requirements in
-  [`docs/requirements/`](../requirements/README.md).
+- **Input.** Only request fields: the base branch; the delivery issue number, or for a one-pull-request change
+  without an issue its pull request number once it exists; and for Spec Kit work the feature directory and slice ID.
+  It reviews the same range as the pre-push self-review, `origin/<base>...HEAD` plus uncommitted changes, in full on
+  every run. The implementation session never describes the change or what it believes is in scope. The subagent
+  reads the scope itself: the delivery issue or pull request and all its comments, and for Spec Kit work `spec.md`,
+  `plan.md` and its slice table, `contracts/`, `verification.md` with its approved limitations, the `quickstart.md`
+  and `research.md` passages they point to, and the linked requirements in
+  [`docs/requirements/`](../requirements/README.md). Before the first push of a change with no issue there is no
+  recorded scope, and it says so.
 - **Findings.** `not delivered`, `outside scope`, and `unclear` findings, each with the scope source it rests on.
   None is blocking.
 - **Unrecorded.** It writes no note, comment, or message, never counts toward `pnpm verify:gate`, and never triggers
