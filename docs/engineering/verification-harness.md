@@ -112,7 +112,8 @@ background, and the verifier and the UX reviewer observe that one instance in pa
   `preets:verify:<uuid>:`; the lead deletes the owned keys when it stops the instance. Observers do not filter by
   `service.instance.id`; [Observation](#observation) owns how each attributes its evidence.
 - The instance runs in host mode, so each observer gets its own tenant: `TENANT_RESOLUTION=host`, `BASE_HOSTNAME`, one
-  `{alias}.json` tenant file in `TENANT_CONFIG_DIR` per observer, and one callback origin per tenant host in
+  `{alias}.json` tenant file in `TENANT_CONFIG_DIR` per observer and for the procedure checker, and one callback origin
+  per tenant host in
   `OIDC_CALLBACK_ORIGINS_JSON`, as [multi-tenancy](../multi-tenancy.md#tenant-selection) and
   [authentication](../authentication.md#callback-and-local-provider-settings) describe. The head instance listens on port 3000, and each observer's `app` URL is its tenant's host URL with the realm's
   synthetic user from [local services](../docker-compose.md):
@@ -124,12 +125,12 @@ The procedure checker, which runs only when the verifier is not required, uses `
 `verifier`.
 
 For `walk base`, the lead runs a second instance of the base. It starts it from its own detached worktree at the base
-SHA, on port 3002 with its own UUID, Redis prefix and worktree, and stops it after the UX review. Its
+SHA, on port 3002 with its own UUID, Redis prefix and worktree, and stops it and deletes its keys after the UX review. Its
 `OIDC_CALLBACK_ORIGINS_JSON` maps `shelbyville` to `http://shelbyville.localhost:3002`. The UX reviewer walks it at
 `http://shelbyville.localhost:3002` as `ux-reviewer`, in a fresh browser context (`browser.newContext()`), never the
 head's, because cookies are not isolated by port. The verifier never uses it.
 
-The lead stops the head instance and deletes its keys once the round's observers reply. Ports 3000 and 3002 must be
+The lead stops the head instance and deletes its keys once the round's observers and any procedure checker reply. Ports 3000 and 3002 must be
 free, so only one lead per machine runs observers at a time.
 
 ### Observation
