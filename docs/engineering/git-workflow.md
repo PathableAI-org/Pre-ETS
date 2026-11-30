@@ -136,9 +136,7 @@ is used unless the person approves one ([Approved stacks](#approved-stacks)).
 | Implementation slice | Engineer or quality reviewer    | Code, instrumentation, tests, evidence for one planned slice                                          | The slice matches the approved specification and plan                    |
 
 The specification pull request does not introduce module structure, public types, or telemetry names. The plan does
-not redefine acceptance criteria. The person generates
-`tasks.md` with `speckit-tasks` on the first implementation branch, after the plan merges; it is part of the first
-slice's pull request, not a separate one. [The verification harness](verification-harness.md) owns how telemetry is planned
+not redefine acceptance criteria. [The verification harness](verification-harness.md) owns how telemetry is planned
 and each slice verified.
 
 ### Specification and plan tasks
@@ -156,7 +154,10 @@ to every engineering-plan task, because the plan decides module boundaries and p
 ### Implementation slices
 
 After the plan merges, the person runs `speckit-tasks` on the first implementation branch and hands the lead that branch
-with the first slice. The loop never runs a Spec Kit command. Each slice is one task:
+with the first slice; `tasks.md` is part of the first slice's pull request, not a separate one. The loop never runs
+`speckit-specify`, `speckit-clarify`, `speckit-plan` or `speckit-tasks`. A slice's build step is the loop's implementer
+running `speckit-implement` on the slice branch; the lead keeps that skill's Lead steps (the file count, the
+evidence-only commit and the push). Each slice is one task:
 
 - **One decision.** The slice carries one reviewable decision.
 - **Size.** It follows the size rule at the top of this guide
