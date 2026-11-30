@@ -1,12 +1,12 @@
 /** Git access for the risk classifier. Every call runs in `cwd` and reads committed content only. */
 import { execFileSync } from "node:child_process"
 
-const git = (cwd: string, args: readonly string[], input?: string, timeout?: number): string =>
-  execFileSync("git", args, { cwd, encoding: "utf8", input, maxBuffer: 64 * 1024 * 1024, stdio: "pipe", timeout })
+const git = (cwd: string, args: readonly string[]): string =>
+  execFileSync("git", args, { cwd, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: "pipe" })
 
-const gitOrUndefined = (cwd: string, args: readonly string[], timeout?: number): string | undefined => {
+const gitOrUndefined = (cwd: string, args: readonly string[]): string | undefined => {
   try {
-    return git(cwd, args, undefined, timeout)
+    return git(cwd, args)
   } catch {
     return undefined
   }

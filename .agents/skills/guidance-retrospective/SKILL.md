@@ -83,7 +83,7 @@ For each pull request, collect into a working file in a temporary directory outs
    - From the findings table (reviewer, ID, severity, closure, summary), keep each finding by reviewer and ID in its
      latest state, with its closure.
    - From the step-ups line, keep each role that stepped up and its cause.
-   - From the classifier block, keep the final values and required reviewers.
+   - From the classifier block, keep the floors and required reviewers. Take the final risk values from the pull request's Risk section.
    - From the claims and telemetry rows, keep each claim whose result is not `established` and each telemetry row not
      `present`.
 2. **Copilot.** Read `repos/$R/pulls/$n/comments` and keep comments from `copilot-pull-request-reviewer[bot]` or
@@ -105,8 +105,8 @@ For each pull request, collect into a working file in a temporary directory outs
 
    For each session, read its turn summaries only: `list_events` with `kinds: ["result"]` and `limit: 100`, paging
    back with `before_id` while `has_more` is true. From each summary keep its time, its status line (the first line of
-   `result`), `permission_denials`, and whether it reports a gate failure. Record a `friction` occurrence for each
-   refused tool call, each status of `blocked`, `escalated`, or `failed`, and each gate failure after a push, with a
+   `result`), `permission_denials`, and whether it reports a failure after a push. Record a `friction` occurrence for each
+   refused tool call, each status of `blocked`, `escalated`, or `failed`, and each failure after a push (such as CI failing on a head the checker passed, or a conflict with a hook or permission), with a
    one-line paraphrase of its cause. When a summary names a verification, review, or orchestrator session ID, add that
    session and read its summaries the same way. A session that cannot be read is counted, not retried.
 

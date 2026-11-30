@@ -21,7 +21,7 @@ reads:
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Evidence section | The pull request body's [Evidence section](orchestration.md#evidence-section): the findings table (reviewer, ID, severity, closure, summary), the step-ups line, the classifier block, and the claims and telemetry rows other than `established` and `present` |
 | Copilot reviews  | Review comments from Copilot on the pull request                                                                                                                                                                                                                |
-| Human reviews    | Review comments and requested changes from people, on pull requests whose gates had passed                                                                                                                                                                      |
+| Human reviews    | Review comments and requested changes from people on merged pull requests                                                                                                                                                                                       |
 | Drift issues     | Issues labelled `drift` opened or closed in the window, and the closing reason                                                                                                                                                                                  |
 
 A finding is counted once per pull request by its reviewer and ID, in its latest state, however many rounds repeat it.
@@ -45,7 +45,7 @@ signals that leave no record, within these limits:
   session's messages only where a kept pattern candidate's occurrence happened, and for at most three sessions per
   candidate. It never reads whole transcripts across the window.
 - **Friction.** From turn summaries alone, it counts refused tool calls and status lines reporting `blocked`,
-  `escalated`, or `failed`, or a gate failure after a push. These are occurrences of the `friction` pattern kind below.
+  `escalated`, or `failed`, or a failure after a push, such as CI failing on a head the checker passed. These are occurrences of the `friction` pattern kind below.
   Every other pattern still needs occurrences from Evidence sections, comments, or drift issues: a transcript explains a pattern
   but does not establish one alone.
 - **What leaves the transcript.** Nothing verbatim. Issues and log comments paraphrase what the session did, in one
@@ -65,15 +65,15 @@ address.
 | Kind             | What recurs                                                                                                                         | What it usually means                                                    |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | `repeat-finding` | The verifier or reviewer flags the same cause in different slices                                                                   | The owning guidance does not say it, or says it where agents do not look |
-| `late-catch`     | Copilot or a person catches, after the gates passed, a defect in a category the verifier or reviewer owns                           | The critic's guidance misses that cause                                  |
+| `late-catch`     | Copilot or a person catches, after the loop's reviews were clean, a defect in a category the verifier or reviewer owns              | The critic's guidance misses that cause                                  |
 | `justified`      | Blocking findings on the same rule are closed as `justified`                                                                        | The rule is too broad or unclear, or the reviewer misreads it            |
 | `withdrawn`      | The reviewer raises and then withdraws the same kind of finding                                                                     | The reviewer's skill invites a false positive                            |
 | `escalation`     | `disagreement` or `third round` escalations, or verification escalations, with the same cause                                       | Guidance leaves a decision open, or two documents disagree               |
 | `inconclusive`   | Claims end `not established` or `blocked`, or telemetry rows end `missing` or `unusable`, for the same environmental or plan reason | The harness, plan template, or verifier brief misses a step              |
-| `friction`       | Refused tool calls, blocked or failed status lines, or gate failures after a push, with the same cause, in several sessions         | A guidance step conflicts with a hook, a permission, or the gate         |
+| `friction`       | Refused tool calls, blocked or failed status lines, or failures after a push, with the same cause, in several sessions              | A guidance step conflicts with a hook or a permission                    |
 | `guidance-drift` | Drift issues whose cause is guidance that no longer matches how the code is built                                                   | The owning document should change, not the code                          |
 
-A defect the gates caught once, a finding unique to one feature's domain, and a pattern an open `guidance` issue
+A defect the loop caught once, a finding unique to one feature's domain, and a pattern an open `guidance` issue
 already covers are not new patterns.
 
 ## What may be proposed
