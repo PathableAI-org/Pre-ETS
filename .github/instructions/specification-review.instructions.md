@@ -20,8 +20,8 @@ branch, the reviewed delivery plan, and [Git and pull request workflow](../../do
   [Decisions for the reviewer](../../docs/engineering/git-workflow.md#decisions-for-the-reviewer) and that it is
   honest: every accepted limitation, open question still needing a decision, and deferred scope recorded further down
   the body appears there. Flag `None` when the body records any of them.
-- Check the pull request states a [risk tier](../../docs/engineering/git-workflow.md#risk-tiers) and that the delivery
-  issue's tier matches the triggers. Flag a lower tier than a trigger produces unless the issue records the
-  maintainer's reason, and any lowering below High for a `Regulatory` or `Security` requirement without a constitution
-  exception. For a Standard combined stack, also review the plan with the engineering-plan lens, and flag any claim
+- Check the pull request has a [Risk section](../../docs/engineering/git-workflow.md#recording-and-changing-risk)
+  matching the delivery issue's. Flag a value below the floor the classifier's path lists set, and a regulatory
+  attribute that omits a linked `Regulatory` or `Security` requirement without a constitution exception. For a
+  combined stack, also review the plan with the engineering-plan lens, and flag any claim
   that uses a server or browser telemetry channel.

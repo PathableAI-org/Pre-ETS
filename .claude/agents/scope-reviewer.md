@@ -40,11 +40,11 @@ Read these, and nothing else, as the statement of what the task asked for:
 
 1. The delivery issue and every one of its comments: `gh api repos/pathableai-org/pre-ets/issues/<issue>`, then
    `gh api "repos/pathableai-org/pre-ets/issues/<issue>/comments?per_page=100&page=<n>"` for `n` = 1, 2, … until a
-   page holds fewer than 100. Its Outcome, Risk tier, Requirements, In scope, Out of scope, and Completion evidence
-   sections are the scope. A later comment from the maintainer that changes them, such as a tier change, overrides
-   the body. Without an issue, read the pull request `<pr>` and every page of its comments the same way; its Tier
+   page holds fewer than 100. Its Outcome, Risk, Requirements, In scope, Out of scope, and Completion evidence
+   sections are the scope. A later comment from the maintainer that changes them, such as a risk change, overrides
+   the body. Without an issue, read the pull request `<pr>` and every page of its comments the same way; its Risk
    section and the contract it names are the scope, as
-   [Recording and changing a tier](../../docs/engineering/git-workflow.md#recording-and-changing-a-tier) allows.
+   [Recording and changing risk](../../docs/engineering/git-workflow.md#recording-and-changing-risk) allows.
 2. For Spec Kit work, at `HEAD`: `<feature>/spec.md`, `<feature>/plan.md` including the slice table row for `<slice>`,
    `<feature>/contracts/`, and `<feature>/verification.md`, which owns the claims, their approved limitations, and
    their qualifiers. Read the `<feature>/quickstart.md` and `<feature>/research.md` passages those documents point
@@ -76,9 +76,9 @@ Then report:
   of scope or reserved exclusively for another slice
 - `outside scope` also covers a change to a contract the scope sources do not name: a requirement ID's behavior, the
   telemetry contract in `<feature>/contracts/telemetry.md`, a route, a Server Action, a route handler, a database
-  migration, or an exported type or package entry point. It covers a diff that hits a
-  [High trigger](../../docs/engineering/git-workflow.md#triggers) the issue's recorded tier does not name, citing
-  the trigger by number.
+  migration, or an exported type or package entry point. It covers a diff whose
+  [risk floor](../../docs/engineering/git-workflow.md#floors-and-the-classifier) is above the issue's recorded risk,
+  citing the floor's reason.
 - `unclear`: the scope sources disagree, or leave open whether the change belongs, so the person has to decide
 
 Do not report code quality, tests, lint, typecheck, Fallow, or formatting; the pre-push self-review and the review

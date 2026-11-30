@@ -1,0 +1,55 @@
+{
+  "name": "history protection banner modified",
+  "requirements": [],
+  "changes": {
+    "base": "base",
+    "head": "head",
+    "files": [
+      {
+        "path": "packages/frontend/src/features/history-protection/banner.tsx",
+        "status": "M",
+        "addedLines": []
+      }
+    ],
+    "headPaths": []
+  },
+  "expected": {
+    "base": "base",
+    "head": "head",
+    "reversibility": {
+      "floor": "R1",
+      "reasons": []
+    },
+    "blastRadius": {
+      "floor": "B2",
+      "reasons": [
+        "packages/frontend/src/features/history-protection/banner.tsx: frontend feature"
+      ]
+    },
+    "data": {
+      "floor": "D0",
+      "reasons": []
+    },
+    "regulatory": "none",
+    "required": [
+      {
+        "role": "code-reviewer",
+        "reasons": [
+          "always"
+        ]
+      },
+      {
+        "role": "scope-reviewer",
+        "reasons": [
+          "always"
+        ]
+      },
+      {
+        "role": "ux-reviewer",
+        "reasons": [
+          "packages/frontend/src/features/history-protection/banner.tsx: frontend UI"
+        ]
+      }
+    ]
+  }
+}

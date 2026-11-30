@@ -90,6 +90,33 @@ export const isDirectoryAt = (cwd: string, sha: string, path: string): boolean =
 export const changedPaths = (cwd: string, from: string, to: string): readonly string[] =>
   lines(git(cwd, ["diff", "--name-only", from, to]))
 
+/** A file changed on `head` since its merge base with `base`; `previousPath` is the old path of a rename or copy. */
+export interface ChangedFileEntry {
+  readonly path: string
+  readonly previousPath?: string | undefined
+  readonly status: "A" | "D" | "M" | "R"
+}
+
+/** Files changed on `head` since its merge base with `base`, with renames detected. */
+export const changedFiles = (cwd: string, base: string, head: string): readonly ChangedFileEntry[] =>
+  lines(git(cwd, ["diff", "--name-status", "-M", "--no-color", `${base}...${head}`])).flatMap(
+    (line): readonly ChangedFileEntry[] => {
+      const [code = "", first = "", second] = line.split("\t")
+      const kind = code.charAt(0)
+      if (kind === "A" || kind === "D") return [{ path: first, status: kind }]
+      if ((kind === "R" || kind === "C") && second !== undefined) {
+        return [{ path: second, previousPath: first, status: kind === "R" ? "R" : "M" }]
+      }
+      return [{ path: first, status: "M" }]
+    }
+  )
+
+/** The lines `head` adds to `path` since its merge base with `base`, without the leading `+`. */
+export const addedLines = (cwd: string, base: string, head: string, path: string): readonly string[] =>
+  git(cwd, ["diff", "-U0", "--no-color", `${base}...${head}`, "--", path]).split("\n").filter((line) =>
+    line.startsWith("+") && !line.startsWith("+++")
+  ).map((line) => line.slice(1))
+
 /** A notes ref under refs/notes/, so a mistyped option cannot write a branch or tag. */
 export const checkNotesRef = (ref: string): Validated<string> =>
   /^refs\/notes\/[\w./-]+$/.test(ref) && !ref.includes("..")

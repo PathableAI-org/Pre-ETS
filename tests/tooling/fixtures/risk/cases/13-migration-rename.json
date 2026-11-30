@@ -1,0 +1,64 @@
+{
+  "name": "migration renamed",
+  "requirements": [],
+  "changes": {
+    "base": "base",
+    "head": "head",
+    "files": [
+      {
+        "path": "packages/backend/migrations/V2__b.sql",
+        "status": "R",
+        "addedLines": [],
+        "previousPath": "packages/backend/migrations/V2__a.sql"
+      }
+    ],
+    "headPaths": [
+      "packages/backend/migrations/V2__b.sql"
+    ]
+  },
+  "expected": {
+    "base": "base",
+    "head": "head",
+    "reversibility": {
+      "floor": "R3",
+      "reasons": [
+        "packages/backend/migrations/V2__a.sql: migration removed or renamed"
+      ]
+    },
+    "blastRadius": {
+      "floor": "B2",
+      "reasons": [
+        "packages/backend/migrations/V2__a.sql: backend feature",
+        "packages/backend/migrations/V2__b.sql: backend feature"
+      ]
+    },
+    "data": {
+      "floor": "D1",
+      "reasons": [
+        "packages/backend/migrations/V2__a.sql: application data",
+        "packages/backend/migrations/V2__b.sql: application data"
+      ]
+    },
+    "regulatory": "none",
+    "required": [
+      {
+        "role": "code-reviewer",
+        "reasons": [
+          "always"
+        ]
+      },
+      {
+        "role": "scope-reviewer",
+        "reasons": [
+          "always"
+        ]
+      },
+      {
+        "role": "verifier",
+        "reasons": [
+          "reversibility R3"
+        ]
+      }
+    ]
+  }
+}

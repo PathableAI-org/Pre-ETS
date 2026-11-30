@@ -1,0 +1,78 @@
+{
+  "name": "docs only with regulatory requirements",
+  "requirements": [
+    {
+      "id": "PREETS-HIPAA-004",
+      "classifications": [
+        "Regulatory"
+      ]
+    },
+    {
+      "id": "PREETS-ONSITE-001",
+      "classifications": [
+        "Functional"
+      ]
+    },
+    {
+      "id": "PREETS-SESSION-001",
+      "classifications": [
+        "Functional"
+      ]
+    }
+  ],
+  "changes": {
+    "base": "base",
+    "head": "head",
+    "files": [
+      {
+        "path": "docs/engineering/x.md",
+        "status": "M",
+        "addedLines": []
+      }
+    ],
+    "headPaths": []
+  },
+  "expected": {
+    "base": "base",
+    "head": "head",
+    "reversibility": {
+      "floor": "R1",
+      "reasons": []
+    },
+    "blastRadius": {
+      "floor": "B1",
+      "reasons": []
+    },
+    "data": {
+      "floor": "D0",
+      "reasons": []
+    },
+    "regulatory": "PREETS-HIPAA-004 (Regulatory), PREETS-SESSION-001 (Functional)",
+    "required": [
+      {
+        "role": "code-reviewer",
+        "reasons": [
+          "always"
+        ]
+      },
+      {
+        "role": "scope-reviewer",
+        "reasons": [
+          "always"
+        ]
+      },
+      {
+        "role": "security-reviewer",
+        "reasons": [
+          "regulatory: PREETS-HIPAA-004 (Regulatory), PREETS-SESSION-001 (Functional)"
+        ]
+      },
+      {
+        "role": "verifier",
+        "reasons": [
+          "regulatory: PREETS-HIPAA-004 (Regulatory), PREETS-SESSION-001 (Functional)"
+        ]
+      }
+    ]
+  }
+}

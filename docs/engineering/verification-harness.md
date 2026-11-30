@@ -52,19 +52,19 @@ is never emitted. The telemetry contract says how that fact is verified instead.
 Instrumentation named in an approved telemetry contract is product code. Commit it with the slice that implements
 the behavior. Durable tests still do not assert spans, logs, or attributes. The verification agent observes them.
 
-## Verification by risk tier
+## Verification by risk
 
-The [risk tier](git-workflow.md#risk-tiers) scales what verification needs. The tier sets the minimum. A
-`verification.md` may plan more.
+The [risk matrix](git-workflow.md#risk) scales what verification needs, through the rows of
+[Process by risk](git-workflow.md#process-by-risk). The row sets the minimum. A `verification.md` may plan more.
 
-| Tier               | `verification.md`                                                                                                                                                                                                                                                          | Verifier                                                                                                                                                                                                            |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| High, new behavior | Everything above, with every channel available. Each security, tenant, or PHI claim also names its rejection path.                                                                                                                                                         | One report per slice through [the verification loop](#the-verification-loop), including telemetry queries and the forbidden-data check                                                                              |
-| High, fix          | None. The pull request body's Evidence section numbers the claims the fix establishes `V-001`, `V-002`, and so on, each with its observation and channel. An ID keeps its claim once a report uses it; a new claim takes the next number.                                  | One report on the pull request for those claims, under the body's IDs, at the verified SHA, with the forbidden-data check. Slice ID `fix`; the feature directory may be omitted. Every claim must be `established`. |
-| Standard           | Claims, meaningful violations, observations, and channels limited to browser interaction, assistive technology, module tests, and requirements BDD, plus the planned manual procedure. No server or browser telemetry channel: a claim that needs one makes the work High. | One report per slice through the verification loop, using the browser, BDD, and module evidence. No telemetry queries or forbidden-data check, because Standard work does not change exported telemetry.            |
-| Light              | None                                                                                                                                                                                                                                                                       | None. Normal CI and the checks the pull request names.                                                                                                                                                              |
+| Risk                            | `verification.md`                                                                                                                                                                                                                                                                       | Verifier                                                                                                                                                                                                            |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Verifier required, new behavior | Everything above, with every channel available. Each security, tenant, or PHI claim also names its rejection path.                                                                                                                                                                      | One report per slice through [the verification loop](#the-verification-loop), including telemetry queries and the forbidden-data check                                                                              |
+| Verifier required, fix          | None. The pull request body's Evidence section numbers the claims the fix establishes `V-001`, `V-002`, and so on, each with its observation and channel. An ID keeps its claim once a report uses it; a new claim takes the next number.                                               | One report on the pull request for those claims, under the body's IDs, at the verified SHA, with the forbidden-data check. Slice ID `fix`; the feature directory may be omitted. Every claim must be `established`. |
+| Other behavior                  | Claims, meaningful violations, observations, and channels limited to browser interaction, assistive technology, module tests, and requirements BDD, plus the planned manual procedure. No server or browser telemetry channel: a claim that needs one makes the work verifier-required. | One report per slice through the verification loop, using the browser, BDD, and module evidence. No telemetry queries or forbidden-data check, because this work does not change exported telemetry.                |
+| No behavior                     | None                                                                                                                                                                                                                                                                                    | None. Normal CI and the checks the pull request names.                                                                                                                                                              |
 
-The [gate](#gate-and-escalation) applies to every verified tier. A slice with no assigned telemetry rows meets the
+The [gate](#gate-and-escalation) applies to every row with a verifier. A slice with no assigned telemetry rows meets the
 first condition trivially.
 
 ## Implementation slices
@@ -86,11 +86,11 @@ A stack runs as separate agent sessions with distinct responsibilities:
 | Verification   | Running pushed revisions, inspecting the running application and its telemetry, reports                   | Edit any branch or fix the implementation                                                 |
 | Review         | Reviewing pushed revisions for correctness reasoning and maintainability, review notes                    | Edit any branch or fix the implementation                                                 |
 
-The orchestrator starts one verification session and, for High and Standard work, one review session per stack,
+The orchestrator starts one verification session and, for work with behavior, one review session per stack,
 when the implementation session first pushes. It gives each of them the implementation session's identifier and the
 first request, and then gives the implementation session their identifiers. [Code review session](code-review.md) owns the
 reviewer's scope, findings, and loop. Only a person approves and merges a phase, as the Git workflow requires. [Orchestration](orchestration.md) owns
-the orchestrator's lifecycle by tier, stop points, concurrency, and each role's model and effort.
+the orchestrator's lifecycle by risk, stop points, concurrency, and each role's model and effort.
 
 ## The verification loop
 
@@ -189,8 +189,8 @@ results. A later commit with the same inputs has the same code and the same veri
 recorded results. Sync refuses an imported report whose inputs are not those of its verified SHA. Reports recorded
 before the field existed have none. The gate does not read the inputs yet.
 
-A High fix's report uses slice ID `fix`, takes its claim IDs from the pull request body as
-[Verification by risk tier](#verification-by-risk-tier) says, and may omit the feature directory. Every other report
+A verifier-required fix's report uses slice ID `fix`, takes its claim IDs from the pull request body as
+[Verification by risk](#verification-by-risk) says, and may omit the feature directory. Every other report
 names one.
 
 The verifier records the report with `pnpm verify:record <report.json>`. The command validates it and adds it to the
@@ -240,12 +240,13 @@ non-zero with every failing reason. A limitation excuses only a claim the slice
 asserts in part. A report with an open escalation does not pass. The gate also applies the
 [code review gate](code-review.md#gate-and-escalation) to the slice's latest review, found the same way.
 
-A High fix's single pull request has no plan, so the gate regenerates no request. A High fix is a branch whose open
-pull request is labelled `risk:high` and that is neither an implementation slice nor a Spec Kit specification or plan
-branch. A specification branch `{number}-{slug}` and a plan branch `{number}-{slug}-plan` carry the feature's tier
-label, `risk:high` included, but have no slice to verify or review, so the gate does not apply to them. A branch
+A verifier-required fix's single pull request has no plan, so the gate regenerates no request. The gate recognizes
+such a fix by the legacy `risk:high` label until the ready hook retires: a branch whose open pull request is labelled
+`risk:high` and that is neither an implementation slice nor a Spec Kit specification or plan
+branch. A specification branch `{number}-{slug}` and a plan branch `{number}-{slug}-plan` may carry that legacy
+label, but have no slice to verify or review, so the gate does not apply to them. A branch
 counts as one when it names a feature directory, `specs/{number}-{slug}/`, that exists in the tree at the pull
-request's head SHA; the working tree is not consulted. For a High fix, `pnpm verify:gate` requires the following of
+request's head SHA; the working tree is not consulted. For such a fix, `pnpm verify:gate` requires the following of
 the latest report on HEAD or an evidence-only ancestor:
 
 - Slice ID `fix`, at least one claim, and every claim `established`. No limitation is approved for a fix.
@@ -267,7 +268,7 @@ or the REST route is how cloud sessions mark a pull request ready; see
 [Working without GraphQL](git-workflow.md#working-without-graphql-cloud-sessions). The hook resolves the pull request
 over REST and syncs its comments. It then gates its head branch at the pull request's head SHA, which must be in the
 clone. It lets a specification or plan pull request through without the gate, even when it is labelled `risk:high`,
-and gates an implementation slice and a High fix. When GitHub cannot be reached, it gates a checked-out slice branch on its local notes, and refuses any other
+and gates an implementation slice and a fix labelled `risk:high`. When GitHub cannot be reached, it gates a checked-out slice branch on its local notes, and refuses any other
 branch it cannot classify. Once the gate passes or does not apply, marking ready needs no person's confirmation:
 project settings allow `gh pr ready` and the REST ready route without a prompt, and the hook approves the MCP update.
 Removing that prompt does not relax the gate, which still decides every attempt. The hook refuses the paths it cannot

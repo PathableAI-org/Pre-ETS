@@ -13,7 +13,7 @@ enforces, and whether its tests would notice a regression. Its findings are inpu
 ## When a reviewer runs
 
 The reviewer runs on every implementation slice of High and Standard work, and on a High fix's single pull request,
-as [risk tiers](git-workflow.md#risk-tiers) define them. Light work gets normal CI and human review only. The
+as [Process by risk](git-workflow.md#process-by-risk) reads them. Light work gets normal CI and human review only. The
 advisory [pre-push self-review](#pre-push-self-review) and [scope self-review](#scope-self-review) run at every
 tier and are not review sessions.
 
@@ -218,7 +218,7 @@ gates nothing.
 The scope self-review is a second advisory check the implementation session runs at the same milestone as the
 [pre-push self-review](#pre-push-self-review). It asks one question the code review does not: does the change deliver
 what its task asked for, and nothing it did not? It reports scope the change leaves undelivered, work outside the
-task, and contract changes or [High triggers](git-workflow.md#triggers) the task's recorded tier does not name. Like
+task, and contract changes or [higher risk](git-workflow.md#risk) the task's recorded tier does not name. Like
 the pre-push self-review, it does not replace or weaken the review or verification session.
 
 - **When.** Before each push that starts or answers a round, alongside the pre-push self-review, at every tier.

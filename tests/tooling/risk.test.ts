@@ -1,0 +1,108 @@
+import assert from "node:assert/strict"
+import { spawnSync } from "node:child_process"
+import { readdirSync, readFileSync } from "node:fs"
+import { dirname, join } from "node:path"
+import { after, describe, it } from "node:test"
+import { fileURLToPath } from "node:url"
+
+import {
+  type ChangeSet,
+  type Classification,
+  classifyRisk,
+  loadRiskConfig,
+  readChangeSet,
+  readRequirements,
+  type Requirement
+} from "../../scripts/risk.ts"
+import { sampleRepo } from "./support.ts"
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..")
+const fixtures = join(root, "tests", "tooling", "fixtures", "risk")
+const cases = join(fixtures, "cases")
+
+interface Case {
+  readonly changes: ChangeSet
+  readonly expected: Classification
+  readonly name: string
+  readonly requirements: readonly Requirement[]
+}
+
+const requirementFixture = readFileSync(join(fixtures, "requirements", "PREETS-TENANT-009.md"), "utf8")
+
+void describe("risk classification of a change set", () => {
+  for (const file of readdirSync(cases).filter((name) => name.endsWith(".json")).sort()) {
+    const fixture = JSON.parse(readFileSync(join(cases, file), "utf8")) as Case
+    void it(fixture.name, () => {
+      assert.deepEqual(classifyRisk(fixture.changes, loadRiskConfig(), fixture.requirements), fixture.expected)
+    })
+  }
+})
+
+void describe("reading requirements from a revision", () => {
+  const repo = sampleRepo()
+  after(repo.remove)
+  repo.commit("requirement", { "docs/requirements/tenant/PREETS-TENANT-009.md": requirementFixture })
+
+  void it("parses the frontmatter id and classifications", () => {
+    assert.deepEqual(readRequirements(repo.dir, "HEAD", ["PREETS-TENANT-009"]), [
+      { classifications: ["Functional", "Security"], id: "PREETS-TENANT-009" }
+    ])
+  })
+
+  void it("throws naming each unknown ID", () => {
+    assert.throws(
+      () => readRequirements(repo.dir, "HEAD", ["PREETS-TENANT-009", "PREETS-NOPE-001"]),
+      /PREETS-NOPE-001/
+    )
+  })
+
+  void it("reads a change set with added lines and the migrations at head", () => {
+    const base = repo.git("rev-parse", "HEAD")
+    repo.commit("migration", { "packages/backend/migrations/V1__x.sql": "SELECT 1;\n" })
+    const changes = readChangeSet(repo.dir, base, "HEAD")
+    assert.deepEqual(changes.files, [
+      { addedLines: ["SELECT 1;"], path: "packages/backend/migrations/V1__x.sql", status: "A" }
+    ])
+    assert.deepEqual(changes.headPaths, ["packages/backend/migrations/V1__x.sql"])
+  })
+})
+
+void describe("the classify command", () => {
+  const repo = sampleRepo()
+  after(repo.remove)
+  repo.commit("requirement", { "docs/requirements/tenant/PREETS-TENANT-009.md": requirementFixture })
+  repo.git("checkout", "--quiet", "-b", "change")
+  repo.commit("session change", { "packages/frontend-services/src/session/store.ts": "export const store = 1\n" })
+
+  const classify = (...args: readonly string[]) =>
+    spawnSync("node", [join(root, "scripts", "classify.ts"), ...args], { cwd: repo.dir, encoding: "utf8" })
+
+  void it("prints the floors and required roles as JSON", () => {
+    const result = classify("--base", "main", "--head", "HEAD", "--requirements", "PREETS-TENANT-009")
+    assert.equal(result.status, 0, result.stderr)
+    const output = JSON.parse(result.stdout) as Classification
+    assert.equal(output.blastRadius.floor, "B3")
+    assert.equal(output.data.floor, "D2")
+    assert.equal(output.reversibility.floor, "R1")
+    assert.equal(output.regulatory, "PREETS-TENANT-009 (Security)")
+    assert.deepEqual(output.required.map((role) => role.role), [
+      "code-reviewer",
+      "scope-reviewer",
+      "security-reviewer",
+      "architecture-reviewer",
+      "verifier"
+    ])
+  })
+
+  void it("exits 2 with the usage line when --head is missing", () => {
+    const result = classify("--base", "main")
+    assert.equal(result.status, 2)
+    assert.match(result.stderr, /usage: pnpm classify/)
+  })
+
+  void it("exits 2 naming an unknown requirement", () => {
+    const result = classify("--base", "main", "--head", "HEAD", "--requirements", "PREETS-NOPE-001")
+    assert.equal(result.status, 2)
+    assert.match(result.stderr, /PREETS-NOPE-001/)
+  })
+})

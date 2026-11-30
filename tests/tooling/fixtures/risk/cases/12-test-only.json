@@ -1,0 +1,47 @@
+{
+  "name": "test-only change",
+  "requirements": [],
+  "changes": {
+    "base": "base",
+    "head": "head",
+    "files": [
+      {
+        "path": "packages/backend/tests/visit.test.ts",
+        "status": "M",
+        "addedLines": []
+      }
+    ],
+    "headPaths": []
+  },
+  "expected": {
+    "base": "base",
+    "head": "head",
+    "reversibility": {
+      "floor": "R1",
+      "reasons": []
+    },
+    "blastRadius": {
+      "floor": "B1",
+      "reasons": []
+    },
+    "data": {
+      "floor": "D0",
+      "reasons": []
+    },
+    "regulatory": "none",
+    "required": [
+      {
+        "role": "code-reviewer",
+        "reasons": [
+          "always"
+        ]
+      },
+      {
+        "role": "scope-reviewer",
+        "reasons": [
+          "always"
+        ]
+      }
+    ]
+  }
+}

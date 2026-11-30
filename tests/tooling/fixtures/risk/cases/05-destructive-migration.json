@@ -1,0 +1,63 @@
+{
+  "name": "destructive migration",
+  "requirements": [],
+  "changes": {
+    "base": "base",
+    "head": "head",
+    "files": [
+      {
+        "path": "packages/backend/migrations/V4__drop_demo.sql",
+        "status": "A",
+        "addedLines": [
+          "DROP TABLE migration_demo;"
+        ]
+      }
+    ],
+    "headPaths": [
+      "packages/backend/migrations/V4__drop_demo.sql"
+    ]
+  },
+  "expected": {
+    "base": "base",
+    "head": "head",
+    "reversibility": {
+      "floor": "R3",
+      "reasons": [
+        "packages/backend/migrations/V4__drop_demo.sql: destructive migration (DROP TABLE)"
+      ]
+    },
+    "blastRadius": {
+      "floor": "B2",
+      "reasons": [
+        "packages/backend/migrations/V4__drop_demo.sql: backend feature"
+      ]
+    },
+    "data": {
+      "floor": "D1",
+      "reasons": [
+        "packages/backend/migrations/V4__drop_demo.sql: application data"
+      ]
+    },
+    "regulatory": "none",
+    "required": [
+      {
+        "role": "code-reviewer",
+        "reasons": [
+          "always"
+        ]
+      },
+      {
+        "role": "scope-reviewer",
+        "reasons": [
+          "always"
+        ]
+      },
+      {
+        "role": "verifier",
+        "reasons": [
+          "reversibility R3"
+        ]
+      }
+    ]
+  }
+}

@@ -27,6 +27,6 @@ contract. Use [Git and pull request workflow](../../docs/engineering/git-workflo
   [Decisions for the reviewer](../../docs/engineering/git-workflow.md#decisions-for-the-reviewer) and that it is
   honest: every tradeoff between options, accepted limitation, and technical choice left open recorded further down
   the body appears there. Flag `None` when the body records any of them.
-- Check the pull request states a [risk tier](../../docs/engineering/git-workflow.md#risk-tiers) and that the plan's
-  evidence matches it: a High plan has `contracts/telemetry.md` and a verifier per slice, and a Standard plan has no
-  telemetry contract and no telemetry-channel claim.
+- Check the pull request has a [Risk section](../../docs/engineering/git-workflow.md#recording-and-changing-risk) and
+  that the plan's evidence matches it: a verifier-required plan has `contracts/telemetry.md` and a verifier per slice,
+  and any other plan has no telemetry contract and no telemetry-channel claim.

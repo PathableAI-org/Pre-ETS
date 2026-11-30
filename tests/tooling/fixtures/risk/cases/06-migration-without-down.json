@@ -1,0 +1,63 @@
+{
+  "name": "migration without a down path",
+  "requirements": [],
+  "changes": {
+    "base": "base",
+    "head": "head",
+    "files": [
+      {
+        "path": "packages/backend/migrations/V3__add_col.sql",
+        "status": "A",
+        "addedLines": [
+          "ALTER TABLE t ADD COLUMN x int;"
+        ]
+      }
+    ],
+    "headPaths": [
+      "packages/backend/migrations/V3__add_col.sql"
+    ]
+  },
+  "expected": {
+    "base": "base",
+    "head": "head",
+    "reversibility": {
+      "floor": "R3",
+      "reasons": [
+        "packages/backend/migrations/V3__add_col.sql: migration without a down path (no U3__*.sql)"
+      ]
+    },
+    "blastRadius": {
+      "floor": "B2",
+      "reasons": [
+        "packages/backend/migrations/V3__add_col.sql: backend feature"
+      ]
+    },
+    "data": {
+      "floor": "D1",
+      "reasons": [
+        "packages/backend/migrations/V3__add_col.sql: application data"
+      ]
+    },
+    "regulatory": "none",
+    "required": [
+      {
+        "role": "code-reviewer",
+        "reasons": [
+          "always"
+        ]
+      },
+      {
+        "role": "scope-reviewer",
+        "reasons": [
+          "always"
+        ]
+      },
+      {
+        "role": "verifier",
+        "reasons": [
+          "reversibility R3"
+        ]
+      }
+    ]
+  }
+}

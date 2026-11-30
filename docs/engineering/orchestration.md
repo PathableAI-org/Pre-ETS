@@ -36,7 +36,7 @@ check-in interval instead of until a person asks.
 
 ## Lifecycle by tier
 
-The [risk tier](git-workflow.md#risk-tiers) on the delivery issue decides the phases:
+The [risk](git-workflow.md#process-by-risk) on the delivery issue decides the phases:
 
 | Work                    | Sessions the orchestrator starts                                                                                                         |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |

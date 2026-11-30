@@ -8,7 +8,7 @@ description: Act as the orchestrator for one Pre-ETS delivery issue. Start and b
 Read [Orchestration](../../../docs/engineering/orchestration.md) first. It owns the lifecycle by tier, the stop
 points, the concurrency cap, what you may read, notifications, and the models-and-effort table. This skill supplies
 the procedure and the brief templates under `references/`. Also read the
-[Risk tiers](../../../docs/engineering/git-workflow.md#risk-tiers) and
+[Risk](../../../docs/engineering/git-workflow.md#risk) and
 [Sessions and roles](../../../docs/engineering/verification-harness.md#sessions-and-roles) sections.
 
 Follow the [requirements guide](../../../docs/requirements/README.md#public-source-attribution)'s public-source

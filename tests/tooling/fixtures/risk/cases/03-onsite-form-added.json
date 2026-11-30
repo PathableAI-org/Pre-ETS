@@ -1,0 +1,69 @@
+{
+  "name": "onsite visit form added",
+  "requirements": [],
+  "changes": {
+    "base": "base",
+    "head": "head",
+    "files": [
+      {
+        "path": "packages/frontend/src/features/onsite/visit-form.tsx",
+        "status": "A",
+        "addedLines": []
+      }
+    ],
+    "headPaths": []
+  },
+  "expected": {
+    "base": "base",
+    "head": "head",
+    "reversibility": {
+      "floor": "R1",
+      "reasons": []
+    },
+    "blastRadius": {
+      "floor": "B2",
+      "reasons": [
+        "packages/frontend/src/features/onsite/visit-form.tsx: frontend feature"
+      ]
+    },
+    "data": {
+      "floor": "D3",
+      "reasons": [
+        "packages/frontend/src/features/onsite/visit-form.tsx: participant records"
+      ]
+    },
+    "regulatory": "none",
+    "required": [
+      {
+        "role": "code-reviewer",
+        "reasons": [
+          "always"
+        ]
+      },
+      {
+        "role": "scope-reviewer",
+        "reasons": [
+          "always"
+        ]
+      },
+      {
+        "role": "security-reviewer",
+        "reasons": [
+          "data D3"
+        ]
+      },
+      {
+        "role": "ux-reviewer",
+        "reasons": [
+          "packages/frontend/src/features/onsite/visit-form.tsx: frontend UI"
+        ]
+      },
+      {
+        "role": "verifier",
+        "reasons": [
+          "data D3"
+        ]
+      }
+    ]
+  }
+}

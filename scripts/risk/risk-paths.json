@@ -1,0 +1,207 @@
+{
+  "excluded": ["**/tests/**", "**/*.test.*", "**/*.spec.*", "**/__fixtures__/**"],
+  "blastRadius": [
+    {
+      "level": "B3",
+      "reason": "authentication",
+      "paths": [
+        "packages/frontend-services/src/authentication.ts",
+        "packages/frontend-services/src/authentication/**",
+        "packages/frontend-services/src/next/login.ts",
+        "packages/frontend-services/src/next/callback.ts",
+        "packages/frontend/src/app/auth/**"
+      ]
+    },
+    {
+      "level": "B3",
+      "reason": "sessions",
+      "paths": [
+        "packages/frontend-services/src/session.ts",
+        "packages/frontend-services/src/session/**",
+        "packages/frontend-services/src/opaque-token.ts",
+        "packages/frontend-services/src/next/session.ts",
+        "packages/frontend-services/src/next/cookies.ts",
+        "packages/frontend/src/shared/session-recovery.ts",
+        "packages/frontend/src/shared/session-recovery/**",
+        "packages/frontend/src/app/session/**"
+      ]
+    },
+    {
+      "level": "B3",
+      "reason": "tenant resolution",
+      "paths": [
+        "packages/frontend-services/src/tenant.ts",
+        "packages/frontend-services/src/tenant/**",
+        "packages/frontend-services/src/request-host.ts",
+        "packages/frontend-services/src/next/tenant.ts",
+        "packages/frontend-services/src/next/tenant-failure.ts",
+        "packages/frontend/src/app/tenant-context.ts"
+      ]
+    },
+    {
+      "level": "B3",
+      "reason": "configuration",
+      "paths": ["packages/frontend-services/src/config.ts", "packages/frontend-services/src/config/**"]
+    },
+    {
+      "level": "B3",
+      "reason": "request pipeline",
+      "paths": [
+        "packages/frontend-services/src/next.ts",
+        "packages/frontend-services/src/next/**",
+        "packages/frontend-services/src/runtime.ts",
+        "packages/frontend-services/src/production-runtime.ts",
+        "packages/frontend/src/proxy.ts",
+        "packages/frontend/src/app/layout.tsx",
+        "packages/backend/src/main.ts"
+      ]
+    },
+    {
+      "level": "B3",
+      "reason": "observability",
+      "paths": [
+        "packages/frontend-services/src/observability.ts",
+        "packages/frontend-services/src/observability/**",
+        "packages/frontend/src/instrumentation*.ts",
+        "packages/frontend/src/shared/browser-tracing.ts",
+        "packages/frontend/src/shared/browser-tracing/**"
+      ]
+    },
+    {
+      "level": "B3",
+      "reason": "shared domain types",
+      "paths": ["packages/domain/src/**"]
+    },
+    {
+      "level": "B2",
+      "reason": "frontend feature",
+      "paths": [
+        "packages/frontend/src/features/**",
+        "packages/frontend/src/app/**",
+        "packages/frontend/src/providers/**"
+      ]
+    },
+    {
+      "level": "B2",
+      "reason": "backend feature",
+      "paths": ["packages/backend/src/**", "packages/backend/migrations/**"]
+    }
+  ],
+  "data": [
+    {
+      "level": "D3",
+      "reason": "participant records",
+      "paths": [
+        "packages/domain/src/onsite/**",
+        "packages/backend/src/visit.ts",
+        "packages/frontend/src/features/onsite.ts",
+        "packages/frontend/src/features/onsite/**"
+      ]
+    },
+    {
+      "level": "D2",
+      "reason": "user identity",
+      "paths": [
+        "packages/frontend-services/src/authentication.ts",
+        "packages/frontend-services/src/authentication/**",
+        "packages/frontend-services/src/session.ts",
+        "packages/frontend-services/src/session/**",
+        "packages/frontend-services/src/next/session.ts",
+        "packages/frontend-services/src/next/callback.ts",
+        "packages/frontend-services/src/next/login.ts"
+      ]
+    },
+    {
+      "level": "D1",
+      "reason": "application data",
+      "paths": [
+        "packages/backend/**",
+        "packages/domain/**",
+        "packages/frontend-services/src/tenant.ts",
+        "packages/frontend-services/src/tenant/**",
+        "packages/frontend-services/src/config/tenant-resolution.ts",
+        "packages/frontend/src/**/actions.ts",
+        "packages/frontend/src/**/route.ts"
+      ]
+    }
+  ],
+  "reversibility": [
+    {
+      "level": "R3",
+      "reason": "telemetry exporter or attribute",
+      "paths": [
+        "packages/frontend-services/src/observability.ts",
+        "packages/frontend-services/src/observability/**",
+        "packages/frontend-services/src/config/otel.ts",
+        "packages/frontend-services/src/next/browser-tracing.ts",
+        "packages/frontend/src/instrumentation*.ts",
+        "packages/frontend/src/shared/browser-tracing.ts",
+        "packages/frontend/src/shared/browser-tracing/**"
+      ]
+    },
+    {
+      "level": "R2",
+      "reason": "configuration schema",
+      "paths": ["packages/frontend-services/src/config.ts", "packages/frontend-services/src/config/**"]
+    },
+    {
+      "level": "R2",
+      "reason": "exported package types",
+      "paths": ["packages/domain/src/index.ts", "packages/frontend-services/src/index.ts"]
+    }
+  ],
+  "migrations": {
+    "paths": ["packages/backend/migrations/V*__*.sql"],
+    "destructive": [
+      "\\bDROP\\s+(TABLE|COLUMN|SCHEMA|VIEW|TYPE|CONSTRAINT)\\b",
+      "\\bTRUNCATE\\b",
+      "\\bDELETE\\s+FROM\\b",
+      "\\bUPDATE\\s+\\S+\\s+SET\\b",
+      "\\bALTER\\s+COLUMN\\b[^;]*\\bTYPE\\b",
+      "\\bRENAME\\b"
+    ]
+  },
+  "security": [
+    {
+      "reason": "authentication, sessions, or tenant binding",
+      "paths": [
+        "packages/frontend-services/src/authentication.ts",
+        "packages/frontend-services/src/authentication/**",
+        "packages/frontend-services/src/session.ts",
+        "packages/frontend-services/src/session/**",
+        "packages/frontend-services/src/tenant.ts",
+        "packages/frontend-services/src/tenant/**",
+        "packages/frontend-services/src/config.ts",
+        "packages/frontend-services/src/config/**",
+        "packages/frontend-services/src/request-host.ts",
+        "packages/frontend-services/src/opaque-token.ts",
+        "packages/frontend-services/src/next/login.ts",
+        "packages/frontend-services/src/next/callback.ts",
+        "packages/frontend-services/src/next/session.ts",
+        "packages/frontend-services/src/next/cookies.ts",
+        "packages/frontend-services/src/next/protection.ts",
+        "packages/frontend-services/src/next/tenant.ts",
+        "packages/frontend/src/proxy.ts",
+        "packages/frontend/src/shared/session-recovery.ts",
+        "packages/frontend/src/shared/session-recovery/**",
+        "packages/frontend/src/app/auth/**",
+        "packages/frontend/src/app/session/**",
+        "packages/frontend/src/app/tenant-context.ts"
+      ]
+    }
+  ],
+  "ui": [
+    {
+      "reason": "frontend UI",
+      "paths": [
+        "packages/frontend/src/app/**",
+        "packages/frontend/src/features/**",
+        "packages/frontend/src/providers/**",
+        "packages/frontend/src/**/*.tsx",
+        "packages/frontend/src/**/*.css"
+      ],
+      "except": ["packages/frontend/src/app/%5Ftest/**", "packages/frontend/src/**/route.ts"]
+    }
+  ],
+  "entryPoints": ["packages/domain/src/index.ts", "packages/frontend-services/src/index.ts"]
+}

@@ -1,0 +1,64 @@
+{
+  "name": "observability sdk modified",
+  "requirements": [],
+  "changes": {
+    "base": "base",
+    "head": "head",
+    "files": [
+      {
+        "path": "packages/frontend-services/src/observability/sdk.ts",
+        "status": "M",
+        "addedLines": []
+      }
+    ],
+    "headPaths": []
+  },
+  "expected": {
+    "base": "base",
+    "head": "head",
+    "reversibility": {
+      "floor": "R3",
+      "reasons": [
+        "packages/frontend-services/src/observability/sdk.ts: telemetry exporter or attribute"
+      ]
+    },
+    "blastRadius": {
+      "floor": "B3",
+      "reasons": [
+        "packages/frontend-services/src/observability/sdk.ts: observability"
+      ]
+    },
+    "data": {
+      "floor": "D0",
+      "reasons": []
+    },
+    "regulatory": "none",
+    "required": [
+      {
+        "role": "code-reviewer",
+        "reasons": [
+          "always"
+        ]
+      },
+      {
+        "role": "scope-reviewer",
+        "reasons": [
+          "always"
+        ]
+      },
+      {
+        "role": "architecture-reviewer",
+        "reasons": [
+          "blast radius B3"
+        ]
+      },
+      {
+        "role": "verifier",
+        "reasons": [
+          "blast radius B3",
+          "reversibility R3"
+        ]
+      }
+    ]
+  }
+}
