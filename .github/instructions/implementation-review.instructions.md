@@ -33,7 +33,8 @@ Review the implementation against the approved specification and engineering pla
   tests that assert telemetry output.
 - For a delivery-issue implementation pull request, check the Evidence section against
   [Orchestration](../../docs/engineering/orchestration.md#evidence-section): it carries the findings table and the
-  classifier block, and a Claims table when the verifier ran. Flag every claim that is not `established`, every
+  classifier block, and a Claims table when the verifier ran. Flag every claim that is not `established` (for a Spec Kit slice, every assigned claim part, unless
+  `verification.md` or `plan.md` approved that limitation for that slice), every
   approved telemetry row that is not `present`, any limitation the pull request introduces, and a pull request well over
   20 counted files without a stated reason
   ([Verification by risk](../../docs/engineering/verification-harness.md#verification-by-risk)).
