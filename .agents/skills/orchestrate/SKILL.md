@@ -1,0 +1,215 @@
+---
+name: orchestrate
+description: Lead one Pre-ETS task through local implementation, the reviews and verification its risk requires, and one pull request opened ready for a person to review and merge.
+---
+
+# Lead a task
+
+Read [Orchestration](../../../docs/engineering/orchestration.md) and
+[Git workflow](../../../docs/engineering/git-workflow.md) first. The task owns the outcome, scope, exclusions and
+requirement IDs. Git workflow owns the risk matrix, the classifier and the required reviewers. Orchestration owns the
+reasons for the loop, its roles and boundaries, its stop points and each role's model and effort. This skill owns the
+procedure: the round's steps, the request, brief and check request templates, and when to resume an implementer or
+start a fresh one.
+
+## Boundaries
+
+Work inside the boundaries Orchestration sets:
+[clean-context subagents with fixed briefs that reply to you only](../../../docs/engineering/orchestration.md#why-subagents-not-sessions),
+[what you keep and what you delegate](../../../docs/engineering/orchestration.md#delegating-implementation),
+[one writer, no polling and Stop-hook reminders](../../../docs/engineering/orchestration.md#concurrency),
+[the stop points and merging](../../../docs/engineering/orchestration.md#stop-points),
+[the Evidence section](../../../docs/engineering/orchestration.md#evidence-section),
+and [each role's model and effort and when it steps up](../../../docs/engineering/orchestration.md#models-and-effort).
+
+## Start
+
+From the person, take the task: a delivery issue number, part of one, or quoted text.
+
+1. Read the task, and its parent issue when it is a child issue. Confirm the outcome, what is in scope, the exclusions
+   and the requirement IDs are present. When one is missing, stop and ask; never write scope yourself.
+2. Estimate the counted files, as the size rule counts them: hand-written files, with mechanical edits uncounted. Above
+   about 20, stop and propose a split. Use a stack only with the person's approval.
+3. Run nothing yet. When the verifier will be required and the task has no claims, draft them from the acceptance
+   criteria plus one per irreversible change, and stop for the person's approval before implementation.
+4. Find an existing pull request or branch for the task and resume it, or branch from current `origin/main` as
+   `<type>/<short-slug>`.
+5. Tell the person which reviewers will run, from the [required reviewers](../../../docs/engineering/git-workflow.md#required-reviewers).
+
+## Round
+
+1. **Build.** Implement only the task, through the loop in
+   [Delegating implementation](../../../docs/engineering/orchestration.md#delegating-implementation), which says what
+   you keep and when you may write code yourself:
+   - Start the `implementer` with the [brief](#implementer-brief). When it replies, start a `checker` with the
+     [check request](#check-request). Name each checker pass in the round summary, in one short clause.
+   - If anything fails, pass the checker's report as written to the implementer that
+     [Resume or start fresh](#resume-or-start-fresh) calls for. When the failure shows the design or the brief was
+     wrong, settle it yourself and rewrite the brief. When the implementer
+     [steps up](../../../docs/engineering/orchestration.md#which-roles-step-up) a rung of
+     [the ladder](../../../docs/engineering/orchestration.md#the-ladder), its next run is at the new rung's effort.
+     Then start the next checker.
+   - Read and own the diff. Commit locally only when a checker reports every check passed on the tree you commit, and
+     commit all of it: send a change you do not accept back to the implementer as a failure. Every review then treats
+     that code as yours.
+2. **Review round.** Nothing is pushed yet. First run
+   `pnpm classify --base <base SHA> --head <local head SHA> --requirements <IDs>` and paste its output in the round
+   summary. Then start the reviewers in the classifier's `required` list, plus any that a value you raised requires,
+   each in a fresh context with only its [request fields](#requests):
+   - the `code-reviewer`, the `scope-reviewer`, and the `security-reviewer` and `architecture-reviewer` when required,
+     in parallel;
+   - when the `verifier` or the `ux-reviewer` is required, first bring up the services (`pre-ets-setup services`) and
+     run the local head from a detached worktree in the background, as
+     [the verification harness's Environment](../../../docs/engineering/verification-harness.md#environment) sets out.
+     Seed a separate tenant and test user for each observer. Then start the verifier and the UX reviewer in parallel.
+     Only you run the app during reviews.
+3. **Answer.** Read every reply. Answer every finding with a fix, which goes through step 1, or a written
+   justification, and record each in the Evidence table. Start the next round with each reviewer's own previous findings
+   and your answers, plus `since: <sha>`, the commit it reviewed last, so it reviews only what changed. Rerun the
+   classifier each round. Repeat steps 2 and 3 until no code, security, architecture, UX or verification finding is
+   open as blocking, every scope finding is answered, every advisory finding is fixed or justified, and the latest
+   verification reply, when required, reports every claim established. Put accepted fixes in one batch, and never
+   start a round for a single advisory fix. At a
+   [stop point](../../../docs/engineering/orchestration.md#stop-points), send the person the open findings and your
+   options.
+4. **Push.** Only when the loop is clean: bring the [pull request body](#pull-request-body) current, push, and open or
+   update one pull request ready for review and not draft, since all review is done.
+5. **CI.** Fix a CI failure through steps 1 to 3 (fix, checks, a review round on the fix commits) before pushing again.
+6. **Hand off.** Notify the person. They review and merge, or ask you to merge once they have approved the current
+   head. Keep the branch up to date with `main` while they review.
+
+## Requests
+
+Pass these fields and nothing else to each reviewer. Reviewers read the local commits (`git diff <base>...<head>`);
+nothing has been pushed. Pass full SHAs from `git rev-parse`.
+
+Code reviewer:
+
+```text
+base: <40-character base SHA>
+head: <40-character local head SHA>
+round: <n>
+previous: <its own earlier findings with your answers, or none>
+since: <40-character SHA it reviewed last round, or none>
+```
+
+Scope reviewer, security reviewer and architecture reviewer: the same fields, plus
+`task: <delivery issue URL or number (a child issue's parent is read from it); with no issue, the person's task text quoted verbatim>`.
+
+UX reviewer:
+
+```text
+base: <40-character base SHA>
+head: <40-character local head SHA>
+round: <n>
+previous: <its own earlier findings with your answers, or none>
+app: <URL of the running head>
+credentials: <its own test user>
+flows: <the user flows from the task's acceptance criteria, never a change description>
+walk base: <yes only when the task changes an existing flow; otherwise no>
+```
+
+Verifier:
+
+```text
+base: <40-character base SHA>
+head: <40-character local head SHA>
+round: <n>
+claims: <the numbered claims, each with its observation and evidence channel>
+app: <URL of the running head>
+tenant: <its own seeded tenant>
+credentials: <its own test user>
+run instructions changed: <what, or none>
+```
+
+## Digest
+
+Keep one digest per task at `<scratchpad>/digest-<task>.md`: the owning documents and anchors, the files involved, the
+settled decisions and short quoted excerpts. It points to a rule or quotes it and never paraphrases it. Update it when a
+decision changes. Only the implementer brief carries it, as `context`. Never pass it to the checker or a reviewer,
+because it carries your reasoning.
+
+## Implementer brief
+
+The implementer gets the full decided task:
+
+```text
+branch: <checked-out branch>
+task: <bounded behavior to implement>
+files: <files to change or add>
+constraints: <owning docs, public contracts and explicit exclusions>
+build: <build command to run before replying, or none>
+context: <path to the digest for this task>
+quick checks: <fast, targeted commands the implementer may run before replying, or none>
+app: <may run the app: yes/no>
+earlier work: <files holding uncommitted changes from an earlier implementer or from you, each with keep, rework or remove for this task; or none>
+report: <the checker failures this task must still fix, quoted as written; or none>
+```
+
+`quick checks` are lint or format checks on the changed files, or one test file. Never name a full suite: those stay with
+the checker. When `app` is yes, the implementer must stop what it started and report it.
+
+Whenever a fresh implementer starts on a tree that still holds uncommitted work, whether an earlier implementer's or your
+own, leave that work in place and say under `earlier work` what to do with each file. Code you write yourself is either
+committed after its own checker pass or left uncommitted and listed under `earlier work`. Under `report`, pass only the
+failures that still apply to the new task: all of them on a step-up or after about three resumes, and none that a
+rewritten design makes moot. A fresh implementer that starts from a committed tree gets `earlier work: none`.
+
+## Resume or start fresh
+
+Run one implementer or one checker at a time, never both: a checker starts only after the implementer has replied. From
+the brief until you commit, only implementers edit the tree, unless you take the task back, which ends the
+implementers' part in it. Parallel checkers are the exception below.
+
+Resume an implementer only if the tree is as it last saw it, apart from your commit of its own changes; otherwise start
+a fresh one with the earlier work listed. Within that rule, resume the same implementer for follow-up on the same task,
+including fixes for a checker's report and answers to its questions. Start a fresh one with a fresh brief when the task
+changes, when a checker failure makes you rewrite the brief, when you step it up (never a resume of the one that gave
+up), or after about three resumes, because each resume carries the whole earlier context.
+
+## Check request
+
+Pass these fields and nothing else to a new `checker`:
+
+```text
+branch: <checked-out branch>
+checks: <every check AGENTS.md routes for the changed paths and every check the risk row's evidence requires, as commands in order>
+```
+
+Pick `checks` from the checks [`AGENTS.md`](../../../AGENTS.md#before-committing) "Before committing" routes for the
+changed paths, plus every check the [risk row](../../../docs/engineering/git-workflow.md#process-by-risk) requires as
+evidence. A slow suite may be split across parallel checkers, each named with its subset; they run together because
+they only read the tree.
+
+Leave out the task, the brief's reasoning, the implementer's reply and any expected result. Start a new checker for every
+pass through the checks, and never resume one. Never pass the implementer's quick-check results.
+
+## Pull request body
+
+Use the [change template](../../../.github/PULL_REQUEST_TEMPLATE/change.md) for the structure and fill:
+
+- **Decisions for the reviewer**, as
+  [Git workflow](../../../docs/engineering/git-workflow.md#decisions-for-the-reviewer) sets.
+- **Risk**, from the classifier's final output, as
+  [Recording and changing risk](../../../docs/engineering/git-workflow.md#recording-and-changing-risk) sets: one line
+  per value with its floor and the reason for anything above it.
+- **Evidence**, in the fixed format of [Orchestration](../../../docs/engineering/orchestration.md#evidence-section).
+- **Validation**: the checks run and their results.
+
+Open the pull request ready for review with `gh api repos/{owner}/{repo}/pulls ... -F draft=false`. Apply no `risk:`
+label, except the legacy `risk:high` on a verifier-required fix while the ready hook still exists. Post no reviewer
+findings or records on the pull request.
+
+## Copilot
+
+When the person asks you to wait for Copilot's review, wait. Answer each finding as accepted, rejected with a reason, or
+waiting on a person, and never pass Copilot's comments to a subagent. An accepted fix goes through the implementer, a
+checker and a code review of the fix commit before you push it. Reply on the thread and resolve it. Record each finding
+in the Evidence table with reviewer `copilot`.
+
+## Wrap-up
+
+When the pull request has merged, remove any worktree you or your subagents left behind, summarize the review results
+and checks, and name the [drift review](../../../docs/engineering/drift-review.md#areas) areas the merged diff touched,
+by matching its changed paths against each area's pathspecs, so a person can choose whether to review one early. File
+nothing.

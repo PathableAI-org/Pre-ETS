@@ -5,6 +5,9 @@ description: Act as the orchestrator for one Pre-ETS delivery issue. Start and b
 
 # Orchestrate a stack
 
+This skill is for stacks opened before the subagent loop. New tasks use the `orchestrate` skill, as
+[Orchestration's Transition section](../../../docs/engineering/orchestration.md#transition) says.
+
 Read [Orchestration](../../../docs/engineering/orchestration.md) first. It owns the lifecycle by risk, the stop
 points, the concurrency cap, what you may read, notifications, and the models-and-effort table. This skill supplies
 the procedure and the brief templates under `references/`. Also read the
