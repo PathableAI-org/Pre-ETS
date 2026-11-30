@@ -25,7 +25,7 @@ above the floor. An R3 line names the irreversible change. Policy: docs/engineer
 ## Scope
 
 - Why a stack does not apply:
-- Issue and the approved contract this stays inside (requirement IDs, docs, or feature):
+- Task (delivery issue, part of one, or quoted text) and its requirement IDs:
 
 ## Change
 
@@ -34,7 +34,15 @@ docs/engineering/git-workflow.md, "Visual review". -->
 
 ## Evidence
 
-<!-- Fixed format: docs/engineering/orchestration.md, "Evidence section". The lead fills it from the final round. -->
+<!-- Fixed format, line for line: docs/engineering/orchestration.md, "Evidence section". The lead fills it from the final round. For one-pull-request work outside the loop (a fix or no-behavior change under the legacy rules), replace the loop lines with the tests that cover the change. -->
+
+Risk: floors R? B? D?, required: <reviewers>
+Checker: final pass green on <short SHA>
+Reviews: <reviewers run>; <n> rounds
+
+| Reviewer | ID | Severity | Closure | Summary |
+| -------- | -- | -------- | ------- | ------- |
+|          |    |          |         |         |
 
 Classifier:
 
@@ -46,12 +54,9 @@ Classifier:
 
 </details>
 
-Checker: final pass green on <short SHA>
-Reviews: <reviewers run>; <n> rounds
+Approved claims:
 
-| Reviewer | ID | Severity | Closure | Summary |
-| -------- | -- | -------- | ------- | ------- |
-|          |    |          |         |         |
+<!-- When the verifier ran, keep the next block. -->
 
 Claims (when the verifier ran):
 

@@ -114,6 +114,9 @@ Pull requests and issues opened before the matrix use tiers. Read **High** as ve
   - Regulatory: PREETS-HIPAA-004 (Regulatory), PREETS-SESSION-002 (Security)
   ```
 
+- In a task run through the loop, raising a value, or a floor that rises between rounds, is not a correction and not a
+  stop. The lead adds the reviewers it requires to the next round and records it. The corrections path below applies to
+  stacks.
 - Anyone, including an agent, may raise a value at any phase by recording the reason in the issue, or in the pull
   request when there is no issue. Approved phases stay approved. Add what the higher value requires through the
   [corrections](#corrections) path before the next phase starts, for example a corrective plan pull request that adds
@@ -121,8 +124,8 @@ Pull requests and issues opened before the matrix use tiers. Read **High** as ve
 - No one lowers a value below its floor. Changing a floor means changing `risk-paths.json` in its own pull request. A
   regulatory attribute cannot be set aside that way; it needs a feature-specific exception under the
   [constitution's governance](../../.specify/memory/constitution.md#governance).
-- Risk is recorded in the Risk section, not a label. The one exception is temporary: a verifier-required fix in an open
-  stack still carries the legacy `risk:high` label, because the ready hook's
+- Risk is recorded in the Risk section, not a label. The one exception is temporary: a verifier-required fix run under the legacy rules
+  still carries the legacy `risk:high` label, because the ready hook's
   [fix gate](verification-harness.md#gate-and-escalation) recognizes a fix by it until that hook retires. No other
   `risk:` label is applied, and pull requests from the loop carry none.
 

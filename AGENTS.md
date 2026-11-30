@@ -114,7 +114,7 @@ unstacking, remote branch deletion, and edits to check configuration and to the
 settings file. Its `PreToolUse` hook blocks marking a pull request ready, through
 `gh pr ready`, the REST ready route, or the GitHub MCP tool, while the
 [verification and code review gate](docs/engineering/verification-harness.md#gate-and-escalation)
-fails. Once the gate passes or does not apply, marking ready needs no prompt. Pull requests from the orchestration loop are created ready and do not pass through that hook, which gates only stacks opened before the loop. Routine
+fails. Once the gate passes or does not apply, marking ready needs no prompt. The hook's gate does not apply to loop pull requests (no `risk:high` label, not a Spec Kit slice branch), so creating them ready, or marking them ready again after a draft, passes. Routine
 read-only and check commands run without a prompt. Rules match command text,
 so they stop the usual form of a command and are not a security boundary; this
 file's prose still governs. Codex and Cursor do not read this file. Put personal

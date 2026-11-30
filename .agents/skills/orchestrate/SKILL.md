@@ -30,8 +30,10 @@ From the person, take the task: a delivery issue number, part of one, or quoted 
    and the requirement IDs are present. When one is missing, stop and ask; never write scope yourself.
 2. Estimate the counted files by [Git workflow's size rule](../../../docs/engineering/git-workflow.md). Above about 20,
    stop and propose a split. Use a stack only with the person's approval.
-3. Run nothing yet. When the verifier will be required and the task has no claims, draft them from the acceptance
-   criteria plus one per irreversible change, and stop for the person's approval before implementation.
+3. Run nothing yet. Draft what the task lacks from its acceptance criteria, and stop once for the person's approval
+   before implementation, as [Claims](../../../docs/engineering/orchestration.md#claims) sets: the manual procedure for a
+   feature; when the verifier will be required, numbered claims plus one per irreversible change; and any telemetry
+   rows, client-component reason and new public signature. Record the approved claims in the pull request body.
 4. Find an existing pull request or branch for the task and resume it, or branch as
    [Git workflow's Branches](../../../docs/engineering/git-workflow.md#branches) sets.
 5. Tell the person which reviewers will run, from the [required reviewers](../../../docs/engineering/git-workflow.md#required-reviewers).
@@ -49,6 +51,9 @@ From the person, take the task: a delivery issue number, part of one, or quoted 
      [steps up](../../../docs/engineering/orchestration.md#which-roles-step-up) a rung of
      [the ladder](../../../docs/engineering/orchestration.md#the-ladder), its next run is at the new rung's effort.
      Then start the next checker.
+   - The approved manual procedure is run by the verifier when required, walked by the UX reviewer for frontend UI, and
+     otherwise run by a checker with the feature's BDD and module tests against the head you run, named in the check
+     request's `procedure:`.
    - Read and own the diff. Commit locally only when a checker reports every check passed on the tree you commit, and
      commit all of it: send a change you do not accept back to the implementer as a failure. Every review then treats
      that code as yours.
@@ -59,20 +64,11 @@ From the person, take the task: a delivery issue number, part of one, or quoted 
    - the `code-reviewer`, the `scope-reviewer`, and the `security-reviewer` and `architecture-reviewer` when required,
      in parallel;
    - when the `verifier` or the `ux-reviewer` is required, first bring up the services (`pre-ets-setup services`) and
-     run the local head from a detached worktree in the background, as
-     [the verification harness's Environment](../../../docs/engineering/verification-harness.md#environment) sets out
-     and [Orchestration](../../../docs/engineering/orchestration.md#running-the-head) describes. Generate a run UUID for
-     each verifier run and start the app with:
-
-     ```sh
-     OTEL_SERVICE_VERSION=<head SHA>
-     OTEL_RESOURCE_ATTRIBUTES=service.instance.id=<run-uuid>
-     TELEMETRY_EXPORT_TIMING=immediate
-     LOG_LEVEL=Debug
-     ```
-
-     Seed a separate tenant and test user for each observer. A verifier retry gets a fresh run UUID, so restart the app
-     for it. Then start the verifier and the UX reviewer in parallel. Only you run the app during reviews.
+     run the local head from a detached worktree in the background, with the settings in
+     [the verification harness's Environment](../../../docs/engineering/verification-harness.md#environment). The loop
+     changes only this ([Running the head](../../../docs/engineering/orchestration.md#running-the-head)): generate one
+     run UUID per verifier run and pass it as `run`; seed a separate tenant and test user for each observer; a verifier
+     retry gets a fresh run UUID, so restart the app for it. Then start the verifier and the UX reviewer in parallel. Only you run the app during reviews.
 3. **Answer.** Read every reply. Answer every finding with a fix, which goes through step 1, or a written
    justification, and record each in the Evidence table. Start the next round with each reviewer's own previous findings
    and your answers, plus `since: <sha>`, the commit it reviewed last, so it reviews only what changed. Rerun the
@@ -85,6 +81,8 @@ From the person, take the task: a delivery issue number, part of one, or quoted 
 4. **Push.** Only when the loop is clean: bring the [pull request body](#pull-request-body) current, push, and open or
    update one pull request ready for review and not draft, since all review is done.
 5. **CI.** Fix a CI failure through steps 1 to 3 (fix, checks, a review round on the fix commits) before pushing again.
+   Before a series of fix pushes, mark the pull request draft and ready again once, per
+   [Git workflow's Review](../../../docs/engineering/git-workflow.md#review).
 6. **Hand off.** Notify the person. They review and merge, or ask you to merge once they have approved the current
    head. Keep the branch up to date with `main` while they review.
 
@@ -188,6 +186,7 @@ Pass these fields and nothing else to a new `checker`:
 ```text
 branch: <checked-out branch>
 checks: <every check AGENTS.md routes for the changed paths and every check the risk row's evidence requires, as commands in order>
+procedure: <optional: the approved manual procedure and the app URL, only when no verifier or UX reviewer runs it>
 ```
 
 Pick `checks` from the checks [`AGENTS.md`](../../../AGENTS.md#before-committing) "Before committing" routes for the
@@ -208,7 +207,7 @@ Use the [change template](../../../.github/PULL_REQUEST_TEMPLATE/change.md) for 
   [Recording and changing risk](../../../docs/engineering/git-workflow.md#recording-and-changing-risk) sets: one line
   per value with its floor and the reason for anything above it.
 - **Evidence**, in the fixed format of [Orchestration](../../../docs/engineering/orchestration.md#evidence-section),
-  including the Claims table when the verifier ran.
+  including the Approved claims and, when the verifier ran, the Claims table.
 - **Validation**: the checks run and their results.
 
 Use the change template's headings. Pull requests from the loop carry no `risk:` label and are created ready, with

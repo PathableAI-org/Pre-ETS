@@ -104,8 +104,16 @@ and checked, or an exporter observed sending only allowed attributes.
 
 ### Claims
 
-When the verifier is required and the task has no claims, the lead drafts them from the task's acceptance criteria plus
-one per irreversible change, and stops once for the person's approval before implementation starts.
+Before implementation the person approves, once, the task's claims:
+
+- for a feature, its agent-executable manual procedure ([Principle V](../../.specify/memory/constitution.md));
+- when the verifier is required, numbered claims, each with its observation and evidence channel, plus one per
+  irreversible change;
+- any telemetry contract rows (signal, attributes, allowed data classes), client-component reason
+  ([Principle IV](../../.specify/memory/constitution.md)) and new public signature the task needs.
+
+The lead drafts what the task lacks from its acceptance criteria and stops once for the approval. The approved claims are
+recorded in the pull request body's `Approved claims:` part of the [Evidence section](#evidence-section).
 
 ## One round
 
@@ -129,18 +137,21 @@ The `orchestrate` skill's [Round](../../.agents/skills/orchestrate/SKILL.md#roun
 6. **Hand off.** The lead notifies the person, who reviews and merges, or asks the lead to merge after approving the
    current head.
 
+The approved manual procedure is run by the verifier when it is required, and walked by the UX reviewer for frontend UI.
+Otherwise a checker runs it, with the feature's BDD and module tests, against the head the lead runs.
+
 The implementer and the checker may run the app themselves when their brief asks or debugging needs it. They must stop
 what they started and report it. During reviews only the lead runs the app. Repeat rounds review only what changed
 since the last round.
 
 ### Running the head
 
-The lead generates a run UUID for each verifier run and starts the head with
-[the verification harness's Environment](verification-harness.md#environment) settings: `OTEL_SERVICE_VERSION` set to
-the head SHA, `service.instance.id=<run-uuid>` in `OTEL_RESOURCE_ATTRIBUTES`, `TELEMETRY_EXPORT_TIMING=immediate` and
-`LOG_LEVEL=Debug`. The UX reviewer and the verifier each get their own seeded tenant and test user. The verifier
-filters every query by `service.version`, `service.instance.id` and its tenant. A verifier retry gets a fresh run UUID,
-so the lead restarts the app for it.
+The lead starts the head from a detached worktree, with the settings in
+[the verification harness's Environment](verification-harness.md#environment). The loop changes only this:
+
+- The lead generates one run UUID per verifier run and passes it as `run`.
+- Each observer gets its own seeded tenant and test user.
+- A verifier retry gets a fresh run UUID, so the lead restarts the app for it.
 
 ## Delegating implementation
 
@@ -184,7 +195,7 @@ The lead session stops, notifies the person and waits at these points:
 - A task field is missing: outcome, in scope, exclusions, or requirement IDs when the work implements requirements. The
   lead asks and never writes scope.
 - The counted files are estimated above about 20. The lead proposes a split.
-- The verifier is required and the task has no claims. The lead drafts them and waits for approval once.
+- The task's claims are not yet approved. The lead drafts what is missing and waits for approval once, as [Claims](#claims) sets.
 - A round ends with a code, security, architecture, UX or verification finding open as blocking in round three or
   later, whether new or carried, so a pull request never enters a fourth round for a blocking finding without the
   person. Scope findings are advisory: they never hold the push by severity and never trigger this stop, but the lead
@@ -198,9 +209,9 @@ The lead session stops, notifies the person and waits at these points:
 - A subagent that failed or hit a usage limit twice in a row.
 - A forbidden-data finding.
 
-Raising a risk value, or a floor that rises between rounds, is not a stop. The lead adds the reviewers it requires to
-the next round and records it. Nobody lowers a value below its floor. A delivery-scope or requirement discovery and a
-correction stay stops.
+Raising a risk value, or a floor that rises between rounds, is not a stop in the loop;
+[Recording and changing risk](git-workflow.md#recording-and-changing-risk) owns that rule. A delivery-scope or
+requirement discovery and a correction stay stops.
 
 Approval reaches the lead session as the person's message or an approving review on the pull request. The lead merges
 only when a person has asked it to, after approving the current head, as [Merge timing](git-workflow.md#merge-timing)
@@ -303,6 +314,8 @@ Classifier:
 
 </details>
 
+Approved claims: <the manual procedure, numbered claims, and plan-held items the person approved>
+
 Claims (when the verifier ran):
 
 | Claim | Result      | Evidence                                  | Limits                          |
@@ -323,6 +336,9 @@ Stops for the person: none
 - The next lines give the final checker pass, and the reviewers run with the round count.
 - The table has one row per finding. Severity is `blocking` or `advisory`. Closure is `fixed`, `justified`,
   `withdrawn`, or `filed #<n>`. Copilot's findings are rows too, with reviewer `copilot`.
+- `Approved claims:` is the one place the approved claims are recorded: the manual procedure, the numbered claims with
+  observation and channel, and any telemetry rows, client-component reasons and new public signatures. It comes before
+  the results.
 - The `Claims` table, `Verified SHA:` and `Forbidden data observed:` appear only when the verifier ran, after the
   findings table. Claims are V-numbered. [The verification harness](verification-harness.md#verification-by-risk) owns
   what the claims contain; this document owns where they sit.
@@ -442,23 +458,21 @@ nothing.
 The maintainer decided these on 2026-11-30. Change one by editing its row and the documents it links in the same pull
 request.
 
-| Decision                           | Outcome                                                                                                                                                                                                                                                  |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unit of work                       | Decided 2026-11-30. One lead session per task. The task is defined before the loop starts and supplies outcome, scope, exclusions and requirement IDs; the lead never writes scope, and splits above about 20 counted files                              |
-| Roles, models and effort           | Decided 2026-11-30. The roles and settings in [Models and effort](#models-and-effort); the implementer steps up on effort only and then the lead takes it back; reviewers never step up                                                                  |
-| Reviewer scopes                    | Decided 2026-11-30. Security folds in migration data safety; architecture judges system fit; UX drives the running app from the task's acceptance criteria; the verifier absorbs telemetry review and requirements evidence ([scopes](#reviewer-scopes)) |
-| Risk matrix and classifier         | Decided 2026-11-30. [Git workflow](git-workflow.md#risk) owns the matrix, the floors, `pnpm classify` and the required reviewers; the loop runs the classifier's `required` list                                                                         |
-| Round                              | Decided 2026-11-30. Build and check, classify, review on the local head, answer, push and open ready for review, hand off ([One round](#one-round))                                                                                                      |
-| Local review, replies only         | Decided 2026-11-30. Every review runs on local commits before the first push and replies to the lead only; no git notes and no pull request comments between roles                                                                                       |
-| Evidence section                   | Decided 2026-11-30. A fixed format in every pull request body: one row per finding, the final classifier JSON, and a Claims table when the verifier ran, so the guidance retrospective can read it ([Evidence section](#evidence-section))               |
-| Review rounds and stop points      | Decided 2026-11-30. Repeat rounds review only what changed; scope findings are advisory; a blocking finding open in round three, or one needing a design trade-off, stops for the person ([Stop points](#stop-points))                                   |
-| Defects found along the way        | Decided 2026-11-30. An unrelated defect becomes a filed bug issue, never a finding on the pull request                                                                                                                                                   |
-| Agent merge and ready              | Decided 2026-11-30. An agent merges only when a person asks after approving the current head; auto-merge stays denied. Loop pull requests are created ready and bypass the ready hook, which gates only open stacks                                      |
-| Person's approval is the only gate | Decided 2026-11-30. The pull request opens ready for review once the reviews are clean; no hook gates it after the retirement change                                                                                                                     |
-| Stacks only with approval          | Decided 2026-11-30. A stack is used only with the person's approval, mainly to isolate generated or vendored churn                                                                                                                                       |
-| Copilot advisory                   | Decided 2026-11-30. Copilot's review is advisory and is never forwarded to a subagent                                                                                                                                                                    |
-| Transition                         | Decided 2026-11-30. Open stacks finish under the legacy rules in orchestrate-stack's reference; new tasks use this loop once its agent definitions exist ([Transition](#transition))                                                                     |
-| Constitution 1.6.0                 | Decided 2026-11-30. The constitution's Development Workflow steps describe the loop; stacks only with approval                                                                                                                                           |
-
-```
-```
+| Decision                           | Outcome                                                                                                                                                                                                                                                                                                          |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit of work                       | Decided 2026-11-30. One lead session per task. The task is defined before the loop starts and supplies outcome, scope, exclusions and requirement IDs; the lead never writes scope, and splits above about 20 counted files                                                                                      |
+| Roles, models and effort           | Decided 2026-11-30. The roles and settings in [Models and effort](#models-and-effort); the implementer steps up on effort only and then the lead takes it back; reviewers never step up                                                                                                                          |
+| Reviewer scopes                    | Decided 2026-11-30. Security folds in migration data safety; architecture judges system fit; UX drives the running app from the task's acceptance criteria; the verifier absorbs telemetry review and requirements evidence ([scopes](#reviewer-scopes))                                                         |
+| Risk matrix and classifier         | Decided 2026-11-30. [Git workflow](git-workflow.md#risk) owns the matrix, the floors, `pnpm classify` and the required reviewers; the loop runs the classifier's `required` list                                                                                                                                 |
+| Round                              | Decided 2026-11-30. Build and check, classify, review on the local head, answer, push and open ready for review, hand off ([One round](#one-round))                                                                                                                                                              |
+| Local review, replies only         | Decided 2026-11-30. Every review runs on local commits before the first push and replies to the lead only; no git notes and no pull request comments between roles                                                                                                                                               |
+| Evidence section                   | Decided 2026-11-30. A fixed format in every pull request body: one row per finding, the final classifier JSON, and a Claims table when the verifier ran, so the guidance retrospective can read it ([Evidence section](#evidence-section))                                                                       |
+| Claims approval                    | Decided 2026-11-30. One stop approves the manual procedure, the verifier's claims and the plan-held items before implementation; recorded as `Approved claims:` in the Evidence section ([Claims](#claims))                                                                                                      |
+| Review rounds and stop points      | Decided 2026-11-30. Repeat rounds review only what changed; scope findings are advisory; a blocking finding open in round three, or one needing a design trade-off, stops for the person ([Stop points](#stop-points))                                                                                           |
+| Defects found along the way        | Decided 2026-11-30. An unrelated defect becomes a filed bug issue, never a finding on the pull request                                                                                                                                                                                                           |
+| Agent merge and ready              | Decided 2026-11-30. An agent merges only when a person asks after approving the current head; auto-merge stays denied. The ready hook's gate does not apply to loop pull requests (no `risk:high` label, not a Spec Kit slice branch), so creating them ready, or marking them ready again after a draft, passes |
+| Person's approval is the only gate | Decided 2026-11-30. The pull request opens ready for review once the reviews are clean; no hook gates it after the retirement change                                                                                                                                                                             |
+| Stacks only with approval          | Decided 2026-11-30. A stack is used only with the person's approval, mainly to isolate generated or vendored churn                                                                                                                                                                                               |
+| Copilot advisory                   | Decided 2026-11-30. Copilot's review is advisory and is never forwarded to a subagent                                                                                                                                                                                                                            |
+| Transition                         | Decided 2026-11-30. Open stacks finish under the legacy rules in orchestrate-stack's reference; new tasks use this loop once its agent definitions exist ([Transition](#transition))                                                                                                                             |
+| Constitution 1.6.0                 | Decided 2026-11-30. The constitution's Development Workflow steps describe the loop; stacks only with approval. Principle clarifications: the manual procedure and plan-held items (telemetry rows, client-component reasons, new public signatures) are recorded with the loop task's approved claims           |
