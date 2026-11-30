@@ -165,7 +165,7 @@ command that writes Spec Kit artifacts, with one exception: a slice's build step
   split one decision only to meet the number.
 - **Vertical.** It passes CI, `pnpm check:unused`, and `pnpm check:health` on its own. A public contract lands with its
   first consumer and evidence.
-- **Verified by the loop.** Its approved claims are the slice's assigned claim parts, procedure, telemetry rows, and public
+- **Verified by the loop.** Its approved claims are the slice's assigned claim parts, assigned `quickstart.md` procedure sections, telemetry rows, and public
   signatures from the merged artifacts, so starting it needs no new approval
   ([claims](orchestration.md#claims)). The person approves the claims and contracts by approving the specification
   and plan pull requests. A slice counts only the parts of claims it advances, as the plan assigns them; a

@@ -112,7 +112,7 @@ implementation:
 - any telemetry contract rows (signal, attributes, allowed data classes), client-component reason
   ([Principle IV](../../.specify/memory/constitution.md)) and new public signature the task needs.
 
-A Spec Kit implementation slice already carries them as approved: its claims file carries the slice's assigned claim parts and the limitations `verification.md` or `plan.md` approve for that slice (not whole claim IDs), and its manual procedure comes from the merged `quickstart.md`, its telemetry rows from `contracts/telemetry.md` and its public signatures from `contracts/modules.md` ([Spec Kit features](git-workflow.md#spec-kit-features)). A slice that needs an item its merged artifacts lack is a [correction](git-workflow.md#corrections).
+A Spec Kit implementation slice already carries them as approved: its claims file carries the slice's assigned claim parts and the limitations `verification.md` or `plan.md` approve for that slice (not whole claim IDs), and its manual procedure is the merged `quickstart.md` sections the plan assigns to the slice (not the whole feature procedure), its telemetry rows from `contracts/telemetry.md` and its public signatures from `contracts/modules.md` ([Spec Kit features](git-workflow.md#spec-kit-features)). A slice that needs an item its merged artifacts lack is a [correction](git-workflow.md#corrections).
 
 The lead drafts what the task lacks from its acceptance criteria and stops once for the approval. A task with none of
 these items to approve, such as a docs or tooling change, does not stop. At approval the lead writes the approved claims

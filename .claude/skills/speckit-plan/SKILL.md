@@ -110,11 +110,13 @@ Consume rather than replace `verification.md`. In `quickstart.md`, turn its acce
 claims into an implementation-aware execution guide with exact prerequisites, commands,
 manual procedures, expected observations, cleanup, retained records, and limitations.
 Distinguish module evidence from feature evidence and avoid duplicate observations that
-make the same claim at several layers.
+make the same claim at several layers. Mark which `quickstart.md` procedure sections, steps and
+expected observations each implementation slice executes, so every slice's procedure runs on that slice's own head
+without later slices' work.
 
 ### 6. Verification telemetry contract
 
-Run
+Only when `verification.md` has a claim whose evidence channel is server or browser telemetry: run
 `uv run --with pyyaml==6.0.3 -- .specify/scripts/bash/resolve-template.sh telemetry-contract-template --json`
 and use the returned content to create or update `contracts/telemetry.md`. For every claim whose
 evidence channel in `verification.md` is server or browser telemetry, design the span, log, or
@@ -124,7 +126,7 @@ the claim is violated. Prefer annotating existing `Effect.fn` spans. Never emit 
 class; record how such a fact is verified instead. If browser telemetry does not exist yet, plan
 the observation through browser interaction and record the gap. Do not design durable tests over
 telemetry output. Instrumentation designed here is product code delivered with the slice that
-implements the observed behavior.
+implements the observed behavior. Otherwise create no telemetry contract and record in `plan.md` that none is needed.
 
 ### 7. Implementation slices
 
@@ -133,13 +135,13 @@ one reviewable decision, within the size rule in `docs/engineering/git-workflow.
 about 20 at most); lockfiles and generated output
 are listed separately. Each slice is vertical: it passes typecheck, lint, `pnpm check:unused`,
 and `pnpm check:health` on its own, and each public contract lands with its first consumer and its
-evidence. Assign every module contract, telemetry row, and claim ID to a slice, and order slices
+evidence. Assign every module contract, telemetry row, claim part and `quickstart.md` procedure section to a slice, and order slices
 so each builds on merged work. When no coherent stopping point exists near the
 size limit, state why. The final slice that satisfies the issue's completion evidence is the only
 one that may close the issue.
 
 Complete the appended sections in `plan.md`; link rather than duplicate
-`contracts/modules.md`, `contracts/telemetry.md`, and `verification.md`. Generate `data-model.md` and external
+`contracts/modules.md`, `contracts/telemetry.md` (when present), and `verification.md`. Generate `data-model.md` and external
 interface contracts only when the feature actually needs them.
 
 
@@ -304,7 +306,7 @@ Command ends after Phase 1 design. Report branch, IMPL_PLAN path, and generated 
 ## Pre-ETS completion rule
 
 Do not report planning complete until the seven design phases are explicit,
-`contracts/modules.md` covers every affected public module, `contracts/telemetry.md` covers every
+`contracts/modules.md` covers every affected public module, when `verification.md` has telemetry-channel claims, `contracts/telemetry.md` covers every
 telemetry-channel observation without forbidden data, every contract, telemetry row, and claim is
 assigned to an implementation slice, proposed external APIs were
 checked against installed declarations, module evidence is claim-based, and

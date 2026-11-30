@@ -24,8 +24,10 @@ When the wrapped workflow performs setup, run
 the Bash script directly. Preset-aware tasks-template composition requires PyYAML that
 may not exist in the system Python.
 
-Load `verification.md`, `contracts/modules.md`, `contracts/telemetry.md`, and the
-implementation slices in `plan.md` as required inputs in addition to the wrapped documents. If either is missing, incomplete, or inconsistent with `spec.md` and
+Load `verification.md`, `contracts/modules.md`, and the
+implementation slices in `plan.md` as required inputs in addition to the wrapped documents. Load
+`contracts/telemetry.md` as a required input only when `verification.md` has a server or browser telemetry
+claim; otherwise its absence is expected. If a required input is missing, incomplete, or inconsistent with `spec.md` and
 `plan.md`, stop and return the work to specification or planning rather than inventing
 the missing contract in `tasks.md`.
 
@@ -43,7 +45,7 @@ optional.
 ## Slices and loop handoff
 
 Group tasks under the implementation slices from `plan.md`, in slice order. Each slice's
-tasks implement its module contracts, its telemetry rows from `contracts/telemetry.md`, and
+tasks implement its module contracts, its telemetry rows from `contracts/telemetry.md` (when present), and
 the evidence for its claim IDs. Do not move work between slices; a slice that cannot be
 completed as planned is a plan correction. Do not add handoff, commit, push or verification tasks. Each slice runs as its own loop task
 (`docs/engineering/git-workflow.md#implementation-slices`): the loop's implementer works the slice's tasks, and the
@@ -296,7 +298,7 @@ Every task MUST strictly follow this format:
 ## Pre-ETS completion rule
 
 Before reporting completion, trace every feature verification claim, affected module
-contract, and telemetry row to implementation and/or evidence tasks in its planned slice, identify intentionally reused existing
+contract, and telemetry row (when `contracts/telemetry.md` exists) to implementation and/or evidence tasks in its planned slice, identify intentionally reused existing
 evidence, and list any approved limitation. A checklist-shaped task list is not complete
 when it omits standard manual feature verification or sequences implementation before
 the contract it implements. Generate `tasks.md` on the implementation branch described in
