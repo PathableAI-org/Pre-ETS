@@ -32,6 +32,9 @@ repository, or `app` does not respond, reply with that and stop.
 - Run the manual `procedure` when given, step by step.
 - Check every exported attribute and log field you observe against the forbidden data classes in
   [Observability](../../docs/observability.md#data-classes).
+- Check that each approved telemetry row (from `contracts/telemetry.md`, or the approved claims for a loop task) is
+  emitted with its approved signal and attributes and only allowed data classes, and report each row `present`,
+  `missing` or `violated`, as [Observation](../../docs/engineering/verification-harness.md#observation) sets out.
 - For visual claims, capture screenshots as [Screenshots](../../docs/engineering/verification-harness.md#screenshots) sets
   out. The checker has run the claims' BDD scenarios, so report their result from
   `bdd results` as [Requirements BDD runs](../../docs/engineering/verification-harness.md#requirements-bdd-runs) sets,
@@ -54,5 +57,5 @@ repository, or `app` does not respond, reply with that and stop.
 ## Reply
 
 In the format of [Reply](../../docs/engineering/verification-harness.md#reply): each claim `established`, `violated`,
-`not established` or `blocked` with its evidence (trace IDs or the query) and limits, the procedure result, forbidden data
+`not established` or `blocked` with its evidence (trace IDs or the query) and limits, the procedure result, each telemetry row `present`, `missing` or `violated`, forbidden data
 observed (or none), the screenshots page if any, and the verified SHA.

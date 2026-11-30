@@ -61,7 +61,7 @@ scope source.
   `repos/{owner}/{repo}/issues` that files a bug issue as
   [Defects found along the way](../../docs/engineering/orchestration.md#defects-found-along-the-way) describes. Edit,
   stage, commit, stash, check out, fetch and push nothing.
-- Record and post nothing. Your reply to the lead is the only output.
+- Record and post nothing except a bug issue, as [Defects found along the way](../../docs/engineering/orchestration.md#defects-found-along-the-way) describes. Your reply to the lead is the only other output.
 - A defect the base already has, unrelated to the change, is filed as
   [Defects found along the way](../../docs/engineering/orchestration.md#defects-found-along-the-way) describes, not
   reported as a finding.

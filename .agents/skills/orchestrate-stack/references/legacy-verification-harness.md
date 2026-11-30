@@ -10,7 +10,7 @@ owns how evidence is chosen and judged. [Observability](../../../../docs/observa
 A harness here means the instrumentation, fixtures, and procedures that let an agent see what the running
 application did. Telemetry is designed in for verification rather than added afterwards.
 
-This copy keeps the session, notes, request, environment, report, recording and gate rules. For the telemetry rules, observation, requirements BDD runs, known limits and the risk table, read the current [Verification harness](../../../../docs/engineering/verification-harness.md): [Telemetry follows verification](../../../../docs/engineering/verification-harness.md#telemetry-follows-verification), [Verification by risk](../../../../docs/engineering/verification-harness.md#verification-by-risk), [Observation](../../../../docs/engineering/verification-harness.md#observation), [Requirements BDD runs](../../../../docs/engineering/verification-harness.md#requirements-bdd-runs) and [Known limits](../../../../docs/engineering/verification-harness.md#known-limits).
+For the telemetry rules, known limits and the stack risk rows, read the current [Verification harness](../../../../docs/engineering/verification-harness.md): [Telemetry follows verification](../../../../docs/engineering/verification-harness.md#telemetry-follows-verification), [Known limits](../../../../docs/engineering/verification-harness.md#known-limits) and the stack rows of [Verification by risk](../../../../docs/engineering/verification-harness.md#verification-by-risk).
 
 ## Sessions and roles
 
@@ -89,6 +89,17 @@ exports under the same run filter. Turn the harness's own `traceparent` injectio
 context. Wait for `<html data-preets-browser-tracing="started">` before a sampled step. Under immediate timing the page
 exports each span as it ends, so no batch wait is needed. A fetch span ends about 300 ms after its response, so keep
 the page open about a second after the last step before closing it.
+
+### Observation
+
+The verifier runs the requested `quickstart.md` steps and then queries the telemetry with the queries in
+`contracts/telemetry.md`. Use the read-only Grafana MCP server configured in `.mcp.json`. Read a record by its trace ID
+when the step gives one; a trace search lists a new trace only after the trace store's search delay, as
+[Observability](../../../../docs/observability.md#verification) describes. An empty result is inconclusive until the verifier
+confirms that OTEL was enabled, traffic occurred, and the records had time to reach the collector.
+
+The verifier also checks that no exported attribute or log field falls in a forbidden data class. That finding is
+a violation of the slice, whatever the claim results are.
 
 ### Report
 
@@ -238,3 +249,22 @@ run. The pull request body names the verified SHA and run UUID and links that se
 Committing that summary creates an evidence-only commit after the verified SHA, which needs no new verification
 request under [Gate and escalation](#gate-and-escalation). Commit any other change, including a change to the run
 instructions, separately and request verification of the new SHA.
+
+## Requirements BDD runs
+
+The full requirements suite spends over half an hour waiting in real time for session deadlines, and every session
+runs in its own environment. Sessions therefore run only the scenarios that bear on their work, and the full suite
+runs nightly on `main`:
+
+| Run                | Owner          | When                                                       | How                                                                                                                           |
+| ------------------ | -------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Affected scenarios | Implementation | While changing code, and before each push                  | `pnpm test:bdd:tags`, selected as [BDD commands](../../../../features/README.md#run-the-scenarios-a-change-touches) describes |
+| Claim scenarios    | Verification   | Each request, for claims whose channel is requirements BDD | The claims' tags, at the requested SHA                                                                                        |
+| Full suite         | CI             | Nightly on `main`                                          | The `Nightly BDD` workflow (`ci-bdd.yml`) on its schedule                                                                     |
+
+- No session runs the full suite, locally or by dispatching the workflow. A person may dispatch it on a branch, for
+  example to show a harness fix before it merges.
+- The nightly run catches regressions after merge. A nightly failure is a person's to triage, not a running
+  session's.
+- A scenario outside the change's scope that fails in a session's own run goes in the pull request body and to the
+  orchestrator. Do not patch unrelated scenarios in the pull request.

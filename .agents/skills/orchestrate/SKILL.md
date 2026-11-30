@@ -69,9 +69,9 @@ From the person, take the task: a delivery issue number, part of one, or quoted 
      the services (`pre-ets-setup services`) and start one instance of the committed head from a detached worktree in
      the background, with the settings in
      [the verification harness's Environment](../../../docs/engineering/verification-harness.md#environment), which owns
-     the instance's UUID, its attribution rule, the host-mode tenants and the base instance for `walk base`. Seed a
-     separate tenant and test user for each observer. The verifier and the UX reviewer observe that one instance in
-     parallel; concurrent traffic is normal and a verifier retry needs no restart
+     the instance's UUID, the host-mode tenants and users and the base instance for `walk base`. The verifier and the
+     UX reviewer observe that one instance in parallel, attributing evidence as
+     [Observation](../../../docs/engineering/verification-harness.md#observation) sets out
      ([Running the head](../../../docs/engineering/orchestration.md#running-the-head)). Only you run the app during
      reviews.
    - the approved manual procedure is run by the verifier when required and walked by the UX reviewer for frontend UI.
@@ -214,7 +214,8 @@ credentials: <optional: its own test user, with procedure>
 Pick `checks` from the checks [`AGENTS.md`](../../../AGENTS.md#before-committing) "Before committing" routes for the
 changed paths, plus every check the [risk row](../../../docs/engineering/git-workflow.md#process-by-risk) requires as
 evidence. Include `pnpm test:bdd:tags <tags>` for the scenarios the change affects and, when the verifier is required,
-for the tags of the claims whose channel is requirements BDD; pass the checker's result for the claims' tags to the
+for the tags of the claims whose channel is requirements BDD. When the request includes BDD tags, bring up the
+services (`pre-ets-setup services`) before that checker runs; the tags run after `pnpm build`. Pass the checker's result for the claims' tags to the
 verifier as `bdd results`. A slow suite may be split across parallel checkers, each named with its subset; they run together because
 they only read the tree.
 

@@ -110,25 +110,26 @@ background, and the verifier and the UX reviewer observe that one instance in pa
   revision and instance.
 - One UUID serves the instance's lifetime. It is the `service.instance.id` and the Redis key prefix
   `preets:verify:<uuid>:`; the lead deletes the owned keys when it stops the instance. Observers do not filter by
-  `service.instance.id`: each attributes its evidence by its own trace IDs, tenant and user, and a retry needs no new
-  UUID or restart.
+  `service.instance.id`; [Observation](#observation) owns how each attributes its evidence.
 - The instance runs in host mode, so each observer gets its own tenant: `TENANT_RESOLUTION=host`, `BASE_HOSTNAME`, one
   `{alias}.json` tenant file in `TENANT_CONFIG_DIR` per observer, and one callback origin per tenant host in
   `OIDC_CALLBACK_ORIGINS_JSON`, as [multi-tenancy](../multi-tenancy.md#tenant-selection) and
-  [authentication](../authentication.md#callback-and-local-provider-settings) describe. Each observer's `app` URL is its
-  tenant's host URL, for example `http://<alias>.localhost:<port>`, and each has its own seeded test user.
+  [authentication](../authentication.md#callback-and-local-provider-settings) describe. The head instance listens on port 3000, and each observer's `app` URL is its tenant's host URL with the realm's
+  synthetic user from [local services](../docker-compose.md):
+  - verifier: `http://springfield.localhost:3000` as `verifier`
+  - UX reviewer: `http://shelbyville.localhost:3000` as `ux-reviewer`
 - Data is synthetic, from the repository's fixtures. No real client records or credentials.
 
 For `walk base`, the lead runs a second instance of the base. It starts it from its own detached worktree at the base
-SHA, on its own port with its own UUID and Redis prefix, its own tenant host and its own test user, and stops it after
-the UX review. The verifier never uses it.
+SHA, on port 3001 with its own UUID and Redis prefix, and stops it after the UX review. The UX reviewer walks it at
+`http://shelbyville.localhost:3001` as `ux-reviewer`. The verifier never uses it.
 
 ### Observation
 
 The verifier drives each claim's steps against the instance. For a browser journey without browser tracing, Playwright
 adds a W3C `traceparent` header that the verifier generates for each step. Server spans continue that trace, so each
 step maps to a known trace ID. The verifier establishes a claim from its own step traces, its own tenant and its own
-user, and treats other traffic on the instance as concurrent use. A retry needs no restart.
+user, and treats other traffic on the instance as concurrent use. A retry needs no restart, and no new UUID.
 
 It then queries the telemetry with the queries in `contracts/telemetry.md`, or in the approved claims for a loop task.
 It uses the read-only Grafana MCP server configured in `.mcp.json`. It reads a record by its trace ID when the step
@@ -142,8 +143,9 @@ browser context. It waits for `<html data-preets-browser-tracing="started">` bef
 timing the page exports each span as it ends, so no batch wait is needed. A fetch span ends about 300 ms after its
 response, so it keeps the page open about a second after the last step before closing it.
 
-The verifier also checks that no exported attribute or log field falls in a forbidden data class. That finding is a
-violation, whatever the claim results are.
+The verifier checks that each approved telemetry row is emitted with its approved signal and attributes and only allowed
+data classes, and reports each row `present`, `missing` or `violated`. It also checks that no exported attribute or log
+field falls in a forbidden data class. That finding is a violation, whatever the claim results are.
 
 ### Reply
 
@@ -157,7 +159,7 @@ The verifier replies to the lead with one result per claim:
 | `blocked`         | A prerequisite outside the change prevented the procedure, such as a missing dependency |
 
 The reply gives, for each claim, its result with its evidence (trace IDs or the query, or the procedure for a
-non-telemetry channel) and its limits. It also gives the result of the manual procedure, any forbidden data observed
+non-telemetry channel) and its limits. It also gives the result of the manual procedure, each approved telemetry row as `present`, `missing` or `violated`, any forbidden data observed
 (by signal and field name only, never a value), and the verified SHA. The verifier never prints credentials, cookies,
 session references, tokens, or header values, even when they appear in telemetry; it reports that they appeared. The
 lead copies the reply into the pull request body's
@@ -178,7 +180,10 @@ only the scenarios that bear on the task, and the full suite runs nightly on `ma
 | ------------------ | ------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | Affected scenarios | Checker | Step 1's checks, each run                                     | `pnpm test:bdd:tags <tags>`, selected as [BDD commands](../../features/README.md#run-the-scenarios-a-change-touches) describes    |
 | Claim scenarios    | Checker | Step 1's checks, for claims whose channel is requirements BDD | `pnpm test:bdd:tags <tags>` for the claims' tags, on the local head; the verifier reports the result from its `bdd results` field |
-| Full suite         | CI      | Nightly on `main`                                             | The `Nightly BDD` workflow (`ci-bdd.yml`) on its schedule                                                                         |
+
+When a check request includes BDD tags, the lead brings up the services (`pre-ets-setup services`) before that checker
+runs, and the tags run after `pnpm build`.
+| Full suite | CI | Nightly on `main` | The `Nightly BDD` workflow (`ci-bdd.yml`) on its schedule |
 
 - No agent runs the full suite, locally or by dispatching the workflow. A person may dispatch it on a branch, for
   example to show a harness fix before it merges.

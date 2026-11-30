@@ -30,11 +30,13 @@ and stop. If `procedure` is given without `app`, `tenant` or `credentials`, repl
    background with output sent to a file in your scratchpad, and read that file.
 3. When `procedure` is given, run it step by step against `app` as `tenant` with `credentials`, in a Playwright
    Chromium script from your scratchpad, and report each step's observation against the expected observation. Do not start,
-   stop or restart the app.
+   stop or restart the lead's app.
 4. Run `git status --short` again and report anything other than build output that changed.
 
 ## Boundaries
 
+- You may run the app yourself only when the check request asks or debugging a failure needs it. Stop everything you
+  started, and report it on the `App:` line of your reply.
 - Never edit, create or delete a tracked file, and never stage, commit, stash, check out, fetch or push. Write only build
   output and your scratchpad.
 - Never fix a failure, retry it with changed inputs, or suggest it does not matter. Report it.
@@ -52,6 +54,7 @@ Checks: <each command: passed | failed (exit code), with the first failing lines
 Procedure: <each step: observed vs expected, passed | failed, or none>
 Not run: <each check not run, and why, or none>
 Changed by checks: <files other than build output that changed while you ran, or none>
+App: <what you started and stopped, or none>
 ```
 
 Quote failing output exactly; keep each failure to the lines that identify it, at most about 20.

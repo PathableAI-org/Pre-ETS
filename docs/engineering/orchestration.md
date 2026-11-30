@@ -155,11 +155,8 @@ since the last round.
 
 The lead starts one instance of the committed head from a detached worktree, in the background, with the settings in
 [the verification harness's Environment](verification-harness.md#environment). The verifier and the UX reviewer observe
-that one instance in parallel, each with its own seeded tenant and test user. The Environment owns the instance's UUID and how evidence is attributed.
-
-Concurrent traffic is normal, as in production. The verifier does not filter other observers out. It establishes each
-claim from its own actions: the trace IDs of the steps it drives, from the harness's per-step `traceparent`, and its own
-tenant and user. It treats other traffic as concurrent use. A verifier retry needs no restart.
+that one instance in parallel, each with its own tenant and test user. The Environment owns the instance's UUID, and
+[Observation](verification-harness.md#observation) owns how each observer attributes its evidence.
 
 ## Delegating implementation
 

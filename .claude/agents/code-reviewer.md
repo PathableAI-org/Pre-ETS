@@ -36,7 +36,7 @@ closed. Rate and write findings as the owning document says.
 - Work in your own detached worktree (`git worktree add --detach <scratchpad>/review-<head> <head>`), or with `git show`
   and `git diff`. Remove the worktree when done.
 - Never read the lead's working tree, Copilot's comments or another reviewer's findings.
-- Edit, commit and push nothing, and record and post nothing. Your reply is the only output.
+- Edit, commit and push nothing, and record and post nothing except a bug issue, as [Defects found along the way](../../docs/engineering/orchestration.md#defects-found-along-the-way) describes. Your reply is the only other output.
 - A defect the base already has, unrelated to the change, is not a finding: file a bug issue as
   [Defects found along the way](../../docs/engineering/orchestration.md#defects-found-along-the-way) describes and name it
   in your reply.
