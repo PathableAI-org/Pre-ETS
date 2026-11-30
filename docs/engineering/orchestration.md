@@ -21,7 +21,7 @@ what its role does.
 
 [Git and pull request workflow](git-workflow.md) owns risk, branches, merges and corrections.
 [The verification harness](verification-harness.md) owns claims and the verifier's loop.
-[Code review session](code-review.md) owns the code reviewer's scope. This document does not restate them.
+[Code review](code-review.md) owns the code reviewer's scope. This document does not restate them.
 
 ## Why subagents, not sessions
 
@@ -46,35 +46,32 @@ sessions per feature for a person to follow. Subagents give the same independenc
 
 One lead, one writer. Exploration and verification may run in parallel.
 
-| Role                   | Runs as                                                             | Writes                                                                |
-| ---------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Lead                   | The one session for the task                                        | Branches, commits, briefs, lead-written code, push, pull request body |
-| Implementer            | `implementer` subagent                                              | Uncommitted edits in the lead's working tree, for one delegated task  |
-| Checker                | `checker` subagent                                                  | Nothing but build output; its reply only                              |
-| Code reviewer          | `code-reviewer` subagent                                            | Its reply only                                                        |
-| Scope reviewer         | [`scope-reviewer`](../../.claude/agents/scope-reviewer.md) subagent | Its reply only                                                        |
-| Security reviewer      | `security-reviewer` subagent                                        | Its reply only                                                        |
-| Architecture reviewer  | `architecture-reviewer` subagent                                    | Its reply only                                                        |
-| UX reviewer            | `ux-reviewer` subagent                                              | Its reply, and a private screenshots page                             |
-| Verifier               | `verifier` subagent                                                 | Its reply, and a private screenshots page for visual claims           |
-| Lookups                | A read-only subagent, or the built-in Explore agent                 | Its reply only                                                        |
-| Drift review           | Its own scheduled or person-started session, outside any task       | Drift issues                                                          |
-| Guidance retrospective | Its own scheduled or person-started session, outside any task       | Guidance issues                                                       |
+| Role                   | Runs as                                                                           | Writes                                                                |
+| ---------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Lead                   | The one session for the task                                                      | Branches, commits, briefs, lead-written code, push, pull request body |
+| Implementer            | [`implementer`](../../.claude/agents/implementer.md) subagent                     | Uncommitted edits in the lead's working tree, for one delegated task  |
+| Checker                | [`checker`](../../.claude/agents/checker.md) subagent                             | Nothing but build output; its reply only                              |
+| Code reviewer          | [`code-reviewer`](../../.claude/agents/code-reviewer.md) subagent                 | Its reply only                                                        |
+| Scope reviewer         | [`scope-reviewer`](../../.claude/agents/scope-reviewer.md) subagent               | Its reply only                                                        |
+| Security reviewer      | [`security-reviewer`](../../.claude/agents/security-reviewer.md) subagent         | Its reply only                                                        |
+| Architecture reviewer  | [`architecture-reviewer`](../../.claude/agents/architecture-reviewer.md) subagent | Its reply only                                                        |
+| UX reviewer            | [`ux-reviewer`](../../.claude/agents/ux-reviewer.md) subagent                     | Its reply, and a private screenshots page                             |
+| Verifier               | [`verifier`](../../.claude/agents/verifier.md) subagent                           | Its reply, and a private screenshots page for visual claims           |
+| Lookups                | A read-only subagent, or the built-in Explore agent                               | Its reply only                                                        |
+| Drift review           | Its own scheduled or person-started session, outside any task                     | Drift issues                                                          |
+| Guidance retrospective | Its own scheduled or person-started session, outside any task                     | Guidance issues                                                       |
 
 The reviewers and the verifier are read-only on every branch. Each works in its own detached worktree of the lead
 session's clone, at the local SHAs it was given. The implementer is the one subagent that edits files, and only as
 [Delegating implementation](#delegating-implementation) allows. The checker runs in the lead's working tree, because it
 checks uncommitted work, but writes only build output and its own scratchpad.
 
-The agent definitions are added by the change that follows this one. Until they exist, the names above are the roles'
-names and the skill's templates are their requests.
-
 Which reviewers run is the classifier's `required` list on the final risk values, as
 [Required reviewers](git-workflow.md#required-reviewers) sets. The code reviewer and the scope reviewer always run.
 
 ### Reviewer scopes
 
-**Code reviewer.** [Code review session](code-review.md) owns its scope. It also absorbs test-quality review: whether
+**Code reviewer.** [Code review](code-review.md) owns its scope. It also absorbs test-quality review: whether
 each test would fail for the defect it names.
 
 **Scope reviewer.** It reads the task and checks the change against it: nothing beyond the outcome and exclusions, and
@@ -158,9 +155,7 @@ since the last round.
 The lead starts one instance of the committed head from a detached worktree, in the background, with the settings in
 [the verification harness's Environment](verification-harness.md#environment). The verifier and the UX reviewer observe
 that one instance in parallel, each with its own seeded tenant and test user. The lead generates one UUID for the
-instance's lifetime, used as its `service.instance.id` and its Redis key prefix (`preets:verify:<uuid>:`). The
-Environment section's per-run and per-retry UUID, and its rule that every query filters by `service.instance.id`, do
-not apply in the loop, where the verifier attributes evidence by its own trace IDs, tenant and user.
+instance's lifetime, used as its `service.instance.id` and its Redis key prefix (`preets:verify:<uuid>:`). The verifier attributes evidence by its own trace IDs, tenant and user, not by filtering on `service.instance.id`.
 
 Concurrent traffic is normal, as in production. The verifier does not filter other observers out. It establishes each
 claim from its own actions: the trace IDs of the steps it drives, from the harness's per-step `traceparent`, and its own
@@ -448,19 +443,13 @@ Revisit a row when these measures move, read from the pull request bodies' [Evid
 ## Transition
 
 Open stacks, meaning specification, plan and slice pull requests and `orchestrate-stack` sessions already started,
-finish under the old rules. New tasks use this loop once its agent definitions exist, which is the next change. Until
-then, and for open stacks, `orchestrate-stack` and its
+finish under the old rules. New tasks use this loop, now that its agent definitions exist. For open stacks, `orchestrate-stack` and its
 [legacy reference](../../.agents/skills/orchestrate-stack/references/legacy-orchestration.md) apply, with the
 `speckit-stack` skill and the notes-based gates.
 
 Left for later changes:
 
-- [Code review session](code-review.md) and [the verification harness](verification-harness.md) rewritten for
-  subagents, with the agent definitions. For the harness this means: read claim content, the manual procedure and
-  telemetry rows from the approved claims; add a loop row to "Verification by risk"; replace the `pnpm verify:request`
-  input; and attribute evidence to the verifier's own traces under concurrent use.
-- [AGENTS.md](../../AGENTS.md)'s remaining routing rows: `speckit-stack` and the code-reviewer and
-  verification-harness session skills.
+- [AGENTS.md](../../AGENTS.md)'s remaining routing row: `speckit-stack`.
 - The guidance retrospective reading the Evidence section.
 - [Git workflow](git-workflow.md)'s stack sections, with the notes-based gates and the ready hook retired.
 
@@ -492,5 +481,5 @@ request.
 | Person's approval is the only gate | Decided 2026-11-30. The pull request opens ready for review once the reviews are clean; no hook gates it after the retirement change                                                                                                                                                                             |
 | Stacks only with approval          | Decided 2026-11-30. A stack is used only with the person's approval, mainly to isolate generated or vendored churn                                                                                                                                                                                               |
 | Copilot advisory                   | Decided 2026-11-30. Copilot's review is advisory and is never forwarded to a subagent                                                                                                                                                                                                                            |
-| Transition                         | Decided 2026-11-30. Open stacks finish under the legacy rules in orchestrate-stack's reference; new tasks use this loop once its agent definitions exist ([Transition](#transition))                                                                                                                             |
+| Transition                         | Decided 2026-11-30. Open stacks finish under the legacy rules in orchestrate-stack's reference; new tasks use this loop ([Transition](#transition))                                                                                                                                                              |
 | Constitution 1.6.0                 | Decided 2026-11-30. The constitution's Development Workflow steps describe the loop; stacks only with approval. Principle clarifications: the manual procedure and plan-held items (telemetry rows, client-component reasons, new public signatures) are recorded with the loop task's approved claims           |

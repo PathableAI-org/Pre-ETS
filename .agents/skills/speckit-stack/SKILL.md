@@ -101,7 +101,7 @@ GraphQL, use the REST ready route or the GitHub MCP tool's `update_pull_request`
 needs no person's confirmation, but the project's ready hook still runs the gate below on every route and blocks the
 attempt when it fails. For an
 implementation slice, also require that the latest verification report passes
-[the verification gate](../../../docs/engineering/verification-harness.md#gate-and-escalation): every telemetry row
+[the verification gate](../orchestrate-stack/references/legacy-verification-harness.md#gate-and-escalation): every telemetry row
 assigned to the slice is usable, every full claim is `established`, every other result matches a limitation already
 approved in `verification.md` or `plan.md`, and there is no `violated` result or forbidden telemetry finding. The
 report must cover the pushed SHA, or the diff from its verified SHA must be evidence-only:
@@ -109,7 +109,7 @@ report must cover the pushed SHA, or the diff from its verified SHA must be evid
 request body names the verified SHA. After a restack the verified SHA may be off the branch; `git fetch origin
 <verified-SHA>` brings it in. Any other change after the verified SHA, including a change to `quickstart.md`
 steps, needs a new verification request. For verifier-required and other-behavior work, also require that the latest
-[code review](../../../docs/engineering/code-review.md#gate-and-escalation) has no open blocking finding or
+[code review](../orchestrate-stack/references/legacy-code-review.md#gate-and-escalation) has no open blocking finding or
 escalation and covers the pushed SHA under the same evidence-only rule; `pnpm verify:gate` checks both.
 Before more intermediate pushes, return it to draft with
 `gh pr ready --undo`, or its replacement without GraphQL. Classify Copilot findings as accepted, rejected with a reason, or waiting on a human. Do not

@@ -17,7 +17,7 @@ session at the implementation session's first push, with the first request at th
 
 **Read first.**
 
-- [Verification harness](docs/engineering/verification-harness.md), including Verification by risk for
+- [Verification harness](legacy-verification-harness.md), including Verification by risk for
   {{risk}}
 - [Observability](docs/observability.md#verification-telemetry-conventions) (verifier-required only) and
   [Testing as evidence](docs/engineering/testing/README.md)
@@ -35,7 +35,7 @@ that line, then `waiting next=request` until the next one.
 
 - **BDD:** run the scenarios tagged for the claims whose channel is requirements BDD, at the requested SHA. Do not
   run the full suite or dispatch the BDD workflow, as
-  [Requirements BDD runs](docs/engineering/verification-harness.md#requirements-bdd-runs) describes.
+  [Requirements BDD runs](legacy-verification-harness.md#requirements-bdd-runs) describes.
 - **Verifier-required fix:** there is no plan, so do not run `pnpm verify:request`. Take the numbered claims, observations, and
   channels from the pull request body at the requested SHA, as Verification by risk says for a verifier-required fix, and
   report each claim under the body's ID. Record the report with slice ID `fix`, and with feature directory
@@ -47,7 +47,7 @@ that line, then `waiting next=request` until the next one.
 **Boundaries.** Read-only on every branch. The only writes are the note and the one pull request comment
 `pnpm verify:record` posts with it. If posting fails, say so in your reply and retry with `pnpm notes:publish`. Never
 push the notes ref, and post nothing else to GitHub. Escalate, copying the orchestrator, under the harness's
-[escalation rules](docs/engineering/verification-harness.md#gate-and-escalation), with every decision the claim needs
+[escalation rules](legacy-verification-harness.md#gate-and-escalation), with every decision the claim needs
 in one escalation.
 
 **Done when** each requested SHA has a recorded report and the implementation session has its pointer.

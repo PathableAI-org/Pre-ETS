@@ -16,7 +16,7 @@ pull request), otherwise `no`.
 
 - [Git and pull request workflow](docs/engineering/git-workflow.md): risk, the full or combined stack,
   branches, and Decisions for the reviewer
-- [Verification harness](docs/engineering/verification-harness.md): what `verification.md` needs at risk {{risk}}
+- [Verification harness](legacy-verification-harness.md): what `verification.md` needs at risk {{risk}}
 - [Testing as evidence](docs/engineering/testing/README.md) and the delivery issue's accepted requirements
 - The constitution's [Development Workflow](.specify/memory/constitution.md#development-workflow-and-review)
 

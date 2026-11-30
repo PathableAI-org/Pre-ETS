@@ -5,10 +5,12 @@ description: Act as the code review session for a Pre-ETS implementation slice. 
 
 # Code reviewer
 
+This skill is for stacks opened before the subagent loop; the loop uses the `code-reviewer` agent.
+
 Follow the [requirements guide](../../../docs/requirements/README.md#public-source-attribution)'s public-source
 attribution rule: never name a specific partner or client in a finding.
 
-Read [Code review session](../../../docs/engineering/code-review.md) before the first request. It owns the scope,
+Read [Code review session](../orchestrate-stack/references/legacy-code-review.md) before the first request. It owns the scope,
 the finding fields, storage, the gate, and escalation. This skill supplies the procedure.
 
 ## Boundaries
@@ -19,7 +21,7 @@ the finding fields, storage, the gate, and escalation. This skill supplies the p
   except the note comment `pnpm review:record` posts.
 - Do not fix the code, write patches, or commit anything. The only write is the review note.
 - Never push or fetch `refs/notes/review`. Reviews travel as pull request comments, as
-  [Storage](../../../docs/engineering/code-review.md#storage) describes.
+  [Storage](../orchestrate-stack/references/legacy-code-review.md#storage) describes.
 - Do not report lint, typecheck, Fallow, or formatting findings, and do not re-verify runtime claims.
 - Do not read the `.github/instructions/` Copilot lenses or Copilot's comments. This review is independent of them.
 

@@ -13,7 +13,7 @@ Read the [legacy reference](references/legacy-orchestration.md) first. It owns t
 points, the concurrency cap, what you may read, notifications, and the models-and-effort table. This skill supplies
 the procedure and the brief templates under `references/`. Also read the
 [Risk](../../../docs/engineering/git-workflow.md#risk) and
-[Sessions and roles](../../../docs/engineering/verification-harness.md#sessions-and-roles) sections.
+[Sessions and roles](references/legacy-verification-harness.md#sessions-and-roles) sections.
 
 Follow the [requirements guide](../../../docs/requirements/README.md#public-source-attribution)'s public-source
 attribution rule in every brief and message.
@@ -108,8 +108,8 @@ verification harness and code review guides require. Your part:
      itself.
    - **Later pushes:** if the report says it did not send both requests, send them yourself. Keep the verifier's and
      reviewer's SHAs the same.
-   - The report lists the [pre-push self-review](../../../docs/engineering/code-review.md#pre-push-self-review) and
-     [scope self-review](../../../docs/engineering/code-review.md#scope-self-review) findings for measurement.
+   - The report lists the [pre-push self-review](references/legacy-code-review.md#pre-push-self-review) and
+     [scope self-review](references/legacy-code-review.md#scope-self-review) findings for measurement.
      Keep them out of every verification and review brief and request.
 2. **Results.** The verifier and reviewer reply to the implementation session with pointers, and message you only to
    escalate or report `blocked` or `failed`. The implementation session reports `verified` when the gate passes.

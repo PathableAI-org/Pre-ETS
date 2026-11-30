@@ -61,7 +61,7 @@ The slice ends with its verification-handoff tasks from `tasks.md`: run the repo
 slice as a draft pull request; request verification as described in `docs/engineering/verification-harness.md`;
 then address the report, repeat verification as needed, and record the final report in `quickstart.md` and the
 pull request. Wait for each report before continuing. Do not proceed while a requested report is outstanding.
-The slice passes only when the report meets the gate in `docs/engineering/verification-harness.md#gate-and-escalation`.
+The slice passes only when the report meets the gate in `.agents/skills/orchestrate-stack/references/legacy-verification-harness.md#gate-and-escalation`.
 A result that needs a limitation not already approved in `verification.md` or `plan.md` is a correction for the
 owning phase; stop and report it rather than naming a new limitation in the pull request.
 

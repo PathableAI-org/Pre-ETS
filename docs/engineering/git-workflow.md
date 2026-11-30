@@ -62,9 +62,9 @@ lowers a value below its floor. Rerun the classifier on every review round and p
 
 ### Required reviewers
 
-These reviewers run in [Orchestration](orchestration.md)'s subagent loop, which new tasks use once its agent
-definitions exist. Until then, and for open stacks, the [process row](#process-by-risk) below and
-orchestrate-stack's [legacy reference](../../.agents/skills/orchestrate-stack/references/legacy-orchestration.md) apply. In the loop the code reviewer and the scope reviewer always run, and the others run on the final values:
+These reviewers run in [Orchestration](orchestration.md)'s subagent loop, which new tasks use. Open stacks use the
+[process row](#process-by-risk) below and orchestrate-stack's
+[legacy reference](../../.agents/skills/orchestrate-stack/references/legacy-orchestration.md). In the loop the code reviewer and the scope reviewer always run, and the others run on the final values:
 
 | Reviewer     | Runs when                                                                                                            |
 | ------------ | -------------------------------------------------------------------------------------------------------------------- |
@@ -128,7 +128,7 @@ Pull requests and issues opened before the matrix use tiers. Read **High** as ve
   [constitution's governance](../../.specify/memory/constitution.md#governance).
 - Risk is recorded in the Risk section, not a label. The one exception is temporary: a verifier-required fix run under the legacy rules
   still carries the legacy `risk:high` label, because the ready hook's
-  [fix gate](verification-harness.md#gate-and-escalation) recognizes a fix by it until that hook retires. No other
+  [fix gate](../../.agents/skills/orchestrate-stack/references/legacy-verification-harness.md#gate-and-escalation) recognizes a fix by it until that hook retires. No other
   `risk:` label is applied, and pull requests from the loop carry none.
 
 ## When to open a stack
@@ -172,7 +172,7 @@ The engineering plan divides implementation into slices. Each slice is one pull 
 - **Vertical.** Each slice passes CI, `pnpm check:unused`, and `pnpm check:health` on its own. A public contract
   lands with its first consumer and its evidence, not ahead of them.
 - **Verified.** A slice is marked ready for review only after the verification agent's latest report passes the
-  [verification gate](verification-harness.md#gate-and-escalation).
+  [verification gate](../../.agents/skills/orchestrate-stack/references/legacy-verification-harness.md#gate-and-escalation).
 
 If implementation shows that the planned slices cannot meet these rules, change the plan's slices through the
 [corrections](#corrections) path rather than letting one slice grow.
@@ -367,7 +367,7 @@ before a series of intermediate pushes such as CI fixes, then ready again once.
 
 Keep a pull request in draft until that phase has passed its local checks and is ready for one review. An
 implementation slice also needs a verification report first, and for work with behavior a
-[code review](code-review.md#gate-and-escalation) with no open blocking finding. The
+[code review](../../.agents/skills/orchestrate-stack/references/legacy-code-review.md#gate-and-escalation) with no open blocking finding. The
 organization requests a Copilot review on every push to a non-draft pull request, including stacked layers, and
 skips drafts. Mark a pull request draft again before a series of intermediate pushes, then mark it ready once.
 Use the repository's Balanced review effort. Do not request a fresh review for a push that does not change a decision.
@@ -434,7 +434,7 @@ in progress depends on the old decision, insert the correction as the new bottom
 before the upper pull request changes. Do not hide the correction inside the implementation branch.
 
 A successful rebase does not renew approval, and by itself does not renew evidence. A slice keeps its verification
-report and code review only when [the gate](verification-harness.md#gate-and-escalation) finds that the diff from
+report and code review only when [the gate](../../.agents/skills/orchestrate-stack/references/legacy-verification-harness.md#gate-and-escalation) finds that the diff from
 the verified or reviewed commit to the restacked head changes nothing but the feature's `quickstart.md` execution
 results. That is the case when a lower slice only recorded its results, and never when a correction changed the
 feature's artifacts or any code. Report which decisions changed, which downstream assumptions and public contracts
@@ -537,4 +537,4 @@ again later for a pending merge rather than polling in a loop. The repository al
 settings prompt before each merge, auto-merge, and unstack route.
 
 **Ready for review.** The project's ready hook gates the REST route and the MCP update with `draft: false` exactly as it
-gates `gh pr ready`; see [the verification gate](verification-harness.md#gate-and-escalation).
+gates `gh pr ready`; see [the verification gate](../../.agents/skills/orchestrate-stack/references/legacy-verification-harness.md#gate-and-escalation).

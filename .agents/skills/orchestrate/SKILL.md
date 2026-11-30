@@ -131,6 +131,7 @@ credentials: <its own test user>
 procedure: <the approved manual procedure, for a feature task; or none>
 flows: <the user flows from the task's acceptance criteria, never a change description>
 walk base: <yes only when the task changes an existing flow; otherwise no>
+base app: <URL of an instance you run at the base SHA, when walk base is yes; otherwise none>
 ```
 
 Verifier:

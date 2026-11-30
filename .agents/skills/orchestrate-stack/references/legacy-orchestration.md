@@ -8,8 +8,8 @@ orchestrator's lifecycle by risk, its stop points, its concurrency limits, what 
 effort each role runs on. The `orchestrate-stack` skill supplies the procedure and the brief templates.
 
 [Git and pull request workflow](../../../../docs/engineering/git-workflow.md) owns phases, branches, merges, and corrections.
-[The verification harness](../../../../docs/engineering/verification-harness.md) owns the roles table and the verification loop.
-[Code review session](../../../../docs/engineering/code-review.md) owns the reviewer's loop. This guide does not restate them.
+[The verification harness](legacy-verification-harness.md) owns the roles table and the verification loop.
+[Code review session](legacy-code-review.md) owns the reviewer's loop. This guide does not restate them.
 
 ## What the orchestrator does
 
@@ -63,7 +63,7 @@ message, an approving review on the pull request, or the phase having merged. Th
 phase's session without asking again.
 
 Within a stack, the implementation session may start slice N+1 once slice N's latest verification report passes the
-[verification gate](../../../../docs/engineering/verification-harness.md#gate-and-escalation), without waiting for slice N's code review. It cuts
+[verification gate](legacy-verification-harness.md#gate-and-escalation), without waiting for slice N's code review. It cuts
 N+1 from N's unmerged branch with `gh stack add`. Review findings on N are then fixed on N and restacked upward, so
 N+1's evidence is regenerated for its new SHA.
 
@@ -143,7 +143,7 @@ editing its row.
 Set effort explicitly. `claude-opus-5-5` defaults to `medium`. A `fixed` effort does not rise for verifier-required work.
 
 Implementation and its reviewers run on the same model family, so a reviewer's independence comes from its clean
-context and fixed brief, not from a different model. [Model choice](../../../../docs/engineering/code-review.md#model-choice) says why a different
+context and fixed brief, not from a different model. [Model choice](legacy-code-review.md#model-choice) says why a different
 model is still preferred and records that the maintainer accepts this for now.
 
 ### How a session gets its model and effort
@@ -173,8 +173,8 @@ Revisit a row when these measures move:
 - defects that escaped to `main` or were first found in human review
 - usage-limit pressure: sessions stopped by limits, and time spent waiting for them to reset
 - the independent reviewer's round-1 findings per slice, before and after the
-  [pre-push self-review](../../../../docs/engineering/code-review.md#pre-push-self-review), against the self-review findings each `pushed` report
-  lists as accepted or rejected, and the same for the [scope self-review](../../../../docs/engineering/code-review.md#scope-self-review)
+  [pre-push self-review](legacy-code-review.md#pre-push-self-review), against the self-review findings each `pushed` report
+  lists as accepted or rejected, and the same for the [scope self-review](legacy-code-review.md#scope-self-review)
 
 Tune it with a replay test: run candidate configurations against past slices with known defects, such as the early
 401 that #406 fixed and the failed T-005 run at `99b2261`, and compare what each configuration catches and what it
