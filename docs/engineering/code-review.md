@@ -2,7 +2,7 @@
 
 This guide describes the reviewer session: an agent that reviews each pushed implementation slice for correctness
 reasoning, maintainability, and readability, with a clean context. It owns the reviewer's scope, its findings and
-where they are stored, the review loop, and the advisory pre-push self-review. [The verification harness](verification-harness.md) owns the other
+where they are stored, the review loop, and the advisory pre-push and scope self-reviews. [The verification harness](verification-harness.md) owns the other
 sessions and the runtime verification loop. [Git and pull request workflow](git-workflow.md) owns the review gate
 that a person applies. The `code-reviewer` skill supplies the procedure.
 
@@ -14,7 +14,8 @@ enforces, and whether its tests would notice a regression. Its findings are inpu
 
 The reviewer runs on every implementation slice of High and Standard work, and on a High fix's single pull request,
 as [risk tiers](git-workflow.md#risk-tiers) define them. Light work gets normal CI and human review only. The
-advisory [pre-push self-review](#pre-push-self-review) runs at every tier and is not a review session.
+advisory [pre-push self-review](#pre-push-self-review) and [scope self-review](#scope-self-review) run at every
+tier and are not review sessions.
 
 The reviewer works independently of Copilot's pull request review. It does not read the
 [Copilot lenses](../../.github/instructions/) as input or answer Copilot findings, and Copilot does not read its
@@ -195,7 +196,9 @@ independent session finds. It is a separate layer: it does not replace or weaken
   Standard fixes and Light work, which get no review or verification session.
 - **Who.** A subagent from the [`pre-push-reviewer`](../../.claude/agents/pre-push-reviewer.md) definition, which
   holds its fixed brief, its read-only tools, and its model. It starts with a fresh context, never as a fork of the
-  implementation session, on a different model, as [Models and effort](orchestration.md#models-and-effort) sets.
+  implementation session, on the model [Models and effort](orchestration.md#models-and-effort) sets. That is the
+  implementation's model family, so its independence rests on the fresh context and fixed brief, as
+  [Model choice](#model-choice) explains.
 - **Input.** Only the base branch. It reviews `origin/<base>...HEAD` plus uncommitted changes, so an untracked or
   temporary file the push would leave behind or sweep in is a finding. The implementation session never describes
   the change or what to check, because a reviewer handed the author's hypothesis tends to confirm it.
@@ -210,10 +213,41 @@ independent session finds. It is a separate layer: it does not replace or weaken
 Unlike the review session, it reads uncommitted work, has no rounds or IDs that persist, escalates nothing, and
 gates nothing.
 
+## Scope self-review
+
+The scope self-review is a second advisory check the implementation session runs at the same milestone as the
+[pre-push self-review](#pre-push-self-review). It asks one question the code review does not: does the change deliver
+what its task asked for, and nothing it did not? It reports scope the change leaves undelivered, work outside the
+task, and contract changes or [High triggers](git-workflow.md#triggers) the task's recorded tier does not name. Like
+the pre-push self-review, it does not replace or weaken the review or verification session.
+
+- **When.** Before each push that starts or answers a round, alongside the pre-push self-review, at every tier.
+- **Who.** A subagent from the [`scope-reviewer`](../../.claude/agents/scope-reviewer.md) definition, with its fixed
+  brief, read-only tools, and model. It starts with a fresh context, never as a fork of the implementation session.
+- **Input.** Only request fields: the base branch, the delivery issue number, and for Spec Kit work the feature
+  directory and slice ID. It reviews the same range as the pre-push self-review, `origin/<base>...HEAD` plus
+  uncommitted changes, in full on every run. The implementation session never describes the change or what it
+  believes is in scope. The subagent reads the scope itself: the delivery issue and its comments, and for Spec Kit
+  work `spec.md`, `plan.md` and its slice table, `contracts/`, and the linked requirements in
+  [`docs/requirements/`](../requirements/README.md).
+- **Findings.** `not delivered`, `outside scope`, and `unclear` findings, each with the scope source it rests on.
+  None is blocking.
+- **Unrecorded.** It writes no note, comment, or message, never counts toward `pnpm verify:gate`, and never triggers
+  the round-three escalation. The implementation session fixes what it accepts, and lists every scope finding,
+  accepted or rejected with a reason, in its `pushed` report to the orchestrator.
+- **No leakage.** Its findings never go to the review or verification session and never appear in a pull request
+  body. A finding that shows the task itself is wrong is a [correction](git-workflow.md#corrections) or a tier change,
+  raised through the orchestrator as those rules require, not a scope finding passed on.
+
 ## Model choice
 
-Run the reviewer on a different model from the implementation session where one is available, for example another
-model family or the other agent harness. A clean context removes anchoring on the implementer's reasoning, but the
-same model tends to share the implementer's blind spots and to find its own patterns reasonable. A different model
-makes those errors less correlated. Where only one model is available, the clean context still applies. Give High work
-the highest reasoning effort available.
+Prefer running the reviewer on a different model from the implementation session where one is available, for
+example the other agent harness. A clean context removes anchoring on the implementer's reasoning, but the same model
+tends to share the implementer's blind spots and to find its own patterns reasonable. A different model makes those
+errors less correlated.
+
+Today the review session, the pre-push and scope self-reviews, and the implementation session all run on
+`claude-opus-5-5`, as [Models and effort](orchestration.md#models-and-effort) sets. Their independence therefore comes
+from the clean context and the fixed brief, not from a different model, and some blind spots stay correlated. The
+maintainer accepts this until the planned orchestration restructure, which moves implementation to Sonnet and keeps
+Opus reviewers. The review runs at a fixed `high` effort for every tier.

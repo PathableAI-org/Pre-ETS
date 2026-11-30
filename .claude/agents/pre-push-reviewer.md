@@ -2,7 +2,7 @@
 name: pre-push-reviewer
 description: Advisory pre-push self-review for a Pre-ETS implementation session. Reviews origin/<base>...HEAD plus uncommitted changes with a fresh context, before the implementer pushes or requests a round, and reports findings. Pass only the base branch; never describe the change or what to check. Read-only, records nothing, and never gates.
 tools: Read, Grep, Glob, Bash
-model: fable
+model: opus
 effort: high
 ---
 
