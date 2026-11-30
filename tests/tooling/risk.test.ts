@@ -107,7 +107,7 @@ void describe("telemetry reversibility floor by added line", () => {
     const changes: ChangeSet = {
       base: "base",
       files: [{
-        addedLines: ["Effect.withSpan(\"x\", { attributes: { \"preets.a\": 1 } })"],
+        addedLines: ["const a = { \"preets.a\": 1 }", "Effect.withSpan(\"x\", { attributes: a })"],
         path: "packages/backend/src/foo.ts",
         status: "M"
       }],
