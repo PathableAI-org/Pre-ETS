@@ -1,6 +1,6 @@
 # Implementation brief
 
-Role: `implementation`. Set `{{fix}}` to `yes` for a one-pull-request fix (High fix, Standard fix, Light), which has
+Role: `implementation`. Set `{{fix}}` to `yes` for a one-pull-request fix (verifier-required fix, other-behavior fix, no behavior), which has
 no feature directory or slices; drop the slice lines then.
 
 ---
@@ -12,9 +12,9 @@ no feature directory or slices; drop the slice lines then.
 - Feature directory: `{{feature_dir}}`. Run `export SPECIFY_FEATURE_DIRECTORY={{feature_dir}}` in your worktree.
 - Slices in order: {{slice_ids}}. Start with `{{slice}}` on branch `{{slice_branch}}`, based on `{{base_branch}}`
   ({{base_state}}). {{branch_rule}}
-- Verification and review sessions (High and Standard work, and a High fix): the orchestrator starts them when you
-  first report `pushed`, gives them that first request, and then sends you their session IDs. None for Standard
-  fixes and Light.
+- Verification and review sessions (verifier-required and other-behavior work, and a verifier-required fix): the orchestrator starts them when you
+  first report `pushed`, gives them that first request, and then sends you their session IDs. None for other-behavior
+  fixes and no-behavior work.
 
 **Read first.**
 
@@ -54,12 +54,13 @@ no feature directory or slices; drop the slice lines then.
 5. When `pnpm verify:gate` passes on the branch, run `pnpm verify:render --write`, commit the evidence-only result,
    push, and write the pull request body with Decisions for the reviewer first. The gate syncs the verifier's and
    reviewer's pull request comments into your notes, and checks the latest verification report and code review. It
-   also covers a one-pull-request High fix, labelled `risk:high`. A fix renders no quickstart results and needs no
+   also covers a one-pull-request verifier-required fix, which carries the legacy `risk:high` label because the ready hook's
+   fix gate recognizes a fix by it until that hook retires; no other `risk:` label is applied. A fix renders no quickstart results and needs no
    evidence-only commit. The body names the BDD tags you ran and any failure outside the change's scope.
    Report `verified`.
 6. Start the next slice when the orchestrator says the current one is green, stacked on it with `gh stack add`. Fix
    later review findings on the earlier slice and restack upward.
-7. In every tier, including Standard fixes and Light work, when the change alters what users see or how they
+7. In every risk, including other-behavior fixes and no-behavior work, when the change alters what users see or how they
    interact, publish and link a visual review page as
    [Visual review](docs/engineering/git-workflow.md#visual-review) describes, before asking for a person's review.
 8. Mark the pull request ready once step 5 holds: `gh pr ready` from the slice branch, or in the cloud the GitHub MCP

@@ -12,10 +12,10 @@ enforces, and whether its tests would notice a regression. Its findings are inpu
 
 ## When a reviewer runs
 
-The reviewer runs on every implementation slice of High and Standard work, and on a High fix's single pull request,
-as [Process by risk](git-workflow.md#process-by-risk) reads them. Light work gets normal CI and human review only. The
+The reviewer runs on every implementation slice of verifier-required and other-behavior work, and on a verifier-required fix's single pull request,
+as [Process by risk](git-workflow.md#process-by-risk) reads them. No-behavior work gets normal CI and human review only. The
 advisory [pre-push self-review](#pre-push-self-review) and [scope self-review](#scope-self-review) run at every
-tier and are not review sessions.
+risk and are not review sessions.
 
 The reviewer works independently of Copilot's pull request review. It does not read the
 [Copilot lenses](../../.github/instructions/) as input or answer Copilot findings, and Copilot does not read its
@@ -158,17 +158,17 @@ unresolved escalation. The review covers the reviewed SHA, which may be older th
 evidence-only commits as [the verification gate](verification-harness.md#gate-and-escalation) defines them. Any
 other change after the reviewed SHA needs a new review request.
 
-`pnpm verify:gate` and the ready hook that runs it enforce this on `{number}-{slug}-impl*` branches and on a High
+`pnpm verify:gate` and the ready hook that runs it enforce this on `{number}-{slug}-impl*` branches and on a verifier-required
 fix's single pull request: a branch whose pull request is labelled `risk:high` and that is neither an implementation
 slice nor a specification or plan branch, as
 [the verification gate](verification-harness.md#gate-and-escalation) recognises it.
 On an implementation slice they take the slice's latest review, on whatever commit, as the verification gate finds
-the slice's latest report; for a High fix, the latest review on the nearest commit at or below HEAD in
+the slice's latest report; for a verifier-required fix, the latest review on the nearest commit at or below HEAD in
 `refs/notes/review`. They fail with a
 `code review:` reason for an open blocking finding, an open escalation, a review for another feature or slice (a fix
 review must have slice ID `fix`), or a change after the reviewed SHA that is not evidence-only. A fix has no
-quickstart results, so for a fix only a commit that changes no path is evidence-only. Only High and Standard work has
-implementation-slice branches, and only High fixes carry a review, so the gate needs no other tier.
+quickstart results, so for a fix only a commit that changes no path is evidence-only. Only verifier-required and other-behavior work has
+implementation-slice branches, and only verifier-required fixes carry a review, so the gate needs no other row.
 
 Escalate to the orchestrator, and through it to a person, instead of continuing the loop when:
 
@@ -193,7 +193,7 @@ independent session finds. It is a separate layer: it does not replace or weaken
 
 - **When.** Once the implementation session believes a slice or fix is complete, before each push that starts or
   answers a round. It runs at that milestone only, never from a Git hook; hooks stay deterministic. It also runs on
-  Standard fixes and Light work, which get no review or verification session.
+  other-behavior fixes and no-behavior work, which get no review or verification session.
 - **Who.** A subagent from the [`pre-push-reviewer`](../../.claude/agents/pre-push-reviewer.md) definition, which
   holds its fixed brief, its read-only tools, and its model. It starts with a fresh context, never as a fork of the
   implementation session, on the model [Models and effort](orchestration.md#models-and-effort) sets. That is the
@@ -218,10 +218,10 @@ gates nothing.
 The scope self-review is a second advisory check the implementation session runs at the same milestone as the
 [pre-push self-review](#pre-push-self-review). It asks one question the code review does not: does the change deliver
 what its task asked for, and nothing it did not? It reports scope the change leaves undelivered, work outside the
-task, and contract changes or [higher risk](git-workflow.md#risk) the task's recorded tier does not name. Like
+task, and contract changes or [higher risk](git-workflow.md#risk) the task's recorded risk does not name. Like
 the pre-push self-review, it does not replace or weaken the review or verification session.
 
-- **When.** Before each push that starts or answers a round, alongside the pre-push self-review, at every tier.
+- **When.** Before each push that starts or answers a round, alongside the pre-push self-review, at every risk.
 - **Who.** A subagent from the [`scope-reviewer`](../../.claude/agents/scope-reviewer.md) definition, with its fixed
   brief, read-only tools, and model. It starts with a fresh context, never as a fork of the implementation session.
 - **Input.** Only request fields: the base branch; the delivery issue number, or for a one-pull-request change
@@ -239,7 +239,7 @@ the pre-push self-review, it does not replace or weaken the review or verificati
   the round-three escalation. The implementation session fixes what it accepts, and lists every scope finding,
   accepted or rejected with a reason, in its `pushed` report to the orchestrator.
 - **No leakage.** Its findings never go to the review or verification session and never appear in a pull request
-  body. A finding that shows the task itself is wrong is a [correction](git-workflow.md#corrections) or a tier change,
+  body. A finding that shows the task itself is wrong is a [correction](git-workflow.md#corrections) or a risk change,
   raised through the orchestrator as those rules require, not a scope finding passed on.
 
 ## Model choice
@@ -253,4 +253,4 @@ Today the review session, the pre-push and scope self-reviews, and the implement
 `claude-opus-5-5`, as [Models and effort](orchestration.md#models-and-effort) sets. Their independence therefore comes
 from the clean context and the fixed brief, not from a different model, and some blind spots stay correlated. The
 maintainer accepts this until the planned orchestration restructure, which moves implementation to Sonnet and keeps
-Opus reviewers. The review runs at a fixed `high` effort for every tier.
+Opus reviewers. The review runs at a fixed `high` effort for every risk.

@@ -54,15 +54,26 @@ const newDependencies = (file: RoleFile): readonly string[] => {
   })
 }
 
+const reexportPattern = /\bexport\s+(?:type\s+)?(?:\*(?:\s+as\s+[\w$]+)?|\{[^}]*\})\s*from\s*["']([^"']+)["']/g
+
+const reexported = (source: string | undefined): ReadonlySet<string> =>
+  new Set([...(source ?? "").matchAll(reexportPattern)].flatMap((match) => match[1] === undefined ? [] : [match[1]]))
+
+const newExports = (config: RiskConfig) => (file: RoleFile): readonly string[] => {
+  if (!config.entryPoints.includes(file.path)) return []
+  const before = reexported(file.before)
+  return [...reexported(file.after)].filter((specifier) => !before.has(specifier)).map((specifier) =>
+    `${file.path}: new module exported from a package entry point (${specifier})`
+  )
+}
+
 const architectureReasons = (files: readonly RoleFile[], config: RiskConfig, floors: Floors): readonly string[] => [
   ...(floors.blastRadius === "B3" ? ["blast radius B3"] : []),
   ...files.filter((file) => file.status === "A" && matchesAny(file.path, ["packages/*/package.json"])).map((file) =>
     `${file.path}: new package`
   ),
   ...files.flatMap(newDependencies),
-  ...files.filter((file) =>
-    config.entryPoints.includes(file.path) && file.addedLines.some((line) => /^\s*export\b.*\bfrom\b/.test(line))
-  ).map((file) => `${file.path}: new module exported from a package entry point`)
+  ...files.flatMap(newExports(config))
 ]
 
 const verifierReasons = (floors: Floors): readonly string[] => [

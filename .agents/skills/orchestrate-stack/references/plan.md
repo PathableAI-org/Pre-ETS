@@ -1,6 +1,6 @@
 # Plan brief
 
-Role: `plan`. High new behavior only; Standard work plans in the specification session.
+Role: `plan`. Verifier-required new behavior only; other-behavior work plans in the specification session.
 
 ---
 

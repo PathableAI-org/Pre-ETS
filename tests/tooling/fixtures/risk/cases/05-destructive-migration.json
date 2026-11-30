@@ -12,9 +12,6 @@
           "DROP TABLE migration_demo;"
         ]
       }
-    ],
-    "headPaths": [
-      "packages/backend/migrations/V4__drop_demo.sql"
     ]
   },
   "expected": {

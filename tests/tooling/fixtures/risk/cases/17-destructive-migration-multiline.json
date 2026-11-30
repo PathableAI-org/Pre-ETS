@@ -1,0 +1,62 @@
+{
+  "name": "destructive migration split over lines",
+  "requirements": [],
+  "changes": {
+    "base": "base",
+    "head": "head",
+    "files": [
+      {
+        "path": "packages/backend/migrations/V5__drop_notes.sql",
+        "status": "A",
+        "addedLines": [
+          "ALTER TABLE visit",
+          "  DROP",
+          "  COLUMN notes;"
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "base": "base",
+    "head": "head",
+    "reversibility": {
+      "floor": "R3",
+      "reasons": [
+        "packages/backend/migrations/V5__drop_notes.sql: destructive migration (DROP COLUMN)"
+      ]
+    },
+    "blastRadius": {
+      "floor": "B2",
+      "reasons": [
+        "packages/backend/migrations/V5__drop_notes.sql: backend feature"
+      ]
+    },
+    "data": {
+      "floor": "D1",
+      "reasons": [
+        "packages/backend/migrations/V5__drop_notes.sql: application data"
+      ]
+    },
+    "regulatory": "none",
+    "required": [
+      {
+        "role": "code-reviewer",
+        "reasons": [
+          "always"
+        ]
+      },
+      {
+        "role": "scope-reviewer",
+        "reasons": [
+          "always"
+        ]
+      },
+      {
+        "role": "verifier",
+        "reasons": [
+          "reversibility R3"
+        ]
+      }
+    ]
+  }
+}

@@ -4,8 +4,8 @@ Prepend this to every role brief. Fill every `{{slot}}`.
 
 ---
 
-You are the **{{role}}** session for delivery issue #{{issue}} in the Pre-ETS repository (risk tier **{{tier}}**:
-{{triggers}}). You run on `{{model}}` at `{{effort}}` effort. The orchestrator session `{{orchestrator_id}}` started
+You are the **{{role}}** session for delivery issue #{{issue}} in the Pre-ETS repository (risk: **{{risk}}** process row;
+{{risk_values}}). You run on `{{model}}` at `{{effort}}` effort. The orchestrator session `{{orchestrator_id}}` started
 you. It sees none of your conversation, and you see none of its; this brief is everything it knows that you need.
 
 Pre-ETS is a regulated, HIPAA-adjacent product. Each feature runs as separate sessions with one role each:

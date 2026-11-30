@@ -12,9 +12,6 @@
           "ALTER TABLE t ADD COLUMN x int;"
         ]
       }
-    ],
-    "headPaths": [
-      "packages/backend/migrations/V3__add_col.sql"
     ]
   },
   "expected": {
@@ -23,7 +20,7 @@
     "reversibility": {
       "floor": "R3",
       "reasons": [
-        "packages/backend/migrations/V3__add_col.sql: migration without a down path (no U3__*.sql)"
+        "packages/backend/migrations/V3__add_col.sql: migration without a down path (the repository has none)"
       ]
     },
     "blastRadius": {

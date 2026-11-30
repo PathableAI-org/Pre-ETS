@@ -1,0 +1,50 @@
+{
+  "name": "entry point adds a name to an existing re-export",
+  "requirements": [],
+  "changes": {
+    "base": "base",
+    "head": "head",
+    "files": [
+      {
+        "path": "packages/frontend-services/src/index.ts",
+        "status": "M",
+        "addedLines": [],
+        "before": "export { a } from \"./a.ts\"\n",
+        "after": "export { a, z } from \"./a.ts\"\n"
+      }
+    ]
+  },
+  "expected": {
+    "base": "base",
+    "head": "head",
+    "reversibility": {
+      "floor": "R2",
+      "reasons": [
+        "packages/frontend-services/src/index.ts: exported package types"
+      ]
+    },
+    "blastRadius": {
+      "floor": "B1",
+      "reasons": []
+    },
+    "data": {
+      "floor": "D0",
+      "reasons": []
+    },
+    "regulatory": "none",
+    "required": [
+      {
+        "role": "code-reviewer",
+        "reasons": [
+          "always"
+        ]
+      },
+      {
+        "role": "scope-reviewer",
+        "reasons": [
+          "always"
+        ]
+      }
+    ]
+  }
+}

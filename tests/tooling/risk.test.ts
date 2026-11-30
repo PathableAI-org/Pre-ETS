@@ -56,14 +56,40 @@ void describe("reading requirements from a revision", () => {
     )
   })
 
-  void it("reads a change set with added lines and the migrations at head", () => {
+  void it("reads a change set with added lines", () => {
     const base = repo.git("rev-parse", "HEAD")
     repo.commit("migration", { "packages/backend/migrations/V1__x.sql": "SELECT 1;\n" })
-    const changes = readChangeSet(repo.dir, base, "HEAD")
+    const changes = readChangeSet(repo.dir, base, "HEAD", loadRiskConfig())
     assert.deepEqual(changes.files, [
       { addedLines: ["SELECT 1;"], path: "packages/backend/migrations/V1__x.sql", status: "A" }
     ])
-    assert.deepEqual(changes.headPaths, ["packages/backend/migrations/V1__x.sql"])
+  })
+
+  void it("fills before and after of a modified package.json and requires the architecture reviewer", () => {
+    repo.commit("package", { "packages/frontend/package.json": "{\"dependencies\":{\"a\":\"1.0.0\"}}\n" })
+    const base = repo.git("rev-parse", "HEAD")
+    repo.commit("dependency", {
+      "packages/frontend/package.json": "{\"dependencies\":{\"a\":\"1.0.0\",\"b\":\"2.0.0\"}}\n"
+    })
+    const config = loadRiskConfig()
+    const changes = readChangeSet(repo.dir, base, "HEAD", config)
+    assert.equal(changes.files[0]?.before, "{\"dependencies\":{\"a\":\"1.0.0\"}}\n")
+    assert.equal(changes.files[0].after, "{\"dependencies\":{\"a\":\"1.0.0\",\"b\":\"2.0.0\"}}\n")
+    const architecture = classifyRisk(changes, config, []).required.find((role) =>
+      role.role === "architecture-reviewer"
+    )
+    assert.deepEqual(architecture?.reasons, ["packages/frontend/package.json: new dependency b"])
+  })
+
+  void it("reports a git mv as a rename with its previous path", () => {
+    repo.commit("original", { "src/old-name.ts": "export const value = 1\nexport const other = 2\n" })
+    const base = repo.git("rev-parse", "HEAD")
+    repo.git("mv", "src/old-name.ts", "src/new-name.ts")
+    repo.git("commit", "--quiet", "--message", "rename")
+    const changes = readChangeSet(repo.dir, base, "HEAD", loadRiskConfig())
+    assert.deepEqual(changes.files.map(({ path, previousPath, status }) => ({ path, previousPath, status })), [
+      { path: "src/new-name.ts", previousPath: "src/old-name.ts", status: "R" }
+    ])
   })
 })
 

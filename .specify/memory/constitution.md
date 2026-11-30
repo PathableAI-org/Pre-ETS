@@ -213,7 +213,7 @@ Process weight follows the risk matrix that the
 [Git and pull request workflow](../../docs/engineering/git-workflow.md#risk) defines and the delivery issue and pull
 request record: reversibility, blast radius, and data, plus a regulatory attribute. Its classifier sets a floor for
 each value from the change's paths and linked requirements. Work that is one-way, cross-cutting, touches personal or
-protected health information, or links a Regulatory or Security requirement requires the verifier. Agents MUST NOT
+protected health information, or links a Regulatory or Security requirement is verifier-required work. Agents MUST NOT
 set a value below its floor. Work linked to a requirement classified Regulatory or Security MUST keep that regulatory
 attribute unless a feature-specific exception under Governance is approved. The steps below apply to features; fixes
 inside an approved contract follow the Git workflow's one-pull-request rules for their risk.

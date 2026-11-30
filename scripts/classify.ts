@@ -38,7 +38,7 @@ const parseOptions = (): Options | undefined => {
 
 const classify = ({ base, head, ids }: Options): void => {
   const cwd = repositoryRoot(process.cwd())
-  const changes = readChangeSet(cwd, base, head)
+  const changes = readChangeSet(cwd, base, head, loadRiskConfig())
   const requirements = readRequirements(cwd, changes.head, ids)
   process.stdout.write(formatClassification(classifyRisk(changes, loadRiskConfig(), requirements)))
 }

@@ -1,42 +1,38 @@
 {
-  "name": "migration with a down path",
+  "name": "telemetry attribute added in source",
   "requirements": [],
   "changes": {
     "base": "base",
     "head": "head",
     "files": [
       {
-        "path": "packages/backend/migrations/V3__add_col.sql",
-        "status": "A",
+        "path": "packages/backend/src/foo.ts",
+        "status": "M",
         "addedLines": [
-          "ALTER TABLE t ADD COLUMN x int;"
+          "yield* Effect.annotateCurrentSpan(\"preets.visit.id\", id)"
         ]
       }
-    ],
-    "headPaths": [
-      "packages/backend/migrations/V3__add_col.sql",
-      "packages/backend/migrations/U3__add_col.sql"
     ]
   },
   "expected": {
     "base": "base",
     "head": "head",
     "reversibility": {
-      "floor": "R2",
+      "floor": "R3",
       "reasons": [
-        "packages/backend/migrations/V3__add_col.sql: migration with a down path"
+        "packages/backend/src/foo.ts: telemetry signal or attribute (annotateCurrentSpan)"
       ]
     },
     "blastRadius": {
       "floor": "B2",
       "reasons": [
-        "packages/backend/migrations/V3__add_col.sql: backend feature"
+        "packages/backend/src/foo.ts: backend feature"
       ]
     },
     "data": {
       "floor": "D1",
       "reasons": [
-        "packages/backend/migrations/V3__add_col.sql: application data"
+        "packages/backend/src/foo.ts: application data"
       ]
     },
     "regulatory": "none",
@@ -51,6 +47,12 @@
         "role": "scope-reviewer",
         "reasons": [
           "always"
+        ]
+      },
+      {
+        "role": "verifier",
+        "reasons": [
+          "reversibility R3"
         ]
       }
     ]

@@ -10,10 +10,11 @@
         "status": "M",
         "addedLines": [
           "export { X } from \"./x.js\""
-        ]
+        ],
+        "before": "export { Y } from \"./y.js\"\n",
+        "after": "export { Y } from \"./y.js\"\nexport { X } from \"./x.js\"\n"
       }
-    ],
-    "headPaths": []
+    ]
   },
   "expected": {
     "base": "base",
@@ -54,7 +55,7 @@
         "role": "architecture-reviewer",
         "reasons": [
           "blast radius B3",
-          "packages/domain/src/index.ts: new module exported from a package entry point"
+          "packages/domain/src/index.ts: new module exported from a package entry point (./x.js)"
         ]
       },
       {

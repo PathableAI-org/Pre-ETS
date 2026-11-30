@@ -150,6 +150,23 @@
       "paths": ["packages/domain/src/index.ts", "packages/frontend-services/src/index.ts"]
     }
   ],
+  "telemetry": {
+    "reason": "telemetry signal or attribute",
+    "paths": ["packages/*/src/**"],
+    "patterns": [
+      "\\bannotateCurrentSpan\\b",
+      "\\bannotateSpans\\b",
+      "\\bannotateLogs\\b",
+      "\\bwithSpan\\b",
+      "\\bEffect\\.fn\\s*\\(\\s*[\"'`]",
+      "\\bsetAttributes?\\s*\\(",
+      "\\bstartActiveSpan\\b",
+      "\\bstartSpan\\b",
+      "\\bMetric\\.",
+      "\\bresourceAttributes\\b",
+      "\\bExporter\\b"
+    ]
+  },
   "migrations": {
     "paths": ["packages/backend/migrations/V*__*.sql"],
     "destructive": [
@@ -158,7 +175,8 @@
       "\\bDELETE\\s+FROM\\b",
       "\\bUPDATE\\s+\\S+\\s+SET\\b",
       "\\bALTER\\s+COLUMN\\b[^;]*\\bTYPE\\b",
-      "\\bRENAME\\b"
+      "\\bRENAME\\b",
+      "\\bALTER\\s+TABLE\\b[^;]*?\\bDROP\\b"
     ]
   },
   "security": [

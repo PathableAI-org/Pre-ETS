@@ -44,16 +44,23 @@ floors:
 - **Data.** D3 for the participant-record modules it lists, D2 for the identity modules (authentication and
   sessions), and D1 for `packages/backend/`, `packages/domain/`, tenant configuration, and frontend Server Actions and
   route handlers. D0 otherwise.
-- **Reversibility.** R3 for a new or changed telemetry exporter or attribute path, and for a migration that is
-  destructive, removed, renamed, or has no down path. A down path is a Flyway undo migration `U<version>__*.sql` beside
-  its `V<version>__*.sql`. R2 for other migrations, configuration schemas, and exported package types. R1 otherwise.
+- **Reversibility.** R3 for a change to an observability module, and for added code in `packages/*/src/` that emits
+  or annotates a telemetry signal (a span, span or log annotation, metric, or exporter). R3 for every migration change:
+  a migration that is destructive, removed, or renamed is one-way, and every other migration has no down path, because
+  the repository's migrations are forward-only, as the
+  [migrations README](../../packages/backend/migrations/README.md) sets out. R2 for configuration schemas and exported
+  package types. R1 otherwise. A migration reaches R2 only once that README adopts a tested down path and the
+  classifier learns it, in one pull request.
 
 The task, the maintainer, or the agent doing the work may raise any value above its floor, with a reason. Nobody
 lowers a value below its floor. Rerun the classifier on every review round and paste its output in the round summary.
 
 ### Required reviewers
 
-The code reviewer and the scope reviewer always run. The others run on the final values:
+These reviewers belong to the subagent loop that [Orchestration](orchestration.md) introduces in a later change. Until
+that loop is in place, work runs the sessions its [process row](#process-by-risk) and Orchestration's current
+lifecycle give it, and open stacks finish that way. The classifier's `required` list then shows what the new loop
+will run. In that loop the code reviewer and the scope reviewer always run, and the others run on the final values:
 
 | Reviewer     | Runs when                                                                                                            |
 | ------------ | -------------------------------------------------------------------------------------------------------------------- |
@@ -67,7 +74,9 @@ those run too.
 
 ### Process by risk
 
-Work whose final values require the verifier is **verifier-required** work.
+Work whose final values are R3, B3, D2 or D3, or a regulatory attribute other than `none` is **verifier-required**
+work. In the current process, other behavior's slices also get a verification report, without telemetry, as the
+table says.
 
 | Risk                                                               | New behavior or contract                                                                                                                                              | Fix inside an approved contract                                                                                    |
 | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
@@ -79,7 +88,7 @@ Work whose final values require the verifier is **verifier-required** work.
 what the verifier does for each row. Requirements and delivery-plan changes are not classified. They use their own
 workflows and land on `main` directly.
 
-Documents written before the matrix, and pull requests opened under them, use tiers. Read **High** as verifier-required,
+Pull requests and issues opened before the matrix use tiers. Read **High** as verifier-required,
 **Standard** as other behavior, and **Light** as no behavior.
 
 ### Recording and changing risk
@@ -105,7 +114,10 @@ Documents written before the matrix, and pull requests opened under them, use ti
 - No one lowers a value below its floor. Changing a floor means changing `risk-paths.json` in its own pull request. A
   regulatory attribute cannot be set aside that way; it needs a feature-specific exception under the
   [constitution's governance](../../.specify/memory/constitution.md#governance).
-- Risk is not a label. Pull requests carry no `risk:` label.
+- Risk is recorded in the Risk section, not a label. The one exception is temporary: a verifier-required fix's pull
+  request still carries the legacy `risk:high` label, because the ready hook's
+  [fix gate](verification-harness.md#gate-and-escalation) recognizes a fix by it until that hook retires. No other
+  `risk:` label is applied.
 
 ## When to open a stack
 

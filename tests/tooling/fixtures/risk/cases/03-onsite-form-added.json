@@ -10,8 +10,7 @@
         "status": "A",
         "addedLines": []
       }
-    ],
-    "headPaths": []
+    ]
   },
   "expected": {
     "base": "base",

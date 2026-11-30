@@ -1,0 +1,56 @@
+{
+  "name": "entry point re-exports a new module over several lines",
+  "requirements": [],
+  "changes": {
+    "base": "base",
+    "head": "head",
+    "files": [
+      {
+        "path": "packages/frontend-services/src/index.ts",
+        "status": "M",
+        "addedLines": [],
+        "before": "export { a } from \"./a.ts\"\n",
+        "after": "export { a } from \"./a.ts\"\nexport {\n  b,\n  c\n} from \"./b.ts\"\n"
+      }
+    ]
+  },
+  "expected": {
+    "base": "base",
+    "head": "head",
+    "reversibility": {
+      "floor": "R2",
+      "reasons": [
+        "packages/frontend-services/src/index.ts: exported package types"
+      ]
+    },
+    "blastRadius": {
+      "floor": "B1",
+      "reasons": []
+    },
+    "data": {
+      "floor": "D0",
+      "reasons": []
+    },
+    "regulatory": "none",
+    "required": [
+      {
+        "role": "code-reviewer",
+        "reasons": [
+          "always"
+        ]
+      },
+      {
+        "role": "scope-reviewer",
+        "reasons": [
+          "always"
+        ]
+      },
+      {
+        "role": "architecture-reviewer",
+        "reasons": [
+          "packages/frontend-services/src/index.ts: new module exported from a package entry point (./b.ts)"
+        ]
+      }
+    ]
+  }
+}

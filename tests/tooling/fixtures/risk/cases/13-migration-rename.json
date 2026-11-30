@@ -11,9 +11,6 @@
         "addedLines": [],
         "previousPath": "packages/backend/migrations/V2__a.sql"
       }
-    ],
-    "headPaths": [
-      "packages/backend/migrations/V2__b.sql"
     ]
   },
   "expected": {
