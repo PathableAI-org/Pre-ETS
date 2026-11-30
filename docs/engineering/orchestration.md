@@ -104,7 +104,8 @@ and checked, or an exporter observed sending only allowed attributes.
 
 ### Claims
 
-Before implementation the person approves, once, the task's claims:
+When the task has something to approve that it does not already carry as approved, the person approves it once, before
+implementation:
 
 - for a feature, its agent-executable manual procedure ([Principle V](../../.specify/memory/constitution.md));
 - when the verifier is required, numbered claims, each with its observation and evidence channel, plus one per
@@ -112,8 +113,11 @@ Before implementation the person approves, once, the task's claims:
 - any telemetry contract rows (signal, attributes, allowed data classes), client-component reason
   ([Principle IV](../../.specify/memory/constitution.md)) and new public signature the task needs.
 
-The lead drafts what the task lacks from its acceptance criteria and stops once for the approval. The approved claims are
-recorded in the pull request body's `Approved claims:` part of the [Evidence section](#evidence-section).
+The lead drafts what the task lacks from its acceptance criteria and stops once for the approval. A task with none of
+these items to approve, such as a docs or tooling change, does not stop. At approval the lead writes the approved claims
+to `<scratchpad>/claims-<task>.md`, passes that path (or its content) in the `claims` and `procedure` fields of the
+requests, and copies it into the pull request body's `Approved claims:` part of the
+[Evidence section](#evidence-section) at push.
 
 ## One round
 
@@ -126,11 +130,10 @@ The `orchestrate` skill's [Round](../../.agents/skills/orchestrate/SKILL.md#roun
 3. **Review.** The required reviewers run on the local head, each in a fresh context with only its request fields, as the
    skill's [requests](../../.agents/skills/orchestrate/SKILL.md#requests) list them. The code, scope, security and
    architecture reviewers run in parallel and read the local commits (`git diff <base>...<head>`). When the verifier or
-   the UX reviewer is required, the lead first brings up the services with `pre-ets-setup services` and runs the head
-   from a detached worktree in the background, as
-   [the verification harness's Environment](verification-harness.md#environment) sets out. The verifier and the UX
-   reviewer then observe it in parallel, each with its own seeded tenant and test user, as
-   [Running the head](#running-the-head) sets out. Then the lead ends its turn; each subagent's completion wakes it.
+   the UX reviewer is required, or a feature's procedure falls to a checker, the lead first brings up the services with
+   `pre-ets-setup services` and runs the head as [Running the head](#running-the-head) sets out. The verifier and the UX
+   reviewer then observe it in parallel, each with its own seeded tenant and test user, and a checker runs the procedure
+   against it. Then the lead ends its turn; each subagent's completion wakes it.
 4. **Answer.** The lead answers every finding with a fix, which goes through step 1, or a written justification. The
    [stop points](#stop-points) end the loop for the person.
 5. **Push.** When the loop is clean, the lead pushes, opens the pull request ready for review, and watches CI.
@@ -138,7 +141,8 @@ The `orchestrate` skill's [Round](../../.agents/skills/orchestrate/SKILL.md#roun
    current head.
 
 The approved manual procedure is run by the verifier when it is required, and walked by the UX reviewer for frontend UI.
-Otherwise a checker runs it, with the feature's BDD and module tests, against the head the lead runs.
+Otherwise the lead runs the committed head in the review step and starts a checker with `procedure`, `app` (URL), `tenant`
+and `credentials`. That checker runs the procedure and the feature's BDD and module tests against it.
 
 The implementer and the checker may run the app themselves when their brief asks or debugging needs it. They must stop
 what they started and report it. During reviews only the lead runs the app. Repeat rounds review only what changed
@@ -146,12 +150,13 @@ since the last round.
 
 ### Running the head
 
-The lead starts the head from a detached worktree, with the settings in
-[the verification harness's Environment](verification-harness.md#environment). The loop changes only this:
+The lead starts one instance of the committed head from a detached worktree, in the background, with the settings in
+[the verification harness's Environment](verification-harness.md#environment). The verifier and the UX reviewer observe
+that one instance in parallel, each with its own seeded tenant and test user.
 
-- The lead generates one run UUID per verifier run and passes it as `run`.
-- Each observer gets its own seeded tenant and test user.
-- A verifier retry gets a fresh run UUID, so the lead restarts the app for it.
+Concurrent traffic is normal, as in production. The verifier does not filter other observers out. It establishes each
+claim from its own actions: the trace IDs of the steps it drives, from the harness's per-step `traceparent`, and its own
+tenant and user. It treats other traffic as concurrent use. A verifier retry needs no restart.
 
 ## Delegating implementation
 
@@ -195,7 +200,9 @@ The lead session stops, notifies the person and waits at these points:
 - A task field is missing: outcome, in scope, exclusions, or requirement IDs when the work implements requirements. The
   lead asks and never writes scope.
 - The counted files are estimated above about 20. The lead proposes a split.
-- The task's claims are not yet approved. The lead drafts what is missing and waits for approval once, as [Claims](#claims) sets.
+- The task has something to approve that it does not already carry as approved: a feature's manual procedure, claims
+  because the verifier is required, or plan-held items. The lead drafts what is missing and waits for approval once, as
+  [Claims](#claims) sets. A task with none of these does not stop.
 - A round ends with a code, security, architecture, UX or verification finding open as blocking in round three or
   later, whether new or carried, so a pull request never enters a fourth round for a blocking finding without the
   person. Scope findings are advisory: they never hold the push by severity and never trigger this stop, but the lead
@@ -336,9 +343,9 @@ Stops for the person: none
 - The next lines give the final checker pass, and the reviewers run with the round count.
 - The table has one row per finding. Severity is `blocking` or `advisory`. Closure is `fixed`, `justified`,
   `withdrawn`, or `filed #<n>`. Copilot's findings are rows too, with reviewer `copilot`.
-- `Approved claims:` is the one place the approved claims are recorded: the manual procedure, the numbered claims with
-  observation and channel, and any telemetry rows, client-component reasons and new public signatures. It comes before
-  the results.
+- `Approved claims:` holds the approved claims after push: the manual procedure, the numbered claims with observation and
+  channel, and any telemetry rows, client-component reasons and new public signatures, copied from the claims file the
+  lead kept during the rounds. It comes before the results.
 - The `Claims` table, `Verified SHA:` and `Forbidden data observed:` appear only when the verifier ran, after the
   findings table. Claims are V-numbered. [The verification harness](verification-harness.md#verification-by-risk) owns
   what the claims contain; this document owns where they sit.
@@ -440,7 +447,9 @@ then, and for open stacks, `orchestrate-stack` and its
 Left for later changes:
 
 - [Code review session](code-review.md) and [the verification harness](verification-harness.md) rewritten for
-  subagents, with the agent definitions.
+  subagents, with the agent definitions. For the harness this means: read claim content, the manual procedure and
+  telemetry rows from the approved claims; add a loop row to "Verification by risk"; replace the `pnpm verify:request`
+  input; and attribute evidence to the verifier's own traces under concurrent use.
 - [AGENTS.md](../../AGENTS.md)'s remaining routing rows: `speckit-stack` and the code-reviewer and
   verification-harness session skills.
 - The guidance retrospective reading the Evidence section.
@@ -464,10 +473,10 @@ request.
 | Roles, models and effort           | Decided 2026-11-30. The roles and settings in [Models and effort](#models-and-effort); the implementer steps up on effort only and then the lead takes it back; reviewers never step up                                                                                                                          |
 | Reviewer scopes                    | Decided 2026-11-30. Security folds in migration data safety; architecture judges system fit; UX drives the running app from the task's acceptance criteria; the verifier absorbs telemetry review and requirements evidence ([scopes](#reviewer-scopes))                                                         |
 | Risk matrix and classifier         | Decided 2026-11-30. [Git workflow](git-workflow.md#risk) owns the matrix, the floors, `pnpm classify` and the required reviewers; the loop runs the classifier's `required` list                                                                                                                                 |
-| Round                              | Decided 2026-11-30. Build and check, classify, review on the local head, answer, push and open ready for review, hand off ([One round](#one-round))                                                                                                                                                              |
+| Round                              | Decided 2026-11-30. Build and check, classify, review on the local head (one shared instance, each observer attributed by its own traces), answer, push and open ready for review, hand off ([One round](#one-round), [Running the head](#running-the-head))                                                     |
 | Local review, replies only         | Decided 2026-11-30. Every review runs on local commits before the first push and replies to the lead only; no git notes and no pull request comments between roles                                                                                                                                               |
 | Evidence section                   | Decided 2026-11-30. A fixed format in every pull request body: one row per finding, the final classifier JSON, and a Claims table when the verifier ran, so the guidance retrospective can read it ([Evidence section](#evidence-section))                                                                       |
-| Claims approval                    | Decided 2026-11-30. One stop approves the manual procedure, the verifier's claims and the plan-held items before implementation; recorded as `Approved claims:` in the Evidence section ([Claims](#claims))                                                                                                      |
+| Claims approval                    | Decided 2026-11-30. One stop approves the manual procedure, the verifier's claims and the plan-held items before implementation, only when the task has something to approve; kept in a claims file during the rounds and recorded as `Approved claims:` in the pull request body after push ([Claims](#claims)) |
 | Review rounds and stop points      | Decided 2026-11-30. Repeat rounds review only what changed; scope findings are advisory; a blocking finding open in round three, or one needing a design trade-off, stops for the person ([Stop points](#stop-points))                                                                                           |
 | Defects found along the way        | Decided 2026-11-30. An unrelated defect becomes a filed bug issue, never a finding on the pull request                                                                                                                                                                                                           |
 | Agent merge and ready              | Decided 2026-11-30. An agent merges only when a person asks after approving the current head; auto-merge stays denied. The ready hook's gate does not apply to loop pull requests (no `risk:high` label, not a Spec Kit slice branch), so creating them ready, or marking them ready again after a draft, passes |

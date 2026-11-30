@@ -199,7 +199,7 @@ independent session finds. It is a separate layer: it does not replace or weaken
   implementation session, on the model the [legacy orchestration reference](../../.agents/skills/orchestrate-stack/references/legacy-orchestration.md) sets for open stacks. That is the
   implementation's model family, so its independence rests on the fresh context and fixed brief, as
   [Model choice](#model-choice) explains. The loop's roles take their models from
-  [Models and effort](orchestration.md#models-and-effort): the implementer runs on Sonnet and the reviewers on Opus.
+  [Models and effort](orchestration.md#models-and-effort).
 - **Input.** Only the base branch. It reviews `origin/<base>...HEAD` plus uncommitted changes, so an untracked or
   temporary file the push would leave behind or sweep in is a finding. The implementation session never describes
   the change or what to check, because a reviewer handed the author's hypothesis tends to confirm it.
@@ -254,5 +254,4 @@ In an open stack under the [legacy orchestration reference](../../.agents/skills
 the review session, the pre-push and scope self-reviews, and the implementation session all run on
 `claude-opus-5-5`. Their independence therefore comes from the clean context and the fixed brief, not from a different
 model, and some blind spots stay correlated. The maintainer accepts this for open stacks. The loop's roles take their
-models from [Models and effort](orchestration.md#models-and-effort): the implementer runs on Sonnet and the reviewers on
-Opus. The review runs at a fixed `high` effort for every risk.
+models from [Models and effort](orchestration.md#models-and-effort). The review runs at a fixed `high` effort for every risk.
