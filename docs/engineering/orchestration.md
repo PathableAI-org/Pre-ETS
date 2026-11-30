@@ -125,19 +125,24 @@ line that leads with what to act on.
 This table is the one place a role's model and effort are set. The briefs and the skill read it. Change a role by
 editing its row.
 
-| Role                         | Model                                                                                 | Effort                        |
-| ---------------------------- | ------------------------------------------------------------------------------------- | ----------------------------- |
-| Specification, plan          | `claude-opus-5-5`; `claude-fable-5-2` for High work                                   | `high`                        |
-| Implementation               | `claude-opus-5-5`                                                                     | `high`; `xhigh` for High work |
-| Verification                 | `claude-opus-5-5`                                                                     | `medium`                      |
-| Review                       | `claude-fable-5-2`, a different and stronger model than the implementation            | `high`                        |
-| Pre-push self-review         | `fable` (`claude-fable-5-2`), a subagent on a different model from the implementation | `high`                        |
-| Orchestrator                 | `claude-sonnet-5-5`                                                                   | `medium`                      |
-| Drift review                 | `claude-opus-5-5`                                                                     | `high`                        |
-| Lookups, read-only subagents | `claude-haiku-5-5`, or `claude-sonnet-5-5` when the lookup needs judgment             | `low`                         |
-| Guidance retrospective       | `claude-fable-5-2`                                                                    | `high`                        |
+| Role                         | Model                                                                     | Effort                         |
+| ---------------------------- | ------------------------------------------------------------------------- | ------------------------------ |
+| Specification, plan          | `claude-opus-5-5`                                                         | `high`; `xhigh` for High work  |
+| Implementation               | `claude-opus-5-5`                                                         | `medium`; `high` for High work |
+| Verification                 | `claude-opus-5-5`                                                         | `medium`                       |
+| Review                       | `claude-opus-5-5`                                                         | `high`, fixed                  |
+| Scope self-review            | `opus` (`claude-opus-5-5`), a subagent                                    | `high`, fixed                  |
+| Pre-push self-review         | `opus` (`claude-opus-5-5`), a subagent                                    | `high`                         |
+| Orchestrator                 | `claude-sonnet-5-5`                                                       | `medium`                       |
+| Drift review                 | `claude-opus-5-5`                                                         | `high`                         |
+| Lookups, read-only subagents | `claude-haiku-5-5`, or `claude-sonnet-5-5` when the lookup needs judgment | `low`                          |
+| Guidance retrospective       | `claude-opus-5-5`                                                         | `high`                         |
 
-Set effort explicitly. `claude-opus-5-5` defaults to `medium`.
+Set effort explicitly. `claude-opus-5-5` defaults to `medium`. A `fixed` effort does not rise for High work.
+
+Implementation and its reviewers run on the same model family, so a reviewer's independence comes from its clean
+context and fixed brief, not from a different model. [Model choice](code-review.md#model-choice) says why a different
+model is still preferred and records that the maintainer accepts this for now.
 
 ### How a session gets its model and effort
 
@@ -151,8 +156,8 @@ Set effort explicitly. `claude-opus-5-5` defaults to `medium`.
   a role session's model. Role skills do not carry it.
 - **Subagents.** A lookup subagent takes the Agent tool's per-call `model`, or the `model` and `effort` frontmatter
   of a `.claude/agents/` definition, for its whole run. Use the built-in Explore agent with a `haiku` model for
-  lookups. The one project definition is
-  [`pre-push-reviewer`](../../.claude/agents/pre-push-reviewer.md), which sets its row's model and effort; change both
+  lookups. The project definitions are [`pre-push-reviewer`](../../.claude/agents/pre-push-reviewer.md) and
+  [`scope-reviewer`](../../.claude/agents/scope-reviewer.md), each setting its row's model and effort; change both
   there and here together.
 - **Overrides.** `CLAUDE_CODE_EFFORT_LEVEL` overrides session, skill, and subagent effort. Do not set it in a shell
   that starts role sessions.
@@ -167,11 +172,17 @@ Revisit a row when these measures move:
 - usage-limit pressure: sessions stopped by limits, and time spent waiting for them to reset
 - the independent reviewer's round-1 findings per slice, before and after the
   [pre-push self-review](code-review.md#pre-push-self-review), against the self-review findings each `pushed` report
-  lists as accepted or rejected
+  lists as accepted or rejected, and the same for the [scope self-review](code-review.md#scope-self-review)
 
 Tune it with a replay test: run candidate configurations against past slices with known defects, such as the early
 401 that #406 fixed and the failed T-005 run at `99b2261`, and compare what each configuration catches and what it
 costs.
+
+### Table changes
+
+- **2026-11-30.** Dropped `claude-fable-5-2` from every role in favour of `claude-opus-5-5`. Re-tuned effort:
+  specification and plan `high`, `xhigh` for High work; implementation lowered to `medium`, `high` for High work;
+  review fixed at `high`. Added the scope self-review subagent.
 
 ## Wrap-up
 

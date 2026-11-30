@@ -13,7 +13,8 @@ the implementation session's first push, with the first request at the end of th
 
 - Feature directory: `{{feature_dir}}`
 - Implementation session: `{{implementer_id}}`; orchestrator: `{{orchestrator_id}}`
-- You run on a different model from the implementation session on purpose. Do not read its transcript or worktree.
+- Your independence from the implementation session comes from your clean context and this brief, as
+  [Model choice](docs/engineering/code-review.md#model-choice) explains. Do not read its transcript or worktree.
 
 **Read first.** [Code review session](docs/engineering/code-review.md), then what the skill lists for each request.
 
