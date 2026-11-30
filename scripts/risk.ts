@@ -20,7 +20,7 @@ export interface ChangedFile {
   readonly addedLines: readonly string[]
   /** For a `package.json` or an entry point: its content at the head revision. */
   readonly after?: string | undefined
-  /** For a `package.json` or an entry point: its content at the base revision. */
+  /** For a `package.json` or an entry point: its content at the merge base of base and head. */
   readonly before?: string | undefined
   readonly path: string
   readonly previousPath?: string | undefined
