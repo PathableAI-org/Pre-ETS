@@ -163,7 +163,8 @@
       "\\bresourceAttributes\\b",
       "\\b\\w*(?:Span|Trace|LogRecord|Log|Metric|Prometheus|Zipkin|Jaeger)Exporter\\b",
       "\\bOTLP\\w*Exporter\\b",
-      "\\bOtlp(?:Tracer|Logger|Metrics|Exporter|Serialization)?\\b"
+      "\\bOtlp\\w*\\b",
+      "\\bPrometheusMetrics\\b"
     ]
   },
   "migrations": {

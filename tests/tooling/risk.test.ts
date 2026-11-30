@@ -55,6 +55,10 @@ void describe("telemetry reversibility floor by added line", () => {
     ["R3", ["new SimpleSpanProcessor(new ConsoleSpanExporter())"]],
     ["R3", ["Otlp.layerJson({ baseUrl, resource: { serviceName: \"backend\" } })"]],
     ["R3", ["OtlpTracer.layer({ url })"]],
+    ["R3", ["import { OtlpProxy } from \"effect/observability\""]],
+    ["R3", ["OtlpProxy.layer({ headers })"]],
+    ["R3", ["PrometheusMetrics.layerHttp({ path: \"/metrics\" })"]],
+    ["R3", ["OtlpResource.make({ serviceName: \"backend\" })"]],
     ["R3", ["new PrometheusExporter({ port })"]],
     ["R3", ["tracer().startSpan(fact.name, { attributes: fact.attributes, startTime })"]],
     ["R3", ["Effect.withSpan(effect, \"Visit.create\", { attributes })"]],
@@ -82,7 +86,7 @@ void describe("telemetry reversibility floor by added line", () => {
     })
   }
 
-  void it("reports the first matching pattern as the reason", () => {
+  void it("reports the matched text of each pattern as the reason", () => {
     const cases: readonly (readonly [string, string])[] = [
       ["Effect.withSpan(\"Visit.create\", { attributes })", "withSpan"],
       ["const attributes = { \"preets.visit.id\": id }", "preets.visit.id"]
@@ -97,6 +101,21 @@ void describe("telemetry reversibility floor by added line", () => {
         `packages/backend/src/foo.ts: telemetry attribute or exporter (${match})`
       ])
     }
+  })
+
+  void it("reports the earlier pattern in config order when several match", () => {
+    const changes: ChangeSet = {
+      base: "base",
+      files: [{
+        addedLines: ["Effect.withSpan(\"x\", { attributes: { \"preets.a\": 1 } })"],
+        path: "packages/backend/src/foo.ts",
+        status: "M"
+      }],
+      head: "head"
+    }
+    assert.deepEqual(classifyRisk(changes, loadRiskConfig(), []).reversibility.reasons, [
+      "packages/backend/src/foo.ts: telemetry attribute or exporter (withSpan)"
+    ])
   })
 })
 
