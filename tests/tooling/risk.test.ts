@@ -53,12 +53,22 @@ void describe("telemetry reversibility floor by added line", () => {
     ["R3", ["resourceAttributes: { \"service.name\": \"backend\" }"]],
     ["R3", ["spanProcessor: new BatchSpanProcessor(new OTLPTraceExporter({ url }))"]],
     ["R3", ["new SimpleSpanProcessor(new ConsoleSpanExporter())"]],
+    ["R3", ["Otlp.layerJson({ baseUrl, resource: { serviceName: \"backend\" } })"]],
+    ["R3", ["OtlpTracer.layer({ url })"]],
+    ["R3", ["new PrometheusExporter({ port })"]],
+    ["R3", ["tracer().startSpan(fact.name, { attributes: fact.attributes, startTime })"]],
+    ["R3", ["Effect.withSpan(effect, \"Visit.create\", { attributes })"]],
+    ["R3", ["Effect.withSpan(spanName, { attributes: { visitId: id } })"]],
+    ["R3", ["const attributes = { \"preets.visit.id\": id }"]],
+    ["R3", ["failTenant(cause, { \"preets.tenant.alias\": alias })"]],
     ["R1", ["export const listReports = Effect.fn(\"Report.list\")(function* () {})"]],
     ["R1", ["el.setAttribute(\"aria-expanded\", \"true\")"]],
     ["R1", ["control.setAttribute(\"aria-describedby\", id)"]],
     ["R1", ["// Unlike withSpan, this helper only formats dates."]],
     ["R1", [" * Calls annotateCurrentSpan once."]],
     ["R1", ["attributes: Schema.Record(Schema.String, Schema.String),"]],
+    ["R1", ["attributes: { src: \"logo.png\" }"]],
+    ["R1", ["attributes: { version: \"1.2.3\" }"]],
     ["R1", ["const ReportExporter = Layer.succeed(Exporter, exporter)"]]
   ]
   for (const [floor, lines] of table) {
@@ -72,19 +82,21 @@ void describe("telemetry reversibility floor by added line", () => {
     })
   }
 
-  void it("reports the balanced annotateCurrentSpan match", () => {
-    const changes: ChangeSet = {
-      base: "base",
-      files: [{
-        addedLines: ["yield* Effect.annotateCurrentSpan(\"preets.visit.id\", id)"],
-        path: "packages/backend/src/foo.ts",
-        status: "M"
-      }],
-      head: "head"
+  void it("reports the first matching pattern as the reason", () => {
+    const cases: readonly (readonly [string, string])[] = [
+      ["Effect.withSpan(\"Visit.create\", { attributes })", "withSpan"],
+      ["const attributes = { \"preets.visit.id\": id }", "preets.visit.id"]
+    ]
+    for (const [line, match] of cases) {
+      const changes: ChangeSet = {
+        base: "base",
+        files: [{ addedLines: [line], path: "packages/backend/src/foo.ts", status: "M" }],
+        head: "head"
+      }
+      assert.deepEqual(classifyRisk(changes, loadRiskConfig(), []).reversibility.reasons, [
+        `packages/backend/src/foo.ts: telemetry attribute or exporter (${match})`
+      ])
     }
-    assert.deepEqual(classifyRisk(changes, loadRiskConfig(), []).reversibility.reasons, [
-      "packages/backend/src/foo.ts: telemetry attribute or exporter (annotateCurrentSpan)"
-    ])
   })
 })
 
