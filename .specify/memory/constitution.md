@@ -1,11 +1,13 @@
 <!--
 Sync Impact Report
-Version change: 1.6.1 → 1.6.2 (PATCH: clarification; no obligation changed)
+Version change: 1.6.1 → 1.7.0 (MINOR: verifier-required narrowed to work with behavior; Spec Kit phases as separate tasks)
 Reason: Spec Kit features run their specification, plan, and each implementation slice as separate loop tasks, each its
 own pull request, with a stack only on the person's approval. Specification and plan are always separate and authored
-outside the loop.
+outside the loop. A specification or plan task has no behavior, so it has no verifier or claims stop, and the
+implementation slices carry the verification. The person generates tasks outside the loop too.
 Modified principles: V (where a feature's manual procedure lives; wording only).
-Modified sections: Development Workflow and Review item 2 (Spec Kit phases as separate tasks).
+Modified sections: Development Workflow and Review opening paragraph (verifier-required applies to work with
+behavior); item 2 (Spec Kit phases as separate tasks).
 Affected artifacts: docs/engineering/git-workflow.md (Spec Kit features), docs/engineering/orchestration.md (Claims,
 Decisions), docs/engineering/verification-harness.md (same pull request).
 Follow-up: none.
@@ -209,8 +211,10 @@ implementation and verification status MUST be established from repository evide
 Process weight follows the risk matrix that the
 [Git and pull request workflow](../../docs/engineering/git-workflow.md#risk) defines and the delivery issue and pull
 request record: reversibility, blast radius, and data, plus a regulatory attribute. Its classifier sets a floor for
-each value from the change's paths and linked requirements. Work that is one-way, cross-cutting, touches personal or
-protected health information, or links a Regulatory or Security requirement is verifier-required work. Agents MUST NOT
+each value from the change's paths and linked requirements. Work with behavior that is one-way, cross-cutting, touches
+personal or protected health information, or links a Regulatory or Security requirement is verifier-required work; work
+with no behavior, such as a Spec Kit specification or plan, keeps its regulatory attribute and reviewers but has no
+verifier or claims. Agents MUST NOT
 set a value below its floor. Work linked to a requirement classified Regulatory or Security MUST keep that regulatory
 attribute unless a feature-specific exception under Governance is approved.
 
@@ -276,4 +280,4 @@ amended date while preserving the original ratification date.
 Plans and pull requests MUST be reviewed against the applicable principles. Any required follow-up
 synchronization MUST be recorded; this constitution workflow modifies only this file.
 
-**Version**: 1.6.2 | **Ratified**: 2026-09-13 | **Last Amended**: 2026-11-30
+**Version**: 1.7.0 | **Ratified**: 2026-09-13 | **Last Amended**: 2026-11-30

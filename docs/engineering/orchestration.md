@@ -1,7 +1,7 @@
 # Orchestration
 
 A task runs in **one lead session**. A task is a delivery issue, part of one, a docs change, or quoted text from a person.
-The task is defined before the loop starts, and planning is out of scope: the lead does not specify or plan. A Spec Kit specification or plan task arrives as a branch the person authored; the lead runs its checks, reviews and pull request ([Spec Kit features](git-workflow.md#spec-kit-features)). The task
+The task is defined before the loop starts, and planning is out of scope: the lead does not specify or plan. A Spec Kit specification or plan task arrives as a branch the person authored; the lead runs its checks, reviews and pull request ([Spec Kit features](git-workflow.md#spec-kit-features)). The first implementation slice arrives on a branch carrying the `tasks.md` the person generated. The task
 must supply its **outcome**, what is **in scope**, its **exclusions**, and its **requirement IDs**, if it has any. If one
 is missing, the lead stops and asks. It never writes scope itself. Before briefing, the lead estimates the counted files
 the work will change, by the size rule at the [top of the Git workflow](git-workflow.md). Above its soft maximum the
@@ -67,7 +67,7 @@ session's clone, at the local SHAs it was given. The implementer is the one suba
 checks uncommitted work, but writes only build output and its own scratchpad.
 
 Which reviewers run is the classifier's `required` list on the final risk values, as
-[Required reviewers](git-workflow.md#required-reviewers) sets. The code reviewer and the scope reviewer always run.
+[Required reviewers](git-workflow.md#required-reviewers) sets, with its two Spec Kit adjustments (no verifier for a task with no behavior; the architecture reviewer on every engineering-plan task). The code reviewer and the scope reviewer always run.
 
 ### Reviewer scopes
 
@@ -112,7 +112,7 @@ implementation:
 - any telemetry contract rows (signal, attributes, allowed data classes), client-component reason
   ([Principle IV](../../.specify/memory/constitution.md)) and new public signature the task needs.
 
-A Spec Kit implementation slice already carries them as approved: its claim IDs and manual procedure come from the merged `verification.md` and `quickstart.md`, its telemetry rows from `contracts/telemetry.md` and its public signatures from `contracts/modules.md` ([Spec Kit features](git-workflow.md#spec-kit-features)). A slice that needs an item its merged artifacts lack is a [correction](git-workflow.md#corrections).
+A Spec Kit implementation slice already carries them as approved: its claims file carries the slice's assigned claim parts and the limitations `verification.md` or `plan.md` approve for that slice (not whole claim IDs), and its manual procedure comes from the merged `quickstart.md`, its telemetry rows from `contracts/telemetry.md` and its public signatures from `contracts/modules.md` ([Spec Kit features](git-workflow.md#spec-kit-features)). A slice that needs an item its merged artifacts lack is a [correction](git-workflow.md#corrections).
 
 The lead drafts what the task lacks from its acceptance criteria and stops once for the approval. A task with none of
 these items to approve, such as a docs or tooling change, does not stop. At approval the lead writes the approved claims

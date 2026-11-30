@@ -69,12 +69,14 @@ on the final values:
 | Verifier     | Reversibility R3, blast radius B3, data D2 or D3, or regulatory not `none`                                           |
 
 The classifier lists the reviewers its floors require. A value raised above its floor can require more, and
-those run too.
+those run too. Two Spec Kit rules adjust the list: a task with no behavior, such as a specification or plan task, runs
+no verifier even when the classifier lists one; and every engineering-plan task adds the architecture reviewer
+([Specification and plan tasks](#specification-and-plan-tasks)).
 
 ### Process by risk
 
 A task run through the loop is one pull request, whatever its risk. Risk decides the reviewers, listed under
-[Required reviewers](#required-reviewers), and the evidence. Work whose final values are R3, B3, D2 or D3, or a
+[Required reviewers](#required-reviewers), and the evidence. Work with behavior whose final values are R3, B3, D2 or D3, or a
 regulatory attribute other than `none` is **verifier-required** work, and its claims get a verification report.
 [The verification harness](verification-harness.md#verification-by-risk) owns what the evidence contains and what the
 verifier does for each case. Work with no behavior, such as refactors, tooling, documentation, and dependency
@@ -134,18 +136,22 @@ is used unless the person approves one ([Approved stacks](#approved-stacks)).
 | Implementation slice | Engineer or quality reviewer    | Code, instrumentation, tests, evidence for one planned slice                                          | The slice matches the approved specification and plan                    |
 
 The specification pull request does not introduce module structure, public types, or telemetry names. The plan does
-not redefine acceptance criteria. `tasks.md` is generated on the first implementation branch, after the plan merges,
-and is not a separate pull request. [The verification harness](verification-harness.md) owns how telemetry is planned
+not redefine acceptance criteria. The person generates
+`tasks.md` with `speckit-tasks` on the first implementation branch, after the plan merges; it is part of the first
+slice's pull request, not a separate one. [The verification harness](verification-harness.md) owns how telemetry is planned
 and each slice verified.
 
 ### Specification and plan tasks
 
 The person authors the specification and the plan outside the loop: `speckit-specify`, then `speckit-clarify`, and later
-`speckit-plan`. The person hands the lead the branch. The lead runs the [orchestration loop](orchestration.md) without
+`speckit-plan` and, after the plan merges, `speckit-tasks` on the first implementation branch, which the person hands the
+lead with the first slice. The person hands the lead the branch. The lead runs the [orchestration loop](orchestration.md) without
 the build step's implementer: a checker runs the checks, the lead classifies with the delivery issue's requirement IDs,
 and the reviewers run. Findings on the artifacts' content go to the person, who revises the branch; the lead reviews the
 new commits in the next round. The lead may fix only mechanical check failures (formatting, links) through the
-implementer. The task has no behavior, so it has no claims stop and no verifier. The lead adds the architecture reviewer
+implementer. The task has no behavior, so it has no claims stop and no verifier, even when a regulatory requirement makes the
+classifier list one; the security reviewer still runs when the classifier requires it, and the slices carry the
+verification. The lead adds the architecture reviewer
 to every engineering-plan task, because the plan decides module boundaries and public contracts.
 
 ### Implementation slices

@@ -15,6 +15,10 @@ metadata:
 
 Apply these rules throughout the wrapped task-generation workflow.
 
+The person runs this command outside the loop, on the first implementation branch `{number}-{slug}-impl` from updated
+`origin/main` after the plan merges, and hands that branch to the lead with the first slice
+(`docs/engineering/git-workflow.md#spec-kit-features`). The loop never runs it.
+
 When the wrapped workflow performs setup, run
 `uv run --with pyyaml==6.0.3 -- .specify/scripts/bash/setup-tasks.sh --json` instead of invoking
 the Bash script directly. Preset-aware tasks-template composition requires PyYAML that

@@ -17,7 +17,8 @@ It establishes this flow:
    verification integration, the verification telemetry contract in
    `contracts/telemetry.md`, then implementation slices.
 5. Task generation consumes feature verification, module contracts, and the
-   telemetry contract, grouped by slice; each slice runs as its own loop task.
+   telemetry contract, grouped by slice; each slice runs as its own loop task. The person runs task generation outside
+   the loop, on the first implementation branch.
 6. Implementation runs one slice per loop task: the implementer resolves the slice
    from the branch name and executes only that slice's tasks; the lead counts files
    by the size rule, verifies, and pushes one pull request.
