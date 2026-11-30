@@ -31,9 +31,10 @@ From the person, take the task: a delivery issue number, part of one, a Spec Kit
    and the requirement IDs are present. When one is missing, stop and ask; never write scope yourself. A Spec Kit
    specification or plan task is a branch the person hands over; do not run specify, clarify or plan. Do not use
    the implementer except for mechanical check failures (formatting, links); run a checker, then the reviewers. Classify
-   with the issue's requirement IDs, but run no verifier and take no claims stop: the task has no behavior. The first
-   implementation slice arrives on a branch with the person's `tasks.md`; never run `speckit-tasks`. Send findings on the artifacts' content to the person, and add the
-   architecture reviewer to an engineering-plan task.
+   with the issue's requirement IDs, but run no verifier and take no claims stop: the task has no behavior. Send findings on
+   the artifacts' content to the person, and add the architecture reviewer to an engineering-plan task. A Spec Kit
+   implementation slice is an ordinary task with behavior; the first arrives on a branch with the person's `tasks.md`.
+   Never run a Spec Kit command.
 2. Estimate the counted files by [Git workflow's size rule](../../../docs/engineering/git-workflow.md). Above about 20,
    stop and propose a split. Use a stack only with the person's approval.
 3. Run nothing yet. When the task has something to approve that it does not already carry as approved, draft what it

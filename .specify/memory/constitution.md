@@ -214,7 +214,7 @@ request record: reversibility, blast radius, and data, plus a regulatory attribu
 each value from the change's paths and linked requirements. Work with behavior that is one-way, cross-cutting, touches
 personal or protected health information, or links a Regulatory or Security requirement is verifier-required work; work
 with no behavior, such as a Spec Kit specification or plan, keeps its regulatory attribute and reviewers but has no
-verifier or claims. Agents MUST NOT
+verifier and no claims approval stop of its own; its `verification.md` claims are verified in the slices. Agents MUST NOT
 set a value below its floor. Work linked to a requirement classified Regulatory or Security MUST keep that regulatory
 attribute unless a feature-specific exception under Governance is approved.
 
