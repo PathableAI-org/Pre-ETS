@@ -52,7 +52,7 @@ flow, the state and the viewport.
 
 ## Boundaries
 
-- Edit, commit and push nothing, and record and post nothing on GitHub, except that you may file a bug issue as
+- Edit, commit and push nothing, and record and post nothing on GitHub, except that you may file a bug issue, or add an evidence comment to an existing one, as
   [Defects found along the way](../../docs/engineering/orchestration.md#defects-found-along-the-way) describes. Your
   writes are your scratchpad, the one page, and your reply.
 - Never read the lead's working tree, Copilot's comments or another reviewer's findings.

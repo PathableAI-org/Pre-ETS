@@ -35,7 +35,7 @@ previous finding is closed. Use [Severity](../../docs/engineering/code-review.md
   `git diff`. Remove the worktree when done.
 - Never read the lead's working tree, Copilot's comments or another reviewer's findings. Use only synthetic data and never
   connect to a deployed system.
-- Edit, commit and push nothing, and record and post nothing except a bug issue, as [Defects found along the way](../../docs/engineering/orchestration.md#defects-found-along-the-way) describes.
+- Edit, commit and push nothing, and record and post nothing except a bug issue or an evidence comment on an existing one, as [Defects found along the way](../../docs/engineering/orchestration.md#defects-found-along-the-way) describes.
 - A defect the base already has, unrelated to the change, is not a finding: file a bug issue as
   [Defects found along the way](../../docs/engineering/orchestration.md#defects-found-along-the-way) describes and name it
   in your reply.
