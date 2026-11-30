@@ -33,9 +33,10 @@ Review the implementation against the approved specification and engineering pla
   tests that assert telemetry output.
 - For a delivery-issue implementation pull request, check the Evidence section against
   [Orchestration](../../docs/engineering/orchestration.md#evidence-section): it carries the findings table and the
-  classifier block, and a Claims table when the verifier ran. Flag a missing or unusable assigned telemetry row, a
-  claim that is not `established` without an approved limitation (the pull request cannot create one), and a pull
-  request well over 20 counted files without a stated reason.
+  classifier block, and a Claims table when the verifier ran. Flag every claim that is not `established`, every
+  approved telemetry row that is not `present`, any limitation the pull request introduces, and a pull request well over
+  20 counted files without a stated reason
+  ([Verification by risk](../../docs/engineering/verification-harness.md#verification-by-risk)).
 - A planned `quickstart.md` procedure is not defective because it has not yet been executed. On an implementation
   review, identify evidence the pull request claims but does not show.
 - Do not treat a Copilot suggestion as approval to change an accepted requirement, delivery slice, or public contract.
