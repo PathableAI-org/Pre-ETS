@@ -24,7 +24,7 @@ no feature directory or slices; drop the slice lines then.
 - [Verification harness](.agents/skills/orchestrate-stack/references/legacy-verification-harness.md#the-verification-loop): request, gate, recording
 - [Code review session](.agents/skills/orchestrate-stack/references/legacy-code-review.md#the-review-loop): requests and responses
 - [Testing as evidence](docs/engineering/testing/README.md)
-- [Requirements BDD runs](docs/engineering/verification-harness.md#requirements-bdd-runs) and
+- [Requirements BDD runs](.agents/skills/orchestrate-stack/references/legacy-verification-harness.md#requirements-bdd-runs) and
   [running the scenarios a change touches](features/README.md#run-the-scenarios-a-change-touches)
 - `{{feature_dir}}/plan.md`, `contracts/`, and `quickstart.md`
 

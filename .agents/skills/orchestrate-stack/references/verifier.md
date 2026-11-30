@@ -35,7 +35,7 @@ that line, then `waiting next=request` until the next one.
 
 - **BDD:** run the scenarios tagged for the claims whose channel is requirements BDD, at the requested SHA. Do not
   run the full suite or dispatch the BDD workflow, as
-  [Requirements BDD runs](docs/engineering/verification-harness.md#requirements-bdd-runs) describes.
+  [Requirements BDD runs](.agents/skills/orchestrate-stack/references/legacy-verification-harness.md#requirements-bdd-runs) describes.
 - **Verifier-required fix:** there is no plan, so do not run `pnpm verify:request`. Take the numbered claims, observations, and
   channels from the pull request body at the requested SHA, as Verification by risk says for a verifier-required fix, and
   report each claim under the body's ID. Record the report with slice ID `fix`, and with feature directory

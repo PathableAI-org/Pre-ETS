@@ -106,13 +106,13 @@ On first boot, Keycloak imports the tracked realm file
 - Redirect URIs for static mode (`http://localhost:3000/auth/callback`) and
   host mode (`http://springfield.localhost:3000/auth/callback`,
   `http://shelbyville.localhost:3000/auth/callback`), plus the same two hosts on
-  port 3001 (`http://<alias>.localhost:3001/auth/callback`, with matching web
+  port 3002 (`http://<alias>.localhost:3002/auth/callback`, with matching web
   origins and post-logout URIs) for the verification harness's `walk base` instance
 - Test user `demo` / `demo` (local-only), for BDD and people
 - Test users for the review agents, `verifier` / `verifier` and
   `ux-reviewer` / `ux-reviewer` (local-only); the verifier signs in at
   `springfield.localhost:3000` and the UX reviewer at `shelbyville.localhost:3000`
-  (and `:3001` for the base instance)
+  (and `:3002` for the base instance)
 - Test fixture clients `consent-web`, where the provider asks the visitor to grant
   access, and `stale-auth-time-web`, whose ID tokens always report an
   authentication time in 2001

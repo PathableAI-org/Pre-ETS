@@ -75,16 +75,16 @@
       "redirectUris": [
         "http://localhost:3000/auth/callback",
         "http://springfield.localhost:3000/auth/callback",
-        "http://springfield.localhost:3001/auth/callback"
+        "http://springfield.localhost:3002/auth/callback"
       ],
       "webOrigins": [
         "http://localhost:3000",
         "http://springfield.localhost:3000",
-        "http://springfield.localhost:3001"
+        "http://springfield.localhost:3002"
       ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://localhost:3000/*##http://springfield.localhost:3000/*##http://springfield.localhost:3001/*"
+        "post.logout.redirect.uris": "http://localhost:3000/*##http://springfield.localhost:3000/*##http://springfield.localhost:3002/*"
       }
     },
     {
@@ -101,15 +101,15 @@
       "fullScopeAllowed": true,
       "redirectUris": [
         "http://shelbyville.localhost:3000/auth/callback",
-        "http://shelbyville.localhost:3001/auth/callback"
+        "http://shelbyville.localhost:3002/auth/callback"
       ],
       "webOrigins": [
         "http://shelbyville.localhost:3000",
-        "http://shelbyville.localhost:3001"
+        "http://shelbyville.localhost:3002"
       ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://shelbyville.localhost:3000/*##http://shelbyville.localhost:3001/*"
+        "post.logout.redirect.uris": "http://shelbyville.localhost:3000/*##http://shelbyville.localhost:3002/*"
       }
     },
     {

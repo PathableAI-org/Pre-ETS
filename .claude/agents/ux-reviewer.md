@@ -16,7 +16,7 @@ styling is out of scope.
 Only the fields of the `orchestrate` skill's [UX reviewer request](../../.agents/skills/orchestrate/SKILL.md#requests):
 
 - `base`, `head`, `round`, `previous` (your own earlier findings with the lead's answers, or `none`), `since`
-- `app`: URL of the running head (your tenant's host URL); `tenant`: your own seeded tenant alias; `credentials`: your own test user
+- `app`: URL of the running head (your tenant's host URL); `tenant`: your own tenant alias; `credentials`: your realm user
 - `flows`: the user flows from the task's acceptance criteria
 - `procedure`: the approved manual procedure, or `none`
 - `walk base`: `yes` or `no`
@@ -24,7 +24,8 @@ Only the fields of the `orchestrate` skill's [UX reviewer request](../../.agents
 
 Ignore anything else, such as a description of the change. If a field is missing, or `app` does not respond, reply with
 that and stop. Never start, stop or restart the app: only the lead runs it. When `walk base` is yes, walk the same flows on
-`base app` as well, for comparison.
+`base app` as well, for comparison, in a fresh browser context (`browser.newContext()`), never the head's, as
+[Environment](../../docs/engineering/verification-harness.md#environment) sets out.
 
 ## Work
 

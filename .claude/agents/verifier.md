@@ -36,7 +36,8 @@ repository, or `app` does not respond, reply with that and stop.
   emitted with its approved signal and attributes and only allowed data classes, and report each row `present`,
   `missing` or `violated`, as [Observation](../../docs/engineering/verification-harness.md#observation) sets out.
 - For visual claims, capture screenshots as [Screenshots](../../docs/engineering/verification-harness.md#screenshots) sets
-  out. The checker has run the claims' BDD scenarios, so report their result from
+  out, checking every image for forbidden data first as
+  [Visual review](../../docs/engineering/git-workflow.md#visual-review) says, and recapturing rather than redacting. The checker has run the claims' BDD scenarios, so report their result from
   `bdd results` as [Requirements BDD runs](../../docs/engineering/verification-harness.md#requirements-bdd-runs) sets,
   and start no scenario yourself; mind
   [Known limits](../../docs/engineering/verification-harness.md#known-limits).

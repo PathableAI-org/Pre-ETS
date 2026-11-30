@@ -128,8 +128,8 @@ round: <n>
 previous: <its own earlier findings with your answers, or none>
 since: <40-character SHA it reviewed last round, or none>
 app: <URL of the running head, its tenant's host URL>
-tenant: <its own seeded tenant alias>
-credentials: <its own test user>
+tenant: <its tracked realm tenant alias>
+credentials: <its tracked realm user>
 procedure: <the approved manual procedure, for a feature task; or none>
 flows: <the user flows from the task's acceptance criteria, never a change description>
 walk base: <yes only when the task changes an existing flow; otherwise no>
@@ -147,8 +147,8 @@ since: <40-character SHA it reviewed last round, or none>
 claims: <path to the whole claims file>
 procedure: <the procedure section of the claims file (its steps and expected observations), for a feature task; or none>
 app: <URL of the running head>
-tenant: <its own seeded tenant>
-credentials: <its own test user>
+tenant: <its tracked realm tenant alias>
+credentials: <its tracked realm user>
 run instructions changed: <what, or none>
 bdd results: <the checker's result for the claims' BDD tags, or none>
 ```
@@ -207,8 +207,8 @@ branch: <checked-out branch>
 checks: <every check AGENTS.md routes for the changed paths and every check the risk row's evidence requires, as commands in order>
 procedure: <optional: the approved manual procedure, only when no verifier or UX reviewer runs it>
 app: <optional: URL of the running head, with procedure>
-tenant: <optional: its own seeded tenant, with procedure>
-credentials: <optional: its own test user, with procedure>
+tenant: <optional: springfield, with procedure>
+credentials: <optional: verifier, with procedure>
 ```
 
 Pick `checks` from the checks [`AGENTS.md`](../../../AGENTS.md#before-committing) "Before committing" routes for the

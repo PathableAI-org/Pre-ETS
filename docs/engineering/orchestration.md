@@ -133,7 +133,7 @@ The `orchestrate` skill's [Round](../../.agents/skills/orchestrate/SKILL.md#roun
    architecture reviewers run in parallel and read the local commits (`git diff <base>...<head>`). When the verifier or
    the UX reviewer is required, or a feature's procedure falls to a checker, the lead first brings up the services with
    `pre-ets-setup services` and runs the head as [Running the head](#running-the-head) sets out. The verifier and the UX
-   reviewer then observe it in parallel, each with its own seeded tenant and test user, and a checker runs the procedure
+   reviewer then observe it in parallel, each with its tenant host and user from the tracked realm, and a checker runs the procedure
    against it. Every procedure check must pass before the push; a procedure checker's failure goes through step 1 like
    any checker failure (fix, fresh checker, then a review round on the fix commits). Then the lead ends its turn; each subagent's completion wakes it.
 4. **Answer.** The lead answers every finding with a fix, which goes through step 1, or a written justification. The

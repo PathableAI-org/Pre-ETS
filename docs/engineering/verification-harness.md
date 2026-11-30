@@ -120,9 +120,17 @@ background, and the verifier and the UX reviewer observe that one instance in pa
   - UX reviewer: `http://shelbyville.localhost:3000` as `ux-reviewer`
 - Data is synthetic, from the repository's fixtures. No real client records or credentials.
 
+The procedure checker, which runs only when the verifier is not required, uses `http://springfield.localhost:3000` as
+`verifier`.
+
 For `walk base`, the lead runs a second instance of the base. It starts it from its own detached worktree at the base
-SHA, on port 3001 with its own UUID and Redis prefix, and stops it after the UX review. The UX reviewer walks it at
-`http://shelbyville.localhost:3001` as `ux-reviewer`. The verifier never uses it.
+SHA, on port 3002 with its own UUID, Redis prefix and worktree, and stops it after the UX review. Its
+`OIDC_CALLBACK_ORIGINS_JSON` maps `shelbyville` to `http://shelbyville.localhost:3002`. The UX reviewer walks it at
+`http://shelbyville.localhost:3002` as `ux-reviewer`, in a fresh browser context (`browser.newContext()`), never the
+head's, because cookies are not isolated by port. The verifier never uses it.
+
+The lead stops the head instance and deletes its keys once the round's observers reply. Ports 3000 and 3002 must be
+free, so only one lead per machine runs observers at a time.
 
 ### Observation
 
@@ -169,7 +177,8 @@ reviewers, not proof by itself. Raw query output and transcripts are not committ
 ### Screenshots
 
 For a visual claim, the verifier publishes a private screenshots page and names it in the reply. Screenshots are never
-committed.
+committed. Before publishing, check every image for forbidden data as
+[Visual review](git-workflow.md#visual-review) ("Check for forbidden data") says, and recapture rather than redact.
 
 ## Requirements BDD runs
 
@@ -180,10 +189,10 @@ only the scenarios that bear on the task, and the full suite runs nightly on `ma
 | ------------------ | ------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | Affected scenarios | Checker | Step 1's checks, each run                                     | `pnpm test:bdd:tags <tags>`, selected as [BDD commands](../../features/README.md#run-the-scenarios-a-change-touches) describes    |
 | Claim scenarios    | Checker | Step 1's checks, for claims whose channel is requirements BDD | `pnpm test:bdd:tags <tags>` for the claims' tags, on the local head; the verifier reports the result from its `bdd results` field |
+| Full suite         | CI      | Nightly on `main`                                             | The `Nightly BDD` workflow (`ci-bdd.yml`) on its schedule                                                                         |
 
 When a check request includes BDD tags, the lead brings up the services (`pre-ets-setup services`) before that checker
 runs, and the tags run after `pnpm build`.
-| Full suite | CI | Nightly on `main` | The `Nightly BDD` workflow (`ci-bdd.yml`) on its schedule |
 
 - No agent runs the full suite, locally or by dispatching the workflow. A person may dispatch it on a branch, for
   example to show a harness fix before it merges.
