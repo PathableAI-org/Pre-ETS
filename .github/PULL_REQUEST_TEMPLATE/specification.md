@@ -13,9 +13,6 @@ Policy: docs/engineering/git-workflow.md, "Decisions for the reviewer". -->
 Specification review for one delivery issue. Approval means the feature's expectations and verification obligations
 are defined. This pull request does not decide module boundaries or public types.
 
-For other behavior (no verifier required) this pull request combines specification and plan: it also carries `plan.md`, `contracts/modules.md`,
-and `quickstart.md`, and approval also means the architecture and implementation slices fit the specification.
-
 ## Risk
 
 <!-- One line per value: the final value, the classifier's floor from `pnpm classify`, and a reason for anything
@@ -38,15 +35,6 @@ This pull request does not change requirements or the delivery plan.
 
 - In scope:
 - Out of scope and deferred work:
-
-## Decision
-
-Other behavior only (no verifier required), the plan:
-
-- Modules introduced, extended, subdivided, extracted, or promoted, and why:
-- Public contracts and error ownership:
-- Evidence at each module boundary:
-- Implementation slices, with estimated counted files and the claims each advances:
 
 Contributes to #<issue>. This pull request does not close the issue.
 
@@ -91,15 +79,12 @@ Step-ups:
 Lead edits:
 Stops for the person:
 
-Use `Closes #<issue>` only when this pull request satisfies the issue. Otherwise use `Contributes to #<issue>`.
-
 ## Validation
 
 - [ ] Specification checklist is complete
 - [ ] `verification.md` maps claims to planned automated, manual, and operational evidence
 - [ ] Each claim names the observation that distinguishes it and the evidence channel for that observation
 - [ ] Planned evidence is labeled as planned
-- [ ] Other behavior: no claim uses a server or browser telemetry channel, and the plan meets the engineering-plan template's checks other than telemetry
 - [ ] Local formatting check, or the reason it was not run
 
 ## Review notes

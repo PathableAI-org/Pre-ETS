@@ -28,14 +28,17 @@ From the person, take the task: a delivery issue number, part of one, a Spec Kit
 ([Spec Kit features](../../../docs/engineering/git-workflow.md#spec-kit-features)), or quoted text.
 
 1. Read the task, and its parent issue when it is a child issue. Confirm the outcome, what is in scope, the exclusions
-   and the requirement IDs are present. When one is missing, stop and ask; never write scope yourself.
+   and the requirement IDs are present. When one is missing, stop and ask; never write scope yourself. A Spec Kit
+   specification or plan task is a branch the person hands over; do not run specify, clarify or plan. Skip the
+   implementer and run a checker, then the reviewers; send findings on the artifacts' content to the person, and add the
+   architecture reviewer to an engineering-plan task.
 2. Estimate the counted files by [Git workflow's size rule](../../../docs/engineering/git-workflow.md). Above about 20,
    stop and propose a split. Use a stack only with the person's approval.
 3. Run nothing yet. When the task has something to approve that it does not already carry as approved, draft what it
    lacks from its acceptance criteria and stop once for the person's approval before implementation, as
    [Claims](../../../docs/engineering/orchestration.md#claims) sets: a feature's manual procedure; numbered claims plus
    one per irreversible change when the verifier will be required; and any telemetry rows, client-component reason and
-   new public signature. A docs or tooling task with none of these does not stop. A Spec Kit slice carries its claims as approved from the merged artifacts; copy them into the claims file without stopping. At approval write the approved claims
+   new public signature. A docs or tooling task with none of these does not stop. A Spec Kit slice carries its claims as approved from the merged artifacts; copy them into the claims file without stopping. When it needs an item they lack, stop: that is a correction under Git workflow's [Corrections](../../../docs/engineering/git-workflow.md#corrections). At approval write the approved claims
    to `<scratchpad>/claims-<task>.md`, pass that path in the `claims` field (verifier, scope, code and architecture reviewers only), pass only the procedure section of it
    (its steps and expected observations) in the `procedure` field, and copy the file into the pull request body's
    `Approved claims:` at push. The file lives in your scratchpad until push; when you resume the task in a new session

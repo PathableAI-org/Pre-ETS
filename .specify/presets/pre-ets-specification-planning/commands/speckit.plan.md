@@ -136,7 +136,8 @@ telemetry-channel observation without forbidden data, every contract, telemetry 
 assigned to an implementation slice, proposed external APIs were
 checked against installed declarations, module evidence is claim-based, and
 `quickstart.md` operationalizes the approved feature verification plan. No unresolved
-product decision may be hidden as an implementation assumption. Follow
-`docs/engineering/git-workflow.md#spec-kit-features`: the engineering plan is its own task from updated
-`origin/main` after the specification merges, on the `{number}-{slug}-plan` branch, and its pull request opens
-through the orchestration loop. Generate tasks only on the first implementation branch, after the plan merges.
+product decision may be hidden as an implementation assumption. The person runs this command outside the orchestration loop. When the artifacts are ready, the person hands the
+branch to the lead (the `orchestrate` skill) for the loop's checks, reviews and pull request, following `docs/engineering/git-workflow.md#spec-kit-features`:
+the engineering plan is always its own task on the `{number}-{slug}-plan` branch, from updated `origin/main`
+after the specification pull request merges, and is never combined with the specification. Generate tasks only on the
+first implementation branch, after the plan merges.

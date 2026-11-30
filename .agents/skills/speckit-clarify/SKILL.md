@@ -37,8 +37,9 @@ within that authorized scope.
 - Never edit requirements, delivery plans, or GitHub issues from this command.
 
 The readiness result covers both feature artifacts. When the behavioral contract and
-feature verification obligations are sufficiently clear, hand the specification branch
-to the orchestration loop for its pull request. Do not start `$speckit-plan` on that branch; planning starts as a new task after the specification pull request merges.
+feature verification obligations are sufficiently clear, the person hands the specification
+branch to the lead (the `orchestrate` skill) for the loop's checks, reviews and pull request, outside this command
+(`docs/engineering/git-workflow.md#spec-kit-features`). Do not start `$speckit-plan` on that branch; the plan is a separate task on `{number}-{slug}-plan` from updated `origin/main` after the specification pull request merges.
 
 
 ## User Input
@@ -329,4 +330,7 @@ Report completion (after questioning loop ends or early termination):
 Report whether `spec.md` and `verification.md` remain aligned, identify any authority
 blocker separately from ordinary clarification coverage, and never describe a proposed
 source change as already approved. Clarification remains on the specification pull
-request. The next step is the orchestration loop, not `$speckit-plan` on this branch; planning starts as a new task after the specification pull request merges.
+request. The person runs this command outside the orchestration loop and, when the artifacts are ready, hands the branch
+to the lead (the `orchestrate` skill) for the loop's checks, reviews and pull request (`docs/engineering/git-workflow.md#spec-kit-features`). Do not run
+`$speckit-plan` on this branch: the plan is always a separate task on `{number}-{slug}-plan` from updated `origin/main`
+after the specification pull request merges; tasks are generated on the first implementation branch after the plan merges.

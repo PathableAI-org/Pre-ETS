@@ -122,10 +122,9 @@ Spec Kit features name their branches as [Spec Kit branches](#spec-kit-branches)
 
 Spec Kit stays as optional planning for one delivery issue. Each phase is its own task and its own pull request, run
 through the [orchestration loop](orchestration.md) and branched from current `origin/main` after the previous phase's
-pull request merges. Verifier-required work has a specification pull request, then an engineering-plan pull request,
-then one pull request per implementation slice. Other behavior has one combined specification-and-plan pull request
-(the specification template, no `contracts/telemetry.md`), then one pull request per slice. Verifier-required work
-combines specification and plan only as the maintainer's explicit choice, recorded in the pull request body. No stack
+pull request merges. Every Spec Kit feature has a specification pull request, then an engineering-plan pull request,
+then one pull request per implementation slice; specification and plan are never combined. The plan has
+`contracts/telemetry.md` only when a claim's channel is server or browser telemetry. No stack
 is used unless the person approves one ([Approved stacks](#approved-stacks)).
 
 | Pull request         | Reviewer                        | Typical artifacts                                                                                     | Approval means                                                           |
@@ -138,6 +137,16 @@ The specification pull request does not introduce module structure, public types
 not redefine acceptance criteria. `tasks.md` is generated on the first implementation branch, after the plan merges,
 and is not a separate pull request. [The verification harness](verification-harness.md) owns how telemetry is planned
 and each slice verified.
+
+### Specification and plan tasks
+
+The person authors the specification and the plan outside the loop: `speckit-specify`, then `speckit-clarify`, and later
+`speckit-plan`. The person hands the lead the branch. The lead runs the [orchestration loop](orchestration.md) without
+the build step's implementer: a checker runs the checks, the lead classifies with the delivery issue's requirement IDs,
+and the reviewers run. Findings on the artifacts' content go to the person, who revises the branch; the lead reviews the
+new commits in the next round. The lead may fix only mechanical check failures (formatting, links) through the
+implementer. The task has no behavior, so it has no claims stop and no verifier. The lead adds the architecture reviewer
+to every engineering-plan task, because the plan decides module boundaries and public contracts.
 
 ### Implementation slices
 
@@ -153,7 +162,12 @@ Each slice is one task:
 - **Verified by the loop.** Its approved claims are the slice's claim IDs, procedure, telemetry rows, and public
   signatures from the merged artifacts, so starting it needs no new approval
   ([claims](orchestration.md#claims)). The person approves the claims and contracts by approving the specification
-  and plan pull requests.
+  and plan pull requests. A slice counts only the parts of claims it advances, as the plan assigns them; a
+  `not established` or `blocked` result passes the verifier gate only when `verification.md` or `plan.md` already
+  approves that limitation for that slice
+  ([verification by risk](verification-harness.md#verification-by-risk)). When a slice needs an item its merged
+  artifacts do not carry (for example a claim for an irreversible change the plan did not foresee), that is a
+  correction under [Corrections](#corrections), not a new claims approval.
 
 If the planned slices cannot meet these rules, correct the plan through [Corrections](#corrections) rather than letting
 a slice grow.

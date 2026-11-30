@@ -2,11 +2,12 @@
 Sync Impact Report
 Version change: 1.6.1 → 1.6.2 (PATCH: clarification; no obligation changed)
 Reason: Spec Kit features run their specification, plan, and each implementation slice as separate loop tasks, each its
-own pull request, with a stack only on the person's approval.
+own pull request, with a stack only on the person's approval. Specification and plan are always separate and authored
+outside the loop.
 Modified principles: V (where a feature's manual procedure lives; wording only).
 Modified sections: Development Workflow and Review item 2 (Spec Kit phases as separate tasks).
 Affected artifacts: docs/engineering/git-workflow.md (Spec Kit features), docs/engineering/orchestration.md (Claims,
-Decisions) (same pull request).
+Decisions), docs/engineering/verification-harness.md (same pull request).
 Follow-up: none.
 -->
 

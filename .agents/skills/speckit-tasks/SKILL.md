@@ -41,13 +41,10 @@ optional.
 Group tasks under the implementation slices from `plan.md`, in slice order. Each slice's
 tasks implement its module contracts, its telemetry rows from `contracts/telemetry.md`, and
 the evidence for its claim IDs. Do not move work between slices; a slice that cannot be
-completed as planned is a plan correction. End each slice with one task:
-
-Hand the slice to the lead as its own loop task
-(`docs/engineering/orchestration.md`, the `orchestrate` skill), naming the delivery issue, the slice ID, its claim
-IDs, telemetry rows and `quickstart.md` sections. The lead implements it through the loop's implementer and
-checker, runs its reviews and verification on the local head, records the final results in `quickstart.md`, and
-pushes one pull request ready for review. No draft push and no verification session.
+completed as planned is a plan correction. Do not add handoff, commit, push or verification tasks. Each slice runs as its own loop task
+(`docs/engineering/git-workflow.md#implementation-slices`): the loop's implementer works the slice's tasks, and the
+lead runs the checks, reviews and verification on the local head, records the results in `quickstart.md`, and pushes
+one pull request ready for review.
 
 Instrumentation tasks name the telemetry row they implement. They never add durable tests
 that assert telemetry output.

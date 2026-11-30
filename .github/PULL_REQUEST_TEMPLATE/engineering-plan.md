@@ -80,8 +80,6 @@ Step-ups:
 Lead edits:
 Stops for the person:
 
-Use `Closes #<issue>` only when this pull request satisfies the issue. Otherwise use `Contributes to #<issue>`.
-
 ## Validation
 
 - [ ] `contracts/modules.md` covers every affected public module

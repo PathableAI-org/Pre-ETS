@@ -67,6 +67,10 @@ The [risk matrix](git-workflow.md#risk) scales what verification needs, and
 Loop tasks that do not require the verifier use the checker and the other reviewers only, and need no claims beyond the
 manual procedure for a feature.
 
+For a Spec Kit slice ([implementation slices](git-workflow.md#implementation-slices)), the approved claims are the parts
+the plan assigns to it. A `not established` or `blocked` result passes only with a limitation that `verification.md` or
+`plan.md` approved for that slice; every other claim must be `established`.
+
 ## Claims
 
 A claim is a statement about the running application that one observation can establish or violate. Claims are numbered

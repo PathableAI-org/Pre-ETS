@@ -17,9 +17,9 @@ disable-model-invocation: false
 # Pre-ETS slice-scoped implementation
 
 Apply these rules throughout the wrapped implementation workflow. They limit one run to one implementation
-slice from `plan.md`, as described in the plan's slice list. A run is the implementation step of one slice's loop
-task, run by the lead or the loop's implementer; commits, reviews, verification and the push are the lead's, as
-Orchestration sets.
+slice from `plan.md`, as described in the plan's slice list. A run is the build step of one slice's loop task: the loop's
+implementer runs it, editing files only. It never commits or pushes. Counting files, the evidence-only `quickstart.md`
+commit, verification and the push are the lead's, in the sections below marked **Lead**.
 
 ## Resolve the current slice
 
@@ -46,7 +46,7 @@ infer a slice from unchecked tasks.
 - Requirements, delivery plans, GitHub issues, `spec.md`, `verification.md`, `plan.md`, and `contracts/` remain
   read-only. Mark completed tasks in `tasks.md` only.
 
-## File count before handoff
+## Lead: file count before the push
 
 Before the lead pushes, count files after committing. First confirm the worktree
 is clean (`git status --porcelain` prints nothing), so no staged, unstaged, or untracked change escapes the count.
@@ -56,7 +56,9 @@ the size rule (about 10 counted files, about 20 at most). When the count is over
 without a reason that `plan.md` already states, stop before pushing and report it as a plan correction. Otherwise
 record the count, and any reason `plan.md` gives, for the pull request body.
 
-## Loop handoff and stop
+## Lead: verification, evidence commit and push
+
+The implementer's run ends when the slice's tasks are done and checked.
 
 The slice's checks, commit, reviews and verification run through the orchestration loop on the local head
 ([Orchestration](../../../docs/engineering/orchestration.md)). There is no draft push and no verification session; the lead
@@ -294,7 +296,8 @@ Report final status with summary of completed work.
 
 ## Pre-ETS completion rule
 
-Completion means the current slice, not the feature. Report the slice ID and branch, the slice tasks completed,
-the hand-written file count against the plan's estimate, the pushed SHA, the final verification result for each of
-the slice's claim IDs with the approved limitation in `verification.md` or `plan.md` that covers any result other
-than `established`, and the next slice in `plan.md` without starting it.
+Completion means the current slice's tasks, not the feature. The implementer reports the slice ID and branch, the
+slice tasks completed and marked in `tasks.md`, the files changed, and the quick-check results, then stops without
+starting the next slice. The lead reports the counted files against the plan's estimate, the verified SHA and the
+pushed SHA, and the verification result for each of the slice's claim parts with the approved limitation that covers
+any result other than `established`, in the pull request's Evidence section.

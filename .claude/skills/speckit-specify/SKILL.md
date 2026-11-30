@@ -453,7 +453,8 @@ Success criteria must be:
 
 Do not report the specification ready for planning when a blocking authority finding is
 open, an accepted criterion lacks a disposition, `verification.md` is absent, or the
-standard manual feature procedure is not meaningful and executable. Follow
-`docs/engineering/git-workflow.md#spec-kit-features`: the specification is its own task, and its pull request opens
-through the orchestration loop. Planning starts as a new task from updated `origin/main` after that pull request
-merges.
+standard manual feature procedure is not meaningful and executable. The person runs this command outside the orchestration loop. When the artifacts are ready, the person hands the
+branch to the lead (the `orchestrate` skill) for the loop's checks, reviews and pull request, following `docs/engineering/git-workflow.md#spec-kit-features`:
+the specification is its own task and pull request, and the plan is never combined with it. The plan is a
+separate task on `{number}-{slug}-plan` from updated `origin/main` after the specification pull request merges; tasks
+are generated on the first implementation branch after the plan merges.

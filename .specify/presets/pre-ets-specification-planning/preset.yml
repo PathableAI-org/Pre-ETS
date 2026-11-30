@@ -37,7 +37,7 @@ provides:
     - type: "command"
       name: "speckit.implement"
       file: "commands/speckit.implement.md"
-      description: "Implement only the current branch's slice and stop after its verification handoff"
+      description: "Implement only the current branch's slice as the build step of its loop task"
       strategy: "wrap"
     - type: "command"
       name: "speckit.constitution"
