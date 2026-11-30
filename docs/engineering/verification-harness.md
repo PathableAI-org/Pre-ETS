@@ -89,8 +89,8 @@ A stack runs as separate agent sessions with distinct responsibilities:
 The orchestrator starts one verification session and, for work with behavior, one review session per stack,
 when the implementation session first pushes. It gives each of them the implementation session's identifier and the
 first request, and then gives the implementation session their identifiers. [Code review session](code-review.md) owns the
-reviewer's scope, findings, and loop. Only a person approves and merges a phase, as the Git workflow requires. [Orchestration](orchestration.md) owns
-the orchestrator's lifecycle by risk, stop points, concurrency, and each role's model and effort.
+reviewer's scope, findings, and loop. Only a person approves and merges a phase, as the Git workflow requires. For open stacks, the
+[legacy orchestration reference](../../.agents/skills/orchestrate-stack/references/legacy-orchestration.md) owns the orchestrator's lifecycle by risk, stop points, concurrency, and each role's model and effort. [Orchestration](orchestration.md) owns the subagent loop.
 
 ## The verification loop
 

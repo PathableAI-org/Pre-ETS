@@ -28,12 +28,12 @@ From the person, take the task: a delivery issue number, part of one, or quoted 
 
 1. Read the task, and its parent issue when it is a child issue. Confirm the outcome, what is in scope, the exclusions
    and the requirement IDs are present. When one is missing, stop and ask; never write scope yourself.
-2. Estimate the counted files, as the size rule counts them: hand-written files, with mechanical edits uncounted. Above
-   about 20, stop and propose a split. Use a stack only with the person's approval.
+2. Estimate the counted files by [Git workflow's size rule](../../../docs/engineering/git-workflow.md). Above about 20,
+   stop and propose a split. Use a stack only with the person's approval.
 3. Run nothing yet. When the verifier will be required and the task has no claims, draft them from the acceptance
    criteria plus one per irreversible change, and stop for the person's approval before implementation.
-4. Find an existing pull request or branch for the task and resume it, or branch from current `origin/main` as
-   `<type>/<short-slug>`.
+4. Find an existing pull request or branch for the task and resume it, or branch as
+   [Git workflow's Branches](../../../docs/engineering/git-workflow.md#branches) sets.
 5. Tell the person which reviewers will run, from the [required reviewers](../../../docs/engineering/git-workflow.md#required-reviewers).
 
 ## Round
@@ -60,9 +60,19 @@ From the person, take the task: a delivery issue number, part of one, or quoted 
      in parallel;
    - when the `verifier` or the `ux-reviewer` is required, first bring up the services (`pre-ets-setup services`) and
      run the local head from a detached worktree in the background, as
-     [the verification harness's Environment](../../../docs/engineering/verification-harness.md#environment) sets out.
-     Seed a separate tenant and test user for each observer. Then start the verifier and the UX reviewer in parallel.
-     Only you run the app during reviews.
+     [the verification harness's Environment](../../../docs/engineering/verification-harness.md#environment) sets out
+     and [Orchestration](../../../docs/engineering/orchestration.md#running-the-head) describes. Generate a run UUID for
+     each verifier run and start the app with:
+
+     ```sh
+     OTEL_SERVICE_VERSION=<head SHA>
+     OTEL_RESOURCE_ATTRIBUTES=service.instance.id=<run-uuid>
+     TELEMETRY_EXPORT_TIMING=immediate
+     LOG_LEVEL=Debug
+     ```
+
+     Seed a separate tenant and test user for each observer. A verifier retry gets a fresh run UUID, so restart the app
+     for it. Then start the verifier and the UX reviewer in parallel. Only you run the app during reviews.
 3. **Answer.** Read every reply. Answer every finding with a fix, which goes through step 1, or a written
    justification, and record each in the Evidence table. Start the next round with each reviewer's own previous findings
    and your answers, plus `since: <sha>`, the commit it reviewed last, so it reviews only what changed. Rerun the
@@ -103,6 +113,7 @@ base: <40-character base SHA>
 head: <40-character local head SHA>
 round: <n>
 previous: <its own earlier findings with your answers, or none>
+since: <40-character SHA it reviewed last round, or none>
 app: <URL of the running head>
 credentials: <its own test user>
 flows: <the user flows from the task's acceptance criteria, never a change description>
@@ -115,6 +126,9 @@ Verifier:
 base: <40-character base SHA>
 head: <40-character local head SHA>
 round: <n>
+previous: <its own earlier findings with your answers, or none>
+since: <40-character SHA it reviewed last round, or none>
+run: <the run UUID for this verifier run>
 claims: <the numbered claims, each with its observation and evidence channel>
 app: <URL of the running head>
 tenant: <its own seeded tenant>
@@ -193,17 +207,19 @@ Use the [change template](../../../.github/PULL_REQUEST_TEMPLATE/change.md) for 
 - **Risk**, from the classifier's final output, as
   [Recording and changing risk](../../../docs/engineering/git-workflow.md#recording-and-changing-risk) sets: one line
   per value with its floor and the reason for anything above it.
-- **Evidence**, in the fixed format of [Orchestration](../../../docs/engineering/orchestration.md#evidence-section).
+- **Evidence**, in the fixed format of [Orchestration](../../../docs/engineering/orchestration.md#evidence-section),
+  including the Claims table when the verifier ran.
 - **Validation**: the checks run and their results.
 
-Open the pull request ready for review with `gh api repos/{owner}/{repo}/pulls ... -F draft=false`. Apply no `risk:`
-label, except the legacy `risk:high` on a verifier-required fix while the ready hook still exists. Post no reviewer
+Use the change template's headings. Pull requests from the loop carry no `risk:` label and are created ready, with
+`gh api repos/{owner}/{repo}/pulls -f title=… -f head=… -f base=main -F draft=false -F body=@<file>`. Post no reviewer
 findings or records on the pull request.
 
 ## Copilot
 
-When the person asks you to wait for Copilot's review, wait. Answer each finding as accepted, rejected with a reason, or
-waiting on a person, and never pass Copilot's comments to a subagent. An accepted fix goes through the implementer, a
+When the person asks you to wait for Copilot's review, wait. Answer each finding as
+[Git workflow's Review](../../../docs/engineering/git-workflow.md#review) says, and never pass Copilot's comments to a
+subagent. An accepted fix goes through the implementer, a
 checker and a code review of the fix commit before you push it. Reply on the thread and resolve it. Record each finding
 in the Evidence table with reviewer `copilot`.
 

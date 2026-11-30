@@ -9,9 +9,8 @@ approved contract, with no limitations. Policy: docs/engineering/git-workflow.md
 
 ## Review objective
 
-One-pull-request change: a fix inside an approved contract, or work with no behavior such as a refactor, tooling,
-documentation, or a dependency update. Approval means the change is correct and stays inside the contract it names.
-New behavior or a contract change belongs in a specification pull request instead.
+One-pull-request change, usually a task run through the orchestration loop (docs/engineering/orchestration.md).
+Approval means the change delivers the task's outcome inside its scope. Open stacks use their phase templates.
 
 ## Risk
 
@@ -35,14 +34,37 @@ docs/engineering/git-workflow.md, "Visual review". -->
 
 ## Evidence
 
-<!-- Verifier required: list the claims the fix establishes, numbered V-001, V-002, and so on as
-docs/engineering/verification-harness.md "Verification by risk" says, each with its observation and channel,
-then summarize the verification report for them. Name the verified SHA, and give results, run conditions, limits,
-and forbidden data observed. Otherwise: name the tests that cover the change. -->
+<!-- Fixed format: docs/engineering/orchestration.md, "Evidence section". The lead fills it from the final round. -->
+
+Classifier:
+
+<details>
+<summary>pnpm classify</summary>
+
+```json
+```
+
+</details>
+
+Checker: final pass green on <short SHA>
+Reviews: <reviewers run>; <n> rounds
+
+| Reviewer | ID | Severity | Closure | Summary |
+| -------- | -- | -------- | ------- | ------- |
+|          |    |          |         |         |
+
+Claims (when the verifier ran):
 
 | Claim | Result | Evidence | Limits |
 | ----- | ------ | -------- | ------ |
 |       |        |          |        |
+
+Verified SHA:
+Forbidden data observed:
+
+Step-ups:
+Lead edits:
+Stops for the person:
 
 Use `Closes #<issue>` only when this pull request satisfies the issue. Otherwise use `Contributes to #<issue>`.
 

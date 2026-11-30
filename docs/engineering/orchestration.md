@@ -4,9 +4,8 @@ A task runs in **one lead session**. A task is a delivery issue, part of one, a 
 The task is defined before the loop starts, and planning is out of scope: the lead does not specify or plan. The task
 must supply its **outcome**, what is **in scope**, its **exclusions**, and its **requirement IDs**, if it has any. If one
 is missing, the lead stops and asks. It never writes scope itself. Before briefing, the lead estimates the counted files
-the work will change, as the size rule counts them: hand-written files, with mechanical edits such as renames and
-import-line updates left uncounted. About 10 is the aim and about 20 is the soft maximum. Above about 20 the lead
-stops and proposes a split. A stack is used only with the person's approval, mainly to isolate generated or vendored
+the work will change, by the size rule at the [top of the Git workflow](git-workflow.md). Above its soft maximum the
+lead stops and proposes a split. A stack is used only with the person's approval, mainly to isolate generated or vendored
 churn such as a Spec Kit upgrade.
 
 The lead hands the code to an **implementer** subagent, and a **checker** subagent with a fresh context runs the checks on
@@ -122,8 +121,8 @@ The `orchestrate` skill's [Round](../../.agents/skills/orchestrate/SKILL.md#roun
    the UX reviewer is required, the lead first brings up the services with `pre-ets-setup services` and runs the head
    from a detached worktree in the background, as
    [the verification harness's Environment](verification-harness.md#environment) sets out. The verifier and the UX
-   reviewer then observe it in parallel, each with its own seeded tenant and test user. Then the lead ends its turn;
-   each subagent's completion wakes it.
+   reviewer then observe it in parallel, each with its own seeded tenant and test user, as
+   [Running the head](#running-the-head) sets out. Then the lead ends its turn; each subagent's completion wakes it.
 4. **Answer.** The lead answers every finding with a fix, which goes through step 1, or a written justification. The
    [stop points](#stop-points) end the loop for the person.
 5. **Push.** When the loop is clean, the lead pushes, opens the pull request ready for review, and watches CI.
@@ -133,6 +132,15 @@ The `orchestrate` skill's [Round](../../.agents/skills/orchestrate/SKILL.md#roun
 The implementer and the checker may run the app themselves when their brief asks or debugging needs it. They must stop
 what they started and report it. During reviews only the lead runs the app. Repeat rounds review only what changed
 since the last round.
+
+### Running the head
+
+The lead generates a run UUID for each verifier run and starts the head with
+[the verification harness's Environment](verification-harness.md#environment) settings: `OTEL_SERVICE_VERSION` set to
+the head SHA, `service.instance.id=<run-uuid>` in `OTEL_RESOURCE_ATTRIBUTES`, `TELEMETRY_EXPORT_TIMING=immediate` and
+`LOG_LEVEL=Debug`. The UX reviewer and the verifier each get their own seeded tenant and test user. The verifier
+filters every query by `service.version`, `service.instance.id` and its tenant. A verifier retry gets a fresh run UUID,
+so the lead restarts the app for it.
 
 ## Delegating implementation
 
@@ -153,7 +161,6 @@ The lead keeps:
   task.
 - diagnosis and design: anything whose approach is still open, or that needs a judgment the lead has not made yet. It
   settles these before briefing, not by handing over an open task.
-- code whose risk the classifier marks R3 or B3, when settling its approach needs judgment the brief cannot carry.
 
 Everything the lead does not keep is delegated, with two exceptions. The lead may take a task back and write it itself at
 any step of [the ladder](#the-ladder). And it may write an edit so small that its brief would be at least as long as its
@@ -184,12 +191,16 @@ The lead session stops, notifies the person and waits at these points:
   answers each one. The lead sends the open findings and the options it sees.
 - A blocking finding whose fix needs a design trade-off, or that sets two documented guarantees against each other. The
   lead stops when it first appears, with options, instead of trying fixes round by round.
-- A correction under the [corrections table](git-workflow.md#corrections), a delivery-scope or requirement discovery,
-  or a [risk change](git-workflow.md#recording-and-changing-risk).
+- A correction under the [corrections table](git-workflow.md#corrections), or a delivery-scope or requirement
+  discovery.
 - A check that still fails after the implementer has worked on it at the ceiling of [the ladder](#the-ladder) and the
   lead has taken it back. The lead sends the checker's report and what it tried.
 - A subagent that failed or hit a usage limit twice in a row.
 - A forbidden-data finding.
+
+Raising a risk value, or a floor that rises between rounds, is not a stop. The lead adds the reviewers it requires to
+the next round and records it. Nobody lowers a value below its floor. A delivery-scope or requirement discovery and a
+correction stay stops.
 
 Approval reaches the lead session as the person's message or an approving review on the pull request. The lead merges
 only when a person has asked it to, after approving the current head, as [Merge timing](git-workflow.md#merge-timing)
@@ -249,8 +260,8 @@ only there. Codex and Cursor stay available to a person outside the loop. Their 
 that a Claude Code lead session sends through the reviewers before it pushes.
 
 Copilot's pull request review stays advisory, on its [path-scoped lenses](../../.github/instructions/). It is not a
-gate. The lead answers each Copilot finding as accepted, rejected with a reason, or waiting on a person, and never
-passes Copilot's comments to a subagent. A person may ask the lead to wait for a Copilot review before handing off.
+gate. The lead answers each Copilot finding as [Git workflow's Review](git-workflow.md#review) says, and never passes
+Copilot's comments to a subagent. A person may ask the lead to wait for a Copilot review before handing off.
 
 ## Notifications
 
@@ -268,7 +279,7 @@ person and not yet answered.
 Every pull request body the loop opens carries an **Evidence** section in this fixed format, so the
 [guidance retrospective](guidance-retrospective.md) can read it:
 
-```markdown
+````markdown
 ## Evidence
 
 Risk: floors R2 B3 D1, required: code, scope, security, architecture, verifier
@@ -281,15 +292,40 @@ Reviews: code, scope, security, architecture, verifier; 2 rounds
 | scope    | S-1 | advisory | justified  | Extra helper is needed by the second criterion |
 | copilot  | P-1 | advisory | filed #412 | Unrelated naming drift in an old module        |
 
+Classifier:
+
+<details>
+<summary>pnpm classify</summary>
+
+```json
+{ "...": "the final classifier output" }
+```
+
+</details>
+
+Claims (when the verifier ran):
+
+| Claim | Result      | Evidence                                  | Limits                          |
+| ----- | ----------- | ----------------------------------------- | ------------------------------- |
+| V-001 | established | Trace and screenshot of the saved record  | Seeded tenant only              |
+| V-002 | blocked     | Exporter not reachable in the local stack | Not observed; see the Decisions |
+
+Verified SHA: <full SHA>
+Forbidden data observed: none
+
 Step-ups: implementer, round 2, did too little (skipped a file the brief named), sonnet/low → sonnet/medium
 Lead edits: one-line import fix in domain index (brief longer than diff)
 Stops for the person: none
-```
+````
 
-- The first line gives the final classifier floors and the `required` list.
+- The first line gives the final classifier floors and the `required` list. The `Classifier:` block holds the final
+  `pnpm classify` JSON, collapsed.
 - The next lines give the final checker pass, and the reviewers run with the round count.
 - The table has one row per finding. Severity is `blocking` or `advisory`. Closure is `fixed`, `justified`,
   `withdrawn`, or `filed #<n>`. Copilot's findings are rows too, with reviewer `copilot`.
+- The `Claims` table, `Verified SHA:` and `Forbidden data observed:` appear only when the verifier ran, after the
+  findings table. Claims are V-numbered. [The verification harness](verification-harness.md#verification-by-risk) owns
+  what the claims contain; this document owns where they sit.
 - `Step-ups:` has one entry per step-up: role, round, cause, and from → to. It reads `none` when there were none.
 - `Lead edits:` names each small lead edit, or `none`.
 - `Stops for the person:` names each stop and its outcome, or `none`.
@@ -380,8 +416,19 @@ Revisit a row when these measures move, read from the pull request bodies' [Evid
 ## Transition
 
 Open stacks, meaning specification, plan and slice pull requests and `orchestrate-stack` sessions already started,
-finish under the old rules: the `orchestrate-stack` and `speckit-stack` skills and the notes-based gates. New tasks use
-this loop once stage 2, this change and the agent definitions that follow it, has merged.
+finish under the old rules. New tasks use this loop once its agent definitions exist, which is the next change. Until
+then, and for open stacks, `orchestrate-stack` and its
+[legacy reference](../../.agents/skills/orchestrate-stack/references/legacy-orchestration.md) apply, with the
+`speckit-stack` skill and the notes-based gates.
+
+Left for later changes:
+
+- [Code review session](code-review.md) and [the verification harness](verification-harness.md) rewritten for
+  subagents, with the agent definitions.
+- [AGENTS.md](../../AGENTS.md)'s remaining routing rows: `speckit-stack` and the code-reviewer and
+  verification-harness session skills.
+- The guidance retrospective reading the Evidence section.
+- [Git workflow](git-workflow.md)'s stack sections, with the notes-based gates and the ready hook retired.
 
 ## Wrap-up
 
@@ -403,11 +450,15 @@ request.
 | Risk matrix and classifier         | Decided 2026-11-30. [Git workflow](git-workflow.md#risk) owns the matrix, the floors, `pnpm classify` and the required reviewers; the loop runs the classifier's `required` list                                                                         |
 | Round                              | Decided 2026-11-30. Build and check, classify, review on the local head, answer, push and open ready for review, hand off ([One round](#one-round))                                                                                                      |
 | Local review, replies only         | Decided 2026-11-30. Every review runs on local commits before the first push and replies to the lead only; no git notes and no pull request comments between roles                                                                                       |
-| Evidence section                   | Decided 2026-11-30. A fixed format in every pull request body, one row per finding, so the guidance retrospective can read it ([Evidence section](#evidence-section))                                                                                    |
+| Evidence section                   | Decided 2026-11-30. A fixed format in every pull request body: one row per finding, the final classifier JSON, and a Claims table when the verifier ran, so the guidance retrospective can read it ([Evidence section](#evidence-section))               |
 | Review rounds and stop points      | Decided 2026-11-30. Repeat rounds review only what changed; scope findings are advisory; a blocking finding open in round three, or one needing a design trade-off, stops for the person ([Stop points](#stop-points))                                   |
 | Defects found along the way        | Decided 2026-11-30. An unrelated defect becomes a filed bug issue, never a finding on the pull request                                                                                                                                                   |
-| Agent merge                        | Decided 2026-11-30. An agent merges only when a person asks after approving the current head; auto-merge stays denied                                                                                                                                    |
+| Agent merge and ready              | Decided 2026-11-30. An agent merges only when a person asks after approving the current head; auto-merge stays denied. Loop pull requests are created ready and bypass the ready hook, which gates only open stacks                                      |
 | Person's approval is the only gate | Decided 2026-11-30. The pull request opens ready for review once the reviews are clean; no hook gates it after the retirement change                                                                                                                     |
 | Stacks only with approval          | Decided 2026-11-30. A stack is used only with the person's approval, mainly to isolate generated or vendored churn                                                                                                                                       |
 | Copilot advisory                   | Decided 2026-11-30. Copilot's review is advisory and is never forwarded to a subagent                                                                                                                                                                    |
-| Transition                         | Decided 2026-11-30. Open stacks finish under the old rules; new tasks use this loop once stage 2 merges ([Transition](#transition))                                                                                                                      |
+| Transition                         | Decided 2026-11-30. Open stacks finish under the legacy rules in orchestrate-stack's reference; new tasks use this loop once its agent definitions exist ([Transition](#transition))                                                                     |
+| Constitution 1.6.0                 | Decided 2026-11-30. The constitution's Development Workflow steps describe the loop; stacks only with approval                                                                                                                                           |
+
+```
+```
