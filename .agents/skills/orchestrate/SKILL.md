@@ -83,7 +83,8 @@ From the person, take the task: a delivery issue number, part of one, or quoted 
    and your answers, plus `since: <sha>`, the commit it reviewed last, so it reviews only what changed. Rerun the
    classifier each round. Repeat steps 2 and 3 until no code, security, architecture, UX or verification finding is
    open as blocking, every scope finding is answered, every advisory finding is fixed or justified, the latest
-   verification reply, when required, reports every claim established, and every procedure check passed. A procedure
+   verification reply, when required, reports every claim established and every approved telemetry row `present`, and
+   every procedure check passed. A telemetry row reported `missing` or `violated` is a blocking verification finding. A procedure
    checker's failure goes through step 1 like any checker failure (fix, fresh checker, then a review round on the fix
    commits). Put accepted fixes in one batch, and never
    start a round for a single advisory fix. At a
@@ -216,8 +217,10 @@ changed paths, plus every check the [risk row](../../../docs/engineering/git-wor
 evidence. Include `pnpm test:bdd:tags <tags>` for the scenarios the change affects and, when the verifier is required,
 for the tags of the claims whose channel is requirements BDD. When the request includes BDD tags, bring up the
 services (`pre-ets-setup services`) before that checker runs; the tags run after `pnpm build`. Pass the checker's result for the claims' tags to the
-verifier as `bdd results`. A slow suite may be split across parallel checkers, each named with its subset; they run together because
-they only read the tree.
+verifier as `bdd results`. A slow suite other than BDD may be split across parallel checkers, each named with its subset; they run together because
+they only read the tree. BDD runs are never split across checkers: separate invocations write the same report file and
+bypass the suite's own worker coordination, so all BDD tags for a pass go in one checker, run sequentially or in one
+invocation.
 
 Leave out the task, the brief's reasoning, the implementer's reply and any expected result; the procedure's expected
 observations are the one allowed exception. Start a new checker for every

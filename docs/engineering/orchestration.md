@@ -330,6 +330,7 @@ Claims (when the verifier ran):
 | V-001 | established | Trace and screenshot of the saved record  | Seeded tenant only              |
 | V-002 | blocked     | Exporter not reachable in the local stack | Not observed; see the Decisions |
 
+Telemetry rows: <row: present | missing | violated, one per approved row>
 Verified SHA: <full SHA>
 Forbidden data observed: none
 
@@ -347,7 +348,7 @@ Stops for the person: none
 - `Approved claims:` holds the approved claims after push: the manual procedure, the numbered claims with observation and
   channel, and any telemetry rows, client-component reasons and new public signatures, copied from the claims file the
   lead kept during the rounds. It comes before the results.
-- The `Claims` table, `Verified SHA:` and `Forbidden data observed:` appear only when the verifier ran, after the
+- The `Claims` table, `Telemetry rows:`, `Verified SHA:` and `Forbidden data observed:` appear only when the verifier ran, after the
   findings table. Claims are V-numbered. [The verification harness](verification-harness.md#verification-by-risk) owns
   what the claims contain; this document owns where they sit.
 - `Step-ups:` has one entry per step-up: role, round, cause, and from → to. It reads `none` when there were none.

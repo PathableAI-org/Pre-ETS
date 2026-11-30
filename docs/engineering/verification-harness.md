@@ -168,7 +168,8 @@ The verifier replies to the lead with one result per claim:
 | `blocked`         | A prerequisite outside the change prevented the procedure, such as a missing dependency |
 
 The reply gives, for each claim, its result with its evidence (trace IDs or the query, or the procedure for a
-non-telemetry channel) and its limits. It also gives the result of the manual procedure, each approved telemetry row as `present`, `missing` or `violated`, any forbidden data observed
+non-telemetry channel) and its limits. It also gives the result of the manual procedure, each approved telemetry row as `present`, `missing` or `violated` (a `missing` or `violated` row is a blocking
+finding, and the lead copies each status into the Evidence section's `Telemetry rows:` line), any forbidden data observed
 (by signal and field name only, never a value), and the verified SHA. The verifier never prints credentials, cookies,
 session references, tokens, or header values, even when they appear in telemetry; it reports that they appeared. The
 lead copies the reply into the pull request body's
