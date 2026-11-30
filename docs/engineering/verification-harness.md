@@ -5,8 +5,6 @@ This guide describes how a task's claims decide what runtime telemetry the produ
 to check the local head before the pull request opens. [Orchestration](orchestration.md) owns when the verifier runs and
 the round. [Git and pull request workflow](git-workflow.md) owns risk and branches. [Testing as evidence](testing/README.md)
 owns how evidence is chosen and judged. [Observability](../observability.md) owns the telemetry runtime and conventions.
-The rules for stacks opened before the subagent loop are in the
-[legacy copy](../../.agents/skills/orchestrate-stack/references/legacy-verification-harness.md).
 
 A harness here means the instrumentation, fixtures, and procedures that let an agent see what the running
 application did. Telemetry is designed in for verification rather than added afterwards.
@@ -61,13 +59,10 @@ the behavior. Durable tests still do not assert spans, logs, or attributes. The 
 The [risk matrix](git-workflow.md#risk) scales what verification needs, and
 [Required reviewers](git-workflow.md#required-reviewers) says when the verifier runs. The row sets the minimum.
 
-| Risk                                                          | Claims and `verification.md`                                                                                                                                                                                 | Verifier                                                                                                                                                                                                                           |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Loop task that requires the verifier                          | The task's [approved claims](#claims): numbered claims, each with its observation and channel, one per irreversible change, and the manual procedure for a feature.                                          | One reply on the local head before the pull request opens, through [the verification loop](#the-verification-loop). Every claim must be `established` and every approved telemetry row `present`, with no forbidden data observed. |
-| Stack opened before the loop: verifier required, new behavior | Everything in the telemetry table above, with every channel available. Each security, tenant, or PHI claim also names its rejection path.                                                                    | One report per slice, as the legacy copy describes.                                                                                                                                                                                |
-| Stack opened before the loop: verifier required, fix          | None. The pull request body's Evidence section numbers the claims the fix establishes.                                                                                                                       | One report on the pull request for those claims, as the legacy copy describes.                                                                                                                                                     |
-| Stack opened before the loop: other behavior                  | Claims limited to browser interaction, assistive technology, module tests, and requirements BDD, plus the planned manual procedure. A claim that needs a telemetry channel makes the work verifier-required. | One report per slice, using the browser, BDD, and module evidence, with no telemetry queries or forbidden-data check.                                                                                                              |
-| No behavior                                                   | None                                                                                                                                                                                                         | None. Normal CI and the checks the pull request names.                                                                                                                                                                             |
+| Risk                                 | Claims and `verification.md`                                                                                                                                        | Verifier                                                                                                                                                                                                                           |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Loop task that requires the verifier | The task's [approved claims](#claims): numbered claims, each with its observation and channel, one per irreversible change, and the manual procedure for a feature. | One reply on the local head before the pull request opens, through [the verification loop](#the-verification-loop). Every claim must be `established` and every approved telemetry row `present`, with no forbidden data observed. |
+| No behavior                          | None                                                                                                                                                                | None. Normal CI and the checks the pull request names.                                                                                                                                                                             |
 
 Loop tasks that do not require the verifier use the checker and the other reviewers only, and need no claims beyond the
 manual procedure for a feature.
@@ -215,10 +210,3 @@ runs, and the tags run after `pnpm build`.
 - Only documents under the protected `(app)` layout run browser tracing.
 - Assistive-technology observations remain a person's manual check. The verifier can report what the accessibility
   tree exposes, which does not establish what a screen reader announces.
-
-## Open stacks
-
-A stack opened before the subagent loop keeps the verification session, with its requests, reports in git notes, gate
-and ready hook. Its rules are in the
-[legacy copy](../../.agents/skills/orchestrate-stack/references/legacy-verification-harness.md) and the
-`verification-harness` skill. This guidance retires with `orchestrate-stack`.

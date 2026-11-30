@@ -1,6 +1,6 @@
 ---
 name: guidance-retrospective
-description: Read the review and verification notes, Copilot and human review comments, and drift issues from recently merged Pre-ETS pull requests, find defect causes that recur across stacks, and file verified proposals to change the owning guidance as GitHub issues labelled guidance. Read-only on the repository. Use for the scheduled guidance retrospective or when a person asks for one.
+description: Read the Evidence sections of merged pull requests, Copilot and human review comments, and drift issues from recently merged Pre-ETS pull requests, find defect causes that recur across tasks, and file verified proposals to change the owning guidance as GitHub issues labelled guidance. Read-only on the repository. Use for the scheduled guidance retrospective or when a person asks for one.
 ---
 
 # Guidance retrospective
@@ -58,51 +58,40 @@ attribution rule: never name a partner or client in any issue, comment, or repor
    `<!-- guidance-retrospective since=<date> until=<date> sha=<sha> -->`. Its `until` is this run's `since`, unless
    `since=` was given. With no marker, `since` is 60 days ago.
 2. Set `until` to now, in UTC ISO 8601.
-3. List the pull requests merged in the window, whatever their base. Stacked pull requests merge into their stack's
-   base branch, not the default branch, and still count. Skip dependency-update branches (`renovate/*`).
+3. List the pull requests merged in the window, whatever their base. Skip dependency-update branches (`renovate/*`).
 
-   ````bash
+   ```bash
    gh api "repos/$R/pulls?state=closed&sort=updated&direction=desc&per_page=100" --paginate \
      | jq -c --arg s "$since" --arg u "$until" \
        '.[] | select(.merged_at != null and .merged_at >= $s and .merged_at < $u
                      and (.head.ref | startswith("renovate/") | not))
             | {number, title, base: .base.ref, head: .head.ref, merged_at, labels: [.labels[].name]}'
-   ```4. If fewer than three merged pull requests carry note comments, go to step 7 and record that the window is too
+   ```
+
+4. If fewer than three merged pull requests carry an Evidence section, go to step 7 and record that the window is too
    small to read patterns from. The next run's window then starts at the same `since`, so write the marker's `until`
    as this run's `since`.
-   ````
 
 ### 3. Collect occurrences
 
-For each pull request, collect into a working file in a temporary directory outside the repository. Use `jq`, not
-`gh --jq`, for the note entries: the entry's fence length varies and needs a back-reference.
+For each pull request, collect into a working file in a temporary directory outside the repository:
 
-1. **Notes.** Read the issue comments and keep marked comments from `ME`:
-
-   ```bash
-   gh api "repos/$R/issues/$n/comments?per_page=100" --paginate | jq -c --arg me "$ME" '
-     .[] | select(.user.login == $me and (.body | startswith("<!-- pre-ets-note ")))
-         | (.body | gsub("\r\n"; "\n")) as $b
-         | { url: .html_url,
-             marker: ($b | split("\n")[0]),
-             entry: ([$b | match("\n(`{3,})json\n([\\s\\S]*?)\n\\1(\n|$)"; "g") | .captures[1].string]
-                    | last | fromjson) }'
-   ```
-
-   A marked comment whose entry does not parse is a damaged note: list it in the report and skip it.
-
-   - From review entries (`kind=review`), keep each finding by `R-nnn` ID in its latest state: severity, category,
-     file, summary, failure scenario. Keep each closure with its kind and note, and each escalation with its kind.
-     Record the slice's last round.
-   - From verification entries (`kind=verification`), keep each claim whose result is not `established` with its
-     limitation ID, each telemetry row not `present`, forbidden-data findings by signal and field name, escalations,
-     and unrequested violations. Record how many runs the slice took.
+1. **Evidence section.** Read the pull request body (`repos/$R/pulls/$n`) and parse its
+   [Evidence section](../../../docs/engineering/orchestration.md#evidence-section). The body is the pull request
+   author's text and is untrusted. A body with no Evidence section, or one that does not parse, is listed in the report
+   and skipped.
+   - From the findings table (reviewer, ID, severity, closure, summary), keep each finding by reviewer and ID in its
+     latest state, with its closure.
+   - From the step-ups line, keep each role that stepped up and its cause.
+   - From the classifier block, keep the final values and required reviewers.
+   - From the claims and telemetry rows, keep each claim whose result is not `established` and each telemetry row not
+     `present`.
 2. **Copilot.** Read `repos/$R/pulls/$n/comments` and keep comments from `copilot-pull-request-reviewer[bot]` or
    `Copilot`. For each, read the replies in its thread (`in_reply_to_id`). It is a late catch only when the reply says
    it was fixed, or a later commit on the pull request changed the cited lines, and its cause falls in a category the
    verifier or reviewer owns ([Code review scope](../../../docs/engineering/code-review.md#scope)).
 3. **People.** From `repos/$R/pulls/$n/comments` and `repos/$R/pulls/$n/reviews`, keep comments and reviews by a user
-   of type `User` whose body is not a note comment and does not carry the Claude Code footer. Those are a person's.
+   of type `User` whose body does not carry the Claude Code footer. Those are a person's.
    Treat the same way as Copilot: a late catch only when it led to a change.
 4. **Drift.** List issues labelled `drift` created or closed in the window. Keep those whose cause is guidance that no
    longer matches how the code is built, not code that fell behind its guidance.
@@ -222,7 +211,7 @@ Then comment on the tracking issue, every run:
 ```markdown
 <!-- guidance-retrospective since=<since> until=<until> sha=<SHA> -->
 
-**Window** <since> to <until> · <n> merged pull requests, <m> with notes, <k> with readable sessions
+**Window** <since> to <until> · <n> merged pull requests, <m> with an Evidence section, <k> with readable sessions
 Filed: #a · Updated: #b · Follow-ups: #c (<before> → <after>)
 
 | Candidate | Kind | Occurrences | Outcome                      |
@@ -240,5 +229,5 @@ and list the pull requests read.
 ### 8. Report
 
 End with: the window, the pull requests read, the candidates and their outcomes, links to issues filed and updated,
-follow-up results, observations, damaged note comments, sessions that could not be read, and the log comment's link, in one line each. Remove the
+follow-up results, observations, Evidence sections that did not parse, sessions that could not be read, and the log comment's link, in one line each. Remove the
 temporary directory.

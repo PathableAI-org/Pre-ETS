@@ -102,5 +102,5 @@ and `verification.md` pass this gate. Report both paths in the completion summar
 Do not report the specification ready for planning when a blocking authority finding is
 open, an accepted criterion lacks a disposition, `verification.md` is absent, or the
 standard manual feature procedure is not meaningful and executable. Follow
-`docs/engineering/git-workflow.md`: `$speckit-stack` opens the specification pull
-request, and planning waits for that branch to be the plan's base.
+`docs/engineering/orchestration.md`: the specification pull request opens through
+the orchestration loop, and planning waits for that branch to be the plan's base.

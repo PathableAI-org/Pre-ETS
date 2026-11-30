@@ -10,7 +10,7 @@ approved contract, with no limitations. Policy: docs/engineering/git-workflow.md
 ## Review objective
 
 One-pull-request change, usually a task run through the orchestration loop (docs/engineering/orchestration.md).
-Approval means the change delivers the task's outcome inside its scope. Open stacks use their phase templates.
+Approval means the change delivers the task's outcome inside its scope.
 
 ## Risk
 

@@ -440,23 +440,8 @@ Revisit a row when these measures move, read from the pull request bodies' [Evid
 
 ## Transition
 
-Open stacks, meaning specification, plan and slice pull requests and `orchestrate-stack` sessions already started,
-finish under the old rules. New tasks use this loop, now that its agent definitions exist. For open stacks, `orchestrate-stack` and its
-[legacy reference](../../.agents/skills/orchestrate-stack/references/legacy-orchestration.md) apply, with the
-`speckit-stack` skill and the notes-based gates.
-
-Left for later changes:
-
-- Retire the legacy `code-reviewer` and `verification-harness` skills and
-  [`legacy-scope-reviewer`](../../.claude/agents/legacy-scope-reviewer.md).
-- Repoint or retire the other consumers of `orchestrate-stack`'s legacy files:
-  [`.agents/skills/speckit-implement/SKILL.md`](../../.agents/skills/speckit-implement/SKILL.md) and its `.claude/skills`
-  and `.specify/presets/pre-ets-specification-planning/commands/speckit.implement.md` copies,
-  [`.github/instructions/implementation-review.instructions.md`](../../.github/instructions/implementation-review.instructions.md),
-  [`.claude/agents/pre-push-reviewer.md`](../../.claude/agents/pre-push-reviewer.md), and the notes and gate scripts.
-- [AGENTS.md](../../AGENTS.md)'s remaining routing row: `speckit-stack`.
-- The guidance retrospective reading the Evidence section.
-- [Git workflow](git-workflow.md)'s stack sections, with the notes-based gates and the ready hook retired.
+On 2026-11-30 this loop replaced the session process, and the old process was retired once no open stack remained.
+Every task now runs through the loop.
 
 ## Wrap-up
 
@@ -482,9 +467,9 @@ request.
 | Claims approval                    | Decided 2026-11-30. One stop approves the manual procedure, the verifier's claims and the plan-held items before implementation, only when the task has something to approve; kept in a claims file during the rounds and recorded as `Approved claims:` in the pull request body after push ([Claims](#claims)) |
 | Review rounds and stop points      | Decided 2026-11-30. Repeat rounds review only what changed; scope findings are advisory; a blocking finding open in round three, or one needing a design trade-off, stops for the person ([Stop points](#stop-points))                                                                                           |
 | Defects found along the way        | Decided 2026-11-30. An unrelated defect becomes a filed bug issue, never a finding on the pull request                                                                                                                                                                                                           |
-| Agent merge and ready              | Decided 2026-11-30. An agent merges only when a person asks after approving the current head; auto-merge stays denied. The ready hook's gate does not apply to loop pull requests (no `risk:high` label, not a Spec Kit slice branch), so creating them ready, or marking them ready again after a draft, passes |
-| Person's approval is the only gate | Decided 2026-11-30. The pull request opens ready for review once the reviews are clean; no hook gates it after the retirement change                                                                                                                                                                             |
+| Agent merge and ready              | Decided 2026-11-30. An agent merges only when a person asks after approving the current head; auto-merge stays denied. Pull requests are created ready, or marked ready again after a draft, with no gate                                                                                                        |
+| Person's approval is the only gate | Decided 2026-11-30. The pull request opens ready for review once the reviews are clean; no hook gates it                                                                                                                                                                                                         |
 | Stacks only with approval          | Decided 2026-11-30. A stack is used only with the person's approval, mainly to isolate generated or vendored churn                                                                                                                                                                                               |
 | Copilot advisory                   | Decided 2026-11-30. Copilot's review is advisory and is never forwarded to a subagent                                                                                                                                                                                                                            |
-| Transition                         | Decided 2026-11-30. Open stacks finish under the legacy rules in orchestrate-stack's reference; new tasks use this loop ([Transition](#transition))                                                                                                                                                              |
+| Transition                         | Decided 2026-11-30. The loop replaced the session process, which was retired with no open stacks remaining ([Transition](#transition))                                                                                                                                                                           |
 | Constitution 1.6.0                 | Decided 2026-11-30. The constitution's Development Workflow steps describe the loop; stacks only with approval. Principle clarifications: the manual procedure and plan-held items (telemetry rows, client-component reasons, new public signatures) are recorded with the loop task's approved claims           |

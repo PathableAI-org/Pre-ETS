@@ -309,6 +309,6 @@ assigned to an implementation slice, proposed external APIs were
 checked against installed declarations, module evidence is claim-based, and
 `quickstart.md` operationalizes the approved feature verification plan. No unresolved
 product decision may be hidden as an implementation assumption. Follow
-`docs/engineering/git-workflow.md`: `$speckit-stack` opens the engineering-plan pull
-request from the specification branch. Generate tasks only after it adds the
+`docs/engineering/orchestration.md`: the engineering-plan pull request opens through
+the orchestration loop from the specification branch. Generate tasks only after it adds the
 implementation branch.

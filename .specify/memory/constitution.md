@@ -1,21 +1,14 @@
 <!--
 Sync Impact Report
-Version change: 1.5.0 → 1.6.0 (MINOR: workflow guidance materially changed; no principle removed or redefined)
-Reason: Every feature ran as a specification, plan, and slice stack with separate role sessions. The orchestration
-loop runs each task in one lead session that delegates to clean-context subagents: the task is defined before the
-loop starts, each task is one pull request reviewed locally before it is pushed, and verification follows the risk
-matrix. Specification and plan stacks remain available only with the person's approval.
-Modified principles: none redefined. Principle IV (client-component reason), Principle V (manual procedure, telemetry
-contract) and Architecture Constraints (public signatures) now name a loop task's approved claims as the place these
-are recorded, beside the plan and verification.md; their obligations are unchanged.
-Modified sections: Development Workflow and Review steps 1-5 describe the loop; the specification, plan, and slice
-stack becomes an approved option; step 7 names the independent reviewers.
-Affected artifacts: docs/engineering/orchestration.md, the orchestrate skill, docs/engineering/git-workflow.md,
-docs/engineering/verification-harness.md, docs/engineering/code-review.md, .github/PULL_REQUEST_TEMPLATE/change.md,
-AGENTS.md (same pull request).
-Follow-up: agent definitions for the loop's roles (next pull request); retirement of the notes-based gates, the ready
-hook, the speckit-stack and orchestrate-stack skills, and the git workflow's stack sections (later pull request).
-Open stacks finish under the rules in orchestrate-stack's legacy reference.
+Version change: 1.6.0 → 1.6.1 (PATCH: transition text removed; no obligation changed)
+Reason: The orchestration loop replaced the session process and no stack opened under the old rules remains open, so
+the Development Workflow no longer needs its transition clause.
+Modified principles: none.
+Modified sections: Development Workflow and Review: removed the clause that let stacks opened before the loop finish
+under the earlier rules.
+Affected artifacts: docs/engineering/orchestration.md (Transition), docs/engineering/git-workflow.md, AGENTS.md (same
+pull request).
+Follow-up: none.
 -->
 
 # Pre-ETS Constitution
@@ -225,8 +218,7 @@ attribute unless a feature-specific exception under Governance is approved.
 Each task runs through the loop that [Orchestration](../../docs/engineering/orchestration.md) defines: one lead
 session that delegates implementation and checks to clean-context subagents and runs the independent reviews and
 verification its risk requires on local commits before anything is pushed. A person's approval of the pull request is
-the gate. Stacks opened before the loop, and tasks started before its agent definitions exist, finish under the
-rules that [Orchestration's Transition](../../docs/engineering/orchestration.md#transition) names.
+the gate.
 
 1. Start from one defined task: an authorized delivery issue, part of one, a documentation change, or text a person
    supplies; a feature starts from a delivery issue, as Principle I requires. It MUST name its outcome, scope, exclusions, and requirement IDs; when one is missing, the lead stops and
@@ -284,4 +276,4 @@ amended date while preserving the original ratification date.
 Plans and pull requests MUST be reviewed against the applicable principles. Any required follow-up
 synchronization MUST be recorded; this constitution workflow modifies only this file.
 
-**Version**: 1.6.0 | **Ratified**: 2026-09-13 | **Last Amended**: 2026-11-30
+**Version**: 1.6.1 | **Ratified**: 2026-09-13 | **Last Amended**: 2026-11-30
