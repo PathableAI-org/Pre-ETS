@@ -35,8 +35,10 @@ From the person, take the task: a delivery issue number, part of one, or quoted 
    [Claims](../../../docs/engineering/orchestration.md#claims) sets: a feature's manual procedure; numbered claims plus
    one per irreversible change when the verifier will be required; and any telemetry rows, client-component reason and
    new public signature. A docs or tooling task with none of these does not stop. At approval write the approved claims
-   to `<scratchpad>/claims-<task>.md`, pass that path (or its content) in the `claims` and `procedure` fields, and copy
-   it into the pull request body's `Approved claims:` at push.
+   to `<scratchpad>/claims-<task>.md`, pass that path in the `claims` field (verifier and scope reviewer only), pass only the procedure section of it
+   (its steps and expected observations) in the `procedure` field, and copy the file into the pull request body's
+   `Approved claims:` at push. The file lives in your scratchpad until push; when you resume the task in a new session
+   without it, ask the person to approve the claims again.
 4. Find an existing pull request or branch for the task and resume it, or branch as
    [Git workflow's Branches](../../../docs/engineering/git-workflow.md#branches) sets.
 5. Tell the person which reviewers will run, from the [required reviewers](../../../docs/engineering/git-workflow.md#required-reviewers).
@@ -59,27 +61,33 @@ From the person, take the task: a delivery issue number, part of one, or quoted 
      that code as yours.
 2. **Review round.** Nothing is pushed yet. First run
    `pnpm classify --base <base SHA> --head <local head SHA> --requirements <IDs>` and paste its output in the round
-   summary. Then start the reviewers in the classifier's `required` list, plus any that a value you raised requires,
-   each in a fresh context with only its [request fields](#requests):
+   summary. Then start the reviewers in the classifier's `required` list, plus any that a value you raised requires (when the rise needs new claims or plan-held items, first take the
+   approval stop for them), each in a fresh context with only its [request fields](#requests):
    - the `code-reviewer`, the `scope-reviewer`, and the `security-reviewer` and `architecture-reviewer` when required,
      in parallel;
    - when the `verifier` or the `ux-reviewer` is required, or a feature's procedure falls to a checker, first bring up
      the services (`pre-ets-setup services`) and start one instance of the committed head from a detached worktree in
      the background, with the settings in
-     [the verification harness's Environment](../../../docs/engineering/verification-harness.md#environment). Seed a
+     [the verification harness's Environment](../../../docs/engineering/verification-harness.md#environment). Generate one UUID for the instance's lifetime, used as its `service.instance.id` and its Redis key prefix
+     (`preets:verify:<uuid>:`); the Environment section's per-run and per-retry UUID, and its rule that every query
+     filters by `service.instance.id`, do not apply in the loop, where the verifier attributes evidence by its own trace
+     IDs, tenant and user. Seed a
      separate tenant and test user for each observer. The verifier and the UX reviewer observe that one instance in
      parallel; concurrent traffic is normal and a verifier retry needs no restart
      ([Running the head](../../../docs/engineering/orchestration.md#running-the-head)). Only you run the app during
      reviews.
    - the approved manual procedure is run by the verifier when required and walked by the UX reviewer for frontend UI.
      Otherwise start a `checker` with `procedure`, `app` (URL), `tenant` and `credentials` against that instance; it runs
-     the procedure and the feature's BDD and module tests.
+     only the procedure; the feature's BDD and module tests run in step 1's checks, as `pnpm test:bdd` starts its own
+     app.
 3. **Answer.** Read every reply. Answer every finding with a fix, which goes through step 1, or a written
    justification, and record each in the Evidence table. Start the next round with each reviewer's own previous findings
    and your answers, plus `since: <sha>`, the commit it reviewed last, so it reviews only what changed. Rerun the
    classifier each round. Repeat steps 2 and 3 until no code, security, architecture, UX or verification finding is
-   open as blocking, every scope finding is answered, every advisory finding is fixed or justified, and the latest
-   verification reply, when required, reports every claim established. Put accepted fixes in one batch, and never
+   open as blocking, every scope finding is answered, every advisory finding is fixed or justified, the latest
+   verification reply, when required, reports every claim established, and every procedure check passed. A procedure
+   checker's failure goes through step 1 like any checker failure (fix, fresh checker, then a review round on the fix
+   commits). Put accepted fixes in one batch, and never
    start a round for a single advisory fix. At a
    [stop point](../../../docs/engineering/orchestration.md#stop-points), send the person the open findings and your
    options.
@@ -132,8 +140,8 @@ head: <40-character local head SHA>
 round: <n>
 previous: <its own earlier findings with your answers, or none>
 since: <40-character SHA it reviewed last round, or none>
-claims: <the numbered claims, each with its observation and evidence channel>
-procedure: <the approved manual procedure, for a feature task; or none>
+claims: <path to the whole claims file>
+procedure: <the procedure section of the claims file (its steps and expected observations), for a feature task; or none>
 app: <URL of the running head>
 tenant: <its own seeded tenant>
 credentials: <its own test user>

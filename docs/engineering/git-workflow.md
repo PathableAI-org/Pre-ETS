@@ -114,10 +114,10 @@ Pull requests and issues opened before the matrix use tiers. Read **High** as ve
   - Regulatory: PREETS-HIPAA-004 (Regulatory), PREETS-SESSION-002 (Security)
   ```
 
-- In a task run through the loop, raising a value, or a floor that rises between rounds, is not a correction and not a
-  stop. The lead adds the reviewers it requires to the next round and records it. A rise that needs new claims or
-  plan-held items (for example the verifier becomes required, or a new telemetry attribute) triggers the one approval
-  stop for those items before they are implemented; otherwise it is not a stop. The corrections path below applies to
+- In a task run through the loop, raising a value, or a floor that rises between rounds, is not a correction. It
+  triggers the approval stop only when it needs new claims or plan-held items (for example the verifier becomes
+  required, or a new telemetry attribute), which the person approves before they are implemented; otherwise the lead
+  adds the reviewers it requires to the next round and records it. The corrections path below applies to
   stacks.
 - Anyone, including an agent, may raise a value at any phase by recording the reason in the issue, or in the pull
   request when there is no issue. Approved phases stay approved. Add what the higher value requires through the

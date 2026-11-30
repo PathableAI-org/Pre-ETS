@@ -38,6 +38,7 @@ docs/engineering/git-workflow.md, "Visual review". -->
 
 Risk: floors R? B? D?, required: <reviewers>
 Checker: final pass green on <short SHA>
+Procedure: <verifier, UX reviewer or checker> <result>, or not a feature
 Reviews: <reviewers run>; <n> rounds
 
 | Reviewer | ID | Severity | Closure | Summary |

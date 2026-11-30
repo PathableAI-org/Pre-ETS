@@ -115,9 +115,11 @@ implementation:
 
 The lead drafts what the task lacks from its acceptance criteria and stops once for the approval. A task with none of
 these items to approve, such as a docs or tooling change, does not stop. At approval the lead writes the approved claims
-to `<scratchpad>/claims-<task>.md`, passes that path (or its content) in the `claims` and `procedure` fields of the
-requests, and copies it into the pull request body's `Approved claims:` part of the
-[Evidence section](#evidence-section) at push.
+to `<scratchpad>/claims-<task>.md`, passes that path in the `claims` field of the requests
+to the verifier and the scope reviewer only, passes only the procedure section of the file (its steps and expected
+observations) in the `procedure` field, and copies the file into the pull request body's `Approved claims:` part of the
+[Evidence section](#evidence-section) at push. The file lives in the lead's scratchpad until push; a lead resuming the
+task in a new session without it asks the person to approve the claims again.
 
 ## One round
 
@@ -133,7 +135,8 @@ The `orchestrate` skill's [Round](../../.agents/skills/orchestrate/SKILL.md#roun
    the UX reviewer is required, or a feature's procedure falls to a checker, the lead first brings up the services with
    `pre-ets-setup services` and runs the head as [Running the head](#running-the-head) sets out. The verifier and the UX
    reviewer then observe it in parallel, each with its own seeded tenant and test user, and a checker runs the procedure
-   against it. Then the lead ends its turn; each subagent's completion wakes it.
+   against it. Every procedure check must pass before the push; a procedure checker's failure goes through step 1 like
+   any checker failure (fix, fresh checker, then a review round on the fix commits). Then the lead ends its turn; each subagent's completion wakes it.
 4. **Answer.** The lead answers every finding with a fix, which goes through step 1, or a written justification. The
    [stop points](#stop-points) end the loop for the person.
 5. **Push.** When the loop is clean, the lead pushes, opens the pull request ready for review, and watches CI.
@@ -142,7 +145,8 @@ The `orchestrate` skill's [Round](../../.agents/skills/orchestrate/SKILL.md#roun
 
 The approved manual procedure is run by the verifier when it is required, and walked by the UX reviewer for frontend UI.
 Otherwise the lead runs the committed head in the review step and starts a checker with `procedure`, `app` (URL), `tenant`
-and `credentials`. That checker runs the procedure and the feature's BDD and module tests against it.
+and `credentials`. That checker runs only the procedure against the lead's instance; the feature's BDD and module tests run in step 1's
+checks, as `pnpm test:bdd` starts its own app.
 
 The implementer and the checker may run the app themselves when their brief asks or debugging needs it. They must stop
 what they started and report it. During reviews only the lead runs the app. Repeat rounds review only what changed
@@ -152,7 +156,10 @@ since the last round.
 
 The lead starts one instance of the committed head from a detached worktree, in the background, with the settings in
 [the verification harness's Environment](verification-harness.md#environment). The verifier and the UX reviewer observe
-that one instance in parallel, each with its own seeded tenant and test user.
+that one instance in parallel, each with its own seeded tenant and test user. The lead generates one UUID for the
+instance's lifetime, used as its `service.instance.id` and its Redis key prefix (`preets:verify:<uuid>:`). The
+Environment section's per-run and per-retry UUID, and its rule that every query filters by `service.instance.id`, do
+not apply in the loop, where the verifier attributes evidence by its own trace IDs, tenant and user.
 
 Concurrent traffic is normal, as in production. The verifier does not filter other observers out. It establishes each
 claim from its own actions: the trace IDs of the steps it drives, from the harness's per-step `traceparent`, and its own
@@ -216,9 +223,8 @@ The lead session stops, notifies the person and waits at these points:
 - A subagent that failed or hit a usage limit twice in a row.
 - A forbidden-data finding.
 
-Raising a risk value, or a floor that rises between rounds, is not a stop in the loop;
-[Recording and changing risk](git-workflow.md#recording-and-changing-risk) owns that rule. A delivery-scope or
-requirement discovery and a correction stay stops.
+[Recording and changing risk](git-workflow.md#recording-and-changing-risk) owns the rule for raising a risk value, or a
+floor that rises between rounds. A delivery-scope or requirement discovery and a correction stay stops.
 
 Approval reaches the lead session as the person's message or an approving review on the pull request. The lead merges
 only when a person has asked it to, after approving the current head, as [Merge timing](git-workflow.md#merge-timing)
@@ -302,6 +308,7 @@ Every pull request body the loop opens carries an **Evidence** section in this f
 
 Risk: floors R2 B3 D1, required: code, scope, security, architecture, verifier
 Checker: final pass green on <short SHA>
+Procedure: <verifier, UX reviewer or checker> <result>, or not a feature
 Reviews: code, scope, security, architecture, verifier; 2 rounds
 
 | Reviewer | ID  | Severity | Closure    | Summary                                        |
@@ -340,7 +347,8 @@ Stops for the person: none
 
 - The first line gives the final classifier floors and the `required` list. The `Classifier:` block holds the final
   `pnpm classify` JSON, collapsed.
-- The next lines give the final checker pass, and the reviewers run with the round count.
+- The next lines give the final checker pass, who ran the procedure (verifier, UX reviewer or checker) and its result or
+  `not a feature`, and the reviewers run with the round count.
 - The table has one row per finding. Severity is `blocking` or `advisory`. Closure is `fixed`, `justified`,
   `withdrawn`, or `filed #<n>`. Copilot's findings are rows too, with reviewer `copilot`.
 - `Approved claims:` holds the approved claims after push: the manual procedure, the numbered claims with observation and
