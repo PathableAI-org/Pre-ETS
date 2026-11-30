@@ -21,10 +21,10 @@ no feature directory or slices; drop the slice lines then.
 - The workspace `AGENTS.md` for each workspace you touch, and the owners AGENTS.md routes your code to
 - [Git and pull request workflow](docs/engineering/git-workflow.md): slices, commits, Decisions for the reviewer,
   Review, and corrections
-- [Verification harness](legacy-verification-harness.md#the-verification-loop): request, gate, recording
-- [Code review session](legacy-code-review.md#the-review-loop): requests and responses
+- [Verification harness](.agents/skills/orchestrate-stack/references/legacy-verification-harness.md#the-verification-loop): request, gate, recording
+- [Code review session](.agents/skills/orchestrate-stack/references/legacy-code-review.md#the-review-loop): requests and responses
 - [Testing as evidence](docs/engineering/testing/README.md)
-- [Requirements BDD runs](legacy-verification-harness.md#requirements-bdd-runs) and
+- [Requirements BDD runs](docs/engineering/verification-harness.md#requirements-bdd-runs) and
   [running the scenarios a change touches](features/README.md#run-the-scenarios-a-change-touches)
 - `{{feature_dir}}/plan.md`, `contracts/`, and `quickstart.md`
 
@@ -34,10 +34,10 @@ no feature directory or slices; drop the slice lines then.
    Commit coherent Conventional Commits and run AGENTS.md's Before committing checks. Run only the BDD scenarios the
    change touches, selected by tag. Never run the full suite or dispatch the BDD workflow; it runs nightly on `main`.
 2. Before each push that starts or answers a round, once you believe the slice or fix is complete, run the
-   [pre-push self-review](legacy-code-review.md#pre-push-self-review) and the
-   [scope self-review](legacy-code-review.md#scope-self-review). After `git fetch origin {{base_branch}}`,
+   [pre-push self-review](.agents/skills/orchestrate-stack/references/legacy-code-review.md#pre-push-self-review) and the
+   [scope self-review](.agents/skills/orchestrate-stack/references/legacy-code-review.md#scope-self-review). After `git fetch origin {{base_branch}}`,
    start both subagents with the Agent tool (never a fork), in parallel: `pre-push-reviewer` with only the base
-   branch, and `scope-reviewer` with only `base`, `issue` (#{{issue}}), and, unless this is a one-pull-request fix,
+   branch, and `legacy-scope-reviewer` with only `base`, `issue` (#{{issue}}), and, unless this is a one-pull-request fix,
    `feature` (`{{feature_dir}}`) and `slice` (the current slice ID). Never describe the change, what is in scope, or
    what to check. Fix the findings you accept, commit, and re-run the checks; note a reason for each you reject. A
    scope finding that shows the task itself is wrong is an escalation, not a fix. List every finding of both,
@@ -71,7 +71,7 @@ no feature directory or slices; drop the slice lines then.
 **Boundaries.** Never mark a slice ready without a passing gate and no open blocking finding. Escalate instead of
 patching for any corrections-table discovery, a claim still failing after three rounds, or a disagreement with the
 verifier or reviewer. An escalation covers the whole claim, with every decision it needs, as the harness's
-[escalation rules](legacy-verification-harness.md#gate-and-escalation) require. Never merge.
+[escalation rules](.agents/skills/orchestrate-stack/references/legacy-verification-harness.md#gate-and-escalation) require. Never merge.
 
 **Done when** every slice is ready for review with its gates passing, or you are waiting on the person. Report each
 slice's pull request number and verified SHA.

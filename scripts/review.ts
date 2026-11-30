@@ -10,7 +10,7 @@
  *
  * `--notes-ref` defaults to refs/notes/review. The notes ref is never pushed: entries travel as pull request comments,
  * and `show` first syncs the checked-out branch's pull request into the local notes when it can. See
- * docs/engineering/code-review.md#storage.
+ * .agents/skills/orchestrate-stack/references/legacy-code-review.md#storage.
  */
 import { readFileSync } from "node:fs"
 import { parseArgs } from "node:util"

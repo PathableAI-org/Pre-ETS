@@ -10,70 +10,7 @@ owns how evidence is chosen and judged. [Observability](../../../../docs/observa
 A harness here means the instrumentation, fixtures, and procedures that let an agent see what the running
 application did. Telemetry is designed in for verification rather than added afterwards.
 
-## Telemetry follows verification
-
-Each phase adds one layer:
-
-| Phase            | Artifact                 | Adds                                                                                                       |
-| ---------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| Specification    | `verification.md`        | For each claim, the observation that distinguishes it from its violation, and the evidence channel         |
-| Engineering plan | `contracts/telemetry.md` | For each telemetry-channel observation, the span, log, or metric, its attributes, and the verifier's query |
-| Engineering plan | `plan.md` slices         | Which slice implements which contracts, instrumentation, and claims                                        |
-| Implementation   | Code and `quickstart.md` | The instrumentation itself, and summarized verification results                                            |
-
-The specification names facts, not spans. "The authoritative deadline before and after Continue" is an observation.
-"`SessionService.refreshForTenant` sets `preets.session.deadline_ms`" is a telemetry contract row.
-
-Evidence channels are:
-
-- **Server telemetry**: traces, logs, or metrics exported by the server process.
-- **Browser telemetry**: traces exported by the browser when `BROWSER_TRACING_ENABLED=true` (see
-  [Browser tracing switch](../../../../docs/observability.md#browser-tracing-switch)). Protected documents continue the server trace,
-  same-origin requests carry the browser's `traceparent`, and the session coordinator records UI transitions, cross-tab
-  sends and receipts, focus moves, form submits, and router transitions as closed-set spans
-  ([Browser harness facts](../../../../docs/observability.md#browser-harness-facts)). Public documents run no browser tracing.
-- **Browser interaction**: what Playwright observes in the page, such as roles, names, focus, and navigation.
-- **Assistive technology**: a manual check with a screen reader or other assistive technology.
-- **Module test**: public-interface examples, properties, or integration tests.
-- **Requirements BDD**: tagged scenarios under `tests/bdd/`.
-
-Pick the channel that can actually observe the fact. Telemetry does not replace browser interaction for what a
-person perceives, and it does not replace module tests for durable regressions.
-
-### What goes in telemetry
-
-When a claim's approved evidence channel in `verification.md` is server or browser telemetry, the telemetry contract
-puts the runtime fact it needs in a span, log, or metric. Facts observed through browser interaction, assistive
-technology, module tests, or requirements BDD need no committed telemetry. Typical facts are an operation's outcome,
-the decision a policy made, a deadline or policy value, which tenant alias was bound, and the causal order of
-operations in one journey.
-
-A fact that falls in a forbidden data class in [Observability](../../../../docs/observability.md#verification-telemetry-conventions)
-is never emitted. The telemetry contract says how that fact is verified instead.
-
-Instrumentation named in an approved telemetry contract is product code. Commit it with the slice that implements
-the behavior. Durable tests still do not assert spans, logs, or attributes. The verification agent observes them.
-
-## Verification by risk
-
-The [risk matrix](../../../../docs/engineering/git-workflow.md#risk) scales what verification needs, through the rows of
-[Process by risk](../../../../docs/engineering/git-workflow.md#process-by-risk). The row sets the minimum. A `verification.md` may plan more.
-
-| Risk                            | `verification.md`                                                                                                                                                                                                                                                                       | Verifier                                                                                                                                                                                                            |
-| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Verifier required, new behavior | Everything above, with every channel available. Each security, tenant, or PHI claim also names its rejection path.                                                                                                                                                                      | One report per slice through [the verification loop](#the-verification-loop), including telemetry queries and the forbidden-data check                                                                              |
-| Verifier required, fix          | None. The pull request body's Evidence section numbers the claims the fix establishes `V-001`, `V-002`, and so on, each with its observation and channel. An ID keeps its claim once a report uses it; a new claim takes the next number.                                               | One report on the pull request for those claims, under the body's IDs, at the verified SHA, with the forbidden-data check. Slice ID `fix`; the feature directory may be omitted. Every claim must be `established`. |
-| Other behavior                  | Claims, meaningful violations, observations, and channels limited to browser interaction, assistive technology, module tests, and requirements BDD, plus the planned manual procedure. No server or browser telemetry channel: a claim that needs one makes the work verifier-required. | One report per slice through the verification loop, using the browser, BDD, and module evidence. No telemetry queries or forbidden-data check, because this work does not change exported telemetry.                |
-| No behavior                     | None                                                                                                                                                                                                                                                                                    | None. Normal CI and the checks the pull request names.                                                                                                                                                              |
-
-The [gate](#gate-and-escalation) applies to every row with a verifier. A slice with no assigned telemetry rows meets the
-first condition trivially.
-
-## Implementation slices
-
-[Git and pull request workflow](../../../../docs/engineering/git-workflow.md#implementation-slices) defines slices and their size and independence
-rules. Each slice lists the contracts it implements, the telemetry rows it adds, and the claim IDs it advances. Verification is
-per slice, so a later slice does not hide an earlier slice's failure.
+This copy keeps the session, notes, request, environment, report, recording and gate rules. For the telemetry rules, observation, requirements BDD runs, known limits and the risk table, read the current [Verification harness](../../../../docs/engineering/verification-harness.md): [Telemetry follows verification](../../../../docs/engineering/verification-harness.md#telemetry-follows-verification), [Verification by risk](../../../../docs/engineering/verification-harness.md#verification-by-risk), [Observation](../../../../docs/engineering/verification-harness.md#observation), [Requirements BDD runs](../../../../docs/engineering/verification-harness.md#requirements-bdd-runs) and [Known limits](../../../../docs/engineering/verification-harness.md#known-limits).
 
 ## Sessions and roles
 
@@ -153,17 +90,6 @@ context. Wait for `<html data-preets-browser-tracing="started">` before a sample
 exports each span as it ends, so no batch wait is needed. A fetch span ends about 300 ms after its response, so keep
 the page open about a second after the last step before closing it.
 
-### Observation
-
-The verifier runs the requested `quickstart.md` steps and then queries the telemetry with the queries in
-`contracts/telemetry.md`. Use the read-only Grafana MCP server configured in `.mcp.json`. Read a record by its trace ID
-when the step gives one; a trace search lists a new trace only after the trace store's search delay, as
-[Observability](../../../../docs/observability.md#verification) describes. An empty result is inconclusive until the verifier
-confirms that OTEL was enabled, traffic occurred, and the records had time to reach the collector.
-
-The verifier also checks that no exported attribute or log field falls in a forbidden data class. That finding is
-a violation of the slice, whatever the claim results are.
-
 ### Report
 
 The verification session records one result per requested claim ID:
@@ -192,7 +118,7 @@ recorded results. Sync refuses an imported report whose inputs are not those of 
 before the field existed have none. The gate does not read the inputs yet.
 
 A verifier-required fix's report uses slice ID `fix`, takes its claim IDs from the pull request body as
-[Verification by risk](#verification-by-risk) says, and may omit the feature directory. Every other report
+[Verification by risk](../../../../docs/engineering/verification-harness.md#verification-by-risk) says, and may omit the feature directory. Every other report
 names one.
 
 The verifier records the report with `pnpm verify:record <report.json>`. The command validates it and adds it to the
@@ -312,36 +238,3 @@ run. The pull request body names the verified SHA and run UUID and links that se
 Committing that summary creates an evidence-only commit after the verified SHA, which needs no new verification
 request under [Gate and escalation](#gate-and-escalation). Commit any other change, including a change to the run
 instructions, separately and request verification of the new SHA.
-
-## Requirements BDD runs
-
-The full requirements suite spends over half an hour waiting in real time for session deadlines, and every session
-runs in its own environment. Sessions therefore run only the scenarios that bear on their work, and the full suite
-runs nightly on `main`:
-
-| Run                | Owner          | When                                                       | How                                                                                                                           |
-| ------------------ | -------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Affected scenarios | Implementation | While changing code, and before each push                  | `pnpm test:bdd:tags`, selected as [BDD commands](../../../../features/README.md#run-the-scenarios-a-change-touches) describes |
-| Claim scenarios    | Verification   | Each request, for claims whose channel is requirements BDD | The claims' tags, at the requested SHA                                                                                        |
-| Full suite         | CI             | Nightly on `main`                                          | The `Nightly BDD` workflow (`ci-bdd.yml`) on its schedule                                                                     |
-
-- No session runs the full suite, locally or by dispatching the workflow. A person may dispatch it on a branch, for
-  example to show a harness fix before it merges.
-- The nightly run catches regressions after merge. A nightly failure is a person's to triage, not a running
-  session's.
-- A scenario outside the change's scope that fails in a session's own run goes in the pull request body and to the
-  orchestrator. Do not patch unrelated scenarios in the pull request.
-
-## Known limits
-
-- Claims that need a real tenant login stay `blocked` until a feature provides one, as in #155.
-- Browser telemetry records only the closed-set facts in [Browser harness facts](../../../../docs/observability.md#browser-harness-facts).
-  Plan anything else a person perceives, such as text, names, and what is visible, through browser interaction.
-- Browser telemetry cannot record its own absence. Show that a page sends no context or loads no tracing code through
-  browser interaction.
-- A request sent before the readiness marker carries no browser context, and a fact recorded before it is replayed as
-  a root span. Two form submits, or two router transitions, within 5 seconds leave both requests unparented. Sample
-  one interaction of each kind at a time.
-- Only documents under the protected `(app)` layout run browser tracing.
-- Assistive-technology observations remain a person's manual check. The verifier can report what the accessibility
-  tree exposes, which does not establish what a screen reader announces.

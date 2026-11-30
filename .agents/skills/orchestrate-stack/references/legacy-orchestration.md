@@ -159,7 +159,7 @@ model is still preferred and records that the maintainer accepts this for now.
 - **Subagents.** A lookup subagent takes the Agent tool's per-call `model`, or the `model` and `effort` frontmatter
   of a `.claude/agents/` definition, for its whole run. Use the built-in Explore agent with a `haiku` model for
   lookups. The project definitions are [`pre-push-reviewer`](../../../../.claude/agents/pre-push-reviewer.md) and
-  [`scope-reviewer`](../../../../.claude/agents/scope-reviewer.md), each setting its row's model and effort; change both
+  [`legacy-scope-reviewer`](../../../../.claude/agents/legacy-scope-reviewer.md), each setting its row's model and effort; change both
   there and here together.
 - **Overrides.** `CLAUDE_CODE_EFFORT_LEVEL` overrides session, skill, and subagent effort. Do not set it in a shell
   that starts role sessions.

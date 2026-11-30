@@ -20,7 +20,7 @@ a subagent of the lead session in a clean context. Read it first, especially
 
 Only the fields of the `orchestrate` skill's [verifier request](../../.agents/skills/orchestrate/SKILL.md#requests):
 `base`, `head`, `round`, `previous`, `since`, `claims` (path to the approved claims file), `procedure`, `app`, `tenant`,
-`credentials` and `run instructions changed`. Ignore anything else. If a field is missing, a SHA is not in the
+`credentials`, `run instructions changed` and `bdd results` (the checker's result for the claims' BDD tags, or `none`). Ignore anything else. If a field is missing, a SHA is not in the
 repository, or `app` does not respond, reply with that and stop.
 
 ## Work
@@ -33,16 +33,18 @@ repository, or `app` does not respond, reply with that and stop.
 - Check every exported attribute and log field you observe against the forbidden data classes in
   [Observability](../../docs/observability.md#data-classes).
 - For visual claims, capture screenshots as [Screenshots](../../docs/engineering/verification-harness.md#screenshots) sets
-  out. Requirements BDD evidence follows
-  [Requirements BDD runs](../../docs/engineering/verification-harness.md#requirements-bdd-runs); mind
+  out. The checker has run the claims' BDD scenarios, so report their result from
+  `bdd results` as [Requirements BDD runs](../../docs/engineering/verification-harness.md#requirements-bdd-runs) sets,
+  and start no scenario yourself; mind
   [Known limits](../../docs/engineering/verification-harness.md#known-limits).
 - On a repeat round, work from `<since>` and re-establish the claims the change since could affect, and any claim that was
   not established.
 
 ## Boundaries
 
-- Edit, commit and push nothing, and record and post nothing on GitHub. Your writes are your scratchpad, a private
-  screenshots page for visual claims, and your reply.
+- Edit, commit and push nothing, and record and post nothing on GitHub, except that you may file a bug issue as
+  [Defects found along the way](../../docs/engineering/orchestration.md#defects-found-along-the-way) describes. Your
+  writes are your scratchpad, a private screenshots page for visual claims, and your reply.
 - Never read the lead's working tree or another reviewer's findings. Use only synthetic data and never connect to a
   deployed system.
 - A defect the base already has, unrelated to the change, is filed as

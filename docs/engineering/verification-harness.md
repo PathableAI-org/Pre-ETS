@@ -109,9 +109,19 @@ background, and the verifier and the UX reviewer observe that one instance in pa
   runtime signals reads only `OTEL_RESOURCE_ATTRIBUTES`, so both settings are needed for every signal to carry the
   revision and instance.
 - One UUID serves the instance's lifetime. It is the `service.instance.id` and the Redis key prefix
-  `preets:verify:<uuid>:`; the lead deletes the owned keys when it stops the instance.
-- Each observer has its own seeded tenant and test user.
+  `preets:verify:<uuid>:`; the lead deletes the owned keys when it stops the instance. Observers do not filter by
+  `service.instance.id`: each attributes its evidence by its own trace IDs, tenant and user, and a retry needs no new
+  UUID or restart.
+- The instance runs in host mode, so each observer gets its own tenant: `TENANT_RESOLUTION=host`, `BASE_HOSTNAME`, one
+  `{alias}.json` tenant file in `TENANT_CONFIG_DIR` per observer, and one callback origin per tenant host in
+  `OIDC_CALLBACK_ORIGINS_JSON`, as [multi-tenancy](../multi-tenancy.md#tenant-selection) and
+  [authentication](../authentication.md#callback-and-local-provider-settings) describe. Each observer's `app` URL is its
+  tenant's host URL, for example `http://<alias>.localhost:<port>`, and each has its own seeded test user.
 - Data is synthetic, from the repository's fixtures. No real client records or credentials.
+
+For `walk base`, the lead runs a second instance of the base. It starts it from its own detached worktree at the base
+SHA, on its own port with its own UUID and Redis prefix, its own tenant host and its own test user, and stops it after
+the UX review. The verifier never uses it.
 
 ### Observation
 
@@ -164,11 +174,11 @@ committed.
 The full requirements suite spends over half an hour waiting in real time for session deadlines. The loop therefore runs
 only the scenarios that bear on the task, and the full suite runs nightly on `main`:
 
-| Run                | Owner       | When                                                   | How                                                                                                                     |
-| ------------------ | ----------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| Affected scenarios | Implementer | While changing code, and before each push              | `pnpm test:bdd:tags`, selected as [BDD commands](../../features/README.md#run-the-scenarios-a-change-touches) describes |
-| Claim scenarios    | Verifier    | Each run, for claims whose channel is requirements BDD | The claims' tags, on the local head                                                                                     |
-| Full suite         | CI          | Nightly on `main`                                      | The `Nightly BDD` workflow (`ci-bdd.yml`) on its schedule                                                               |
+| Run                | Owner   | When                                                          | How                                                                                                                               |
+| ------------------ | ------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Affected scenarios | Checker | Step 1's checks, each run                                     | `pnpm test:bdd:tags <tags>`, selected as [BDD commands](../../features/README.md#run-the-scenarios-a-change-touches) describes    |
+| Claim scenarios    | Checker | Step 1's checks, for claims whose channel is requirements BDD | `pnpm test:bdd:tags <tags>` for the claims' tags, on the local head; the verifier reports the result from its `bdd results` field |
+| Full suite         | CI      | Nightly on `main`                                             | The `Nightly BDD` workflow (`ci-bdd.yml`) on its schedule                                                                         |
 
 - No agent runs the full suite, locally or by dispatching the workflow. A person may dispatch it on a branch, for
   example to show a harness fix before it merges.

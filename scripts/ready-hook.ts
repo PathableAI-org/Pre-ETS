@@ -5,7 +5,7 @@
  * risk:high, and not a Spec Kit specification or plan branch) must pass the verification and code review gate, judged
  * at the pull request's head after syncing its note comments. Paths the gate cannot judge are refused with the gated
  * way to do the same thing. Once the gate passes or does not apply, marking ready needs no person's confirmation. See
- * docs/engineering/verification-harness.md#gate-and-escalation.
+ * .agents/skills/orchestrate-stack/references/legacy-verification-harness.md#gate-and-escalation.
  */
 import type { Validated } from "./schema-checks.ts"
 

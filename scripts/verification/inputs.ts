@@ -1,7 +1,7 @@
 /**
  * The inputs a verification report records: what the verified SHA's behavior and its verification depend on, so a
  * later commit with the same inputs can be recognized without the verified commit. See
- * docs/engineering/verification-harness.md#report.
+ * .agents/skills/orchestrate-stack/references/legacy-verification-harness.md#report.
  */
 import { createHash } from "node:crypto"
 

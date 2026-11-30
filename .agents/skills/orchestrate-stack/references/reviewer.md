@@ -14,9 +14,9 @@ the implementation session's first push, with the first request at the end of th
 - Feature directory: `{{feature_dir}}`
 - Implementation session: `{{implementer_id}}`; orchestrator: `{{orchestrator_id}}`
 - Your independence from the implementation session comes from your clean context and this brief, as
-  [Model choice](legacy-code-review.md#model-choice) explains. Do not read its transcript or worktree.
+  [Model choice](.agents/skills/orchestrate-stack/references/legacy-code-review.md#model-choice) explains. Do not read its transcript or worktree.
 
-**Read first.** [Code review session](legacy-code-review.md), then what the skill lists for each request.
+**Read first.** [Code review session](.agents/skills/orchestrate-stack/references/legacy-code-review.md), then what the skill lists for each request.
 
 **Do.** Start with the first request below. For each request, review the pushed SHA against its base as the skill
 says, record it with `pnpm review:record`, and reply to the implementation session with the pointer and the blocking

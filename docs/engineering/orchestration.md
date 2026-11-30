@@ -83,8 +83,9 @@ migration reads, drops or transforms, and whether it can lose or expose data.
 
 **Architecture reviewer.** System fit: the dependency direction between packages and modules, whether a new public seam,
 abstraction or package is justified, whether the complexity is proportionate to the outcome, whether a simpler existing
-pattern is available, and fit with the owning strategy documents such as [Effect guidance](effect-guidance.md),
-[domain persistence](../domain-persistence.md) and [multi-tenancy](../multi-tenancy.md). Line-level duplication,
+pattern is available, and fit with the owning documents such as [Effect guidance](effect-guidance.md),
+[domain persistence](../domain-persistence.md) and [multi-tenancy](../multi-tenancy.md), including one owner per decision
+in documents: a rule restated in a second document is a finding. Line-level duplication,
 readability and test quality stay with the code reviewer.
 
 **UX reviewer.** It gets the running app's URL, a test user's credentials, and the user flows taken from the task's
@@ -114,7 +115,7 @@ implementation:
 The lead drafts what the task lacks from its acceptance criteria and stops once for the approval. A task with none of
 these items to approve, such as a docs or tooling change, does not stop. At approval the lead writes the approved claims
 to `<scratchpad>/claims-<task>.md`, passes that path in the `claims` field of the requests
-to the verifier and the scope reviewer only, passes only the procedure section of the file (its steps and expected
+to the verifier, the scope reviewer, the code reviewer and the architecture reviewer only, passes only the procedure section of the file (its steps and expected
 observations) in the `procedure` field, and copies the file into the pull request body's `Approved claims:` part of the
 [Evidence section](#evidence-section) at push. The file lives in the lead's scratchpad until push; a lead resuming the
 task in a new session without it asks the person to approve the claims again.
@@ -154,8 +155,7 @@ since the last round.
 
 The lead starts one instance of the committed head from a detached worktree, in the background, with the settings in
 [the verification harness's Environment](verification-harness.md#environment). The verifier and the UX reviewer observe
-that one instance in parallel, each with its own seeded tenant and test user. The lead generates one UUID for the
-instance's lifetime, used as its `service.instance.id` and its Redis key prefix (`preets:verify:<uuid>:`). The verifier attributes evidence by its own trace IDs, tenant and user, not by filtering on `service.instance.id`.
+that one instance in parallel, each with its own seeded tenant and test user. The Environment owns the instance's UUID and how evidence is attributed.
 
 Concurrent traffic is normal, as in production. The verifier does not filter other observers out. It establishes each
 claim from its own actions: the trace IDs of the steps it drives, from the harness's per-step `traceparent`, and its own
@@ -449,6 +449,13 @@ finish under the old rules. New tasks use this loop, now that its agent definiti
 
 Left for later changes:
 
+- Retire the legacy `code-reviewer` and `verification-harness` skills and
+  [`legacy-scope-reviewer`](../../.claude/agents/legacy-scope-reviewer.md).
+- Repoint or retire the other consumers of `orchestrate-stack`'s legacy files:
+  [`.agents/skills/speckit-implement/SKILL.md`](../../.agents/skills/speckit-implement/SKILL.md) and its `.claude/skills`
+  and `.specify/presets/pre-ets-specification-planning/commands/speckit.implement.md` copies,
+  [`.github/instructions/implementation-review.instructions.md`](../../.github/instructions/implementation-review.instructions.md),
+  [`.claude/agents/pre-push-reviewer.md`](../../.claude/agents/pre-push-reviewer.md), and the notes and gate scripts.
 - [AGENTS.md](../../AGENTS.md)'s remaining routing row: `speckit-stack`.
 - The guidance retrospective reading the Evidence section.
 - [Git workflow](git-workflow.md)'s stack sections, with the notes-based gates and the ready hook retired.

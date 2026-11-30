@@ -1,7 +1,7 @@
 /**
  * The code review the reviewer session writes to git notes. `validateReview` is the schema: it accepts unknown JSON
  * and returns either the typed review or every problem found, each with its JSON path. See
- * docs/engineering/code-review.md for what each field means.
+ * .agents/skills/orchestrate-stack/references/legacy-code-review.md for what each field means.
  */
 import {
   type Check,

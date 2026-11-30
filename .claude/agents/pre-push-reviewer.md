@@ -31,7 +31,7 @@ Review this range, from the current worktree:
 
 ## What to look for
 
-Apply the scope that [Code review session](../../docs/engineering/code-review.md#scope) owns, using the procedure in
+Apply the scope that [Code review session](../../.agents/skills/orchestrate-stack/references/legacy-code-review.md#scope) owns, using the procedure in
 the [`code-reviewer` skill](../../.agents/skills/code-reviewer/SKILL.md#procedure): its steps 1 to 4 (map the change,
 find candidates in each category, verify each candidate, rank and cap). Read the owning documents that procedure
 names for the code the change touches. Skip its repeat-round, escalation, and record steps.
@@ -56,7 +56,7 @@ unless the change makes an existing defect reachable.
 
 List at most ten findings, most severe first, then every `leftover` finding. Each finding gives:
 
-- severity: `blocking` or `advisory`, as [Findings](../../docs/engineering/code-review.md#findings) defines them
+- severity: `blocking` or `advisory`, as [Findings](../../.agents/skills/orchestrate-stack/references/legacy-code-review.md#findings) defines them
 - category: from the scope table, or `leftover`
 - file and line
 - summary: the defect in one sentence

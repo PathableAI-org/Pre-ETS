@@ -225,7 +225,7 @@ task, and contract changes or [higher risk](../../../../docs/engineering/git-wor
 the pre-push self-review, it does not replace or weaken the review or verification session.
 
 - **When.** Before each push that starts or answers a round, alongside the pre-push self-review, at every risk.
-- **Who.** A subagent from the [`scope-reviewer`](../../../../.claude/agents/scope-reviewer.md) definition, with its fixed
+- **Who.** A subagent from the [`legacy-scope-reviewer`](../../../../.claude/agents/legacy-scope-reviewer.md) definition, with its fixed
   brief, read-only tools, and model. It starts with a fresh context, never as a fork of the implementation session.
 - **Input.** Only request fields: the base branch; the delivery issue number, or for a one-pull-request change
   without an issue its pull request number once it exists; and for Spec Kit work the feature directory and slice ID.

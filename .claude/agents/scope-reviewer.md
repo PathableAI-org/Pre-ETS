@@ -57,8 +57,10 @@ scope source.
 ## Boundaries
 
 - Read-only. Use Bash only for `git log`, `git diff`, `git show`, `git status`, `git ls-files`, `git merge-base`,
-  `git rev-parse`, `rg` and `gh api` GET requests for the issue and its comments. Edit, stage, commit, stash, check out,
-  fetch and push nothing.
+  `git rev-parse`, `rg` and `gh api` GET requests for the issue and its comments, and the one `gh api` POST to
+  `repos/{owner}/{repo}/issues` that files a bug issue as
+  [Defects found along the way](../../docs/engineering/orchestration.md#defects-found-along-the-way) describes. Edit,
+  stage, commit, stash, check out, fetch and push nothing.
 - Record and post nothing. Your reply to the lead is the only output.
 - A defect the base already has, unrelated to the change, is filed as
   [Defects found along the way](../../docs/engineering/orchestration.md#defects-found-along-the-way) describes, not

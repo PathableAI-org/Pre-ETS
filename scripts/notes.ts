@@ -9,7 +9,7 @@
  *     [--pr <n>] [--review-ref <ref>]                    record whose posting failed
  *
  * `--review-ref` defaults to refs/notes/review; verification reports always use refs/notes/verification. See
- * docs/engineering/code-review.md#storage.
+ * .agents/skills/orchestrate-stack/references/legacy-code-review.md#storage.
  */
 import { parseArgs } from "node:util"
 

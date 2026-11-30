@@ -1,7 +1,7 @@
 /**
  * Verification handoff between implementation and verification sessions: requests generated from a feature's
  * artifacts at a pushed SHA, reports stored as git notes on the verified SHA, the gate, and generated quickstart
- * results. See docs/engineering/verification-harness.md.
+ * results. See .agents/skills/orchestrate-stack/references/legacy-verification-harness.md.
  */
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
