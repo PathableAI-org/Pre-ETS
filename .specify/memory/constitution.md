@@ -1,19 +1,21 @@
 <!--
 Sync Impact Report
-Version change: 1.4.0 → 1.5.0 (MINOR: workflow guidance materially changed; no principle removed or redefined)
-Reason: The High, Standard, and Light tiers folded several independent risks into one label. A risk matrix of
-reversibility, blast radius, and data, plus a regulatory attribute, decides which reviewers and evidence the work
-needs, with floors that scripts/classify computes from the change's paths and the linked requirements.
-Modified principles: none.
-Modified sections: Development Workflow and Review replaces the risk-tier rule with the risk matrix (agents never set
-a value below its classifier floor; a Regulatory or Security requirement keeps the regulatory attribute, and so the
-verifier, unless a feature-specific exception is approved). Steps 3 and 5 name the matrix rows instead of tiers.
-Affected artifacts: docs/engineering/git-workflow.md, docs/engineering/verification-harness.md,
-.github/PULL_REQUEST_TEMPLATE/*, .github/ISSUE_TEMPLATE/delivery.md, .github/instructions/*review*.instructions.md,
-the grilling skill, scripts/classify.ts and scripts/risk/ (same pull request).
-Follow-up: delete the risk:standard and risk:light labels. Keep risk:high, which the ready hook's fix gate still
-reads, until the later pull request that retires that hook; the orchestration loop and the retirement of the
-tier-based skills and gates follow in later pull requests.
+Version change: 1.5.0 → 1.6.0 (MINOR: workflow guidance materially changed; no principle removed or redefined)
+Reason: Every feature ran as a specification, plan, and slice stack with separate role sessions. The orchestration
+loop runs each task in one lead session that delegates to clean-context subagents: the task is defined before the
+loop starts, each task is one pull request reviewed locally before it is pushed, and verification follows the risk
+matrix. Specification and plan stacks remain available only with the person's approval.
+Modified principles: none redefined. Principle IV (client-component reason), Principle V (manual procedure, telemetry
+contract) and Architecture Constraints (public signatures) now name a loop task's approved claims as the place these
+are recorded, beside the plan and verification.md; their obligations are unchanged.
+Modified sections: Development Workflow and Review steps 1-5 describe the loop; the specification, plan, and slice
+stack becomes an approved option; step 7 names the independent reviewers.
+Affected artifacts: docs/engineering/orchestration.md, the orchestrate skill, docs/engineering/git-workflow.md,
+docs/engineering/verification-harness.md, docs/engineering/code-review.md, .github/PULL_REQUEST_TEMPLATE/change.md,
+AGENTS.md (same pull request).
+Follow-up: agent definitions for the loop's roles (next pull request); retirement of the notes-based gates, the ready
+hook, the speckit-stack and orchestrate-stack skills, and the git workflow's stack sections (later pull request).
+Open stacks finish under the rules in orchestrate-stack's legacy reference.
 -->
 
 # Pre-ETS Constitution
@@ -93,7 +95,8 @@ concrete use case and expected behavior. Local replacements or workarounds MUST 
 library gaps; any temporary workaround MUST document its issue, reason, and removal condition.
 
 Pages MUST default to server rendering. Client components and browser state MUST be limited to
-interactions that require them, with the reason recorded in the plan. Introducing an interactive
+interactions that require them, with the reason recorded in the plan, or for a task run through the orchestration loop in its
+approved claims. Introducing an interactive
 control MUST NOT move unrelated page composition or data loading into the client. Semantic controls
 and straightforward composition MUST take precedence over custom interaction machinery.
 
@@ -131,15 +134,16 @@ behavior and risk, without adding redundant tests to inflate counts. Fixtures MU
 isolated so tests do not depend on execution order or another test's state.
 
 Feature verification and module-contract evidence MUST remain distinct. Every feature MUST include
-a non-empty, agent-executable manual procedure that observes a composed feature outcome not merely
+a non-empty, agent-executable manual procedure, in `verification.md` for a stack or in the task's approved claims
+for a task run through the orchestration loop, that observes a composed feature outcome not merely
 duplicated by automated scenarios. Module evidence MUST start from an actual consumer claim and may
 use public-interface examples, useful properties, real integration evidence, existing evidence, or
 manual/transient probes at the smallest meaningful boundary. Manual module evidence is conditional;
 manual feature verification is standard.
 
 Runtime telemetry is part of the verification harness. When a claim's approved evidence channel in
-`verification.md` is server or browser telemetry, the plan MUST design the span, log, or metric that
-exposes the runtime fact in a telemetry contract, and that instrumentation is committed product
+`verification.md` or in a loop task's approved claims is server or browser telemetry, the plan, or for a loop task
+those approved claims, MUST design the span, log, or metric that exposes the runtime fact in a telemetry contract, and that instrumentation is committed product
 code. Facts observed through browser interaction, assistive technology, module tests, or
 requirements BDD need no committed telemetry. Telemetry MUST NOT carry credentials, cookies, session
 references, tokens, OIDC codes, state, or nonces, PHI, personal data, or raw subject identifiers; a
@@ -189,8 +193,8 @@ introduced without a current consumer.
   workspace and MUST NOT import `effect`. Consult relevant upstream Effect documentation and source
   matching the installed version, then verify APIs against installed Effect declarations.
 - Feature planning MUST decide module structure before public contracts, public contracts before
-  evidence, and evidence before private implementation architecture. Plans MUST record exact
-  signatures for affected public modules and distinguish expected errors from defects and
+  evidence, and evidence before private implementation architecture. Plans, or for a task run through
+  the orchestration loop its approved claims, MUST record exact signatures for affected public modules and distinguish expected errors from defects and
   interruption. Effect-native capabilities are preferred when they solve an actual Effect workflow;
   pure TypeScript and framework adapters remain idiomatic, and host-owned runtimes are reused rather
   than constructed per operation.
@@ -216,36 +220,42 @@ request record: reversibility, blast radius, and data, plus a regulatory attribu
 each value from the change's paths and linked requirements. Work that is one-way, cross-cutting, touches personal or
 protected health information, or links a Regulatory or Security requirement is verifier-required work. Agents MUST NOT
 set a value below its floor. Work linked to a requirement classified Regulatory or Security MUST keep that regulatory
-attribute unless a feature-specific exception under Governance is approved. The steps below apply to features; fixes
-inside an approved contract follow the Git workflow's one-pull-request rules for their risk.
+attribute unless a feature-specific exception under Governance is approved.
 
-1. Start from one authorized delivery issue. Read its reviewed delivery slice and accepted
-   requirements from current `origin/main`; report material authority conflicts in the required
-   five-part format instead of guessing or editing an authority.
-2. Specify the stakeholder-observable workflow, scope, acceptance criteria, and feature verification.
-   Complete `spec.md` and `verification.md` together before planning dependent behavior.
-3. Plan verifier-required work in seven reviewable phases: module architecture, public module contracts in
-   `contracts/modules.md`, module-contract evidence, private implementation architecture,
-   feature-verification integration in `quickstart.md`, the verification telemetry contract in
-   `contracts/telemetry.md`, and implementation slices. Other behavior's plan omits the telemetry
-   contract, because none of its claims uses a telemetry channel, and is reviewed in the same pull
-   request as its specification. Record a Constitution Check for each applicable principle and explain
-   any non-applicable principle.
-4. Derive implementation tasks from the approved verification, module contracts, and telemetry
-   contract, grouped by implementation slice. Sequence public contracts and their evidence before
-   dependent private implementation, and include instrumentation, manual, transient, operational,
-   verification-handoff, and cleanup tasks required by the plan.
-5. Implement each slice as its own reviewable pull request and validate its behavior. A slice is
-   ready for review only after a verification agent has reported on its claims from the running
-   application, at the depth its risk requires, as described in
-   [the verification harness](../../docs/engineering/verification-harness.md#verification-by-risk).
-   A verifier-required fix inside an approved contract also needs that report. For UI, review the
-   installed PathAble guidance and report library gaps upstream as required by Principle IV.
+Each task runs through the loop that [Orchestration](../../docs/engineering/orchestration.md) defines: one lead
+session that delegates implementation and checks to clean-context subagents and runs the independent reviews and
+verification its risk requires on local commits before anything is pushed. A person's approval of the pull request is
+the gate. Stacks opened before the loop, and tasks started before its agent definitions exist, finish under the
+rules that [Orchestration's Transition](../../docs/engineering/orchestration.md#transition) names.
+
+1. Start from one defined task: an authorized delivery issue, part of one, a documentation change, or text a person
+   supplies; a feature starts from a delivery issue, as Principle I requires. It MUST name its outcome, scope, exclusions, and requirement IDs; when one is missing, the lead stops and
+   asks rather than writing scope. Read the reviewed delivery slice and accepted requirements from current
+   `origin/main`, and report material authority conflicts in the required five-part format instead of guessing or
+   editing an authority.
+2. Keep each task to one reviewable pull request. Work too large for one is split into separate tasks. A
+   specification, plan, and slice stack is used only with the person's approval, and then follows Principles I and V
+   for its `spec.md`, `verification.md`, and telemetry contract.
+3. Before implementation, the person approves the task's claims. A feature task carries its agent-executable manual
+   procedure (Principle V). When the risk requires the verifier, the task carries numbered claims, each with its
+   observation and evidence channel, plus one claim for each irreversible change. The approved claims also hold any
+   telemetry contract rows (signal, attributes, allowed data classes), client-component reason (Principle IV), and
+   new public signature (Architecture Constraints) the task needs. When the task lacks them, the lead drafts them
+   from the acceptance criteria and the person approves them once.
+4. Implement through the loop's implementer and checker, and commit only work a fresh checker has passed. Each
+   feature's manual procedure runs against the running head: the verifier runs it when the risk requires the
+   verifier, the UX reviewer walks it for frontend UI, and otherwise a checker runs it with the feature's BDD and
+   module tests.
+5. Before the pull request opens, the reviewers and the verifier that the risk requires report on the local head,
+   the verifier from the running application, at the depth its risk requires, as described in
+   [the verification harness](../../docs/engineering/verification-harness.md#verification-by-risk). Every finding is
+   answered with a fix or a written justification. For UI, review the installed PathAble guidance and report library
+   gaps upstream as required by Principle IV.
 6. Before committing, run the repository checks in
    [AGENTS.md](../../AGENTS.md#before-committing), plus feature-specific checks, and preserve the
    root pre-commit hook that AGENTS.md describes.
-7. Review for acceptance-criteria coverage, meaningful assertions, accessibility, ownership, tenant
-   isolation, and unnecessary complexity. Report what was actually tested and any limitations.
+7. Review, through the loop's independent reviewers, for acceptance-criteria coverage, meaningful assertions,
+   accessibility, ownership, tenant isolation, and unnecessary complexity. Report what was actually tested and any limitations.
    Passing static checks MUST NOT be described as proof of runtime workflows.
 
 Root policy and workspace-local configuration MUST retain the ownership described in
@@ -274,4 +284,4 @@ amended date while preserving the original ratification date.
 Plans and pull requests MUST be reviewed against the applicable principles. Any required follow-up
 synchronization MUST be recorded; this constitution workflow modifies only this file.
 
-**Version**: 1.5.0 | **Ratified**: 2026-09-13 | **Last Amended**: 2026-11-30
+**Version**: 1.6.0 | **Ratified**: 2026-09-13 | **Last Amended**: 2026-11-30

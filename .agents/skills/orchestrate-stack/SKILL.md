@@ -5,7 +5,11 @@ description: Act as the orchestrator for one Pre-ETS delivery issue. Start and b
 
 # Orchestrate a stack
 
-Read [Orchestration](../../../docs/engineering/orchestration.md) first. It owns the lifecycle by risk, the stop
+This skill is for stacks opened before the subagent loop. New tasks use the `orchestrate` skill, as
+[Orchestration's Transition section](../../../docs/engineering/orchestration.md#transition) says. The
+[legacy reference](references/legacy-orchestration.md) holds the rules these stacks finish under.
+
+Read the [legacy reference](references/legacy-orchestration.md) first. It owns the lifecycle by risk, the stop
 points, the concurrency cap, what you may read, notifications, and the models-and-effort table. This skill supplies
 the procedure and the brief templates under `references/`. Also read the
 [Risk](../../../docs/engineering/git-workflow.md#risk) and
@@ -49,7 +53,7 @@ From the person: the delivery issue number. Then:
    ```
 
    Resume from the phase the state shows instead of restarting.
-3. Pick the row in the doc's lifecycle table. Tell the person, in a few lines, the sessions you will start, their
+3. Pick the row in the legacy reference's lifecycle table. Tell the person, in a few lines, the sessions you will start, their
    models and efforts, when each starts (verification and review at the first push), and the stop points. Then start
    the first phase.
 
@@ -60,7 +64,7 @@ For each session:
 1. Render its brief: `references/common.md` followed by the role's template, with every `{{slot}}` filled. Never
    write a brief freehand or shorten the templates: a freehand brief drops the rules sessions depend on.
    `{{orchestrator_id}}` is mandatory in every brief, because a session can report only by messaging that ID; take it
-   from your own session status. Take `{{model}}` and `{{effort}}` from the doc's models-and-effort table for the
+   from your own session status. Take `{{model}}` and `{{effort}}` from the legacy reference's models-and-effort table for the
    role and risk. A slot you cannot fill means a missing identifier: get it from state or ask, never guess.
 2. Start it in its own worktree, cut from the branch the brief names. When the role's model or effort is above
    yours, start it with the holding prompt `Reply "ready" and wait for your brief.`, raise its model and effort with
@@ -121,7 +125,7 @@ verification harness and code review guides require. Your part:
 
 ## Escalation
 
-On any stop point in the doc that is not a phase approval (escalation, third round, disagreement, a correction to an
+On any stop point in the legacy reference that is not a phase approval (escalation, third round, disagreement, a correction to an
 earlier phase, a delivery or requirement discovery, a risk change, forbidden data, or a failed session):
 
 1. Pause the affected sessions by telling them to stop at a clean, pushed state.

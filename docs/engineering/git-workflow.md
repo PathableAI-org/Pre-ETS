@@ -6,6 +6,10 @@ Line count is not the measure. A long specification can be easier to review than
 product scope, architecture, and implementation. Implementation also has a size limit, described under
 [Implementation slices](#implementation-slices), because a reviewer cannot hold a large implementation diff at once.
 
+A pull request run through the [orchestration loop](orchestration.md) aims at about 10 counted files and about 20 at
+most. Hand-written files count; mechanical edits such as renames and import-line updates do not. Above about 20 the
+lead proposes a split. Implementation slices of open stacks keep their own rule below.
+
 Accepted requirements and approved delivery plans stay authoritative. Spec Kit must not silently change them.
 [Testing as evidence](testing/README.md) stays the authority for choosing and judging evidence. This guide owns
 the Git and review boundaries around those processes.
@@ -58,10 +62,9 @@ lowers a value below its floor. Rerun the classifier on every review round and p
 
 ### Required reviewers
 
-These reviewers belong to the subagent loop that [Orchestration](orchestration.md) introduces in a later change. Until
-that loop is in place, work runs the sessions its [process row](#process-by-risk) and Orchestration's current
-lifecycle give it, and open stacks finish that way. The classifier's `required` list then shows what the new loop
-will run. In that loop the code reviewer and the scope reviewer always run, and the others run on the final values:
+These reviewers run in [Orchestration](orchestration.md)'s subagent loop, which new tasks use once its agent
+definitions exist. Until then, and for open stacks, the [process row](#process-by-risk) below and
+orchestrate-stack's [legacy reference](../../.agents/skills/orchestrate-stack/references/legacy-orchestration.md) apply. In the loop the code reviewer and the scope reviewer always run, and the others run on the final values:
 
 | Reviewer     | Runs when                                                                                                            |
 | ------------ | -------------------------------------------------------------------------------------------------------------------- |
@@ -74,6 +77,9 @@ The classifier lists the reviewers its floors require. A value raised above its 
 those run too.
 
 ### Process by risk
+
+A task run through the loop is one pull request, whatever its row. The rows below set the stack shape only for stacks
+opened before the loop and stacks the person approves.
 
 Work whose final values are R3, B3, D2 or D3, or a regulatory attribute other than `none` is **verifier-required**
 work. In the current process, other behavior's slices also get a verification report, without telemetry, as the
@@ -108,6 +114,11 @@ Pull requests and issues opened before the matrix use tiers. Read **High** as ve
   - Regulatory: PREETS-HIPAA-004 (Regulatory), PREETS-SESSION-002 (Security)
   ```
 
+- In a task run through the loop, raising a value, or a floor that rises between rounds, is not a correction. It
+  triggers the approval stop only when it needs new claims or plan-held items (for example the verifier becomes
+  required, or a new telemetry attribute), which the person approves before they are implemented; otherwise the lead
+  adds the reviewers it requires to the next round and records it. The corrections path below applies to
+  stacks.
 - Anyone, including an agent, may raise a value at any phase by recording the reason in the issue, or in the pull
   request when there is no issue. Approved phases stay approved. Add what the higher value requires through the
   [corrections](#corrections) path before the next phase starts, for example a corrective plan pull request that adds
@@ -115,10 +126,10 @@ Pull requests and issues opened before the matrix use tiers. Read **High** as ve
 - No one lowers a value below its floor. Changing a floor means changing `risk-paths.json` in its own pull request. A
   regulatory attribute cannot be set aside that way; it needs a feature-specific exception under the
   [constitution's governance](../../.specify/memory/constitution.md#governance).
-- Risk is recorded in the Risk section, not a label. The one exception is temporary: a verifier-required fix's pull
-  request still carries the legacy `risk:high` label, because the ready hook's
+- Risk is recorded in the Risk section, not a label. The one exception is temporary: a verifier-required fix run under the legacy rules
+  still carries the legacy `risk:high` label, because the ready hook's
   [fix gate](verification-harness.md#gate-and-escalation) recognizes a fix by it until that hook retires. No other
-  `risk:` label is applied.
+  `risk:` label is applied, and pull requests from the loop carry none.
 
 ## When to open a stack
 
@@ -170,6 +181,9 @@ A fix inside an approved contract, and work with no behavior, use one pull reque
 [change template](../../.github/PULL_REQUEST_TEMPLATE/change.md). Say why a stack does not apply.
 
 ## Branches
+
+A task run through the loop branches from current `origin/main` as `<type>/<short-slug>`, using its Conventional Commit
+type.
 
 Spec Kit allocates the feature number and creates the specification branch as `{number}-{slug}`. That number must
 match `specs/{number}-{slug}/`. Later branches keep the same number so branch validation still finds that directory:
@@ -347,6 +361,9 @@ images in the pull request body through GitHub's web editor instead. Never commi
 ## Review
 
 Human review is the approval. Copilot advice is input to that review.
+
+A pull request from the loop opens ready for review, because its reviews are done before it is pushed. Mark it draft
+before a series of intermediate pushes such as CI fixes, then ready again once.
 
 Keep a pull request in draft until that phase has passed its local checks and is ready for one review. An
 implementation slice also needs a verification report first, and for work with behavior a

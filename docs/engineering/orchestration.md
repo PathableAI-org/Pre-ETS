@@ -1,192 +1,496 @@
 # Orchestration
 
-A Spec Kit feature runs as separate agent sessions: specification, plan, implementation, verification, and review.
-The orchestrator is the session that starts them, briefs them, and relays what needs a person. This guide owns the
-orchestrator's lifecycle by risk, its stop points, its concurrency limits, what it may read, and the model and
-effort each role runs on. The `orchestrate-stack` skill supplies the procedure and the brief templates.
+A task runs in **one lead session**. A task is a delivery issue, part of one, a docs change, or quoted text from a person.
+The task is defined before the loop starts, and planning is out of scope: the lead does not specify or plan. The task
+must supply its **outcome**, what is **in scope**, its **exclusions**, and its **requirement IDs**, if it has any. If one
+is missing, the lead stops and asks. It never writes scope itself. Before briefing, the lead estimates the counted files
+the work will change, by the size rule at the [top of the Git workflow](git-workflow.md). Above its soft maximum the
+lead stops and proposes a split. A stack is used only with the person's approval, mainly to isolate generated or vendored
+churn such as a Spec Kit upgrade.
 
-[Git and pull request workflow](git-workflow.md) owns phases, branches, merges, and corrections.
-[The verification harness](verification-harness.md) owns the roles table and the verification loop.
-[Code review session](code-review.md) owns the reviewer's loop. This guide does not restate them.
+The lead hands the code to an **implementer** subagent, and a **checker** subagent with a fresh context runs the checks on
+what the implementer built. The lead then runs each independent review as a **subagent** with a clean context. All of
+this happens on local commits. The lead pushes and opens the pull request ready for review only when every review is
+clean, and a person approves every pull request before it merges.
 
-## What the orchestrator does
+This document owns the reasons for the loop, its roles and their boundaries, the reviewers' scopes, the stop points, the
+fixed Evidence section of a pull request body, its notifications, and the model and effort each role runs on, including
+when the lead steps a role up. The `orchestrate` skill owns the procedure: the round's steps, the request, brief and
+check request templates, and when the lead resumes an implementer or starts a fresh one. Each agent definition owns only
+what its role does.
 
-The orchestrator coordinates sessions. It never edits a branch, commits, pushes, rebases, merges, approves, or marks a
-pull request ready. Every Git and pull request operation is done by the session that owns the branch, through the
-`speckit-stack` skill, because the Git workflow forbids a custom Git orchestrator.
+[Git and pull request workflow](git-workflow.md) owns risk, branches, merges and corrections.
+[The verification harness](verification-harness.md) owns claims and the verifier's loop.
+[Code review session](code-review.md) owns the code reviewer's scope. This document does not restate them.
 
-It reads state, not code. It may read pull request and issue metadata, check runs, the
-verification and review notes (`pnpm notes:sync`, `pnpm verify:show`, `pnpm review:show`), the delivery issue, the feature's slice table
-in `plan.md`, and session status. It does not read diffs, source files, or other sessions' transcripts. A question
-that needs code goes to the session that owns it. It reads GitHub through the REST API (`gh api`) or the GitHub
-tools, because cloud sessions block GraphQL, which `gh pr` and `gh issue` subcommands use.
+## Why subagents, not sessions
 
-A session's turn ending does not notify the orchestrator: the platform tells a parent only when a child's turn fails
-or its worker restarts, and a session that finishes cleanly may not report back. So every brief carries the
-orchestrator's session ID, and each role sends its status line to the orchestrator with the session messaging tool
-whenever its state is `pushed`, `verified`, `pr-ready`, `waiting-on-person`, `escalated`, `blocked`, or `failed`,
-before ending its turn. The orchestrator acts when a session reports, when a person messages it, or when it is asked
-for status.
+Earlier, each role ran as its own cloud session, started and briefed by an orchestrator session. That meant five or six
+sessions per feature for a person to follow. Subagents give the same independence with one session:
 
-The orchestrator never polls or loops on CI. Its one fallback is a single check-in: after starting or briefing a
-session that owes it a report, it schedules one message to itself about two hours out (`send_later` in cloud
-sessions). When it fires, the orchestrator reads pull request and session status once and acts on what they show. It
-does not reschedule the check-in as a loop; a new one follows only a new brief. This bounds a lost report to one
-check-in interval instead of until a person asks.
+- **Clean context.** A subagent started from a `.claude/agents/` definition begins with only its definition and the
+  prompt it is given. It never sees the lead session's conversation. It is never a fork.
+- **Fixed brief.** Each role's instructions live in its definition, with its model, effort and tools, and the fields the
+  lead passes it are in the `orchestrate` skill's templates. The lead passes only those request fields, and never a
+  description of the change, its intent, what to check or another reviewer's findings, because a reviewer handed the
+  author's hypothesis tends to confirm it. Each definition tells its subagent to ignore anything else in the prompt.
+- **Same model rules.** A definition's `model` and `effort` apply for the subagent's whole run, with no ceiling from the
+  lead session's own model, so a reviewer runs on a stronger model than the one that wrote the code it reviews.
+- **Same hooks and permissions.** The suppression and guardrail hooks and the permission rules in
+  `.claude/settings.json` apply to subagents' tool calls as to the lead's.
+- **Replies only.** Every subagent replies to the lead session and nothing else. None writes a git note or posts a
+  record, note or finding on GitHub: pull request comments are never a channel between roles. The lead answers each
+  finding itself, and writes the pull request body for the human reviewer.
 
-## Lifecycle by risk
+## Roles
 
-The [risk](git-workflow.md#process-by-risk) on the delivery issue decides the phases:
+One lead, one writer. Exploration and verification may run in parallel.
 
-| Work                                | Sessions the orchestrator starts                                                                                                         |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Verifier-required, new behavior     | Specification; after approval, plan; after approval, one implementation, one verification, and one review session for the stack's slices |
-| Verifier-required fix               | One implementation, one verification, and one review session for the single pull request                                                 |
-| Other behavior, new behavior        | One combined specification-and-plan session; after approval, implementation, verification, and review sessions for the slices            |
-| Other-behavior fix, and no behavior | One implementation session. No verifier or reviewer; normal CI and human review apply                                                    |
+| Role                   | Runs as                                                             | Writes                                                                |
+| ---------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Lead                   | The one session for the task                                        | Branches, commits, briefs, lead-written code, push, pull request body |
+| Implementer            | `implementer` subagent                                              | Uncommitted edits in the lead's working tree, for one delegated task  |
+| Checker                | `checker` subagent                                                  | Nothing but build output; its reply only                              |
+| Code reviewer          | `code-reviewer` subagent                                            | Its reply only                                                        |
+| Scope reviewer         | [`scope-reviewer`](../../.claude/agents/scope-reviewer.md) subagent | Its reply only                                                        |
+| Security reviewer      | `security-reviewer` subagent                                        | Its reply only                                                        |
+| Architecture reviewer  | `architecture-reviewer` subagent                                    | Its reply only                                                        |
+| UX reviewer            | `ux-reviewer` subagent                                              | Its reply, and a private screenshots page                             |
+| Verifier               | `verifier` subagent                                                 | Its reply, and a private screenshots page for visual claims           |
+| Lookups                | A read-only subagent, or the built-in Explore agent                 | Its reply only                                                        |
+| Drift review           | Its own scheduled or person-started session, outside any task       | Drift issues                                                          |
+| Guidance retrospective | Its own scheduled or person-started session, outside any task       | Guidance issues                                                       |
 
-The verification and review sessions start when the implementation session first reports `pushed`, not with it.
-Until then they would only wait, holding a full context whose prompt cache expires before the first request arrives,
-and the verifier would start local services nobody needs yet. The orchestrator builds their first request from the
-draft pull request's metadata, puts it in their briefs, and then sends the implementation session their session IDs
-for later rounds. The verifier's setup is then on the critical path of the first round only.
+The reviewers and the verifier are read-only on every branch. Each works in its own detached worktree of the lead
+session's clone, at the local SHAs it was given. The implementer is the one subagent that edits files, and only as
+[Delegating implementation](#delegating-implementation) allows. The checker runs in the lead's working tree, because it
+checks uncommitted work, but writes only build output and its own scratchpad.
 
-A risk that rises during the work changes the sessions from the next phase on, as the Git workflow's risk rules
-require. The orchestrator never lowers a risk value.
+The agent definitions are added by the change that follows this one. Until they exist, the names above are the roles'
+names and the skill's templates are their requests.
 
-## Autonomy and stop points
+Which reviewers run is the classifier's `required` list on the final risk values, as
+[Required reviewers](git-workflow.md#required-reviewers) sets. The code reviewer and the scope reviewer always run.
 
-A person's approval of a phase is the trigger for the next one. Approval reaches the orchestrator as the person's
-message, an approving review on the pull request, or the phase having merged. The orchestrator then starts the next
-phase's session without asking again.
+### Reviewer scopes
 
-Within a stack, the implementation session may start slice N+1 once slice N's latest verification report passes the
-[verification gate](verification-harness.md#gate-and-escalation), without waiting for slice N's code review. It cuts
-N+1 from N's unmerged branch with `gh stack add`. Review findings on N are then fixed on N and restacked upward, so
-N+1's evidence is regenerated for its new SHA.
+**Code reviewer.** [Code review session](code-review.md) owns its scope. It also absorbs test-quality review: whether
+each test would fail for the defect it names.
 
-The orchestrator always stops and waits for a person at these points:
+**Scope reviewer.** It reads the task and checks the change against it: nothing beyond the outcome and exclusions, and
+every acceptance criterion covered. Its findings are advisory.
 
-- A specification, plan, or combined pull request is ready for review. Only a person approves it.
-- Any merge. Only a person asks for a merge, under [Merge timing](git-workflow.md#merge-timing).
-- A slice or fix the implementation session marked ready. It does so once the gates pass; the ready hook runs the
-  gate and blocks a failing attempt, and no person confirms the ready step itself. The person then reviews it.
-- An escalation from the verifier or reviewer: a specification or plan correction under the
-  [corrections table](git-workflow.md#corrections), a claim still failing after three verification rounds, a blocking
-  finding open in round three, or a disagreement between the implementation session and the verifier or reviewer.
-- Any correction that goes back to an earlier phase, a delivery-slice or requirement discovery, or a risk change.
+**Security reviewer.** Personal and health information flow, authentication and authorization, tenant isolation,
+sessions, forbidden data in logs and telemetry, injection, and secrets. It also covers migration data safety: what a
+migration reads, drops or transforms, and whether it can lose or expose data.
+
+**Architecture reviewer.** System fit: the dependency direction between packages and modules, whether a new public seam,
+abstraction or package is justified, whether the complexity is proportionate to the outcome, whether a simpler existing
+pattern is available, and fit with the owning strategy documents such as [Effect guidance](effect-guidance.md),
+[domain persistence](../domain-persistence.md) and [multi-tenancy](../multi-tenancy.md). Line-level duplication,
+readability and test quality stay with the code reviewer.
+
+**UX reviewer.** It gets the running app's URL, a test user's credentials, and the user flows taken from the task's
+acceptance criteria, never a change description. It drives Playwright Chromium through each flow: the happy path, error
+and empty states, keyboard-only use, and a 375 px viewport. It judges blind first, then against the intent. It publishes
+a private page of screenshots, keeping Playwright traces transient as [Visual review](git-workflow.md#visual-review)
+requires, and its findings use the code reviewer's severities. It walks the base too
+only when the task changes an existing flow. It uses synthetic seeded data only. Visual design-system styling is out of
+scope.
+
+**Verifier.** It works from numbered claims and runs the app, its telemetry and the browser, as
+[the verification harness](verification-harness.md) sets out. It absorbs telemetry and observability review and the
+requirements and BDD evidence. Every irreversible change gets one claim, for example a migration run against seeded data
+and checked, or an exporter observed sending only allowed attributes.
+
+### Claims
+
+When the task has something to approve that it does not already carry as approved, the person approves it once, before
+implementation:
+
+- for a feature, its agent-executable manual procedure ([Principle V](../../.specify/memory/constitution.md));
+- when the verifier is required, numbered claims, each with its observation and evidence channel, plus one per
+  irreversible change;
+- any telemetry contract rows (signal, attributes, allowed data classes), client-component reason
+  ([Principle IV](../../.specify/memory/constitution.md)) and new public signature the task needs.
+
+The lead drafts what the task lacks from its acceptance criteria and stops once for the approval. A task with none of
+these items to approve, such as a docs or tooling change, does not stop. At approval the lead writes the approved claims
+to `<scratchpad>/claims-<task>.md`, passes that path in the `claims` field of the requests
+to the verifier and the scope reviewer only, passes only the procedure section of the file (its steps and expected
+observations) in the `procedure` field, and copies the file into the pull request body's `Approved claims:` part of the
+[Evidence section](#evidence-section) at push. The file lives in the lead's scratchpad until push; a lead resuming the
+task in a new session without it asks the person to approve the claims again.
+
+## One round
+
+The `orchestrate` skill's [Round](../../.agents/skills/orchestrate/SKILL.md#round) owns the procedure of each step.
+
+1. **Build.** The implementer builds, and a fresh checker checks, through the loop in
+   [Delegating implementation](#delegating-implementation).
+2. **Classify.** The lead commits locally and runs `pnpm classify` on the local base and head, and pastes its output in
+   the round summary. Nothing is pushed yet.
+3. **Review.** The required reviewers run on the local head, each in a fresh context with only its request fields, as the
+   skill's [requests](../../.agents/skills/orchestrate/SKILL.md#requests) list them. The code, scope, security and
+   architecture reviewers run in parallel and read the local commits (`git diff <base>...<head>`). When the verifier or
+   the UX reviewer is required, or a feature's procedure falls to a checker, the lead first brings up the services with
+   `pre-ets-setup services` and runs the head as [Running the head](#running-the-head) sets out. The verifier and the UX
+   reviewer then observe it in parallel, each with its own seeded tenant and test user, and a checker runs the procedure
+   against it. Every procedure check must pass before the push; a procedure checker's failure goes through step 1 like
+   any checker failure (fix, fresh checker, then a review round on the fix commits). Then the lead ends its turn; each subagent's completion wakes it.
+4. **Answer.** The lead answers every finding with a fix, which goes through step 1, or a written justification. The
+   [stop points](#stop-points) end the loop for the person.
+5. **Push.** When the loop is clean, the lead pushes, opens the pull request ready for review, and watches CI.
+6. **Hand off.** The lead notifies the person, who reviews and merges, or asks the lead to merge after approving the
+   current head.
+
+The approved manual procedure is run by the verifier when it is required, and walked by the UX reviewer for frontend UI.
+Otherwise the lead runs the committed head in the review step and starts a checker with `procedure`, `app` (URL), `tenant`
+and `credentials`. That checker runs only the procedure against the lead's instance; the feature's BDD and module tests run in step 1's
+checks, as `pnpm test:bdd` starts its own app.
+
+The implementer and the checker may run the app themselves when their brief asks or debugging needs it. They must stop
+what they started and report it. During reviews only the lead runs the app. Repeat rounds review only what changed
+since the last round.
+
+### Running the head
+
+The lead starts one instance of the committed head from a detached worktree, in the background, with the settings in
+[the verification harness's Environment](verification-harness.md#environment). The verifier and the UX reviewer observe
+that one instance in parallel, each with its own seeded tenant and test user. The lead generates one UUID for the
+instance's lifetime, used as its `service.instance.id` and its Redis key prefix (`preets:verify:<uuid>:`). The
+Environment section's per-run and per-retry UUID, and its rule that every query filters by `service.instance.id`, do
+not apply in the loop, where the verifier attributes evidence by its own trace IDs, tenant and user.
+
+Concurrent traffic is normal, as in production. The verifier does not filter other observers out. It establishes each
+claim from its own actions: the trace IDs of the steps it drives, from the harness's per-step `traceparent`, and its own
+tenant and user. It treats other traffic as concurrent use. A verifier retry needs no restart.
+
+## Delegating implementation
+
+The lead runs on a more expensive setting than the implementer and the checker start on, as
+[Models and effort](#models-and-effort) sets them, so it spends that on judgment and hands the code to cheaper
+subagents. Smaller models do well on work whose scope is clear and less well on work that is ambiguous, so the lead
+first makes the work clear, then delegates it:
+
+- The lead **diagnoses and decides**: it reads the task and the failing checks, settles the approach within the task's
+  scope, and writes the brief.
+- The `implementer` **edits and builds**.
+- The `checker` **checks**, always with a fresh context separate from the edit and build, so the code is never judged
+  only by the context that wrote it.
+
+The lead keeps:
+
+- the pull request body and the answers to reviewer findings. Once it has decided a fix, it hands that fix over as a
+  task.
+- diagnosis and design: anything whose approach is still open, or that needs a judgment the lead has not made yet. It
+  settles these before briefing, not by handing over an open task.
+
+Everything the lead does not keep is delegated, with two exceptions. The lead may take a task back and write it itself at
+any step of [the ladder](#the-ladder). And it may write an edit so small that its brief would be at least as long as its
+diff, such as a one-line fix it has already decided. It names that edit in its round summary, for example
+`Lead edit: one-line import fix in domain index (brief longer than diff)`. Code the lead writes, whether it keeps it,
+takes it back or makes a small edit, still goes through a fresh checker; nothing skips the check step.
+
+The implementer is not an independent check, so it gets the full decided task in the skill's
+[implementer brief](../../.agents/skills/orchestrate/SKILL.md#implementer-brief). The checker is the independent
+check, so it gets only the [check request](../../.agents/skills/orchestrate/SKILL.md#check-request). The skill's
+[Round](../../.agents/skills/orchestrate/SKILL.md#round) runs the loop between them, and its
+[Resume or start fresh](../../.agents/skills/orchestrate/SKILL.md#resume-or-start-fresh) says when the lead resumes an
+implementer.
+
+## Stop points
+
+The lead session stops, notifies the person and waits at these points:
+
+- The pull request is ready for review. A person reviews and approves every pull request, and merges it or asks the
+  lead to. The person's approval is the only gate.
+- A task field is missing: outcome, in scope, exclusions, or requirement IDs when the work implements requirements. The
+  lead asks and never writes scope.
+- The counted files are estimated above about 20. The lead proposes a split.
+- The task has something to approve that it does not already carry as approved: a feature's manual procedure, claims
+  because the verifier is required, or plan-held items. The lead drafts what is missing and waits for approval once, as
+  [Claims](#claims) sets. A task with none of these does not stop.
+- A round ends with a code, security, architecture, UX or verification finding open as blocking in round three or
+  later, whether new or carried, so a pull request never enters a fourth round for a blocking finding without the
+  person. Scope findings are advisory: they never hold the push by severity and never trigger this stop, but the lead
+  answers each one. The lead sends the open findings and the options it sees.
+- A blocking finding whose fix needs a design trade-off, or that sets two documented guarantees against each other. The
+  lead stops when it first appears, with options, instead of trying fixes round by round.
+- A correction under the [corrections table](git-workflow.md#corrections), or a delivery-scope or requirement
+  discovery.
+- A check that still fails after the implementer has worked on it at the ceiling of [the ladder](#the-ladder) and the
+  lead has taken it back. The lead sends the checker's report and what it tried.
+- A subagent that failed or hit a usage limit twice in a row.
 - A forbidden-data finding.
-- A session that failed, stopped, or hit a usage limit.
 
-A session reporting `waiting` is not a stop point: it has nothing to do until the event it names. `blocked` means a
-prerequisite stops work the session was asked to do. A problem with setup or the environment, such as a failed image
-pull, becomes a stop point only when it blocks a request. Before that, the session retries when the request arrives
-and reports `blocked` then if it still fails.
+[Recording and changing risk](git-workflow.md#recording-and-changing-risk) owns the rule for raising a risk value, or a
+floor that rises between rounds. A delivery-scope or requirement discovery and a correction stay stops.
+
+Approval reaches the lead session as the person's message or an approving review on the pull request. The lead merges
+only when a person has asked it to, after approving the current head, as [Merge timing](git-workflow.md#merge-timing)
+allows, and never enables auto-merge.
+
+## Defects found along the way
+
+Any agent, the lead session or a subagent, that finds a defect unrelated to the change it is working on files a bug
+issue for it and carries on. It does not fix it in the current pull request, and does not report it as a finding on that
+pull request. A defect is unrelated when the base branch already has it and the current change neither causes it nor
+touches the code that shows it.
+
+1. **Confirm it.** Reproduce it at the base SHA or on `main`: a command, a test, or a measurement. Drop anything that
+   cannot be reproduced.
+2. **Look for an existing issue.**
+   `gh api -X GET search/issues -f q='repo:PathableAI-org/Pre-ETS is:issue is:open <key words>'`. When one matches, add
+   a comment with the new evidence instead of filing.
+3. **File it** with `gh api repos/{owner}/{repo}/issues -f title=… -f body=…` and the `bug` label plus one area label
+   that exists, for example `tooling`, `observability` or `effect`. Do not invent a label. The title is
+   `bug(<area>): <plain sentence>`. The body gives:
+   - **Observed** and **Expected**
+   - **How to reproduce**, and the SHA it was seen on
+   - **Proposed risk values**, for the maintainer to set; do not add a `risk:` label
+   - **Found by**: the role and the pull request or branch it was working on
+4. **Mention it** in the subagent's reply, or the lead session's round summary, by issue number. The lead never adds the
+   defect to the current pull request's scope.
+
+Filing a bug issue is the one GitHub write every role in this orchestration may make. It needs no additional approval,
+because an issue changes no code. Use only synthetic content in the issue. End the issue body with the Claude Code
+footer.
 
 ## Concurrency
 
-- **Cap:** one feature stack at a time, with at most three working sessions (implementation, verification, review).
-  The orchestrator does not count. Every session shares the person's usage limits.
-- **One writer per set of files.** One implementation session owns a stack's branches at a time. A fresh
-  implementation session per slice is allowed once the previous one has finished.
-- **Unmerged predecessors.** A phase or slice branch cut from an open predecessor says so in its brief, names the
-  predecessor branch, and uses `gh stack add`. After the predecessor merges, the next branch starts from
-  `origin/main` with `gh stack init`, as the Git workflow describes.
-- **Shared hot spots** such as the [AGENTS.md](../../AGENTS.md) routing table, root `package.json` scripts, and
-  `.fallowrc.json` entries: one writing session at a time, or expect a merge conflict and say so in the brief.
-- **No polling.** One fallback check-in per brief, as [What the orchestrator does](#what-the-orchestrator-does)
-  describes.
+- **One lead session per task,** and one task per lead session. A person may run several lead sessions on unrelated
+  tasks; they share the person's usage limits.
+- **One writer.** Only the lead session commits to and pushes the task's branch. The implementer and the checker work in
+  the lead's working tree, as [Roles](#roles) describes, only while the lead waits on them. Other subagents write only
+  private pages and files in their own scratchpad.
+- **Shared hot spots** such as the [AGENTS.md](../../AGENTS.md) routing table, root `package.json` scripts,
+  `packages/domain/src/index.ts`, `packages/frontend-services/src/index.ts`,
+  [`scripts/risk/risk-paths.json`](../../scripts/risk/risk-paths.json) and [Git workflow](git-workflow.md): two lead
+  sessions editing one of them should expect a merge conflict, and the second resolves it by merging `origin/main`.
+- **No polling.** The lead runs long commands and subagents in the background and ends its turn; it is woken when they
+  finish. While waiting on CI or a person, it schedules at most one check-in about two hours out (`send_later` in cloud
+  sessions) and does not reschedule it as a loop.
+- **Short lookups stay with the lead.** It runs a short lookup itself, such as a git or `gh` command or a quick read of
+  a check's output while diagnosing, in the background when it is long. A lookup subagent is for reading and digesting a
+  lot of material, because every subagent pays a fixed cost to start a fresh context. The edit, build and check loop is
+  not a lookup: it goes to the implementer and the checker.
+- **Stop-hook reminders.** A Stop-hook reminder about uncommitted or unpushed work while a subagent is running is not a
+  reason to commit or push early. The lead says so and ends its turn.
 
 ## Other agents and Copilot
 
-The orchestrated flow runs only Claude Code sessions, because the project's hooks, the ready gate, and the
-permission rules in `.claude/settings.json` run only there. Codex and Cursor stay available to a person outside the
-flow. Their work enters it only as a pushed SHA that a Claude Code verifier and reviewer check, and it is marked
-ready from a Claude Code session.
+The loop runs only in Claude Code, because the project's hooks and the permission rules in `.claude/settings.json` run
+only there. Codex and Cursor stay available to a person outside the loop. Their work enters it only as local commits
+that a Claude Code lead session sends through the reviewers before it pushes.
 
 Copilot's pull request review stays advisory, on its [path-scoped lenses](../../.github/instructions/). It is not a
-gate. The implementation session classifies its findings as the Git workflow's [Review](git-workflow.md#review)
-section requires. Revisit it with the metrics under [Models and effort](#models-and-effort).
+gate. The lead answers each Copilot finding as [Git workflow's Review](git-workflow.md#review) says, and never passes
+Copilot's comments to a subagent. A person may ask the lead to wait for a Copilot review before handing off.
 
 ## Notifications
 
-The orchestrator sends a push notification when:
+The lead session sends a push notification when:
 
-- a phase or slice is waiting on the person: review, approval, a merge request, or a decision
-- a session escalated or is blocked
-- a session failed, stopped, or hit a usage limit
-- a slice is green: its verification gate passes and its review has no open blocking finding
+- it reaches a stop point: a pull request ready for review and merge, an escalation or a decision
+- it is blocked, or a subagent failed or hit a usage limit
 
-A notification reaches a phone only while the orchestrator session has Remote Control connected. Each message is one
-line that leads with what to act on.
+A notification reaches a phone only while the session has Remote Control connected. Each message is one line that leads
+with what to act on. Every notification that waits on the person ends with the open decisions: each question put to the
+person and not yet answered.
+
+## Evidence section
+
+Every pull request body the loop opens carries an **Evidence** section in this fixed format, so the
+[guidance retrospective](guidance-retrospective.md) can read it:
+
+````markdown
+## Evidence
+
+Risk: floors R2 B3 D1, required: code, scope, security, architecture, verifier
+Checker: final pass green on <short SHA>
+Procedure: <verifier, UX reviewer or checker> <result>, or not a feature
+Reviews: code, scope, security, architecture, verifier; 2 rounds
+
+| Reviewer | ID  | Severity | Closure    | Summary                                        |
+| -------- | --- | -------- | ---------- | ---------------------------------------------- |
+| code     | C-1 | blocking | fixed      | Retry loop never exits on a closed connection  |
+| scope    | S-1 | advisory | justified  | Extra helper is needed by the second criterion |
+| copilot  | P-1 | advisory | filed #412 | Unrelated naming drift in an old module        |
+
+Classifier:
+
+<details>
+<summary>pnpm classify</summary>
+
+```json
+{ "...": "the final classifier output" }
+```
+
+</details>
+
+Approved claims: <the manual procedure, numbered claims, and plan-held items the person approved>
+
+Claims (when the verifier ran):
+
+| Claim | Result      | Evidence                                  | Limits                          |
+| ----- | ----------- | ----------------------------------------- | ------------------------------- |
+| V-001 | established | Trace and screenshot of the saved record  | Seeded tenant only              |
+| V-002 | blocked     | Exporter not reachable in the local stack | Not observed; see the Decisions |
+
+Verified SHA: <full SHA>
+Forbidden data observed: none
+
+Step-ups: implementer, round 2, did too little (skipped a file the brief named), sonnet/low → sonnet/medium
+Lead edits: one-line import fix in domain index (brief longer than diff)
+Stops for the person: none
+````
+
+- The first line gives the final classifier floors and the `required` list. The `Classifier:` block holds the final
+  `pnpm classify` JSON, collapsed.
+- The next lines give the final checker pass, who ran the procedure (verifier, UX reviewer or checker) and its result or
+  `not a feature`, and the reviewers run with the round count.
+- The table has one row per finding. Severity is `blocking` or `advisory`. Closure is `fixed`, `justified`,
+  `withdrawn`, or `filed #<n>`. Copilot's findings are rows too, with reviewer `copilot`.
+- `Approved claims:` holds the approved claims after push: the manual procedure, the numbered claims with observation and
+  channel, and any telemetry rows, client-component reasons and new public signatures, copied from the claims file the
+  lead kept during the rounds. It comes before the results.
+- The `Claims` table, `Verified SHA:` and `Forbidden data observed:` appear only when the verifier ran, after the
+  findings table. Claims are V-numbered. [The verification harness](verification-harness.md#verification-by-risk) owns
+  what the claims contain; this document owns where they sit.
+- `Step-ups:` has one entry per step-up: role, round, cause, and from → to. It reads `none` when there were none.
+- `Lead edits:` names each small lead edit, or `none`.
+- `Stops for the person:` names each stop and its outcome, or `none`.
 
 ## Models and effort
 
-This table is the one place a role's model and effort are set. The briefs and the skill read it. Change a role by
-editing its row.
+This table is the one place a role's model and effort are set. The agent definitions carry them in their frontmatter;
+change a row and its definition together.
 
-| Role                         | Model                                                                     | Effort                                      |
-| ---------------------------- | ------------------------------------------------------------------------- | ------------------------------------------- |
-| Specification, plan          | `claude-opus-5-5`                                                         | `high`; `xhigh` for verifier-required work  |
-| Implementation               | `claude-opus-5-5`                                                         | `medium`; `high` for verifier-required work |
-| Verification                 | `claude-opus-5-5`                                                         | `medium`                                    |
-| Review                       | `claude-opus-5-5`                                                         | `high`, fixed                               |
-| Scope self-review            | `opus` (`claude-opus-5-5`), a subagent                                    | `high`, fixed                               |
-| Pre-push self-review         | `opus` (`claude-opus-5-5`), a subagent                                    | `high`                                      |
-| Orchestrator                 | `claude-sonnet-5-5`                                                       | `medium`                                    |
-| Drift review                 | `claude-opus-5-5`                                                         | `high`                                      |
-| Lookups, read-only subagents | `claude-haiku-5-5`, or `claude-sonnet-5-5` when the lookup needs judgment | `low`                                       |
-| Guidance retrospective       | `claude-opus-5-5`                                                         | `high`                                      |
+The roles split three ways. Work whose scope is unclear goes to the lead on Opus. Work that only judges runs on Opus at
+`high`, a fixed setting, except the verifier, which observes a running system and starts at `medium`. Work whose scope
+is clear goes to Sonnet or Haiku and starts low: Sonnet does work written to a brief, and Haiku does lookups.
 
-Set effort explicitly. `claude-opus-5-5` defaults to `medium`. A `fixed` effort does not rise for verifier-required work.
+| Role                                                 | Model                                                                     | Effort   | Steps up                                                                      |
+| ---------------------------------------------------- | ------------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------- |
+| Lead                                                 | `claude-opus-5-5`                                                         | `medium` | No; a person sets it                                                          |
+| Implementer                                          | `sonnet` (`claude-sonnet-5-5`)                                            | `low`    | On a [failed round](#which-roles-step-up), effort only: `medium`, then `high` |
+| Checker                                              | `sonnet` (`claude-sonnet-5-5`)                                            | `medium` | After a [failed run](#which-roles-step-up), once, to `high`                   |
+| Code, scope, security, architecture and UX reviewers | `opus` (`claude-opus-5-5`)                                                | `high`   | No; [fixed](#which-roles-step-up)                                             |
+| Verifier                                             | `opus` (`claude-opus-5-5`)                                                | `medium` | After a [failed run](#which-roles-step-up), to `high`                         |
+| Lookups                                              | `claude-haiku-5-5`, or `claude-sonnet-5-5` when the lookup needs judgment | `low`    | No                                                                            |
+| Drift review, guidance retrospective                 | `claude-opus-5-5`                                                         | `high`   | No                                                                            |
 
-Implementation and its reviewers run on the same model family, so a reviewer's independence comes from its clean
-context and fixed brief, not from a different model. [Model choice](code-review.md#model-choice) says why a different
-model is still preferred and records that the maintainer accepts this for now.
+Set effort explicitly. `claude-opus-5-5` defaults to `medium`. A person starts the lead session at its row:
+`claude --model claude-opus-5-5 --effort medium`, or the model and effort pickers in the app.
+`CLAUDE_CODE_EFFORT_LEVEL` overrides session, skill and subagent effort; it must not be set in a lead session's shell.
 
-### How a session gets its model and effort
+### Stepping up
 
-- **Desktop app.** A session started from another session takes `model` and `effort`, but only the starting
-  session's model or a cheaper one, and only its effort or lower. A higher model or effort is set afterwards with the
-  app's set-model and set-effort session tools, which apply from the target's next turn and ask the person first. A
-  `claude-sonnet-5-5` orchestrator at `medium` therefore starts each role session with a one-line holding prompt,
-  raises its model and effort, and only then sends the brief, so the brief's first turn runs on the right model.
-- **Command line.** `claude --model <id> --effort <level> -n <name> "<brief>"` sets both at start with no ceiling.
-- **Skills.** A skill's `model` and `effort` frontmatter applies only to the turn that invokes it, so it does not set
-  a role session's model. Role skills do not carry it.
-- **Subagents.** A lookup subagent takes the Agent tool's per-call `model`, or the `model` and `effort` frontmatter
-  of a `.claude/agents/` definition, for its whole run. Use the built-in Explore agent with a `haiku` model for
-  lookups. The project definitions are [`pre-push-reviewer`](../../.claude/agents/pre-push-reviewer.md) and
-  [`scope-reviewer`](../../.claude/agents/scope-reviewer.md), each setting its row's model and effort; change both
-  there and here together.
-- **Overrides.** `CLAUDE_CODE_EFFORT_LEVEL` overrides session, skill, and subagent effort. Do not set it in a shell
-  that starts role sessions.
+A role that starts low is raised only when a result shows it needs more. The lead first asks why the result missed,
+because the answer decides what to change:
+
+| Cause               | What it looks like                                                                                   | What the lead changes                |
+| ------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| The brief was wrong | Missing context, an unclear task, the wrong files named, the build left out                          | The brief; the model and effort stay |
+| It did too little   | Skipped a file, skipped the build, stopped early, ignored a rule the brief stated                    | Effort, one step                     |
+| It knew too little  | The wrong approach, a misunderstanding of the system, the same mistake again after effort was raised | The lead takes the task back         |
+
+For the implementer there is no model step. A brief that was wrong is rewritten, too little raises effort, and too
+little knowledge ends the ladder.
+
+#### Which roles step up
+
+- **The implementer** steps up on a failed round: a blocking finding or a failed claim in code it wrote, or the same
+  checker failure surviving two of its fixes, which moves it on its next run in the same round. A different finding in
+  each round, or a checker failure it fixes, is ordinary work and does not count.
+- **The checker** steps up after a failed run: the subagent errors, returns no usable report, or reports a check it did
+  not run. A failing check is a result about the code, not a failed run. It steps up once, to `high`, on the next
+  checker the lead starts.
+- **The verifier** steps up after a failed run: the subagent errors, returns no reply, or returns one the lead cannot
+  use. A failing claim, or a head that does not build, is a result about the code, not a failed run.
+- **The reviewers** (code, scope, security, architecture and UX) never change. A review that does too little passes what
+  it should have flagged, and no failed round ever shows it, so reviewers stay at their row. A reviewer run that errors
+  is rerun at the same setting.
+
+#### The ladder
+
+For the implementer, within the three rounds before the [stop point](#stop-points). Each step-up moves it one rung, so it
+can reach the ceiling before review round 3:
+
+1. **First rung:** its row, `sonnet` at `low`.
+2. **Second rung:** `sonnet` at `medium`.
+3. **Third rung:** `sonnet` at `high`, the ceiling.
+4. **Past the ceiling:** the lead takes the task back, and the [stop points](#stop-points) apply.
+
+The checker and the verifier take their one step on the next run of the same round. The lead never steps a role down
+within a task.
+
+The lead sets a step with the Agent tool's `model` and `effort` parameters, which override the definition for that run.
+This section is the instruction that allows those parameters, and only for the roles and steps above. The lead writes
+each step in its round summary and in the [Evidence section](#evidence-section), for example
+`Step-up: implementer, round 2, did too little (skipped a file the brief named), sonnet/low → sonnet/medium`.
 
 ### Revisiting the table
 
-Revisit a row when these measures move:
+Revisit a row when these measures move, read from the pull request bodies' [Evidence sections](#evidence-section):
 
-- verification rounds to a passing gate, per slice (the reports in each slice's verification note)
-- reviewer findings accepted versus dismissed (closures `fixed` against `justified` and `withdrawn` in review notes)
+- verification rounds to a passing result
+- reviewer findings fixed versus justified or withdrawn
 - defects that escaped to `main` or were first found in human review
-- usage-limit pressure: sessions stopped by limits, and time spent waiting for them to reset
-- the independent reviewer's round-1 findings per slice, before and after the
-  [pre-push self-review](code-review.md#pre-push-self-review), against the self-review findings each `pushed` report
-  lists as accepted or rejected, and the same for the [scope self-review](code-review.md#scope-self-review)
+- usage-limit pressure: subagents or lead sessions stopped by limits
+- review rounds per pull request
+- reviewer cost per round, in tokens from each subagent's completion
+- checker passes per commit
+- step-ups per role and their causes. A role that steps up in most tasks starts too low; raise its row. A brief that
+  keeps being the cause means the implementer brief needs work, not a stronger setting
 
-Tune it with a replay test: run candidate configurations against past slices with known defects, such as the early
-401 that #406 fixed and the failed T-005 run at `99b2261`, and compare what each configuration catches and what it
-costs.
+## Transition
 
-### Table changes
+Open stacks, meaning specification, plan and slice pull requests and `orchestrate-stack` sessions already started,
+finish under the old rules. New tasks use this loop once its agent definitions exist, which is the next change. Until
+then, and for open stacks, `orchestrate-stack` and its
+[legacy reference](../../.agents/skills/orchestrate-stack/references/legacy-orchestration.md) apply, with the
+`speckit-stack` skill and the notes-based gates.
 
-- **2026-11-30.** Dropped `claude-fable-5-2` from every role in favour of `claude-opus-5-5`. Re-tuned effort:
-  specification and plan `high`, `xhigh` for verifier-required work; implementation lowered to `medium`, `high` for verifier-required work;
-  review fixed at `high`. Added the scope self-review subagent.
+Left for later changes:
+
+- [Code review session](code-review.md) and [the verification harness](verification-harness.md) rewritten for
+  subagents, with the agent definitions. For the harness this means: read claim content, the manual procedure and
+  telemetry rows from the approved claims; add a loop row to "Verification by risk"; replace the `pnpm verify:request`
+  input; and attribute evidence to the verifier's own traces under concurrent use.
+- [AGENTS.md](../../AGENTS.md)'s remaining routing rows: `speckit-stack` and the code-reviewer and
+  verification-harness session skills.
+- The guidance retrospective reading the Evidence section.
+- [Git workflow](git-workflow.md)'s stack sections, with the notes-based gates and the ready hook retired.
 
 ## Wrap-up
 
-After a person merges the last phase, the orchestrator asks once to archive the stack's sessions, which also removes
-their worktrees, and lists any leftover worktrees for the person. It reports which [drift review](drift-review.md)
-areas the merged pull requests touched, by matching their changed paths against each area's pathspecs, so a person
-can choose whether to review one early. It files nothing.
+When the pull request has merged, the lead session removes any worktree it or its subagents left behind and summarizes
+the review results and checks. It names the [drift review](drift-review.md#areas) areas the merged diff touched, by
+matching its changed paths against each area's pathspecs, so a person can choose whether to review one early. It files
+nothing.
+
+## Decisions
+
+The maintainer decided these on 2026-11-30. Change one by editing its row and the documents it links in the same pull
+request.
+
+| Decision                           | Outcome                                                                                                                                                                                                                                                                                                          |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit of work                       | Decided 2026-11-30. One lead session per task. The task is defined before the loop starts and supplies outcome, scope, exclusions and requirement IDs; the lead never writes scope, and splits above about 20 counted files                                                                                      |
+| Roles, models and effort           | Decided 2026-11-30. The roles and settings in [Models and effort](#models-and-effort); the implementer steps up on effort only and then the lead takes it back; reviewers never step up                                                                                                                          |
+| Reviewer scopes                    | Decided 2026-11-30. Security folds in migration data safety; architecture judges system fit; UX drives the running app from the task's acceptance criteria; the verifier absorbs telemetry review and requirements evidence ([scopes](#reviewer-scopes))                                                         |
+| Risk matrix and classifier         | Decided 2026-11-30. [Git workflow](git-workflow.md#risk) owns the matrix, the floors, `pnpm classify` and the required reviewers; the loop runs the classifier's `required` list                                                                                                                                 |
+| Round                              | Decided 2026-11-30. Build and check, classify, review on the local head (one shared instance, each observer attributed by its own traces), answer, push and open ready for review, hand off ([One round](#one-round), [Running the head](#running-the-head))                                                     |
+| Local review, replies only         | Decided 2026-11-30. Every review runs on local commits before the first push and replies to the lead only; no git notes and no pull request comments between roles                                                                                                                                               |
+| Evidence section                   | Decided 2026-11-30. A fixed format in every pull request body: one row per finding, the final classifier JSON, and a Claims table when the verifier ran, so the guidance retrospective can read it ([Evidence section](#evidence-section))                                                                       |
+| Claims approval                    | Decided 2026-11-30. One stop approves the manual procedure, the verifier's claims and the plan-held items before implementation, only when the task has something to approve; kept in a claims file during the rounds and recorded as `Approved claims:` in the pull request body after push ([Claims](#claims)) |
+| Review rounds and stop points      | Decided 2026-11-30. Repeat rounds review only what changed; scope findings are advisory; a blocking finding open in round three, or one needing a design trade-off, stops for the person ([Stop points](#stop-points))                                                                                           |
+| Defects found along the way        | Decided 2026-11-30. An unrelated defect becomes a filed bug issue, never a finding on the pull request                                                                                                                                                                                                           |
+| Agent merge and ready              | Decided 2026-11-30. An agent merges only when a person asks after approving the current head; auto-merge stays denied. The ready hook's gate does not apply to loop pull requests (no `risk:high` label, not a Spec Kit slice branch), so creating them ready, or marking them ready again after a draft, passes |
+| Person's approval is the only gate | Decided 2026-11-30. The pull request opens ready for review once the reviews are clean; no hook gates it after the retirement change                                                                                                                                                                             |
+| Stacks only with approval          | Decided 2026-11-30. A stack is used only with the person's approval, mainly to isolate generated or vendored churn                                                                                                                                                                                               |
+| Copilot advisory                   | Decided 2026-11-30. Copilot's review is advisory and is never forwarded to a subagent                                                                                                                                                                                                                            |
+| Transition                         | Decided 2026-11-30. Open stacks finish under the legacy rules in orchestrate-stack's reference; new tasks use this loop once its agent definitions exist ([Transition](#transition))                                                                                                                             |
+| Constitution 1.6.0                 | Decided 2026-11-30. The constitution's Development Workflow steps describe the loop; stacks only with approval. Principle clarifications: the manual procedure and plan-held items (telemetry rows, client-component reasons, new public signatures) are recorded with the loop task's approved claims           |
