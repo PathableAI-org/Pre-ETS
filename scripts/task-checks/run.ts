@@ -80,6 +80,7 @@ const checkLines = (result: CheckResult): readonly string[] =>
     ]
 
 export interface Report {
+  readonly approval: readonly string[]
   readonly changed: readonly string[]
   readonly notRun: readonly NotRun[]
   readonly results: readonly CheckResult[]
@@ -95,6 +96,9 @@ export const formatReport = (report: Report): string =>
     ...report.results.flatMap(checkLines),
     `Not run: ${listOrNone(report.notRun.map((entry) => `${entry.name}: ${entry.reason}`))}`,
     `Changed by checks: ${listOrNone(report.changed)}`,
+    `Needs a person's approval: ${
+      report.approval.length === 0 ? "none" : `${report.approval.join(", ")} (configures a check)`
+    }`,
     ""
   ].join("\n")
 

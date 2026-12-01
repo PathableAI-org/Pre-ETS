@@ -14,6 +14,7 @@ import {
   markdownFiles,
   type PackageInfo,
   passed,
+  pathsNeedingApproval,
   readTree,
   runChecks,
   selectChecks,
@@ -156,6 +157,7 @@ const nodeOutput = [
 
 const failedLines = (output: string): readonly string[] => {
   const report = formatReport({
+    approval: [],
     changed: [],
     notRun: [],
     results: [{ code: 1, file: "/out/01-x.log", name: "x", output }],
@@ -233,7 +235,7 @@ void describe("running checks", () => {
       const results = runChecks([check("bad", "echo broken; exit 1"), check("good", "echo fine")], dir)
       assert.deepEqual(results.map((result) => result.code), [1, 0])
       assert.match(readFileSync(results[1]?.file ?? "", "utf8"), /fine/)
-      const report = { changed: [], notRun: [], results, tree: [] }
+      const report = { approval: [], changed: [], notRun: [], results, tree: [] }
       assert.equal(passed(report), false)
       assert.match(formatReport(report), /- bad: failed \(exit 1\) \(.+\)\n {4}broken\n- good: passed/)
     })
@@ -257,7 +259,7 @@ void describe("running checks", () => {
       )
       const changed = treeChanges(before, readTree(repo.dir))
       assert.deepEqual(changed, ["src/app.ts"])
-      assert.equal(passed({ changed, notRun: [], results, tree: before.status }), false)
+      assert.equal(passed({ approval: [], changed, notRun: [], results, tree: before.status }), false)
     } finally {
       repo.remove()
     }
@@ -430,5 +432,57 @@ void describe("check:task command", () => {
     })
     assert.equal(result.status, 2)
     assert.match(result.stderr, /^usage: pnpm check:task --base <rev>/)
+  })
+})
+
+void describe("approval notice", () => {
+  void it("picks the paths that configure a check and ignores the rest", () => {
+    const configuring = [
+      "eslint.config.js",
+      "packages/x/eslint.config.js",
+      "eslint.effect.js",
+      "tsconfig.json",
+      "packages/x/tsconfig.build.json",
+      ".fallowrc.json",
+      ".fallowrc.shared.json",
+      "package.json",
+      ".husky/pre-commit",
+      ".github/workflows/ci.yml",
+      ".claude/settings.json",
+      "dprint.json",
+      ".gherkin-lintrc",
+      "lint-staged.config.js"
+    ]
+    const others = ["docs/a.md", "scripts/a.ts", "packages/x/src/tsconfig-helper.ts"]
+    assert.deepEqual(pathsNeedingApproval([...others, ...configuring]), configuring)
+    assert.deepEqual(pathsNeedingApproval(others), [])
+  })
+
+  void it("prints the line with the paths, or none", () => {
+    const base = { changed: [], notRun: [], results: [], tree: [] }
+    assert.match(
+      formatReport({ ...base, approval: ["tsconfig.json", "dprint.json"] }),
+      /^Needs a person's approval: tsconfig\.json, dprint\.json \(configures a check\)$/m
+    )
+    assert.match(formatReport({ ...base, approval: [] }), /^Needs a person's approval: none$/m)
+  })
+
+  void it("does not change whether the run passed", () => {
+    const results = [{ code: 0, file: "/out/01-x.log", name: "x", output: "" }]
+    assert.equal(passed({ approval: ["tsconfig.json"], changed: [], notRun: [], results, tree: [] }), true)
+  })
+
+  void it("names a changed tsconfig.json and still passes with passing checks", () => {
+    const repo = sampleRepo()
+    const out = mkdtempSync(join(tmpdir(), "check-task-out-"))
+    try {
+      repo.commit("config", { "tsconfig.json": "{}\n" })
+      const { ok, report } = checkTask({ base: "main", cwd: repo.dir, extras: [], out }, ["true"])
+      assert.equal(ok, true)
+      assert.match(report, /^Needs a person's approval: tsconfig\.json \(configures a check\)$/m)
+    } finally {
+      repo.remove()
+      rmSync(out, { force: true, recursive: true })
+    }
   })
 })

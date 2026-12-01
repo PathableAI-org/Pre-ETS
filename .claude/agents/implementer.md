@@ -27,8 +27,8 @@ and stop. Do not guess at scope or design: a question costs the lead one message
   task plainly needs. If the task needs another file, say so in your reply rather than widening the change.
 - Never commit, push, stash, switch branches or rewrite history. Never edit a pull request or issue, and post or record
   nothing.
-- Never add a suppression, as [No check suppressions](../../AGENTS.md#no-check-suppressions) forbids. Fix the cause. If a
-  finding seems to need one, stop and say so.
+- If a finding seems to need a check disabled, stop and say so
+  ([No check suppressions](../../AGENTS.md#no-check-suppressions)).
 - Do not edit guardrail files (`.claude/`, `.agents/skills/`, check configuration, `docs/engineering/`, the root
   `package.json`) unless the brief names them.
 - Run the app only when `app` is yes or debugging needs it. Stop everything you started and report it.

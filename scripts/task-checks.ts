@@ -6,6 +6,7 @@ import { mkdirSync, mkdtempSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 
+import { pathsNeedingApproval } from "./task-checks/approval.ts"
 import { changedPaths, markdownFiles, readPackages, readTree, treeChanges } from "./task-checks/changes.ts"
 import { buildChecks, existingPaths } from "./task-checks/plan.ts"
 import { formatReport, passed, runChecks } from "./task-checks/run.ts"
@@ -44,10 +45,17 @@ export const checkTask = (
   })
   const before = readTree(cwd)
   const results = runChecks(buildChecks(cwd, selection.checks, changed, markdownFiles(cwd)), outputDirectory(out))
-  const report = { changed: treeChanges(before, readTree(cwd)), notRun: selection.notRun, results, tree: before.status }
+  const report = {
+    approval: pathsNeedingApproval(changed),
+    changed: treeChanges(before, readTree(cwd)),
+    notRun: selection.notRun,
+    results,
+    tree: before.status
+  }
   return { ok: passed(report), report: formatReport(report) }
 }
 
+export { pathsNeedingApproval } from "./task-checks/approval.ts"
 export { changedPaths, markdownFiles, readTree, treeChanges } from "./task-checks/changes.ts"
 export { checkLinks } from "./task-checks/links.ts"
 export { formatReport, passed, runChecks, shellOutcome } from "./task-checks/run.ts"

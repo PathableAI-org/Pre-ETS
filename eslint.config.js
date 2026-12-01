@@ -51,6 +51,8 @@ const restrictedSyntax = [
 ]
 
 export default defineConfig([
+  // Refuses ESLint inline configuration comments; every lint script runs with --max-warnings=0.
+  { linterOptions: { noInlineConfig: true } },
   globalIgnores([
     "**/node_modules/**",
     "**/dist/**",
@@ -65,7 +67,9 @@ export default defineConfig([
     files: ["**/*.{js,mjs,cjs,ts,tsx}"],
     languageOptions: { globals: globals.node },
     rules: {
-      "no-console": "error"
+      "no-console": "error",
+      // Refuses the Fallow and Effect suppression directives (AGENTS.md#no-check-suppressions).
+      "no-warning-comments": ["error", { location: "anywhere", terms: ["fallow-ignore", "@effect-diagnostics"] }]
     }
   },
   {
@@ -112,5 +116,17 @@ export default defineConfig([
       "no-restricted-syntax": ["error", ...restrictedSyntax]
     }
   },
-  ...effectConventions
+  ...effectConventions,
+  {
+    // Refuses TypeScript suppression comments in every source file. Last, so no preset's options replace it.
+    files: ["**/*.{js,mjs,cjs,ts,tsx}"],
+    plugins: { "@typescript-eslint": tseslint.plugin },
+    rules: {
+      "@typescript-eslint/ban-ts-comment": ["error", {
+        "ts-expect-error": true,
+        "ts-ignore": true,
+        "ts-nocheck": true
+      }]
+    }
+  }
 ])
