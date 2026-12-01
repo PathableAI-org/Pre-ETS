@@ -228,7 +228,7 @@ implementer.
 
 ## Stop points
 
-The lead session stops, notifies the person and waits at these points:
+The lead session stops, notifies the person (or its [caller](#callers)) and waits at these points:
 
 - The pull request is ready for review. A person reviews and approves every pull request, and merges it or asks the
   lead to. The person's approval is the only gate.
@@ -255,6 +255,21 @@ floor that rises between rounds. A delivery-scope or requirement discovery and a
 Approval reaches the lead session as the person's message or an approving review on the pull request. The lead merges
 only when a person has asked it to, after approving the current head, as [Merge timing](git-workflow.md#merge-timing)
 allows, and never enables auto-merge.
+
+## Callers
+
+A lead is usually started by a person in its conversation. A **caller** is another session or a workflow that starts the
+lead, handing it the task file (or the text to write it from) and the command, with no person in the lead's
+conversation.
+
+With a caller, everything the loop sends to the person goes to the caller: the reviewer list at Start, each stop point
+with its open findings and options, the notifications and the hand-off. The lead sends them by the channel it was
+started through (in a cloud child session, a message to the parent session) and waits for the caller's answer as it
+would for the person's.
+
+What only a person decides stays a person's: confirming the task file or a change to it, approving the pull request and
+asking for a merge. A caller relays the person's answer and never gives one itself, and the lead never treats a
+caller's own judgment as the person's. Where a person is in the conversation, "the person" means that person.
 
 ## Defects found along the way
 

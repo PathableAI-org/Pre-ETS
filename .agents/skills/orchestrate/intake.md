@@ -1,7 +1,9 @@
 # Intake
 
 Turn what the person handed you into a confirmed [task file](task-file.md). Intake runs in the session the person is
-talking to, before the loop, and only when you were not handed a confirmed task file. It builds nothing.
+talking to, before the loop, and only when you were not handed a confirmed task file. It builds nothing. When a
+[caller](../../../docs/engineering/orchestration.md#callers) started you, send your interview questions to it; it
+relays them to its person.
 
 1. **Fill from the source.** Copy text word for word, or name the document that holds it. Never summarize or reword.
    - **A delivery issue**, or a child of one: read it with `gh api repos/{owner}/{repo}/issues/<n>`, and its parent
@@ -40,6 +42,4 @@ talking to, before the loop, and only when you were not handed a confirmed task 
    On yes, set `confirmed` to the person and the date. This is the only stop before the build; a change they ask for
    is shown again in full.
 6. **Start the loop** with the file as its only input, [Start](SKILL.md#start): in this session when intake was
-   short, otherwise in a fresh context (a new conversation in this clone, or a child session) given only
-   `/orchestrate <path>`. A session in another clone cannot read the path, so give it the file's text to write there
-   first. Never pass the interview.
+   short, otherwise in a fresh context, as [fresh-context.md](fresh-context.md#starter) sets out.

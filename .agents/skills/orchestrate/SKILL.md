@@ -1,12 +1,22 @@
 ---
 name: orchestrate
 description: Lead one Pre-ETS task through local implementation, the reviews and verification its risk requires, and one pull request opened ready for a person to review and merge.
+argument-hint: <task file path | issue number or URL | task-source reference | "prose goal">
 ---
 
 # Lead a task
 
-Your input is one confirmed [task file](task-file.md). Handed anything else (an issue number, a task from a task
-source, a prose goal), run [intake](intake.md) first. A workflow that hands you a confirmed file skips intake.
+Your argument is one of these:
+
+- a path to a [task file](task-file.md) with `confirmed` set: go to [Start](#start);
+- a path to a task file with `confirmed` empty, an issue number (`#123`) or URL, a
+  [task-source reference](../../../docs/engineering/git-workflow.md#task-sources) such as
+  `spec-kit 012-idle-timeout slice 2`, or quoted prose: run [intake](intake.md) first;
+- nothing: ask whoever started you.
+
+Where these files say "the person", a lead started by a caller with no person in its conversation reports to and waits
+on the caller, as [Callers](../../../docs/engineering/orchestration.md#callers) defines. In a fresh context, check
+that this skill's files and the agent types are available; if not, read [fresh-context.md](fresh-context.md).
 
 Do not read the owning documents whole. Before you start, read [Task file](../../../docs/engineering/orchestration.md#task-file)
 and the sections under [Boundaries](#boundaries); follow every other link when its step comes up.
@@ -58,8 +68,8 @@ and [each role's model and effort and when it steps up](../../../docs/engineerin
      commit all of it: send a change you do not accept back to the implementer as a failure. Every review then treats
      that code as yours.
 2. **Review round.** Nothing is pushed yet. First run
-   `pnpm classify --base <base SHA> --head <local head SHA> --requirements <IDs>` and paste its output in the round
-   summary. Then start the reviewers in the classifier's `required` list, plus any that a value you raised
+   `pnpm classify --base <base SHA> --head <local head SHA> --requirements <IDs>`, leaving out `--requirements` when
+   `requirements` is `none`, and paste its output in the round summary. Then start the reviewers in the classifier's `required` list, plus any that a value you raised
    requires, minus the verifier with `no-behavior: yes` and plus the `added-reviewers` (when the rise needs claims or
    plan-held items the task file lacks, first stop for them as Start step 1 says), each in a fresh context with only its [request fields](review.md#requests):
    - the `code-reviewer`, the `scope-reviewer`, and the `security-reviewer` and `architecture-reviewer` when required,
