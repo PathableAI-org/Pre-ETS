@@ -10,7 +10,7 @@ approved contract, with no limitations. Policy: docs/engineering/git-workflow.md
 ## Review objective
 
 One-pull-request change, usually a task run through the orchestration loop (docs/engineering/orchestration.md).
-Approval means the change delivers the task's outcome inside its scope. Open stacks use their phase templates.
+Approval means the change delivers the task's outcome inside its scope.
 
 ## Risk
 
@@ -34,7 +34,7 @@ docs/engineering/git-workflow.md, "Visual review". -->
 
 ## Evidence
 
-<!-- Fixed format, line for line: docs/engineering/orchestration.md, "Evidence section". The lead fills it from the final round. For one-pull-request work outside the loop under the legacy rules: a fix or no-behavior change that needs no verifier replaces the loop lines with the tests that cover the change; a verifier-required fix keeps its numbered claims V-001, V-002, and so on, each with its observation and evidence channel, as docs/engineering/verification-harness.md "Verification by risk" requires, in the Claims table below. -->
+<!-- Fixed format, line for line: docs/engineering/orchestration.md, "Evidence section". The lead fills it from the final round. -->
 
 Risk: floors R? B? D?, required: <reviewers>
 Checker: final pass green on <short SHA>

@@ -31,17 +31,12 @@ Review the implementation against the approved specification and engineering pla
   data class from the
   [verification telemetry conventions](../../docs/observability.md#verification-telemetry-conventions), and durable
   tests that assert telemetry output.
-- The slice's `quickstart.md` execution results are generated from the verifier's report note by
-  `pnpm verify:render`. Flag results that were edited by hand or that disagree with the pull request body's verified
-  SHA and run UUID.
-- For a delivery-issue implementation slice, check the pull request against the
-  [verification gate](../../.agents/skills/orchestrate-stack/references/legacy-verification-harness.md#gate-and-escalation): it names its `plan.md`
-  slice and the verified SHA and summarizes that slice's verification report. Flag a missing or unusable assigned
-  telemetry row, a full claim that is not `established`, a `not established` or `blocked` result without an
-  approved limitation (the slice cannot create one), any change after the verified SHA other than `quickstart.md`
-  execution results, and a slice well over 15 hand-written files without a stated reason. A single pull request
-  that the [Git workflow](../../docs/engineering/git-workflow.md#implementation-slices) exempts from the stack
-  needs no slice; check that it says why the stack does not apply. A verifier-required fix still needs a verification report.
+- For a delivery-issue implementation pull request, check the Evidence section against
+  [Orchestration](../../docs/engineering/orchestration.md#evidence-section): it carries the findings table and the
+  classifier block, and a Claims table when the verifier ran. Flag every claim that is not `established`, every
+  approved telemetry row that is not `present`, any limitation the pull request introduces, and a pull request well over
+  20 counted files without a stated reason
+  ([Verification by risk](../../docs/engineering/verification-harness.md#verification-by-risk)).
 - A planned `quickstart.md` procedure is not defective because it has not yet been executed. On an implementation
   review, identify evidence the pull request claims but does not show.
 - Do not treat a Copilot suggestion as approval to change an accepted requirement, delivery slice, or public contract.

@@ -23,13 +23,6 @@
       "Bash(pnpm check:changes)",
       "Bash(pnpm test:bdd:dry)",
       "Bash(pnpm test:tooling)",
-      "Bash(pnpm verify:gate)",
-      "Bash(pnpm verify:request *)",
-      "Bash(pnpm verify:show)",
-      "Bash(pnpm verify:show *)",
-      "Bash(pnpm verify:render)",
-      "Bash(pnpm notes:sync)",
-      "Bash(pnpm notes:sync *)",
       "Bash(pnpm test *)",
       "Bash(pnpm test:unit *)",
       "Bash(pnpm test:integration *)",
@@ -107,20 +100,6 @@
       "Read(.env)",
       "Read(.env.*)",
       "Read(!.env.example)"
-    ]
-  },
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Bash|mcp__github__update_pull_request|mcp__github__create_pull_request",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/pr-ready-hook.ts\"",
-            "timeout": 60
-          }
-        ]
-      }
     ]
   }
 }

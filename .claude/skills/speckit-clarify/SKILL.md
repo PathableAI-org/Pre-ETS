@@ -41,7 +41,7 @@ within that authorized scope.
 
 The readiness result covers both feature artifacts. When the behavioral contract and
 feature verification obligations are sufficiently clear, hand the specification branch
-to `$speckit-stack` for its pull request. Do not start `$speckit-plan` on that branch.
+to the orchestration loop for its pull request. Do not start `$speckit-plan` on that branch.
 
 
 ## User Input
@@ -332,4 +332,4 @@ Report completion (after questioning loop ends or early termination):
 Report whether `spec.md` and `verification.md` remain aligned, identify any authority
 blocker separately from ordinary clarification coverage, and never describe a proposed
 source change as already approved. Clarification remains on the specification pull
-request. The next step is `$speckit-stack`, not `$speckit-plan` on this branch.
+request. The next step is the orchestration loop, not `$speckit-plan` on this branch.

@@ -1,7 +1,7 @@
 # Pre-ETS slice-scoped implementation
 
 Apply these rules throughout the wrapped implementation workflow. They limit one run to one implementation
-slice from `plan.md`, as described in `docs/engineering/git-workflow.md#implementation-slices`.
+slice from `plan.md`, as described in the plan's slice list.
 
 ## Resolve the current slice
 
@@ -42,10 +42,11 @@ pull request body.
 ## Verification handoff and stop
 
 The slice ends with its verification-handoff tasks from `tasks.md`: run the repository checks, commit, and push the
-slice as a draft pull request; request verification as described in `.agents/skills/orchestrate-stack/references/legacy-verification-harness.md`;
-then address the report, repeat verification as needed, and record the final report in `quickstart.md` and the
-pull request. Wait for each report before continuing. Do not proceed while a requested report is outstanding.
-The slice passes only when the report meets the gate in `.agents/skills/orchestrate-stack/references/legacy-verification-harness.md#gate-and-escalation`.
+slice as a draft pull request; verification and review run through the orchestration loop
+([Orchestration](../../../../docs/engineering/orchestration.md));
+then address the findings and record the final results in `quickstart.md` and the
+pull request. Wait for each review before continuing. Do not proceed while a requested review is outstanding.
+The slice passes when the loop's reviews are clean and the person approves.
 A result that needs a limitation not already approved in `verification.md` or `plan.md` is a correction for the
 owning phase; stop and report it rather than naming a new limitation in the pull request.
 

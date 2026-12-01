@@ -1,21 +1,17 @@
 # Git and pull request workflow
 
-This guide tells humans and agents how to branch, review, and merge Spec Kit work on a delivery issue.
-A pull request should carry one decision a reviewer can accept without also settling an unrelated decision.
-Line count is not the measure. A long specification can be easier to review than a short change that mixes
-product scope, architecture, and implementation. Implementation also has a size limit, described under
-[Implementation slices](#implementation-slices), because a reviewer cannot hold a large implementation diff at once.
+This guide tells humans and agents how to branch, review, and merge work on a delivery issue. A pull request should
+carry one decision a reviewer can accept without also settling an unrelated decision. Line count is not the measure.
+A long specification can be easier to review than a short change that mixes product scope, architecture, and
+implementation.
 
 A pull request run through the [orchestration loop](orchestration.md) aims at about 10 counted files and about 20 at
 most. Hand-written files count; mechanical edits such as renames and import-line updates do not. Above about 20 the
-lead proposes a split. Implementation slices of open stacks keep their own rule below.
+lead proposes a split.
 
 Accepted requirements and approved delivery plans stay authoritative. Spec Kit must not silently change them.
 [Testing as evidence](testing/README.md) stays the authority for choosing and judging evidence. This guide owns
 the Git and review boundaries around those processes.
-
-Use the `speckit-stack` skill for the commands. It is project-owned and uses GitHub stacked pull requests through
-the `gh stack` extension. Do not add another stack manager or a custom Git orchestrator.
 
 ## Risk
 
@@ -62,9 +58,8 @@ lowers a value below its floor. Rerun the classifier on every review round and p
 
 ### Required reviewers
 
-These reviewers run in [Orchestration](orchestration.md)'s subagent loop, which new tasks use. Open stacks use the
-[process row](#process-by-risk) below and orchestrate-stack's
-[legacy reference](../../.agents/skills/orchestrate-stack/references/legacy-orchestration.md). In the loop the code reviewer and the scope reviewer always run, and the others run on the final values:
+In the [orchestration loop](orchestration.md) the code reviewer and the scope reviewer always run, and the others run
+on the final values:
 
 | Reviewer     | Runs when                                                                                                            |
 | ------------ | -------------------------------------------------------------------------------------------------------------------- |
@@ -78,22 +73,13 @@ those run too.
 
 ### Process by risk
 
-A task run through the loop is one pull request, whatever its row. The rows below set the stack shape only for stacks
-opened before the loop and stacks the person approves.
-
-Work whose final values are R3, B3, D2 or D3, or a regulatory attribute other than `none` is **verifier-required**
-work. In the current process, other behavior's slices also get a verification report, without telemetry, as the
-table says.
-
-| Risk                                                               | New behavior or contract                                                                                                                                              | Fix inside an approved contract                                                                                    |
-| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Verifier required                                                  | A specification pull request, an engineering-plan pull request with a telemetry contract, and verified implementation slices, as in [the full stack](#the-full-stack) | One pull request that [numbers its claims](verification-harness.md#verification-by-risk) for a verification report |
-| Other behavior                                                     | One combined specification-and-plan pull request without a telemetry contract, then verified implementation slices, as in [the combined stack](#the-combined-stack)   | One pull request with normal CI, naming the tests that cover the fix                                               |
-| No behavior: refactors, tooling, documentation, dependency updates | Not applicable: new behavior is one of the rows above                                                                                                                 | One pull request with normal CI. No `verification.md` and no verification report                                   |
-
-[The verification harness](verification-harness.md#verification-by-risk) owns what `verification.md` contains and
-what the verifier does for each row. Requirements and delivery-plan changes are not classified. They use their own
-workflows and land on `main` directly.
+A task run through the loop is one pull request, whatever its risk. Risk decides the reviewers, listed under
+[Required reviewers](#required-reviewers), and the evidence. Work whose final values are R3, B3, D2 or D3, or a
+regulatory attribute other than `none` is **verifier-required** work, and its claims get a verification report.
+[The verification harness](verification-harness.md#verification-by-risk) owns what the evidence contains and what the
+verifier does for each case. Work with no behavior, such as refactors, tooling, documentation, and dependency
+updates, uses normal CI and no verification report. Requirements and delivery-plan changes are not classified. They
+use their own workflows and land on `main` directly.
 
 Pull requests and issues opened before the matrix use tiers. Read **High** as verifier-required,
 **Standard** as other behavior, and **Light** as no behavior.
@@ -114,134 +100,48 @@ Pull requests and issues opened before the matrix use tiers. Read **High** as ve
   - Regulatory: PREETS-HIPAA-004 (Regulatory), PREETS-SESSION-002 (Security)
   ```
 
-- In a task run through the loop, raising a value, or a floor that rises between rounds, is not a correction. It
-  triggers the approval stop only when it needs new claims or plan-held items (for example the verifier becomes
-  required, or a new telemetry attribute), which the person approves before they are implemented; otherwise the lead
-  adds the reviewers it requires to the next round and records it. The corrections path below applies to
-  stacks.
-- Anyone, including an agent, may raise a value at any phase by recording the reason in the issue, or in the pull
-  request when there is no issue. Approved phases stay approved. Add what the higher value requires through the
-  [corrections](#corrections) path before the next phase starts, for example a corrective plan pull request that adds
-  the telemetry contract.
+- Raising a value, or a floor that rises between rounds, is not a correction. It triggers the approval stop only when
+  it needs new claims or plan-held items (for example the verifier becomes required, or a new telemetry attribute),
+  which the person approves before they are implemented; otherwise the lead adds the reviewers it requires to the next
+  round and records it.
+- Anyone, including an agent, may raise a value by recording the reason in the issue, or in the pull request when
+  there is no issue.
 - No one lowers a value below its floor. Changing a floor means changing `risk-paths.json` in its own pull request. A
   regulatory attribute cannot be set aside that way; it needs a feature-specific exception under the
   [constitution's governance](../../.specify/memory/constitution.md#governance).
-- Risk is recorded in the Risk section, not a label. The one exception is temporary: a verifier-required fix run under the legacy rules
-  still carries the legacy `risk:high` label, because the ready hook's
-  [fix gate](../../.agents/skills/orchestrate-stack/references/legacy-verification-harness.md#gate-and-escalation) recognizes a fix by it until that hook retires. No other
-  `risk:` label is applied, and pull requests from the loop carry none.
-
-## When to open a stack
-
-### The full stack
-
-Verifier-required work that adds behavior uses a specification pull request, an engineering-plan pull request, and one
-or more implementation-slice pull requests:
-
-| Pull request         | Reviewer                        | Typical artifacts                                                                                     | Approval means                                                           |
-| -------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| Specification        | Stakeholder or product reviewer | `spec.md`, `verification.md`, specification checklist                                                 | Expectations, observations, and verification obligations are defined     |
-| Engineering plan     | Architect or technical reviewer | `plan.md`, `contracts/modules.md`, `contracts/telemetry.md`, `quickstart.md`, supporting design notes | The architecture, telemetry, and slices are a fit for that specification |
-| Implementation slice | Engineer or quality reviewer    | Code, instrumentation, tests, evidence for one planned slice                                          | The slice matches the approved specification and plan                    |
-
-The specification pull request does not introduce module structure, public types, or telemetry names. The plan does
-not redefine acceptance criteria. Tasks belong on the first implementation branch, after the plan is approved, and
-are not a separate gate. [The verification harness](verification-harness.md) describes how telemetry is planned and
-how each slice is verified.
-
-Verifier-required work combines specification and plan only as the maintainer's explicit review choice for a small, coherent
-feature. Record that choice in the pull request body. Do not collapse gates only to avoid a pull request.
-
-### The combined stack
-
-Other behavior puts `spec.md`, `verification.md`, the specification checklist, `plan.md`, `contracts/modules.md`,
-and `quickstart.md` in one pull request on the specification branch, using the specification template. Approval
-means both that the expectations are defined and that the architecture and slices fit them. The plan has no
-`contracts/telemetry.md`. A claim that needs server or browser telemetry needs the verifier, so the work is verifier-required.
-Implementation slices follow as in the full stack, starting at `{number}-{slug}-impl` on top of the specification
-branch.
-
-### Implementation slices
-
-The engineering plan divides implementation into slices. Each slice is one pull request in the stack:
-
-- **One decision.** A reviewer can accept the slice without also accepting a later one.
-- **About 15 changed files at most.** Count hand-written files. Lockfile changes and generated output are listed
-  separately. When no coherent stopping point exists below that size, the plan and the pull request body say why.
-  Do not split a single decision across pull requests only to meet the number.
-- **Vertical.** Each slice passes CI, `pnpm check:unused`, and `pnpm check:health` on its own. A public contract
-  lands with its first consumer and its evidence, not ahead of them.
-- **Verified.** A slice is marked ready for review only after the verification agent's latest report passes the
-  [verification gate](../../.agents/skills/orchestrate-stack/references/legacy-verification-harness.md#gate-and-escalation).
-
-If implementation shows that the planned slices cannot meet these rules, change the plan's slices through the
-[corrections](#corrections) path rather than letting one slice grow.
-
-A fix inside an approved contract, and work with no behavior, use one pull request with the
-[change template](../../.github/PULL_REQUEST_TEMPLATE/change.md). Say why a stack does not apply.
+- Risk is recorded in the Risk section, not a label. No `risk:` label is applied.
 
 ## Branches
 
 A task run through the loop branches from current `origin/main` as `<type>/<short-slug>`, using its Conventional Commit
-type.
+type. Do not put the GitHub issue number in the branch name; name the issue in the pull request title and body.
 
-Spec Kit allocates the feature number and creates the specification branch as `{number}-{slug}`. That number must
-match `specs/{number}-{slug}/`. Later branches keep the same number so branch validation still finds that directory:
+Spec Kit allocates the feature number and creates the specification branch as `{number}-{slug}`, and that number must
+match `specs/{number}-{slug}/`. An approved stack's later branches keep the same number so branch validation still
+finds that directory. Before planning, tasks, or implementation, set `SPECIFY_FEATURE_DIRECTORY` to
+`specs/{number}-{slug}`. Spec Kit resolves the feature directory from that variable or from `.specify/feature.json`,
+which is per checkout and not committed. Set the variable again when resuming in another worktree or switching
+features, so a missing or stale `feature.json` cannot point at a different spec.
 
-```text
-main
-  └── 156-distributed-sessions
-        └── 156-distributed-sessions-plan
-              └── 156-distributed-sessions-impl
-                    └── 156-distributed-sessions-impl-<slice>
-```
+## Approved stacks
 
-The first implementation slice uses `{number}-{slug}-impl`. Add each further slice as `{number}-{slug}-impl-<slice>`,
-using the slice ID from `plan.md`. While the predecessor pull request is open,
-create the next branch with `gh stack add` from that branch. After the predecessor has merged, its remote branch
-is deleted and that completed stack cannot be extended. Create the next branch from updated `origin/main`, keep
-the same Spec Kit number and `specs/{number}-{slug}/` directory, and start a new stack with `gh stack init`. Do
-not call `speckit.git.feature` for either path, and do not put the GitHub issue number in the branch name. Issue
-numbers and Spec Kit numbers are different sequences. Name the issue in the pull request title and body.
-
-Before planning, tasks, or implementation, set `SPECIFY_FEATURE_DIRECTORY` to `specs/{number}-{slug}`. Spec Kit
-resolves the feature directory from that variable or from `.specify/feature.json`. That file is per checkout and
-is not committed. The branch name does not select the directory. Set the variable again when resuming in another
-worktree or switching features, so a missing or stale `feature.json` cannot point at a different spec.
-
-Each pull request targets the branch immediately below it. `gh stack submit` links them so reviewers see that
-layer's diff. GitHub still evaluates `main`'s rules for every layer. The final path segment must start with the
-Spec Kit number. Names such as `feature/<issue>/spec` fail that check.
-
-Clarification stays on the specification branch. Planning starts only on the plan branch. Task generation and
-implementation start only on an implementation branch.
+A stack is used only with the person's approval, mainly to isolate generated or vendored churn from the change that
+needs it. Each pull request targets the one below it, so a reviewer sees that layer's diff, and the pull requests are
+linked with the stacks REST API (see [Working without GraphQL](#working-without-graphql-cloud-sessions)). Each goes
+through the [orchestration loop](orchestration.md) like any other pull request. Merge only after the person approves
+and explicitly asks for it. Merging a stacked pull request also merges every open pull request below it, so those need
+the same approval.
 
 ## Merge timing
 
-Merge each phase after it is approved. GitHub squash-merges one commit per pull request onto `main`, deletes the
-merged branch, and rebases the remaining stack. Approved artifacts are then available on `main`, and later
-corrections are new commits rather than silent edits to an open predecessor.
-
-Keep the rest of the stack open in these cases:
-
-- An upper branch has uncommitted work, or another worktree has it checked out. Merging the lower pull request makes GitHub rewrite the upper branch.
-- The plan depends on a feasibility check that is already in progress. Merge the plan when that check supports the contract.
-- The author recorded an explicit decision to combine gates.
-
-An agent merges a phase only when a person has approved it and explicitly asked for the merge. Merging a stacked
-phase also merges every open phase below it, so those phases need the same approval. Passing checks and Copilot
-comments do not approve a pull request. Before that merge, every upper branch in the stack must be pushed and its
-worktree clean. After GitHub rebases the remaining branches, fetch and match those remote branches. Do not replay
-the pre-rebase commits on top.
-
-Merge a native stack with `gh stack merge --squash`. A specification that is still the only pull request, and a
-one-pull-request change, are not a native stack. Merge those with `gh pr merge --squash`. Where GraphQL is blocked,
-use the merge routes in [Working without GraphQL](#working-without-graphql-cloud-sessions).
+An agent merges a pull request only when a person has approved it and explicitly asked for the merge. Passing checks
+and Copilot comments do not approve a pull request. Merge with `gh pr merge --squash`, or with the merge routes in
+[Working without GraphQL](#working-without-graphql-cloud-sessions) where GraphQL is blocked.
 
 The repository squash-merges with the pull request title as the commit subject and a blank body. The title is the
 durable history. Put the rationale in the specification, plan, and evidence files. Two repository settings are
 recommended and are not in force: store the pull request body as the squash message, and require one human approval
-while dismissing stale reviews. Native stack rebases keep approval when the diff is unchanged.
+while dismissing stale reviews.
 
 ## Commits and pull request text
 
@@ -363,14 +263,9 @@ images in the pull request body through GitHub's web editor instead. Never commi
 Human review is the approval. Copilot advice is input to that review.
 
 A pull request from the loop opens ready for review, because its reviews are done before it is pushed. Mark it draft
-before a series of intermediate pushes such as CI fixes, then ready again once.
-
-Keep a pull request in draft until that phase has passed its local checks and is ready for one review. An
-implementation slice also needs a verification report first, and for work with behavior a
-[code review](../../.agents/skills/orchestrate-stack/references/legacy-code-review.md#gate-and-escalation) with no open blocking finding. The
-organization requests a Copilot review on every push to a non-draft pull request, including stacked layers, and
-skips drafts. Mark a pull request draft again before a series of intermediate pushes, then mark it ready once.
-Use the repository's Balanced review effort. Do not request a fresh review for a push that does not change a decision.
+before a series of intermediate pushes such as CI fixes, then ready again once. The organization requests a Copilot
+review on every push to a non-draft pull request and skips drafts. Use the repository's Balanced review effort. Do not
+request a fresh review for a push that does not change a decision.
 
 Path-scoped instructions in `.github/instructions/` set the review lens:
 
@@ -389,7 +284,7 @@ the authority for whether the pull request can merge.
 
 ## Checks
 
-`main` requires these check names on every pull request in a stack:
+`main` requires these check names on every pull request:
 
 - `CI / Quality`
 - `CI / Build`
@@ -400,8 +295,7 @@ job still succeeds. Do not add a phase-specific required check. A workflow that 
 pending. Do not add a structural validator for generated Spec Kit documents.
 
 Requirements BDD stays on its nightly `main` run. An implementation pull request records the BDD command and result
-it actually ran. Stacked pull requests run the existing workflows once per layer. Rebasing cancels in-progress runs
-and starts them again, so do not restack unless the parent actually changed.
+it actually ran.
 
 This is a public repository. Standard GitHub-hosted runner minutes are free. Copilot reviews spend AI credits, which
 are not covered by that allowance. A Balanced review is the expensive part of an otherwise cheap documentation pull
@@ -409,49 +303,15 @@ request. Drafts and single review checkpoints are the cost control.
 
 ## Corrections
 
-Change the earliest phase that owns the decision.
+Change the earliest owning decision. A correction to an algorithm or private implementation is an implementation
+change. A public signature, error contract, module boundary, telemetry contract row, or acceptance criterion belongs to
+the plan or specification that owns it. A delivery-slice scope or accepted requirement belongs to the delivery-planning
+or requirements workflow; stop the affected feature work.
 
-| Discovery                                            | Owner                                                       |
-| ---------------------------------------------------- | ----------------------------------------------------------- |
-| Algorithm or private implementation                  | Implementation                                              |
-| Public signature, error contract, or module boundary | Engineering plan                                            |
-| Telemetry contract row or implementation slice       | Engineering plan                                            |
-| Acceptance, observation, or evidence channel         | Specification                                               |
-| Delivery-slice scope                                 | Delivery-planning workflow. Stop the affected feature work. |
-| Accepted requirement                                 | Requirements workflow. Stop the affected feature work.      |
-
-When the owning pull request is still open, edit that branch, restack the branches above it, inspect each resulting
-diff, rerun the affected checks, and ask for review where a decision changed. Resolve conflicts by keeping unrelated
-work. Stop when the correct resolution is ambiguous. A correction moves upward only by rebasing: never merge the
-lower branch into a branch above it. A merge commit in an upper branch leaves the stack's history non-linear, and a
-later `gh stack rebase --upstack` then rewrites that branch unpredictably. The
-[`speckit-stack` skill](../../.agents/skills/speckit-stack/SKILL.md#restack) gives the rebase commands, including the
-fallback when `gh stack rebase --upstack` cannot be used.
-
-When the owning phase is already on `main`, open a new corrective pull request. Leave the original squash commit in
-history. If the correction is small, merge it first and then rebase the open stack onto `main`. If a review already
-in progress depends on the old decision, insert the correction as the new bottom of that stack so reviewers see it
-before the upper pull request changes. Do not hide the correction inside the implementation branch.
-
-A successful rebase does not renew approval, and by itself does not renew evidence. A slice keeps its verification
-report and code review only when [the gate](../../.agents/skills/orchestrate-stack/references/legacy-verification-harness.md#gate-and-escalation) finds that the diff from
-the verified or reviewed commit to the restacked head changes nothing but the feature's `quickstart.md` execution
-results. That is the case when a lower slice only recorded its results, and never when a correction changed the
-feature's artifacts or any code. Report which decisions changed, which downstream assumptions and public contracts
-are affected, which automated or manual verification must be repeated, and which earlier evidence no longer
-applies.
-
-## Concurrent work and recovery
-
-One worktree owns one branch. Linked worktrees share the `gh stack` catalog in the Git common directory. Before a
-rebase, push, or merge, list worktrees and refuse branches checked out elsewhere or left dirty by another agent.
-`gh stack` enforces that for its own commands. Its lock does not cover a raw rebase or `git push --force`. Use
-`gh stack push`, which updates each branch with `--force-with-lease`. A rejected lease means the remote moved.
-Fetch and inspect before retrying.
-
-A paused `gh stack rebase` is recovered with `--continue` or `--abort` from the worktree that started it. Abort
-restores the stack to its pre-rebase state. Do not hard-reset. The operation is complete only when `gh stack view`
-shows the expected parents and pull request bases.
+When the pull request that owns the decision is still open, fix it through the [orchestration loop](orchestration.md).
+When it is already on `main`, open a corrective pull request and leave the original squash commit in history. Report
+which decisions changed, which downstream assumptions and public contracts are affected, which verification must be
+repeated, and which earlier evidence no longer applies.
 
 ## Artifacts
 
@@ -475,66 +335,34 @@ When later work changes behavior, record the current behavior in `docs/`.
 | Critique transcripts                                        | Do not commit new transcripts. The review thread is the record. Transcripts already on `main` stay.            |
 | Temporary probes and raw tool output                        | Do not commit. Summarize meaningful evidence with its conditions and limits.                                   |
 
-## Commands agents may use
-
-Install `gh stack` locally with `gh extension install github/gh-stack` when `gh stack --help` is missing. Do not
-commit the extension. Use non-interactive commands: `init`, `add`, `view --json`, `rebase`, `push`, and
-`submit --auto`. `submit --auto` opens drafts. Apply the phase template and title with `gh pr edit`. Do not use
-`gh stack modify` or an interactive submit. The skill separates read-only inspection from rebase, push, and merge.
-Where GitHub GraphQL is blocked, as in Claude Code cloud sessions, use
-[Working without GraphQL](#working-without-graphql-cloud-sessions) for the steps that need it.
-
 ## Working without GraphQL (cloud sessions)
 
 Claude Code cloud sessions reach GitHub's REST API but not GraphQL. The platform proxy answers every GraphQL request
 with HTTP 403, "GitHub GraphQL is not available from Claude Code sessions", and no environment setting allows it.
-`gh stack` uses GraphQL to find a branch's pull request, to create pull requests in `submit`, to mark them ready, to
-disable auto-merge, and to read titles, so those paths fail there. `gh pr` and `gh issue` subcommands fail the same
-way. `gh stack init`, `add`, `rebase`, and `push` are local Git, with `push` updating each branch with
-`--force-with-lease`, and work unchanged. Stacks themselves are a REST API, so the steps that fail have REST or GitHub
-MCP tool replacements. Every gate in this guide applies to them unchanged.
+`gh pr` and `gh issue` subcommands fail the same way, so the steps that need them have REST or GitHub MCP tool
+replacements. Every rule in this guide applies to them unchanged.
 
 **Detect it.** A command fails with that 403, or with another error that names GraphQL. Do not retry it or ask for a
-network change. Use the replacements below for the rest of the session. `gh stack` may also be missing from a new
-session; `pre-ets-setup deps` builds it.
+network change. Use the replacements below for the rest of the session.
 
 **Status.** _Verified_ means the call was made from a cloud session against this repository and returned what the
-table says. _Expected_ means the request shape comes from the `github/gh-stack` source or the proxy's error message
-and has not yet been run from a cloud session: confirm it on first use, then mark it verified here or correct it.
+table says. _Expected_ means the request shape comes from the proxy's error message or GitHub's documentation and has
+not yet been run from a cloud session: confirm it on first use, then mark it verified here or correct it.
 `{owner}/{repo}` is `PathableAI-org/Pre-ETS`; `gh api` fills those placeholders itself.
 
-| Step with GraphQL                                       | Replacement                                                                                                                                                                                                                                                                                                                       | Status                                       |
-| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| `gh stack view --json`                                  | `gh api repos/{owner}/{repo}/stacks` lists stacks, each with `number`, `base.ref`, `open`, and `pull_requests` from bottom to top (`number`, `state`, `draft`, `merged_at`, `head.ref`, `head.sha`). Filter with `gh api "repos/{owner}/{repo}/stacks?pull_request=N"`, or read one with `gh api repos/{owner}/{repo}/stacks/{n}` | Verified                                     |
-| `gh pr view` for draft, base, and review state          | `gh api repos/{owner}/{repo}/pulls/N` (`draft`, `base.ref`, `mergeable_state`, `node_id`) and `gh api repos/{owner}/{repo}/pulls/N/ccr/review_threads`; the MCP tool `pull_request_read` for reviews, comments, and check runs                                                                                                    | Verified for the `gh api` reads              |
-| `gh stack submit --auto`                                | Push the branches, create each pull request with the MCP tool `create_pull_request` as below, then `gh api -X POST repos/{owner}/{repo}/stacks --input -` with `{"pull_requests":[<bottom>, ..., <top>]}`                                                                                                                         | MCP creation in use; stack creation expected |
-| `gh stack submit` after `gh stack add` on an open stack | Create the new pull request as below, then `gh api -X POST repos/{owner}/{repo}/stacks/{n}/add --input -` with `{"pull_requests":[<new numbers only, upward from the current top>]}`                                                                                                                                              | Expected                                     |
-| `gh pr edit` for title, body, or base                   | The MCP tool `update_pull_request` (`title`, `body`, `base`), or `gh api -X PATCH repos/{owner}/{repo}/pulls/N -f base=<branch>`                                                                                                                                                                                                  | MCP in use; `PATCH` expected                 |
-| `gh pr ready`                                           | `gh api -X POST repos/{owner}/{repo}/pulls/N/ccr/ready_for_review`, or the MCP tool `update_pull_request` with `draft: false`                                                                                                                                                                                                     | MCP in use; route expected                   |
-| `gh pr ready --undo`                                    | `gh api -X POST repos/{owner}/{repo}/pulls/N/ccr/convert_to_draft`, or `update_pull_request` with `draft: true`                                                                                                                                                                                                                   | MCP in use; route expected                   |
-| Resolving a review thread                               | The MCP tools `resolve_review_thread` and `unresolve_review_thread`, or `gh api -X POST repos/{owner}/{repo}/pulls/N/ccr/comments/{comment_id}/resolve` (or `/unresolve`)                                                                                                                                                         | Expected                                     |
-| Auto-merge                                              | The MCP tools `enable_pr_auto_merge` and `disable_pr_auto_merge`, or `gh api -X PUT` (enable) or `-X DELETE` (disable) `repos/{owner}/{repo}/pulls/N/ccr/auto_merge`                                                                                                                                                              | Expected                                     |
-| `gh stack merge N --yes --squash`                       | `gh api -X PUT repos/{owner}/{repo}/pulls/N/merge-async --input -` with `{"merge_method":"squash","merge_action":"default"}`, then `gh api repos/{owner}/{repo}/pulls/N/merge-async/{uuid}` with the returned `details.uuid`                                                                                                      | Expected                                     |
-| `gh pr merge N --squash`                                | The MCP tool `merge_pull_request` with `merge_method: squash`                                                                                                                                                                                                                                                                     | Expected                                     |
-| `gh stack unstack`                                      | `gh api -X POST repos/{owner}/{repo}/stacks/{n}/unstack`                                                                                                                                                                                                                                                                          | Expected                                     |
+| Step with GraphQL                              | Replacement                                                                                                                                                                                                                                                                                                                         | Status                                   |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| `gh pr view` for draft, base, and review state | `gh api repos/{owner}/{repo}/pulls/N` (`draft`, `base.ref`, `mergeable_state`, `node_id`) and `gh api repos/{owner}/{repo}/pulls/N/ccr/review_threads`; the MCP tool `pull_request_read` for reviews, comments, and check runs                                                                                                      | Verified for the `gh api` reads          |
+| `gh pr create`                                 | The MCP tool `create_pull_request`                                                                                                                                                                                                                                                                                                  | In use                                   |
+| `gh pr edit` for title, body, or base          | The MCP tool `update_pull_request` (`title`, `body`, `base`), or `gh api -X PATCH repos/{owner}/{repo}/pulls/N -f base=<branch>`                                                                                                                                                                                                    | MCP in use; `PATCH` expected             |
+| `gh pr ready`                                  | `gh api -X POST repos/{owner}/{repo}/pulls/N/ccr/ready_for_review`, or the MCP tool `update_pull_request` with `draft: false`                                                                                                                                                                                                       | MCP in use; route expected               |
+| `gh pr ready --undo`                           | `gh api -X POST repos/{owner}/{repo}/pulls/N/ccr/convert_to_draft`, or `update_pull_request` with `draft: true`                                                                                                                                                                                                                     | MCP in use; route expected               |
+| Resolving a review thread                      | The MCP tools `resolve_review_thread` and `unresolve_review_thread`, or `gh api -X POST repos/{owner}/{repo}/pulls/N/ccr/comments/{comment_id}/resolve` (or `/unresolve`)                                                                                                                                                           | Expected                                 |
+| `gh pr merge N --squash`                       | The MCP tool `merge_pull_request` with `merge_method: squash`, or `gh api -X PUT repos/{owner}/{repo}/pulls/N/merge-async --input -` with `{"merge_method":"squash","merge_action":"default"}`, then `gh api repos/{owner}/{repo}/pulls/N/merge-async/{uuid}` with the returned `details.uuid`                                      | Expected                                 |
+| Linking an approved stack                      | `gh api repos/{owner}/{repo}/stacks` lists stacks. Create one with `gh api -X POST repos/{owner}/{repo}/stacks --input -` and `{"pull_requests":[<bottom>, ..., <top>]}`, or extend an open one with `POST .../stacks/{n}/add` listing only the new pull requests. Check with `gh api "repos/{owner}/{repo}/stacks?pull_request=N"` | Verified for the read; creation expected |
 
-**Open pull requests in order.** Push every branch first: `gh stack push`, or `git push -u origin <branch>` for a new
-branch. Create the pull requests from the bottom up, each as a draft (`draft: true`) whose `base` is the branch
-immediately below it, and `main` for the bottom one. Give each the Conventional Commit title and the matching
-template body from [Commits and pull request text](#commits-and-pull-request-text) when you create it. Then link them:
-create the stack with `POST .../stacks` once two or more open pull requests form an unbroken base-to-head chain, listed
-bottom to top, or extend an open stack with `POST .../stacks/{n}/add`, listing only the new pull requests. A single
-pull request has no native stack. A completed stack cannot be extended; start a new one as [Branches](#branches)
-describes. The work is linked only when `gh api "repos/{owner}/{repo}/stacks?pull_request=N"` shows the expected
-order and every pull request's base is the branch below it.
-
-**Merge.** The merge routes need the same approval as [Merge timing](#merge-timing): a person has approved the phase
-and every open phase below it and has explicitly asked for the merge. Enabling auto-merge is a merge decision too.
-`merge-async` on a stacked pull request merges it and every open layer below it, like `gh stack merge`. `merge_action`
-`default` lets GitHub choose a direct merge or the merge queue; `direct_merge` and `merge_queue` force one. The
-response's `status` is `merged`, `enqueued`, `failed` (with `details.message`), or `pending`. Read the result route
-again later for a pending merge rather than polling in a loop. The repository allows squash merges only. Project
-settings prompt before each merge, auto-merge, and unstack route.
-
-**Ready for review.** The project's ready hook gates the REST route and the MCP update with `draft: false` exactly as it
-gates `gh pr ready`; see [the verification gate](../../.agents/skills/orchestrate-stack/references/legacy-verification-harness.md#gate-and-escalation).
+**Merge.** The merge routes need the same approval as [Merge timing](#merge-timing). `merge-async` on a stacked pull
+request merges it and every open layer below it. `merge_action` `default` lets GitHub choose a direct merge or the
+merge queue; `direct_merge` and `merge_queue` force one. The response's `status` is `merged`, `enqueued`, `failed`
+(with `details.message`), or `pending`. Read the result route again later for a pending merge rather than polling in a
+loop. The repository allows squash merges only. Project settings prompt before each merge and auto-merge route.

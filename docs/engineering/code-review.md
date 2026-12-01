@@ -3,8 +3,7 @@
 The code reviewer is a subagent with a clean context, defined in
 [`.claude/agents/code-reviewer.md`](../../.claude/agents/code-reviewer.md). The lead starts it on local commits, before
 anything is pushed. This document owns its scope and finding format. [Orchestration](orchestration.md) owns when it runs
-and the round. It replaces the review session; the rules for stacks opened before the loop are in the
-[legacy copy](../../.agents/skills/orchestrate-stack/references/legacy-code-review.md).
+and the round.
 
 Lint, typecheck, and Fallow check what tools can check. The code reviewer covers what they cannot: whether the code's
 reasoning holds, whether it follows the ownership rules no tool enforces, and whether its tests would notice a
@@ -77,9 +76,3 @@ The reviewer runs on a stronger model than the implementer, as [Models and effor
 sets. A different model makes blind spots less correlated with the code's author. Its independence also comes from its
 clean context and its input of request fields only: it never sees the lead's description of the change or another
 reviewer's findings.
-
-## Open stacks
-
-A stack opened before the subagent loop keeps the review session, with its git notes, gate and self-reviews. Its rules
-are in the [legacy copy](../../.agents/skills/orchestrate-stack/references/legacy-code-review.md) and the `code-reviewer`
-skill. This guidance retires with `orchestrate-stack`.
