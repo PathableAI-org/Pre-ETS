@@ -2,7 +2,7 @@
  * Moves note entries between clones through pull request comments. Each session keeps its own clone, so a
  * verification report or code review recorded in one clone reaches the others only through GitHub: recording also
  * posts the entry as a marked comment on the pull request, and sync imports marked comments back into the local notes
- * the gate reads. See docs/engineering/code-review.md#storage.
+ * the gate reads. See .agents/skills/orchestrate-stack/references/legacy-code-review.md#storage.
  *
  * Trust: sync imports only comments by the account `gh` is authenticated as, because every session posts as the
  * person who runs it. That is as strong as notes anyone with the clone can write, not stronger: any session or tool

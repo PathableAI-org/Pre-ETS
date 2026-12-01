@@ -5,10 +5,12 @@ description: Act as the verification session for a Pre-ETS implementation stack.
 
 # Verification harness
 
+This skill is for stacks opened before the subagent loop; the loop uses the `verifier` agent.
+
 Follow the [requirements guide](../../../docs/requirements/README.md#public-source-attribution)’s public-source
 attribution rule: never name a specific partner or client in reports, artifacts, or GitHub text.
 
-Read [the verification harness](../../../docs/engineering/verification-harness.md) before the first request. It owns
+Read [the verification harness](../orchestrate-stack/references/legacy-verification-harness.md) before the first request. It owns
 the roles, the request and report shapes, the gate, and escalation. This skill supplies the procedure. Also read the
 [verification telemetry conventions](../../../docs/observability.md#verification-telemetry-conventions) and
 [Testing as evidence](../../../docs/engineering/testing/README.md).

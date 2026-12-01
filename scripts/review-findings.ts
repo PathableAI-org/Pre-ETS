@@ -1,6 +1,6 @@
 /**
  * Code review findings from the reviewer session, stored as git notes on the reviewed SHA, and the review half of
- * the ready gate. See docs/engineering/code-review.md.
+ * the ready gate. See .agents/skills/orchestrate-stack/references/legacy-code-review.md.
  */
 import type { Validated } from "./schema-checks.ts"
 

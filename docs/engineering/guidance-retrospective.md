@@ -18,13 +18,13 @@ A run reads pull requests merged since the previous run's window ended, or in th
 including stacked pull requests merged into their stack's base branch, and excluding dependency updates. From each, it
 reads:
 
-| Source             | What it reads                                                                                                                                                                              |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Review notes       | Each `kind=review` note comment ([Code review storage](code-review.md#storage)): findings by ID, severity, and category, their closures and closure notes, escalations, and the last round |
-| Verification notes | Each `kind=verification` note comment: claim results other than `established`, their limitation IDs, telemetry rows not `present`, forbidden-data findings, and escalations                |
-| Copilot reviews    | Review comments from Copilot on the pull request                                                                                                                                           |
-| Human reviews      | Review comments and requested changes from people, on pull requests whose gates had passed                                                                                                 |
-| Drift issues       | Issues labelled `drift` opened or closed in the window, and the closing reason                                                                                                             |
+| Source             | What it reads                                                                                                                                                                                                                                       |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Review notes       | Each `kind=review` note comment ([Code review storage](../../.agents/skills/orchestrate-stack/references/legacy-code-review.md#storage)): findings by ID, severity, and category, their closures and closure notes, escalations, and the last round |
+| Verification notes | Each `kind=verification` note comment: claim results other than `established`, their limitation IDs, telemetry rows not `present`, forbidden-data findings, and escalations                                                                         |
+| Copilot reviews    | Review comments from Copilot on the pull request                                                                                                                                                                                                    |
+| Human reviews      | Review comments and requested changes from people, on pull requests whose gates had passed                                                                                                                                                          |
+| Drift issues       | Issues labelled `drift` opened or closed in the window, and the closing reason                                                                                                                                                                      |
 
 A note comment counts only when it parses as `pnpm notes:sync` would parse it and its author is the account the run's
 `gh` is authenticated as, the same trust rule sync applies. A finding is counted once per pull request by its `R-nnn`

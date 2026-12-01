@@ -65,6 +65,7 @@ Claims (when the verifier ran):
 | ----- | ------ | -------- | ------ |
 |       |        |          |        |
 
+Telemetry rows:
 Verified SHA:
 Forbidden data observed:
 

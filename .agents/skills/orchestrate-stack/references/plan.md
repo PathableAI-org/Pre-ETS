@@ -17,7 +17,8 @@ Role: `plan`. Verifier-required new behavior only; other-behavior work plans in 
 
 - `{{feature_dir}}/spec.md` and `verification.md` at the approved specification
 - [Git and pull request workflow](docs/engineering/git-workflow.md): implementation slices and branches
-- [Verification harness](docs/engineering/verification-harness.md): telemetry follows verification, and the request
+- [Verification harness](docs/engineering/verification-harness.md#telemetry-follows-verification): telemetry follows verification, and the
+  [request](.agents/skills/orchestrate-stack/references/legacy-verification-harness.md#request)
   generator's slice-table columns (`Full claims`, `Partial claims`, `Quickstart sections`, ID-only)
 - [Observability](docs/observability.md#verification-telemetry-conventions), [Fallow during development](docs/engineering/fallow.md),
   and the owning documents AGENTS.md routes the touched areas to

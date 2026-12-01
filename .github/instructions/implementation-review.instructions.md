@@ -35,7 +35,7 @@ Review the implementation against the approved specification and engineering pla
   `pnpm verify:render`. Flag results that were edited by hand or that disagree with the pull request body's verified
   SHA and run UUID.
 - For a delivery-issue implementation slice, check the pull request against the
-  [verification gate](../../docs/engineering/verification-harness.md#gate-and-escalation): it names its `plan.md`
+  [verification gate](../../.agents/skills/orchestrate-stack/references/legacy-verification-harness.md#gate-and-escalation): it names its `plan.md`
   slice and the verified SHA and summarizes that slice's verification report. Flag a missing or unusable assigned
   telemetry row, a full claim that is not `established`, a `not established` or `blocked` result without an
   approved limitation (the slice cannot create one), any change after the verified SHA other than `quickstart.md`

@@ -35,7 +35,7 @@ From the person, take the task: a delivery issue number, part of one, or quoted 
    [Claims](../../../docs/engineering/orchestration.md#claims) sets: a feature's manual procedure; numbered claims plus
    one per irreversible change when the verifier will be required; and any telemetry rows, client-component reason and
    new public signature. A docs or tooling task with none of these does not stop. At approval write the approved claims
-   to `<scratchpad>/claims-<task>.md`, pass that path in the `claims` field (verifier and scope reviewer only), pass only the procedure section of it
+   to `<scratchpad>/claims-<task>.md`, pass that path in the `claims` field (verifier, scope, code and architecture reviewers only), pass only the procedure section of it
    (its steps and expected observations) in the `procedure` field, and copy the file into the pull request body's
    `Approved claims:` at push. The file lives in your scratchpad until push; when you resume the task in a new session
    without it, ask the person to approve the claims again.
@@ -68,12 +68,10 @@ From the person, take the task: a delivery issue number, part of one, or quoted 
    - when the `verifier` or the `ux-reviewer` is required, or a feature's procedure falls to a checker, first bring up
      the services (`pre-ets-setup services`) and start one instance of the committed head from a detached worktree in
      the background, with the settings in
-     [the verification harness's Environment](../../../docs/engineering/verification-harness.md#environment). Generate one UUID for the instance's lifetime, used as its `service.instance.id` and its Redis key prefix
-     (`preets:verify:<uuid>:`); the Environment section's per-run and per-retry UUID, and its rule that every query
-     filters by `service.instance.id`, do not apply in the loop, where the verifier attributes evidence by its own trace
-     IDs, tenant and user. Seed a
-     separate tenant and test user for each observer. The verifier and the UX reviewer observe that one instance in
-     parallel; concurrent traffic is normal and a verifier retry needs no restart
+     [the verification harness's Environment](../../../docs/engineering/verification-harness.md#environment), which owns
+     the instance's UUID, the host-mode tenants and users and the base instance for `walk base`. The verifier and the
+     UX reviewer observe that one instance in parallel, attributing evidence as
+     [Observation](../../../docs/engineering/verification-harness.md#observation) sets out
      ([Running the head](../../../docs/engineering/orchestration.md#running-the-head)). Only you run the app during
      reviews.
    - the approved manual procedure is run by the verifier when required and walked by the UX reviewer for frontend UI.
@@ -85,7 +83,8 @@ From the person, take the task: a delivery issue number, part of one, or quoted 
    and your answers, plus `since: <sha>`, the commit it reviewed last, so it reviews only what changed. Rerun the
    classifier each round. Repeat steps 2 and 3 until no code, security, architecture, UX or verification finding is
    open as blocking, every scope finding is answered, every advisory finding is fixed or justified, the latest
-   verification reply, when required, reports every claim established, and every procedure check passed. A procedure
+   verification reply, when required, reports every claim established and every approved telemetry row `present`, and
+   every procedure check passed. A telemetry row reported `missing` or `violated` is a blocking verification finding. A procedure
    checker's failure goes through step 1 like any checker failure (fix, fresh checker, then a review round on the fix
    commits). Put accepted fixes in one batch, and never
    start a round for a single advisory fix. At a
@@ -112,11 +111,14 @@ head: <40-character local head SHA>
 round: <n>
 previous: <its own earlier findings with your answers, or none>
 since: <40-character SHA it reviewed last round, or none>
+task: <as for the other reviewers, below>
+claims: <path to the approved claims file, or none>
 ```
 
 Scope reviewer, security reviewer and architecture reviewer: the same fields, plus
 `task: <delivery issue URL or number (a child issue's parent is read from it), and the person's bounded task text quoted verbatim when the task is only part of the issue; with no issue, the task text quoted verbatim>`.
-The scope reviewer also gets `claims: <path to the approved claims file, or none>`.
+The scope reviewer and the architecture reviewer also get `claims: <path to the approved claims file, or none>`; the
+security reviewer gets no `claims`.
 
 UX reviewer:
 
@@ -126,11 +128,13 @@ head: <40-character local head SHA>
 round: <n>
 previous: <its own earlier findings with your answers, or none>
 since: <40-character SHA it reviewed last round, or none>
-app: <URL of the running head>
-credentials: <its own test user>
+app: <URL of the running head, its tenant's host URL>
+tenant: <its tracked realm tenant alias>
+credentials: <its tracked realm user>
 procedure: <the approved manual procedure, for a feature task; or none>
 flows: <the user flows from the task's acceptance criteria, never a change description>
 walk base: <yes only when the task changes an existing flow; otherwise no>
+base app: <URL of an instance you run at the base SHA, when walk base is yes; otherwise none>
 ```
 
 Verifier:
@@ -144,9 +148,10 @@ since: <40-character SHA it reviewed last round, or none>
 claims: <path to the whole claims file>
 procedure: <the procedure section of the claims file (its steps and expected observations), for a feature task; or none>
 app: <URL of the running head>
-tenant: <its own seeded tenant>
-credentials: <its own test user>
+tenant: <its tracked realm tenant alias>
+credentials: <its tracked realm user>
 run instructions changed: <what, or none>
+bdd results: <the checker's result for the claims' BDD tags, or none>
 ```
 
 ## Digest
@@ -203,14 +208,19 @@ branch: <checked-out branch>
 checks: <every check AGENTS.md routes for the changed paths and every check the risk row's evidence requires, as commands in order>
 procedure: <optional: the approved manual procedure, only when no verifier or UX reviewer runs it>
 app: <optional: URL of the running head, with procedure>
-tenant: <optional: its own seeded tenant, with procedure>
-credentials: <optional: its own test user, with procedure>
+tenant: <optional: springfield, with procedure>
+credentials: <optional: verifier, with procedure>
 ```
 
 Pick `checks` from the checks [`AGENTS.md`](../../../AGENTS.md#before-committing) "Before committing" routes for the
 changed paths, plus every check the [risk row](../../../docs/engineering/git-workflow.md#process-by-risk) requires as
-evidence. A slow suite may be split across parallel checkers, each named with its subset; they run together because
-they only read the tree.
+evidence. Include `pnpm test:bdd:tags <tags>` for the scenarios the change affects and, when the verifier is required,
+for the tags of the claims whose channel is requirements BDD. When the request includes BDD tags, bring up the
+services (`pre-ets-setup services`) before that checker runs; the tags run after `pnpm build`. Pass the checker's result for the claims' tags to the
+verifier as `bdd results`. A slow suite other than BDD may be split across parallel checkers, each named with its subset; they run together because
+they only read the tree. BDD runs are never split across checkers: separate invocations write the same report file and
+bypass the suite's own worker coordination, so all BDD tags for a pass go in one checker, run sequentially or in one
+invocation.
 
 Leave out the task, the brief's reasoning, the implementer's reply and any expected result; the procedure's expected
 observations are the one allowed exception. Start a new checker for every

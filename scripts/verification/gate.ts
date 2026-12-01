@@ -2,7 +2,7 @@ import type { ClaimReport, VerificationReport } from "./report.ts"
 import type { VerificationRequest } from "./request.ts"
 
 /**
- * The verification gate from docs/engineering/verification-harness.md#gate-and-escalation, applied to a report and
+ * The verification gate from .agents/skills/orchestrate-stack/references/legacy-verification-harness.md#gate-and-escalation, applied to a report and
  * the request regenerated at the report's verified SHA.
  */
 import { isFixSlice } from "../schema-checks.ts"

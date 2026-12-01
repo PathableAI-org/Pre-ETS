@@ -105,8 +105,14 @@ On first boot, Keycloak imports the tracked realm file
 - Public PKCE clients `springfield-web` and `shelbyville-web`
 - Redirect URIs for static mode (`http://localhost:3000/auth/callback`) and
   host mode (`http://springfield.localhost:3000/auth/callback`,
-  `http://shelbyville.localhost:3000/auth/callback`)
-- Test user `demo` / `demo` (local-only)
+  `http://shelbyville.localhost:3000/auth/callback`), plus the same two hosts on
+  port 3002 (`http://<alias>.localhost:3002/auth/callback`, with matching web
+  origins and post-logout URIs) for the verification harness's `walk base` instance
+- Test user `demo` / `demo` (local-only), for BDD and people
+- Test users for the review agents, `verifier` / `verifier` and
+  `ux-reviewer` / `ux-reviewer` (local-only); the verifier signs in at
+  `springfield.localhost:3000` and the UX reviewer at `shelbyville.localhost:3000`
+  (and `:3002` for the base instance)
 - Test fixture clients `consent-web`, where the provider asks the visitor to grant
   access, and `stale-auth-time-web`, whose ID tokens always report an
   authentication time in 2001
@@ -119,7 +125,8 @@ carry `sub`; only access tokens, which the application does not read, lose it.
 
 Import runs only when the realm is absent. After editing the JSON, recreate the
 Keycloak container (`docker compose up -d --force-recreate keycloak`) or
-`docker compose down` and bring services back up. Restart the frontend after
+`docker compose down` and bring services back up. Keycloak must be recreated for
+realm changes, such as new users or origins, to be imported. Restart the frontend after
 recreate (discovery metadata is cached for the process lifetime).
 
 Documented issuer identity for both the browser and the host-run Next.js
