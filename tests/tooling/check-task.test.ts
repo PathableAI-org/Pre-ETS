@@ -376,6 +376,23 @@ void describe("Markdown structure", () => {
     const targets = ["a", "a-1", "a-1-1"].map((anchor) => `[x](a.md#${anchor})`).join(" ")
     assert.deepEqual(links({ "a.md": text, "b.md": `${targets}\n` }, ["a.md"]), [])
   })
+
+  void it("does not close a fence with a fence line indented four or more spaces", () => {
+    const text = "```\n    ```\n[x](nothing.md)\n```\n"
+    assert.deepEqual(links({ "a.md": text }, ["a.md"]), [])
+  })
+
+  void it("does not open a fence from a fence line inside an indented code block", () => {
+    const text = "para\n\n    ```\n\n[x](nothing.md)\n"
+    assert.deepEqual(links({ "a.md": text }, ["a.md"]), ["a.md:5: nothing.md: file not found"])
+  })
+
+  void it("takes every line of a multi-line Setext heading for its anchor", () => {
+    const b = "[a](a.md#foobar) [b](a.md#bar)\n"
+    assert.deepEqual(links({ "a.md": "Foo\nbar\n===\n", "b.md": b }, ["a.md"]), [
+      "b.md:1: a.md#bar: anchor not found"
+    ])
+  })
 })
 
 void describe("checkTask", () => {
