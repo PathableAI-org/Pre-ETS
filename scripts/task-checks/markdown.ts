@@ -10,7 +10,7 @@ interface Line {
   readonly text: string
 }
 
-const fence = /^ {0,3}(`{3,}|~{3,})/
+const fence = /^\s*(`{3,}|~{3,})/
 
 /** The lines outside fenced code blocks, with their 1-based line numbers. */
 const proseLines = (text: string): readonly Line[] => {
@@ -55,20 +55,42 @@ const slugOf = (headingText: string): string =>
     .replaceAll(/[^\p{L}\p{N} _-]/gu, "")
     .replaceAll(" ", "-")
 
+const underline = /^ {0,3}(?:=+|-+)[ \t]*$/
+const notParagraph = /^ {0,3}(?:#{1,6}(?:\s|$)|>|[-+*]\s|\d+[.)]\s|(?:`{3,}|~{3,}))/
+
+/** The lines after a leading front matter block (`---` on line 1 to the next `---`). */
+const withoutFrontMatter = (lines: readonly Line[]): readonly Line[] => {
+  if (lines[0]?.line !== 1 || lines[0].text.trimEnd() !== "---") return lines
+  const close = lines.findIndex((entry, index) => index > 0 && entry.text.trimEnd() === "---")
+  return close < 0 ? lines : lines.slice(close + 1)
+}
+
+const isParagraph = (line: Line | undefined, next: Line): line is Line =>
+  line?.line === next.line - 1 && line.text.trim() !== "" && !notParagraph.test(line.text)
+  && !underline.test(line.text)
+
+/** Heading texts in order: ATX headings and Setext headings (a paragraph line over `===` or `---`). */
+const headingTexts = (lines: readonly Line[]): readonly string[] =>
+  withoutFrontMatter(lines).flatMap((current, index, all): readonly string[] => {
+    const atx = heading.exec(current.text)?.[1]
+    if (atx !== undefined) return [atx]
+    const above = all[index - 1]
+    return underline.test(current.text) && isParagraph(above, current) ? [above.text.trim()] : []
+  })
+
 const explicitAnchor = /<a\s[^>]*?(?:id|name)=["']([^"']+)["']/gi
 
 /** The anchors a Markdown file offers: heading slugs (repeats get `-1`, `-2`) and explicit `<a id>` or `<a name>`. */
 export const anchorsOf = (text: string): ReadonlySet<string> => {
-  const seen = new Map<string, number>()
   const anchors = new Set<string>()
-  for (const { text: line } of proseLines(text)) {
-    const headingText = heading.exec(line)?.[1]
-    if (headingText !== undefined) {
-      const slug = slugOf(headingText)
-      const count = seen.get(slug) ?? 0
-      seen.set(slug, count + 1)
-      anchors.add(count === 0 ? slug : `${slug}-${String(count)}`)
-    }
+  const lines = proseLines(text)
+  for (const headingText of headingTexts(lines)) {
+    const slug = slugOf(headingText)
+    let candidate = slug
+    for (let count = 1; anchors.has(candidate); count++) candidate = `${slug}-${String(count)}`
+    anchors.add(candidate)
+  }
+  for (const { text: line } of lines) {
     for (const match of line.matchAll(explicitAnchor)) anchors.add((match[1] ?? "").toLowerCase())
   }
   return anchors

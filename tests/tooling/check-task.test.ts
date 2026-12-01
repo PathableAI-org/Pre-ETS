@@ -264,6 +264,36 @@ void describe("running checks", () => {
   })
 })
 
+void describe("non-ASCII paths", () => {
+  void it("reports a dirty non-ASCII file a check edits, with readable Tree lines", () => {
+    const repo = sampleRepo()
+    try {
+      repo.commit("add", { "docs/café.md": "# A\n" })
+      writeFileSync(join(repo.dir, "docs/café.md"), "# B\n")
+      const before = readTree(repo.dir)
+      assert.deepEqual(before.status, [" M docs/café.md"])
+      writeFileSync(join(repo.dir, "docs/café.md"), "# C\n")
+      assert.deepEqual(treeChanges(before, readTree(repo.dir)), ["docs/café.md"])
+      assert.deepEqual(changedPaths(repo.dir, "main"), ["docs/café.md"])
+    } finally {
+      repo.remove()
+    }
+  })
+
+  void it("selects a changed non-ASCII Markdown path for the link check and shows renames readably", () => {
+    const repo = sampleRepo()
+    try {
+      repo.commit("add", { "docs/café.md": "# A\n" })
+      repo.git("mv", "docs/café.md", "docs/thé.md")
+      assert.deepEqual(readTree(repo.dir).status, ["R  docs/café.md -> docs/thé.md"])
+      assert.deepEqual(markdownFiles(repo.dir), ["docs/thé.md"])
+      assert.ok(names(changedPaths(repo.dir, "main")).includes(linkCheckName))
+    } finally {
+      repo.remove()
+    }
+  })
+})
+
 void describe("changed paths", () => {
   void it("lists committed, edited, deleted and untracked paths since the merge base", () => {
     const repo = sampleRepo()
@@ -322,6 +352,26 @@ void describe("Markdown link check", () => {
     assert.deepEqual(links({ "a.md": "[x](gone.md)\n", "b.md": "# H\n# H\n[y](#h-1)\n" }, ["gone.md", "b.md"]), [
       "a.md:1: gone.md: file not found"
     ])
+  })
+})
+
+void describe("Markdown structure", () => {
+  void it("ignores a link in a fence indented four spaces inside a list item", () => {
+    const problems = links({ "a.md": "- item\n\n    ```\n    [x](nothing.md)\n    ```\n" }, ["a.md"])
+    assert.deepEqual(problems, [])
+  })
+
+  void it("takes Setext headings as anchors, not front matter or lists", () => {
+    const text = "---\ntitle: x\n---\nTitle\n=====\n\nSub\n---\n\n- item\n---\n"
+    assert.deepEqual(links({ "a.md": text, "b.md": "[a](a.md#title) [b](a.md#sub) [c](a.md#item)\n" }, ["a.md"]), [
+      "b.md:1: a.md#item: anchor not found"
+    ])
+  })
+
+  void it("reserves every generated slug for repeated headings", () => {
+    const text = "# A\n# A\n# A-1\n"
+    const targets = ["a", "a-1", "a-1-1"].map((anchor) => `[x](a.md#${anchor})`).join(" ")
+    assert.deepEqual(links({ "a.md": text, "b.md": `${targets}\n` }, ["a.md"]), [])
   })
 })
 

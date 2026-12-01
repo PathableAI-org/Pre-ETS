@@ -4,19 +4,22 @@ import { join } from "node:path"
 
 import type { PackageInfo } from "./selection.ts"
 
-import { git, lines, mergeBase } from "../git-access.ts"
+import { git, mergeBase } from "../git-access.ts"
+
+/** The non-empty NUL-delimited fields of `-z` output: raw paths, never C-quoted. */
+const fields = (output: string): readonly string[] => output.split("\0").filter((field) => field.length > 0)
 
 /** Paths changed from the merge base of `base` and HEAD to the working tree, deletions and untracked files included. */
 export const changedPaths = (cwd: string, base: string): readonly string[] => {
   const fork = mergeBase(cwd, base, "HEAD")
-  const tracked = lines(git(cwd, ["diff", "--name-only", "--no-renames", fork]))
-  const untracked = lines(git(cwd, ["ls-files", "--others", "--exclude-standard"]))
+  const tracked = fields(git(cwd, ["diff", "--name-only", "--no-renames", "-z", fork]))
+  const untracked = fields(git(cwd, ["ls-files", "--others", "--exclude-standard", "-z"]))
   return [...new Set([...tracked, ...untracked])].sort()
 }
 
 /** Every Markdown file Git tracks or could track (untracked, not ignored). */
 export const markdownFiles = (cwd: string): readonly string[] =>
-  [...new Set(lines(git(cwd, ["ls-files", "--cached", "--others", "--exclude-standard", "*.md"])))]
+  [...new Set(fields(git(cwd, ["ls-files", "--cached", "--others", "--exclude-standard", "-z", "*.md"])))]
     .filter((path) => existsSync(join(cwd, path))).sort()
 
 interface PackageJson {
@@ -36,31 +39,52 @@ export const readPackages = (cwd: string): readonly PackageInfo[] => {
   })
 }
 
-/** A snapshot of the tree: each `git status --short` line, and a content hash for each listed file. */
+/** A snapshot of the tree: a readable line and a content hash for each path `git status` lists. */
 export interface TreeState {
+  readonly entries: Readonly<Record<string, string>>
   readonly hashes: Readonly<Record<string, string>>
   readonly status: readonly string[]
 }
 
-const statusPath = (line: string): string => line.slice(3).replace(/^.* -> /, "").replace(/^"(.*)"$/, "$1")
+interface StatusEntry {
+  readonly display: string
+  readonly path: string
+}
+
+const isMoved = (code: string): boolean => code.includes("R") || code.includes("C")
+
+/** Parses `git status --porcelain=v1 -z`: a rename or copy record is followed by a field holding the old path. */
+const parseStatus = (output: string): readonly StatusEntry[] => {
+  const records = fields(output)
+  const entries: StatusEntry[] = []
+  for (let index = 0; index < records.length; index++) {
+    const record = records[index] ?? ""
+    const code = record.slice(0, 2)
+    const path = record.slice(3)
+    if (isMoved(code)) {
+      index++
+      entries.push({ display: `${code} ${records[index] ?? ""} -> ${path}`, path })
+    } else entries.push({ display: record, path })
+  }
+  return entries
+}
 
 const hashOf = (cwd: string, path: string): string =>
   existsSync(join(cwd, path)) ? git(cwd, ["hash-object", "--", path]).trim() : "deleted"
 
 export const readTree = (cwd: string): TreeState => {
-  const status = lines(git(cwd, ["status", "--short", "--untracked-files=all"]))
+  const parsed = parseStatus(git(cwd, ["status", "--porcelain=v1", "-z", "--untracked-files=all"]))
   return {
-    hashes: Object.fromEntries(status.map((line) => statusPath(line)).map((path) => [path, hashOf(cwd, path)])),
-    status
+    entries: Object.fromEntries(parsed.map(({ display, path }) => [path, display])),
+    hashes: Object.fromEntries(parsed.map(({ path }) => [path, hashOf(cwd, path)])),
+    status: parsed.map(({ display }) => display)
   }
 }
 
 /** Paths whose status line or content differs between two snapshots. */
 export const treeChanges = (before: TreeState, after: TreeState): readonly string[] => {
-  const statusOf = (state: TreeState): ReadonlyMap<string, string> =>
-    new Map(state.status.map((line) => [statusPath(line), line]))
-  const [was, now] = [statusOf(before), statusOf(after)]
-  const paths = new Set([...was.keys(), ...now.keys()])
-  return [...paths].filter((path) => was.get(path) !== now.get(path) || before.hashes[path] !== after.hashes[path])
-    .sort()
+  const paths = new Set([...Object.keys(before.entries), ...Object.keys(after.entries)])
+  return [...paths].filter((path) =>
+    before.entries[path] !== after.entries[path] || before.hashes[path] !== after.hashes[path]
+  ).sort()
 }
