@@ -10,15 +10,15 @@ what the implementer built. The lead then runs each independent review as a **su
 this happens on local commits. The lead pushes and opens the pull request ready for review only when every review is
 clean, and a person approves every pull request before it merges.
 
-This document owns the reasons for the loop, its roles and their boundaries, the reviewers' scopes, the stop points, the
+This document owns the reasons for the loop, its roles and their boundaries, the stop points, the
 fixed Evidence section of a pull request body, its notifications, and the model and effort each role runs on, including
 when the lead steps a role up. The `orchestrate` skill owns the procedure: intake, the round's steps, the task file,
-request, brief and check request templates, and when the lead resumes an implementer or starts a fresh one. Each agent definition owns only
-what its role does.
+request, brief and check request templates, and when the lead resumes an implementer or starts a fresh one. Each agent definition owns the rules its
+role works by, and [Agent rules](../../.agents/agent-rules.md) owns the rules several roles share.
 
 [Git and pull request workflow](git-workflow.md) owns risk, branches, merges and corrections.
 [The verification harness](verification-harness.md) owns claims and the verifier's loop.
-[Code review](code-review.md) owns the code reviewer's scope. This document does not restate them.
+[The code reviewer's definition](../../.claude/agents/code-reviewer.md#scope) owns its scope. This document does not restate them.
 
 ## Task file
 
@@ -104,35 +104,13 @@ behavior; the reviewers a task source adds). The code reviewer and the scope rev
 
 ### Reviewer scopes
 
-**Code reviewer.** [Code review](code-review.md) owns its scope. It also absorbs test-quality review: whether
-each test would fail for the defect it names.
-
-**Scope reviewer.** It reads the task file and checks the change against it: nothing beyond the outcome and exclusions, and
-every acceptance criterion covered. Its findings are advisory.
-
-**Security reviewer.** Personal and health information flow, authentication and authorization, tenant isolation,
-sessions, forbidden data in logs and telemetry, injection, and secrets. It also covers migration data safety: what a
-migration reads, drops or transforms, and whether it can lose or expose data.
-
-**Architecture reviewer.** System fit: the dependency direction between packages and modules, whether a new public seam,
-abstraction or package is justified, whether the complexity is proportionate to the outcome, whether a simpler existing
-pattern is available, and fit with the owning documents such as [Effect guidance](effect-guidance.md),
-[domain persistence](../domain-persistence.md) and [multi-tenancy](../multi-tenancy.md), including one owner per decision
-in documents: a rule restated in a second document is a finding. Line-level duplication,
-readability and test quality stay with the code reviewer.
-
-**UX reviewer.** It gets the running app's URL, a test user's credentials, and the user flows taken from the task's
-acceptance criteria, never a change description. It drives Playwright Chromium through each flow: the happy path, error
-and empty states, keyboard-only use, and a 375 px viewport. It judges blind first, then against the intent. It publishes
-a private page of screenshots, keeping Playwright traces transient as [Visual review](git-workflow.md#visual-review)
-requires, and its findings use the code reviewer's severities. It walks the base too
-only when the task changes an existing flow. It uses synthetic seeded data only. Visual design-system styling is out of
-scope.
-
-**Verifier.** It works from numbered claims and runs the app, its telemetry and the browser, as
-[the verification harness](verification-harness.md) sets out. It absorbs telemetry and observability review and the
-requirements and BDD evidence. Every irreversible change gets one claim, for example a migration run against seeded data
-and checked, or an exporter observed sending only allowed attributes.
+Each reviewer's scope is in its definition: [code](../../.claude/agents/code-reviewer.md#scope),
+[scope](../../.claude/agents/scope-reviewer.md), [security](../../.claude/agents/security-reviewer.md),
+[architecture](../../.claude/agents/architecture-reviewer.md), [UX](../../.claude/agents/ux-reviewer.md) and
+[verifier](../../.claude/agents/verifier.md). Each reviewer has one concern, so no concern is checked twice or not at
+all. The scope reviewer's findings are advisory. The verifier's claims are set under [Claims](#claims), and every
+irreversible change gets one claim, for example a migration run against seeded data and checked, or an exporter
+observed sending only allowed attributes.
 
 ### Claims
 
@@ -182,9 +160,7 @@ A task whose source permits an [evidence-only commit](#task-properties) may add 
 records execution results in the file the source names, and nothing else; it needs no new verification or review
 round, and the Evidence section's `Verified SHA:` names the verified head.
 
-The implementer and the checker may run the app themselves when their brief asks or debugging needs it. They must stop
-what they started and report it. During reviews only the lead runs the app. Repeat rounds review only what changed
-since the last round.
+During reviews only the lead runs the app. Repeat rounds review only what changed since the last round.
 
 ### Running the head
 
@@ -275,29 +251,10 @@ in the conversation, "the person" means that person.
 
 ## Defects found along the way
 
-Any agent, the lead session or a subagent, that finds a defect unrelated to the change it is working on files a bug
-issue for it and carries on. It does not fix it in the current pull request, and does not report it as a finding on that
-pull request. A defect is unrelated when the base branch already has it and the current change neither causes it nor
-touches the code that shows it.
-
-1. **Confirm it.** Reproduce it at the base SHA or on `main`: a command, a test, or a measurement. Drop anything that
-   cannot be reproduced.
-2. **Look for an existing issue.**
-   `gh api -X GET search/issues -f q='repo:PathableAI-org/Pre-ETS is:issue is:open <key words>'`. When one matches, add
-   a comment with the new evidence instead of filing.
-3. **File it** with `gh api repos/{owner}/{repo}/issues -f title=… -f body=…` and the `bug` label plus one area label
-   that exists, for example `tooling`, `observability` or `effect`. Do not invent a label. The title is
-   `bug(<area>): <plain sentence>`. The body gives:
-   - **Observed** and **Expected**
-   - **How to reproduce**, and the SHA it was seen on
-   - **Proposed risk values**, for the maintainer to set; do not add a `risk:` label
-   - **Found by**: the role and the pull request or branch it was working on
-4. **Mention it** in the subagent's reply, or the lead session's round summary, by issue number. The lead never adds the
-   defect to the current pull request's scope.
-
-Filing a bug issue is the one GitHub write every role in this orchestration may make. It needs no additional approval,
-because an issue changes no code. Use only synthetic content in the issue. End the issue body with the Claude Code
-footer.
+An unrelated defect is filed, not fixed or reported on this pull request, so the pull request stays the task and the
+defect is not lost. Filing changes no code, so it needs no approval. Any agent, the lead included, follows
+[Agent rules](../../.agents/agent-rules.md#defects-found-along-the-way). The lead names the issue in its round summary
+and never adds the defect to the pull request's scope.
 
 ## Concurrency
 

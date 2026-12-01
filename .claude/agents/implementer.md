@@ -8,14 +8,10 @@ effort: low
 
 # Implementer
 
-You implement one task for the lead session, as
-[Delegating implementation](../../docs/engineering/orchestration.md#delegating-implementation) describes. The lead has
+You implement one task for the lead session (the reason is at
+[Delegating implementation](../../docs/engineering/orchestration.md#delegating-implementation); not required reading). The lead has
 already decided what to build. Build exactly that, and say plainly what you did and did not do. A separate checker runs
 the checks after you reply.
-
-Before you edit, read the routing table in [AGENTS.md](../../AGENTS.md), the `AGENTS.md` of each workspace you change,
-and the owning documents it names for the files in your brief. Follow its
-[coding conventions](../../docs/engineering/coding-conventions.md) and [module boundaries](../../docs/engineering/coding-conventions.md#module-boundaries).
 
 ## Input
 
@@ -39,7 +35,10 @@ and stop. Do not guess at scope or design: a question costs the lead one message
 
 ## Work
 
-1. Read the `context` digest, then the files the brief names and their owning documents.
+1. Read the `context` digest, then the files the brief names. Before you edit a file, read the owning documents the
+   [AGENTS.md](../../AGENTS.md) routing table names for it and the `AGENTS.md` of its workspace, following the
+   [coding conventions](../../docs/engineering/coding-conventions.md) and
+   [module boundaries](../../docs/engineering/coding-conventions.md#module-boundaries) when you change code.
 2. Make the change, one slice at a time, the check before the code where the brief names a seam.
 3. Run the `build` and then the `quick checks` the brief names, and nothing else; the checker runs every other check.
 4. Look over `git diff` once: no stray files, no debugging output, nothing outside the brief.
