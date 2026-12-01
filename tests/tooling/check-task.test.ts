@@ -363,8 +363,11 @@ void describe("Markdown structure", () => {
 
   void it("takes Setext headings as anchors, not front matter or lists", () => {
     const text = "---\ntitle: x\n---\nTitle\n=====\n\nSub\n---\n\n- item\n---\n"
-    assert.deepEqual(links({ "a.md": text, "b.md": "[a](a.md#title) [b](a.md#sub) [c](a.md#item)\n" }, ["a.md"]), [
-      "b.md:1: a.md#item: anchor not found"
+    const b = "[a](a.md#title) [b](a.md#sub) [c](a.md#item) [d](a.md#title-x) [e](a.md#--item)\n"
+    assert.deepEqual(links({ "a.md": text, "b.md": b }, ["a.md"]), [
+      "b.md:1: a.md#item: anchor not found",
+      "b.md:1: a.md#title-x: anchor not found",
+      "b.md:1: a.md#--item: anchor not found"
     ])
   })
 
