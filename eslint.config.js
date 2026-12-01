@@ -73,18 +73,6 @@ export default defineConfig([
     }
   },
   {
-    // Refuses TypeScript suppression comments in every source file.
-    files: ["**/*.{js,mjs,cjs,ts,tsx}"],
-    plugins: { "@typescript-eslint": tseslint.plugin },
-    rules: {
-      "@typescript-eslint/ban-ts-comment": ["error", {
-        "ts-expect-error": true,
-        "ts-ignore": true,
-        "ts-nocheck": true
-      }]
-    }
-  },
-  {
     files: [
       "cucumber.mjs",
       "eslint.config.js",
@@ -128,5 +116,17 @@ export default defineConfig([
       "no-restricted-syntax": ["error", ...restrictedSyntax]
     }
   },
-  ...effectConventions
+  ...effectConventions,
+  {
+    // Refuses TypeScript suppression comments in every source file. Last, so no preset's options replace it.
+    files: ["**/*.{js,mjs,cjs,ts,tsx}"],
+    plugins: { "@typescript-eslint": tseslint.plugin },
+    rules: {
+      "@typescript-eslint/ban-ts-comment": ["error", {
+        "ts-expect-error": true,
+        "ts-ignore": true,
+        "ts-nocheck": true
+      }]
+    }
+  }
 ])
