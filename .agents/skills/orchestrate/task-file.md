@@ -43,9 +43,9 @@ evidence-only-commit: no
   `added-reviewers: <reviewer names>`, `build-step: <command or skill>`,
   `evidence-only-commit: <the file that takes the results>`.
 - **`confirmed`.** `source` only when every section is copied word for word from text a person wrote or approved (an
-  issue body, merged artifacts). Otherwise the person who confirmed the whole file and the date. When a
-  [caller](../../../docs/engineering/orchestration.md#callers) hands over a file a person approved through it (from a
-  task list, say), write the person, the date and `by delegation` with, in parentheses, how the person approved and
+  issue body, merged artifacts). Otherwise the person who confirmed the whole file and the date. When a person confirms the file
+  through a [caller](../../../docs/engineering/orchestration.md#callers) (a file the caller hands over, or one intake wrote and
+  the caller relayed), write the person, the date and `by delegation` with, in parentheses, how the person approved and
   who wrote the file; a second colon would break the front matter. That counts as the person's confirmation; the
   person confirms a later change through the caller. An empty value means the loop must not start.
 - **Sections.** Keep all eight headings, in this order; write `none` under one that does not apply. **User flows**:

@@ -15,7 +15,8 @@ Your argument is one of these:
 - nothing: ask whoever started you.
 
 Where these files say "the person", a lead started by a caller with no person in its conversation reports to and waits
-on the caller, as [Callers](../../../docs/engineering/orchestration.md#callers) defines. In a fresh context, check
+on the caller, as [Callers](../../../docs/engineering/orchestration.md#callers) defines. The task file's confirmation, approval of
+the pull request and a merge stay the person's, relayed by the caller. In a fresh context, check
 that this skill's files and the agent types are available; if not, read [fresh-context.md](fresh-context.md).
 
 Do not read the owning documents whole. Before you start, read [Task file](../../../docs/engineering/orchestration.md#task-file)
@@ -24,9 +25,7 @@ and the sections under [Boundaries](#boundaries); follow every other link when i
 its stop points and each role's model and effort. [Git workflow](../../../docs/engineering/git-workflow.md) owns the
 risk matrix, the classifier and the required reviewers. This skill owns the procedure: the round's steps, the task
 file, request, brief and check request templates, and when to resume an implementer or start a fresh one. The steps
-are below; the files beside them hold the templates and rules for one step each: [build.md](build.md),
-[review.md](review.md), [verification.md](verification.md),
-[check-fails.md](check-fails.md), [pull-request.md](pull-request.md), [copilot.md](copilot.md) and [wrap-up.md](wrap-up.md).
+are below; each links the file beside this one that holds its templates and rules.
 
 ## Boundaries
 

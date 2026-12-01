@@ -228,7 +228,7 @@ implementer.
 
 ## Stop points
 
-The lead session stops, notifies the person (or its [caller](#callers)) and waits at these points:
+The lead session stops, notifies the person and waits at these points:
 
 - The pull request is ready for review. A person reviews and approves every pull request, and merges it or asks the
   lead to. The person's approval is the only gate.
@@ -268,8 +268,9 @@ started through (in a cloud child session, a message to the parent session) and 
 would for the person's.
 
 What only a person decides stays a person's: confirming the task file or a change to it, approving the pull request and
-asking for a merge. A caller relays the person's answer and never gives one itself, and the lead never treats a
-caller's own judgment as the person's. Where a person is in the conversation, "the person" means that person.
+asking for a merge. A caller relays the person's answer and never gives one itself. A relayed answer names the
+person and quotes their words, and the lead acts on no answer without them. The person's approval of the pull request
+reaches the lead only as an approving review on the current head. Where a person is in the conversation, "the person" means that person.
 
 ## Defects found along the way
 

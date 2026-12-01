@@ -9,6 +9,9 @@ Hand over, in the same clone, only `/orchestrate <absolute path to the task file
 child session, another machine), hand over the task file's text, the path to write it at (as
 [task-file.md](task-file.md) sets), the branch, and the command `/orchestrate <that path>`. Never pass the interview.
 
+With the command, hand over one line for the lead: if `/orchestrate` is not available, read
+`.agents/skills/orchestrate/fresh-context.md` in the clone and follow its Lead section.
+
 Start the session with its working directory at the clone's root where you can, because the skill and the agent
 definitions load only from there. A cloud child session given the repository as its source may still start in the
 directory above its clone; its lead then follows Lead below. You are then the lead's
