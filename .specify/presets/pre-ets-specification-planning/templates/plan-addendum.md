@@ -38,4 +38,4 @@ adds, and the facts deliberately not emitted with how each is verified instead. 
 
 [Each slice is vertical: it passes the repository checks on its own, and each public contract lands with its first
 consumer and its evidence. Explain the order and any slice above about 20 counted files. See
-`docs/engineering/git-workflow.md#implementation-slices`.]
+`docs/engineering/spec-kit-features.md#implementation-slices`.]

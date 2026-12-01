@@ -18,7 +18,7 @@ Where these files say "the person", a lead started by a caller with no person in
 caller, as [Callers](fresh-context.md#callers) defines. In a fresh context, check that this skill's files and the agent
 types are available; if not, read [fresh-context.md](fresh-context.md).
 
-This skill owns every rule you run by. [Git workflow](../../../docs/engineering/git-workflow.md) owns the risk matrix,
+This skill owns every rule you run by. [Git workflow](../../../docs/engineering/git-workflow.md#risk) owns the risk matrix,
 the classifier and the required reviewers. Before you start, read [task-file.md](task-file.md). Do not read the
 owning documents whole; follow every other link when its step comes up.
 
@@ -89,7 +89,7 @@ yet answered.
    [correction](../../../docs/engineering/git-workflow.md#corrections) instead). When you resume and the file
    is gone, restore it from the pull request body, or run intake again when nothing was pushed.
 2. Apply each front-matter key as [Task properties](task-file.md#task-properties) sets it.
-3. Estimate the counted files by [Git workflow's size rule](../../../docs/engineering/git-workflow.md). Use a stack
+3. Estimate the counted files by [Git workflow's size rule](../../../docs/engineering/git-workflow.md#git-and-pull-request-workflow). Use a stack
    only with the person's approval.
 4. Resume an existing pull request or branch for the task. Otherwise work on `branch`: check it out when
    `arrival-branch` is `yes`, and create it as

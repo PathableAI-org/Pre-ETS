@@ -5,7 +5,7 @@ applyTo: "specs/**"
 # Spec Kit artifact scope
 
 Review changed paths under `specs/` against the Artifacts section of
-[Git and pull request workflow](../../docs/engineering/git-workflow.md).
+[Git and pull request workflow](../../docs/engineering/git-workflow.md#artifacts).
 
 - Every changed path under `specs/` must sit in the one `specs/{number}-{slug}/` directory this pull request is
   for. The branch name and pull request should name that feature.

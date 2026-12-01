@@ -3,7 +3,7 @@
 This guide describes how a task's claims decide what runtime telemetry the product emits. It also describes how the
 `verifier` subagent, defined in [`.claude/agents/verifier.md`](../../.claude/agents/verifier.md), uses that telemetry
 to check the local head before the pull request opens. [Orchestration](orchestration.md) owns when the verifier runs and
-the round. [Git and pull request workflow](git-workflow.md) owns risk and branches. [Testing as evidence](testing/README.md)
+the round. [Git and pull request workflow](git-workflow.md#risk) owns risk and [branches](git-workflow.md#branches). [Testing as evidence](testing/README.md)
 owns how evidence is chosen and judged. [Observability](../observability.md) owns the telemetry runtime and conventions.
 
 A harness here means the instrumentation, fixtures, and procedures that let an agent see what the running
@@ -67,10 +67,10 @@ The [risk matrix](git-workflow.md#risk) scales what verification needs, and
 Loop tasks that do not require the verifier use the check step and the other reviewers only, and need no claims beyond the
 manual procedure for a feature.
 
-For a task that carries [approved items](orchestration.md#task-properties), the approved claims and the manual
+For a task that carries [approved items](../../.agents/skills/orchestrate/task-file.md#task-properties), the approved claims and the manual
 procedure are the parts and sections assigned to that task. A `not established` or `blocked` result passes only with a
 limitation already approved for that claim on that task; every other claim must be `established`. A Spec Kit slice
-takes its parts, sections and limitations as [implementation slices](git-workflow.md#implementation-slices) sets.
+takes its parts, sections and limitations as [implementation slices](spec-kit-features.md#implementation-slices) sets.
 [Required reviewers](git-workflow.md#required-reviewers) describes when the verifier runs.
 
 ## Claims
@@ -87,8 +87,8 @@ observations an agent can execute, as [Principle V](../../.specify/memory/consti
 claim once a reply uses it; a new claim takes the next number.
 
 The lead drafts the claims from the task's acceptance criteria, and the person approves them once, before
-implementation. The approved claims are recorded in the [task file](orchestration.md#task-file), which the pull request
-body carries after push. [Orchestration's Claims](orchestration.md#claims) owns when a task needs them.
+implementation. The approved claims are recorded in the [task file](../../.agents/skills/orchestrate/task-file.md), which the pull request
+body carries after push. [The orchestrate skill's Claims](../../.agents/skills/orchestrate/task-file.md#claims) owns when a task needs them.
 
 ## The verification loop
 
@@ -96,7 +96,7 @@ body carries after push. [Orchestration's Claims](orchestration.md#claims) owns 
 
 The lead owns the environment. It starts one instance of the committed head from a detached worktree, in the
 background, and the verifier and the UX reviewer observe that one instance in parallel
-([Running the head](orchestration.md#running-the-head)).
+([Running the head](../../.agents/skills/orchestrate/verification.md#running-the-head)).
 
 - The instance runs in a detached worktree at the head SHA, so it is read-only with respect to the lead's branch.
 - It runs on the shared local observability stack from [Observability](../observability.md#local-grafana--otlp), with
@@ -174,7 +174,7 @@ finding, and the lead copies each status into the Evidence section's `Telemetry 
 (by signal and field name only, never a value), and the verified SHA. The verifier never prints credentials, cookies,
 session references, tokens, or header values, even when they appear in telemetry; it reports that they appeared. The
 lead copies the reply into the pull request body's
-[Evidence section](orchestration.md#evidence-section) Claims table. The reply is information for the lead and the
+[Evidence section](../../.agents/skills/orchestrate/pull-request.md#evidence-section) Claims table. The reply is information for the lead and the
 reviewers, not proof by itself. Raw query output and transcripts are not committed.
 
 ### Screenshots

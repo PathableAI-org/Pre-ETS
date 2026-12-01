@@ -3,7 +3,7 @@
 <!-- Required first section. 3–5 bullets, each labeled Tradeoff, Contract change, Accepted limitation, Beyond plan,
 Evidence substitution, or Outstanding manual check. Every limitation, not established or blocked result,
 workaround, and pending manual check below must appear here. With nothing to decide, write: None: conforms to the
-approved contract, with no limitations. Policy: docs/engineering/git-workflow.md, "Decisions for the reviewer". -->
+approved contract, with no limitations. Policy: docs/engineering/git-workflow.md#decisions-for-the-reviewer. -->
 
 -
 
@@ -15,7 +15,7 @@ Approval means the change delivers the task's outcome inside its scope.
 ## Risk
 
 <!-- One line per value: the final value, the classifier's floor from `pnpm classify`, and a reason for anything
-above the floor. An R3 line names the irreversible change. Policy: docs/engineering/git-workflow.md, "Risk". -->
+above the floor. An R3 line names the irreversible change. Policy: docs/engineering/git-workflow.md#recording-and-changing-risk. -->
 
 - Reversibility:
 - Blast radius:
@@ -29,7 +29,7 @@ above the floor. An R3 line names the irreversible change. Policy: docs/engineer
 ## Change
 
 <!-- When the change alters what users see or how they interact, link a visual review page here. Policy:
-docs/engineering/git-workflow.md, "Visual review". -->
+docs/engineering/git-workflow.md#visual-review. -->
 
 ## Evidence
 

@@ -5,7 +5,7 @@ applyTo: "specs/**/spec.md,specs/**/verification.md,specs/**/checklists/**"
 # Specification review
 
 Review as an external stakeholder. Use the linked delivery issue, the accepted requirements on the current main
-branch, the reviewed delivery plan, and [Git and pull request workflow](../../docs/engineering/git-workflow.md).
+branch, the reviewed delivery plan, and [Spec Kit features](../../docs/engineering/spec-kit-features.md).
 
 - Check scope, exclusions, behavior, failure conditions, acceptance criteria, and feature-level observability.
 - Check that `verification.md` maps each claim to planned evidence, includes an agent-executable manual procedure,
@@ -24,4 +24,4 @@ branch, the reviewed delivery plan, and [Git and pull request workflow](../../do
   matching the delivery issue's. Flag a value below the floor the classifier's path lists set, and a regulatory
   attribute that omits a linked `Regulatory` or `Security` requirement without a constitution exception. Flag plan artifacts
   (`plan.md`, `contracts/`, `quickstart.md`) in a specification pull request: the specification and plan are always
-  separate pull requests ([Spec Kit features](../../docs/engineering/git-workflow.md#spec-kit-features)).
+  separate pull requests ([Spec Kit features](../../docs/engineering/spec-kit-features.md)).

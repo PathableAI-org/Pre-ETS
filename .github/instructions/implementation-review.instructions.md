@@ -5,7 +5,7 @@ applyTo: "packages/**,tests/**,e2e/**,features/**,specs/**/tasks.md,specs/**/qui
 # Implementation review
 
 Review the implementation against the approved specification and engineering plan. Use
-[Git and pull request workflow](../../docs/engineering/git-workflow.md), the constitution, and
+[Git and pull request workflow](../../docs/engineering/git-workflow.md#review), the constitution, and
 [Testing as evidence](../../docs/engineering/testing/README.md).
 
 - Check correctness, public-contract compatibility, meaningful tests, security constraints, and stated limitations.

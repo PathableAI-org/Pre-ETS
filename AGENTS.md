@@ -8,7 +8,7 @@ file too, so the repository keeps no separate Cursor rules. Each workspace's `AG
 
 - Writing or changing code: [Coding conventions](docs/engineering/coding-conventions.md)
 - Setup, commands, tool configuration: [README](README.md); Claude Code permissions: [guardrails](README.md#claude-code-guardrails)
-- Specifications, plans, branches, commits, pull requests, risk, `specs/`: [Git workflow](docs/engineering/git-workflow.md)
+- Spec Kit specifications and plans: [Spec Kit features](docs/engineering/spec-kit-features.md); branches, commits, pull requests, risk, `specs/`: [Git workflow](docs/engineering/git-workflow.md)
 - Implementing a delivery-issue task; role models and effort: [Orchestration](docs/engineering/orchestration.md)
 - Planning, implementing, or verifying a feature: [Verification harness](docs/engineering/verification-harness.md); why: [principles](docs/engineering/verification-principles.md)
 - Code review; drift review; guidance retrospective: [Code review](docs/engineering/code-review.md); [drift review](docs/engineering/drift-review.md); [retrospective](docs/engineering/guidance-retrospective.md)
