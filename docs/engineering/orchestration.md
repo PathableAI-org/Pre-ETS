@@ -49,17 +49,17 @@ Earlier, each role ran as its own cloud session, started and briefed by an orche
 sessions per feature for a person to follow. Subagents give the same independence with one session:
 
 - **Clean context.** A subagent started from a `.claude/agents/` definition begins with only its definition and the
-  prompt it is given. It never sees the lead session's conversation. It is never a fork.
+  prompt it is given. It never sees the lead session's conversation.
 - **Fixed brief.** Each role's instructions live in its definition, with its model, effort and tools, and the fields the
-  lead passes it are in the `orchestrate` skill's templates. The lead passes only those request fields, because a
-  reviewer handed the author's hypothesis tends to confirm it. Each definition tells its subagent to ignore anything
+  lead passes it are in the `orchestrate` skill's templates. The fields are fixed because a reviewer handed the
+  author's hypothesis tends to confirm it. Each definition tells its subagent to ignore anything
   else in the prompt.
 - **Same model rules.** A definition's `model` and `effort` apply for the subagent's whole run, with no ceiling from the
   lead session's own model, so a reviewer runs on a stronger model than the one that wrote the code it reviews.
 - **Same permissions.** The permission rules in `.claude/settings.json` apply to subagents' tool calls as to the
   lead's.
-- **Replies only.** Every subagent replies to the lead session and nothing else, so pull request comments are never a
-  channel between roles. The lead answers each finding itself and writes the pull request body for the human reviewer.
+- **Replies only.** One session is enough for a person to follow, and pull request comments are not a channel between
+  roles.
 
 The skill's [Subagents](../../.agents/skills/orchestrate/SKILL.md#subagents) states what the lead does.
 
@@ -130,8 +130,8 @@ evidence is attributed by its own tenant and test user. The skill's
 The lead runs on a more expensive setting than the implementer and the checker start on, as
 [Models and effort](#models-and-effort) sets them, so it spends that on judgment and hands the code to cheaper
 subagents. Smaller models do well on work whose scope is clear and less well on work that is ambiguous, so the lead
-first makes the work clear, then delegates it. The checker always has a fresh context separate from the edit and build,
-so the code is never judged only by the context that wrote it. The implementer is not an independent check, so it gets
+first makes the work clear, then delegates it. A separate checker exists so the code is never judged only by the
+context that wrote it. The implementer is not an independent check, so it gets
 the full decided task; the checker is, so it gets only the check request. The skill's
 [What you keep](../../.agents/skills/orchestrate/build.md#what-you-keep) states what the lead keeps and when it writes
 code itself.
@@ -140,7 +140,8 @@ code itself.
 
 The stops keep with the person what only a person decides, and keep a blocking finding from cycling through rounds
 without them. The skill's [Stop points](../../.agents/skills/orchestrate/SKILL.md#stop-points)
-lists every stop, the notification the lead sends at each, and when the lead may merge.
+lists every stop, the notification the lead sends at each, and when the lead may merge. A notification reaches a phone
+only while the session has Remote Control connected.
 
 ## Defects found along the way
 
@@ -153,7 +154,7 @@ defect is not lost. Filing changes no code, so it needs no approval. Any agent, 
 A person may run several lead sessions on unrelated tasks; they share the person's usage limits. Shared hot spots such
 as the [AGENTS.md](../../AGENTS.md) routing table, root `package.json` scripts, `packages/domain/src/index.ts`,
 `packages/frontend-services/src/index.ts`, [`scripts/risk/risk-paths.json`](../../scripts/risk/risk-paths.json) and
-[Git workflow](git-workflow.md) are where two sessions editing one task's neighbors should expect a merge conflict. The
+[Git workflow](git-workflow.md) are files where two lead sessions editing one of them should expect a merge conflict. The
 skill's [Working rules](../../.agents/skills/orchestrate/SKILL.md#working-rules) state what the lead does.
 
 ## Other agents and Copilot
@@ -177,8 +178,8 @@ The roles split three ways. Work whose scope is unclear goes to the lead on Opus
 `high`, a fixed setting, except the verifier, which observes a running system and starts at `medium`. Work whose scope
 is clear goes to Sonnet or Haiku and starts low: Sonnet does work written to a brief, and Haiku does lookups.
 
-The reviewers never step up. A review that does too little passes what it should have flagged, and no failed round ever
-shows it, so reviewers stay at their row.
+A review that does too little passes what it should have flagged, and no failed round ever shows it, which is why
+reviewers keep their row.
 
 The skill's [models-and-effort.md](../../.agents/skills/orchestrate/models-and-effort.md) is the one place a role's
 model and effort are set, with the step-ups and the ladder.

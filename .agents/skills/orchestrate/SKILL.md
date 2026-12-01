@@ -26,7 +26,7 @@ the classifier and the required reviewers. The reasons are at
 
 Start each role from its `.claude/agents/` definition, never a fork. Pass only its request fields, never a description
 of the change, its intent, what to check or another reviewer's findings. Subagents reply only to you; none
-writes a git note or posts on GitHub. You answer each finding and write the pull request body.
+writes a git note or posts a record, note or finding on GitHub. You answer each finding and write the pull request body.
 
 ## Working rules
 
@@ -36,9 +36,8 @@ writes a git note or posts on GitHub. You answer each finding and write the pull
   waiting on CI or a person, schedule at most one check-in about two hours out (`send_later` in the cloud), never as a loop.
 - Run a short lookup yourself (a git or `gh` command, a quick read of a check's output); use a lookup subagent only to
   digest a lot of material. The edit, build and check loop is not a lookup.
-- A reminder about uncommitted or unpushed work while a subagent runs is not a reason to commit or push early: say so
-  and end your turn.
-- On a conflict with `main`, merge `origin/main`.
+- A reminder about uncommitted or unpushed work while a subagent runs is no reason to commit or push early: say so and end your turn.
+- When another lead's merged work conflicts with yours on a shared file, resolve it by merging `origin/main`.
 - File an unrelated defect as [Agent rules](../../agent-rules.md#defects-found-along-the-way) says; name the issue in
   your round summary; never add it to the pull request's scope.
 - A role's model, effort and step-ups: [models-and-effort.md](models-and-effort.md), read when a result shows a role
@@ -82,7 +81,7 @@ yet answered.
 1. Read the task file whole. It is the only statement of the task. Never build on a file whose `confirmed` is empty,
    and never add to it or reword it yourself: when a round shows it needs scope, a claim or a plan-held item it does
    not hold, stop, and the person confirms the change in the file (with `approved-items: source` that is a
-   [correction](../../../docs/engineering/git-workflow.md#corrections) instead). When you resume a task and the file
+   [correction](../../../docs/engineering/git-workflow.md#corrections) instead). When you resume and the file
    is gone, restore it from the pull request body, or run intake again when nothing was pushed.
 2. Apply each front-matter key as [Task properties](task-file.md#task-properties) sets it.
 3. Estimate the counted files by [Git workflow's size rule](../../../docs/engineering/git-workflow.md). Use a stack
@@ -115,7 +114,7 @@ yet answered.
    justification, and record each in the Evidence table. Start the next round with each reviewer's own previous findings
    and your answers, plus `since: <sha>`, the commit it reviewed last, so it reviews only what changed. Rerun the
    classifier each round. Repeat steps 2 and 3 until [the loop is clean](review.md#clean-loop). Put accepted fixes in one batch; never start
-   a round for a single advisory fix. At a [stop point](#stop-points), send the person the open findings and options.
+   a round for a single advisory fix.
 4. **Push.** Only when the loop is clean: bring the [pull request body](pull-request.md#pull-request-body) current,
    push, and open or update one pull request ready for review, not draft.
 5. **CI.** Fix a CI failure through steps 1 to 3 before pushing again. Before a series of fix pushes, mark the pull

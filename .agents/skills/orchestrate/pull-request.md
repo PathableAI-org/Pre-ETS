@@ -16,7 +16,7 @@ Use the [change template](../../../.github/PULL_REQUEST_TEMPLATE/change.md) and 
 - **Validation**: the checks run and their results.
 
 Pull requests from the loop carry no `risk:` label and are created ready, with
-`gh api repos/{owner}/{repo}/pulls -f title=… -f head=… -f base=main -F draft=false -F body=@<file>`. Post no reviewer findings or records.
+`gh api repos/{owner}/{repo}/pulls -f title=… -f head=… -f base=main -F draft=false -F body=@<file>`. Post no reviewer findings or records on the pull request.
 
 ## Evidence section
 

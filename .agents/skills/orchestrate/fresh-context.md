@@ -1,7 +1,7 @@
 # Starting a lead in a fresh context
 
-Read this when you start a lead in another session (after a long intake, from a workflow or from another session), or
-when you are a lead and `/orchestrate`'s files or the agent types are not available.
+Read this when you start a lead in another session (after a long intake, from a workflow or from another session), when
+you are a lead started by a caller (see Callers), or when `/orchestrate`'s files or the agent types are not available.
 
 ## Starter
 
