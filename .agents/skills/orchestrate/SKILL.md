@@ -15,9 +15,9 @@ Your argument is one of these:
 - nothing: ask whoever started you.
 
 Where these files say "the person", a lead started by a caller with no person in its conversation reports to and waits
-on the caller, as [Callers](../../../docs/engineering/orchestration.md#callers) defines. The task file's confirmation, approval of
-the pull request and a merge stay the person's, relayed by the caller. In a fresh context, check
-that this skill's files and the agent types are available; if not, read [fresh-context.md](fresh-context.md).
+on the caller, as [Callers](../../../docs/engineering/orchestration.md#callers) defines, including the decisions that
+stay the person's and how the caller relays them. In a fresh context, check that this skill's files and the agent
+types are available; if not, read [fresh-context.md](fresh-context.md).
 
 Do not read the owning documents whole. Before you start, read [Task file](../../../docs/engineering/orchestration.md#task-file)
 and the sections under [Boundaries](#boundaries); follow every other link when its step comes up.

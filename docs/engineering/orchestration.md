@@ -269,8 +269,9 @@ would for the person's.
 
 What only a person decides stays a person's: confirming the task file or a change to it, approving the pull request and
 asking for a merge. A caller relays the person's answer and never gives one itself. A relayed answer names the
-person and quotes their words, and the lead acts on no answer without them. The person's approval of the pull request
-reaches the lead only as an approving review on the current head. Where a person is in the conversation, "the person" means that person.
+person and quotes their words, and the lead acts on no answer without them. A relayed approval of the pull request also
+names the head SHA the person approved, and the lead merges on it only when that is the current head. Where a person is
+in the conversation, "the person" means that person.
 
 ## Defects found along the way
 
