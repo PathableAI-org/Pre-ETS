@@ -26,5 +26,6 @@ Repeat [Round](SKILL.md#round) steps 2 and 3 until no code, security, architectu
 open as blocking, every scope finding is answered, every advisory finding is fixed or justified, the latest
 verification reply, when required, reports every claim established (with `approved-items: source`, every assigned claim part, or a result its approved limitation covers, as [Verification by risk](../../../docs/engineering/verification-harness.md#verification-by-risk) sets) and every approved telemetry row `present`, and
 every procedure check passed. A telemetry row reported `missing` or `violated` is a blocking verification finding. A procedure
-checker's failure goes through step 1 like any checker failure (fix, fresh checker, then a review round on the fix
-commits).
+checker's failure goes through step 1 like any check failure (fix, the check step and a fresh procedure checker, then a
+review round on the fix commits). A lone advisory fix under [Round](SKILL.md#round) step 3 counts as fixed without a new
+round.

@@ -8,7 +8,7 @@
 
 **Input**: User description: "https://github.com/PathableAI-org/Pre-ETS/issues/475"
 
-**Risk tier**: High, new behavior, under the [Git workflow's triggers](../../docs/engineering/git-workflow.md#triggers).
+**Risk tier**: High, new behavior, under the [Git workflow's triggers](../../docs/engineering/git-workflow.md#floors-and-the-classifier).
 Trigger 4: the feature changes the telemetry exporter configuration in both processes, the server and the browser. The
 delivery issue records the same tier and trigger. The issue also names a startup-configuration file that lies on
 trigger 3's path list; the feature changes no authentication, session, authorization, or tenant-binding behavior, and
@@ -526,7 +526,7 @@ process exits in an orderly way.
      first, and this feature stops until it is accepted (not chosen).
 2. **Trigger 3's path list (informational, not blocking).**
    - _Source_: Issue #475, Risk tier, which names trigger 4 and lists a startup-configuration file among the changed
-     paths. The [Git workflow's triggers](../../docs/engineering/git-workflow.md#triggers), whose trigger 3 counts
+     paths. The [Git workflow's triggers](../../docs/engineering/git-workflow.md#floors-and-the-classifier), whose trigger 3 counts
      changes under the frontend services' configuration directory.
    - _Ambiguity_: Whether the issue should also record trigger 3.
    - _Impact_: None on process. The tier is High either way, and the feature changes no authentication, session,

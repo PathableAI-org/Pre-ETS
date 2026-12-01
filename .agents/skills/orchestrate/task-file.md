@@ -62,7 +62,7 @@ values.
 - **`arrival-branch`**, default `no`. `yes`: work on the branch you are handed, which may hold
   commits, and create none.
 - **`person-authored`**, default `no`. `yes`: the branch content is the person's. Do
-  not write or regenerate it and run no implementer build: a checker runs the checks, and the implementer fixes only
+  not write or regenerate it and run no implementer build: you run the check step, and the implementer fixes only
   mechanical check failures (formatting, links). Findings on the content go to the person, who revises the branch;
   review the new commits in the next round.
 - **`no-behavior`**, default `no`. `yes`: the task adds or changes no behavior, as

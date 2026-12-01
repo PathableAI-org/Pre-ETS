@@ -6,7 +6,7 @@
 
 **Organization**: Tasks are grouped by the implementation slices in [plan.md](plan.md#phase-7--implementation-slices),
 in slice order. Each slice is one stacked pull request and is marked ready only after its verification report passes
-the [verification gate](../../docs/engineering/verification-harness.md#gate-and-escalation) and its code review has
+the [verification gate](../../docs/engineering/verification-harness.md#verification-by-risk) and its code review has
 no open blocking finding. Paths are relative to the repository root; `fs/` abbreviates `packages/frontend-services/`
 and `fe/` abbreviates `packages/frontend/`. `[P]` marks a task that can run in parallel with the other `[P]` tasks of
 the same group. Story labels map to [spec.md](spec.md) user stories.

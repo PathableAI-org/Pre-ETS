@@ -27,7 +27,7 @@ Every pull request body has an **Evidence** section in this fixed format, so the
 ## Evidence
 
 Risk: floors R2 B3 D1, required: code, scope, security, architecture, verifier
-Checker: final pass green on <short SHA>
+Checks: final `pnpm check:task` pass green on <short SHA>
 Procedure: <verifier, UX reviewer or checker> <result>, or not a feature
 Reviews: code, scope, security, architecture, verifier; 2 rounds
 
@@ -68,10 +68,10 @@ Stops for the person: none
 
 - The first line gives the final classifier floors and `required` list; the `Classifier:` block holds the final
   `pnpm classify` JSON, collapsed.
-- The next lines give the final checker pass, who ran the procedure and its result or `not a feature`, and the
+- The next lines give the final check pass, who ran the procedure and its result or `not a feature`, and the
   reviewers run with the round count.
 - The table has one row per finding. Severity is `blocking` or `advisory`. Closure is `fixed`, `justified`,
-  `withdrawn`, or `filed #<n>`. Copilot's findings are rows too, with reviewer `copilot`.
+  `withdrawn`, `fixed, not re-reviewed`, or `filed #<n>`. Copilot's findings are rows too, with reviewer `copilot`.
 - `Approved claims:` points to the [task file](task-file.md), which the body's Scope section carries whole (Authority
   in a template without Scope): its Claims, Procedure and Plan-held items sections are what the person approved.
 - The `Claims` table, `Telemetry rows:`, `Verified SHA:` and `Forbidden data observed:` appear only when the verifier

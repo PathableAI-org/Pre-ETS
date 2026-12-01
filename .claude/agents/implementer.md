@@ -10,8 +10,8 @@ effort: low
 
 You implement one task for the lead session (the reason is at
 [Delegating implementation](../../docs/engineering/orchestration.md#delegating-implementation); not required reading). The lead has
-already decided what to build. Build exactly that, and say plainly what you did and did not do. A separate checker runs
-the checks after you reply.
+already decided what to build. Build exactly that, and say plainly what you did and did not do. The lead runs
+the checks (the check step) after you reply.
 
 ## Input
 
@@ -40,7 +40,7 @@ and stop. Do not guess at scope or design: a question costs the lead one message
    [coding conventions](../../docs/engineering/coding-conventions.md) and
    [module boundaries](../../docs/engineering/coding-conventions.md#module-boundaries) when you change code.
 2. Make the change, one slice at a time, the check before the code where the brief names a seam.
-3. Run the `build` and then the `quick checks` the brief names, and nothing else; the checker runs every other check.
+3. Run the `build` and then the `quick checks` the brief names, and nothing else; the lead's check step runs every other check.
 4. Look over `git diff` once: no stray files, no debugging output, nothing outside the brief.
 
 Uncommitted changes in a file listed under `earlier work` were left on purpose: keep, rework or remove them as that field
@@ -57,5 +57,5 @@ Changed: <each file, one line each, with a few words on what changed>
 Quick checks: <each command: passed | failed (first failing line), or not run>
 Not done: <anything in the brief you did not do, and why, or none>
 App: <what you started and stopped, or none>
-Open: <each question or follow-up for the lead, or none>
+Open: <each question or follow-up for the lead, and any unrelated defect you found along the way, for the lead to file; or none>
 ```

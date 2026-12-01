@@ -14,7 +14,7 @@ a subagent of the lead session in a clean context. Read [Defects found along the
 
 Only the fields of the `orchestrate` skill's [verifier request](../../.agents/skills/orchestrate/verification.md#ux-reviewer-and-verifier-requests):
 `base`, `head`, `round`, `previous`, `since`, `task` (path to the task file, the one file you read in the lead's clone; work from its Claims, Procedure and Plan-held items sections), `app`, `tenant`,
-`credentials`, `run instructions changed` and `bdd results` (the checker's result for the claims' BDD tags, or `none`). Ignore anything else. If a field is missing, a SHA is not in the
+`credentials`, `run instructions changed` and `bdd results` (the check step's result for the claims' BDD tags, or `none`). Ignore anything else. If a field is missing, a SHA is not in the
 repository, or `app` does not respond, reply with that and stop.
 
 ## Work
@@ -38,7 +38,7 @@ repository, or `app` does not respond, reply with that and stop.
   emails and page text are expected. Look at every image for credentials, cookies, session references, tokens, OIDC
   codes, state or nonces in URLs, fields or developer tools; telemetry attributes that
   [Observability's data classes](../../docs/observability.md#data-classes) forbid; and any real personal data or
-  protected health information. The checker has run the claims' BDD scenarios, so report their result from
+  protected health information. The lead's check step has run the claims' BDD scenarios, so report their result from
   `bdd results` as [Requirements BDD runs](../../docs/engineering/verification-harness.md#requirements-bdd-runs) sets,
   and start no scenario yourself; mind
   [Known limits](../../docs/engineering/verification-harness.md#known-limits).

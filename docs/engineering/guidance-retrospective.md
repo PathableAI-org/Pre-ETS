@@ -46,7 +46,7 @@ signals that leave no record, within these limits:
   session's messages only where a kept pattern candidate's occurrence happened, and for at most three sessions per
   candidate. It never reads whole transcripts across the window.
 - **Friction.** From turn summaries alone, it counts refused tool calls and status lines reporting `blocked`,
-  `escalated`, or `failed`, or a failure after a push, such as CI failing on a head the checker passed. These are occurrences of the `friction` pattern kind below.
+  `escalated`, or `failed`, or a failure after a push, such as CI failing on a head the check step passed. These are occurrences of the `friction` pattern kind below.
   Every other pattern still needs occurrences from Evidence sections, comments, or drift issues: a transcript explains a pattern
   but does not establish one alone.
 - **What leaves the transcript.** Nothing verbatim. Issues and log comments paraphrase what the session did, in one
