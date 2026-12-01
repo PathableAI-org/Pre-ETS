@@ -329,7 +329,10 @@ void describe("the final reviewer list", () => {
   })
 
   void it("rejects a wrapped malformed requirement ID", () => {
-    assert.throws(() => parseTaskFile(taskText("`PREETS-SESSION-xyz`", "no", "none")), /PREETS-SESSION-xyz/)
+    assert.throws(
+      () => parseTaskFile(taskText("PREETS-HIPAA-001, `PREETS-SESSION-xyz`", "no", "none")),
+      /malformed requirement ID PREETS-SESSION-xyz/
+    )
   })
 
   void it("rejects a raise below its floor, an unknown reviewer, and a contradictory task file", () => {
