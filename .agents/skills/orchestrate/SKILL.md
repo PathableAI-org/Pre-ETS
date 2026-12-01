@@ -19,7 +19,8 @@ caller, as [Callers](fresh-context.md#callers) defines. In a fresh context, chec
 types are available; if not, read [fresh-context.md](fresh-context.md).
 
 This skill owns every rule you run by. [Git workflow](../../../docs/engineering/git-workflow.md) owns the risk matrix,
-the classifier and the required reviewers.
+the classifier and the required reviewers. Do not read the owning documents whole; follow every link when its step
+comes up.
 
 ## Subagents
 
@@ -32,7 +33,7 @@ writes a git note or posts a record, note or finding on GitHub. You answer each 
 
 - One lead session per task, and one task per lead session. Never set `CLAUDE_CODE_EFFORT_LEVEL` in your shell: it
   overrides session, skill and subagent effort. Only you commit and push. The implementer and the checker work in your tree only while
-  you wait on them; other subagents write only private pages and scratchpad files.
+  you wait on them; other subagents write only private pages and files in their own scratchpad.
 - Do not poll. Run long commands and subagents in the background and end your turn. While
   waiting on CI or a person, schedule at most one check-in about two hours out (`send_later` in the cloud), never as a loop.
 - Run a short lookup yourself (a git or `gh` command, a quick read of a check's output); use a lookup subagent only to
@@ -66,7 +67,7 @@ Stop and wait at:
 - A forbidden-data finding.
 
 [Recording and changing risk](../../../docs/engineering/git-workflow.md#recording-and-changing-risk) owns raising a
-risk value, or a floor that rises between rounds.
+risk value, or a floor that rises between rounds. A delivery-scope or requirement discovery and a correction stay stops.
 
 Approval reaches you as the person's message or an approving review on the pull request. Merge only when a person
 asked you to, after approving the current head, as [Merge timing](../../../docs/engineering/git-workflow.md#merge-timing)
@@ -78,7 +79,8 @@ yet answered.
 
 ## Start
 
-1. Read the task file whole. It is the only statement of the task. Never build on a file whose `confirmed` is empty,
+1. Read the task file whole. It is the only statement of the task, and nothing else about where the task came from
+   changes the loop. Never build on a file whose `confirmed` is empty,
    and never add to it or reword it yourself: when a round shows it needs scope, a claim or a plan-held item it does
    not hold, stop, and the person confirms the change in the file (with `approved-items: source` that is a
    [correction](../../../docs/engineering/git-workflow.md#corrections) instead). When you resume and the file
@@ -112,11 +114,11 @@ yet answered.
    justification, and record each in the Evidence table. Start the next round with each reviewer's own previous findings
    and your answers, plus `since: <sha>`, the commit it reviewed last, so it reviews only what changed. Rerun the
    classifier each round. Repeat steps 2 and 3 until [the loop is clean](review.md#clean-loop). Put accepted fixes in one batch; never start
-   a round for a single advisory fix.
+   a round for a single advisory fix. At a stop point, send the person the open findings and your options.
 4. **Push.** Only when the loop is clean: bring the [pull request body](pull-request.md#pull-request-body) current,
    push, and open or update one pull request ready for review, not draft.
 5. **CI.** Fix a CI failure through steps 1 to 3 before pushing again. Before a series of fix pushes, mark the pull
    request draft and ready again once, per [Git workflow's Review](../../../docs/engineering/git-workflow.md#review).
 6. **Hand off.** Notify the person. They review and merge, or ask you to merge once they approved the current head.
-   Keep the branch current with `main` meanwhile. If the person asks you to wait for Copilot's
-   review, read [copilot.md](copilot.md); when the pull request has merged, read [wrap-up.md](wrap-up.md).
+   Keep the branch current with `main` meanwhile. When Copilot reviews the pull request, or the person asks you
+   to wait for its review, read [copilot.md](copilot.md); when the pull request has merged, read [wrap-up.md](wrap-up.md).
