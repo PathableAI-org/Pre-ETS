@@ -30,12 +30,12 @@ export const extractLinks = (text: string): readonly Link[] => {
   return links
 }
 
-/** The anchors a Markdown file offers: GitHub heading slugs (repeats get `-1`, `-2`). */
+/** The anchors a Markdown file offers: GitHub heading slugs of the rendered text, without inline HTML tags (repeats get `-1`, `-2`). */
 export const anchorsOf = (text: string): ReadonlySet<string> => {
   const slugger = new GithubSlugger()
   const anchors = new Set<string>()
   visit(parse(text), "heading", (node) => {
-    anchors.add(slugger.slug(toString(node)))
+    anchors.add(slugger.slug(toString(node, { includeHtml: false })))
   })
   return anchors
 }

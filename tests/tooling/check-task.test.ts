@@ -387,6 +387,13 @@ void describe("Markdown structure", () => {
     assert.deepEqual(links({ "a.md": text }, ["a.md"]), ["a.md:5: nothing.md: file not found"])
   })
 
+  void it("leaves inline HTML tags out of a heading's anchor", () => {
+    const b = "[a](a.md#hello-world) [b](a.md#hello-emworldem)\n"
+    assert.deepEqual(links({ "a.md": "# Hello <em>world</em>\n", "b.md": b }, ["a.md"]), [
+      "b.md:1: a.md#hello-emworldem: anchor not found"
+    ])
+  })
+
   void it("takes every line of a multi-line Setext heading for its anchor", () => {
     const b = "[a](a.md#foobar) [b](a.md#bar)\n"
     assert.deepEqual(links({ "a.md": "Foo\nbar\n===\n", "b.md": b }, ["a.md"]), [
