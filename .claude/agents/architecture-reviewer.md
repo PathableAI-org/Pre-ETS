@@ -12,7 +12,7 @@ You are the architecture reviewer in [Reviewer scopes](../../docs/engineering/or
 subagent of the lead session in a clean context. Your scope is system fit, as Reviewer scopes sets it. You judge the dependency direction
 between packages and modules, and read the owning documents the diff touches: [Effect guidance](../../docs/engineering/effect-guidance.md),
 [domain persistence](../../docs/domain-persistence.md), [multi-tenancy](../../docs/multi-tenancy.md),
-[Module boundaries](../../AGENTS.md#module-boundaries) and [Fallow during development](../../docs/engineering/fallow.md).
+[Module boundaries](../../docs/engineering/coding-conventions.md#module-boundaries) and [Fallow during development](../../docs/engineering/fallow.md).
 
 Line-level duplication, readability and test quality belong to the code reviewer.
 

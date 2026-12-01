@@ -261,7 +261,8 @@ checks, natural sorting, and consistent type imports. JavaScript configuration
 files are checked without a TypeScript project. The frontend workspace adds
 React Hooks and Next.js plugin rules plus browser globals for `*.tsx`. Add
 package-specific extensions in the owning workspace; keep common rules at the
-root.
+root. The root config includes the Effect conventions in `eslint.effect.js`, so every workspace
+inherits them.
 
 ## Fallow
 
@@ -313,6 +314,19 @@ findings. It does not replace `pnpm typecheck`. When the checker result is parti
 or unavailable, the original finding remains and is not evidence that the symbol
 can be deleted. `private-type-leaks` is an error, so an exported signature
 must name an exported type.
+
+## Claude Code guardrails
+
+[`.claude/settings.json`](.claude/settings.json) enforces part of the agent guidance for
+every Claude Code session. It denies force pushes, `git reset --hard`,
+`gh stack modify`, interactive `gh stack submit`, environment dumps, and reads of
+`.env` files other than `.env.example`. It prompts before merges and auto-merge,
+unstacking, remote branch deletion, and edits to check configuration and to the
+settings file. Routine
+read-only and check commands run without a prompt. Rules match command text,
+so they stop the usual form of a command and are not a security boundary; the
+written guidance still governs. Codex and Cursor do not read the settings file. Put personal
+overrides in the gitignored `.claude/settings.local.json`.
 
 ## Renovate
 
@@ -405,7 +419,7 @@ overrides. Run a package independently with
 
 The shared style follows Effect: two spaces, 120 columns, LF newlines, double
 quotes, no optional semicolons, and no TypeScript trailing commas. ESLint and
-Perfectionist own sorting; dprint preserves import and export order. After code
+Perfectionist own sorting; dprint preserves import and export order. Keep shared formatting policy at the root. After code
 changes, run `pnpm lint:fix`, then `pnpm format:write`, and verify both checks.
 
 On Windows, Git's `core.autocrlf=true` may check out tracked LF files with CRLF
@@ -443,7 +457,7 @@ using the full-workspace lint and formatting scripts.
 
 Successful fixes are staged automatically. lint-staged’s default backup, rollback,
 and partial-staging protections remain enabled: unstaged changes to partially
-staged files are hidden during checks and restored afterward. A failing task
+staged files are hidden during checks and restored afterward; preserve these protections. A failing task
 blocks the commit. After lint-staged succeeds, the hook runs `pnpm check:changes`
 once at the repository root. It runs root, frontend, backend, and domain Fallow
 audits in parallel with distinct gate markers. All use the `new-only` gate and automatically
@@ -454,7 +468,8 @@ runtime errors block the commit; warnings remain advisory.
 
 Run `pnpm check:changes` to invoke the same audit manually. `prepare` remains
 `husky`: the tracked hook defines the audit step, and installation does not run
-Fallow’s hook installer. Builds and full typechecks remain separate checks.
+Fallow’s hook installer. Keep `prepare` limited to Husky; do not install or rewrite Fallow hooks during
+dependency installation. Builds and full typechecks remain separate checks.
 `pnpm check:unused` and `pnpm check:health` remain the full-scope dead-code and
 complexity checks.
 

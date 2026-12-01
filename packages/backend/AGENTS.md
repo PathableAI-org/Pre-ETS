@@ -1,6 +1,6 @@
 # Backend workspace guidance
 
-Read the root [AGENTS.md](../../AGENTS.md) and
+Follow the [coding conventions](../../docs/engineering/coding-conventions.md). Read the root [AGENTS.md](../../AGENTS.md) and
 [Effect agent guidance](../../docs/engineering/effect-guidance.md) before Effect
 work. Keep runtime execution and shutdown at the backend process host.
 

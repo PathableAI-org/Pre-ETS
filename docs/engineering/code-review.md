@@ -16,7 +16,7 @@ The reviewer owns what tools cannot check:
 | Category              | What it looks for                                                                                                                                               |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `correctness`         | Races, error and edge paths, state transitions, resource cleanup, and assumptions the code does not check                                                       |
-| `module-ownership`    | The [module boundaries](../../AGENTS.md#module-boundaries) rule that Fallow does not enforce: a sibling importing another module's child                        |
+| `module-ownership`    | The [module boundaries](coding-conventions.md#module-boundaries) rule that Fallow does not enforce: a sibling importing another module's child                  |
 | `duplication`         | A helper, constant, or type that repeats one the workspace, or the package it shares with, already has                                                          |
 | `readability`         | Names that mislead, abstractions that do not fit the problem, and code a maintainer would misread                                                               |
 | `complexity`          | Indirection, configuration, or generality the change does not need ([Principle VI](../../.specify/memory/constitution.md#vi-simplicity-and-verifiable-quality)) |
