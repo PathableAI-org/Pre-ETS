@@ -1,21 +1,83 @@
 # Pull request
 
-Read this at [Round](SKILL.md#round) step 4, Push, to fill the pull request body.
+Read this at [Round](SKILL.md#round) step 4 to fill the pull request body.
 
 ## Pull request body
 
-Use the [change template](../../../.github/PULL_REQUEST_TEMPLATE/change.md) for the structure and fill:
+Use the [change template](../../../.github/PULL_REQUEST_TEMPLATE/change.md) and its headings, and fill:
 
 - **Decisions for the reviewer**, as
   [Git workflow](../../../docs/engineering/git-workflow.md#decisions-for-the-reviewer) sets.
 - **Risk**, from the classifier's final output, as
-  [Recording and changing risk](../../../docs/engineering/git-workflow.md#recording-and-changing-risk) sets: one line
+  [Recording and changing risk](../../../docs/engineering/git-workflow.md#recording-and-changing-risk) sets: a line
   per value with its floor and the reason for anything above it.
 - **Scope** (**Authority** in a template without Scope): the task file, pasted whole in a collapsed block.
-- **Evidence**, in the fixed format of [Orchestration](../../../docs/engineering/orchestration.md#evidence-section),
-  including, when the verifier ran, the Claims table.
+- **Evidence**, in the fixed format of the [Evidence section](#evidence-section).
 - **Validation**: the checks run and their results.
 
-Use the change template's headings. Pull requests from the loop carry no `risk:` label and are created ready, with
-`gh api repos/{owner}/{repo}/pulls -f title=… -f head=… -f base=main -F draft=false -F body=@<file>`. Post no reviewer
-findings or records on the pull request.
+Pull requests from the loop carry no `risk:` label and are created ready, with
+`gh api repos/{owner}/{repo}/pulls -f title=… -f head=… -f base=main -F draft=false -F body=@<file>`. Post no reviewer findings or records.
+
+## Evidence section
+
+Every pull request body has an **Evidence** section in this fixed format, so the
+[guidance retrospective](../../../docs/engineering/guidance-retrospective.md) can read it:
+
+````markdown
+## Evidence
+
+Risk: floors R2 B3 D1, required: code, scope, security, architecture, verifier
+Checker: final pass green on <short SHA>
+Procedure: <verifier, UX reviewer or checker> <result>, or not a feature
+Reviews: code, scope, security, architecture, verifier; 2 rounds
+
+| Reviewer | ID  | Severity | Closure    | Summary                                        |
+| -------- | --- | -------- | ---------- | ---------------------------------------------- |
+| code     | C-1 | blocking | fixed      | Retry loop never exits on a closed connection  |
+| scope    | S-1 | advisory | justified  | Extra helper is needed by the second criterion |
+| copilot  | P-1 | advisory | filed #412 | Unrelated naming drift in an old module        |
+
+Classifier:
+
+<details>
+<summary>pnpm classify</summary>
+
+```json
+{ "...": "the final classifier output" }
+```
+
+</details>
+
+Approved claims: in the task file, under Scope
+
+Claims (when the verifier ran):
+
+| Claim | Result      | Evidence                                  | Limits                          |
+| ----- | ----------- | ----------------------------------------- | ------------------------------- |
+| V-001 | established | Trace and screenshot of the saved record  | Seeded tenant only              |
+| V-002 | blocked     | Exporter not reachable in the local stack | Not observed; see the Decisions |
+
+Telemetry rows: <row: present | missing | violated, one per approved row>
+Verified SHA: <full SHA>
+Forbidden data observed: none
+
+Step-ups: implementer, round 2, did too little (skipped a file the brief named), sonnet/low → sonnet/medium
+Lead edits: one-line import fix in domain index (brief longer than diff)
+Stops for the person: none
+````
+
+- The first line gives the final classifier floors and `required` list; the `Classifier:` block holds the final
+  `pnpm classify` JSON, collapsed.
+- The next lines give the final checker pass, who ran the procedure and its result or `not a feature`, and the
+  reviewers run with the round count.
+- The table has one row per finding. Severity is `blocking` or `advisory`. Closure is `fixed`, `justified`,
+  `withdrawn`, or `filed #<n>`. Copilot's findings are rows too, with reviewer `copilot`.
+- `Approved claims:` points to the [task file](task-file.md), which the body's Scope section carries whole (Authority
+  in a template without Scope): its Claims, Procedure and Plan-held items sections are what the person approved.
+- The `Claims` table, `Telemetry rows:`, `Verified SHA:` and `Forbidden data observed:` appear only when the verifier
+  ran, after the findings table. Claims are V-numbered;
+  [the verification harness](../../../docs/engineering/verification-harness.md#verification-by-risk) owns what they
+  contain.
+- `Step-ups:` has one entry per step-up: role, round, cause, and from → to; `none` when there were none.
+- `Lead edits:` names each small lead edit, or `none`. `Stops for the person:` names each stop and its outcome, or
+  `none`.

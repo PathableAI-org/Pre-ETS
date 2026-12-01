@@ -41,7 +41,7 @@ Contributes to #<issue>. This pull request does not close the issue.
 
 ## Evidence
 
-<!-- Fixed format, line for line: docs/engineering/orchestration.md, "Evidence section". The lead fills it from the final round. -->
+<!-- Fixed format, line for line: .agents/skills/orchestrate/pull-request.md, "Evidence section". The lead fills it from the final round. -->
 
 Risk: floors R? B? D?, required: <reviewers>
 Checker: final pass green on <short SHA>

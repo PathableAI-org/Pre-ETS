@@ -45,8 +45,7 @@ bdd results: <the checker's result for the claims' BDD tags, or none>
   [the verification harness's Environment](../../../docs/engineering/verification-harness.md#environment), which owns
   the instance's UUID, the host-mode tenants and users and the base instance for `walk base`. The verifier and the
   UX reviewer observe that one instance in parallel, attributing evidence as
-  [Observation](../../../docs/engineering/verification-harness.md#observation) sets out
-  ([Running the head](../../../docs/engineering/orchestration.md#running-the-head)). Only you run the app during
+  [Observation](../../../docs/engineering/verification-harness.md#observation) sets out. Only you run the app during
   reviews.
 - the task file's Procedure is run by the verifier when required and walked by the UX reviewer for frontend UI.
   Otherwise start a `checker` with `procedure`, `app` (URL), `tenant` and `credentials` against that instance; it runs

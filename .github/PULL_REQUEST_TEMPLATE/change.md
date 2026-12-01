@@ -24,7 +24,7 @@ above the floor. An R3 line names the irreversible change. Policy: docs/engineer
 
 ## Scope
 
-- Task file, pasted whole in a collapsed block (docs/engineering/orchestration.md, "Task file"):
+- Task file, pasted whole in a collapsed block (.agents/skills/orchestrate/task-file.md):
 
 ## Change
 
@@ -33,7 +33,7 @@ docs/engineering/git-workflow.md, "Visual review". -->
 
 ## Evidence
 
-<!-- Fixed format, line for line: docs/engineering/orchestration.md, "Evidence section". The lead fills it from the final round. -->
+<!-- Fixed format, line for line: .agents/skills/orchestrate/pull-request.md, "Evidence section". The lead fills it from the final round. -->
 
 Risk: floors R? B? D?, required: <reviewers>
 Checker: final pass green on <short SHA>

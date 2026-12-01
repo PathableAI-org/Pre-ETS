@@ -14,65 +14,99 @@ Your argument is one of these:
   `spec-kit 012-idle-timeout slice 2`, or quoted prose: run [intake](intake.md) first;
 - nothing: ask whoever started you.
 
-Where these files say "the person", a lead started by a caller with no person in its conversation reports to and waits
-on the caller, as [Callers](../../../docs/engineering/orchestration.md#callers) defines, including the decisions that
-stay the person's and how the caller relays them. In a fresh context, check that this skill's files and the agent
+Where these files say "the person", a lead started by a caller with no person in its conversation reports to the
+caller, as [Callers](fresh-context.md#callers) defines. In a fresh context, check that this skill's files and the agent
 types are available; if not, read [fresh-context.md](fresh-context.md).
 
-Do not read the owning documents whole. Before you start, read [Task file](../../../docs/engineering/orchestration.md#task-file)
-and the sections under [Boundaries](#boundaries); follow every other link when its step comes up.
-[Orchestration](../../../docs/engineering/orchestration.md) owns the reasons for the loop, its roles and boundaries,
-its stop points and each role's model and effort. [Git workflow](../../../docs/engineering/git-workflow.md) owns the
-risk matrix, the classifier and the required reviewers. This skill owns the procedure: the round's steps, the task
-file, request, brief and check request templates, and when to resume an implementer or start a fresh one. The steps
-are below; each links the file beside this one that holds its templates and rules.
+This skill owns every rule you run by. [Git workflow](../../../docs/engineering/git-workflow.md) owns the risk matrix,
+the classifier and the required reviewers. The reasons are at
+[Orchestration](../../../docs/engineering/orchestration.md); not required reading.
 
-## Boundaries
+## Subagents
 
-Work inside the boundaries Orchestration sets:
-[clean-context subagents with fixed briefs that reply to you only](../../../docs/engineering/orchestration.md#why-subagents-not-sessions),
-[what you keep and what you delegate](../../../docs/engineering/orchestration.md#delegating-implementation),
-[one writer, no polling and commit
-reminders](../../../docs/engineering/orchestration.md#concurrency),
-[the stop points and merging](../../../docs/engineering/orchestration.md#stop-points),
-[the Evidence section](../../../docs/engineering/orchestration.md#evidence-section),
-and [each role's model and effort and when it steps up](../../../docs/engineering/orchestration.md#models-and-effort).
+Start each role from its `.claude/agents/` definition, never a fork. Pass only its request fields, never a description
+of the change, its intent, what to check or another reviewer's findings. Subagents reply only to you; none
+writes a git note or posts on GitHub. You answer each finding and write the pull request body.
+
+## Working rules
+
+- One task per lead session. Only you commit and push. The implementer and the checker work in your tree only while
+  you wait on them; other subagents write only private pages and scratchpad files.
+- Do not poll. Run long commands and subagents in the background and end your turn; each completion wakes you. While
+  waiting on CI or a person, schedule at most one check-in about two hours out (`send_later` in the cloud), never as a loop.
+- Run a short lookup yourself (a git or `gh` command, a quick read of a check's output); use a lookup subagent only to
+  digest a lot of material. The edit, build and check loop is not a lookup.
+- A reminder about uncommitted or unpushed work while a subagent runs is not a reason to commit or push early: say so
+  and end your turn.
+- On a conflict with `main`, merge `origin/main`.
+- File an unrelated defect as [Agent rules](../../agent-rules.md#defects-found-along-the-way) says; name the issue in
+  your round summary; never add it to the pull request's scope.
+- A role's model, effort and step-ups: [models-and-effort.md](models-and-effort.md), read when a result shows a role
+  missed.
+
+## Stop points
+
+Stop and wait at:
+
+- The pull request is ready for review. A person reviews and approves every pull request, and merges it or asks you
+  to. The person's approval is the only gate.
+- The [task file](task-file.md) needs the person's confirmation: once at intake, when you wrote or drafted any of it,
+  and again when a round shows it needs scope, a claim or a plan-held item it lacks. A file filled word for word from
+  its issue or task source does not stop.
+- The counted files are estimated above about 20. Propose a split.
+- A round ends with a code, security, architecture, UX or verification finding open as blocking in round three or
+  later, whether new or carried. Scope findings are advisory: they never hold the push by severity or trigger this
+  stop, but you answer each one. Send the open findings and your options.
+- A blocking finding whose fix needs a design trade-off, or that sets two documented guarantees against each other.
+  Stop when it first appears, with options, instead of trying fixes round by round.
+- A correction under the [corrections table](../../../docs/engineering/git-workflow.md#corrections), or a
+  delivery-scope or requirement discovery.
+- A check that still fails after the implementer worked on it at the ceiling of
+  [the ladder](models-and-effort.md#the-ladder) and you took it back. Send the checker's report and what you tried.
+- A subagent that failed or hit a usage limit twice running.
+- A forbidden-data finding.
+
+[Recording and changing risk](../../../docs/engineering/git-workflow.md#recording-and-changing-risk) owns raising a
+risk value, or a floor that rises between rounds.
+
+Approval reaches you as the person's message or an approving review on the pull request. Merge only when a person
+asked you to, after approving the current head, as [Merge timing](../../../docs/engineering/git-workflow.md#merge-timing)
+allows, and never enable auto-merge.
+
+At a stop, or when blocked or a subagent failed or hit a usage limit, send a push notification: one line leading with
+what to act on. One that waits on the person ends with the open decisions: each question put to the person and not
+yet answered.
 
 ## Start
 
-1. Read the task file whole. It is the only statement of the task, and nothing else about where the task came from
-   changes the loop. Never build on a file whose `confirmed` is empty, and never add to it or reword it yourself:
-   when a round shows it needs scope, a claim or a plan-held item it does not hold, stop, and the person confirms the
-   change in the file (with `approved-items: source` that is a
+1. Read the task file whole. It is the only statement of the task. Never build on a file whose `confirmed` is empty,
+   and never add to it or reword it yourself: when a round shows it needs scope, a claim or a plan-held item it does
+   not hold, stop, and the person confirms the change in the file (with `approved-items: source` that is a
    [correction](../../../docs/engineering/git-workflow.md#corrections) instead). When you resume a task and the file
    is gone, restore it from the pull request body, or run intake again when nothing was pushed.
-2. Apply each front-matter key as [Task properties](../../../docs/engineering/orchestration.md#task-properties) sets
-   it. For a `build-step`, brief the implementer to run it as its `build`, do yourself the steps its owner keeps for
-   the lead, and run no command its owner rules out.
-3. Estimate the counted files by [Git workflow's size rule](../../../docs/engineering/git-workflow.md). Above about 20,
-   stop and propose a split. Use a stack only with the person's approval.
+2. Apply each front-matter key as [Task properties](task-file.md#task-properties) sets it.
+3. Estimate the counted files by [Git workflow's size rule](../../../docs/engineering/git-workflow.md). Use a stack
+   only with the person's approval.
 4. Resume an existing pull request or branch for the task. Otherwise work on `branch`: check it out when
    `arrival-branch` is `yes`, and create it as
    [Git workflow's Branches](../../../docs/engineering/git-workflow.md#branches) sets when it is `no`.
 5. Run the classifier as Round step 2 does, with `--head` at the branch's head, and tell the person the roles it lists
-   and that the paths the change touches may add more at the first review round.
+   and that the changed paths may add more at the first review round.
 
 ## Round
 
-1. **Build.** Implement only the task, through the loop in
-   [Delegating implementation](../../../docs/engineering/orchestration.md#delegating-implementation), which says what
-   you keep and when you may write code yourself:
-   - Keep the [digest](build.md#digest). Start the `implementer` with the [brief](build.md#implementer-brief). When it replies, start a `checker` with the
-     [check request](build.md#check-request); it runs `pnpm check:task`, which picks the checks for the changed paths. Name each checker pass in the round summary, in one short clause.
+1. **Build.** Implement only the task. [What you keep](build.md#what-you-keep) says what you write yourself:
+   - Keep the [digest](build.md#digest). Start the `implementer` with the [brief](build.md#implementer-brief). When it
+     replies, start a `checker` with the [check request](build.md#check-request). Name each checker pass in the round
+     summary, in one short clause.
    - If anything fails, see [When a check fails](check-fails.md).
-   - Read and own the diff. Commit locally only when a checker's report shows every check passed and nothing changed by checks on the tree you commit, and
-     commit all of it: send a change you do not accept back to the implementer as a failure. Every review then treats
-     that code as yours.
-2. **Review round.** Nothing is pushed yet. Run
-   `pnpm classify --base <base SHA> --head <local head SHA> --task <task file>`, adding `--raise <value>,...` for each
+   - Read and own the diff. Commit locally only when a checker's report shows every check passed and nothing changed
+     by checks on the tree you commit, and commit all of it: send a change you do not accept back to the implementer
+     as a failure.
+2. **Review round.** Run `pnpm classify --base <base SHA> --head <local head SHA> --task <task file>`, adding `--raise <value>,...` for each
    value you raised above its floor, and paste its output in the round summary. Start exactly the roles in its
-   `required` list (when the list needs claims or plan-held items the task file lacks, first stop for them as Start
-   step 1 says), each in a fresh context with only its [request fields](review.md#requests):
+   `required` list (when it needs claims or plan-held items the task file lacks, first stop for them as Start step 1
+   says), each in a fresh context with only its [request fields](review.md#requests):
    - the `code-reviewer`, the `scope-reviewer`, and the `security-reviewer` and `architecture-reviewer` when required,
      in parallel;
    - when the `verifier` or the `ux-reviewer` is required, or a feature's procedure falls to a checker:
@@ -80,15 +114,12 @@ and [each role's model and effort and when it steps up](../../../docs/engineerin
 3. **Answer.** Read every reply. Answer every finding with a fix, which goes through step 1, or a written
    justification, and record each in the Evidence table. Start the next round with each reviewer's own previous findings
    and your answers, plus `since: <sha>`, the commit it reviewed last, so it reviews only what changed. Rerun the
-   classifier each round. Repeat steps 2 and 3 until [the loop is clean](review.md#clean-loop). Put accepted fixes in one batch, and never
-   start a round for a single advisory fix. At a
-   [stop point](../../../docs/engineering/orchestration.md#stop-points), send the person the open findings and your
-   options.
-4. **Push.** Only when the loop is clean: bring the [pull request body](pull-request.md#pull-request-body) current, push, and open or
-   update one pull request ready for review and not draft, since all review is done.
-5. **CI.** Fix a CI failure through steps 1 to 3 (fix, checks, a review round on the fix commits) before pushing again.
-   Before a series of fix pushes, mark the pull request draft and ready again once, per
-   [Git workflow's Review](../../../docs/engineering/git-workflow.md#review).
-6. **Hand off.** Notify the person. They review and merge, or ask you to merge once they have approved the current
-   head. Keep the branch up to date with `main` while they review. If the person asks you to wait for Copilot's review, read [copilot.md](copilot.md); when the pull
-   request has merged, read [wrap-up.md](wrap-up.md).
+   classifier each round. Repeat steps 2 and 3 until [the loop is clean](review.md#clean-loop). Put accepted fixes in one batch; never start
+   a round for a single advisory fix. At a [stop point](#stop-points), send the person the open findings and options.
+4. **Push.** Only when the loop is clean: bring the [pull request body](pull-request.md#pull-request-body) current,
+   push, and open or update one pull request ready for review, not draft.
+5. **CI.** Fix a CI failure through steps 1 to 3 before pushing again. Before a series of fix pushes, mark the pull
+   request draft and ready again once, per [Git workflow's Review](../../../docs/engineering/git-workflow.md#review).
+6. **Hand off.** Notify the person. They review and merge, or ask you to merge once they approved the current head.
+   Keep the branch current with `main` meanwhile. If the person asks you to wait for Copilot's
+   review, read [copilot.md](copilot.md); when the pull request has merged, read [wrap-up.md](wrap-up.md).
