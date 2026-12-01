@@ -24,31 +24,35 @@ and [each role's model and effort and when it steps up](../../../docs/engineerin
 
 ## Start
 
-From the person, take the task: a delivery issue number, part of one, a Spec Kit phase or slice of one
-([Spec Kit features](../../../docs/engineering/git-workflow.md#spec-kit-features)), or quoted text.
+From the person, take the task: a delivery issue number, part of one, a task from a
+[task source](../../../docs/engineering/orchestration.md#task-properties), or quoted text.
 
 1. Read the task, and its parent issue when it is a child issue. Confirm the outcome, what is in scope, the exclusions
-   and the requirement IDs are present. When one is missing, stop and ask; never write scope yourself. A Spec Kit
-   specification or plan task is a branch the person hands over; do not run specify, clarify or plan. Do not use
-   the implementer except for mechanical check failures (formatting, links); run a checker, then the reviewers. Classify
-   with the issue's requirement IDs, but run no verifier and take no claims stop: the task has no behavior. Send findings on
-   the artifacts' content to the person, and add the architecture reviewer to an engineering-plan task. A Spec Kit
-   implementation slice is an ordinary task with behavior; the first arrives on a branch with the person's `tasks.md`.
-   Run no Spec Kit command that writes Spec Kit artifacts, except this: brief the implementer to run
-   `speckit-implement` on the slice branch as its build step, and do that skill's Lead steps yourself.
+   and the requirement IDs are present. When one is missing, stop and ask; never write scope yourself. When the
+   task comes from a task source, read the source's owner and note how it sets each
+   [task property](../../../docs/engineering/orchestration.md#task-properties); a property it does not set keeps its
+   default. For person-authored content, do not write or regenerate it, and do not use the implementer except for
+   mechanical check failures (formatting, links); run a checker, then the reviewers, and send findings on the content
+   to the person. For a task with no behavior, classify with the issue's requirement IDs, but run no verifier and take
+   no claims stop. When the source names a build step, brief the implementer to run it on the task's branch as its
+   build step, do yourself the steps its owner keeps for the lead, and run no command its owner rules out.
 2. Estimate the counted files by [Git workflow's size rule](../../../docs/engineering/git-workflow.md). Above about 20,
    stop and propose a split. Use a stack only with the person's approval.
 3. Run nothing yet. When the task has something to approve that it does not already carry as approved, draft what it
    lacks from its acceptance criteria and stop once for the person's approval before implementation, as
    [Claims](../../../docs/engineering/orchestration.md#claims) sets: a feature's manual procedure; numbered claims plus
    one per irreversible change when the verifier will be required; and any telemetry rows, client-component reason and
-   new public signature. A docs or tooling task with none of these does not stop. A Spec Kit slice carries its claims as approved from the merged artifacts; copy into the claims file the slice's assigned claim parts, their approved limitations (from `verification.md` or `plan.md`) and its assigned `quickstart.md` procedure sections, without stopping; pass only those sections as `procedure`. When it needs an item they lack, stop: that is a correction under Git workflow's [Corrections](../../../docs/engineering/git-workflow.md#corrections). At approval write the approved claims
+   new public signature. A docs or tooling task with none of these does not stop. A task whose approved items are
+   set carries them as approved, from the place its source names; copy into the claims file the claims or claim parts
+   assigned to the task, their approved limitations and its assigned procedure sections, without stopping; pass only
+   those sections as `procedure`. When it needs an item they lack, stop: that is a correction under Git workflow's
+   [Corrections](../../../docs/engineering/git-workflow.md#corrections). At approval write the approved claims
    to `<scratchpad>/claims-<task>.md`, pass that path in the `claims` field (verifier, scope, code and architecture reviewers only), pass only the procedure section of it
    (its steps and expected observations) in the `procedure` field, and copy the file into the pull request body's
    `Approved claims:` at push. The file lives in your scratchpad until push; when you resume the task in a new session
    without it, ask the person to approve the claims again.
-4. Find an existing pull request or branch for the task and resume it, or branch as
-   [Git workflow's Branches](../../../docs/engineering/git-workflow.md#branches) sets.
+4. Find an existing pull request or branch for the task and resume it, work on the branch the task arrives on, or
+   branch as [Git workflow's Branches](../../../docs/engineering/git-workflow.md#branches) sets.
 5. Tell the person which reviewers will run, from the [required reviewers](../../../docs/engineering/git-workflow.md#required-reviewers).
 
 ## Round
@@ -69,7 +73,7 @@ From the person, take the task: a delivery issue number, part of one, a Spec Kit
      that code as yours.
 2. **Review round.** Nothing is pushed yet. First run
    `pnpm classify --base <base SHA> --head <local head SHA> --requirements <IDs>` and paste its output in the round
-   summary. Then start the reviewers in the classifier's `required` list, plus any that a value you raised requires, minus the verifier for a task with no behavior and plus the architecture reviewer on an engineering-plan task (when the rise needs new claims or plan-held items, first take the
+   summary. Then start the reviewers in the classifier's `required` list, plus any that a value you raised requires, minus the verifier for a task with no behavior and plus the reviewers the task source adds (when the rise needs new claims or plan-held items, first take the
    approval stop for them), each in a fresh context with only its [request fields](#requests):
    - the `code-reviewer`, the `scope-reviewer`, and the `security-reviewer` and `architecture-reviewer` when required,
      in parallel;
@@ -91,7 +95,7 @@ From the person, take the task: a delivery issue number, part of one, a Spec Kit
    and your answers, plus `since: <sha>`, the commit it reviewed last, so it reviews only what changed. Rerun the
    classifier each round. Repeat steps 2 and 3 until no code, security, architecture, UX or verification finding is
    open as blocking, every scope finding is answered, every advisory finding is fixed or justified, the latest
-   verification reply, when required, reports every claim established (for a Spec Kit slice, every assigned claim part, or a result its approved limitation covers, as [Verification by risk](../../../docs/engineering/verification-harness.md#verification-by-risk) sets) and every approved telemetry row `present`, and
+   verification reply, when required, reports every claim established (for a task with approved items, every assigned claim part, or a result its approved limitation covers, as [Verification by risk](../../../docs/engineering/verification-harness.md#verification-by-risk) sets) and every approved telemetry row `present`, and
    every procedure check passed. A telemetry row reported `missing` or `violated` is a blocking verification finding. A procedure
    checker's failure goes through step 1 like any checker failure (fix, fresh checker, then a review round on the fix
    commits). Put accepted fixes in one batch, and never

@@ -32,7 +32,7 @@ repository, or `app` does not respond, reply with that and stop.
 - Run the manual `procedure` when given, step by step.
 - Check every exported attribute and log field you observe against the forbidden data classes in
   [Observability](../../docs/observability.md#data-classes).
-- Check that each approved telemetry row (from `contracts/telemetry.md`, or the approved claims for a loop task) is
+- Check that each approved telemetry row (in the claims file, or in the telemetry contract the claims file names) is
   emitted with its approved signal and attributes and only allowed data classes, and report each row `present`,
   `missing` or `violated`, as [Observation](../../docs/engineering/verification-harness.md#observation) sets out.
 - For visual claims, capture screenshots as [Screenshots](../../docs/engineering/verification-harness.md#screenshots) sets
