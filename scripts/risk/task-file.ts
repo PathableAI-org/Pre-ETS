@@ -13,8 +13,9 @@ const shortNames = ["code", "scope", "security", "architecture", "ux"]
 
 const requirementPattern = /^PREETS-[A-Z]+-\d+$/
 
+/** Every `PREETS-` occurrence in the value, wrapped or not, with its trailing punctuation trimmed. */
 const requirementTokens = (value: string): readonly string[] =>
-  value.split(/[\s,;()]+/).map((token) => token.replace(/\.$/, "")).filter((token) => token.startsWith("PREETS-"))
+  Array.from(value.matchAll(/PREETS-[^\s,;()[\]`"'*]*/g), (match) => match[0].replace(/[.:)\]`"'*]+$/, ""))
 
 const frontMatter = (text: string): ReadonlyMap<string, string> => {
   const lines = text.split(/\r?\n/)

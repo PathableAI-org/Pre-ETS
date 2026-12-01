@@ -319,6 +319,19 @@ void describe("the final reviewer list", () => {
     ])
   })
 
+  void it("reads IDs wrapped in backticks, brackets, quotes or bold, and before a colon", () => {
+    const ids = (value: string): readonly string[] => parseTaskFile(taskText(value, "no", "none")).requirements
+    assert.deepEqual(ids("`PREETS-HIPAA-001`, PREETS-SESSION-006 AC1"), ["PREETS-HIPAA-001", "PREETS-SESSION-006"])
+    assert.deepEqual(ids("[PREETS-HIPAA-001]"), ["PREETS-HIPAA-001"])
+    assert.deepEqual(ids("\"PREETS-HIPAA-001\""), ["PREETS-HIPAA-001"])
+    assert.deepEqual(ids("**PREETS-HIPAA-001**"), ["PREETS-HIPAA-001"])
+    assert.deepEqual(ids("PREETS-SESSION-006: AC1"), ["PREETS-SESSION-006"])
+  })
+
+  void it("rejects a wrapped malformed requirement ID", () => {
+    assert.throws(() => parseTaskFile(taskText("`PREETS-SESSION-xyz`", "no", "none")), /PREETS-SESSION-xyz/)
+  })
+
   void it("rejects a raise below its floor, an unknown reviewer, and a contradictory task file", () => {
     assert.throws(() => classifyRisk(session, config, [], { raised: { blastRadius: "B2" } }), /below/)
     assert.throws(() => parseTaskFile(taskText("none", "no", "wizard")), /unknown reviewer name wizard/)
