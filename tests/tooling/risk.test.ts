@@ -11,12 +11,12 @@ import {
   type Classification,
   classifyRisk,
   loadRiskConfig,
+  parseTaskFile,
   readChangeSet,
   readRequirements,
-  type Requirement
+  type Requirement,
+  resolveInputs
 } from "../../scripts/risk.ts"
-import { resolveInputs } from "../../scripts/risk/selection.ts"
-import { parseTaskFile } from "../../scripts/risk/task-file.ts"
 import { sampleRepo } from "./support.ts"
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..")
@@ -221,6 +221,19 @@ void describe("the classify command", () => {
     ])
   })
 
+  void it("reads the regulatory attribute from the requirements of a task file", () => {
+    const dir = mkdtempSync(join(tmpdir(), "classify-regulatory-"))
+    try {
+      const path = join(dir, "task.md")
+      writeFileSync(path, taskText("PREETS-TENANT-009 AC1", "no", "none"))
+      const result = classify("--base", "main", "--head", "HEAD", "--task", path)
+      assert.equal(result.status, 0, result.stderr)
+      assert.equal((JSON.parse(result.stdout) as Classification).regulatory, "PREETS-TENANT-009 (Security)")
+    } finally {
+      rmSync(dir, { force: true, recursive: true })
+    }
+  })
+
   void it("exits 2 with the usage line when --head is missing", () => {
     const result = classify("--base", "main")
     assert.equal(result.status, 2)
@@ -287,8 +300,6 @@ void describe("the final reviewer list", () => {
     const parsed = parseTaskFile(taskText("PREETS-TENANT-009 AC1, AC3; PREETS-VISIT-002 AC2", "no", "code, ux"))
     assert.deepEqual(parsed.requirements, ["PREETS-TENANT-009", "PREETS-VISIT-002"])
     assert.deepEqual(parsed.addedReviewers, ["code-reviewer", "ux-reviewer"])
-    const none = classifyRisk(plain, config, [], { task: task(taskText("none", "no", "none")) })
-    assert.equal(none.regulatory, "none")
   })
 
   void it("rejects a raise below its floor, an unknown reviewer, and a contradictory task file", () => {

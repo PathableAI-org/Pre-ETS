@@ -34,6 +34,13 @@ export interface Rule {
   readonly reason: string
 }
 
+/** The levels of each axis, ordered low to high. */
+export const axisLevels = {
+  blastRadius: ["B1", "B2", "B3"],
+  data: ["D0", "D1", "D2", "D3"],
+  reversibility: ["R1", "R2", "R3"]
+} as const satisfies Readonly<Record<string, readonly string[]>>
+
 export const matchesAny = (path: string, globs: readonly string[]): boolean =>
   globs.some((glob) => matchesGlob(path, glob))
 

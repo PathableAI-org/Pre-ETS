@@ -12,8 +12,14 @@ import { readFileSync } from "node:fs"
 import { parseArgs } from "node:util"
 
 import { repositoryRoot } from "./git-access.ts"
-import { classifyRisk, formatClassification, loadRiskConfig, readChangeSet, readRequirements } from "./risk.ts"
-import { resolveInputs } from "./risk/selection.ts"
+import {
+  classifyRisk,
+  formatClassification,
+  loadRiskConfig,
+  readChangeSet,
+  readRequirements,
+  resolveInputs
+} from "./risk.ts"
 
 const usage =
   "usage: pnpm classify --base <rev> --head <rev> [--requirements ID,ID,...] [--task <task file>] [--raise <value>,...]"

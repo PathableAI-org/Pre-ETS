@@ -6,24 +6,20 @@
 import { readFileSync } from "node:fs"
 import { basename, join } from "node:path"
 
-import type { TaskInputs } from "./risk/task-file.ts"
+import type { TaskFileInputs } from "./risk/task-file.ts"
 
 import { addedLines, blobsAt, changedFiles, mergeBase, readAtSha, resolveSha } from "./git-access.ts"
 import { migrationAxis } from "./risk/migrations.ts"
-import { type Axis, axisFloor, raise, relevant, type RiskConfig } from "./risk/paths.ts"
+import { type Axis, axisFloor, axisLevels, raise, relevant, type RiskConfig } from "./risk/paths.ts"
 import { parseRequirement, regulatoryLabel, type Requirement } from "./risk/requirements.ts"
 import { requiredRoles, type Role } from "./risk/roles.ts"
-import { finalValues, type RaisedValues, selectRoles } from "./risk/selection.ts"
+import { type Adjustments, type AxisValues, finalValues, type RaisedValues, selectRoles } from "./risk/selection.ts"
 import { telemetryAxis } from "./risk/telemetry.ts"
 
-export type { Axis, RiskConfig, Role }
+export { resolveInputs } from "./risk/selection.ts"
+export { parseTaskFile } from "./risk/task-file.ts"
+export type { Adjustments, Axis, RiskConfig, Role }
 export type { Requirement }
-
-/** Inputs beyond the changed files: raised values, and the task file read from `task.path`. */
-export interface Adjustments {
-  readonly raised?: RaisedValues | undefined
-  readonly task?: (TaskInputs & { readonly path: string }) | undefined
-}
 
 export interface ChangedFile {
   readonly addedLines: readonly string[]
@@ -53,8 +49,8 @@ export interface Classification {
   readonly removed?: readonly Role[] | undefined
   readonly required: readonly Role[]
   readonly reversibility: Axis
-  readonly task?: (TaskInputs & { readonly path: string }) | undefined
-  readonly values?: { readonly blastRadius: string; readonly data: string; readonly reversibility: string }
+  readonly task?: TaskFileInputs | undefined
+  readonly values?: AxisValues
 }
 
 const defaultConfigPath = join(import.meta.dirname, "risk", "risk-paths.json")
@@ -114,12 +110,12 @@ export const classifyRisk = (
 ): Classification => {
   const files = relevant(changes.files, config.excluded)
   const reversibility = raise(
-    axisFloor(config.reversibility, files, ["R1", "R2", "R3"]),
-    raise(migrationAxis(files, config.migrations), telemetryAxis(files, config.telemetry), ["R1", "R2", "R3"]),
-    ["R1", "R2", "R3"]
+    axisFloor(config.reversibility, files, axisLevels.reversibility),
+    raise(migrationAxis(files, config.migrations), telemetryAxis(files, config.telemetry), axisLevels.reversibility),
+    axisLevels.reversibility
   )
-  const blastRadius = axisFloor(config.blastRadius, files, ["B1", "B2", "B3"])
-  const data = axisFloor(config.data, files, ["D0", "D1", "D2", "D3"])
+  const blastRadius = axisFloor(config.blastRadius, files, axisLevels.blastRadius)
+  const data = axisFloor(config.data, files, axisLevels.data)
   const regulatory = regulatoryLabel(requirements)
   const base = { base: changes.base, blastRadius, data, head: changes.head, regulatory }
   if (adjustments?.task === undefined && adjustments?.raised === undefined) {

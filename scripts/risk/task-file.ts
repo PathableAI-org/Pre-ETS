@@ -1,5 +1,5 @@
 /** Reads the front matter of an orchestrate task file: the keys that settle which review roles run. */
-import type { Role } from "./roles.ts"
+import { type Role, roleOrder } from "./roles.ts"
 
 export type RoleName = Role["role"]
 
@@ -8,15 +8,6 @@ export interface TaskInputs {
   readonly noBehavior: boolean
   readonly requirements: readonly string[]
 }
-
-const roleNames: readonly RoleName[] = [
-  "code-reviewer",
-  "scope-reviewer",
-  "security-reviewer",
-  "architecture-reviewer",
-  "ux-reviewer",
-  "verifier"
-]
 
 const shortNames = ["code", "scope", "security", "architecture", "ux"]
 
@@ -43,10 +34,13 @@ const required = (values: ReadonlyMap<string, string>, key: string): string => {
 /** The role a short or full reviewer name stands for; throws on an unknown name. */
 const parseRoleName = (name: string): RoleName => {
   const full = shortNames.includes(name) ? `${name}-reviewer` : name
-  const found = roleNames.find((role) => role === full)
+  const found = roleOrder.find((role) => role === full)
   if (found === undefined) throw new Error(`task file: unknown reviewer name ${name}`)
   return found
 }
+
+/** The task inputs with the path of the file they were read from. */
+export type TaskFileInputs = TaskInputs & { readonly path: string }
 
 export const parseTaskFile = (text: string): TaskInputs => {
   const values = frontMatter(text)

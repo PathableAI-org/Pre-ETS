@@ -1,8 +1,7 @@
 /** The final list of roles to start: the floors' roles, adjusted by raised values and the task file. */
-import type { Axis } from "./paths.ts"
-import type { Role } from "./roles.ts"
-
-import { parseTaskFile, type TaskInputs } from "./task-file.ts"
+import { type Axis, axisLevels } from "./paths.ts"
+import { type Role, roleOrder } from "./roles.ts"
+import { parseTaskFile, type TaskFileInputs, type TaskInputs } from "./task-file.ts"
 
 export type AxisFloors = Readonly<Record<AxisKey, Axis>>
 
@@ -20,9 +19,9 @@ export interface Selection {
 }
 
 const axes: readonly { readonly key: AxisKey; readonly label: string; readonly levels: readonly string[] }[] = [
-  { key: "reversibility", label: "reversibility", levels: ["R1", "R2", "R3"] },
-  { key: "blastRadius", label: "blast radius", levels: ["B1", "B2", "B3"] },
-  { key: "data", label: "data", levels: ["D0", "D1", "D2", "D3"] }
+  { key: "reversibility", label: "reversibility", levels: axisLevels.reversibility },
+  { key: "blastRadius", label: "blast radius", levels: axisLevels.blastRadius },
+  { key: "data", label: "data", levels: axisLevels.data }
 ]
 
 const prefixes: Readonly<Record<string, AxisKey>> = { B: "blastRadius", D: "data", R: "reversibility" }
@@ -74,15 +73,6 @@ const markRaised = (roles: readonly Role[], floors: AxisFloors, values: AxisValu
   }))
 }
 
-const order: readonly Role["role"][] = [
-  "code-reviewer",
-  "scope-reviewer",
-  "security-reviewer",
-  "architecture-reviewer",
-  "ux-reviewer",
-  "verifier"
-]
-
 /** Applies the task file's adjustments to the roles computed on the final values. */
 export const selectRoles = (
   computed: readonly Role[],
@@ -93,7 +83,7 @@ export const selectRoles = (
   const marked = markRaised(computed, floors, values)
   if (task === undefined) return { removed: [], required: marked }
   const added = task.addedReviewers.map((role): Role => ({ reasons: ["task file: added-reviewers"], role }))
-  const merged = order.flatMap((name): readonly Role[] => {
+  const merged = roleOrder.flatMap((name): readonly Role[] => {
     const parts = [...marked, ...added].filter((role) => role.role === name)
     return parts.length === 0
       ? []
@@ -109,11 +99,14 @@ export const selectRoles = (
   }
 }
 
+/** Inputs beyond the changed files: raised values, and the task file read from `task.path`. */
+export interface Adjustments {
+  readonly raised?: RaisedValues | undefined
+  readonly task?: TaskFileInputs | undefined
+}
+
 export interface ClassifyInputs {
-  readonly adjustments: {
-    readonly raised: RaisedValues | undefined
-    readonly task: (TaskInputs & { readonly path: string }) | undefined
-  }
+  readonly adjustments: Adjustments
   readonly ids: readonly string[]
 }
 
