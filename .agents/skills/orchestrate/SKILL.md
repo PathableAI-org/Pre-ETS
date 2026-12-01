@@ -62,9 +62,9 @@ and [each role's model and effort and when it steps up](../../../docs/engineerin
    [Delegating implementation](../../../docs/engineering/orchestration.md#delegating-implementation), which says what
    you keep and when you may write code yourself:
    - Keep the [digest](build.md#digest). Start the `implementer` with the [brief](build.md#implementer-brief). When it replies, start a `checker` with the
-     [check request](build.md#check-request). Name each checker pass in the round summary, in one short clause.
+     [check request](build.md#check-request); it runs `pnpm check:task`, which picks the checks for the changed paths. Name each checker pass in the round summary, in one short clause.
    - If anything fails, see [When a check fails](check-fails.md).
-   - Read and own the diff. Commit locally only when a checker reports every check passed on the tree you commit, and
+   - Read and own the diff. Commit locally only when a checker's report shows every check passed and nothing changed by checks on the tree you commit, and
      commit all of it: send a change you do not accept back to the implementer as a failure. Every review then treats
      that code as yours.
 2. **Review round.** Nothing is pushed yet. Run

@@ -17,6 +17,7 @@
     "format:write": "dprint fmt \"*\" .github docs scripts tests && pnpm --filter \"./packages/*\" run format:write && pnpm format:gherkin:write",
     "prepare": "husky",
     "check:changes": "pnpm --include-workspace-root --no-bail run --parallel fallow:audit",
+    "check:task": "node scripts/check-task.ts",
     "classify": "node scripts/classify.ts",
     "test:bdd": "pnpm --filter @pathableai/pre-ets-frontend build && cucumber-js --config cucumber.mjs",
     "test:bdd:smoke": "cucumber-js --config cucumber.smoke.mjs",

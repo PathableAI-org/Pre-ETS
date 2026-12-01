@@ -1,0 +1,87 @@
+/** Runs the selected checks, each into its own output file, and formats the report. */
+import { spawnSync } from "node:child_process"
+import { writeFileSync } from "node:fs"
+import { join } from "node:path"
+
+import type { NotRun } from "./selection.ts"
+
+/** A check ready to run; `run` never throws. */
+export interface Check {
+  readonly name: string
+  readonly run: () => Outcome
+}
+
+export interface CheckResult {
+  readonly code: number
+  readonly file: string
+  readonly name: string
+  readonly output: string
+}
+
+/** What one check did: its combined output and exit status. */
+export interface Outcome {
+  readonly code: number
+  readonly output: string
+}
+
+/** Runs a command through the shell with stdout and stderr combined. */
+export const shellOutcome = (cwd: string, command: string): Outcome => {
+  const result = spawnSync(`(${command}) 2>&1`, { cwd, encoding: "utf8", maxBuffer: 256 * 1024 * 1024, shell: true })
+  return { code: result.status ?? 1, output: result.stdout }
+}
+
+const fileName = (index: number, name: string): string =>
+  `${String(index + 1).padStart(2, "0")}-${
+    name.replaceAll(/[^A-Za-z0-9]+/g, "-").replaceAll(/^-|-$/g, "").slice(0, 60)
+  }.log`
+
+/** Runs every check in order, even after a failure, writing each one's full output under `outDir`. */
+export const runChecks = (checks: readonly Check[], outDir: string): readonly CheckResult[] =>
+  checks.map((check, index) => {
+    const outcome = check.run()
+    const file = join(outDir, fileName(index, check.name))
+    writeFileSync(file, outcome.output)
+    return { code: outcome.code, file, name: check.name, output: outcome.output }
+  })
+
+const ansi = new RegExp(`${String.fromCharCode(27)}\\[[0-9;?]*[ -/]*[@-~]`, "g")
+const identifying = /error|fail|warning|✖|×|not ok/i
+const limit = 20
+
+/** The lines that identify a failure: matching lines (at most 20), else the last 20 lines. */
+const identifyingLines = (output: string): readonly string[] => {
+  const all = output.replaceAll(ansi, "").split("\n").map((line) => line.trimEnd()).filter((line) => line !== "")
+  const matching = all.filter((line) => identifying.test(line))
+  return matching.length > 0 ? matching.slice(0, limit) : all.slice(-limit)
+}
+
+const checkLines = (result: CheckResult): readonly string[] =>
+  result.code === 0
+    ? [`- ${result.name}: passed (${result.file})`]
+    : [
+      `- ${result.name}: failed (exit ${String(result.code)}) (${result.file})`,
+      ...identifyingLines(result.output).map((line) => `    ${line}`)
+    ]
+
+export interface Report {
+  readonly changed: readonly string[]
+  readonly notRun: readonly NotRun[]
+  readonly results: readonly CheckResult[]
+  readonly tree: readonly string[]
+}
+
+const listOrNone = (items: readonly string[]): string => items.length === 0 ? "none" : items.join(", ")
+
+export const formatReport = (report: Report): string =>
+  [
+    `Tree: ${report.tree.length === 0 ? "clean" : report.tree.join("; ")}`,
+    "Checks:",
+    ...report.results.flatMap(checkLines),
+    `Not run: ${listOrNone(report.notRun.map((entry) => `${entry.name}: ${entry.reason}`))}`,
+    `Changed by checks: ${listOrNone(report.changed)}`,
+    ""
+  ].join("\n")
+
+/** True when every check passed and the checks changed no file. */
+export const passed = (report: Report): boolean =>
+  report.changed.length === 0 && report.results.every((result) => result.code === 0)

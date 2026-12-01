@@ -179,7 +179,8 @@ first makes the work clear, then delegates it:
   scope, and writes the brief.
 - The `implementer` **edits and builds**.
 - The `checker` **checks**, always with a fresh context separate from the edit and build, so the code is never judged
-  only by the context that wrote it.
+  only by the context that wrote it. It runs `pnpm check:task`, which picks the checks for the changed paths, runs them
+  all and prints a fixed report, so no one composes the list by hand.
 
 The lead keeps:
 
