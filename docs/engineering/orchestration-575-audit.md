@@ -106,24 +106,25 @@ rule** (a reason, description or ownership statement that rightly stayed in the 
 
 ## Text #575 cut from the skill files
 
-| #   | Old file and place                                       | Rule (old)                                                                                              | Where now                                                 | Class    |
-| --- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | -------- |
-| 95  | SKILL.md intro                                           | Do not read the owning documents whole; follow every other link when its step comes up                  | nowhere                                                   | lost     |
-| 96  | SKILL.md intro                                           | A caller-started lead reports to **and waits on** the caller, with the decisions that stay the person's | fresh-context.md Callers                                  | same     |
-| 97  | SKILL.md Start 2                                         | Build step: brief it as `build`, do the kept steps, run no ruled-out command                            | task-file.md `build-step`                                 | same     |
-| 98  | SKILL.md Start 3                                         | Above about 20 counted files, stop and propose a split                                                  | SKILL.md Stop points                                      | same     |
-| 99  | SKILL.md Round 1                                         | `check:task` picks the checks; every review treats committed code as yours                              | build.md Check request; SKILL.md Round 1 ("own the diff") | same     |
-| 100 | SKILL.md Round 2                                         | When the `required` list needs claims or plan-held items the file lacks, stop first                     | SKILL.md Stop points (restored after #575)                | same     |
-| 101 | SKILL.md Round 2                                         | Code and scope reviewers, and security and architecture when required, in parallel                      | SKILL.md Round 2 ("among them")                           | same     |
-| 102 | SKILL.md Round 3                                         | At **a** stop point, send the person the open findings and your options                                 | SKILL.md Stop points, only for two of the stops           | narrowed |
-| 103 | SKILL.md Round 4–6                                       | Ready, not draft; CI fixes through steps 1–3; keep the branch current; Copilot and wrap-up              | SKILL.md Round 4–6                                        | same     |
-| 104 | build.md Digest                                          | Never pass the digest to the checker or a reviewer (reason cut)                                         | build.md Digest                                           | same     |
-| 105 | build.md Resume or start fresh                           | Taking the task back **ends the implementers' part in it**                                              | nowhere                                                   | lost     |
-| 106 | build.md                                                 | Quick checks never a full suite; earlier work; report; fresh after about three resumes                  | build.md                                                  | same     |
-| 107 | build.md Check request                                   | Checker fields, `extra`, services, fresh checker each pass                                              | build.md Check request                                    | same     |
-| 108 | task-file.md                                             | A workflow that embeds the loop may write the file and skip intake                                      | task-file.md; SKILL.md argument list                      | same     |
-| 109 | pull-request.md                                          | Body sections, template headings, no `risk:` label, created ready, no findings posted                   | pull-request.md                                           | same     |
-| 110 | check-fails, fresh-context, intake, review, verification | Links moved only                                                                                        | same files                                                | same     |
+| #   | Old file and place                                       | Rule (old)                                                                                              | Where now                                                              | Class    |
+| --- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | -------- |
+| 95  | SKILL.md intro                                           | Do not read the owning documents whole; follow every other link when its step comes up                  | nowhere                                                                | lost     |
+| 96  | SKILL.md intro                                           | A caller-started lead reports to **and waits on** the caller, with the decisions that stay the person's | fresh-context.md Callers                                               | same     |
+| 97  | SKILL.md Start 2                                         | Build step: brief it as `build`, do the kept steps, run no ruled-out command                            | task-file.md `build-step` (the wider orchestration.md wording: row 26) | same     |
+| 98  | SKILL.md Start 3                                         | Above about 20 counted files, stop and propose a split                                                  | SKILL.md Stop points                                                   | same     |
+| 99  | SKILL.md Round 1                                         | `check:task` picks the checks; every review treats committed code as yours                              | build.md Check request; SKILL.md Round 1 ("own the diff")              | same     |
+| 100 | SKILL.md Round 2                                         | When the `required` list needs claims or plan-held items the file lacks, stop first                     | SKILL.md Stop points                                                   | same     |
+| 101 | SKILL.md Round 2                                         | Code and scope reviewers, and security and architecture when required, in parallel                      | SKILL.md Round 2 ("among them")                                        | same     |
+| 102 | SKILL.md Round 3                                         | At **a** stop point, send the person the open findings and your options                                 | SKILL.md Stop points, only for two of the stops                        | narrowed |
+| 103 | SKILL.md Round 4–6                                       | Ready, not draft; CI fixes through steps 1–3; keep the branch current; Copilot and wrap-up              | SKILL.md Round 4–6                                                     | same     |
+| 104 | build.md Digest                                          | Never pass the digest to the checker or a reviewer (reason cut)                                         | build.md Digest                                                        | same     |
+| 105 | build.md Resume or start fresh                           | Taking the task back **ends the implementers' part in it**                                              | nowhere                                                                | lost     |
+| 106 | build.md                                                 | Quick checks never a full suite; earlier work; report; fresh after about three resumes                  | build.md                                                               | same     |
+| 107 | build.md Check request                                   | Checker fields, `extra`, services, fresh checker each pass                                              | build.md Check request                                                 | same     |
+| 108 | task-file.md                                             | A workflow that embeds the loop may write the file and skip intake                                      | task-file.md; SKILL.md argument list                                   | same     |
+| 109 | pull-request.md                                          | Body sections, template headings, no `risk:` label, created ready, no findings posted                   | pull-request.md                                                        | same     |
+| 110 | check-fails, fresh-context, intake, review, verification | Links moved only                                                                                        | same files                                                             | same     |
+| 111 | SKILL.md intro                                           | Before you start, read the Task file rules (orchestration.md Task file, now task-file.md)               | nowhere: SKILL.md linked task-file.md only at Start 2 and Stop points  | narrowed |
 
 ## Instructions #575 added that bc1f8ca did not hold
 
@@ -133,18 +134,19 @@ read trigger in fresh-context.md, and the models-and-effort.md read trigger.
 
 ## Restorations
 
-All in the restore commit on this branch (its SHA is named in the pull request body).
+Rows 9, 26, 63, 71, 95, 102 and 105: commit 4dab01f. Row 78 (reworded after review round 1) and row 111: the round 1 fix commit, named in the pull request body.
 
-| Row | Restored in                    | Restored text                                                                                                                |
-| --- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| 9   | SKILL.md Start 1               | "and nothing else about where the task came from changes the loop" (SKILL.md at bc1f8ca)                                     |
-| 26  | task-file.md `build-step`      | "let the loop run no command its owner says it must not run" (orchestration.md at bc1f8ca: "commands the loop must not run") |
-| 63  | SKILL.md Stop points           | "A delivery-scope or requirement discovery and a correction stay stops." (orchestration.md at bc1f8ca)                       |
-| 71  | SKILL.md Working rules         | "files in their own scratchpad" (orchestration.md at bc1f8ca)                                                                |
-| 78  | SKILL.md Round 6               | copilot.md is read when Copilot reviews the pull request, not only when the person asks to wait                              |
-| 95  | SKILL.md intro                 | "Do not read the owning documents whole; follow every link when its step comes up." (SKILL.md at bc1f8ca)                    |
-| 102 | SKILL.md Round 3               | "At a stop point, send the person the open findings and your options." (SKILL.md at bc1f8ca)                                 |
-| 105 | build.md Resume or start fresh | "which ends the implementers' part in it" (build.md at bc1f8ca)                                                              |
+| Row | Restored in                    | Restored text                                                                                                                                                                                           |
+| --- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 9   | SKILL.md Start 1               | "and nothing else about where the task came from changes the loop" (SKILL.md at bc1f8ca)                                                                                                                |
+| 26  | task-file.md `build-step`      | "let the loop run no command its owner says it must not run" (orchestration.md at bc1f8ca: "commands the loop must not run")                                                                            |
+| 63  | SKILL.md Stop points           | "A delivery-scope or requirement discovery and a correction stay stops." (orchestration.md at bc1f8ca)                                                                                                  |
+| 71  | SKILL.md Working rules         | "files in their own scratchpad" (orchestration.md at bc1f8ca)                                                                                                                                           |
+| 78  | SKILL.md Round 6               | "Answer each Copilot finding as Git workflow's Review says, and never pass Copilot's comments to a subagent." (orchestration.md at bc1f8ca); copilot.md is still read only when the person asks to wait |
+| 95  | SKILL.md intro                 | "Do not read the owning documents whole; follow every other link when its step comes up." (SKILL.md at bc1f8ca)                                                                                         |
+| 102 | SKILL.md Round 3               | "At a stop point, send the person the open findings and your options." (SKILL.md at bc1f8ca)                                                                                                            |
+| 105 | build.md Resume or start fresh | "which ends the implementers' part in it" (build.md at bc1f8ca)                                                                                                                                         |
+| 111 | SKILL.md intro                 | "Before you start, read task-file.md." (SKILL.md at bc1f8ca: "Before you start, read Task file")                                                                                                        |
 
 ## Known conflicts and gaps (left as they are)
 
@@ -156,4 +158,4 @@ All in the restore commit on this branch (its SHA is named in the pull request b
 
 ## Counts
 
-Same meaning 90, narrowed 3, widened 1, lost 4, not a rule 12 (110 rows).
+Same meaning 90, narrowed 4, widened 1, lost 4, not a rule 12 (111 rows).

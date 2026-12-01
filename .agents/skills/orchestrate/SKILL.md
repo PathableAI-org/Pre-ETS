@@ -19,8 +19,8 @@ caller, as [Callers](fresh-context.md#callers) defines. In a fresh context, chec
 types are available; if not, read [fresh-context.md](fresh-context.md).
 
 This skill owns every rule you run by. [Git workflow](../../../docs/engineering/git-workflow.md) owns the risk matrix,
-the classifier and the required reviewers. Do not read the owning documents whole; follow every link when its step
-comes up.
+the classifier and the required reviewers. Before you start, read [task-file.md](task-file.md). Do not read the
+owning documents whole; follow every other link when its step comes up.
 
 ## Subagents
 
@@ -120,5 +120,6 @@ yet answered.
 5. **CI.** Fix a CI failure through steps 1 to 3 before pushing again. Before a series of fix pushes, mark the pull
    request draft and ready again once, per [Git workflow's Review](../../../docs/engineering/git-workflow.md#review).
 6. **Hand off.** Notify the person. They review and merge, or ask you to merge once they approved the current head.
-   Keep the branch current with `main` meanwhile. When Copilot reviews the pull request, or the person asks you
-   to wait for its review, read [copilot.md](copilot.md); when the pull request has merged, read [wrap-up.md](wrap-up.md).
+   Keep the branch current with `main` meanwhile. Answer each Copilot finding as
+   [Git workflow's Review](../../../docs/engineering/git-workflow.md#review) says, and never pass Copilot's comments to a
+   subagent. If the person asks you to wait for Copilot's review, read [copilot.md](copilot.md); when the pull request has merged, read [wrap-up.md](wrap-up.md).
