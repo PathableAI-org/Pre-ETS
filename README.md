@@ -117,7 +117,7 @@ for inspection, persistence, and reset commands.
 
 #### Frontend pages
 
-The root asks the session-presence service before tenant lookup and redirects to
+The root asks the session-presense service before tenant lookup and redirects to
 `/auth/login`. That public page resolves the tenant and prepares an OIDC code request
 with PKCE, state, nonce and `max_age=0`, then redirects to the selected provider.
 Start Redis and Keycloak for the tracked synthetic tenant fixtures:
