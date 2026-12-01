@@ -13,9 +13,9 @@ and the sections under [Boundaries](#boundaries); follow every other link when i
 [Orchestration](../../../docs/engineering/orchestration.md) owns the reasons for the loop, its roles and boundaries,
 its stop points and each role's model and effort. [Git workflow](../../../docs/engineering/git-workflow.md) owns the
 risk matrix, the classifier and the required reviewers. This skill owns the procedure: the round's steps, the task
-file, and when to resume an implementer or start a fresh one. The reference files beside it hold the templates:
-[build.md](build.md), [review.md](review.md), [pull-request.md](pull-request.md), [copilot.md](copilot.md) and
-[wrap-up.md](wrap-up.md).
+file, request, brief and check request templates, and when to resume an implementer or start a fresh one. The steps
+are below; the files beside them hold the templates and rules for one step each: [build.md](build.md),
+[review.md](review.md), [pull-request.md](pull-request.md), [copilot.md](copilot.md) and [wrap-up.md](wrap-up.md).
 
 ## Boundaries
 
