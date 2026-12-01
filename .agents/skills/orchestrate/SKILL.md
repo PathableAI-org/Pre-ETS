@@ -116,11 +116,11 @@ yet answered.
 3. **Answer.** Read every reply. Answer every finding with a fix, which goes through step 1, or a written
    justification, and record each in the Evidence table. Start the next round with each reviewer's own previous findings
    and your answers, plus `since: <sha>`, the commit it reviewed last, so it reviews only what changed. Rerun the
-   classifier each round. Repeat steps 2 and 3 until [the loop is clean](review.md#clean-loop). Put accepted fixes in one batch. When the only open item after a review round is one advisory finding and you fix
-   it, the fix goes through step 1 (the implementer or your edit, then the check step) and is committed without a new
+   classifier each round. Repeat steps 2 and 3 until [the loop is clean](review.md#clean-loop). Put accepted fixes in one batch. When the only open item after a review round is one advisory finding, no verifier,
+   UX reviewer or procedure checker has observed the head, and you fix it, the fix goes through step 1 (the implementer or your edit, then the check step) and is committed without a new
    review round; rerun the classifier on the new head for the Evidence section, and if its `required` list gains a
-   role, run a review round. Record the finding's closure as `fixed, not re-reviewed`. More than one open finding, or
-   any blocking finding, takes a review round. At a stop point, send the person the open findings and your options.
+   role, run a review round. Record the finding's closure as `fixed, not re-reviewed`. More than one open finding, any
+   blocking finding, or a fix on a head an observer has seen takes a review round. At a stop point, send the person the open findings and your options.
 4. **Push.** Only when the loop is clean: bring the [pull request body](pull-request.md#pull-request-body) current,
    push, and open or update one pull request ready for review, not draft.
 5. **CI.** Fix a CI failure through steps 1 to 3 before pushing again. Before a series of fix pushes, mark the pull

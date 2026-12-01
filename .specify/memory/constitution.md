@@ -244,8 +244,8 @@ the gate.
 4. Implement through the loop's implementer, and commit only work that passed the check step the lead runs on the tree it
    commits. Each
    feature's manual procedure runs against the running head: the verifier runs it when the risk requires the
-   verifier, the UX reviewer walks it for frontend UI, and otherwise a checker runs it with the feature's BDD and
-   module tests.
+   verifier, the UX reviewer walks it for frontend UI, and otherwise a checker runs it; the feature's BDD and
+   module tests run in the check step.
 5. Before the pull request opens, the reviewers and the verifier that the risk requires report on the local head,
    the verifier from the running application, at the depth its risk requires, as described in
    [the verification harness](../../docs/engineering/verification-harness.md#verification-by-risk). Every finding is
