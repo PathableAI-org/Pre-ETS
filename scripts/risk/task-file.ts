@@ -11,7 +11,10 @@ export interface TaskInputs {
 
 const shortNames = ["code", "scope", "security", "architecture", "ux"]
 
-const requirementPattern = /PREETS-[A-Z]+-\d+/g
+const requirementPattern = /^PREETS-[A-Z]+-\d+$/
+
+const requirementTokens = (value: string): readonly string[] =>
+  value.split(/[\s,;()]+/).map((token) => token.replace(/\.$/, "")).filter((token) => token.startsWith("PREETS-"))
 
 const frontMatter = (text: string): ReadonlyMap<string, string> => {
   const lines = text.split(/\r?\n/)
@@ -45,9 +48,10 @@ export type TaskFileInputs = TaskInputs & { readonly path: string }
 export const parseTaskFile = (text: string): TaskInputs => {
   const values = frontMatter(text)
   const requirementsValue = required(values, "requirements")
-  const requirements = requirementsValue === "none"
-    ? []
-    : [...new Set(requirementsValue.match(requirementPattern) ?? [])]
+  const tokens = requirementsValue === "none" ? [] : requirementTokens(requirementsValue)
+  const malformed = tokens.find((token) => !requirementPattern.test(token))
+  if (malformed !== undefined) throw new Error(`task file: malformed requirement ID ${malformed}`)
+  const requirements = [...new Set(tokens)]
   if (requirementsValue !== "none" && requirements.length === 0) {
     throw new Error(`task file: requirements holds no requirement ID: ${requirementsValue}`)
   }

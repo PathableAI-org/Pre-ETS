@@ -302,6 +302,23 @@ void describe("the final reviewer list", () => {
     assert.deepEqual(parsed.addedReviewers, ["code-reviewer", "ux-reviewer"])
   })
 
+  void it("rejects a malformed requirement ID instead of dropping it", () => {
+    assert.throws(
+      () => parseTaskFile(taskText("PREETS-VISIT-002 AC1; PREETS-SESSION-xyz AC2", "no", "none")),
+      /PREETS-SESSION-xyz/
+    )
+    assert.throws(() => parseTaskFile(taskText("PREETS-SESSION-001oops", "no", "none")), /PREETS-SESSION-001oops/)
+  })
+
+  void it("reads the IDs from a value with AC ranges and free words", () => {
+    const value = "PREETS-SESSION-006 AC1–3, PREETS-SESSION-008 AC4, and PREETS-SESSION-013 AC2 at current"
+    assert.deepEqual(parseTaskFile(taskText(value, "no", "none")).requirements, [
+      "PREETS-SESSION-006",
+      "PREETS-SESSION-008",
+      "PREETS-SESSION-013"
+    ])
+  })
+
   void it("rejects a raise below its floor, an unknown reviewer, and a contradictory task file", () => {
     assert.throws(() => classifyRisk(session, config, [], { raised: { blastRadius: "B2" } }), /below/)
     assert.throws(() => parseTaskFile(taskText("none", "no", "wizard")), /unknown reviewer name wizard/)
