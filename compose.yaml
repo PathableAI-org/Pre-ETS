@@ -20,7 +20,7 @@ services:
     volumes:
       - ./docker/keycloak/pre-ets-realm.json:/opt/keycloak/data/import/pre-ets-realm.json:ro
     environment:
-      # Required. Set in the shell or a gitignored root `.env` (no committed defaults).
+      # Required. Set in the shell or a gitignored root `.env` (no comitted defaults).
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_BOOTSTRAP_ADMIN_USERNAME:?Set KC_BOOTSTRAP_ADMIN_USERNAME}
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASSWORD:?Set KC_BOOTSTRAP_ADMIN_PASSWORD}
     healthcheck:
