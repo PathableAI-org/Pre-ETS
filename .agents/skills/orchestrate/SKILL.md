@@ -15,7 +15,8 @@ its stop points and each role's model and effort. [Git workflow](../../../docs/e
 risk matrix, the classifier and the required reviewers. This skill owns the procedure: the round's steps, the task
 file, request, brief and check request templates, and when to resume an implementer or start a fresh one. The steps
 are below; the files beside them hold the templates and rules for one step each: [build.md](build.md),
-[review.md](review.md), [pull-request.md](pull-request.md), [copilot.md](copilot.md) and [wrap-up.md](wrap-up.md).
+[review.md](review.md), [verification.md](verification.md),
+[check-fails.md](check-fails.md), [pull-request.md](pull-request.md), [copilot.md](copilot.md) and [wrap-up.md](wrap-up.md).
 
 ## Boundaries
 
@@ -52,7 +53,7 @@ and [each role's model and effort and when it steps up](../../../docs/engineerin
    you keep and when you may write code yourself:
    - Keep the [digest](build.md#digest). Start the `implementer` with the [brief](build.md#implementer-brief). When it replies, start a `checker` with the
      [check request](build.md#check-request). Name each checker pass in the round summary, in one short clause.
-   - If anything fails, see [When a check fails](build.md#when-a-check-fails).
+   - If anything fails, see [When a check fails](check-fails.md).
    - Read and own the diff. Commit locally only when a checker reports every check passed on the tree you commit, and
      commit all of it: send a change you do not accept back to the implementer as a failure. Every review then treats
      that code as yours.
@@ -63,7 +64,8 @@ and [each role's model and effort and when it steps up](../../../docs/engineerin
    plan-held items the task file lacks, first stop for them as Start step 1 says), each in a fresh context with only its [request fields](review.md#requests):
    - the `code-reviewer`, the `scope-reviewer`, and the `security-reviewer` and `architecture-reviewer` when required,
      in parallel;
-   - the head, its services and the procedure: [Running the head](review.md#running-the-head).
+   - when the `verifier` or the `ux-reviewer` is required, or a feature's procedure falls to a checker:
+     [verification.md](verification.md).
 3. **Answer.** Read every reply. Answer every finding with a fix, which goes through step 1, or a written
    justification, and record each in the Evidence table. Start the next round with each reviewer's own previous findings
    and your answers, plus `since: <sha>`, the commit it reviewed last, so it reviews only what changed. Rerun the
