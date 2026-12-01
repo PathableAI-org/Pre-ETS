@@ -20,7 +20,7 @@ and the owning documents it names for the files in your brief. Follow its
 ## Input
 
 The fields of the `orchestrate` skill's
-[implementer brief](../../.agents/skills/orchestrate/SKILL.md#implementer-brief): `branch`, `task`, `files`,
+[implementer brief](../../.agents/skills/orchestrate/build.md#implementer-brief): `branch`, `task`, `files`,
 `constraints`, `build`, `context`, `quick checks`, `app`, `earlier work` and `report`. A missing `earlier work` or
 `report` means none. If any other field is missing, or the brief contradicts an owning document, reply with the question
 and stop. Do not guess at scope or design: a question costs the lead one message, a wrong guess costs a review round.

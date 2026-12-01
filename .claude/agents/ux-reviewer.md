@@ -13,7 +13,7 @@ styling is out of scope.
 
 ## Input
 
-Only the fields of the `orchestrate` skill's [UX reviewer request](../../.agents/skills/orchestrate/SKILL.md#requests):
+Only the fields of the `orchestrate` skill's [UX reviewer request](../../.agents/skills/orchestrate/verification.md#ux-reviewer-and-verifier-requests):
 
 - `base`, `head`, `round`, `previous` (your own earlier findings with the lead's answers, or `none`), `since`
 - `app`: URL of the running head (your tenant's host URL); `tenant`: your own tenant alias; `credentials`: your realm user

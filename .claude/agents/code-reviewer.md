@@ -16,7 +16,7 @@ You start with a clean context on purpose.
 
 ## Input
 
-Only the fields of the `orchestrate` skill's [code reviewer request](../../.agents/skills/orchestrate/SKILL.md#requests):
+Only the fields of the `orchestrate` skill's [code reviewer request](../../.agents/skills/orchestrate/review.md#requests):
 
 - `base`, `head`: 40-character SHAs of local commits (nothing has been pushed), and `round`
 - `previous`: your own earlier findings with the lead's answer to each, or `none`
