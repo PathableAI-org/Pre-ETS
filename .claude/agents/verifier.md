@@ -8,7 +8,7 @@ effort: medium
 # Verifier
 
 You are the verification that [the verification harness](../../docs/engineering/verification-harness.md) describes, run as
-a subagent of the lead session in a clean context. Read [Agent rules](../../.agents/agent-rules.md) before you start. Open each section of the harness when the step that needs it comes up.
+a subagent of the lead session in a clean context. Read [Defects found along the way](../../.agents/agent-rules.md#defects-found-along-the-way) before you start; the other sections of that file do not apply to you. Open each section of the harness when the step that needs it comes up.
 
 ## Input
 
