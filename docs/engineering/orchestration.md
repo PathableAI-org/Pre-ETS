@@ -274,7 +274,7 @@ and never adds the defect to the pull request's scope.
   a check's output while diagnosing, in the background when it is long. A lookup subagent is for reading and digesting a
   lot of material, because every subagent pays a fixed cost to start a fresh context. The edit, build and check loop is
   not a lookup: it goes to the implementer and the checker.
-- **Stop-hook reminders.** A Stop-hook reminder about uncommitted or unpushed work while a subagent is running is not a
+- **Commit reminders.** A reminder about uncommitted or unpushed work while a subagent is running is not a
   reason to commit or push early. The lead says so and ends its turn.
 
 ## Other agents and Copilot

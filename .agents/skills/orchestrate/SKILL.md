@@ -32,7 +32,8 @@ are below; each links the file beside this one that holds its templates and rule
 Work inside the boundaries Orchestration sets:
 [clean-context subagents with fixed briefs that reply to you only](../../../docs/engineering/orchestration.md#why-subagents-not-sessions),
 [what you keep and what you delegate](../../../docs/engineering/orchestration.md#delegating-implementation),
-[one writer, no polling and Stop-hook reminders](../../../docs/engineering/orchestration.md#concurrency),
+[one writer, no polling and commit
+reminders](../../../docs/engineering/orchestration.md#concurrency),
 [the stop points and merging](../../../docs/engineering/orchestration.md#stop-points),
 [the Evidence section](../../../docs/engineering/orchestration.md#evidence-section),
 and [each role's model and effort and when it steps up](../../../docs/engineering/orchestration.md#models-and-effort).

@@ -73,6 +73,18 @@ export default defineConfig([
     }
   },
   {
+    // Refuses TypeScript suppression comments in every source file.
+    files: ["**/*.{js,mjs,cjs,ts,tsx}"],
+    plugins: { "@typescript-eslint": tseslint.plugin },
+    rules: {
+      "@typescript-eslint/ban-ts-comment": ["error", {
+        "ts-expect-error": true,
+        "ts-ignore": true,
+        "ts-nocheck": true
+      }]
+    }
+  },
+  {
     files: [
       "cucumber.mjs",
       "eslint.config.js",
@@ -97,11 +109,6 @@ export default defineConfig([
       parserOptions: { projectService: true }
     },
     rules: {
-      "@typescript-eslint/ban-ts-comment": ["error", {
-        "ts-expect-error": true,
-        "ts-ignore": true,
-        "ts-nocheck": true
-      }],
       "@typescript-eslint/consistent-type-imports": [
         "error",
         { fixStyle: "inline-type-imports", prefer: "type-imports" }

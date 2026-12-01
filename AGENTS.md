@@ -27,9 +27,9 @@ file too, so the repository keeps no separate Cursor rules. Each workspace's `AG
 comments, and `pnpm check:task` names every changed file that configures a check.
 No tool refuses the rest, so agents MUST NOT lower an Effect rule in
 `diagnosticSeverity` or add Fallow ignore patterns, baselines, `allowUnmatched`
-entries or weaker complexity thresholds. Fix the underlying error or warning. Only
-a person may disable a check, by changing its configuration in the same pull
-request; an agent that believes a finding needs that stops and asks.
+entries, or weaker severities or complexity thresholds. Fix the underlying error or
+warning. Only a person may disable a check, by changing its configuration in the same
+pull request; an agent that believes a finding needs that stops and asks.
 
 ## Protected health information
 

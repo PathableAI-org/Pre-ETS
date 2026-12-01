@@ -7,7 +7,6 @@ import { describe, it } from "node:test"
 
 import {
   changedPaths,
-  checkConfiguration,
   checkLinks,
   checkTask,
   formatReport,
@@ -15,6 +14,7 @@ import {
   markdownFiles,
   type PackageInfo,
   passed,
+  pathsNeedingApproval,
   readTree,
   runChecks,
   selectChecks,
@@ -454,8 +454,8 @@ void describe("approval notice", () => {
       "lint-staged.config.js"
     ]
     const others = ["docs/a.md", "scripts/a.ts", "packages/x/src/tsconfig-helper.ts"]
-    assert.deepEqual(checkConfiguration([...others, ...configuring]), configuring)
-    assert.deepEqual(checkConfiguration(others), [])
+    assert.deepEqual(pathsNeedingApproval([...others, ...configuring]), configuring)
+    assert.deepEqual(pathsNeedingApproval(others), [])
   })
 
   void it("prints the line with the paths, or none", () => {

@@ -24,4 +24,4 @@ const configuresCheck = (path: string): boolean => {
 }
 
 /** The changed paths that configure a check, in the order given. */
-export const checkConfiguration = (changed: readonly string[]): readonly string[] => changed.filter(configuresCheck)
+export const pathsNeedingApproval = (changed: readonly string[]): readonly string[] => changed.filter(configuresCheck)

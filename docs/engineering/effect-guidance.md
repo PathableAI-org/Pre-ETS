@@ -340,8 +340,8 @@ for the final gate.
 The plugin only reports in an editor or in a manually patched `tsc`. Plain `tsc`
 and `pnpm typecheck` never load it. Before this gate existed, agents never saw these
 diagnostics, so the patterns they flag built up unnoticed. Treat a `lint:effect`
-finding like an ESLint finding. Fix the code. Setting a rule to `off` in `diagnosticSeverity` is a
-[suppression](../../AGENTS.md#no-check-suppressions). Raising a rule's severity,
+finding like an ESLint finding. Fix the code, as
+[No check suppressions](../../AGENTS.md#no-check-suppressions) requires. Raising a rule's severity,
 or enabling an opt-in rule after fixing what it reports, makes the gate stronger
 and is encouraged.
 
