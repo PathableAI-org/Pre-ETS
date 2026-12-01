@@ -1,4 +1,7 @@
-/** Git access for the risk classifier. Every call runs in `cwd` and reads committed content only. */
+/**
+ * Git access for the risk classifier and the task checks. Every call runs in `cwd`. The classifier's functions read
+ * committed content only; `git` and `lines` are the raw helpers.
+ */
 import { execFileSync } from "node:child_process"
 
 /** Runs `git` in `cwd` and returns its standard output. */

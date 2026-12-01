@@ -65,7 +65,7 @@ const identifyingLines = (output: string, file: string): readonly string[] => {
   const all = output.replaceAll(ansi, "").split("\n").map((line) => line.trimEnd()).filter((line) =>
     line !== "" && !noise.some((pattern) => pattern.test(line) || pattern.test(line.replace(recursivePrefix, "")))
   )
-  const matching = all.filter((line) => identifies(line.replace(recursivePrefix, "")))
+  const matching = all.filter((line) => identifies(line) || identifies(line.replace(recursivePrefix, "")))
   if (matching.length === 0) return all.slice(-limit)
   const more = matching.length - limit
   return more > 0 ? [...matching.slice(0, limit), `… ${String(more)} more in ${file}`] : matching

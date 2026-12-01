@@ -187,6 +187,15 @@ void describe("identifying lines", () => {
     assert.doesNotMatch(shown, /ELIFECYCLE|\$ node --test/)
   })
 
+  void it("keeps an unprefixed failure line that starts with two words and a colon", () => {
+    const shown = failedLines([
+      "error TS2688: Cannot find type definition file for 'vitest/globals'.",
+      "scripts/a.ts(1,7): error TS2322: Type 'string' is not assignable to type 'number'."
+    ].join("\n")).join("\n")
+    assert.match(shown, /error TS2688/)
+    assert.match(shown, /scripts\/a\.ts\(1,7\)/)
+  })
+
   void it("sees through pnpm's recursive-run prefix and drops its echo and zero-problem lines", () => {
     const shown = failedLines([
       "packages/domain lint$ eslint . --max-warnings=0 && pnpm run lint:effect",
