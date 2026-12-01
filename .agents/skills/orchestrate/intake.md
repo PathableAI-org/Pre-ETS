@@ -1,9 +1,13 @@
 # Intake
 
 Turn what the person handed you into a confirmed [task file](task-file.md). Intake runs in the session the person is
-talking to, before the loop, and only when you were not handed a confirmed task file. It builds nothing.
+talking to, before the loop, and only when you were not handed a confirmed task file. It builds nothing. When a
+[caller](../../../docs/engineering/orchestration.md#callers) started you, send your interview questions to it; it
+relays them to its person.
 
 1. **Fill from the source.** Copy text word for word, or name the document that holds it. Never summarize or reword.
+   - **A task file whose `confirmed` is empty:** keep its sections and front matter as the draft, fill only what is
+     missing from its `source`, and confirm the whole file at step 5.
    - **A delivery issue**, or a child of one: read it with `gh api repos/{owner}/{repo}/issues/<n>`, and its parent
      for what a child leaves open. Outcome, In scope and Out of scope fill the sections of the same name
      (Exclusions); Requirements fills `requirements`; Requirements and Completion evidence fill Acceptance criteria.
@@ -37,9 +41,8 @@ talking to, before the loop, and only when you were not handed a confirmed task 
    Intake never stands in for the [requirements](../../../docs/requirements/README.md) or
    [delivery](../../../docs/delivery/README.md) workflow.
 5. **Confirm once.** Write the file from the answers, show the person the whole file, and ask for one confirmation.
-   On yes, set `confirmed` to the person and the date. This is the only stop before the build; a change they ask for
+   On yes, set `confirmed` to the person and the date; when the person confirmed through a caller, use the
+   delegated form [task-file.md](task-file.md) sets. This is the only stop before the build; a change they ask for
    is shown again in full.
 6. **Start the loop** with the file as its only input, [Start](SKILL.md#start): in this session when intake was
-   short, otherwise in a fresh context (a new conversation in this clone, or a child session) given only
-   `/orchestrate <path>`. A session in another clone cannot read the path, so give it the file's text to write there
-   first. Never pass the interview.
+   short, otherwise in a fresh context, as [fresh-context.md](fresh-context.md#starter) sets out.
