@@ -53,7 +53,7 @@ moot. A fresh implementer on a committed tree gets `earlier work: none`.
 ## Resume or start fresh
 
 Run one implementer or one checker at a time, never both: a checker starts only after the implementer has replied. From
-the brief until you commit, only implementers edit the tree, unless you take the task back.
+the brief until you commit, only implementers edit the tree, unless you take the task back, which ends the implementers' part in it.
 
 Resume an implementer only if the tree is as it last saw it, apart from your commit of its own changes; otherwise start
 a fresh one with the earlier work listed. Within that rule, resume the same implementer for follow-up on the same task,

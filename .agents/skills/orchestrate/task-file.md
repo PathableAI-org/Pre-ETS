@@ -75,7 +75,7 @@ values.
   the source adds; the classifier reads them, as
   [Required reviewers](../../../docs/engineering/git-workflow.md#required-reviewers) describes.
 - **`build-step`**, default `none`. `<command or skill>`: brief the implementer to run
-  it as its `build`, do yourself the steps its owner keeps for you, and run no command its owner rules out.
+  it as its `build`, do yourself the steps its owner keeps for you, and let the loop run no command its owner says it must not run.
 - **`evidence-only-commit`**, default `no`: any commit after the verified head is a round. `<file>`: add one commit after the verified head that records execution results in that file and nothing else; it
   needs no new verification or review round, and the Evidence section's `Verified SHA:` names the verified head.
 
