@@ -19,20 +19,21 @@ caller, as [Callers](fresh-context.md#callers) defines. In a fresh context, chec
 types are available; if not, read [fresh-context.md](fresh-context.md).
 
 This skill owns every rule you run by. [Git workflow](../../../docs/engineering/git-workflow.md) owns the risk matrix,
-the classifier and the required reviewers. The reasons are at
-[Orchestration](../../../docs/engineering/orchestration.md); not required reading.
+the classifier and the required reviewers.
 
 ## Subagents
 
-Start each role from its `.claude/agents/` definition, never a fork. Pass only its request fields, never a description
+Start each role from its `.claude/agents/` definition, and a lookup as a read-only subagent or Explore at its
+[row](models-and-effort.md#roles); never a fork. Pass only its request fields, never a description
 of the change, its intent, what to check or another reviewer's findings. Subagents reply only to you; none
 writes a git note or posts a record, note or finding on GitHub. You answer each finding and write the pull request body.
 
 ## Working rules
 
-- One task per lead session. Only you commit and push. The implementer and the checker work in your tree only while
+- One lead session per task, and one task per lead session. Never set `CLAUDE_CODE_EFFORT_LEVEL` in your shell: it
+  overrides session, skill and subagent effort. Only you commit and push. The implementer and the checker work in your tree only while
   you wait on them; other subagents write only private pages and scratchpad files.
-- Do not poll. Run long commands and subagents in the background and end your turn; each completion wakes you. While
+- Do not poll. Run long commands and subagents in the background and end your turn. While
   waiting on CI or a person, schedule at most one check-in about two hours out (`send_later` in the cloud), never as a loop.
 - Run a short lookup yourself (a git or `gh` command, a quick read of a check's output); use a lookup subagent only to
   digest a lot of material. The edit, build and check loop is not a lookup.
@@ -104,8 +105,7 @@ yet answered.
      as a failure.
 2. **Review round.** Run `pnpm classify --base <base SHA> --head <local head SHA> --task <task file>`, adding `--raise <value>,...` for each
    value you raised above its floor, and paste its output in the round summary. Start exactly the roles in its
-   `required` list (when it needs claims or plan-held items the task file lacks, first stop for them as Start step 1
-   says), each in a fresh context with only its [request fields](review.md#requests):
+   `required` list, each in a fresh context with only its [request fields](review.md#requests):
    - the `code-reviewer`, the `scope-reviewer`, and the `security-reviewer` and `architecture-reviewer` when required,
      in parallel;
    - when the `verifier` or the `ux-reviewer` is required, or a feature's procedure falls to a checker:

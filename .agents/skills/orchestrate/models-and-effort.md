@@ -20,7 +20,6 @@ change a row and its definition together.
 
 Set effort explicitly. `claude-opus-5-5` defaults to `medium`. A person starts the lead session at its row:
 `claude --model claude-opus-5-5 --effort medium`, or the model and effort pickers in the app.
-`CLAUDE_CODE_EFFORT_LEVEL` overrides session, skill and subagent effort; it must not be set in a lead session's shell.
 
 ## Stepping up
 
