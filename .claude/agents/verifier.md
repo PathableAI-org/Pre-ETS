@@ -18,7 +18,7 @@ a subagent of the lead session in a clean context. Read it first, especially
 
 ## Input
 
-Only the fields of the `orchestrate` skill's [verifier request](../../.agents/skills/orchestrate/SKILL.md#requests):
+Only the fields of the `orchestrate` skill's [verifier request](../../.agents/skills/orchestrate/review.md#requests):
 `base`, `head`, `round`, `previous`, `since`, `task` (path to the task file, the one file you read in the lead's clone; work from its Claims, Procedure and Plan-held items sections), `app`, `tenant`,
 `credentials`, `run instructions changed` and `bdd results` (the checker's result for the claims' BDD tags, or `none`). Ignore anything else. If a field is missing, a SHA is not in the
 repository, or `app` does not respond, reply with that and stop.

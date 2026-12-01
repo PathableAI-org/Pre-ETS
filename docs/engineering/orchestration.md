@@ -160,7 +160,7 @@ The `orchestrate` skill's [Round](../../.agents/skills/orchestrate/SKILL.md#roun
 2. **Classify.** The lead commits locally and runs `pnpm classify` on the local base and head, and pastes its output in
    the round summary. Nothing is pushed yet.
 3. **Review.** The required reviewers run on the local head, each in a fresh context with only its request fields, as the
-   skill's [requests](../../.agents/skills/orchestrate/SKILL.md#requests) list them. The code, scope, security and
+   skill's [requests](../../.agents/skills/orchestrate/review.md#requests) list them. The code, scope, security and
    architecture reviewers run in parallel and read the local commits (`git diff <base>...<head>`). When the verifier or
    the UX reviewer is required, or a feature's procedure falls to a checker, the lead first brings up the services with
    `pre-ets-setup services` and runs the head as [Running the head](#running-the-head) sets out. The verifier and the UX
@@ -220,10 +220,10 @@ diff, such as a one-line fix it has already decided. It names that edit in its r
 takes it back or makes a small edit, still goes through a fresh checker; nothing skips the check step.
 
 The implementer is not an independent check, so it gets the full decided task in the skill's
-[implementer brief](../../.agents/skills/orchestrate/SKILL.md#implementer-brief). The checker is the independent
-check, so it gets only the [check request](../../.agents/skills/orchestrate/SKILL.md#check-request). The skill's
+[implementer brief](../../.agents/skills/orchestrate/build.md#implementer-brief). The checker is the independent
+check, so it gets only the [check request](../../.agents/skills/orchestrate/build.md#check-request). The skill's
 [Round](../../.agents/skills/orchestrate/SKILL.md#round) runs the loop between them, and its
-[Resume or start fresh](../../.agents/skills/orchestrate/SKILL.md#resume-or-start-fresh) says when the lead resumes an
+[Resume or start fresh](../../.agents/skills/orchestrate/build.md#resume-or-start-fresh) says when the lead resumes an
 implementer.
 
 ## Stop points

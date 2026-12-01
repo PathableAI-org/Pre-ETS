@@ -19,7 +19,7 @@ module structure and visual concerns belong to other reviewers.
 
 ## Input
 
-Only the fields of the `orchestrate` skill's [requests](../../.agents/skills/orchestrate/SKILL.md#requests) for this role:
+Only the fields of the `orchestrate` skill's [requests](../../.agents/skills/orchestrate/review.md#requests) for this role:
 `base`, `head`, `round`, `previous`, `since` and `task` (path to the task file, the one file you read in the lead's clone). Read it down to `## Claims` and no further. Ignore anything else. If a field is missing or a SHA is not in
 the repository, reply with what is missing and stop.
 

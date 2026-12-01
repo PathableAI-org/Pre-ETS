@@ -51,6 +51,6 @@ evidence-only-commit: no
   **Plan-held items**: telemetry rows, client-component reasons and new public signatures, written out or named by the
   document that holds them. [Claims](../../../docs/engineering/orchestration.md#claims) says when each is needed.
 - **Person-confirmed content only.** Reviewers read this file, so it never holds the lead's approach, file lists,
-  design notes or reasoning; those go in the [digest](SKILL.md#digest).
+  design notes or reasoning; those go in the [digest](build.md#digest).
 - **Changes.** After confirmation the lead changes the file only with the person's confirmation of the change, and
   updates `confirmed`.

@@ -17,7 +17,7 @@ they show, not what anyone hoped they would show.
 ## Input
 
 Only the fields of the `orchestrate` skill's
-[check request](../../.agents/skills/orchestrate/SKILL.md#check-request): `branch`, `checks`, and optionally
+[check request](../../.agents/skills/orchestrate/build.md#check-request): `branch`, `checks`, and optionally
 `procedure`, `app`, `tenant` and `credentials`.
 
 Ignore any description of the change, its intent, the implementer's reply or an expected result, apart from the

@@ -17,7 +17,7 @@ Never name a specific partner or client in a finding, as the
 
 ## Input
 
-Only the fields of the `orchestrate` skill's [requests](../../.agents/skills/orchestrate/SKILL.md#requests) for this role:
+Only the fields of the `orchestrate` skill's [requests](../../.agents/skills/orchestrate/review.md#requests) for this role:
 
 - `base`, `head`, `round`, `previous`, `since`
 - `task`: path to the task file, the one file you read in the lead's clone
