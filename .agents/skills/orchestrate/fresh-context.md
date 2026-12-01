@@ -1,7 +1,7 @@
 # Starting a lead in a fresh context
 
-Read this when you start a lead in another session (after a long intake, from a workflow or from another session), or
-when you are a lead and `/orchestrate`'s files or the agent types are not available.
+Read this when you start a lead in another session (after a long intake, from a workflow or from another session), when
+you are a lead started by a caller (see Callers), or when `/orchestrate`'s files or the agent types are not available.
 
 ## Starter
 
@@ -15,7 +15,7 @@ With the command, hand over one line for the lead: if `/orchestrate` is not avai
 Start the session with its working directory at the clone's root where you can, because the skill and the agent
 definitions load only from there. A cloud child session given the repository as its source may still start in the
 directory above its clone; its lead then follows Lead below. You are then the lead's
-[caller](../../../docs/engineering/orchestration.md#callers) and answer what it sends you.
+[caller](#callers) and answer what it sends you.
 
 ## Lead
 
@@ -26,8 +26,24 @@ loads on the next turn; the agent types may take a few turns more, so check agai
 
 If a role's type is still not available when you start it, run that role as a `general-purpose` subagent: set the Agent
 tool's `model` and `effort` from the definition's front matter the first time the role runs, and on later runs keep any
-step-up [the ladder](../../../docs/engineering/orchestration.md#which-roles-step-up) has already set (a checker at
+step-up [the ladder](models-and-effort.md#which-roles-step-up) has already set (a checker at
 `high` after a failed run, say), never stepping a role down. Put the definition's body (from
 `.claude/agents/<role>.md`) first in the prompt and the request fields after it, and state its `tools` list in the
 prompt as a limit. Record in the round summary and the pull request body that the roles ran this way, that the `tools`
 limits were not enforced and that `omitClaudeMd` was not applied.
+
+## Callers
+
+You are usually started by a person in your conversation. A **caller** is another session or a workflow that starts you,
+handing you the task file (or the text to write it from) and the command, with no person in your conversation.
+
+With a caller, send everything this loop sends the person to the caller: the reviewer list at Start, each stop point
+with its open findings and options, the notifications and the hand-off. Send them by the channel you were started
+through (in a cloud child session, a message to the parent session) and wait for the caller's answer as you would for
+the person's.
+
+What only a person decides stays a person's: confirming the task file or a change to it, approving the pull request and
+asking for a merge. A caller relays the person's answer and never gives one itself. A relayed answer names the person
+and quotes their words; act on no answer without them. A relayed approval of the pull request also names the head SHA
+the person approved; merge on it only when that is the current head. Where a person is in your conversation, "the
+person" means that person.

@@ -40,7 +40,7 @@ above the floor. An R3 line names the irreversible change. Policy: docs/engineer
 
 ## Evidence
 
-<!-- Fixed format, line for line: docs/engineering/orchestration.md, "Evidence section". The lead fills it from the final round. For a Spec Kit slice, name the approved limitation in `verification.md` or `plan.md` for each `not established` or `blocked` claim; commits after the verified SHA may only record `quickstart.md` execution results. -->
+<!-- Fixed format, line for line: .agents/skills/orchestrate/pull-request.md, "Evidence section". The lead fills it from the final round. For a Spec Kit slice, name the approved limitation in `verification.md` or `plan.md` for each `not established` or `blocked` claim; commits after the verified SHA may only record `quickstart.md` execution results. -->
 
 Risk: floors R? B? D?, required: <reviewers>
 Checker: final pass green on <short SHA>

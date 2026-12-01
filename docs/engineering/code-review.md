@@ -29,18 +29,18 @@ A finding is verified and concrete so the lead can answer it without re-deriving
 ## Rounds
 
 A repeat round reviews only what changed, and the lead answers every finding, as
-[Orchestration](orchestration.md#one-round) sets; a reviewer never steps up
-([Which roles step up](orchestration.md#which-roles-step-up)).
+[the skill's Round](../../.agents/skills/orchestrate/SKILL.md#round) sets; a reviewer never steps up
+([Which roles step up](../../.agents/skills/orchestrate/models-and-effort.md#which-roles-step-up)).
 
 ## Escalation
 
 A finding that changes the specification or plan, or the scope, is a person's decision, so the reviewer hands it up
 instead of settling it in the round. The cases are in [Agent rules](../../.agents/agent-rules.md#escalation), and the
-[stop points](orchestration.md#stop-points) say what the lead does with one.
+[stop points](../../.agents/skills/orchestrate/SKILL.md#stop-points) say what the lead does with one.
 
 ## Model choice
 
-The reviewer runs on a stronger model than the implementer, as [Models and effort](orchestration.md#models-and-effort)
+The reviewer runs on a stronger model than the implementer, as [Models and effort](../../.agents/skills/orchestrate/models-and-effort.md)
 sets. A different model makes blind spots less correlated with the code's author. Its independence also comes from its
 clean context and its input of request fields only: it never sees the lead's description of the change or another
 reviewer's findings.

@@ -50,7 +50,7 @@ question still open in this round belongs to a later round.
 Finding facts is your job, never the person's. When a frontier question needs a
 fact from the repository or its tools, dispatch a read-only subagent on the
 `haiku` model (the `Explore` or `general-purpose` agent type), as the lookup row
-of [Models and effort](../../../docs/engineering/orchestration.md#models-and-effort)
+of [Models and effort](../orchestrate/models-and-effort.md)
 sets, with a narrow question, such as "which accepted requirements in
 `docs/requirements/` mention the idle timeout, and which of their ACs name a
 warning?". Do not hand it the plan or ask it to judge anything. Do not ask the

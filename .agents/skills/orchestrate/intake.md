@@ -2,7 +2,7 @@
 
 Turn what the person handed you into a confirmed [task file](task-file.md). Intake runs in the session the person is
 talking to, before the loop, and only when you were not handed a confirmed task file. It builds nothing. When a
-[caller](../../../docs/engineering/orchestration.md#callers) started you, send your interview questions to it; it
+[caller](fresh-context.md#callers) started you, send your interview questions to it; it
 relays them to its person.
 
 1. **Fill from the source.** Copy text word for word, or name the document that holds it. Never summarize or reword.
@@ -21,7 +21,7 @@ relays them to its person.
      [Branches](../../../docs/engineering/git-workflow.md#branches) sets.
 2. **List what is missing.** Outcome, In scope, Exclusions and Acceptance criteria are always needed, and
    `requirements` when the work implements requirements. A task with behavior also needs what
-   [Claims](../../../docs/engineering/orchestration.md#claims) lists: a Procedure for a feature; Claims when the
+   [Claims](task-file.md#claims) lists: a Procedure for a feature; Claims when the
    [verifier](../../../docs/engineering/git-workflow.md#required-reviewers) is likely to be required, judged from the
    requirement IDs and the paths the task will touch (when unsure, draft them); Plan-held items the task needs; and
    User flows when it changes UI. With `approved-items: source`, an item the source lacks is a
@@ -40,6 +40,7 @@ relays them to its person.
 
    Intake never stands in for the [requirements](../../../docs/requirements/README.md) or
    [delivery](../../../docs/delivery/README.md) workflow.
+
 5. **Confirm once.** Write the file from the answers, show the person the whole file, and ask for one confirmation.
    On yes, set `confirmed` to the person and the date; when the person confirmed through a caller, use the
    delegated form [task-file.md](task-file.md) sets. This is the only stop before the build; a change they ask for

@@ -1,6 +1,6 @@
 # Review
 
-Read this at [Round](SKILL.md#round) step 2, Review round, to build each reviewer request, and at step 3, Answer, to decide when the loop is clean.
+Read this at [Round](SKILL.md#round) step 2 to build each reviewer request, and at step 3 to decide when the loop is clean.
 
 ## Requests
 
