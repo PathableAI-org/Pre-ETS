@@ -22,15 +22,14 @@ file too, so the repository keeps no separate Cursor rules. Each workspace's `AG
 
 ## No check suppressions
 
-Coding agents MUST NOT disable ESLint, Fallow, TypeScript, or any other check via
-comments or suppressions (`eslint-disable`, `@ts-ignore`, `@ts-expect-error`,
-`@ts-nocheck`, `fallow-ignore`, `@effect-diagnostics`, ignore directives, and
-similar). Lowering an Effect language-service rule in `diagnosticSeverity` is a
-suppression too. Do not add Fallow ignore patterns, baselines, `allowUnmatched`
-entries, or weaker complexity thresholds to accommodate new code. Always fix the
-underlying error or warning; a pre-commit hook failure is a signal to fix code, not
-to silence the checker. Only human developers may disable a check; if an agent
-believes a finding truly needs a disable, it must stop and ask the user.
+`pnpm lint` refuses ESLint inline configuration comments and `@ts-ignore`,
+`@ts-expect-error`, `@ts-nocheck`, `fallow-ignore` and `@effect-diagnostics`
+comments, and `pnpm check:task` names every changed file that configures a check.
+No tool refuses the rest, so agents MUST NOT lower an Effect rule in
+`diagnosticSeverity` or add Fallow ignore patterns, baselines, `allowUnmatched`
+entries or weaker complexity thresholds. Fix the underlying error or warning. Only
+a person may disable a check, by changing its configuration in the same pull
+request; an agent that believes a finding needs that stops and asks.
 
 ## Protected health information
 
@@ -48,7 +47,7 @@ a person.
 ## Before committing
 
 Run from the repository root, plus any feature-specific checks, and investigate
-findings rather than adding suppressions:
+findings:
 
 1. `pnpm typecheck`, `pnpm build`, and `pnpm lint`. In Effect workspaces `lint`
    includes `lint:effect`, the Effect language-service diagnostics that `tsc` does not

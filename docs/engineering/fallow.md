@@ -213,10 +213,8 @@ Export that type, or change the signature so it uses an exported type.
 3. Leave a pre-existing finding in place and report it as pre-existing, using `pnpm check:changes` to separate introduced findings from inherited ones.
 4. When a finding looks like a false positive or a legitimate exception, investigate it, explain the conflict, and ask for human review.
 
-Coding agents must not add `fallow-ignore` comments, `@expected-unused` tags, ignore patterns,
-`allowUnmatched` entries, baselines, or weaker severities or ceilings. Do not restructure code
-only to change an analysis metric. Do not install or rewrite Fallow hooks. The same prohibition
-covers ESLint, TypeScript, and other checks: see [No check suppressions](../../AGENTS.md#no-check-suppressions).
-`require-suppression-reason` is an error, and Fallow is configured not to suggest inline
-suppressions. Only a human developer may approve an exception. Leave the authorized overrides and
-ignore entries above as they are written.
+[No check suppressions](../../AGENTS.md#no-check-suppressions) covers Fallow, and an
+`@expected-unused` tag counts as a suppression. Do not restructure code only to change an
+analysis metric. Do not install or rewrite Fallow hooks. `require-suppression-reason` is an
+error, and Fallow is configured not to suggest inline suppressions. Leave the authorized
+overrides and ignore entries above as they are written.

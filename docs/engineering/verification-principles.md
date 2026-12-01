@@ -145,7 +145,7 @@ Each part of the definition moves through a lifecycle, and its checks move with 
 
 The set of parts the product promises grows as work lands and never shrinks quietly. A check that stops gating, or
 gets weaker, is one of two things: a change to the definition that a person approved, referenced as such, or a
-suppression. This is the same rule as never silencing a failing check, applied to the product's definition.
+suppression. This is [no check suppressions](../../AGENTS.md#no-check-suppressions) applied to the product's definition.
 
 Writing conformance checks early, straight from the requirement, makes progress visible. A pending check that starts
 passing before anyone expected it to is a signal: either the part is now built and the check should start gating, or

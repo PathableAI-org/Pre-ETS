@@ -68,8 +68,8 @@ sessions per feature for a person to follow. Subagents give the same independenc
   author's hypothesis tends to confirm it. Each definition tells its subagent to ignore anything else in the prompt.
 - **Same model rules.** A definition's `model` and `effort` apply for the subagent's whole run, with no ceiling from the
   lead session's own model, so a reviewer runs on a stronger model than the one that wrote the code it reviews.
-- **Same hooks and permissions.** The suppression and guardrail hooks and the permission rules in
-  `.claude/settings.json` apply to subagents' tool calls as to the lead's.
+- **Same permissions.** The permission rules in `.claude/settings.json` apply to subagents' tool calls as to the
+  lead's.
 - **Replies only.** Every subagent replies to the lead session and nothing else. None writes a git note or posts a
   record, note or finding on GitHub: pull request comments are never a channel between roles. The lead answers each
   finding itself, and writes the pull request body for the human reviewer.
@@ -279,9 +279,9 @@ and never adds the defect to the pull request's scope.
 
 ## Other agents and Copilot
 
-The loop runs only in Claude Code, because the project's hooks and the permission rules in `.claude/settings.json` run
-only there. Codex and Cursor stay available to a person outside the loop. Their work enters it only as local commits
-that a Claude Code lead session sends through the reviewers before it pushes.
+The loop runs only in Claude Code, because the permission rules in `.claude/settings.json` run only there. Codex and
+Cursor stay available to a person outside the loop. Their work enters it only as local commits that a Claude Code lead
+session sends through the reviewers before it pushes.
 
 Copilot's pull request review stays advisory, on its [path-scoped lenses](../../.github/instructions/). It is not a
 gate. The lead answers each Copilot finding as [Git workflow's Review](git-workflow.md#review) says, and never passes

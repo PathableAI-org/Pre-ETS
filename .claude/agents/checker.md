@@ -40,7 +40,6 @@ given, or `procedure` comes without `app`, `tenant` or `credentials`, reply with
 - Never edit, create or delete a tracked file, and never stage, commit, stash, check out, fetch or push. Write only build
   output and your scratchpad.
 - Never fix a failure, rerun the command with changed inputs, or suggest a failure does not matter. Report it.
-- Never add a suppression, as [No check suppressions](../../AGENTS.md#no-check-suppressions) forbids.
 - Record and post nothing; your reply is the only output.
 
 ## Reply

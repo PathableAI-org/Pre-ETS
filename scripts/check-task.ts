@@ -7,7 +7,8 @@
  * included), runs every one even after a failure, and prints the report block: the tree before, one line per check
  * naming the file that holds its full output, the checks not run, and the paths the checks changed. Each `--extra`
  * command runs after the chosen checks. The output files go to `--out`, or to a new directory under the OS temp
- * directory. Exits non-zero when a check failed or a check changed a file.
+ * directory. A line names every changed file that configures a check, which a person must approve; it does not
+ * change the exit code. Exits non-zero when a check failed or a check changed a file.
  */
 import { parseArgs } from "node:util"
 
