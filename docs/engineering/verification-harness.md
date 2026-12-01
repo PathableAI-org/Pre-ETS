@@ -64,7 +64,7 @@ The [risk matrix](git-workflow.md#risk) scales what verification needs, and
 | Loop task that requires the verifier | The task's [approved claims](#claims): numbered claims, each with its observation and channel, one per irreversible change, and the manual procedure for a feature. | One reply on the local head before the pull request opens, through [the verification loop](#the-verification-loop). Every claim must be `established` (or covered by an approved limitation: see below) and every approved telemetry row `present`, with no forbidden data observed. |
 | No behavior                          | None                                                                                                                                                                | None. Normal CI and the checks the pull request names.                                                                                                                                                                                                                               |
 
-Loop tasks that do not require the verifier use the checker and the other reviewers only, and need no claims beyond the
+Loop tasks that do not require the verifier use the check step and the other reviewers only, and need no claims beyond the
 manual procedure for a feature.
 
 For a task that carries [approved items](orchestration.md#task-properties), the approved claims and the manual
@@ -188,14 +188,13 @@ committed. Before publishing, check every image for forbidden data as
 The full requirements suite spends over half an hour waiting in real time for session deadlines. The loop therefore runs
 only the scenarios that bear on the task, and the full suite runs nightly on `main`:
 
-| Run                | Owner   | When                                                          | How                                                                                                                               |
-| ------------------ | ------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Affected scenarios | Checker | Step 1's checks, each run                                     | `pnpm test:bdd:tags <tags>`, selected as [BDD commands](../../features/README.md#run-the-scenarios-a-change-touches) describes    |
-| Claim scenarios    | Checker | Step 1's checks, for claims whose channel is requirements BDD | `pnpm test:bdd:tags <tags>` for the claims' tags, on the local head; the verifier reports the result from its `bdd results` field |
-| Full suite         | CI      | Nightly on `main`                                             | The `Nightly BDD` workflow (`ci-bdd.yml`) on its schedule                                                                         |
+| Run                | Owner | When                                                          | How                                                                                                                               |
+| ------------------ | ----- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Affected scenarios | Lead  | Step 1's checks, each run                                     | `pnpm test:bdd:tags <tags>`, selected as [BDD commands](../../features/README.md#run-the-scenarios-a-change-touches) describes    |
+| Claim scenarios    | Lead  | Step 1's checks, for claims whose channel is requirements BDD | `pnpm test:bdd:tags <tags>` for the claims' tags, on the local head; the verifier reports the result from its `bdd results` field |
+| Full suite         | CI    | Nightly on `main`                                             | The `Nightly BDD` workflow (`ci-bdd.yml`) on its schedule                                                                         |
 
-When a check request includes BDD tags, the lead brings up the services (`pre-ets-setup services`) before that checker
-runs, and the tags run after `pnpm build`.
+When the check step includes BDD tags, the lead brings up the services (`pre-ets-setup services`) before the step runs, and the tags run after `pnpm build`.
 
 - No agent runs the full suite, locally or by dispatching the workflow. A person may dispatch it on a branch, for
   example to show a harness fix before it merges.

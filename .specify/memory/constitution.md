@@ -1,17 +1,17 @@
 <!--
 Sync Impact Report
-Version change: 1.7.0 → 1.8.0 (MINOR: the lead may write a task's scope from the person's answers, confirmed once)
-Reason: The loop takes one task file as its only input. A separate intake step fills it and, when the task is not
-ready, interviews the person instead of stopping for them to write scope. One confirmation of the file replaces the
-stop for missing task fields and the claims approval stop.
-Changed rules: Development Workflow and Review item 1 no longer forbids the lead to write scope; it forbids building
-on scope the person has not confirmed. Item 3 takes the claims approval in that same confirmation. A goal that needs
-new or changed behavior still goes to the requirements and delivery workflows (Principle I, unchanged).
+Version change: 1.8.0 → 1.9.0 (MINOR: the lead runs a task's checks itself instead of delegating them to a subagent)
+Reason: The independence the loop needs from its checks is that they are chosen and run mechanically, and `pnpm
+check:task` now does that. The lead runs it on the tree it will commit, which removes one subagent run per check pass.
+Changed rules: Development Workflow and Review preamble no longer delegates checks to subagents; item 4 commits only
+work that passed the check step the lead runs, instead of work a fresh checker has passed. The checker subagent runs
+only a feature's manual procedure.
 Modified principles: none.
-Modified sections: Development Workflow and Review items 1 and 3.
-Affected artifacts: docs/engineering/orchestration.md (Task file, Claims, Stop points, Decisions),
-docs/engineering/git-workflow.md (Task sources, Spec Kit features), docs/engineering/verification-harness.md (Claims),
-.agents/skills/orchestrate/ (SKILL.md, intake.md, task-file.md), .claude/agents/ (same pull request).
+Modified sections: Development Workflow and Review preamble and item 4.
+Affected artifacts: docs/engineering/orchestration.md (Roles, Delegating implementation, Decisions),
+docs/engineering/verification-harness.md (BDD runs), .agents/skills/orchestrate/ (SKILL.md, build.md, check-fails.md and
+the files that name the checker), .claude/agents/ (checker, implementer, verifier), .github/PULL_REQUEST_TEMPLATE/
+(Evidence block), docs/engineering/guidance-retrospective.md and its skill (same pull request).
 Follow-up: none.
 -->
 
@@ -221,8 +221,8 @@ set a value below its floor. Work linked to a requirement classified Regulatory 
 attribute unless a feature-specific exception under Governance is approved.
 
 Each task runs through the loop that [Orchestration](../../docs/engineering/orchestration.md) defines: one lead
-session that delegates implementation and checks to clean-context subagents and runs the independent reviews and
-verification its risk requires on local commits before anything is pushed. A person's approval of the pull request is
+session that delegates implementation to a clean-context subagent, runs the task's checks itself through the command
+that chooses and runs them, and runs the independent reviews and verification its risk requires on local commits before anything is pushed. A person's approval of the pull request is
 the gate.
 
 1. Start from one defined task: an authorized delivery issue, part of one, a documentation change, or text a person
@@ -241,7 +241,8 @@ the gate.
    telemetry contract rows (signal, attributes, allowed data classes), client-component reason (Principle IV), and
    new public signature (Architecture Constraints) the task needs. When the task lacks them, the lead drafts them
    from the acceptance criteria and the person approves them once, in the same confirmation as its scope.
-4. Implement through the loop's implementer and checker, and commit only work a fresh checker has passed. Each
+4. Implement through the loop's implementer, and commit only work that passed the check step the lead runs on the tree it
+   commits. Each
    feature's manual procedure runs against the running head: the verifier runs it when the risk requires the
    verifier, the UX reviewer walks it for frontend UI, and otherwise a checker runs it with the feature's BDD and
    module tests.
@@ -283,4 +284,4 @@ amended date while preserving the original ratification date.
 Plans and pull requests MUST be reviewed against the applicable principles. Any required follow-up
 synchronization MUST be recorded; this constitution workflow modifies only this file.
 
-**Version**: 1.8.0 | **Ratified**: 2026-09-13 | **Last Amended**: 2026-12-01
+**Version**: 1.9.0 | **Ratified**: 2026-09-13 | **Last Amended**: 2026-12-01

@@ -34,7 +34,7 @@ app: <URL of the running head>
 tenant: <its tracked realm tenant alias>
 credentials: <its tracked realm user>
 run instructions changed: <what, or none>
-bdd results: <the checker's result for the claims' BDD tags, or none>
+bdd results: <the check step's result for the claims' BDD tags, or none>
 ```
 
 ## Running the head

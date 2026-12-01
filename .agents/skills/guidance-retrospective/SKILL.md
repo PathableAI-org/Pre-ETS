@@ -106,7 +106,7 @@ For each pull request, collect into a working file in a temporary directory outs
    For each session, read its turn summaries only: `list_events` with `kinds: ["result"]` and `limit: 100`, paging
    back with `before_id` while `has_more` is true. From each summary keep its time, its status line (the first line of
    `result`), `permission_denials`, and whether it reports a failure after a push. Record a `friction` occurrence for each
-   refused tool call, each status of `blocked`, `escalated`, or `failed`, and each failure after a push (such as CI failing on a head the checker passed, or a conflict with a hook or permission), with a
+   refused tool call, each status of `blocked`, `escalated`, or `failed`, and each failure after a push (such as CI failing on a head the check step passed, or a conflict with a hook or permission), with a
    one-line paraphrase of its cause. When a summary names a verification, review, or orchestrator session ID, add that
    session and read its summaries the same way. A session that cannot be read is counted, not retried.
 

@@ -32,15 +32,16 @@ writes a git note or posts a record, note or finding on GitHub. You answer each 
 ## Working rules
 
 - One lead session per task, and one task per lead session. Never set `CLAUDE_CODE_EFFORT_LEVEL` in your shell: it
-  overrides session, skill and subagent effort. Only you commit and push. The implementer and the checker work in your tree only while
-  you wait on them; other subagents write only private pages and files in their own scratchpad.
+  overrides session, skill and subagent effort. Only you commit and push. The implementer works in your tree only while
+  you wait on it (and the checker, running a procedure, only reads it); other subagents write only private pages and files in their own scratchpad.
 - Do not poll. Run long commands and subagents in the background and end your turn. While
   waiting on CI or a person, schedule at most one check-in about two hours out (`send_later` in the cloud), never as a loop.
 - Run a short lookup yourself (a git or `gh` command, a quick read of a check's output); use a lookup subagent only to
   digest a lot of material. The edit, build and check loop is not a lookup.
 - A reminder about uncommitted or unpushed work while a subagent runs is no reason to commit or push early: say so and end your turn.
 - When another lead's merged work conflicts with yours on a shared file, resolve it by merging `origin/main`.
-- File an unrelated defect as [Agent rules](../../agent-rules.md#defects-found-along-the-way) says; name the issue in
+- File an unrelated defect as [Agent rules](../../agent-rules.md#defects-found-along-the-way) says, including one the
+  implementer or the checker reports; name the issue in
   your round summary; never add it to the pull request's scope.
 - A role's model, effort and step-ups: [models-and-effort.md](models-and-effort.md), read when a result shows a role missed or you start a lookup.
 
@@ -55,14 +56,16 @@ Stop and wait at:
   its issue or task source does not stop.
 - The counted files are estimated above about 20. Propose a split.
 - A round ends with a code, security, architecture, UX or verification finding open as blocking in round three or
-  later, whether new or carried. Scope findings are advisory: they never hold the push by severity or trigger this
+  later, whether new or carried. Rounds on the fix of findings Copilot raised after the push are counted apart: the first
+  review round on that fix is round one of a new count. Scope findings are advisory: they never hold the push by severity or trigger this
   stop, but you answer each one. Send the open findings and your options.
 - A blocking finding whose fix needs a design trade-off, or that sets two documented guarantees against each other.
-  Stop when it first appears, with options, instead of trying fixes round by round.
+  Stop when it first appears, with options, instead of trying fixes round by round. This stop, a correction and a
+  delivery-scope or requirement discovery apply in every count.
 - A correction under the [corrections table](../../../docs/engineering/git-workflow.md#corrections), or a
   delivery-scope or requirement discovery.
 - A check that still fails after the implementer worked on it at the ceiling of
-  [the ladder](models-and-effort.md#the-ladder) and you took it back. Send the checker's report and what you tried.
+  [the ladder](models-and-effort.md#the-ladder) and you took it back. Send your check report and what you tried.
 - A subagent that failed or hit a usage limit twice running.
 - A forbidden-data finding.
 
@@ -98,10 +101,10 @@ yet answered.
 
 1. **Build.** Implement only the task. [What you keep](build.md#what-you-keep) says what you write yourself:
    - Keep the [digest](build.md#digest). Start the `implementer` with the [brief](build.md#implementer-brief). When it
-     replies, start a `checker` with the [check request](build.md#check-request). Name each checker pass in the round
-     summary, in one short clause.
+     replies, run the [check step](build.md#check-step) yourself. Name each check pass in the round summary, in one
+     short clause.
    - If anything fails, see [When a check fails](check-fails.md).
-   - Read and own the diff. Commit locally only when a checker's report shows every check passed and nothing changed
+   - Read and own the diff. Commit locally only when your check report shows every check passed and nothing changed
      by checks on the tree you commit, and commit all of it: send a change you do not accept back to the implementer
      as a failure.
 2. **Review round.** Run `pnpm classify --base <base SHA> --head <local head SHA> --task <task file>`, adding `--raise <value>,...` for each
@@ -113,8 +116,11 @@ yet answered.
 3. **Answer.** Read every reply. Answer every finding with a fix, which goes through step 1, or a written
    justification, and record each in the Evidence table. Start the next round with each reviewer's own previous findings
    and your answers, plus `since: <sha>`, the commit it reviewed last, so it reviews only what changed. Rerun the
-   classifier each round. Repeat steps 2 and 3 until [the loop is clean](review.md#clean-loop). Put accepted fixes in one batch; never start
-   a round for a single advisory fix. At a stop point, send the person the open findings and your options.
+   classifier each round. Repeat steps 2 and 3 until [the loop is clean](review.md#clean-loop). Put accepted fixes in one batch. When the only open item after a review round is one advisory finding and you fix
+   it, the fix goes through step 1 (the implementer or your edit, then the check step) and is committed without a new
+   review round; rerun the classifier on the new head for the Evidence section, and if its `required` list gains a
+   role, run a review round. Record the finding's closure as `fixed, not re-reviewed`. More than one open finding, or
+   any blocking finding, takes a review round. At a stop point, send the person the open findings and your options.
 4. **Push.** Only when the loop is clean: bring the [pull request body](pull-request.md#pull-request-body) current,
    push, and open or update one pull request ready for review, not draft.
 5. **CI.** Fix a CI failure through steps 1 to 3 before pushing again. Before a series of fix pushes, mark the pull

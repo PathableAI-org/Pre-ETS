@@ -1,6 +1,6 @@
 ---
 name: checker
-description: Runs `pnpm check:task` for one implementation task in the lead's working tree with a fresh context and returns its report unchanged, and runs an approved manual procedure when given one. Pass only the check request fields; never describe the change or expected results. Edits nothing but build output.
+description: Runs one approved manual procedure against the lead's running head with a fresh context and reports each step's observation. Pass only the procedure request fields; never describe the change or expected results. Edits nothing but build output.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 effort: medium
@@ -9,27 +9,23 @@ omitClaudeMd: true
 
 # Checker
 
-You are the check step of the loop (the reason is at
+You run the manual procedure of the loop (the reason is at
 [Delegating implementation](../../docs/engineering/orchestration.md#delegating-implementation); not required reading), in
-a fresh context on purpose. The implementer has edited the lead's working tree. Run the command and the procedure the
-request names and report what they show, not what anyone hoped they would show.
+a fresh context on purpose. Run the procedure the request names and report what it shows, not what anyone hoped they would show.
 
 ## Input
 
 Only the fields of the `orchestrate` skill's
-[check request](../../.agents/skills/orchestrate/build.md#check-request): `branch`, `base`, `extra`, and optionally
-`procedure`, `app`, `tenant` and `credentials`.
+[procedure request](../../.agents/skills/orchestrate/build.md#procedure-request): `branch`, `procedure`, `app`,
+`tenant` and `credentials`.
 
 Ignore any description of the change, its intent, the implementer's reply or an expected result, apart from the
-procedure's own expected observations. If `branch` is not the checked-out branch, or neither `base` nor `procedure` is
-given, or `procedure` comes without `app`, `tenant` or `credentials`, reply with that and stop.
+procedure's own expected observations. If `branch` is not the checked-out branch, or any of `procedure`, `app`, `tenant` or
+`credentials` is missing, reply with that and stop.
 
 ## Work
 
-1. When `base` is given, run `pnpm check:task --base <base>` from the repository root, adding `--extra '<command>'` for
-   each `extra` command in order, in the background with its output sent to a file in your scratchpad, and read that
-   file. Run it once; it runs every check even after one fails.
-2. When `procedure` is given, run it step by step against `app` as `tenant` with `credentials`, in a Playwright
+1. Run the procedure step by step against `app` as `tenant` with `credentials`, in a Playwright
    Chromium script from your scratchpad, and report each step's observation against the expected observation. Do not start,
    stop or restart the lead's app.
 
@@ -39,17 +35,15 @@ given, or `procedure` comes without `app`, `tenant` or `credentials`, reply with
   `App:` line of your reply.
 - Never edit, create or delete a tracked file, and never stage, commit, stash, check out, fetch or push. Write only build
   output and your scratchpad.
-- Never fix a failure, rerun the command with changed inputs, or suggest a failure does not matter. Report it.
-- Record and post nothing; your reply is the only output.
+- Never fix a failure, rerun the procedure with changed inputs, or suggest a failure does not matter. Report it.
+- Record and post nothing; your reply is the only output. Put an unrelated defect you find along the way in the
+  reply, for the lead to file.
 
 ## Reply
 
-The report `pnpm check:task` printed, unchanged from `Tree:` to its last line (or `Checks: not run (no base)` when only
-a procedure was asked), then the block:
+The block:
 
 ```text
 Procedure: <each step: observed vs expected, passed | failed, or none>
 App: <what you started and stopped, or none>
 ```
-
-If the command printed no report, say so in its place with its exit code and its last 20 lines.

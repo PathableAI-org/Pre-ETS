@@ -5,8 +5,8 @@ A task runs in **one lead session**. A task is a delivery issue, part of one, a 
 its [task file](#task-file), which a separate intake step fills and the person confirms before anything is built.
 Planning is out of scope: the lead does not specify or plan.
 
-The lead hands the code to an **implementer** subagent, and a **checker** subagent with a fresh context runs the checks on
-what the implementer built. The lead then runs each independent review as a **subagent** with a clean context. All of
+The lead hands the code to an **implementer** subagent and runs the checks on what the implementer built
+with `pnpm check:task`. The lead then runs each independent review as a **subagent** with a clean context. All of
 this happens on local commits. The lead pushes and opens the pull request ready for review only when every review is
 clean, and a person approves every pull request before it merges.
 
@@ -67,25 +67,24 @@ The skill's [Subagents](../../.agents/skills/orchestrate/SKILL.md#subagents) sta
 
 One lead, one writer. Exploration and verification may run in parallel.
 
-| Role                   | Runs as                                                                           | Writes                                                                |
-| ---------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Lead                   | The one session for the task                                                      | Branches, commits, briefs, lead-written code, push, pull request body |
-| Implementer            | [`implementer`](../../.claude/agents/implementer.md) subagent                     | Uncommitted edits in the lead's working tree, for one delegated task  |
-| Checker                | [`checker`](../../.claude/agents/checker.md) subagent                             | Nothing but build output; its reply only                              |
-| Code reviewer          | [`code-reviewer`](../../.claude/agents/code-reviewer.md) subagent                 | Its reply only                                                        |
-| Scope reviewer         | [`scope-reviewer`](../../.claude/agents/scope-reviewer.md) subagent               | Its reply only                                                        |
-| Security reviewer      | [`security-reviewer`](../../.claude/agents/security-reviewer.md) subagent         | Its reply only                                                        |
-| Architecture reviewer  | [`architecture-reviewer`](../../.claude/agents/architecture-reviewer.md) subagent | Its reply only                                                        |
-| UX reviewer            | [`ux-reviewer`](../../.claude/agents/ux-reviewer.md) subagent                     | Its reply, and a private screenshots page                             |
-| Verifier               | [`verifier`](../../.claude/agents/verifier.md) subagent                           | Its reply, and a private screenshots page for visual claims           |
-| Lookups                | A read-only subagent, or the built-in Explore agent                               | Its reply only                                                        |
-| Drift review           | Its own scheduled or person-started session, outside any task                     | Drift issues                                                          |
-| Guidance retrospective | Its own scheduled or person-started session, outside any task                     | Guidance issues                                                       |
+| Role                   | Runs as                                                                           | Writes                                                                  |
+| ---------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Lead                   | The one session for the task                                                      | Branches, commits, briefs, lead-written code, push, pull request body   |
+| Implementer            | [`implementer`](../../.claude/agents/implementer.md) subagent                     | Uncommitted edits in the lead's working tree, for one delegated task    |
+| Checker                | [`checker`](../../.claude/agents/checker.md) subagent                             | Runs only a feature's manual procedure; build output and its reply only |
+| Code reviewer          | [`code-reviewer`](../../.claude/agents/code-reviewer.md) subagent                 | Its reply only                                                          |
+| Scope reviewer         | [`scope-reviewer`](../../.claude/agents/scope-reviewer.md) subagent               | Its reply only                                                          |
+| Security reviewer      | [`security-reviewer`](../../.claude/agents/security-reviewer.md) subagent         | Its reply only                                                          |
+| Architecture reviewer  | [`architecture-reviewer`](../../.claude/agents/architecture-reviewer.md) subagent | Its reply only                                                          |
+| UX reviewer            | [`ux-reviewer`](../../.claude/agents/ux-reviewer.md) subagent                     | Its reply, and a private screenshots page                               |
+| Verifier               | [`verifier`](../../.claude/agents/verifier.md) subagent                           | Its reply, and a private screenshots page for visual claims             |
+| Lookups                | A read-only subagent, or the built-in Explore agent                               | Its reply only                                                          |
+| Drift review           | Its own scheduled or person-started session, outside any task                     | Drift issues                                                            |
+| Guidance retrospective | Its own scheduled or person-started session, outside any task                     | Guidance issues                                                         |
 
 The reviewers and the verifier are read-only on every branch. Each works in its own detached worktree of the lead
 session's clone, at the local SHAs it was given. The implementer is the one subagent that edits files, and only as
-[What you keep](../../.agents/skills/orchestrate/build.md#what-you-keep) allows. The checker runs in the lead's working tree, because it
-checks uncommitted work, but writes only build output and its own scratchpad.
+[What you keep](../../.agents/skills/orchestrate/build.md#what-you-keep) allows. The checker, which runs only a feature's manual procedure, writes only build output and its own scratchpad.
 
 Which reviewers run is the list `pnpm classify` prints for the task file and the raised values, as
 [Required reviewers](git-workflow.md#required-reviewers) describes.
@@ -107,7 +106,7 @@ approves what "done" means before anything is built. The skill's
 
 ## One round
 
-1. **Build.** The implementer builds, and a fresh checker checks.
+1. **Build.** The implementer builds, and the lead runs the checks.
 2. **Classify.** The lead commits locally and runs `pnpm classify` on the local base and head with the task file.
    Nothing is pushed yet.
 3. **Review.** The required reviewers run on the local head, each in a fresh context. The verifier and the UX reviewer
@@ -127,12 +126,13 @@ evidence is attributed by its own tenant and test user. The skill's
 
 ## Delegating implementation
 
-The lead runs on a more expensive setting than the implementer and the checker start on, as
+The lead runs on a more expensive setting than the implementer starts on, as
 [Models and effort](#models-and-effort) sets them, so it spends that on judgment and hands the code to cheaper
 subagents. Smaller models do well on work whose scope is clear and less well on work that is ambiguous, so the lead
-first makes the work clear, then delegates it. A separate checker exists so the code is never judged only by the
-context that wrote it. The implementer is not an independent check, so it gets
-the full decided task; the checker is, so it gets only the check request. The skill's
+first makes the work clear, then delegates it. The independence that mattered is the checks being chosen and run mechanically, so
+the context that wrote the code never chooses or judges them. `pnpm check:task` does that, so the lead runs it and saves a
+subagent run per pass. The implementer is not an independent check, so it gets the full decided task; the checker, which
+runs a procedure, gets only the procedure request. The skill's
 [What you keep](../../.agents/skills/orchestrate/build.md#what-you-keep) states what the lead keeps and when it writes
 code itself.
 
@@ -146,8 +146,9 @@ only while the session has Remote Control connected.
 ## Defects found along the way
 
 An unrelated defect is filed, not fixed or reported on this pull request, so the pull request stays the task and the
-defect is not lost. Filing changes no code, so it needs no approval. Any agent, the lead included, follows
-[Agent rules](../../.agents/agent-rules.md#defects-found-along-the-way).
+defect is not lost. Filing changes no code, so it needs no approval. The reviewers, the verifier and the lead file it as
+[Agent rules](../../.agents/agent-rules.md#defects-found-along-the-way) says. The implementer and the checker, which post
+nothing, report a defect found along the way to the lead, who files it.
 
 ## Concurrency
 
@@ -194,7 +195,7 @@ Revisit a row when these measures move, read from the pull request bodies' [Evid
 - usage-limit pressure: subagents or lead sessions stopped by limits
 - review rounds per pull request
 - reviewer cost per round, in tokens from each subagent's completion
-- checker passes per commit
+- check passes per commit
 - step-ups per role and their causes. A role that steps up in most tasks starts too low; raise its row. A brief that
   keeps being the cause means the implementer brief needs work, not a stronger setting
 
@@ -213,22 +214,26 @@ When the pull request has merged, the lead cleans up and summarizes; the skill's
 The maintainer decided these on 2026-11-30. Change one by editing its row and the documents it links in the same pull
 request.
 
-| Decision                           | Outcome                                                                                                                                                                                                                                                                                                                                                                                           |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unit of work                       | Decided 2026-11-30; scope rule changed 2026-12-01. One lead session per task. The task is defined before the loop starts, in its task file; the lead may write that file from the person's answers but never builds on scope the person has not confirmed, and splits above about 20 counted files                                                                                                |
-| Roles, models and effort           | Decided 2026-11-30. The roles and settings in [Models and effort](#models-and-effort); the implementer steps up on effort only and then the lead takes it back; reviewers never step up                                                                                                                                                                                                           |
-| Reviewer scopes                    | Decided 2026-11-30. Security folds in migration data safety; architecture judges system fit; UX drives the running app from the task's acceptance criteria; the verifier absorbs telemetry review and requirements evidence ([scopes](#reviewer-scopes))                                                                                                                                          |
-| Risk matrix and classifier         | Decided 2026-11-30. [Git workflow](git-workflow.md#risk) owns the matrix, the floors, `pnpm classify` and the required reviewers; the loop runs the classifier's `required` list                                                                                                                                                                                                                  |
-| Round                              | Decided 2026-11-30. Build and check, classify, review on the local head (one shared instance, each observer attributed by its own traces), answer, push and open ready for review, hand off ([One round](#one-round), [Running the head](#running-the-head))                                                                                                                                      |
-| Local review, replies only         | Decided 2026-11-30. Every review runs on local commits before the first push and replies to the lead only; no git notes and no pull request comments between roles                                                                                                                                                                                                                                |
-| Evidence section                   | Decided 2026-11-30. A fixed format in every pull request body: one row per finding, the final classifier JSON, and a Claims table when the verifier ran, so the guidance retrospective can read it ([Evidence section](#evidence-section))                                                                                                                                                        |
-| Task file and intake               | Decided 2026-12-01, replacing the claims file and both early stops. One task file is the loop's only input. Intake fills it, grilling when the task is not ready, and one confirmation covers scope, claims, procedure and plan-held items; the pull request body carries it after push ([Task file](#task-file), [Claims](#claims))                                                              |
-| Task properties and task sources   | Decided 2026-11-30; restated without naming a source on 2026-12-01. The loop knows a task only by its properties, and a task source owns how it sets them. A source that plans a feature in phases runs each phase as its own one-pull-request loop task from main, never combined; no stack without approval ([Task properties](#task-properties), [Task sources](git-workflow.md#task-sources)) |
-| Review rounds and stop points      | Decided 2026-11-30. Repeat rounds review only what changed; scope findings are advisory; a blocking finding open in round three, or one needing a design trade-off, stops for the person ([Stop points](#stop-points))                                                                                                                                                                            |
-| Defects found along the way        | Decided 2026-11-30. An unrelated defect becomes a filed bug issue, never a finding on the pull request                                                                                                                                                                                                                                                                                            |
-| Agent merge and ready              | Decided 2026-11-30. An agent merges only when a person asks after approving the current head; auto-merge stays denied. Pull requests are created ready, or marked ready again after a draft, with no gate                                                                                                                                                                                         |
-| Person's approval is the only gate | Decided 2026-11-30. The pull request opens ready for review once the reviews are clean; no hook gates it                                                                                                                                                                                                                                                                                          |
-| Stacks only with approval          | Decided 2026-11-30. A stack is used only with the person's approval, mainly to isolate generated or vendored churn                                                                                                                                                                                                                                                                                |
-| Copilot advisory                   | Decided 2026-11-30. Copilot's review is advisory and is never forwarded to a subagent                                                                                                                                                                                                                                                                                                             |
-| Transition                         | Decided 2026-11-30. The loop replaced the session process, which was retired with no open stacks remaining ([Transition](#transition))                                                                                                                                                                                                                                                            |
-| Constitution 1.6.0                 | Decided 2026-11-30. The constitution's Development Workflow steps describe the loop; stacks only with approval. Principle clarifications: the manual procedure and plan-held items (telemetry rows, client-component reasons, new public signatures) are recorded with the loop task's approved claims; 1.8.0 lets the lead write scope the person confirms                                       |
+| Decision                                 | Outcome                                                                                                                                                                                                                                                                                                                                                                                           |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit of work                             | Decided 2026-11-30; scope rule changed 2026-12-01. One lead session per task. The task is defined before the loop starts, in its task file; the lead may write that file from the person's answers but never builds on scope the person has not confirmed, and splits above about 20 counted files                                                                                                |
+| Roles, models and effort                 | Decided 2026-11-30. The roles and settings in [Models and effort](#models-and-effort); the implementer steps up on effort only and then the lead takes it back; reviewers never step up                                                                                                                                                                                                           |
+| Reviewer scopes                          | Decided 2026-11-30. Security folds in migration data safety; architecture judges system fit; UX drives the running app from the task's acceptance criteria; the verifier absorbs telemetry review and requirements evidence ([scopes](#reviewer-scopes))                                                                                                                                          |
+| Risk matrix and classifier               | Decided 2026-11-30. [Git workflow](git-workflow.md#risk) owns the matrix, the floors, `pnpm classify` and the required reviewers; the loop runs the classifier's `required` list                                                                                                                                                                                                                  |
+| Round                                    | Decided 2026-11-30. Build and check, classify, review on the local head (one shared instance, each observer attributed by its own traces), answer, push and open ready for review, hand off ([One round](#one-round), [Running the head](#running-the-head))                                                                                                                                      |
+| Local review, replies only               | Decided 2026-11-30. Every review runs on local commits before the first push and replies to the lead only; no git notes and no pull request comments between roles                                                                                                                                                                                                                                |
+| Evidence section                         | Decided 2026-11-30. A fixed format in every pull request body: one row per finding, the final classifier JSON, and a Claims table when the verifier ran, so the guidance retrospective can read it ([Evidence section](#evidence-section))                                                                                                                                                        |
+| Task file and intake                     | Decided 2026-12-01, replacing the claims file and both early stops. One task file is the loop's only input. Intake fills it, grilling when the task is not ready, and one confirmation covers scope, claims, procedure and plan-held items; the pull request body carries it after push ([Task file](#task-file), [Claims](#claims))                                                              |
+| Task properties and task sources         | Decided 2026-11-30; restated without naming a source on 2026-12-01. The loop knows a task only by its properties, and a task source owns how it sets them. A source that plans a feature in phases runs each phase as its own one-pull-request loop task from main, never combined; no stack without approval ([Task properties](#task-properties), [Task sources](git-workflow.md#task-sources)) |
+| Review rounds and stop points            | Decided 2026-11-30. Repeat rounds review only what changed; scope findings are advisory; a blocking finding open in round three, or one needing a design trade-off, stops for the person ([Stop points](#stop-points))                                                                                                                                                                            |
+| Defects found along the way              | Decided 2026-11-30. An unrelated defect becomes a filed bug issue, never a finding on the pull request                                                                                                                                                                                                                                                                                            |
+| Agent merge and ready                    | Decided 2026-11-30. An agent merges only when a person asks after approving the current head; auto-merge stays denied. Pull requests are created ready, or marked ready again after a draft, with no gate                                                                                                                                                                                         |
+| Person's approval is the only gate       | Decided 2026-11-30. The pull request opens ready for review once the reviews are clean; no hook gates it                                                                                                                                                                                                                                                                                          |
+| Stacks only with approval                | Decided 2026-11-30. A stack is used only with the person's approval, mainly to isolate generated or vendored churn                                                                                                                                                                                                                                                                                |
+| Copilot advisory                         | Decided 2026-11-30. Copilot's review is advisory and is never forwarded to a subagent                                                                                                                                                                                                                                                                                                             |
+| Transition                               | Decided 2026-11-30. The loop replaced the session process, which was retired with no open stacks remaining ([Transition](#transition))                                                                                                                                                                                                                                                            |
+| Constitution 1.6.0                       | Decided 2026-11-30. The constitution's Development Workflow steps describe the loop; stacks only with approval. Principle clarifications: the manual procedure and plan-held items (telemetry rows, client-component reasons, new public signatures) are recorded with the loop task's approved claims; 1.8.0 lets the lead write scope the person confirms                                       |
+| Lead runs the check step                 | Decided 2026-12-01. The lead runs `pnpm check:task` itself on the tree it will commit; the checker subagent only runs a feature's manual procedure. The constitution's Development Workflow preamble and item 4 are amended in 1.9.0. See [Delegating implementation](#delegating-implementation) and the skill's [Check step](../../.agents/skills/orchestrate/build.md#check-step)              |
+| Defects from the implementer and checker | Decided 2026-12-01. The implementer and the checker stay unable to post and report a defect found along the way to the lead, who files it. See [Defects found along the way](#defects-found-along-the-way)                                                                                                                                                                                        |
+| Copilot fix rounds                       | Decided 2026-12-01. Review rounds on the fix of findings Copilot raised after the push are counted apart; the first is round one of a new count. See the skill's [Stop points](../../.agents/skills/orchestrate/SKILL.md#stop-points)                                                                                                                                                             |
+| Lone advisory fix                        | Decided 2026-12-01. When one advisory finding is the only open item after a review round, its fix is committed through the check step without a new review round and recorded `fixed, not re-reviewed`. See the skill's [Round](../../.agents/skills/orchestrate/SKILL.md#round) step 3                                                                                                           |

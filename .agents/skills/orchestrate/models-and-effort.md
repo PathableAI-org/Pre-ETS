@@ -1,6 +1,6 @@
 # Models and effort
 
-Read this when you start a lookup or a role as a `general-purpose` fallback, or when a result shows a role missed: a checker
+Read this when you start a lookup or a role as a `general-purpose` fallback, or when a result shows a role missed: a check
 failure, a blocking finding or failed claim in implementer code, or a failed subagent run.
 
 ## Roles
@@ -38,8 +38,8 @@ ladder for too little knowledge.
 ## Which roles step up
 
 - **The implementer** steps up on a failed round: a blocking finding or a failed claim in code it wrote, or the same
-  checker failure surviving two of its fixes, which moves it on its next run in the same round. A different finding in
-  each round, or a checker failure it fixes, is ordinary work and does not count.
+  check failure surviving two of its fixes, which moves it on its next run in the same round. A different finding in
+  each round, or a check failure it fixes, is ordinary work and does not count.
 - **The checker** steps up after a failed run: the subagent errors, returns no usable report, or reports a check it did
   not run. A failing check is a result about the code, not a failed run. It steps up once, to `high`, on the next
   checker you start.
