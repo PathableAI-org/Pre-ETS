@@ -230,6 +230,9 @@ end-to-end evidence. Fixup commits are acceptable before the first review, and o
 and no other work is based on the old commits. After review starts, add commits. The squash merge is what cleans
 `main`.
 
+Keep each new tool setup in its own focused commit with its configuration, lockfile updates, documentation, and
+validation. Keep machine-local configuration and credentials out of commits.
+
 Do not commit generated output, coverage, build directories, tool reports, critique transcripts, or temporary probes.
 The Spec Kit auto-commit hook runs `git add .` immediately before committing. Remove those files, or keep them
 ignored, before invoking the hook. Unstaging them does not keep them out of the commit.

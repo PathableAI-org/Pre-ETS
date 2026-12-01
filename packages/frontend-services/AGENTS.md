@@ -1,6 +1,6 @@
 # Frontend services workspace guidance
 
-Read the root [AGENTS.md](../../AGENTS.md) and
+Follow the [coding conventions](../../docs/engineering/coding-conventions.md). Read the root [AGENTS.md](../../AGENTS.md) and
 [Effect agent guidance](../../docs/engineering/effect-guidance.md) before Effect
 work.
 
@@ -26,7 +26,7 @@ Process settings follow
 `src/runtime.ts` parses `StartupConfig` from `src/config/`, and lint rejects a
 `Config` or `ConfigProvider` read anywhere else.
 
-The root [module boundaries](../../AGENTS.md#module-boundaries) apply; for example,
+The [module boundaries](../../docs/engineering/coding-conventions.md#module-boundaries) apply; for example,
 `src/tenant.ts` owns `src/tenant/`.
 
 Next host adapters live in `src/next.ts`, which owns `src/next/` (login, callback,

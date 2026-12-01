@@ -60,7 +60,7 @@ new service to the `services` patterns in `.fallowrc.json` with its owner. Do no
 `allowUnmatched`. ESLint enforces the import rules Fallow cannot express: the Next adapter
 boundary in the [frontend-services guide](../../packages/frontend-services/AGENTS.md) and the
 [`Config` boundary](effect-guidance.md#configuration-is-decoded-once-at-startup). The zones do not
-encode the [module boundary rule](../../AGENTS.md#module-boundaries).
+encode the [module boundary rule](coding-conventions.md#module-boundaries).
 
 ## During implementation
 
@@ -157,7 +157,7 @@ leave tests where they are. Boundary violations and boundary-coverage gaps are e
 
 ## Recursive modules
 
-Neither preset nor custom zones encode the root [module boundaries](../../AGENTS.md#module-boundaries)
+Neither preset nor custom zones encode the [module boundaries](coding-conventions.md#module-boundaries)
 rule, so follow it when Fallow reports no boundary violation.
 
 When a finding disagrees with an established module boundary, or the preset zone does not match

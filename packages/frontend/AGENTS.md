@@ -10,7 +10,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # Frontend workspace guidance
 
-Read the root [AGENTS.md](../../AGENTS.md) before changing this workspace.
+Read the root [AGENTS.md](../../AGENTS.md) and the [coding conventions](../../docs/engineering/coding-conventions.md) before changing this workspace.
 
 ## Effect
 
@@ -37,8 +37,9 @@ That directory is absent because nothing is shared UI yet. The Bulletproof
 `shared` zone stays configured for later shared UI. `src/server` stays absent
 until a server module has a real caller that cannot live in `src/app`.
 
-Before creating or editing UI that uses `@pathableai/react`, read its installed
-guidance as the [root routing table](../../AGENTS.md#where-guidance-lives) says.
+Before creating or editing UI that uses `@pathableai/react`, read the installed package's
+`agent-guidance/pathable-react/SKILL.md`, then only the linked reference relevant to the task. The rule
+comes from [Principle IV](../../.specify/memory/constitution.md#iv-accessible-server-rendered-ui).
 
 ## Fallow boundaries
 
@@ -53,7 +54,7 @@ pnpm --filter @pathableai/pre-ets-frontend exec fallow guard src/features/onsite
 Follow the zone and allowed directions that command reports. The zone table and
 unmatched exemptions are in
 [Frontend Bulletproof zones](../../docs/engineering/fallow.md#frontend-bulletproof-zones).
-The root [module boundaries](../../AGENTS.md#module-boundaries) still apply where
+The [module boundaries](../../docs/engineering/coding-conventions.md#module-boundaries) still apply where
 Bulletproof allows an import; handle a preset mismatch as
 [Recursive modules](../../docs/engineering/fallow.md#recursive-modules) describes.
 

@@ -4,6 +4,7 @@ description: Runs the checks of one implementation task in the lead's working tr
 tools: Read, Grep, Glob, Bash
 model: sonnet
 effort: medium
+omitClaudeMd: true
 ---
 
 # Checker

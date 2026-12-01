@@ -228,7 +228,7 @@ expose its capability to other modules; consumers should generally use that cont
 rather than reach into private helpers. This does not require a service for every file.
 
 Module boundaries are recursive and reflected in the filesystem, and a module or capability is built only when
-actual behavior needs it; the root [module boundaries](../../AGENTS.md#module-boundaries) state the rule.
+actual behavior needs it; the [module boundaries](coding-conventions.md#module-boundaries) state the rule.
 
 Default to small, composable pure functions within a module. Return Effect when an
 operation needs environmental capabilities, meaningful typed failures, asynchronous or

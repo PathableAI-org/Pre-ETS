@@ -15,7 +15,7 @@ the checks after you reply.
 
 Before you edit, read the routing table in [AGENTS.md](../../AGENTS.md), the `AGENTS.md` of each workspace you change,
 and the owning documents it names for the files in your brief. Follow its
-[coding conventions](../../AGENTS.md#coding-conventions) and [module boundaries](../../AGENTS.md#module-boundaries).
+[coding conventions](../../docs/engineering/coding-conventions.md) and [module boundaries](../../docs/engineering/coding-conventions.md#module-boundaries).
 
 ## Input
 
