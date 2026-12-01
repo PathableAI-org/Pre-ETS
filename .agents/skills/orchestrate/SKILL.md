@@ -41,8 +41,7 @@ writes a git note or posts a record, note or finding on GitHub. You answer each 
 - When another lead's merged work conflicts with yours on a shared file, resolve it by merging `origin/main`.
 - File an unrelated defect as [Agent rules](../../agent-rules.md#defects-found-along-the-way) says; name the issue in
   your round summary; never add it to the pull request's scope.
-- A role's model, effort and step-ups: [models-and-effort.md](models-and-effort.md), read when a result shows a role
-  missed.
+- A role's model, effort and step-ups: [models-and-effort.md](models-and-effort.md), read when a result shows a role missed or you start a lookup.
 
 ## Stop points
 
@@ -51,7 +50,7 @@ Stop and wait at:
 - The pull request is ready for review. A person reviews and approves every pull request, and merges it or asks you
   to. The person's approval is the only gate.
 - The [task file](task-file.md) needs the person's confirmation: once at intake, when you wrote or drafted any of it,
-  and again when a round shows it needs scope, a claim or a plan-held item it lacks. A file filled word for word from
+  and again, before starting roles, when a round or the `required` list shows it needs scope, a claim or a plan-held item it lacks. A file filled word for word from
   its issue or task source does not stop.
 - The counted files are estimated above about 20. Propose a split.
 - A round ends with a code, security, architecture, UX or verification finding open as blocking in round three or
@@ -106,8 +105,7 @@ yet answered.
 2. **Review round.** Run `pnpm classify --base <base SHA> --head <local head SHA> --task <task file>`, adding `--raise <value>,...` for each
    value you raised above its floor, and paste its output in the round summary. Start exactly the roles in its
    `required` list, each in a fresh context with only its [request fields](review.md#requests):
-   - the `code-reviewer`, the `scope-reviewer`, and the `security-reviewer` and `architecture-reviewer` when required,
-     in parallel;
+   - the code, scope, security and architecture reviewers among them, in parallel;
    - when the `verifier` or the `ux-reviewer` is required, or a feature's procedure falls to a checker:
      [verification.md](verification.md).
 3. **Answer.** Read every reply. Answer every finding with a fix, which goes through step 1, or a written

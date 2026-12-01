@@ -1,6 +1,6 @@
 # Models and effort
 
-Read this when you start a role as a `general-purpose` fallback, or when a result shows a role missed: a checker
+Read this when you start a lookup or a role as a `general-purpose` fallback, or when a result shows a role missed: a checker
 failure, a blocking finding or failed claim in implementer code, or a failed subagent run.
 
 ## Roles
