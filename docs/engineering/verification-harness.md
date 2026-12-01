@@ -59,17 +59,19 @@ the behavior. Durable tests still do not assert spans, logs, or attributes. The 
 The [risk matrix](git-workflow.md#risk) scales what verification needs, and
 [Required reviewers](git-workflow.md#required-reviewers) says when the verifier runs. The row sets the minimum.
 
-| Risk                                 | Claims and `verification.md`                                                                                                                                        | Verifier                                                                                                                                                                                                                                                         |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Loop task that requires the verifier | The task's [approved claims](#claims): numbered claims, each with its observation and channel, one per irreversible change, and the manual procedure for a feature. | One reply on the local head before the pull request opens, through [the verification loop](#the-verification-loop). Every claim must be `established` (a Spec Kit slice: see below) and every approved telemetry row `present`, with no forbidden data observed. |
-| No behavior                          | None                                                                                                                                                                | None. Normal CI and the checks the pull request names.                                                                                                                                                                                                           |
+| Risk                                 | Claims and `verification.md`                                                                                                                                        | Verifier                                                                                                                                                                                                                                                                             |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Loop task that requires the verifier | The task's [approved claims](#claims): numbered claims, each with its observation and channel, one per irreversible change, and the manual procedure for a feature. | One reply on the local head before the pull request opens, through [the verification loop](#the-verification-loop). Every claim must be `established` (or covered by an approved limitation: see below) and every approved telemetry row `present`, with no forbidden data observed. |
+| No behavior                          | None                                                                                                                                                                | None. Normal CI and the checks the pull request names.                                                                                                                                                                                                                               |
 
 Loop tasks that do not require the verifier use the checker and the other reviewers only, and need no claims beyond the
 manual procedure for a feature.
 
-For a Spec Kit slice ([implementation slices](git-workflow.md#implementation-slices)), the approved claims are the parts
-the plan assigns to it, and its manual procedure is the `quickstart.md` sections the plan assigns to it. A `not established` or `blocked` result passes only with a limitation that `verification.md` or
-`plan.md` approved for that slice; every other claim must be `established`. A task with no behavior, such as a Spec Kit specification or plan, has no verifier.
+For a task that carries [approved items](orchestration.md#task-properties), the approved claims and the manual
+procedure are the parts and sections assigned to that task. A `not established` or `blocked` result passes only with a
+limitation already approved for that claim on that task; every other claim must be `established`. A Spec Kit slice
+takes its parts, sections and limitations as [implementation slices](git-workflow.md#implementation-slices) sets. A
+task with no behavior has no verifier.
 
 ## Claims
 
