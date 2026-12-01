@@ -1,0 +1,45 @@
+# Intake
+
+Turn what the person handed you into a confirmed [task file](task-file.md). Intake runs in the session the person is
+talking to, before the loop, and only when you were not handed a confirmed task file. It builds nothing.
+
+1. **Fill from the source.** Copy text word for word, or name the document that holds it. Never summarize or reword.
+   - **A delivery issue**, or a child of one: read it with `gh api repos/{owner}/{repo}/issues/<n>`, and its parent
+     for what a child leaves open. Outcome, In scope and Out of scope fill the sections of the same name
+     (Exclusions); Requirements fills `requirements`; Requirements and Completion evidence fill Acceptance criteria.
+     A maintainer comment that changes the scope overrides the body; applying one is your wording, so the file then
+     needs the person's confirmation.
+   - **Part of an issue:** as above, with the person's bounded text, quoted, as In scope.
+   - **A task from a [task source](../../../docs/engineering/git-workflow.md#task-sources):** every key and section
+     as the source's table says.
+   - **A prose goal:** the person's words, quoted, under the sections they answer.
+   - `branch`: the branch handed to you, or a new name as
+     [Branches](../../../docs/engineering/git-workflow.md#branches) sets.
+2. **List what is missing.** Outcome, In scope, Exclusions and Acceptance criteria are always needed, and
+   `requirements` when the work implements requirements. A task with behavior also needs what
+   [Claims](../../../docs/engineering/orchestration.md#claims) lists: a Procedure for a feature; Claims when the
+   [verifier](../../../docs/engineering/git-workflow.md#required-reviewers) is likely to be required, judged from the
+   requirement IDs and the paths the task will touch (when unsure, draft them); Plan-held items the task needs; and
+   User flows when it changes UI. With `approved-items: source`, an item the source lacks is a
+   [correction](../../../docs/engineering/git-workflow.md#corrections): stop and report it.
+3. **Nothing missing, nothing in your words:** set `confirmed: source` and go to step 6. There is no interview and no
+   stop.
+4. **Grill for the rest.** Run the `grilling` skill at once: its first round is your question to the person. Seed its
+   design tree from the missing fields only, in this order, and not from its "Planning a delivery" section: Outcome;
+   `requirements`; In scope and Exclusions; Acceptance criteria and User flows; then Claims, Procedure and Plan-held
+   items. Each question's recommended answer is your draft of the field, so "yes" accepts it; draft claims and the
+   procedure from the acceptance criteria. Look facts up yourself, as that skill says.
+
+   Stop, write nothing and point the person on when the answers show the goal needs:
+   - new or changed behavior that no accepted requirement covers: the `requirements-author` skill;
+   - a feature with no delivery issue: the `delivery-plan` skill on the accepted requirement IDs.
+
+   Intake never stands in for the [requirements](../../../docs/requirements/README.md) or
+   [delivery](../../../docs/delivery/README.md) workflow.
+5. **Confirm once.** Write the file from the answers, show the person the whole file, and ask for one confirmation.
+   On yes, set `confirmed` to the person and the date. This is the only stop before the build; a change they ask for
+   is shown again in full.
+6. **Start the loop** with the file as its only input, [Start](SKILL.md#start): in this session when intake was
+   short, otherwise in a fresh context (a new conversation in this clone, or a child session) given only
+   `/orchestrate <path>`. A session in another clone cannot read the path, so give it the file's text to write there
+   first. Never pass the interview.

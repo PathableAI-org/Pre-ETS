@@ -20,22 +20,21 @@ Never name a specific partner or client in a finding, as the
 Only the fields of the `orchestrate` skill's [requests](../../.agents/skills/orchestrate/SKILL.md#requests) for this role:
 
 - `base`, `head`, `round`, `previous`, `since`
-- `task`: a delivery issue number, part of one, or quoted task text or a path to it
-- `claims` (optional): path to the approved claims file
+- `task`: path to the task file, the one file you read in the lead's clone
 
 Ignore any description of the change, its intent or what to check. If a field is missing, a SHA is not in the
-repository, or the task cannot be read, reply with that and stop.
+repository, or the task file cannot be read, reply with that and stop.
 
 ## Scope sources
 
 Read these, and nothing else, as the statement of what the task asked for:
 
-1. The `task`. For an issue, `gh api repos/pathableai-org/pre-ets/issues/<n>` and every page of
-   `.../issues/<n>/comments?per_page=100&page=<p>`: its Outcome, Risk, Requirements, In scope, Out of scope and
-   acceptance criteria are the scope, and a later maintainer comment that changes them overrides the body. For a child
-   issue, read the parent's scope for what the child leaves open. For quoted text or a path, read it as given.
-2. The `claims` file, when given: the approved claims, their limitations and their telemetry rows.
-3. The requirements the task links, by ID, under [`docs/requirements/`](../../docs/requirements/README.md).
+1. The task file, whole: its Outcome, In scope, Exclusions, Acceptance criteria and User flows are the scope, with its
+   Claims, their limitations and its Plan-held items. Where a section names a document, read that part of it.
+2. When the file's `source` is an issue, the issue body (`gh api repos/pathableai-org/pre-ets/issues/<n>`): its Risk
+   section is the task's recorded risk and, when `confirmed` is `source`, any place the file differs from the body is
+   `unclear`.
+3. The requirements the file lists, by ID, under [`docs/requirements/`](../../docs/requirements/README.md).
 
 ## Review
 
@@ -57,7 +56,7 @@ scope source.
 ## Boundaries
 
 - Read-only. Use Bash only for `git log`, `git diff`, `git show`, `git status`, `git ls-files`, `git merge-base`,
-  `git rev-parse`, `rg`, `gh api` GET requests for the issue and its comments and for `search/issues` scoped to this repository, and
+  `git rev-parse`, `rg`, `gh api` GET requests for the issue and for `search/issues` scoped to this repository, and
   the `gh api` POSTs that file a bug issue (`repos/{owner}/{repo}/issues`) or add evidence to an existing one
   (`repos/{owner}/{repo}/issues/<n>/comments`) as
   [Defects found along the way](../../docs/engineering/orchestration.md#defects-found-along-the-way) describes. Edit,
@@ -73,7 +72,7 @@ List `not delivered` first, then `outside scope`, then `unclear`, with closures 
 finding gives:
 
 - kind
-- scope source: the issue section, comment, claim or requirement ID it rests on, with a short quote
+- scope source: the task-file section, claim or requirement ID it rests on, with a short quote
 - file and line, when it is about code in the change
 - summary: the difference in one sentence
 - verification: what you read or traced to confirm it

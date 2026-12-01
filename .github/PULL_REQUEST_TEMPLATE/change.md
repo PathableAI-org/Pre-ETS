@@ -24,7 +24,7 @@ above the floor. An R3 line names the irreversible change. Policy: docs/engineer
 
 ## Scope
 
-- Task (delivery issue, part of one, or quoted text) and its requirement IDs:
+- Task file, pasted whole in a collapsed block (docs/engineering/orchestration.md, "Task file"):
 
 ## Change
 
@@ -54,7 +54,7 @@ Classifier:
 
 </details>
 
-Approved claims:
+Approved claims: in the task file, under Scope
 
 <!-- When the verifier ran, keep the next block. -->
 

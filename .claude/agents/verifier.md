@@ -19,7 +19,7 @@ a subagent of the lead session in a clean context. Read it first, especially
 ## Input
 
 Only the fields of the `orchestrate` skill's [verifier request](../../.agents/skills/orchestrate/SKILL.md#requests):
-`base`, `head`, `round`, `previous`, `since`, `claims` (path to the approved claims file), `procedure`, `app`, `tenant`,
+`base`, `head`, `round`, `previous`, `since`, `task` (path to the task file, the one file you read in the lead's clone; work from its Claims, Procedure and Plan-held items sections), `app`, `tenant`,
 `credentials`, `run instructions changed` and `bdd results` (the checker's result for the claims' BDD tags, or `none`). Ignore anything else. If a field is missing, a SHA is not in the
 repository, or `app` does not respond, reply with that and stop.
 
@@ -29,10 +29,10 @@ repository, or `app` does not respond, reply with that and stop.
   out. Do not start, stop or restart it.
 - Drive each claim's steps as `tenant` with `credentials`, generating a W3C `traceparent` per step. Establish each claim
   from your own actions: your steps' trace IDs, your tenant and your user. Treat other traffic as concurrent use.
-- Run the manual `procedure` when given, step by step.
+- Run the Procedure section step by step, unless it is `none`.
 - Check every exported attribute and log field you observe against the forbidden data classes in
   [Observability](../../docs/observability.md#data-classes).
-- Check that each approved telemetry row (in the claims file, or in the telemetry contract the claims file names) is
+- Check that each approved telemetry row (under Plan-held items, or in the telemetry contract it names) is
   emitted with its approved signal and attributes and only allowed data classes, and report each row `present`,
   `missing` or `violated`, as [Observation](../../docs/engineering/verification-harness.md#observation) sets out.
 - For visual claims, capture screenshots as [Screenshots](../../docs/engineering/verification-harness.md#screenshots) sets

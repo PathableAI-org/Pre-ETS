@@ -5,12 +5,15 @@ description: Lead one Pre-ETS task through local implementation, the reviews and
 
 # Lead a task
 
-Read [Orchestration](../../../docs/engineering/orchestration.md) and
-[Git workflow](../../../docs/engineering/git-workflow.md) first. The task owns the outcome, scope, exclusions and
-requirement IDs. Git workflow owns the risk matrix, the classifier and the required reviewers. Orchestration owns the
-reasons for the loop, its roles and boundaries, its stop points and each role's model and effort. This skill owns the
-procedure: the round's steps, the request, brief and check request templates, and when to resume an implementer or
-start a fresh one.
+Your input is one confirmed [task file](task-file.md). Handed anything else (an issue number, a task from a task
+source, a prose goal), run [intake](intake.md) first. A workflow that hands you a confirmed file skips intake.
+
+Do not read the owning documents whole. Before you start, read [Task file](../../../docs/engineering/orchestration.md#task-file)
+and the sections under [Boundaries](#boundaries); follow every other link when its step comes up.
+[Orchestration](../../../docs/engineering/orchestration.md) owns the reasons for the loop, its roles and boundaries,
+its stop points and each role's model and effort. [Git workflow](../../../docs/engineering/git-workflow.md) owns the
+risk matrix, the classifier and the required reviewers. This skill owns the procedure: the round's steps, the task
+file, request, brief and check request templates, and when to resume an implementer or start a fresh one.
 
 ## Boundaries
 
@@ -24,35 +27,20 @@ and [each role's model and effort and when it steps up](../../../docs/engineerin
 
 ## Start
 
-From the person, take the task: a delivery issue number, part of one, a task from a
-[task source](../../../docs/engineering/orchestration.md#task-properties), or quoted text.
-
-1. Read the task, and its parent issue when it is a child issue. Confirm the outcome, what is in scope, the exclusions
-   and the requirement IDs are present. When one is missing, stop and ask; never write scope yourself. When the
-   task comes from a task source, read the source's owner and note how it sets each
-   [task property](../../../docs/engineering/orchestration.md#task-properties); a property it does not set keeps its
-   default. For person-authored content, do not write or regenerate it, and do not use the implementer except for
-   mechanical check failures (formatting, links); run a checker, then the reviewers, and send findings on the content
-   to the person. For a task with no behavior, classify with the issue's requirement IDs, but run no verifier and take
-   no claims stop. When the source names a build step, brief the implementer to run it on the task's branch as its
-   build step, do yourself the steps its owner keeps for the lead, and run no command its owner rules out.
-2. Estimate the counted files by [Git workflow's size rule](../../../docs/engineering/git-workflow.md). Above about 20,
+1. Read the task file whole. It is the only statement of the task, and nothing else about where the task came from
+   changes the loop. Never build on a file whose `confirmed` is empty, and never add to it or reword it yourself:
+   when a round shows it needs scope, a claim or a plan-held item it does not hold, stop, and the person confirms the
+   change in the file (with `approved-items: source` that is a
+   [correction](../../../docs/engineering/git-workflow.md#corrections) instead). When you resume a task and the file
+   is gone, restore it from the pull request body, or run intake again when nothing was pushed.
+2. Apply each front-matter key as [Task properties](../../../docs/engineering/orchestration.md#task-properties) sets
+   it. For a `build-step`, brief the implementer to run it as its `build`, do yourself the steps its owner keeps for
+   the lead, and run no command its owner rules out.
+3. Estimate the counted files by [Git workflow's size rule](../../../docs/engineering/git-workflow.md). Above about 20,
    stop and propose a split. Use a stack only with the person's approval.
-3. Run nothing yet. When the task has something to approve that it does not already carry as approved, draft what it
-   lacks from its acceptance criteria and stop once for the person's approval before implementation, as
-   [Claims](../../../docs/engineering/orchestration.md#claims) sets: a feature's manual procedure; numbered claims plus
-   one per irreversible change when the verifier will be required; and any telemetry rows, client-component reason and
-   new public signature. A docs or tooling task with none of these does not stop. A task whose approved items are
-   set carries them as approved, from the place its source names; copy into the claims file the claims or claim parts
-   assigned to the task, their approved limitations and its assigned procedure sections, without stopping; pass only
-   those sections as `procedure`. When it needs an item they lack, stop: that is a correction under Git workflow's
-   [Corrections](../../../docs/engineering/git-workflow.md#corrections). At approval write the approved claims
-   to `<scratchpad>/claims-<task>.md`, pass that path in the `claims` field (verifier, scope, code and architecture reviewers only), pass only the procedure section of it
-   (its steps and expected observations) in the `procedure` field, and copy the file into the pull request body's
-   `Approved claims:` at push. The file lives in your scratchpad until push; when you resume the task in a new session
-   without it, ask the person to approve the claims again.
-4. Find an existing pull request or branch for the task and resume it, work on the branch the task arrives on, or
-   branch as [Git workflow's Branches](../../../docs/engineering/git-workflow.md#branches) sets.
+4. Resume an existing pull request or branch for the task. Otherwise work on `branch`: check it out when
+   `arrival-branch` is `yes`, and create it as
+   [Git workflow's Branches](../../../docs/engineering/git-workflow.md#branches) sets when it is `no`.
 5. Tell the person which reviewers will run, from the [required reviewers](../../../docs/engineering/git-workflow.md#required-reviewers).
 
 ## Round
@@ -73,8 +61,9 @@ From the person, take the task: a delivery issue number, part of one, a task fro
      that code as yours.
 2. **Review round.** Nothing is pushed yet. First run
    `pnpm classify --base <base SHA> --head <local head SHA> --requirements <IDs>` and paste its output in the round
-   summary. Then start the reviewers in the classifier's `required` list, plus any that a value you raised requires, minus the verifier for a task with no behavior and plus the reviewers the task source adds (when the rise needs new claims or plan-held items, first take the
-   approval stop for them), each in a fresh context with only its [request fields](#requests):
+   summary. Then start the reviewers in the classifier's `required` list, plus any that a value you raised
+   requires, minus the verifier with `no-behavior: yes` and plus the `added-reviewers` (when the rise needs claims or
+   plan-held items the task file lacks, first stop for them as Start step 1 says), each in a fresh context with only its [request fields](#requests):
    - the `code-reviewer`, the `scope-reviewer`, and the `security-reviewer` and `architecture-reviewer` when required,
      in parallel;
    - when the `verifier` or the `ux-reviewer` is required, or a feature's procedure falls to a checker, first bring up
@@ -86,7 +75,7 @@ From the person, take the task: a delivery issue number, part of one, a task fro
      [Observation](../../../docs/engineering/verification-harness.md#observation) sets out
      ([Running the head](../../../docs/engineering/orchestration.md#running-the-head)). Only you run the app during
      reviews.
-   - the approved manual procedure is run by the verifier when required and walked by the UX reviewer for frontend UI.
+   - the task file's Procedure is run by the verifier when required and walked by the UX reviewer for frontend UI.
      Otherwise start a `checker` with `procedure`, `app` (URL), `tenant` and `credentials` against that instance; it runs
      only the procedure; the feature's BDD and module tests run in step 1's checks, as `pnpm test:bdd` starts its own
      app.
@@ -95,7 +84,7 @@ From the person, take the task: a delivery issue number, part of one, a task fro
    and your answers, plus `since: <sha>`, the commit it reviewed last, so it reviews only what changed. Rerun the
    classifier each round. Repeat steps 2 and 3 until no code, security, architecture, UX or verification finding is
    open as blocking, every scope finding is answered, every advisory finding is fixed or justified, the latest
-   verification reply, when required, reports every claim established (for a task with approved items, every assigned claim part, or a result its approved limitation covers, as [Verification by risk](../../../docs/engineering/verification-harness.md#verification-by-risk) sets) and every approved telemetry row `present`, and
+   verification reply, when required, reports every claim established (with `approved-items: source`, every assigned claim part, or a result its approved limitation covers, as [Verification by risk](../../../docs/engineering/verification-harness.md#verification-by-risk) sets) and every approved telemetry row `present`, and
    every procedure check passed. A telemetry row reported `missing` or `violated` is a blocking verification finding. A procedure
    checker's failure goes through step 1 like any checker failure (fix, fresh checker, then a review round on the fix
    commits). Put accepted fixes in one batch, and never
@@ -115,7 +104,7 @@ From the person, take the task: a delivery issue number, part of one, a task fro
 Pass these fields and nothing else to each reviewer. Reviewers read the local commits (`git diff <base>...<head>`);
 nothing has been pushed. Pass full SHAs from `git rev-parse`.
 
-Code reviewer:
+Code reviewer, scope reviewer, security reviewer and architecture reviewer:
 
 ```text
 base: <40-character base SHA>
@@ -123,14 +112,8 @@ head: <40-character local head SHA>
 round: <n>
 previous: <its own earlier findings with your answers, or none>
 since: <40-character SHA it reviewed last round, or none>
-task: <as for the other reviewers, below>
-claims: <path to the approved claims file, or none>
+task: <absolute path to the task file>
 ```
-
-Scope reviewer, security reviewer and architecture reviewer: the same fields, plus
-`task: <delivery issue URL or number (a child issue's parent is read from it), and the person's bounded task text quoted verbatim when the task is only part of the issue; with no issue, the task text quoted verbatim>`.
-The scope reviewer and the architecture reviewer also get `claims: <path to the approved claims file, or none>`; the
-security reviewer gets no `claims`.
 
 UX reviewer:
 
@@ -143,8 +126,8 @@ since: <40-character SHA it reviewed last round, or none>
 app: <URL of the running head, its tenant's host URL>
 tenant: <its tracked realm tenant alias>
 credentials: <its tracked realm user>
-procedure: <the approved manual procedure, for a feature task; or none>
-flows: <the user flows from the task's acceptance criteria, never a change description>
+procedure: <the task file's Procedure section, or none>
+flows: <the task file's User flows section, never a change description>
 walk base: <yes only when the task changes an existing flow; otherwise no>
 base app: <URL of an instance you run at the base SHA, when walk base is yes; otherwise none>
 ```
@@ -157,8 +140,7 @@ head: <40-character local head SHA>
 round: <n>
 previous: <its own earlier findings with your answers, or none>
 since: <40-character SHA it reviewed last round, or none>
-claims: <path to the whole claims file>
-procedure: <the procedure section of the claims file (its steps and expected observations), for a feature task; or none>
+task: <absolute path to the task file>
 app: <URL of the running head>
 tenant: <its tracked realm tenant alias>
 credentials: <its tracked realm user>
@@ -218,7 +200,7 @@ Pass these fields and nothing else to a new `checker`:
 ```text
 branch: <checked-out branch>
 checks: <every check AGENTS.md routes for the changed paths and every check the risk row's evidence requires, as commands in order>
-procedure: <optional: the approved manual procedure, only when no verifier or UX reviewer runs it>
+procedure: <optional: the task file's Procedure section, only when no verifier or UX reviewer runs it>
 app: <optional: URL of the running head, with procedure>
 tenant: <optional: springfield, with procedure>
 credentials: <optional: verifier, with procedure>
@@ -247,8 +229,9 @@ Use the [change template](../../../.github/PULL_REQUEST_TEMPLATE/change.md) for 
 - **Risk**, from the classifier's final output, as
   [Recording and changing risk](../../../docs/engineering/git-workflow.md#recording-and-changing-risk) sets: one line
   per value with its floor and the reason for anything above it.
+- **Scope** (**Authority** in a template without Scope): the task file, pasted whole in a collapsed block.
 - **Evidence**, in the fixed format of [Orchestration](../../../docs/engineering/orchestration.md#evidence-section),
-  including the Approved claims and, when the verifier ran, the Claims table.
+  including, when the verifier ran, the Claims table.
 - **Validation**: the checks run and their results.
 
 Use the change template's headings. Pull requests from the loop carry no `risk:` label and are created ready, with
