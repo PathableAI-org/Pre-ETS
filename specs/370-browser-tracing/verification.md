@@ -239,7 +239,7 @@ operational obligations.
 ## Evidence retention and reporting
 
 The implementation session records each verification report's summary in the feature's `quickstart.md` execution
-results, as the [verification harness](../../docs/engineering/verification-harness.md#recording) describes: revision,
+results, as the [verification harness](../../docs/engineering/verification-harness.md#telemetry-follows-verification) describes: revision,
 conditions, result per claim, and limitations. Raw query output, exported records, screenshots, and transcripts are
 not committed. Planned procedures in this document are not executed evidence.
 

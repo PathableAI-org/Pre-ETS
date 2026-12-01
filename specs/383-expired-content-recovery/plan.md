@@ -295,7 +295,7 @@ browser interaction, assistive technology, `session.id`, or step order instead. 
 **Verification per slice.** The implementation session asks the verifier to run the matching quickstart section:
 A1 → §A1; A2 → §A2; A3 → §A3; B → §B; C → §C plus the full procedure. Module evidence runs for every slice.
 Each slice is marked ready only when the latest report passes the
-[verification gate](../../docs/engineering/verification-harness.md#gate-and-escalation) for its telemetry rows and
+[verification gate](../../docs/engineering/verification-harness.md#verification-by-risk) for its telemetry rows and
 claims. Limitations already approved in verification.md or listed here as L-1–L-4 may remain.
 
 ## Gaps and follow-ups

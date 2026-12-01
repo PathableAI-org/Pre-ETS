@@ -285,7 +285,7 @@ instead. No metrics.
 **Verification per slice.** The implementation session asks the verifier to run the matching quickstart section:
 A → §A; B → §B; C → §C; D → §D plus the full procedure. Module evidence runs for every slice. Each slice is marked
 ready only when the latest report passes the
-[verification gate](../../docs/engineering/verification-harness.md#gate-and-escalation) for its telemetry rows and
+[verification gate](../../docs/engineering/verification-harness.md#verification-by-risk) for its telemetry rows and
 claims. Limitations already approved in verification.md or listed in research as L-1 to L-4 may remain.
 
 ## Gaps and follow-ups

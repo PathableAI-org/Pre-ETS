@@ -246,7 +246,7 @@ of a deployed environment (spec L5). The harness observations above are not oper
 ## Evidence retention and reporting
 
 The verification agent records one schema-checked report per run, as the
-[verification harness](../../docs/engineering/verification-harness.md#report) describes. The implementation session
+[verification harness](../../docs/engineering/verification-harness.md#reply) describes. The implementation session
 renders each report into the feature's `quickstart.md` execution results. Raw query output, receiver logs, exported
 records, and transcripts are not committed. Planned procedures in this document are not executed evidence.
 

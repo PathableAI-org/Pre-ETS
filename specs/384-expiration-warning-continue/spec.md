@@ -8,7 +8,7 @@
 
 **Input**: User description: "https://github.com/PathableAI-org/Pre-ETS/issues/156"
 
-**Risk tier**: High, under the [Git workflow's triggers](../../docs/engineering/git-workflow.md#triggers). Trigger 1:
+**Risk tier**: High, under the [Git workflow's triggers](../../docs/engineering/git-workflow.md#floors-and-the-classifier). Trigger 1:
 the linked requirement PREETS-SESSION-011 is in the `SESSION` area. Trigger 3: the feature changes session behavior
 (the warning, renewal by Continue, and cross-tab session coordination). The engineering plan records trigger 4 as
 well if its telemetry contract adds or changes an exported signal for the telemetry-channel claims in
