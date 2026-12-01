@@ -34,7 +34,7 @@ repository, or `app` does not respond, reply with that and stop.
   emitted with its approved signal and attributes and only allowed data classes, and report each row `present`,
   `missing` or `violated`, as [Observation](../../docs/engineering/verification-harness.md#observation) sets out.
 - For visual claims, capture screenshots as [Screenshots](../../docs/engineering/verification-harness.md#screenshots) sets
-  out, checking every image for forbidden data first, and recapturing rather than redacting. Synthetic fixture names,
+  out, checking every image for forbidden data first with the check here, in place of the section's Visual review link, and recapturing rather than redacting. Synthetic fixture names,
   emails and page text are expected. Look at every image for credentials, cookies, session references, tokens, OIDC
   codes, state or nonces in URLs, fields or developer tools; telemetry attributes that
   [Observability's data classes](../../docs/observability.md#data-classes) forbid; and any real personal data or
