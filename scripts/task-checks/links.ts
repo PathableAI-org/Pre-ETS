@@ -57,6 +57,16 @@ const problemOf = (
   return anchors.has(resolved.anchor) ? undefined : "anchor not found"
 }
 
+/** `specs/` folders other than the pull request's own stay unchanged: docs/engineering/git-workflow.md#artifacts. */
+const historicPrefix = "specs/"
+
+export interface LinkProblems {
+  /** Problems in an unchanged file under `specs/`; reported, not failed. */
+  readonly historic: readonly string[]
+  /** Problems in a changed file, or in an unchanged file outside `specs/`; these fail the check. */
+  readonly problems: readonly string[]
+}
+
 const fileProblems = (file: string, targets: ReadonlySet<string>, input: LinkCheckInput, cache: AnchorCache) => {
   const all = targets.has(file)
   return extractLinks(readText(input.cwd, file)).flatMap(({ line, target }): readonly string[] => {
@@ -68,13 +78,19 @@ const fileProblems = (file: string, targets: ReadonlySet<string>, input: LinkChe
 }
 
 /**
- * Problems as `<file>:<line>: <target>: file not found` or `anchor not found`. In a changed file every link is
+ * Problems, and apart from them the historic ones, as `<file>:<line>: <target>: file not found` or `anchor not found`. In a changed file every link is
  * checked; in any other Markdown file only the links that resolve to a changed Markdown path.
  */
-export const checkLinks = (input: LinkCheckInput): readonly string[] => {
+export const checkLinks = (input: LinkCheckInput): LinkProblems => {
   const targets = new Set(input.changedMarkdown)
   const cache: AnchorCache = new Map()
-  return input.markdown.filter((path) => exists(input.cwd, path)).flatMap((file) =>
-    fileProblems(file, targets, input, cache)
-  )
+  const found = input.markdown.filter((path) => exists(input.cwd, path)).map((file) => ({
+    file,
+    lines: fileProblems(file, targets, input, cache)
+  }))
+  const isHistoric = (file: string): boolean => file.startsWith(historicPrefix) && !targets.has(file)
+  return {
+    historic: found.filter(({ file }) => isHistoric(file)).flatMap(({ lines }) => lines),
+    problems: found.filter(({ file }) => !isHistoric(file)).flatMap(({ lines }) => lines)
+  }
 }

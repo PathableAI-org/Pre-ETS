@@ -311,7 +311,7 @@ void describe("changed paths", () => {
   })
 })
 
-const links = (files: Readonly<Record<string, string>>, changedMarkdown: readonly string[]): readonly string[] => {
+const linkResult = (files: Readonly<Record<string, string>>, changedMarkdown: readonly string[]) => {
   const repo = sampleRepo()
   try {
     repo.commit("docs", files)
@@ -320,6 +320,9 @@ const links = (files: Readonly<Record<string, string>>, changedMarkdown: readonl
     repo.remove()
   }
 }
+
+const links = (files: Readonly<Record<string, string>>, changedMarkdown: readonly string[]): readonly string[] =>
+  linkResult(files, changedMarkdown).problems
 
 void describe("Markdown link check", () => {
   void it("reports a missing file and a missing anchor in a changed file, and accepts valid links", () => {
@@ -354,6 +357,57 @@ void describe("Markdown link check", () => {
     assert.deepEqual(links({ "a.md": "[x](gone.md)\n", "b.md": "# H\n# H\n[y](#h-1)\n" }, ["gone.md", "b.md"]), [
       "a.md:1: gone.md: file not found"
     ])
+  })
+})
+
+void describe("historic specification links", () => {
+  const stale = "[x](../../docs/a.md#new)\n"
+  const files = { "docs/a.md": "# New\n", "specs/001-x/spec.md": stale }
+
+  const run = (extra: Readonly<Record<string, string>>, changed: readonly string[]) => {
+    const repo = sampleRepo()
+    const out = mkdtempSync(join(tmpdir(), "check-task-out-"))
+    try {
+      repo.commit("docs", { ...files, ...extra })
+      repo.commit("rename", { "docs/a.md": "# Renamed\n" })
+      for (const path of changed) writeFileSync(join(repo.dir, path), `${readFileSync(join(repo.dir, path), "utf8")}\n`)
+      return checkTask({ base: "HEAD~1", cwd: repo.dir, extras: [], out }, ["true"])
+    } finally {
+      repo.remove()
+      rmSync(out, { force: true, recursive: true })
+    }
+  }
+
+  void it("splits an unchanged specs file from the failures", () => {
+    const result = linkResult({ ...files, "docs/a.md": "# Renamed\n", "docs/b.md": stale.replace("../../docs/", "") }, [
+      "docs/a.md"
+    ])
+    assert.deepEqual(result.historic, ["specs/001-x/spec.md:1: ../../docs/a.md#new: anchor not found"])
+    assert.deepEqual(result.problems, ["docs/b.md:1: a.md#new: anchor not found"])
+  })
+
+  void it("is a notice, not a failure, from an unchanged specs file", () => {
+    const { ok, report } = run({}, [])
+    assert.equal(ok, true)
+    assert.match(report, /^Historic specification links \(not fixed: specs\/ folders stay unchanged\):$/m)
+    assert.match(report, /^ {2}- specs\/001-x\/spec\.md:1: \.\.\/\.\.\/docs\/a\.md#new: anchor not found$/m)
+  })
+
+  void it("fails from an unchanged file outside specs", () => {
+    const { ok, report } = run({ "docs/b.md": "[x](a.md#new)\n" }, [])
+    assert.equal(ok, false)
+    assert.match(report, /failed \(exit 1\)/)
+  })
+
+  void it("fails from a changed specs file", () => {
+    const { ok } = run({}, ["specs/001-x/spec.md"])
+    assert.equal(ok, false)
+  })
+
+  void it("prints no heading without historic links", () => {
+    const base = { approval: [], changed: [], notRun: [], tree: [] }
+    const results = [{ code: 0, file: "/out/01-x.log", name: "x", output: "" }]
+    assert.doesNotMatch(formatReport({ ...base, results }), /Historic specification links/)
   })
 })
 
