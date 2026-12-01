@@ -15,12 +15,15 @@ export interface CheckResult {
   readonly code: number
   readonly file: string
   readonly name: string
+  /** Findings that do not fail the check. */
+  readonly notices?: readonly string[]
   readonly output: string
 }
 
 /** What one check did: its combined output and exit status. */
 export interface Outcome {
   readonly code: number
+  readonly notices?: readonly string[]
   readonly output: string
 }
 
@@ -41,7 +44,7 @@ export const runChecks = (checks: readonly Check[], outDir: string): readonly Ch
     const outcome = check.run()
     const file = join(outDir, fileName(index, check.name))
     writeFileSync(file, outcome.output)
-    return { code: outcome.code, file, name: check.name, output: outcome.output }
+    return { code: outcome.code, file, name: check.name, notices: outcome.notices ?? [], output: outcome.output }
   })
 
 const ansi = new RegExp(`${String.fromCharCode(27)}\\[[0-9;?]*[ -/]*[@-~]`, "g")
@@ -89,6 +92,13 @@ export interface Report {
 
 const listOrNone = (items: readonly string[]): string => items.length === 0 ? "none" : items.join(", ")
 
+const noticeLines = (report: Report): readonly string[] => {
+  const notices = report.results.flatMap((result) => result.notices ?? [])
+  return notices.length === 0
+    ? []
+    : ["Historic specification links (not fixed: specs/ folders stay unchanged):", ...notices.map((n) => `  - ${n}`)]
+}
+
 export const formatReport = (report: Report): string =>
   [
     `Tree: ${report.tree.length === 0 ? "clean" : report.tree.join("; ")}`,
@@ -99,6 +109,7 @@ export const formatReport = (report: Report): string =>
     `Needs a person's approval: ${
       report.approval.length === 0 ? "none" : `${report.approval.join(", ")} (configures a check)`
     }`,
+    ...noticeLines(report),
     ""
   ].join("\n")
 

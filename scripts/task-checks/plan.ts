@@ -16,8 +16,18 @@ const linkOutcome = (
   changed: readonly string[],
   markdown: readonly string[]
 ): ReturnType<Check["run"]> => {
-  const problems = checkLinks({ changedMarkdown: changed.filter((path) => path.endsWith(".md")), cwd, markdown })
-  return { code: problems.length === 0 ? 0 : 1, output: problems.map((problem) => `${problem}\n`).join("") }
+  const { historic, problems } = checkLinks({
+    changedMarkdown: changed.filter((path) => path.endsWith(".md")),
+    cwd,
+    markdown
+  })
+  return {
+    code: problems.length === 0 ? 0 : 1,
+    notices: historic,
+    output: [...problems, ...historic.map((link) => `${link} (historic, not fixed)`)].map((line) => `${line}\n`).join(
+      ""
+    )
+  }
 }
 
 /** Shell checks run their command in `cwd`; the check without a command is the in-process link check. */

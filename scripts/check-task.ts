@@ -8,7 +8,8 @@
  * naming the file that holds its full output, the checks not run, and the paths the checks changed. Each `--extra`
  * command runs after the chosen checks. The output files go to `--out`, or to a new directory under the OS temp
  * directory. A line names every changed file that configures a check, which a person must approve; it does not
- * change the exit code. Exits non-zero when a check failed or a check changed a file.
+ * change the exit code. A broken link in an unchanged Markdown file under `specs/` is listed as a notice under its
+ * own heading and does not change the exit code. Exits non-zero when a check failed or a check changed a file.
  */
 import { parseArgs } from "node:util"
 

@@ -74,7 +74,8 @@ claims whose channel is requirements BDD, all in one command: separate BDD invoc
 bypass the suite's own worker coordination. When the extra commands have BDD tags, or a selected check needs the services
 as its workspace's `AGENTS.md` says, bring up the services (`pre-ets-setup services`) before the run. Pass the result for
 the claims' tags to the verifier as `bdd results`. Pass a failing report to the implementer as written, as the brief's
-`report`.
+`report`. A "Historic specification links" notice needs nothing fixed and does not fail the run: historic
+specification folders are not edited ([artifacts](../../../docs/engineering/git-workflow.md#artifacts)).
 
 ## Procedure request
 
