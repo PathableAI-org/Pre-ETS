@@ -87,8 +87,8 @@ observations an agent can execute, as [Principle V](../../.specify/memory/consti
 claim once a reply uses it; a new claim takes the next number.
 
 The lead drafts the claims from the task's acceptance criteria, and the person approves them once, before
-implementation. The approved claims are recorded in the claims file and in the pull request body's `Approved claims:`
-part. [Orchestration's Claims](orchestration.md#claims) owns how the lead drafts, approves and passes them.
+implementation. The approved claims are recorded in the [task file](orchestration.md#task-file), which the pull request
+body carries after push. [Orchestration's Claims](orchestration.md#claims) owns when a task needs them.
 
 ## The verification loop
 

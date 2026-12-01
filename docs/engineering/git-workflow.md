@@ -101,10 +101,10 @@ Pull requests and issues opened before the matrix use tiers. Read **High** as ve
   - Regulatory: PREETS-HIPAA-004 (Regulatory), PREETS-SESSION-002 (Security)
   ```
 
-- Raising a value, or a floor that rises between rounds, is not a correction. It triggers the approval stop only when
-  it needs new claims or plan-held items (for example the verifier becomes required, or a new telemetry attribute),
-  which the person approves before they are implemented; otherwise the lead adds the reviewers it requires to the next
-  round and records it.
+- Raising a value, or a floor that rises between rounds, is not a correction. It stops for the person only when it
+  needs claims or plan-held items the [task file](orchestration.md#task-file) does not hold (for example the verifier
+  becomes required, or a new telemetry attribute), which the person confirms there before they are implemented;
+  otherwise the lead adds the reviewers it requires to the next round and records it.
 - Anyone, including an agent, may raise a value by recording the reason in the issue, or in the pull request when
   there is no issue.
 - No one lowers a value below its floor. Changing a floor means changing `risk-paths.json` in its own pull request. A
@@ -122,10 +122,10 @@ A [task source](#task-sources) may name its branches differently and hand the le
 ## Task sources
 
 A task source is a workflow that produces tasks for the [orchestration loop](orchestration.md). The loop knows a task
-only by its [task properties](orchestration.md#task-properties), which own what each property means. A source's
-section here owns how its tasks set them. The sources are:
+only by its [task file](orchestration.md#task-file). A source's section here owns how its tasks fill that file, as a
+table of the values to write, so intake fills it without an interview. The sources are:
 
-- [Spec Kit features](#spec-kit-features): [how its tasks set the properties](#loop-task-properties).
+- [Spec Kit features](#spec-kit-features): [how its tasks fill the file](#loop-task-properties).
 
 ## Spec Kit features
 
@@ -148,31 +148,45 @@ and each slice verified.
 
 ### Loop task properties
 
-Spec Kit is a [task source](#task-sources). Its three kinds of task set the loop's
-[task properties](orchestration.md#task-properties) as follows, and the two sections below give the detail. A property
-not listed keeps its default.
+Spec Kit is a [task source](#task-sources). Intake fills the [task file](orchestration.md#task-file) for its three
+kinds of task from this section. It copies the text or names the document that holds it and writes nothing of its own,
+so the file is `confirmed: source` and the task starts without a stop. A key not listed keeps its default.
 
-| Property                | Specification task                                    | Engineering-plan task                                 | Implementation slice                                                                                                                            |
-| ----------------------- | ----------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Arrival branch          | The branch the person hands over                      | The branch the person hands over                      | The first slice only: the branch carrying the person's `tasks.md`. Later slices: default, named as [Spec Kit branches](#spec-kit-branches) sets |
-| Person-authored content | Yes                                                   | Yes                                                   | No                                                                                                                                              |
-| No behavior             | Yes                                                   | Yes                                                   | No: an ordinary task with behavior                                                                                                              |
-| Approved items          | Default; with no behavior there is nothing to approve | Default; with no behavior there is nothing to approve | Set, from the merged artifacts                                                                                                                  |
-| Added reviewers         | None                                                  | The architecture reviewer                             | None                                                                                                                                            |
-| Build step              | None                                                  | None                                                  | `speckit-implement`                                                                                                                             |
-| Evidence-only commit    | Not allowed                                           | Not allowed                                           | Allowed, for `quickstart.md` execution results                                                                                                  |
+| Key                    | Specification task                 | Engineering-plan task     | Implementation slice                                                        |
+| ---------------------- | ---------------------------------- | ------------------------- | --------------------------------------------------------------------------- |
+| `source`               | `spec-kit <feature> specification` | `spec-kit <feature> plan` | `spec-kit <feature> slice <ID>`                                             |
+| `arrival-branch`       | `yes`                              | `yes`                     | `yes` for the first slice, which carries the person's `tasks.md`; then `no` |
+| `branch`               | The branch handed over             | The branch handed over    | As [Spec Kit branches](#spec-kit-branches) names it                         |
+| `person-authored`      | `yes`                              | `yes`                     | `no`                                                                        |
+| `no-behavior`          | `yes`                              | `yes`                     | `no`                                                                        |
+| `approved-items`       | `person`                           | `person`                  | `source`                                                                    |
+| `added-reviewers`      | `none`                             | `architecture`            | `none`                                                                      |
+| `build-step`           | `none`                             | `none`                    | `speckit-implement`                                                         |
+| `evidence-only-commit` | `no`                               | `no`                      | The feature's `quickstart.md`                                               |
+
+For all three, `requirements`, Outcome and Exclusions are the delivery issue's Requirements, Outcome and Out of scope.
+For a specification or plan task, In scope names the phase's artifacts from the table above, Acceptance criteria is the
+issue's Completion evidence, and the other sections are `none`. A slice fills the rest from its row in `plan.md`'s
+slice table:
+
+- **In scope:** the row's decision, and the slice's section of `tasks.md`, by name.
+- **Acceptance criteria:** `spec.md`, by name. **User flows:** the `spec.md` user stories the row's claim parts cover,
+  by name, or `none` without UI.
+- **Claims:** the row's claim parts from `verification.md` (not whole claim IDs), with the limitations it or `plan.md`
+  approve for the slice.
+- **Procedure:** the row's `quickstart.md` sections, not the whole feature procedure.
+- **Plan-held items:** the row's telemetry rows and public signatures, by name, in `contracts/telemetry.md` and
+  `contracts/modules.md`.
 
 ### Specification and plan tasks
 
 The person authors the specification and the plan outside the loop: `speckit-specify`, then `speckit-clarify`, and later
-`speckit-plan`. The person hands the lead the branch, and the lead does not run specify, clarify or plan. The lead runs the [orchestration loop](orchestration.md) without
-the build step's implementer: a checker runs the checks, the lead classifies with the delivery issue's requirement IDs,
-and the reviewers run. Findings on the artifacts' content go to the person, who revises the branch; the lead reviews the
-new commits in the next round. The lead may fix only mechanical check failures (formatting, links) through the
-implementer. The task has no behavior, so it has no claims stop and no verifier, even when a regulatory requirement makes the
-classifier list one; the security reviewer still runs when the classifier requires it, and the slices carry the
-verification. The lead adds the architecture reviewer
-to every engineering-plan task, because the plan decides module boundaries and public contracts.
+`speckit-plan`. The person hands the lead the branch, and the lead does not run specify, clarify or plan. The content is
+person-authored and has no behavior, as [Task properties](orchestration.md#task-properties) sets for both. The lead
+classifies with the delivery issue's requirement IDs. There is nothing to approve and no verifier, even when a
+regulatory requirement makes the classifier list one; the security reviewer still runs when the classifier requires
+it, and the slices carry the verification. The architecture reviewer is added to every engineering-plan task, because
+the plan decides module boundaries and public contracts.
 
 ### Implementation slices
 
@@ -188,19 +202,14 @@ command that writes Spec Kit artifacts, with one exception: a slice's build step
   split one decision only to meet the number.
 - **Vertical.** It passes CI, `pnpm check:unused`, and `pnpm check:health` on its own. A public contract lands with its
   first consumer and evidence.
-- **Verified by the loop.** Its approved claims are the slice's assigned claim parts, assigned `quickstart.md` procedure sections, telemetry rows, and public
-  signatures from the merged artifacts, so starting it needs no new approval
-  ([claims](orchestration.md#claims)). The person approves the claims and contracts by approving the specification
-  and plan pull requests. The lead copies into the claims file the slice's assigned claim parts (not whole claim IDs),
-  the limitations `verification.md` or `plan.md` approve for that slice, and the merged `quickstart.md` sections the
-  plan assigns to it (not the whole feature procedure), and passes only those sections as the `procedure`. The claims
-  file names `contracts/telemetry.md` for the slice's telemetry rows and `contracts/modules.md` for its public
-  signatures. A slice counts only the parts of claims it advances, as the plan assigns them; a
-  `not established` or `blocked` result passes the verifier gate only when `verification.md` or `plan.md` already
-  approves that limitation for that slice
+- **Verified by the loop.** Its approved items are the ones [its task file](#loop-task-properties) takes from the
+  merged artifacts, so starting it needs no new approval: the person approved the claims and contracts by approving
+  the specification and plan pull requests. A slice counts only the parts of claims it advances, as the plan assigns
+  them; a `not established` or `blocked` result passes the verifier gate only when `verification.md` or `plan.md`
+  already approves that limitation for that slice
   ([verification by risk](verification-harness.md#verification-by-risk)). When a slice needs an item its merged
   artifacts do not carry (for example a claim for an irreversible change the plan did not foresee), that is a
-  correction under [Corrections](#corrections), not a new claims approval.
+  correction under [Corrections](#corrections), not a new approval.
 - **Evidence-only commit.** After the verified head a slice may add one commit that records `quickstart.md` execution
   results and nothing else, as the [`speckit-implement`](../../.agents/skills/speckit-implement/SKILL.md) skill's Lead
   steps set out. It needs no new verification or review round, and the pull request body names the verified head.

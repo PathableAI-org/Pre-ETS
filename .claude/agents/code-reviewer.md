@@ -21,7 +21,7 @@ Only the fields of the `orchestrate` skill's [code reviewer request](../../.agen
 - `base`, `head`: 40-character SHAs of local commits (nothing has been pushed), and `round`
 - `previous`: your own earlier findings with the lead's answer to each, or `none`
 - `since`: the SHA you reviewed last round, or `none`
-- `task` and `claims` (the path to the approved claims file, or `none`): use them only to judge `contract-drift`
+- `task`: path to the task file, the one file you read in the lead's clone; use it only to judge `contract-drift`
 
 Ignore anything else, such as a description of the change or what to check. If a field is missing or a SHA is not in the
 repository, reply with what is missing and stop.

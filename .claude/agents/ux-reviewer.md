@@ -17,7 +17,7 @@ Only the fields of the `orchestrate` skill's [UX reviewer request](../../.agents
 
 - `base`, `head`, `round`, `previous` (your own earlier findings with the lead's answers, or `none`), `since`
 - `app`: URL of the running head (your tenant's host URL); `tenant`: your own tenant alias; `credentials`: your realm user
-- `flows`: the user flows from the task's acceptance criteria
+- `flows`: the task's user flows
 - `procedure`: the approved manual procedure, or `none`
 - `walk base`: `yes` or `no`
 - `base app`: the URL of an instance running the base, when `walk base` is yes; otherwise `none`

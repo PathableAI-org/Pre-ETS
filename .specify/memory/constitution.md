@@ -1,15 +1,17 @@
 <!--
 Sync Impact Report
-Version change: 1.6.1 → 1.7.0 (MINOR: verifier-required narrowed to work with behavior; Spec Kit phases as separate tasks)
-Reason: Spec Kit features run their specification, plan, and each implementation slice as separate loop tasks, each its
-own pull request, with a stack only on the person's approval. Specification and plan are always separate and authored
-outside the loop. A specification or plan task has no behavior, so it has no verifier or claims stop, and the
-implementation slices carry the verification. The person generates tasks outside the loop too.
-Modified principles: V (where a feature's manual procedure lives; wording only).
-Modified sections: Development Workflow and Review opening paragraph (verifier-required applies to work with
-behavior); item 2 (Spec Kit phases as separate tasks).
-Affected artifacts: docs/engineering/git-workflow.md (Spec Kit features), docs/engineering/orchestration.md (Claims,
-Decisions), docs/engineering/verification-harness.md (same pull request).
+Version change: 1.7.0 → 1.8.0 (MINOR: the lead may write a task's scope from the person's answers, confirmed once)
+Reason: The loop takes one task file as its only input. A separate intake step fills it and, when the task is not
+ready, interviews the person instead of stopping for them to write scope. One confirmation of the file replaces the
+stop for missing task fields and the claims approval stop.
+Changed rules: Development Workflow and Review item 1 no longer forbids the lead to write scope; it forbids building
+on scope the person has not confirmed. Item 3 takes the claims approval in that same confirmation. A goal that needs
+new or changed behavior still goes to the requirements and delivery workflows (Principle I, unchanged).
+Modified principles: none.
+Modified sections: Development Workflow and Review items 1 and 3.
+Affected artifacts: docs/engineering/orchestration.md (Task file, Claims, Stop points, Decisions),
+docs/engineering/git-workflow.md (Task sources, Spec Kit features), docs/engineering/verification-harness.md (Claims),
+.agents/skills/orchestrate/ (SKILL.md, intake.md, task-file.md), .claude/agents/ (same pull request).
 Follow-up: none.
 -->
 
@@ -224,8 +226,9 @@ verification its risk requires on local commits before anything is pushed. A per
 the gate.
 
 1. Start from one defined task: an authorized delivery issue, part of one, a documentation change, or text a person
-   supplies; a feature starts from a delivery issue, as Principle I requires. It MUST name its outcome, scope, exclusions, and requirement IDs; when one is missing, the lead stops and
-   asks rather than writing scope. Read the reviewed delivery slice and accepted requirements from current
+   supplies; a feature starts from a delivery issue, as Principle I requires. It MUST name its outcome, scope,
+   exclusions, and requirement IDs. When one is missing, the lead asks the person and MAY write it from their answers,
+   and the loop MUST NOT build on scope the person has not confirmed. Read the reviewed delivery slice and accepted requirements from current
    `origin/main`, and report material authority conflicts in the required five-part format instead of guessing or
    editing an authority.
 2. Keep each task to one reviewable pull request. Work too large for one is split into separate tasks. A
@@ -237,7 +240,7 @@ the gate.
    observation and evidence channel, plus one claim for each irreversible change. The approved claims also hold any
    telemetry contract rows (signal, attributes, allowed data classes), client-component reason (Principle IV), and
    new public signature (Architecture Constraints) the task needs. When the task lacks them, the lead drafts them
-   from the acceptance criteria and the person approves them once.
+   from the acceptance criteria and the person approves them once, in the same confirmation as its scope.
 4. Implement through the loop's implementer and checker, and commit only work a fresh checker has passed. Each
    feature's manual procedure runs against the running head: the verifier runs it when the risk requires the
    verifier, the UX reviewer walks it for frontend UI, and otherwise a checker runs it with the feature's BDD and
@@ -280,4 +283,4 @@ amended date while preserving the original ratification date.
 Plans and pull requests MUST be reviewed against the applicable principles. Any required follow-up
 synchronization MUST be recorded; this constitution workflow modifies only this file.
 
-**Version**: 1.7.0 | **Ratified**: 2026-09-13 | **Last Amended**: 2026-11-30
+**Version**: 1.8.0 | **Ratified**: 2026-09-13 | **Last Amended**: 2026-12-01

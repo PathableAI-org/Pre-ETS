@@ -1,14 +1,9 @@
 # Orchestration
 
-A task runs in **one lead session**. A task is a delivery issue, part of one, a docs change, or quoted text from a person.
-The task is defined before the loop starts, and planning is out of scope: the lead does not specify or plan. A task may
-arrive on a branch that already holds work, including content the person authored, as
-[Task properties](#task-properties) sets. The task
-must supply its **outcome**, what is **in scope**, its **exclusions**, and its **requirement IDs**, if it has any. If one
-is missing, the lead stops and asks. It never writes scope itself. Before briefing, the lead estimates the counted files
-the work will change, by the size rule at the [top of the Git workflow](git-workflow.md). Above its soft maximum the
-lead stops and proposes a split. A stack is used only with the person's approval, mainly to isolate generated or vendored
-churn.
+A task runs in **one lead session**. A task is a delivery issue, part of one, a docs change, a task from a
+[task source](git-workflow.md#task-sources), or a goal a person states. Whatever it starts as, the loop's only input is
+its [task file](#task-file), which a separate intake step fills and the person confirms before anything is built.
+Planning is out of scope: the lead does not specify or plan.
 
 The lead hands the code to an **implementer** subagent, and a **checker** subagent with a fresh context runs the checks on
 what the implementer built. The lead then runs each independent review as a **subagent** with a clean context. All of
@@ -17,27 +12,45 @@ clean, and a person approves every pull request before it merges.
 
 This document owns the reasons for the loop, its roles and their boundaries, the reviewers' scopes, the stop points, the
 fixed Evidence section of a pull request body, its notifications, and the model and effort each role runs on, including
-when the lead steps a role up. The `orchestrate` skill owns the procedure: the round's steps, the request, brief and
-check request templates, and when the lead resumes an implementer or starts a fresh one. Each agent definition owns only
+when the lead steps a role up. The `orchestrate` skill owns the procedure: intake, the round's steps, the task file,
+request, brief and check request templates, and when the lead resumes an implementer or starts a fresh one. Each agent definition owns only
 what its role does.
 
 [Git and pull request workflow](git-workflow.md) owns risk, branches, merges and corrections.
 [The verification harness](verification-harness.md) owns claims and the verifier's loop.
 [Code review](code-review.md) owns the code reviewer's scope. This document does not restate them.
 
-## Task properties
+## Task file
 
-The loop knows a task only by the properties below, and nothing else about where a task comes from changes it. Each
-property has a default. A **task source**, a workflow that produces loop tasks, may set them for its tasks. The
-source's own owning document says how it sets each one, and [Task sources](git-workflow.md#task-sources) lists the
-sources. The lead reads that owner at the start, and every property the source does not set keeps its default.
+One **task file** is the loop's only input. It holds the task's outcome, what is in scope, its exclusions, its
+acceptance criteria and user flows, its requirement IDs, the [task properties](#task-properties), and the items
+[Claims](#claims) calls for. Nothing else about where a task came from changes the loop, so another workflow embeds the
+loop by writing the file. The skill's [task-file.md](../../.agents/skills/orchestrate/task-file.md) owns its format and
+path, and its [intake.md](../../.agents/skills/orchestrate/intake.md) owns how it is filled.
+
+- **Intake is interactive; the loop is autonomous.** Intake runs in the session the person is talking to. It fills the
+  file from the issue or the task source, and interviews the person with the `grilling` skill only for what is
+  missing. The loop then starts from the file alone, so the interview never enters its context. A goal that needs new
+  or changed behavior leaves intake for the requirements and delivery workflows.
+- **The loop never builds on scope the person has not confirmed.** The lead may write the file from the person's
+  answers, and the person confirms the whole file once before anything is built. A file copied word for word from an
+  issue or merged artifacts is already confirmed. Afterwards it changes only with the person's confirmation.
+- **Person-confirmed content only.** Reviewers read the file as the statement of the task, so it never holds the
+  lead's reasoning. The security reviewer does not read its claims, procedure or plan-held items.
+- **It lives beside the unpushed commits,** at a gitignored path in the lead's clone, and survives what they survive.
+  At push the lead pastes it into the pull request body, and a session in a fresh clone restores it from there.
+
+### Task properties
+
+The file's front matter carries the properties below. Each has a default. A **task source**, a workflow that produces
+loop tasks, may set them for its tasks; its section under [Task sources](git-workflow.md#task-sources) gives the values.
 
 | Property                | Default                                                    | When set                                                                                                                                                                                                                                                                                                                                              |
 | ----------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Arrival branch          | None: the lead creates the branch                          | The lead works on the branch it is handed, which may already hold commits, and creates none.                                                                                                                                                                                                                                                          |
 | Person-authored content | No: the implementer builds the task                        | The content on the branch is the person's. The lead does not write or regenerate it and runs no implementer build: a checker runs the checks, and the implementer fixes only mechanical check failures (formatting, links). Findings on the content go to the person, who revises the branch, and the lead reviews the new commits in the next round. |
-| No behavior             | The task has behavior                                      | The task adds or changes no behavior, as [Process by risk](git-workflow.md#process-by-risk) describes. It runs no verifier, as [Required reviewers](git-workflow.md#required-reviewers) sets, and takes no approval stop under [Claims](#claims).                                                                                                     |
-| Approved items          | None: the lead drafts them and the person approves once    | The task carries its claims, manual procedure and plan-held items as already approved. They may be parts of claims, only some sections of a procedure, and may come with approved limitations on named claims. [Claims](#claims) sets how the lead takes them without stopping.                                                                       |
+| No behavior             | The task has behavior                                      | The task adds or changes no behavior, as [Process by risk](git-workflow.md#process-by-risk) describes. It runs no verifier, as [Required reviewers](git-workflow.md#required-reviewers) sets, and needs none of the items under [Claims](#claims).                                                                                                    |
+| Approved items          | `person`: confirmed with the rest of the file              | `source`: the task carries its claims, manual procedure and plan-held items as already approved. They may be parts of claims, only some sections of a procedure, and may come with approved limitations on named claims. [Claims](#claims) sets what the file then holds.                                                                             |
 | Added reviewers         | None: the classifier's `required` list as it stands        | The reviewers the source adds to the list. A source never removes one.                                                                                                                                                                                                                                                                                |
 | Build step              | None: the brief says what to build                         | A command or skill the implementer runs as its build step. Its owner may keep some of its steps for the lead, and may say which commands the loop must not run.                                                                                                                                                                                       |
 | Evidence-only commit    | Not allowed: any commit after the verified head is a round | One commit after the verified head that records execution results in the file the source names, as [One round](#one-round) sets.                                                                                                                                                                                                                      |
@@ -94,7 +107,7 @@ behavior; the reviewers a task source adds). The code reviewer and the scope rev
 **Code reviewer.** [Code review](code-review.md) owns its scope. It also absorbs test-quality review: whether
 each test would fail for the defect it names.
 
-**Scope reviewer.** It reads the task and checks the change against it: nothing beyond the outcome and exclusions, and
+**Scope reviewer.** It reads the task file and checks the change against it: nothing beyond the outcome and exclusions, and
 every acceptance criterion covered. Its findings are advisory.
 
 **Security reviewer.** Personal and health information flow, authentication and authorization, tenant isolation,
@@ -123,29 +136,20 @@ and checked, or an exporter observed sending only allowed attributes.
 
 ### Claims
 
-When the task has something to approve that it does not already carry as approved, the person approves it once, before
-implementation:
+A task with behavior needs these in its [task file](#task-file), confirmed with it before implementation:
 
 - for a feature, its agent-executable manual procedure ([Principle V](../../.specify/memory/constitution.md));
 - when the verifier is required, numbered claims, each with its observation and evidence channel, plus one per
   irreversible change;
-- any telemetry contract rows (signal, attributes, allowed data classes), client-component reason
+- its plan-held items: any telemetry contract rows (signal, attributes, allowed data classes), client-component reason
   ([Principle IV](../../.specify/memory/constitution.md)) and new public signature the task needs.
 
-A task whose [approved items](#task-properties) are set already carries them as approved, from the place its task
-source names. Its claims file carries only what is assigned to the task: its claims or claim parts (not whole claim
-IDs when only a part is assigned), the limitations approved for them, the assigned sections of the manual procedure
-(not a whole feature procedure), and its telemetry rows and public signatures, copied or named by the document that
-holds them. The lead writes that file without stopping. A task that needs an item its approved source lacks is a
+A task with none of these, such as a docs or tooling change, has nothing to approve. A task whose
+[approved items](#task-properties) come from its source holds only what is assigned to it: its claims or claim parts
+(not whole claim IDs when only a part is assigned), the limitations approved for them, the assigned sections of the
+manual procedure (not a whole feature procedure), and its telemetry rows and public signatures, copied or named by the
+document that holds them. When it needs an item its source lacks, that is a
 [correction](git-workflow.md#corrections), not a new approval.
-
-The lead drafts what the task lacks from its acceptance criteria and stops once for the approval. A task with none of
-these items to approve, such as a docs or tooling change, does not stop. At approval the lead writes the approved claims
-to `<scratchpad>/claims-<task>.md`, passes that path in the `claims` field of the requests
-to the verifier, the scope reviewer, the code reviewer and the architecture reviewer only, passes only the procedure section of the file (its steps and expected
-observations) in the `procedure` field, and copies the file into the pull request body's `Approved claims:` part of the
-[Evidence section](#evidence-section) at push. The file lives in the lead's scratchpad until push; a lead resuming the
-task in a new session without it asks the person to approve the claims again.
 
 ## One round
 
@@ -228,12 +232,10 @@ The lead session stops, notifies the person and waits at these points:
 
 - The pull request is ready for review. A person reviews and approves every pull request, and merges it or asks the
   lead to. The person's approval is the only gate.
-- A task field is missing: outcome, in scope, exclusions, or requirement IDs when the work implements requirements. The
-  lead asks and never writes scope.
+- The [task file](#task-file) needs the person's confirmation: once at intake, when the lead wrote or drafted any of
+  it, and again when a round shows it needs scope, a claim or a plan-held item it does not hold. A file filled word
+  for word from its issue or task source does not stop.
 - The counted files are estimated above about 20. The lead proposes a split.
-- The task has something to approve that it does not already carry as approved: a feature's manual procedure, claims
-  because the verifier is required, or plan-held items. The lead drafts what is missing and waits for approval once, as
-  [Claims](#claims) sets. A task with none of these does not stop.
 - A round ends with a code, security, architecture, UX or verification finding open as blocking in round three or
   later, whether new or carried, so a pull request never enters a fourth round for a blocking finding without the
   person. Scope findings are advisory: they never hold the push by severity and never trigger this stop, but the lead
@@ -352,7 +354,7 @@ Classifier:
 
 </details>
 
-Approved claims: <the manual procedure, numbered claims, and plan-held items the person approved>
+Approved claims: in the task file, under Scope
 
 Claims (when the verifier ran):
 
@@ -376,9 +378,8 @@ Stops for the person: none
   `not a feature`, and the reviewers run with the round count.
 - The table has one row per finding. Severity is `blocking` or `advisory`. Closure is `fixed`, `justified`,
   `withdrawn`, or `filed #<n>`. Copilot's findings are rows too, with reviewer `copilot`.
-- `Approved claims:` holds the approved claims after push: the manual procedure, the numbered claims with observation and
-  channel, and any telemetry rows, client-component reasons and new public signatures, copied from the claims file the
-  lead kept during the rounds. It comes before the results.
+- `Approved claims:` points to the [task file](#task-file), which the body's Scope section carries whole (Authority
+  in a template without Scope): its Claims, Procedure and Plan-held items sections are what the person approved.
 - The `Claims` table, `Telemetry rows:`, `Verified SHA:` and `Forbidden data observed:` appear only when the verifier ran, after the
   findings table. Claims are V-numbered. [The verification harness](verification-harness.md#verification-by-risk) owns
   what the claims contain; this document owns where they sit.
@@ -488,14 +489,14 @@ request.
 
 | Decision                           | Outcome                                                                                                                                                                                                                                                                                                                                                                                           |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unit of work                       | Decided 2026-11-30. One lead session per task. The task is defined before the loop starts and supplies outcome, scope, exclusions and requirement IDs; the lead never writes scope, and splits above about 20 counted files                                                                                                                                                                       |
+| Unit of work                       | Decided 2026-11-30; scope rule changed 2026-12-01. One lead session per task. The task is defined before the loop starts, in its task file; the lead may write that file from the person's answers but never builds on scope the person has not confirmed, and splits above about 20 counted files                                                                                                |
 | Roles, models and effort           | Decided 2026-11-30. The roles and settings in [Models and effort](#models-and-effort); the implementer steps up on effort only and then the lead takes it back; reviewers never step up                                                                                                                                                                                                           |
 | Reviewer scopes                    | Decided 2026-11-30. Security folds in migration data safety; architecture judges system fit; UX drives the running app from the task's acceptance criteria; the verifier absorbs telemetry review and requirements evidence ([scopes](#reviewer-scopes))                                                                                                                                          |
 | Risk matrix and classifier         | Decided 2026-11-30. [Git workflow](git-workflow.md#risk) owns the matrix, the floors, `pnpm classify` and the required reviewers; the loop runs the classifier's `required` list                                                                                                                                                                                                                  |
 | Round                              | Decided 2026-11-30. Build and check, classify, review on the local head (one shared instance, each observer attributed by its own traces), answer, push and open ready for review, hand off ([One round](#one-round), [Running the head](#running-the-head))                                                                                                                                      |
 | Local review, replies only         | Decided 2026-11-30. Every review runs on local commits before the first push and replies to the lead only; no git notes and no pull request comments between roles                                                                                                                                                                                                                                |
 | Evidence section                   | Decided 2026-11-30. A fixed format in every pull request body: one row per finding, the final classifier JSON, and a Claims table when the verifier ran, so the guidance retrospective can read it ([Evidence section](#evidence-section))                                                                                                                                                        |
-| Claims approval                    | Decided 2026-11-30. One stop approves the manual procedure, the verifier's claims and the plan-held items before implementation, only when the task has something to approve; kept in a claims file during the rounds and recorded as `Approved claims:` in the pull request body after push ([Claims](#claims))                                                                                  |
+| Task file and intake               | Decided 2026-12-01, replacing the claims file and both early stops. One task file is the loop's only input. Intake fills it, grilling when the task is not ready, and one confirmation covers scope, claims, procedure and plan-held items; the pull request body carries it after push ([Task file](#task-file), [Claims](#claims))                                                              |
 | Task properties and task sources   | Decided 2026-11-30; restated without naming a source on 2026-12-01. The loop knows a task only by its properties, and a task source owns how it sets them. A source that plans a feature in phases runs each phase as its own one-pull-request loop task from main, never combined; no stack without approval ([Task properties](#task-properties), [Task sources](git-workflow.md#task-sources)) |
 | Review rounds and stop points      | Decided 2026-11-30. Repeat rounds review only what changed; scope findings are advisory; a blocking finding open in round three, or one needing a design trade-off, stops for the person ([Stop points](#stop-points))                                                                                                                                                                            |
 | Defects found along the way        | Decided 2026-11-30. An unrelated defect becomes a filed bug issue, never a finding on the pull request                                                                                                                                                                                                                                                                                            |
@@ -504,4 +505,4 @@ request.
 | Stacks only with approval          | Decided 2026-11-30. A stack is used only with the person's approval, mainly to isolate generated or vendored churn                                                                                                                                                                                                                                                                                |
 | Copilot advisory                   | Decided 2026-11-30. Copilot's review is advisory and is never forwarded to a subagent                                                                                                                                                                                                                                                                                                             |
 | Transition                         | Decided 2026-11-30. The loop replaced the session process, which was retired with no open stacks remaining ([Transition](#transition))                                                                                                                                                                                                                                                            |
-| Constitution 1.6.0                 | Decided 2026-11-30. The constitution's Development Workflow steps describe the loop; stacks only with approval. Principle clarifications: the manual procedure and plan-held items (telemetry rows, client-component reasons, new public signatures) are recorded with the loop task's approved claims                                                                                            |
+| Constitution 1.6.0                 | Decided 2026-11-30. The constitution's Development Workflow steps describe the loop; stacks only with approval. Principle clarifications: the manual procedure and plan-held items (telemetry rows, client-component reasons, new public signatures) are recorded with the loop task's approved claims; 1.8.0 lets the lead write scope the person confirms                                       |

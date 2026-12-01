@@ -165,3 +165,6 @@ blob-report/
 # Claude Code machine-local settings and session worktrees
 .claude/settings.local.json
 .claude/worktrees/
+
+# Orchestration loop task files (docs/engineering/orchestration.md#task-file)
+.orchestrate/
