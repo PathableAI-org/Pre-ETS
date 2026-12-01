@@ -361,7 +361,7 @@ void describe("Markdown link check", () => {
 })
 
 void describe("historic specification links", () => {
-  const stale = "[x](../../docs/a.md#old)\n"
+  const stale = "[x](../../docs/a.md#new)\n"
   const files = { "docs/a.md": "# New\n", "specs/001-x/spec.md": stale }
 
   const run = (extra: Readonly<Record<string, string>>, changed: readonly string[]) => {
@@ -379,20 +379,22 @@ void describe("historic specification links", () => {
   }
 
   void it("splits an unchanged specs file from the failures", () => {
-    const result = linkResult({ ...files, "docs/b.md": stale.replace("../../docs/", "") }, ["docs/a.md"])
-    assert.deepEqual(result.historic, ["specs/001-x/spec.md:1: ../../docs/a.md#old: anchor not found"])
-    assert.deepEqual(result.problems, ["docs/b.md:1: a.md#old: anchor not found"])
+    const result = linkResult({ ...files, "docs/a.md": "# Renamed\n", "docs/b.md": stale.replace("../../docs/", "") }, [
+      "docs/a.md"
+    ])
+    assert.deepEqual(result.historic, ["specs/001-x/spec.md:1: ../../docs/a.md#new: anchor not found"])
+    assert.deepEqual(result.problems, ["docs/b.md:1: a.md#new: anchor not found"])
   })
 
   void it("is a notice, not a failure, from an unchanged specs file", () => {
     const { ok, report } = run({}, [])
     assert.equal(ok, true)
     assert.match(report, /^Historic specification links \(not fixed: specs\/ folders stay unchanged\):$/m)
-    assert.match(report, /^ {2}- specs\/001-x\/spec\.md:1: \.\.\/\.\.\/docs\/a\.md#old: anchor not found$/m)
+    assert.match(report, /^ {2}- specs\/001-x\/spec\.md:1: \.\.\/\.\.\/docs\/a\.md#new: anchor not found$/m)
   })
 
   void it("fails from an unchanged file outside specs", () => {
-    const { ok, report } = run({ "docs/b.md": "[x](a.md#old)\n" }, [])
+    const { ok, report } = run({ "docs/b.md": "[x](a.md#new)\n" }, [])
     assert.equal(ok, false)
     assert.match(report, /failed \(exit 1\)/)
   })
@@ -402,7 +404,7 @@ void describe("historic specification links", () => {
     assert.equal(ok, false)
   })
 
-  void it("prints no heading without notices", () => {
+  void it("prints no heading without historic links", () => {
     const base = { approval: [], changed: [], notRun: [], tree: [] }
     const results = [{ code: 0, file: "/out/01-x.log", name: "x", output: "" }]
     assert.doesNotMatch(formatReport({ ...base, results }), /Historic specification links/)

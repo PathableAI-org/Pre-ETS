@@ -23,7 +23,7 @@ const linkOutcome = (
   })
   return {
     code: problems.length === 0 ? 0 : 1,
-    notices: historic,
+    historicLinks: historic,
     output: [...problems, ...historic.map((link) => `${link} (historic, not fixed)`)].map((line) => `${line}\n`).join(
       ""
     )
