@@ -1,0 +1,33 @@
+/** Turns selected checks into runnable ones. */
+import { existsSync } from "node:fs"
+import { join } from "node:path"
+
+import type { CheckSpec } from "./selection.ts"
+
+import { checkLinks } from "./links.ts"
+import { type Check, shellOutcome } from "./run.ts"
+
+/** The changed paths that still exist in the working tree. */
+export const existingPaths = (cwd: string, paths: readonly string[]): readonly string[] =>
+  paths.filter((path) => existsSync(join(cwd, path)))
+
+const linkOutcome = (
+  cwd: string,
+  changed: readonly string[],
+  markdown: readonly string[]
+): ReturnType<Check["run"]> => {
+  const problems = checkLinks({ changedMarkdown: changed.filter((path) => path.endsWith(".md")), cwd, markdown })
+  return { code: problems.length === 0 ? 0 : 1, output: problems.map((problem) => `${problem}\n`).join("") }
+}
+
+/** Shell checks run their command in `cwd`; the check without a command is the in-process link check. */
+export const buildChecks = (
+  cwd: string,
+  specs: readonly CheckSpec[],
+  changed: readonly string[],
+  markdown: readonly string[]
+): readonly Check[] =>
+  specs.map(({ command, name }) => ({
+    name,
+    run: () => command === undefined ? linkOutcome(cwd, changed, markdown) : shellOutcome(cwd, command)
+  }))

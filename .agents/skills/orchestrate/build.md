@@ -39,7 +39,7 @@ rewritten design makes moot. A fresh implementer that starts from a committed tr
 
 Run one implementer or one checker at a time, never both: a checker starts only after the implementer has replied. From
 the brief until you commit, only implementers edit the tree, unless you take the task back, which ends the
-implementers' part in it. Parallel checkers are the exception below.
+implementers' part in it.
 
 Resume an implementer only if the tree is as it last saw it, apart from your commit of its own changes; otherwise start
 a fresh one with the earlier work listed. Within that rule, resume the same implementer for follow-up on the same task,
@@ -53,22 +53,23 @@ Pass these fields and nothing else to a new `checker`:
 
 ```text
 branch: <checked-out branch>
-checks: <every check AGENTS.md routes for the changed paths and every check the risk row's evidence requires, as commands in order>
+base: <40-character base SHA, or none when the checker runs only a procedure>
+extra: <commands the task adds, run after the chosen checks, in order; or none>
 procedure: <optional: the task file's Procedure section, only when no verifier or UX reviewer runs it>
 app: <optional: URL of the running head, with procedure>
 tenant: <optional: springfield, with procedure>
 credentials: <optional: verifier, with procedure>
 ```
 
-Pick `checks` from the checks [`AGENTS.md`](../../../AGENTS.md#before-committing) "Before committing" routes for the
-changed paths, plus every check the [risk row](../../../docs/engineering/git-workflow.md#process-by-risk) requires as
-evidence. Include `pnpm test:bdd:tags <tags>` for the scenarios the change affects and, when the verifier is required,
-for the tags of the claims whose channel is requirements BDD. When the request includes BDD tags, bring up the
-services (`pre-ets-setup services`) before that checker runs; the tags run after `pnpm build`. Pass the checker's result for the claims' tags to the
-verifier as `bdd results`. A slow suite other than BDD may be split across parallel checkers, each named with its subset; they run together because
-they only read the tree. BDD runs are never split across checkers: separate invocations write the same report file and
-bypass the suite's own worker coordination, so all BDD tags for a pass go in one checker, run sequentially or in one
-invocation.
+The checker runs `pnpm check:task --base <base>` with each `extra` command as `--extra`. The command picks the checks
+for the changed paths, runs all of them and prints the report the checker returns
+([`scripts/task-checks/selection.ts`](../../../scripts/task-checks/selection.ts) says what it picks). You decide only
+`extra` and the services. Put in `extra` `pnpm test:bdd:tags <tags>` for the scenarios the change affects and, when the verifier is
+required, for the tags of the claims whose channel is requirements BDD, all in one command: separate BDD invocations
+write the same report file and bypass the suite's own worker coordination. When `extra` has BDD tags, or a selected
+check needs the services as its workspace's `AGENTS.md` says, bring up the services (`pre-ets-setup services`) before
+that checker runs. Pass the checker's result for the claims' tags to the
+verifier as `bdd results`.
 
 Leave out the task, the brief's reasoning, the implementer's reply and any expected result; the procedure's expected
 observations are the one allowed exception. Start a new checker for every
