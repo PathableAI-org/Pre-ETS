@@ -49,9 +49,9 @@ loop tasks, may set them for its tasks; its section under [Task sources](git-wor
 | ----------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Arrival branch          | None: the lead creates the branch                          | The lead works on the branch it is handed, which may already hold commits, and creates none.                                                                                                                                                                                                                                                          |
 | Person-authored content | No: the implementer builds the task                        | The content on the branch is the person's. The lead does not write or regenerate it and runs no implementer build: a checker runs the checks, and the implementer fixes only mechanical check failures (formatting, links). Findings on the content go to the person, who revises the branch, and the lead reviews the new commits in the next round. |
-| No behavior             | The task has behavior                                      | The task adds or changes no behavior, as [Process by risk](git-workflow.md#process-by-risk) describes. It runs no verifier, as [Required reviewers](git-workflow.md#required-reviewers) sets, and needs none of the items under [Claims](#claims).                                                                                                    |
+| No behavior             | The task has behavior                                      | The task adds or changes no behavior, as [Process by risk](git-workflow.md#process-by-risk) describes. The classifier reads it when it selects the reviewers, and the task needs none of the items under [Claims](#claims).                                                                                                                           |
 | Approved items          | `person`: confirmed with the rest of the file              | `source`: the task carries its claims, manual procedure and plan-held items as already approved. They may be parts of claims, only some sections of a procedure, and may come with approved limitations on named claims. [Claims](#claims) sets what the file then holds.                                                                             |
-| Added reviewers         | None: the classifier's `required` list as it stands        | The reviewers the source adds to the list. A source never removes one.                                                                                                                                                                                                                                                                                |
+| Added reviewers         | None: the classifier's `required` list as it stands        | The reviewers the source adds; the classifier reads them, as [Required reviewers](git-workflow.md#required-reviewers) describes.                                                                                                                                                                                                                      |
 | Build step              | None: the brief says what to build                         | A command or skill the implementer runs as its build step. Its owner may keep some of its steps for the lead, and may say which commands the loop must not run.                                                                                                                                                                                       |
 | Evidence-only commit    | Not allowed: any commit after the verified head is a round | One commit after the verified head that records execution results in the file the source names, as [One round](#one-round) sets.                                                                                                                                                                                                                      |
 
@@ -98,9 +98,8 @@ session's clone, at the local SHAs it was given. The implementer is the one suba
 [Delegating implementation](#delegating-implementation) allows. The checker runs in the lead's working tree, because it
 checks uncommitted work, but writes only build output and its own scratchpad.
 
-Which reviewers run is the classifier's `required` list on the final risk values, as
-[Required reviewers](git-workflow.md#required-reviewers) sets, with its two adjustments (no verifier for a task with no
-behavior; the reviewers a task source adds). The code reviewer and the scope reviewer always run.
+Which reviewers run is the list `pnpm classify` prints for the task file and the raised values, as
+[Required reviewers](git-workflow.md#required-reviewers) describes.
 
 ### Reviewer scopes
 
@@ -135,8 +134,8 @@ The `orchestrate` skill's [Round](../../.agents/skills/orchestrate/SKILL.md#roun
 
 1. **Build.** The implementer builds, and a fresh checker checks, through the loop in
    [Delegating implementation](#delegating-implementation).
-2. **Classify.** The lead commits locally and runs `pnpm classify` on the local base and head, and pastes its output in
-   the round summary. Nothing is pushed yet.
+2. **Classify.** The lead commits locally and runs `pnpm classify` on the local base and head with the task file, and
+   pastes its output in the round summary. Nothing is pushed yet.
 3. **Review.** The required reviewers run on the local head, each in a fresh context with only its request fields, as the
    skill's [requests](../../.agents/skills/orchestrate/review.md#requests) list them. The code, scope, security and
    architecture reviewers run in parallel and read the local commits (`git diff <base>...<head>`). When the verifier or

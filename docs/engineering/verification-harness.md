@@ -70,8 +70,8 @@ manual procedure for a feature.
 For a task that carries [approved items](orchestration.md#task-properties), the approved claims and the manual
 procedure are the parts and sections assigned to that task. A `not established` or `blocked` result passes only with a
 limitation already approved for that claim on that task; every other claim must be `established`. A Spec Kit slice
-takes its parts, sections and limitations as [implementation slices](git-workflow.md#implementation-slices) sets. A
-task with no behavior has no verifier.
+takes its parts, sections and limitations as [implementation slices](git-workflow.md#implementation-slices) sets.
+[Required reviewers](git-workflow.md#required-reviewers) describes when the verifier runs.
 
 ## Claims
 

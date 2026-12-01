@@ -31,9 +31,11 @@ requests it uses.
 
 ### Floors and the classifier
 
-`pnpm classify --base <rev> --head <rev> --requirements <ID,...>` prints, as JSON, each axis's **floor** with its
-reasons, the regulatory attribute looked up from the requirement IDs in [`docs/requirements/`](../requirements/), and
-the reviewers the floors require. It compares the head with its merge base, `<base>...<head>`. Its path and pattern
+`pnpm classify --base <rev> --head <rev> --task <task file> [--raise <value>,...]` prints, as JSON, each axis's
+**floor** with its reasons, the regulatory attribute looked up from the task file's requirement IDs in
+[`docs/requirements/`](../requirements/), and the final list of roles to start, as
+[Required reviewers](#required-reviewers) describes. Without `--task`, `--requirements <ID,...>` gives the IDs and the
+list is the one the floors require. It compares the head with its merge base, `<base>...<head>`. Its path and pattern
 lists live in one file, [`scripts/risk/risk-paths.json`](../../scripts/risk/risk-paths.json), which this guide owns.
 Change the lists there, in a pull request that says why. Test files and fixtures are ignored. The lists set these
 floors:
@@ -58,8 +60,10 @@ lowers a value below its floor. Rerun the classifier on every review round and p
 
 ### Required reviewers
 
-In the [orchestration loop](orchestration.md) the code reviewer and the scope reviewer always run, and the others run
-on the final values:
+In the [orchestration loop](orchestration.md) the lead starts exactly the roles in the classifier's `required` list.
+The classifier's code and tests in [`scripts/risk/`](../../scripts/risk/) decide that list; this section describes what
+they decide, so a person can tell when each reviewer runs. The code reviewer and the scope reviewer always run, and the
+others run on the final values, each a floor or a value raised above it:
 
 | Reviewer     | Runs when                                                                                                            |
 | ------------ | -------------------------------------------------------------------------------------------------------------------- |
@@ -68,9 +72,10 @@ on the final values:
 | UX           | A change to UI paths under `packages/frontend/`                                                                      |
 | Verifier     | Reversibility R3, blast radius B3, data D2 or D3, or regulatory not `none`                                           |
 
-The classifier lists the reviewers its floors require. A value raised above its floor can require more, and
-those run too. Two rules adjust the list: a task with no behavior runs no verifier even when the classifier lists one;
-and a [task source](#task-sources) may add reviewers for its tasks, and never removes one.
+Given the task file and the raised values, the classifier adjusts the list in three ways: a value raised above its
+floor adds the roles that value requires; a task with `no-behavior: yes` runs no verifier, and the output lists the
+verifier as removed with its reasons; and the task file's `added-reviewers`, which a [task source](#task-sources) may
+set for its tasks, are added, never removing one. Every role in the output carries its reasons.
 
 ### Process by risk
 
@@ -104,7 +109,7 @@ Pull requests and issues opened before the matrix use tiers. Read **High** as ve
 - Raising a value, or a floor that rises between rounds, is not a correction. It stops for the person only when it
   needs claims or plan-held items the [task file](orchestration.md#task-file) does not hold (for example the verifier
   becomes required, or a new telemetry attribute), which the person confirms there before they are implemented;
-  otherwise the lead adds the reviewers it requires to the next round and records it.
+  otherwise the lead passes the raised value to the classifier in the next round and records it.
 - Anyone, including an agent, may raise a value by recording the reason in the issue, or in the pull request when
   there is no issue.
 - No one lowers a value below its floor. Changing a floor means changing `risk-paths.json` in its own pull request. A
@@ -182,11 +187,10 @@ slice table:
 
 The person authors the specification and the plan outside the loop: `speckit-specify`, then `speckit-clarify`, and later
 `speckit-plan`. The person hands the lead the branch, and the lead does not run specify, clarify or plan. The content is
-person-authored and has no behavior, as [Task properties](orchestration.md#task-properties) sets for both. The lead
-classifies with the delivery issue's requirement IDs. There is nothing to approve and no verifier, even when a
-regulatory requirement makes the classifier list one; the security reviewer still runs when the classifier requires
-it, and the slices carry the verification. The architecture reviewer is added to every engineering-plan task, because
-the plan decides module boundaries and public contracts.
+person-authored and has no behavior, as [Task properties](orchestration.md#task-properties) sets for both. The task
+file carries the delivery issue's requirement IDs, and the lead runs the classifier with it. There is nothing to
+approve, and the slices carry the verification. The architecture reviewer is added to every engineering-plan task,
+because the plan decides module boundaries and public contracts.
 
 ### Implementation slices
 

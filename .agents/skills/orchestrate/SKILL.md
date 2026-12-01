@@ -53,7 +53,8 @@ and [each role's model and effort and when it steps up](../../../docs/engineerin
 4. Resume an existing pull request or branch for the task. Otherwise work on `branch`: check it out when
    `arrival-branch` is `yes`, and create it as
    [Git workflow's Branches](../../../docs/engineering/git-workflow.md#branches) sets when it is `no`.
-5. Tell the person which reviewers will run, from the [required reviewers](../../../docs/engineering/git-workflow.md#required-reviewers).
+5. Run the classifier as Round step 2 does, with `--head` at the branch's head, and tell the person the roles it lists
+   and that the paths the change touches may add more at the first review round.
 
 ## Round
 
@@ -66,11 +67,11 @@ and [each role's model and effort and when it steps up](../../../docs/engineerin
    - Read and own the diff. Commit locally only when a checker reports every check passed on the tree you commit, and
      commit all of it: send a change you do not accept back to the implementer as a failure. Every review then treats
      that code as yours.
-2. **Review round.** Nothing is pushed yet. First run
-   `pnpm classify --base <base SHA> --head <local head SHA> --requirements <IDs>`, leaving out `--requirements` when
-   `requirements` is `none`, and paste its output in the round summary. Then start the reviewers in the classifier's `required` list, plus any that a value you raised
-   requires, minus the verifier with `no-behavior: yes` and plus the `added-reviewers` (when the rise needs claims or
-   plan-held items the task file lacks, first stop for them as Start step 1 says), each in a fresh context with only its [request fields](review.md#requests):
+2. **Review round.** Nothing is pushed yet. Run
+   `pnpm classify --base <base SHA> --head <local head SHA> --task <task file>`, adding `--raise <value>,...` for each
+   value you raised above its floor, and paste its output in the round summary. Start exactly the roles in its
+   `required` list (when the list needs claims or plan-held items the task file lacks, first stop for them as Start
+   step 1 says), each in a fresh context with only its [request fields](review.md#requests):
    - the `code-reviewer`, the `scope-reviewer`, and the `security-reviewer` and `architecture-reviewer` when required,
      in parallel;
    - when the `verifier` or the `ux-reviewer` is required, or a feature's procedure falls to a checker:

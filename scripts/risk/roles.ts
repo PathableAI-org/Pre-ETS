@@ -30,6 +30,16 @@ export interface RoleFile {
   readonly status: "A" | "D" | "M" | "R"
 }
 
+/** The six roles in review order. */
+export const roleOrder: readonly Role["role"][] = [
+  "code-reviewer",
+  "scope-reviewer",
+  "security-reviewer",
+  "architecture-reviewer",
+  "ux-reviewer",
+  "verifier"
+]
+
 const dependencyKinds = ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"]
 
 const keysOf = (json: string | undefined, kind: string): readonly string[] => {
