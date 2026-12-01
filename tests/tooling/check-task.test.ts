@@ -1,18 +1,30 @@
 import assert from "node:assert/strict"
+import { spawnSync } from "node:child_process"
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { describe, it } from "node:test"
 
-import { changedPaths, markdownFiles, readTree, treeChanges } from "../../scripts/check-task/changes.ts"
-import { checkLinks } from "../../scripts/check-task/links.ts"
-import { formatReport, passed, runChecks, shellOutcome } from "../../scripts/check-task/run.ts"
-import { linkCheckName, type PackageInfo, selectChecks } from "../../scripts/check-task/selection.ts"
+import {
+  changedPaths,
+  checkLinks,
+  checkTask,
+  formatReport,
+  linkCheckName,
+  markdownFiles,
+  type PackageInfo,
+  passed,
+  readTree,
+  runChecks,
+  selectChecks,
+  shellOutcome,
+  treeChanges
+} from "../../scripts/task-checks.ts"
 import { sampleRepo } from "./support.ts"
 
 const packages: readonly PackageInfo[] = [
   { dir: "domain", name: "@x/domain", scripts: ["test", "build"] },
-  { dir: "frontend", name: "@x/frontend", scripts: ["test:unit"] }
+  { dir: "frontend", name: "@x/frontend", scripts: ["test:unit", "test:integration", "test:integration:outage"] }
 ]
 
 const select = (changed: readonly string[], extras: readonly string[] = []) =>
@@ -47,10 +59,11 @@ void describe("check selection", () => {
     assert.equal(selection.notRun.at(-1)?.reason, "no changed Markdown")
   })
 
-  void it("adds each changed package's tests with the script it has", () => {
+  void it("adds each changed package's routed test scripts in order", () => {
     assert.deepEqual(names(["packages/domain/a.ts", "packages/frontend/b.ts"]).slice(always.length), [
       "pnpm --filter @x/domain run test",
-      "pnpm --filter @x/frontend run test:unit"
+      "pnpm --filter @x/frontend run test:unit",
+      "pnpm --filter @x/frontend run test:integration"
     ])
   })
 
@@ -80,6 +93,131 @@ const withDirectory = (use: (dir: string) => void): void => {
 
 const check = (name: string, command: string) => ({ name, run: () => shellOutcome(process.cwd(), command) })
 
+const dprintOutput = [
+  "\u001b[0m\u001b[1m\u001b[31mfrom\u001b[0m /repo/scripts/zz.ts:",
+  "  1|\u001b[0m\u001b[31m-\u001b[0m\u001b[0m\u001b[31mconst\u001b[0m\u001b[0m\u001b[37m\u001b[41m··\u001b[0m\u001b[0m\u001b[31mx·=·\u001b[0m\u001b[0m\u001b[37m\u001b[41m1;;\u001b[0m",
+  "1  |\u001b[0m\u001b[32m+\u001b[0m\u001b[0m\u001b[32mconst\u001b[0m\u001b[0m\u001b[30m\u001b[42m·\u001b[0m\u001b[0m\u001b[32mx·=·\u001b[0m\u001b[0m\u001b[30m\u001b[42m1\u001b[0m",
+  "2 2| export·const·y:·number·=·\"a\"",
+  "3 3| var·z",
+  "--",
+  "Found \u001b[0m\u001b[1m1\u001b[0m not formatted file. Run \u001b[0m\u001b[1mdprint fmt\u001b[0m to fix."
+].join("\n")
+
+const eslintOutput = [
+  "\u001b[0m",
+  "\u001b[4m/repo/scripts/zz.ts\u001b[24m",
+  "  \u001b[2m1:8\u001b[22m  \u001b[31merror\u001b[39m  'x' is assigned a value but never used. Allowed unused vars must match /^_/u  \u001b[2m@typescript-eslint/no-unused-vars\u001b[22m",
+  "  \u001b[2m3:1\u001b[22m  \u001b[31merror\u001b[39m  Unexpected var, use let or const instead                                      \u001b[2mno-var\u001b[22m",
+  "  \u001b[2m3:5\u001b[22m  \u001b[31merror\u001b[39m  'z' is defined but never used. Allowed unused vars must match /^_/u           \u001b[2m@typescript-eslint/no-unused-vars\u001b[22m",
+  "",
+  "\u001b[31m\u001b[1m✖ 3 problems (3 errors, 0 warnings)\u001b[22m\u001b[39m",
+  "\u001b[31m\u001b[1m  1 error and 0 warnings potentially fixable with the `--fix` option.\u001b[22m\u001b[39m",
+  "\u001b[0m"
+].join("\n")
+
+const nodeOutput = [
+  "$ node --test --test-reporter=spec tests/tooling/zz.test.ts",
+  "\u001b[32m✔ passes fail \u001b[90m(0.963612ms)\u001b[39m\u001b[39m",
+  "\u001b[31m✖ breaks \u001b[90m(1.528735ms)\u001b[39m\u001b[39m",
+  "\u001b[34mℹ tests 2\u001b[39m",
+  "\u001b[34mℹ suites 0\u001b[39m",
+  "\u001b[34mℹ pass 1\u001b[39m",
+  "\u001b[34mℹ fail 1\u001b[39m",
+  "\u001b[34mℹ cancelled 0\u001b[39m",
+  "\u001b[34mℹ skipped 0\u001b[39m",
+  "\u001b[34mℹ todo 0\u001b[39m",
+  "\u001b[34mℹ duration_ms 125.302576\u001b[39m",
+  "",
+  "\u001b[31m✖ failing tests:\u001b[39m",
+  "",
+  "test at tests/tooling/zz.test.ts:4:1",
+  "\u001b[31m✖ breaks \u001b[90m(1.528735ms)\u001b[39m\u001b[39m",
+  "  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+  "  ",
+  "  1 !== 2",
+  "  ",
+  "      at TestContext.<anonymous> \u001b[90m(file://\u001b[39mtests/tooling/zz.test.ts:4:29\u001b[90m)\u001b[39m",
+  "  \u001b[90m    at Test.runInAsyncScope (node:internal/test_runner/test:897:14)\u001b[39m",
+  "  \u001b[90m    at Test.run (node:internal/test_runner/test:1447:25)\u001b[39m",
+  "  \u001b[90m    at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)\u001b[39m",
+  "  \u001b[90m    at Test.postRun (node:internal/test_runner/test:1587:19)\u001b[39m",
+  "  \u001b[90m    at Test.run (node:internal/test_runner/test:1512:12)\u001b[39m",
+  "  \u001b[90m    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\u001b[39m",
+  "  \u001b[90m    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)\u001b[39m {",
+  "    generatedMessage: \u001b[33mtrue\u001b[39m,",
+  "    code: \u001b[32m'ERR_ASSERTION'\u001b[39m,",
+  "    actual: \u001b[33m1\u001b[39m,",
+  "    expected: \u001b[33m2\u001b[39m,",
+  "    operator: \u001b[32m'strictEqual'\u001b[39m,",
+  "    diff: \u001b[32m'simple'\u001b[39m",
+  "  }",
+  "[ELIFECYCLE] Command failed with exit code 1."
+].join("\n")
+
+const failedLines = (output: string): readonly string[] => {
+  const report = formatReport({
+    changed: [],
+    notRun: [],
+    results: [{ code: 1, file: "/out/01-x.log", name: "x", output }],
+    tree: []
+  })
+  return report.split("\n").filter((line) => line.startsWith("    "))
+}
+
+void describe("identifying lines", () => {
+  void it("shows dprint's file and the unformatted count, not pnpm's lifecycle line", () => {
+    const shown = failedLines(`${dprintOutput}\nELIFECYCLE  Command failed with exit code 1.`).join("\n")
+    assert.match(shown, /from \/repo\/scripts\/zz\.ts:/)
+    assert.match(shown, /Found 1 not formatted file/)
+    assert.doesNotMatch(shown, /ELIFECYCLE/)
+  })
+
+  void it("shows the file path above ESLint's stylish problems", () => {
+    const shown = failedLines(eslintOutput).join("\n")
+    assert.match(shown, /\/repo\/scripts\/zz\.ts$/m)
+    assert.match(shown, /3:1 +error +Unexpected var/)
+    assert.match(shown, /3 problems/)
+  })
+
+  void it("shows node:test's failing location, and not passing lines or pnpm's echo", () => {
+    const shown = failedLines(nodeOutput).join("\n")
+    assert.match(shown, /test at tests\/tooling\/zz\.test\.ts:4:1/)
+    assert.match(shown, /✖ breaks/)
+    assert.doesNotMatch(shown, /passes fail/)
+    assert.doesNotMatch(shown, /ELIFECYCLE|\$ node --test/)
+  })
+
+  void it("sees through pnpm's recursive-run prefix and drops its echo and zero-problem lines", () => {
+    const shown = failedLines([
+      "packages/domain lint$ eslint . --max-warnings=0 && pnpm run lint:effect",
+      "packages/domain lint: 0 errors, 0 warnings and 0 messages.",
+      "packages/frontend lint$ pnpm --filter @pathableai/pre-ets-frontend-services build && eslint . --max-warnings=0",
+      "packages/frontend lint: /home/user/pre-ets/packages/frontend/src/features/onsite/visit-log.tsx",
+      "packages/frontend lint:   106:41  error  Unsafe assignment of an `any` value                    @typescript-eslint/no-unsafe-assignment",
+      "packages/frontend lint: ✖ 1 problem (1 error, 0 warnings)",
+      "packages/frontend lint: Failed",
+      "/home/user/pre-ets/packages/frontend:",
+      " ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @pathableai/pre-ets-frontend@0.1.0 lint: `eslint . --max-warnings=0`",
+      "Exit status 1"
+    ].join("\n")).join("\n")
+    assert.match(
+      shown,
+      /^ {4}packages\/frontend lint: \/home\/user\/pre-ets\/packages\/frontend\/src\/features\/onsite\/visit-log\.tsx$/m
+    )
+    assert.match(shown, /106:41 +error/)
+    assert.doesNotMatch(shown, /lint\$|0 errors/)
+  })
+
+  void it("caps the lines at 20 and points to the output file, or shows the last 20 lines", () => {
+    const many = Array.from({ length: 25 }, (_, index) => `error ${String(index)}`).join("\n")
+    const shown = failedLines(many)
+    assert.equal(shown.length, 21)
+    assert.equal(shown.at(-1), "    … 5 more in /out/01-x.log")
+    const plain = failedLines(Array.from({ length: 30 }, (_, index) => `line ${String(index)}`).join("\n"))
+    assert.deepEqual([plain[0], plain.length], ["    line 10", 20])
+  })
+})
+
 void describe("running checks", () => {
   void it("runs every check after a failure, writes each output file, and fails", () => {
     withDirectory((dir) => {
@@ -92,7 +230,7 @@ void describe("running checks", () => {
     })
   })
 
-  void it("combines stdout and stderr and runs an extra command", () => {
+  void it("combines stdout and stderr in one output", () => {
     withDirectory((dir) => {
       const [result] = runChecks([check("extra", "echo out; echo err >&2")], dir)
       assert.match(result?.output ?? "", /out/)
@@ -175,5 +313,36 @@ void describe("Markdown link check", () => {
     assert.deepEqual(links({ "a.md": "[x](gone.md)\n", "b.md": "# H\n# H\n[y](#h-1)\n" }, ["gone.md", "b.md"]), [
       "a.md:1: gone.md: file not found"
     ])
+  })
+})
+
+void describe("checkTask", () => {
+  void it("runs every standing check and each extra, writes the extra's output and fails", () => {
+    const repo = sampleRepo()
+    const out = mkdtempSync(join(tmpdir(), "check-task-out-"))
+    try {
+      const { ok, report } = checkTask(
+        { base: "main", cwd: repo.dir, extras: ["echo extra-marker"], out },
+        ["exit 1", "true"]
+      )
+      assert.equal(ok, false)
+      assert.match(report, /- exit 1: failed \(exit 1\)/)
+      assert.match(report, /- true: passed/)
+      const extra = /- echo extra-marker: passed \((.+)\)/.exec(report)?.[1] ?? ""
+      assert.match(readFileSync(extra, "utf8"), /extra-marker/)
+    } finally {
+      repo.remove()
+      rmSync(out, { force: true, recursive: true })
+    }
+  })
+})
+
+void describe("check:task command", () => {
+  void it("prints the usage and exits 2 without arguments", () => {
+    const result = spawnSync(process.execPath, [join(import.meta.dirname, "../../scripts/check-task.ts")], {
+      encoding: "utf8"
+    })
+    assert.equal(result.status, 2)
+    assert.match(result.stderr, /^usage: pnpm check:task --base <rev>/)
   })
 })

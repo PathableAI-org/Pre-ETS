@@ -45,14 +45,30 @@ export const runChecks = (checks: readonly Check[], outDir: string): readonly Ch
   })
 
 const ansi = new RegExp(`${String.fromCharCode(27)}\\[[0-9;?]*[ -/]*[@-~]`, "g")
-const identifying = /error|fail|warning|✖|×|not ok/i
 const limit = 20
+const noise = [
+  /ELIFECYCLE|ERR_PNPM_/,
+  /^>\s+\S+@/,
+  /^([\w./@-]+ [\w:.-]+)?\$ /,
+  /^\s*(✔|ok )/,
+  /^\s*0 (errors?|problems?)\b/
+]
+const recursivePrefix = /^[\w./@-]+ [\w:.-]+: /
+const failureWords = /error|fail|warning|✖|×|✗|not ok|not formatted/i
+const filePointers = [/[\w./@-]+\.\w+(:\d+|\(\d+,\d+\))/, /^\s*[\w./@-]+\.\w+\s*$/, /\bfrom \S+:/]
 
-/** The lines that identify a failure: matching lines (at most 20), else the last 20 lines. */
-const identifyingLines = (output: string): readonly string[] => {
-  const all = output.replaceAll(ansi, "").split("\n").map((line) => line.trimEnd()).filter((line) => line !== "")
-  const matching = all.filter((line) => identifying.test(line))
-  return matching.length > 0 ? matching.slice(0, limit) : all.slice(-limit)
+const identifies = (line: string): boolean =>
+  failureWords.test(line) || filePointers.some((pointer) => pointer.test(line))
+
+/** The lines that identify a failure, at most 20 and then a pointer to the output file; else the last 20 lines. */
+const identifyingLines = (output: string, file: string): readonly string[] => {
+  const all = output.replaceAll(ansi, "").split("\n").map((line) => line.trimEnd()).filter((line) =>
+    line !== "" && !noise.some((pattern) => pattern.test(line) || pattern.test(line.replace(recursivePrefix, "")))
+  )
+  const matching = all.filter((line) => identifies(line.replace(recursivePrefix, "")))
+  if (matching.length === 0) return all.slice(-limit)
+  const more = matching.length - limit
+  return more > 0 ? [...matching.slice(0, limit), `… ${String(more)} more in ${file}`] : matching
 }
 
 const checkLines = (result: CheckResult): readonly string[] =>
@@ -60,7 +76,7 @@ const checkLines = (result: CheckResult): readonly string[] =>
     ? [`- ${result.name}: passed (${result.file})`]
     : [
       `- ${result.name}: failed (exit ${String(result.code)}) (${result.file})`,
-      ...identifyingLines(result.output).map((line) => `    ${line}`)
+      ...identifyingLines(result.output, result.file).map((line) => `    ${line}`)
     ]
 
 export interface Report {

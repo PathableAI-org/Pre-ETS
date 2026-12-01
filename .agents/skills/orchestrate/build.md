@@ -63,11 +63,12 @@ credentials: <optional: verifier, with procedure>
 
 The checker runs `pnpm check:task --base <base>` with each `extra` command as `--extra`. The command picks the checks
 for the changed paths, runs all of them and prints the report the checker returns
-([`scripts/check-task.ts`](../../../scripts/check-task.ts) says what it picks). You decide only `extra` and the
-services. Put in `extra` `pnpm test:bdd:tags <tags>` for the scenarios the change affects and, when the verifier is
+([`scripts/task-checks/selection.ts`](../../../scripts/task-checks/selection.ts) says what it picks). You decide only
+`extra` and the services. Put in `extra` `pnpm test:bdd:tags <tags>` for the scenarios the change affects and, when the verifier is
 required, for the tags of the claims whose channel is requirements BDD, all in one command: separate BDD invocations
-write the same report file and bypass the suite's own worker coordination. When `extra` has BDD tags, bring up the
-services (`pre-ets-setup services`) before that checker runs. Pass the checker's result for the claims' tags to the
+write the same report file and bypass the suite's own worker coordination. When `extra` has BDD tags, or a selected
+check needs the services as its workspace's `AGENTS.md` says, bring up the services (`pre-ets-setup services`) before
+that checker runs. Pass the checker's result for the claims' tags to the
 verifier as `bdd results`.
 
 Leave out the task, the brief's reasoning, the implementer's reply and any expected result; the procedure's expected

@@ -1,7 +1,8 @@
 /** Git access for the risk classifier. Every call runs in `cwd` and reads committed content only. */
 import { execFileSync } from "node:child_process"
 
-const git = (cwd: string, args: readonly string[]): string =>
+/** Runs `git` in `cwd` and returns its standard output. */
+export const git = (cwd: string, args: readonly string[]): string =>
   execFileSync("git", args, { cwd, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: "pipe" })
 
 const gitOrUndefined = (cwd: string, args: readonly string[]): string | undefined => {
@@ -12,7 +13,8 @@ const gitOrUndefined = (cwd: string, args: readonly string[]): string | undefine
   }
 }
 
-const lines = (output: string): readonly string[] => output.split("\n").filter((line) => line.length > 0)
+/** The non-empty lines of command output. */
+export const lines = (output: string): readonly string[] => output.split("\n").filter((line) => line.length > 0)
 
 export const resolveSha = (cwd: string, revision: string): string =>
   git(cwd, ["rev-parse", "--verify", `${revision}^{commit}`]).trim()

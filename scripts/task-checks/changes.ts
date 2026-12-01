@@ -1,19 +1,15 @@
 /** Reads the changed paths, the workspace packages and the tree state from Git and the working tree. */
-import { execFileSync } from "node:child_process"
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 
 import type { PackageInfo } from "./selection.ts"
 
-const git = (cwd: string, args: readonly string[]): string =>
-  execFileSync("git", args, { cwd, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: "pipe" })
-
-const lines = (output: string): readonly string[] => output.split("\n").filter((line) => line.length > 0)
+import { git, lines, mergeBase } from "../git-access.ts"
 
 /** Paths changed from the merge base of `base` and HEAD to the working tree, deletions and untracked files included. */
 export const changedPaths = (cwd: string, base: string): readonly string[] => {
-  const mergeBase = git(cwd, ["merge-base", base, "HEAD"]).trim()
-  const tracked = lines(git(cwd, ["diff", "--name-only", "--no-renames", mergeBase]))
+  const fork = mergeBase(cwd, base, "HEAD")
+  const tracked = lines(git(cwd, ["diff", "--name-only", "--no-renames", fork]))
   const untracked = lines(git(cwd, ["ls-files", "--others", "--exclude-standard"]))
   return [...new Set([...tracked, ...untracked])].sort()
 }

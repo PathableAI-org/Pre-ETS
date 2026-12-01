@@ -1,4 +1,12 @@
-/** Chooses the checks a change needs from its changed paths. Pure: it reads nothing from disk or Git. */
+/**
+ * Chooses the checks a change needs from its changed paths. Pure: it reads nothing from disk or Git.
+ *
+ * Always: `pnpm typecheck`, `build`, `lint`, `format:check`, `check:unused`, `check:health` and `check:changes`. When
+ * a changed file under `.agents/` or `.claude/` still exists: `dprint check` of those files. When a path under
+ * `scripts/` or `tests/tooling/` changed: `pnpm test:tooling`. For each changed `packages/<dir>/`: its `test`,
+ * `test:unit` and `test:integration` scripts, in that order, through `pnpm --filter`. When a `.md` path changed: the
+ * link check. Last, each `--extra` command in the order given.
+ */
 
 /** A check to run: a shell command, or the in-process link check when `command` is undefined. */
 export interface CheckSpec {
@@ -29,11 +37,13 @@ export interface SelectionInput {
   readonly existing: readonly string[]
   readonly extras: readonly string[]
   readonly packages: readonly PackageInfo[]
+  /** The commands that always run; defaults to `standingChecks`. */
+  readonly standing?: readonly string[] | undefined
 }
 
 export const linkCheckName = "links: changed Markdown and the files linking to it"
 
-const alwaysChecks: readonly string[] = [
+export const standingChecks: readonly string[] = [
   "pnpm typecheck",
   "pnpm build",
   "pnpm lint",
@@ -55,11 +65,13 @@ const formatCheck = (input: SelectionInput): readonly CheckSpec[] => {
   return files.length === 0 ? [] : [shellCheck(`pnpm exec dprint check --allow-no-files ${files.map(quote).join(" ")}`)]
 }
 
-const testScript = (info: PackageInfo): string => info.scripts.includes("test") ? "test" : "test:unit"
+const testScripts = ["test", "test:unit", "test:integration"]
 
 const moduleChecks = (input: SelectionInput): readonly CheckSpec[] =>
-  input.packages.filter((info) => underAny(input.changed, [`packages/${info.dir}/`])).map((info) =>
-    shellCheck(`pnpm --filter ${info.name} run ${testScript(info)}`)
+  input.packages.filter((info) => underAny(input.changed, [`packages/${info.dir}/`])).flatMap((info) =>
+    testScripts.filter((script) => info.scripts.includes(script)).map((script) =>
+      shellCheck(`pnpm --filter ${info.name} run ${script}`)
+    )
   )
 
 const conditional = (selected: boolean, checks: readonly CheckSpec[], notRun: NotRun): Selection =>
@@ -89,7 +101,7 @@ export const selectChecks = (input: SelectionInput): Selection => {
   const format = formatCheck(input)
   const modules = moduleChecks(input)
   return combine([
-    { checks: alwaysChecks.map(shellCheck), notRun: [] },
+    { checks: (input.standing ?? standingChecks).map(shellCheck), notRun: [] },
     conditional(format.length > 0, format, dprintNotRun),
     conditional(
       underAny(input.changed, ["scripts/", "tests/tooling/"]),
