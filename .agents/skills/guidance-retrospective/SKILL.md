@@ -89,7 +89,7 @@ For each pull request, collect into a working file in a temporary directory outs
 2. **Copilot.** Read `repos/$R/pulls/$n/comments` and keep comments from `copilot-pull-request-reviewer[bot]` or
    `Copilot`. For each, read the replies in its thread (`in_reply_to_id`). It is a late catch only when the reply says
    it was fixed, or a later commit on the pull request changed the cited lines, and its cause falls in a category the
-   verifier or reviewer owns ([Code review scope](../../../docs/engineering/code-review.md#scope)).
+   verifier or reviewer owns ([Code review scope](../../../.claude/agents/code-reviewer.md#scope)).
 3. **People.** From `repos/$R/pulls/$n/comments` and `repos/$R/pulls/$n/reviews`, keep comments and reviews by a user
    of type `User` whose body does not carry the Claude Code footer. Those are a person's.
    Treat the same way as Copilot: a late catch only when it led to a change.
