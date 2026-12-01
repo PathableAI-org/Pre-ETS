@@ -94,11 +94,13 @@ Consume rather than replace `verification.md`. In `quickstart.md`, turn its acce
 claims into an implementation-aware execution guide with exact prerequisites, commands,
 manual procedures, expected observations, cleanup, retained records, and limitations.
 Distinguish module evidence from feature evidence and avoid duplicate observations that
-make the same claim at several layers.
+make the same claim at several layers. Mark which `quickstart.md` procedure sections, steps and
+expected observations each implementation slice executes, so every slice's procedure runs on that slice's own head
+without later slices' work.
 
 ### 6. Verification telemetry contract
 
-Run
+Only when `verification.md` has a claim whose evidence channel is server or browser telemetry: run
 `uv run --with pyyaml==6.0.3 -- .specify/scripts/bash/resolve-template.sh telemetry-contract-template --json`
 and use the returned content to create or update `contracts/telemetry.md`. For every claim whose
 evidence channel in `verification.md` is server or browser telemetry, design the span, log, or
@@ -108,21 +110,22 @@ the claim is violated. Prefer annotating existing `Effect.fn` spans. Never emit 
 class; record how such a fact is verified instead. If browser telemetry does not exist yet, plan
 the observation through browser interaction and record the gap. Do not design durable tests over
 telemetry output. Instrumentation designed here is product code delivered with the slice that
-implements the observed behavior.
+implements the observed behavior. Otherwise create no telemetry contract and record in `plan.md` that none is needed.
 
 ### 7. Implementation slices
 
-Divide implementation into slices in `plan.md`. Each slice is one stacked pull request carrying
-one reviewable decision, with about 15 hand-written files at most; lockfiles and generated output
+Divide implementation into slices in `plan.md`. Each slice is one task and one pull request carrying
+one reviewable decision, within the size rule in `docs/engineering/git-workflow.md` (about 10 counted files,
+about 20 at most); lockfiles and generated output
 are listed separately. Each slice is vertical: it passes typecheck, lint, `pnpm check:unused`,
 and `pnpm check:health` on its own, and each public contract lands with its first consumer and its
-evidence. Assign every module contract, telemetry row, and claim ID to a slice, and order slices
-so each builds on merged or lower-stack work. When no coherent stopping point exists near the
+evidence. Assign every module contract, telemetry row, claim part and `quickstart.md` procedure section to a slice, and order slices
+so each builds on merged work. When no coherent stopping point exists near the
 size limit, state why. The final slice that satisfies the issue's completion evidence is the only
 one that may close the issue.
 
 Complete the appended sections in `plan.md`; link rather than duplicate
-`contracts/modules.md`, `contracts/telemetry.md`, and `verification.md`. Generate `data-model.md` and external
+`contracts/modules.md`, `contracts/telemetry.md` (when present), and `verification.md`. Generate `data-model.md` and external
 interface contracts only when the feature actually needs them.
 
 {CORE_TEMPLATE}
@@ -130,12 +133,14 @@ interface contracts only when the feature actually needs them.
 ## Pre-ETS completion rule
 
 Do not report planning complete until the seven design phases are explicit,
-`contracts/modules.md` covers every affected public module, `contracts/telemetry.md` covers every
-telemetry-channel observation without forbidden data, every contract, telemetry row, and claim is
+`contracts/modules.md` covers every affected public module, when `verification.md` has telemetry-channel claims, `contracts/telemetry.md` covers every
+telemetry-channel observation without forbidden data, every contract, telemetry row, claim part and `quickstart.md` procedure section is
 assigned to an implementation slice, proposed external APIs were
 checked against installed declarations, module evidence is claim-based, and
 `quickstart.md` operationalizes the approved feature verification plan. No unresolved
-product decision may be hidden as an implementation assumption. Follow
-`docs/engineering/orchestration.md`: the engineering-plan pull request opens through
-the orchestration loop from the specification branch. Generate tasks only after it adds the
-implementation branch.
+product decision may be hidden as an implementation assumption. The person runs this command outside the orchestration loop. When the artifacts are ready, the person hands the
+branch to the lead (the `orchestrate` skill) for the loop's checks, reviews and pull request, following `docs/engineering/git-workflow.md#spec-kit-features`:
+the engineering plan is always its own task on the `{number}-{slug}-plan` branch, from updated `origin/main`
+after the specification pull request merges, and is never combined with the specification. After the plan merges, the
+person generates tasks with `speckit-tasks` on the first implementation branch and hands that branch to the lead with
+the first slice.

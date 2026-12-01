@@ -1,12 +1,14 @@
 # Pre-ETS slice-scoped implementation
 
 Apply these rules throughout the wrapped implementation workflow. They limit one run to one implementation
-slice from `plan.md`, as described in the plan's slice list.
+slice from `plan.md`, as described in the plan's slice list. A run is the build step of one slice's loop task: the loop's
+implementer runs it, editing files only. It never commits or pushes. Counting files, the evidence-only `quickstart.md`
+commit, verification and the push are the lead's, in the sections below marked **Lead**.
 
 ## Resolve the current slice
 
 Before loading `tasks.md`, read the current branch with `git branch --show-current` and the implementation slices
-in `plan.md`. Branch names follow `docs/engineering/git-workflow.md#branches`:
+in `plan.md`. Branch names follow `docs/engineering/git-workflow.md#spec-kit-branches`:
 
 - `{number}-{slug}-impl` is the first slice listed in `plan.md`.
 - `{number}-{slug}-impl-<slice>` is the slice whose ID is `<slice>`.
@@ -28,42 +30,41 @@ infer a slice from unchecked tasks.
 - Requirements, delivery plans, GitHub issues, `spec.md`, `verification.md`, `plan.md`, and `contracts/` remain
   read-only. Mark completed tasks in `tasks.md` only.
 
-## File count before handoff
+## Lead: file count before the push
 
-In the slice's commit-and-push task, count files after committing and before pushing. First confirm the worktree
+Before the lead pushes, count files after committing. First confirm the worktree
 is clean (`git status --porcelain` prints nothing), so no staged, unstaged, or untracked change escapes the count.
-Then list the files the slice changes against its base branch with `git diff --name-only <base>...HEAD`, where
-`<base>` is the branch below this one in the stack. Count hand-written files, and list lockfile changes and
-generated output separately. Compare the count with the slice's estimate in `plan.md` and the limit of about 15
-hand-written files. When the count exceeds either without a reason that `plan.md` already states, stop before
-pushing and report it as a plan correction. Otherwise record the count, and any reason `plan.md` gives, for the
-pull request body.
+Then list the files the slice changes with `git diff --name-only origin/main...HEAD`. Count files by the size rule in `docs/engineering/git-workflow.md`, and
+list lockfile changes and generated output separately. Compare the count with the slice's estimate in `plan.md` and
+the size rule (about 10 counted files, about 20 at most). When the count is over about 20, or over the estimate
+without a reason that `plan.md` already states, stop before pushing and report it as a plan correction. Otherwise
+record the count, and any reason `plan.md` gives, for the pull request body.
 
-## Verification handoff and stop
+## Lead: verification, evidence commit and push
 
-The slice ends with its verification-handoff tasks from `tasks.md`: run the repository checks, commit, and push the
-slice as a draft pull request; verification and review run through the orchestration loop
-([Orchestration](../../../../docs/engineering/orchestration.md));
-then address the findings and record the final results in `quickstart.md` and the
-pull request. Wait for each review before continuing. Do not proceed while a requested review is outstanding.
-The slice passes when the loop's reviews are clean and the person approves.
+The implementer's run ends when the slice's tasks are done and checked.
+
+The slice's checks, commit, reviews and verification run through the orchestration loop on the local head
+([Orchestration](../../../../docs/engineering/orchestration.md)). There is no draft push and no verification session; the lead
+pushes one pull request ready for review after a clean round.
 A result that needs a limitation not already approved in `verification.md` or `plan.md` is a correction for the
 owning phase; stop and report it rather than naming a new limitation in the pull request.
 
-Record the final report in `quickstart.md` as an evidence-only commit. Before pushing it, confirm that
+Record the final report in `quickstart.md` as an evidence-only commit, committed before the push. Before pushing, confirm that
 `git diff <verified-SHA>..HEAD` touches only the feature's `quickstart.md` execution results; such a commit needs no
 new verification. Name the verified SHA in the pull request body. Any other change after the verified SHA, including
 application code, instrumentation, tests, run instructions, or `quickstart.md` steps, needs a new verification
 request.
 
-After the final report is recorded, stop. Do not create the next slice's branch, start its tasks, or mark the
-pull request ready unless the user asks.
+After the final results are recorded, stop. The next slice is a new task, started from updated `origin/main` after
+this slice's pull request merges.
 
 {CORE_TEMPLATE}
 
 ## Pre-ETS completion rule
 
-Completion means the current slice, not the feature. Report the slice ID and branch, the slice tasks completed,
-the hand-written file count against the plan's estimate, the pushed SHA, the final verification result for each of
-the slice's claim IDs with the approved limitation in `verification.md` or `plan.md` that covers any result other
-than `established`, and the next slice in `plan.md` without starting it.
+Completion means the current slice's tasks, not the feature. The implementer reports the slice ID and branch, the
+slice tasks completed and marked in `tasks.md`, the files changed, and the quick-check results, then stops without
+starting the next slice. The lead reports the counted files against the plan's estimate, the verified SHA and the
+pushed SHA, and the verification result for each of the slice's claim parts with the approved limitation that covers
+any result other than `established`, in the pull request's Evidence section.

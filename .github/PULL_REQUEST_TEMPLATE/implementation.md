@@ -28,7 +28,7 @@ above the floor. An R3 line names the irreversible change. Policy: docs/engineer
 - Specification pull request:
 - Engineering-plan pull request:
 - Delivery issue:
-- Implementation slice from `plan.md` (ID and position in the stack):
+- Implementation slice from `plan.md` (ID and position in the plan's slice order):
 
 ## Decision
 
@@ -36,22 +36,50 @@ above the floor. An R3 line names the irreversible change. Policy: docs/engineer
 - Contracts preserved or intentionally deferred:
 - Evidence produced, with conditions and limitations:
 - Visual review page, when the change alters what users see or how they interact (docs/engineering/git-workflow.md, "Visual review"):
-- Hand-written files changed, and the reason if well over 15:
+- Counted files changed, and the reason if over about 20:
 
-## Verification report
+## Evidence
 
-Summarize the latest verification report for this slice. Do not paste raw query output. Name the verified SHA; commits
-after it may only record `quickstart.md` execution results. Name the approved limitation in `verification.md` or
-`plan.md` for each `not established` or `blocked` result.
+<!-- Fixed format, line for line: docs/engineering/orchestration.md, "Evidence section". The lead fills it from the final round. For a Spec Kit slice, name the approved limitation in `verification.md` or `plan.md` for each `not established` or `blocked` claim; commits after the verified SHA may only record `quickstart.md` execution results. -->
 
-| Claim ID | Result | Revision | Evidence (trace IDs or query) | Limits |
-| -------- | ------ | -------- | ----------------------------- | ------ |
-|          |        |          |                               |        |
+Risk: floors R? B? D?, required: <reviewers>
+Checker: final pass green on <short SHA>
+Procedure: <verifier, UX reviewer or checker> <result>, or not a feature
+Reviews: <reviewers run>; <n> rounds
 
-Forbidden telemetry data observed (verifier required): none / describe
+| Reviewer | ID | Severity | Closure | Summary |
+| -------- | -- | -------- | ------- | ------- |
+|          |    |          |         |         |
 
-Use `Closes #<issue>` only when this pull request satisfies the issue's completion evidence. Otherwise use
-`Contributes to #<issue>`.
+Classifier:
+
+<details>
+<summary>pnpm classify</summary>
+
+```json
+```
+
+</details>
+
+Approved claims:
+
+<!-- When the verifier ran, keep the next block. -->
+
+Claims (when the verifier ran):
+
+| Claim | Result | Evidence | Limits |
+| ----- | ------ | -------- | ------ |
+|       |        |          |        |
+
+Telemetry rows:
+Verified SHA:
+Forbidden data observed:
+
+Step-ups:
+Lead edits:
+Stops for the person:
+
+Use `Closes #<issue>` only when this pull request satisfies the issue. Otherwise use `Contributes to #<issue>`.
 
 ## Validation
 

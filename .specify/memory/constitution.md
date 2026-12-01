@@ -1,13 +1,15 @@
 <!--
 Sync Impact Report
-Version change: 1.6.0 → 1.6.1 (PATCH: transition text removed; no obligation changed)
-Reason: The orchestration loop replaced the session process and no stack opened under the old rules remains open, so
-the Development Workflow no longer needs its transition clause.
-Modified principles: none.
-Modified sections: Development Workflow and Review: removed the clause that let stacks opened before the loop finish
-under the earlier rules.
-Affected artifacts: docs/engineering/orchestration.md (Transition), docs/engineering/git-workflow.md, AGENTS.md (same
-pull request).
+Version change: 1.6.1 → 1.7.0 (MINOR: verifier-required narrowed to work with behavior; Spec Kit phases as separate tasks)
+Reason: Spec Kit features run their specification, plan, and each implementation slice as separate loop tasks, each its
+own pull request, with a stack only on the person's approval. Specification and plan are always separate and authored
+outside the loop. A specification or plan task has no behavior, so it has no verifier or claims stop, and the
+implementation slices carry the verification. The person generates tasks outside the loop too.
+Modified principles: V (where a feature's manual procedure lives; wording only).
+Modified sections: Development Workflow and Review opening paragraph (verifier-required applies to work with
+behavior); item 2 (Spec Kit phases as separate tasks).
+Affected artifacts: docs/engineering/git-workflow.md (Spec Kit features), docs/engineering/orchestration.md (Claims,
+Decisions), docs/engineering/verification-harness.md (same pull request).
 Follow-up: none.
 -->
 
@@ -127,8 +129,7 @@ behavior and risk, without adding redundant tests to inflate counts. Fixtures MU
 isolated so tests do not depend on execution order or another test's state.
 
 Feature verification and module-contract evidence MUST remain distinct. Every feature MUST include
-a non-empty, agent-executable manual procedure, in `verification.md` for a stack or in the task's approved claims
-for a task run through the orchestration loop, that observes a composed feature outcome not merely
+a non-empty, agent-executable manual procedure, in `verification.md` for a Spec Kit feature or otherwise in the loop task's approved claims, that observes a composed feature outcome not merely
 duplicated by automated scenarios. Module evidence MUST start from an actual consumer claim and may
 use public-interface examples, useful properties, real integration evidence, existing evidence, or
 manual/transient probes at the smallest meaningful boundary. Manual module evidence is conditional;
@@ -210,8 +211,10 @@ implementation and verification status MUST be established from repository evide
 Process weight follows the risk matrix that the
 [Git and pull request workflow](../../docs/engineering/git-workflow.md#risk) defines and the delivery issue and pull
 request record: reversibility, blast radius, and data, plus a regulatory attribute. Its classifier sets a floor for
-each value from the change's paths and linked requirements. Work that is one-way, cross-cutting, touches personal or
-protected health information, or links a Regulatory or Security requirement is verifier-required work. Agents MUST NOT
+each value from the change's paths and linked requirements. Work with behavior that is one-way, cross-cutting, touches
+personal or protected health information, or links a Regulatory or Security requirement is verifier-required work; work
+with no behavior, such as a Spec Kit specification or plan, keeps its regulatory attribute and reviewers but has no
+verifier and no claims approval stop of its own; its `verification.md` claims are verified in the slices. Agents MUST NOT
 set a value below its floor. Work linked to a requirement classified Regulatory or Security MUST keep that regulatory
 attribute unless a feature-specific exception under Governance is approved.
 
@@ -226,8 +229,9 @@ the gate.
    `origin/main`, and report material authority conflicts in the required five-part format instead of guessing or
    editing an authority.
 2. Keep each task to one reviewable pull request. Work too large for one is split into separate tasks. A
-   specification, plan, and slice stack is used only with the person's approval, and then follows Principles I and V
-   for its `spec.md`, `verification.md`, and telemetry contract.
+   Spec Kit feature runs its specification, plan, and each implementation slice as separate tasks, each its own
+   pull request, and follows Principles I and V for its `spec.md`, `verification.md`, and telemetry contract. A stack
+   is used only with the person's approval.
 3. Before implementation, the person approves the task's claims. A feature task carries its agent-executable manual
    procedure (Principle V). When the risk requires the verifier, the task carries numbered claims, each with its
    observation and evidence channel, plus one claim for each irreversible change. The approved claims also hold any
@@ -276,4 +280,4 @@ amended date while preserving the original ratification date.
 Plans and pull requests MUST be reviewed against the applicable principles. Any required follow-up
 synchronization MUST be recorded; this constitution workflow modifies only this file.
 
-**Version**: 1.6.1 | **Ratified**: 2026-09-13 | **Last Amended**: 2026-11-30
+**Version**: 1.7.0 | **Ratified**: 2026-09-13 | **Last Amended**: 2026-11-30

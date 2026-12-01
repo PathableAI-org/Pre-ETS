@@ -22,6 +22,6 @@ branch, the reviewed delivery plan, and [Git and pull request workflow](../../do
   the body appears there. Flag `None` when the body records any of them.
 - Check the pull request has a [Risk section](../../docs/engineering/git-workflow.md#recording-and-changing-risk)
   matching the delivery issue's. Flag a value below the floor the classifier's path lists set, and a regulatory
-  attribute that omits a linked `Regulatory` or `Security` requirement without a constitution exception. For a
-  combined specification and plan, also review the plan with the engineering-plan lens, and flag any claim
-  that uses a server or browser telemetry channel.
+  attribute that omits a linked `Regulatory` or `Security` requirement without a constitution exception. Flag plan artifacts
+  (`plan.md`, `contracts/`, `quickstart.md`) in a specification pull request: the specification and plan are always
+  separate pull requests ([Spec Kit features](../../docs/engineering/git-workflow.md#spec-kit-features)).

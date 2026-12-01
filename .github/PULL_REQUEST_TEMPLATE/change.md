@@ -24,7 +24,6 @@ above the floor. An R3 line names the irreversible change. Policy: docs/engineer
 
 ## Scope
 
-- Why a stack does not apply:
 - Task (delivery issue, part of one, or quoted text) and its requirement IDs:
 
 ## Change

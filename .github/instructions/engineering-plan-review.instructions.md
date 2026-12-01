@@ -17,8 +17,10 @@ contract. Use [Git and pull request workflow](../../docs/engineering/git-workflo
   verifier query, follows the
   [verification telemetry conventions](../../docs/observability.md#verification-telemetry-conventions), and emits no
   forbidden data class. A fact that cannot be emitted safely needs another stated way to verify it.
-- Check the slices: one decision each, about 15 hand-written files at most or a stated reason, and vertical, as the
-  [Git workflow](../../docs/engineering/git-workflow.md) sizes a pull request.
+- Check the slices: one decision each, within the size rule in git-workflow.md (about 10 counted files, about 20 at most) or a stated reason, and vertical, as the
+  [Git workflow](../../docs/engineering/git-workflow.md) sizes a pull request. Check that every claim part and
+  `quickstart.md` procedure section is assigned to a slice, and that each slice's sections run on that slice's head
+  without later slices' work.
 - Do not redefine acceptance criteria, delivery scope, or accepted requirements.
 - If the diff only records execution results in `quickstart.md`, review those results as evidence rather than as a
   new architecture decision.
@@ -27,5 +29,6 @@ contract. Use [Git and pull request workflow](../../docs/engineering/git-workflo
   honest: every tradeoff between options, accepted limitation, and technical choice left open recorded further down
   the body appears there. Flag `None` when the body records any of them.
 - Check the pull request has a [Risk section](../../docs/engineering/git-workflow.md#recording-and-changing-risk) and
-  that the plan's evidence matches it: a verifier-required plan has `contracts/telemetry.md` and a verifier per slice,
-  and any other plan has no telemetry contract and no telemetry-channel claim.
+  that the plan's evidence matches it: the plan has `contracts/telemetry.md` exactly when `verification.md` has a claim
+  whose channel is server or browser telemetry, and every slice that is verifier-required work plans a verifier run
+  ([Spec Kit features](../../docs/engineering/git-workflow.md#spec-kit-features)).
