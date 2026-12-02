@@ -29,6 +29,8 @@ verification reply, when required, reports every claim established (with `approv
 every procedure check passed. A telemetry row reported `missing` or `violated` is a blocking verification finding. A procedure
 checker's failure goes through step 1 like any check failure (fix, the check step, a review round on the fix commits,
 then a fresh procedure checker on the new head once that round leaves no blocking code, security or architecture
-finding open). An advisory fix committed under [Round](SKILL.md#round) step 3 counts as fixed without
+finding open). A fix after a verifier or UX reviewer finding takes, in that order, any review round
+[Round](SKILL.md#round) step 3 sets for the fix commits and then that observer again on the new head, re-establishing
+only what the change since it last observed could affect. An advisory fix committed under [Round](SKILL.md#round) step 3 counts as fixed without
 a new round. A blocking finding, fixed or justified, goes back to the reviewer that raised it as that
 step sets, and is closed only when that reviewer reports it closed.
