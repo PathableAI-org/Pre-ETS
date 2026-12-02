@@ -12,6 +12,8 @@ Use the [change template](../../../.github/PULL_REQUEST_TEMPLATE/change.md) and 
   [Recording and changing risk](../../../docs/engineering/git-workflow.md#recording-and-changing-risk) sets: a line
   per value with its floor and the reason for anything above it.
 - **Scope** (**Authority** in a template without Scope): the task file, pasted whole in a collapsed block.
+- **Acceptance criteria marked `(pull request body)`**: satisfy each one in the body, and say in Change which section
+  satisfies it.
 - **Evidence**, in the fixed format of the [Evidence section](#evidence-section).
 - **Validation**: the checks run and their results.
 
@@ -30,6 +32,8 @@ Risk: floors R2 B3 D1, required: code, scope, security, architecture, verifier
 Checks: final `pnpm check:task` pass green on <short SHA>
 Procedure: <verifier, UX reviewer or checker> <result>, or none
 Reviews: code, scope, security, architecture, verifier; 2 rounds
+Reviewer cost: code R1 41k, R2 12k; scope R1 9k, R2 4k; security R1 38k, R2 11k; architecture R1 30k, R2 8k; verifier R1 52k, R2 20k
+Check passes: 3f2a1c9 2, 8b7d0e4 1
 
 | Reviewer | ID  | Severity | Closure    | Summary                                        |
 | -------- | --- | -------- | ---------- | ---------------------------------------------- |
@@ -70,6 +74,13 @@ Stops for the person: none
   `pnpm classify` JSON, collapsed.
 - The next lines give the final check pass, who ran the procedure and its result or `none`, and the
   reviewers run with the round count.
+- `Reviewer cost:` gives the tokens each reviewer, verifier or checker subagent's completion reported, by role and
+  round (R1, R2, ...). A role run again in the same round is listed again under that round
+  (`verifier R1 30k, R1 12k`). Review rounds on a Copilot fix count apart and use `C1`, `C2` (`code C1 9k`). It says
+  `none` when no such subagent ran and `unknown` for a completion that reported no count. `Check passes:` gives, per
+  commit on the branch, the short SHA and the number of `pnpm check:task` passes run on the tree before it was
+  committed. It says `<short SHA> unknown` for a commit whose passes the lead did not see, such as one already on an
+  arrival branch.
 - The table has one row per finding. Severity is `blocking` or `advisory`. Closure is `fixed`, `justified`,
   `withdrawn`, `fixed, not re-reviewed`, or `filed #<n>`. Copilot's findings are rows too, with reviewer `copilot`.
 - `Approved claims:` points to the [task file](task-file.md), which the body's Scope section carries whole (Authority

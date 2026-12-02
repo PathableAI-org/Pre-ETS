@@ -1,0 +1,138 @@
+{
+  "name": "agent guardrails modified",
+  "requirements": [],
+  "changes": {
+    "base": "base",
+    "head": "head",
+    "files": [
+      {
+        "path": ".claude/agents/code-reviewer.md",
+        "status": "M",
+        "addedLines": []
+      },
+      {
+        "path": ".agents/skills/orchestrate/SKILL.md",
+        "status": "M",
+        "addedLines": []
+      },
+      {
+        "path": ".agents/agent-rules.md",
+        "status": "M",
+        "addedLines": []
+      },
+      {
+        "path": "scripts/risk/risk-paths.json",
+        "status": "M",
+        "addedLines": []
+      },
+      {
+        "path": "scripts/task-checks/run.ts",
+        "status": "M",
+        "addedLines": []
+      },
+      {
+        "path": "scripts/classify.ts",
+        "status": "M",
+        "addedLines": []
+      },
+      {
+        "path": "scripts/check-task.ts",
+        "status": "M",
+        "addedLines": []
+      },
+      {
+        "path": ".claude/settings.json",
+        "status": "M",
+        "addedLines": []
+      },
+      {
+        "path": ".github/workflows/ci.yml",
+        "status": "M",
+        "addedLines": []
+      },
+      {
+        "path": "scripts/risk.ts",
+        "status": "M",
+        "addedLines": []
+      },
+      {
+        "path": "scripts/task-checks.ts",
+        "status": "M",
+        "addedLines": []
+      },
+      {
+        "path": "scripts/git-access.ts",
+        "status": "M",
+        "addedLines": []
+      },
+      {
+        "path": ".husky/pre-commit",
+        "status": "M",
+        "addedLines": []
+      },
+      {
+        "path": ".claude/skills/orchestrate",
+        "status": "M",
+        "addedLines": []
+      }
+    ]
+  },
+  "expected": {
+    "base": "base",
+    "blastRadius": {
+      "floor": "B1",
+      "reasons": []
+    },
+    "data": {
+      "floor": "D0",
+      "reasons": []
+    },
+    "head": "head",
+    "regulatory": "none",
+    "required": [
+      {
+        "reasons": [
+          "always"
+        ],
+        "role": "code-reviewer"
+      },
+      {
+        "reasons": [
+          "always"
+        ],
+        "role": "scope-reviewer"
+      },
+      {
+        "reasons": [
+          ".agents/agent-rules.md: agent guardrails",
+          ".agents/skills/orchestrate/SKILL.md: agent guardrails",
+          ".claude/agents/code-reviewer.md: agent guardrails",
+          ".claude/settings.json: agent guardrails",
+          ".claude/skills/orchestrate: agent guardrails",
+          ".github/workflows/ci.yml: agent guardrails",
+          ".husky/pre-commit: agent guardrails",
+          "scripts/check-task.ts: agent guardrails",
+          "scripts/classify.ts: agent guardrails",
+          "scripts/git-access.ts: agent guardrails",
+          "scripts/risk.ts: agent guardrails",
+          "scripts/risk/risk-paths.json: agent guardrails",
+          "scripts/task-checks.ts: agent guardrails",
+          "scripts/task-checks/run.ts: agent guardrails"
+        ],
+        "role": "architecture-reviewer"
+      },
+      {
+        "reasons": [
+          ".agents/agent-rules.md: orchestration guidance",
+          ".agents/skills/orchestrate/SKILL.md: orchestration guidance",
+          ".claude/agents/code-reviewer.md: orchestration guidance"
+        ],
+        "role": "checker"
+      }
+    ],
+    "reversibility": {
+      "floor": "R1",
+      "reasons": []
+    }
+  }
+}

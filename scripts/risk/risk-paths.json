@@ -208,6 +208,27 @@
       ]
     }
   ],
+  "architecture": [
+    {
+      "reason": "agent guardrails",
+      "paths": [
+        ".claude/agents/**",
+        ".agents/skills/orchestrate/**",
+        ".agents/agent-rules.md",
+        "scripts/risk/**",
+        "scripts/task-checks/**",
+        "scripts/classify.ts",
+        "scripts/check-task.ts",
+        ".claude/settings.json",
+        ".github/workflows/**",
+        "scripts/risk.ts",
+        "scripts/task-checks.ts",
+        "scripts/git-access.ts",
+        ".husky/**",
+        ".claude/skills/orchestrate"
+      ]
+    }
+  ],
   "guidance": [
     {
       "reason": "orchestration guidance",

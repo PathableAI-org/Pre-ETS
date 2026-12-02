@@ -37,8 +37,9 @@ requests it uses.
 [Required reviewers](#required-reviewers) describes. Without `--task`, `--requirements <ID,...>` gives the IDs and the
 list is the one the floors require. It compares the head with its merge base, `<base>...<head>`. Its path and pattern
 lists live in one file, [`scripts/risk/risk-paths.json`](../../scripts/risk/risk-paths.json), which this guide owns.
-Change the lists there, in a pull request that says why. Test files and fixtures are ignored. The lists set these
-floors:
+Change the lists there, in a pull request that says why. Test files and fixtures are ignored. The classifier reads these
+lists from the checkout that runs it, which in the loop is the lead's clone at the head, so a change to
+`risk-paths.json` is classified by its own edited lists. The lists set these floors:
 
 - **Blast radius.** B3 for authentication, sessions, tenant resolution, configuration, the request pipeline,
   observability, and shared domain types under `packages/domain/src/`. B2 for frontend features, routes and providers,
@@ -67,6 +68,14 @@ runs it on the task file's `expected-paths` to decide which claims, procedure an
 prediction never replaces the diff-based run each review round, which stays the authority; a role the diff adds is
 handled as [Recording and changing risk](#recording-and-changing-risk) says.
 
+Some lists add a reviewer without setting a floor: the security paths, the UI paths, and the agent loop's own guardrails
+(`agent guardrails`): the agent definitions in `.claude/agents/`, the orchestrate skill (`.agents/skills/orchestrate/` and
+its `.claude/skills/orchestrate` link), `.agents/agent-rules.md`, the classifier and task checks (`scripts/risk.ts`,
+`scripts/risk/`, `scripts/task-checks.ts`, `scripts/task-checks/`, `scripts/classify.ts`, `scripts/check-task.ts`,
+`scripts/git-access.ts`), `.claude/settings.json`, the pre-commit hook in `.husky/`, and the CI workflows in
+`.github/workflows/`. A change to a guardrail reaches every later task, so it adds the architecture reviewer, as
+[Required reviewers](#required-reviewers) lists.
+
 The task, the maintainer, or the agent doing the work may raise any value above its floor, with a reason. Nobody
 lowers a value below its floor. Rerun the classifier on every review round and paste its output in the round summary.
 
@@ -82,7 +91,7 @@ others run on the final values, each a floor or a value raised above it:
 | Reviewer     | Runs when                                                                                                                                                                                       |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Security     | Data D2 or D3, regulatory not `none`, or a change to authentication, session, or tenant paths                                                                                                   |
-| Architecture | Blast radius B3, a new package, a new `package.json` dependency, or a new module exported from a package entry point                                                                            |
+| Architecture | Blast radius B3, a change to the agent loop's guardrails, a new package, a new `package.json` dependency, or a new module exported from a package entry point                                   |
 | UX           | A change to UI paths under `packages/frontend/`                                                                                                                                                 |
 | Verifier     | Reversibility R3, blast radius B3, data D2 or D3, or regulatory not `none`                                                                                                                      |
 | Checker      | A change to the loop's guidance (`.agents/skills/orchestrate/`, `.agents/agent-rules.md`, `.claude/agents/`) or to the [scenario procedure](orchestration-scenarios.md); it runs that procedure |
