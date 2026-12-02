@@ -16,7 +16,7 @@ its decisions. The rules the lead works by live in the
 it, and a lead reads nothing from this document to run a task. Each agent definition owns the rules its role works by,
 and [Agent rules](../../.agents/agent-rules.md) owns the rules several roles share.
 
-[Git and pull request workflow](git-workflow.md) owns risk, branches, merges and corrections.
+[Git and pull request workflow](git-workflow.md#risk) owns risk, [branches](git-workflow.md#branches), [merges](git-workflow.md#merge-timing) and [corrections](git-workflow.md#corrections).
 [The verification harness](verification-harness.md) owns claims and the verifier's loop.
 [The code reviewer's definition](../../.claude/agents/code-reviewer.md#scope) owns its scope. This document does not restate them.
 

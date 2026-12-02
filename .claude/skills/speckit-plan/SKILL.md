@@ -37,7 +37,7 @@ send product questions back merely because multiple sound implementations exist.
 
 Read `docs/engineering/verification-harness.md`, the verification telemetry conventions in
 `docs/observability.md`, and the implementation-slice rules in
-`docs/engineering/git-workflow.md` before designing telemetry or slices.
+`docs/engineering/spec-kit-features.md#implementation-slices` before designing telemetry or slices.
 
 Before designing Effect code, read `docs/engineering/effect-guidance.md`, the affected
 workspace `AGENTS.md`, the available Effect v4 `LLMS.md` and only its relevant linked
@@ -131,7 +131,7 @@ implements the observed behavior. Otherwise create no telemetry contract and rec
 ### 7. Implementation slices
 
 Divide implementation into slices in `plan.md`. Each slice is one task and one pull request carrying
-one reviewable decision, within the size rule in `docs/engineering/git-workflow.md` (about 10 counted files,
+one reviewable decision, within the size rule in `docs/engineering/git-workflow.md#git-and-pull-request-workflow` (about 10 counted files,
 about 20 at most); lockfiles and generated output
 are listed separately. Each slice is vertical: it passes typecheck, lint, `pnpm check:unused`,
 and `pnpm check:health` on its own, and each public contract lands with its first consumer and its
@@ -312,7 +312,7 @@ assigned to an implementation slice, proposed external APIs were
 checked against installed declarations, module evidence is claim-based, and
 `quickstart.md` operationalizes the approved feature verification plan. No unresolved
 product decision may be hidden as an implementation assumption. The person runs this command outside the orchestration loop. When the artifacts are ready, the person hands the
-branch to the lead (the `orchestrate` skill) for the loop's checks, reviews and pull request, following `docs/engineering/git-workflow.md#spec-kit-features`:
+branch to the lead (the `orchestrate` skill) for the loop's checks, reviews and pull request, following `docs/engineering/spec-kit-features.md`:
 the engineering plan is always its own task on the `{number}-{slug}-plan` branch, from updated `origin/main`
 after the specification pull request merges, and is never combined with the specification. After the plan merges, the
 person generates tasks with `speckit-tasks` on the first implementation branch and hands that branch to the lead with

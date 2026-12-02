@@ -23,8 +23,8 @@ It establishes this flow:
    from the branch name and executes only that slice's tasks; the lead counts files
    by the size rule, verifies, and pushes one pull request.
 7. Specification, plan, and each implementation slice are separate pull requests,
-   reviewed as described in `docs/engineering/git-workflow.md`
-   ([Spec Kit features](../../../docs/engineering/git-workflow.md#spec-kit-features))
+   reviewed as described in `docs/engineering/spec-kit-features.md`
+   ([Spec Kit features](../../../docs/engineering/spec-kit-features.md))
    and `docs/engineering/verification-harness.md`. The person authors the
    specification and plan outside the loop.
 

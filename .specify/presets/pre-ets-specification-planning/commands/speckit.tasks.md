@@ -4,7 +4,7 @@ Apply these rules throughout the wrapped task-generation workflow.
 
 The person runs this command outside the loop, on the first implementation branch `{number}-{slug}-impl` from updated
 `origin/main` after the plan merges, and hands that branch to the lead with the first slice
-(`docs/engineering/git-workflow.md#spec-kit-features`). The loop never runs it.
+(`docs/engineering/spec-kit-features.md`). The loop never runs it.
 
 When the wrapped workflow performs setup, run
 `uv run --with pyyaml==6.0.3 -- .specify/scripts/bash/setup-tasks.sh --json` instead of invoking
@@ -35,7 +35,7 @@ Group tasks under the implementation slices from `plan.md`, in slice order. Each
 tasks implement its module contracts, its telemetry rows from `contracts/telemetry.md` (when present), and
 the evidence for its claim IDs. Do not move work between slices; a slice that cannot be
 completed as planned is a plan correction. Do not add handoff, commit, push or verification tasks. Each slice runs as its own loop task
-(`docs/engineering/git-workflow.md#implementation-slices`): the loop's implementer works the slice's tasks, and the
+(`docs/engineering/spec-kit-features.md#implementation-slices`): the loop's implementer works the slice's tasks, and the
 lead runs the checks, reviews and verification on the local head, records the results in `quickstart.md`, and pushes
 one pull request ready for review.
 
@@ -79,4 +79,4 @@ contract, and telemetry row (when `contracts/telemetry.md` exists) to implementa
 evidence, and list any approved limitation. A checklist-shaped task list is not complete
 when it omits standard manual feature verification or sequences implementation before
 the contract it implements. Generate `tasks.md` on the implementation branch described in
-`docs/engineering/git-workflow.md`. Do not add it to the engineering-plan branch.
+`docs/engineering/spec-kit-features.md#spec-kit-branches`. Do not add it to the engineering-plan branch.

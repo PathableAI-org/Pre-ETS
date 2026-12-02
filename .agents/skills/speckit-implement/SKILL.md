@@ -21,7 +21,7 @@ commit, verification and the push are the lead's, in the sections below marked *
 ## Resolve the current slice
 
 Before loading `tasks.md`, read the current branch with `git branch --show-current` and the implementation slices
-in `plan.md`. Branch names follow `docs/engineering/git-workflow.md#spec-kit-branches`:
+in `plan.md`. Branch names follow `docs/engineering/spec-kit-features.md#spec-kit-branches`:
 
 - `{number}-{slug}-impl` is the first slice listed in `plan.md`.
 - `{number}-{slug}-impl-<slice>` is the slice whose ID is `<slice>`.
@@ -47,7 +47,7 @@ infer a slice from unchecked tasks.
 
 Before the lead pushes, count files after committing. First confirm the worktree
 is clean (`git status --porcelain` prints nothing), so no staged, unstaged, or untracked change escapes the count.
-Then list the files the slice changes with `git diff --name-only origin/main...HEAD`. Count files by the size rule in `docs/engineering/git-workflow.md`, and
+Then list the files the slice changes with `git diff --name-only origin/main...HEAD`. Count files by the size rule in `docs/engineering/git-workflow.md#git-and-pull-request-workflow`, and
 list lockfile changes and generated output separately. Compare the count with the slice's estimate in `plan.md` and
 the size rule (about 10 counted files, about 20 at most). When the count is over about 20, or over the estimate
 without a reason that `plan.md` already states, stop before pushing and report it as a plan correction. Otherwise
