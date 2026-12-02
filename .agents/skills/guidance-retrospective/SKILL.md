@@ -216,7 +216,7 @@ Then comment on the tracking issue, every run:
 
 **Window** <since> to <until> · <n> merged pull requests, <m> with an Evidence section, <k> with readable sessions
 Filed: #a · Updated: #b · Follow-ups: #c (<before> → <after>)
-Cost: reviewer tokens per role <role total, ...> · check passes per commit <total passes / commits>
+Cost (<p> pull requests, <u> unknown): reviewer tokens per role <role total, ...> · check passes per commit <total passes / commits>
 
 | Candidate | Kind | Occurrences | Outcome                      |
 | --------- | ---- | ----------- | ---------------------------- |
