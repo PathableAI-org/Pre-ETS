@@ -38,8 +38,8 @@ requests it uses.
 list is the one the floors require. It compares the head with its merge base, `<base>...<head>`. Its path and pattern
 lists live in one file, [`scripts/risk/risk-paths.json`](../../scripts/risk/risk-paths.json), which this guide owns.
 Change the lists there, in a pull request that says why. Test files and fixtures are ignored. The classifier reads these
-lists from the head it classifies, so a change to `risk-paths.json` is classified by its own edited lists; a reviewer
-checks any rule it removes or narrows. The lists set these floors:
+lists from the checkout that runs it, which in the loop is the lead's clone at the head, so a change to
+`risk-paths.json` is classified by its own edited lists. The lists set these floors:
 
 - **Blast radius.** B3 for authentication, sessions, tenant resolution, configuration, the request pipeline,
   observability, and shared domain types under `packages/domain/src/`. B3 also for the agent loop's own guardrails: the
