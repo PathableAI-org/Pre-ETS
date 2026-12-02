@@ -57,7 +57,8 @@ relays them to its person.
 5. **Confirm once.** Write the file from the answers, show the person the whole file, and ask for one confirmation.
    When the loop will start in a fresh context, ask in the same message which effort the lead runs at, recommending
    `medium`, or `high` when the predicted `required` list includes the verifier or the estimate is above 10 counted
-   files; the person decides, and the answer is not written into the file.
+   files; the person decides, and the answer is not written into the file. Show the predicted roles there too, and a
+   non-empty `newFiles` list from the prediction, so the person confirms each as a new file or corrects the pattern.
    On yes, set `confirmed` to the person and the date; when the person confirmed through a caller, use the
    delegated form [task-file.md](task-file.md) sets. This is the only stop before the build; a change they ask for
    is shown again in full.

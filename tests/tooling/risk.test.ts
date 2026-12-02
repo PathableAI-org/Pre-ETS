@@ -447,6 +447,7 @@ void describe("the classify command with --paths", () => {
     assert.equal(result.status, 0, result.stderr)
     return JSON.parse(result.stdout) as Classification & {
       readonly files: readonly string[]
+      readonly newFiles: readonly string[]
       readonly notPredicted: readonly string[]
       readonly paths: readonly string[]
     }
@@ -465,11 +466,18 @@ void describe("the classify command with --paths", () => {
     assert.equal(output.notPredicted.length, 4)
     assert.equal("base" in output, false)
     assert.equal(output.blastRadius.floor, "B3")
+    assert.deepEqual(output.newFiles, [])
+  })
+
+  void it("lists a mistyped path once, in order, under newFiles", () => {
+    const output = parse("--paths", "src/plian.ts, src/plain.ts,src/plian.ts,docs/new.md")
+    assert.deepEqual(output.newFiles, ["src/plian.ts", "docs/new.md"])
   })
 
   void it("takes an unmatched pattern as a new file", () => {
     const output = parse("--paths", "packages/x/package.json")
     assert.deepEqual(output.files, ["packages/x/package.json"])
+    assert.deepEqual(output.newFiles, ["packages/x/package.json"])
     assert.equal(names(output).includes("architecture-reviewer"), true)
   })
 

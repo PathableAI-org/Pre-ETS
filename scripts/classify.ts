@@ -87,7 +87,7 @@ const predict = (cwd: string, { base, head, paths }: Options, inputs: ResolvedIn
   const prediction = predictChangeSet(cwd, head ?? "HEAD", paths)
   const requirements = readRequirements(cwd, prediction.changes.head, inputs.ids)
   const result = classifyRisk(prediction.changes, loadRiskConfig(), requirements, inputs.adjustments)
-  process.stdout.write(formatPrediction(result, paths, prediction.files))
+  process.stdout.write(formatPrediction(result, paths, prediction.files, prediction.newFiles))
 }
 
 const diff = (cwd: string, base: string, head: string, inputs: ResolvedInputs): void => {

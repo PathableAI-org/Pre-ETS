@@ -105,6 +105,8 @@ export interface Prediction {
   readonly changes: ChangeSet
   /** The expanded paths, sorted and unique. */
   readonly files: readonly string[]
+  /** The patterns that matched no tracked file and were taken as new files, in the order given, unique. */
+  readonly newFiles: readonly string[]
 }
 
 const trackedEntry = (path: string): ChangedFile => ({ addedLines: [], path, status: "M" })
@@ -127,14 +129,14 @@ export const predictChangeSet = (
 ): Prediction => {
   const headSha = resolveSha(cwd, head)
   const tracked = blobsAt(cwd, headSha, ".").map((blob) => blob.path)
-  const entries = new Map(
-    patterns.flatMap((pattern) => expandPattern(tracked, pattern)).map((
-      file
-    ) => [file.path, file])
-  )
+  const expanded = patterns.map((pattern) => expandPattern(tracked, pattern))
+  const entries = new Map(expanded.flat().map((file) => [file.path, file]))
+  const newFiles = [
+    ...new Set(expanded.flatMap((matches) => matches.filter((file) => file.status === "A").map((file) => file.path)))
+  ]
   const files = [...entries.keys()].sort()
   const changed = files.flatMap((path) => entries.get(path) ?? [])
-  return { changes: { base: "", files: changed, head: headSha }, files }
+  return { changes: { base: "", files: changed, head: headSha }, files, newFiles }
 }
 
 /** The requirements `ids` name, read from `docs/requirements` at `head`. Throws naming every ID not found. */
@@ -190,14 +192,15 @@ export const classifyRisk = (
   }
 }
 
-/** The classification of a prediction: today's output without `base`, plus `paths`, `files` and `notPredicted`. */
+/** The classification of a prediction: today's output without `base`, plus `paths`, `files`, `newFiles` and `notPredicted`. */
 export const formatPrediction = (
   classification: Classification,
   paths: readonly string[],
-  files: readonly string[]
+  files: readonly string[],
+  newFiles: readonly string[]
 ): string => {
   const { base: _base, ...rest } = classification
-  return `${JSON.stringify({ ...rest, files, notPredicted, paths }, null, 2)}\n`
+  return `${JSON.stringify({ ...rest, files, newFiles, notPredicted, paths }, null, 2)}\n`
 }
 
 export const formatClassification = (classification: Classification): string =>
