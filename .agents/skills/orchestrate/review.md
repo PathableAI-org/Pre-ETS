@@ -20,6 +20,7 @@ task: <absolute path to the task file>
 
 UX reviewer and verifier: [their requests](verification.md#ux-reviewer-and-verifier-requests), sent only when
 [Round](SKILL.md#round) step 2 lets the observers start.
+Checker for orchestration guidance: [its request](verification.md#scenario-procedure).
 
 ## Clean loop
 
@@ -31,6 +32,10 @@ checker's failure goes through step 1 like any check failure (fix, the check ste
 then a fresh procedure checker on the new head once that round leaves no blocking code, security or architecture
 finding open). A fix after a verifier or UX reviewer finding takes, in that order, any review round
 [Round](SKILL.md#round) step 3 sets for the fix commits and then that observer again on the new head, once step 3 lets
-it, re-establishing only what the change since it last observed could affect. An advisory fix committed under [Round](SKILL.md#round) step 3 counts as fixed without
+it, re-establishing only what the change since it last observed could affect. The loop is clean only when every scenario of the
+[scenario procedure](verification.md#scenario-procedure) passed too, when it ran. A failed scenario is handled like a failed
+procedure step, as above. A task that changes a rule on purpose changes that scenario's expected answer in
+[`orchestration-scenarios.md`](../../../docs/engineering/orchestration-scenarios.md) in the same pull request; never
+change an expected answer to make a scenario pass when the rule was not meant to change. An advisory fix committed under [Round](SKILL.md#round) step 3 counts as fixed without
 a new round. A blocking finding, fixed or justified, goes back to the reviewer that raised it as that
 step sets, and is closed only when that reviewer reports it closed.

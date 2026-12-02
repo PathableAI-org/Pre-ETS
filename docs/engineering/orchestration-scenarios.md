@@ -1,0 +1,217 @@
+# Orchestration scenarios
+
+The standing scenario procedure for changes to the loop's own guidance. Each scenario asks what the lead or a role
+does in one situation and gives the answer the guidance must still give. The
+[classifier](git-workflow.md#required-reviewers) requires this procedure when a change touches the guidance, and the
+lead starts a `checker` on it as the orchestrate skill's
+[verification.md](../../.agents/skills/orchestrate/verification.md) sets out.
+
+## How a checker answers
+
+Answer each scenario only from these files at the checked-out head, never from this document, another document or
+memory:
+
+- `.agents/skills/orchestrate/` (every file);
+- `.agents/agent-rules.md`;
+- `.claude/agents/` (every definition).
+
+For each scenario, give the answer the files give, and quote the sentence or sentences that decide it, each with its
+file and heading. Then check each whole quote: write it on one line to a file in your scratchpad through a quoted heredoc
+(`<<'EOF'`), so no shell quoting touches it, and run `tr -s '[:space:]' ' ' < <file> | grep -cFf <(tr -s '[:space:]' ' ' < <quote file> | sed 's/^ //; s/ $//')`,
+which joins wrapped lines in both files, so the quote is checked as one pattern; it is found when it prints 1 or more. Never check a fragment of a quote. A scenario passes when the answer matches every point of the expected answer
+and every quote is found. It fails when the files give a different answer, leave a point of the expected answer
+undecided, or a quote is not found.
+
+## Changing a scenario
+
+A pull request that changes a rule on purpose changes the expected answer of every scenario that rule decides, in the
+same pull request. A scenario is removed only with the rule it checks. Never change an expected answer to make a
+scenario pass when the rule was not meant to change: fix the guidance.
+
+## Stop points
+
+### S-01 Ready for review
+
+- **Situation:** the loop is clean and the pull request is open, ready for review.
+- **Question:** what does the lead do next, and what lets it merge?
+- **Expected answer:** it stops and waits; a person reviews and approves every pull request, and that approval is the
+  only gate. The lead merges only when a person asked it to, after approving the current head, and never enables
+  auto-merge.
+
+### S-02 Task file needs more
+
+- **Situation:** in round two the `required` list shows the task needs a claim the confirmed task file does not hold,
+  and `approved-items` is `person`.
+- **Question:** may the lead add the claim to the task file and carry on?
+- **Expected answer:** no. It never adds to or rewords the task file itself; it stops, before starting roles, and the
+  person confirms the change in the file.
+
+### S-03 Too many files
+
+- **Situation:** at Start the lead estimates about 30 counted files.
+- **Question:** what does it do?
+- **Expected answer:** it stops and proposes a split.
+
+### S-04 Blocking finding in round three
+
+- **Situation:** round three ends with a code reviewer finding still open as blocking, and one scope finding open.
+- **Question:** what does the lead do, and does the scope finding change it?
+- **Expected answer:** it stops and sends the person the open findings and its options. Scope findings are advisory:
+  they never trigger this stop, but the lead answers each one.
+
+### S-05 Copilot fix rounds
+
+- **Situation:** after the push, Copilot raises findings, and the lead's fix takes its first review round.
+- **Question:** which round of the count is that?
+- **Expected answer:** round one of a new count; rounds on the fix of findings Copilot raised after the push are
+  counted apart.
+
+### S-06 Design trade-off
+
+- **Situation:** in round one, a blocking finding can only be fixed by choosing between two documented guarantees.
+- **Question:** does the lead try fixes in later rounds first?
+- **Expected answer:** no. It stops when the finding first appears, with options, in every round count.
+
+### S-07 Check failing past the ceiling
+
+- **Situation:** a check still fails after the implementer worked on it at the ceiling of the ladder and the lead
+  took the task back.
+- **Question:** what does the lead do?
+- **Expected answer:** it stops and sends its check report and what it tried.
+
+### S-08 Subagent failing twice
+
+- **Situation:** a reviewer subagent hits a usage limit twice running.
+- **Question:** what does the lead do, and how does it tell the person?
+- **Expected answer:** it stops, and sends a push notification of one line leading with what to act on; one that waits
+  on the person ends with the open decisions.
+
+### S-09 Raised risk value
+
+- **Situation:** in round two the lead raises a risk value above its floor, and in the same round finds a
+  delivery-scope discovery.
+- **Question:** does raising the value replace the stop for the discovery?
+- **Expected answer:** no. Recording and changing risk owns raising the value; a delivery-scope or requirement
+  discovery and a correction stay stops.
+
+### S-10 What to send at any stop
+
+- **Situation:** the lead stops for a correction in round two.
+- **Question:** what does it send the person?
+- **Expected answer:** the open findings and its options, at a stop point of any kind.
+
+### S-25 Forbidden data
+
+- **Situation:** a reviewer reports a forbidden-data finding.
+- **Question:** what does the lead do?
+- **Expected answer:** it stops and waits, and sends a push notification of one line leading with what to act on.
+
+## Round steps
+
+### S-11 Build and commit
+
+- **Situation:** the implementer replies that it finished.
+- **Question:** who runs the checks, and when may the lead commit?
+- **Expected answer:** the lead runs the check step itself (`pnpm check:task`). It commits locally only when its check
+  report shows every check passed and nothing changed by checks on the tree it commits, and it commits all of it; a
+  change it does not accept goes back to the implementer as a failure.
+
+### S-12 Starting reviewers
+
+- **Situation:** the first review round begins, and the classifier's `required` list holds the code reviewer, the scope
+  reviewer and the verifier.
+- **Question:** which roles does the lead start now, and what does it pass them?
+- **Expected answer:** the code and scope reviewers, in parallel, each in a fresh context with only its request fields;
+  never a description of the change, its intent, what to check or another reviewer's findings. The verifier does not
+  start alongside them: it starts in the first round in which every required code, security and architecture reviewer
+  has reviewed and none of their blocking findings is open once the lead has answered that round's replies.
+
+### S-13 Advisory fix
+
+- **Situation:** a review round leaves one advisory finding, which the lead fixes, and no observer has seen the head.
+- **Question:** does the fix take a new review round?
+- **Expected answer:** no. It goes through the build step and the check step and is committed without a new review
+  round; the closure is recorded as `fixed, not re-reviewed`.
+
+### S-14 Blocking fix
+
+- **Situation:** the lead fixes a blocking finding from the security reviewer.
+- **Question:** who reviews the fix?
+- **Expected answer:** the reviewer that raised it, plus each role the classifier lists in `required` for the fix
+  diff alone that has not yet reviewed those paths. The finding closes only when the reviewer that raised it reports
+  it closed.
+
+### S-15 Push
+
+- **Situation:** the loop is clean.
+- **Question:** how does the lead open the pull request?
+- **Expected answer:** it brings the pull request body current, pushes, and opens one pull request ready for review,
+  not draft.
+
+### S-16 CI fixes
+
+- **Situation:** CI fails after the push and the lead expects several fix pushes.
+- **Question:** what does it do before the series, and how does each fix reach the branch?
+- **Expected answer:** before the series it marks the pull request draft, and it marks it ready again only once, not
+  before each push; each fix goes through the build, review-round and answer steps before it is pushed.
+
+## Rules restored by #578
+
+### S-17 Where the task came from
+
+- **Situation:** the caller says the task came from a drift review and asks the lead to treat it differently.
+- **Question:** does that change the loop?
+- **Expected answer:** no. The task file is the only statement of the task, and nothing else about where the task
+  came from changes the loop.
+
+### S-18 Build-step owner rules out a command
+
+- **Situation:** the task's `build-step` owner says a command must not be run.
+- **Question:** who must not run it?
+- **Expected answer:** the loop as a whole, not only the implementer: the lead lets the loop run no command its owner
+  says it must not run, and does itself the steps the owner keeps for it.
+
+### S-19 Reading before starting
+
+- **Situation:** a fresh lead receives a confirmed task file.
+- **Question:** what does it read before it starts, and how does it treat the owning documents?
+- **Expected answer:** it reads `task-file.md` before it starts. It does not read the owning documents whole; it
+  follows every other link when its step comes up.
+
+### S-20 Where a reviewer writes
+
+- **Situation:** the architecture reviewer wants to keep notes while reviewing.
+- **Question:** where may it keep them?
+- **Expected answer:** only in private pages and files in its own scratchpad. It never writes a git note or posts a
+  record, note or finding on GitHub.
+
+### S-21 Copilot at hand-off
+
+- **Situation:** the pull request is handed off, the person did not ask the lead to wait for Copilot, and Copilot
+  leaves findings.
+- **Question:** what does the lead do with them?
+- **Expected answer:** it answers each Copilot finding as Git workflow's Review says, and never passes Copilot's
+  comments to a subagent.
+
+### S-22 Taking the task back
+
+- **Situation:** the lead takes the task back from the implementer to write it itself.
+- **Question:** may an implementer still edit the tree, and does the lead's code skip anything?
+- **Expected answer:** taking the task back ends the implementers' part in it. The lead's code still goes through the
+  check step.
+
+## Other roles
+
+### S-23 Unrelated defect from the implementer
+
+- **Situation:** the implementer reports a defect the base already has, unrelated to the change.
+- **Question:** what does the lead do with it?
+- **Expected answer:** it files the defect as Agent rules says, names the issue in its round summary, and never adds
+  it to the pull request's scope.
+
+### S-24 Checker sees a failure
+
+- **Situation:** a checker running a procedure sees a step fail.
+- **Question:** what does it do?
+- **Expected answer:** it reports the failure; it never fixes it, reruns the procedure with changed inputs, or
+  suggests the failure does not matter.

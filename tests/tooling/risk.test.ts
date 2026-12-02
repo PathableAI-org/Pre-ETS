@@ -277,6 +277,16 @@ void describe("the final reviewer list", () => {
     ])
   })
 
+  void it("keeps the checker for orchestration guidance under no-behavior: yes", () => {
+    const result = classifyRisk(change(".agents/agent-rules.md"), config, [], {
+      task: task(taskText("none", "yes", "none"))
+    })
+    assert.deepEqual(result.required.find((role) => role.role === "checker"), {
+      reasons: [".agents/agent-rules.md: orchestration guidance"],
+      role: "checker"
+    })
+  })
+
   void it("requires the architecture reviewer for a guardrail path without raising a floor", () => {
     const result = classifyRisk(change(".claude/agents/code-reviewer.md"), config, [])
     assert.deepEqual(result.required.find((role) => role.role === "architecture-reviewer")?.reasons, [
@@ -351,6 +361,7 @@ void describe("the final reviewer list", () => {
   void it("rejects a raise below its floor, an unknown reviewer, and a contradictory task file", () => {
     assert.throws(() => classifyRisk(session, config, [], { raised: { blastRadius: "B2" } }), /below/)
     assert.throws(() => parseTaskFile(taskText("none", "no", "wizard")), /unknown reviewer name wizard/)
+    assert.throws(() => parseTaskFile(taskText("none", "no", "checker")), /unknown reviewer name checker/)
     assert.throws(() => parseTaskFile(taskText("none", "yes", "verifier")), /no-behavior is yes/)
     assert.throws(() => parseTaskFile(taskText("PREETS", "no", "none")), /no requirement ID/)
     assert.throws(() => parseTaskFile("---\nrequirements: none\n---\n"), /missing front matter key no-behavior/)
@@ -438,6 +449,34 @@ void describe("resolving classifier inputs", () => {
       /--task and --requirements/
     )
   })
+})
+
+void describe("the checker for orchestration guidance", () => {
+  const config = loadRiskConfig()
+  const checker = (path: string) =>
+    classifyRisk({ base: "b", files: [{ addedLines: [], path, status: "M" }], head: "h" }, config, []).required.find((
+      role
+    ) => role.role === "checker")
+
+  for (
+    const path of [
+      ".agents/skills/orchestrate/review.md",
+      ".agents/agent-rules.md",
+      ".claude/agents/checker.md",
+      "docs/engineering/orchestration-scenarios.md",
+      ".claude/skills/orchestrate"
+    ]
+  ) {
+    void it(`lists the checker for ${path}`, () => {
+      assert.deepEqual(checker(path), { reasons: [`${path}: orchestration guidance`], role: "checker" })
+    })
+  }
+
+  for (const path of ["docs/engineering/fallow.md", ".agents/skills/drift-review/SKILL.md"]) {
+    void it(`does not list the checker for ${path}`, () => {
+      assert.equal(checker(path), undefined)
+    })
+  }
 })
 
 void describe("the classify command with --paths", () => {

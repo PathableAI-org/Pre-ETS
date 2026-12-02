@@ -120,6 +120,15 @@
           "scripts/task-checks/run.ts: agent guardrails"
         ],
         "role": "architecture-reviewer"
+      },
+      {
+        "reasons": [
+          ".agents/agent-rules.md: orchestration guidance",
+          ".agents/skills/orchestrate/SKILL.md: orchestration guidance",
+          ".claude/agents/code-reviewer.md: orchestration guidance",
+          ".claude/skills/orchestrate: orchestration guidance"
+        ],
+        "role": "checker"
       }
     ],
     "reversibility": {
