@@ -12,11 +12,14 @@ You keep the pull request body and the answers to reviewer findings; once you de
 You also keep diagnosis and design: anything whose approach is still open, or that needs a judgment you have not made.
 Settle it before briefing.
 
-Delegate everything else, with two exceptions. You may take a task back and write it yourself at any step of
-[the ladder](models-and-effort.md#the-ladder). And you may write an edit so small that its brief would be at least as
-long as its diff, such as a one-line fix you decided. Name that edit in your round summary, for example
-`Lead edit: one-line import fix in domain index (brief longer than diff)`. Code you write, whether you keep it, take it
-back or make a small edit, still goes through the check step; nothing skips it.
+Delegate everything else, with three exceptions. You write a task whose changes are prose only (documentation, skill and
+agent-definition text) yourself, with no implementer brief: its brief would be about as long as the prose. Name it in
+your round summary and on the Evidence section's `Lead edits:` line, for example `Lead edit: prose-only task`. You may
+take a task back and write it yourself at any step of [the ladder](models-and-effort.md#the-ladder). And you may write
+an edit so small that its brief would be at least as long as its diff, such as a one-line fix you decided. Name that
+edit in your round summary, for example `Lead edit: one-line import fix in domain index (brief longer than diff)`. What
+you write, whether prose, code you take back or a small edit, still goes through the check step, and is reviewed as
+[Round](SKILL.md#round) sets; nothing skips the check step.
 
 ## Digest
 
