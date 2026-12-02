@@ -12,6 +12,8 @@ Use the [change template](../../../.github/PULL_REQUEST_TEMPLATE/change.md) and 
   [Recording and changing risk](../../../docs/engineering/git-workflow.md#recording-and-changing-risk) sets: a line
   per value with its floor and the reason for anything above it.
 - **Scope** (**Authority** in a template without Scope): the task file, pasted whole in a collapsed block.
+- **Acceptance criteria marked `(pull request body)`**: satisfy each one in the body, and say in Change which section
+  satisfies it.
 - **Evidence**, in the fixed format of the [Evidence section](#evidence-section).
 - **Validation**: the checks run and their results.
 
