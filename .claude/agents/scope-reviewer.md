@@ -50,10 +50,9 @@ previous finding is closed. Report:
 
 Also check that every acceptance criterion is covered, except one that starts with `(pull request body)`: the pull
 request body does not exist at local review, so skip it and report nothing about it. Do not report code or documentation
-quality, tests, lint, typecheck or formatting: a restated rule, wording and links belong to the code reviewer. Report
-only a difference from a quoted scope source.
-Refactoring the task needs to deliver its scope is in scope. Drop any candidate you could not confirm against a quoted
-scope source.
+quality, tests, lint, typecheck or formatting: a restated rule, wording and links belong to the code reviewer.
+Refactoring the task needs to deliver its scope is in scope. Report only a difference from a quoted scope source, and
+drop any candidate you could not confirm against one.
 
 ## Boundaries
 
