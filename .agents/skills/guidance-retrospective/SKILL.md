@@ -87,7 +87,8 @@ For each pull request, collect into a working file in a temporary directory outs
    - From the claims and telemetry rows, keep each claim whose result is not `established` and each telemetry row not
      `present`.
    - From `Reviewer cost:` and `Check passes:`, keep the tokens per role and round and the passes per commit. They
-     are not occurrences and never produce a proposal on their own.
+     are not occurrences and never produce a proposal on their own. A section without these lines still parses: total
+     only the pull requests that carry them, and give that count and the number of `unknown` entries.
 2. **Copilot.** Read `repos/$R/pulls/$n/comments` and keep comments from `copilot-pull-request-reviewer[bot]` or
    `Copilot`. For each, read the replies in its thread (`in_reply_to_id`). It is a late catch only when the reply says
    it was fixed, or a later commit on the pull request changed the cited lines, and its cause falls in a category the

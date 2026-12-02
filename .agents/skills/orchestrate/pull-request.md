@@ -30,7 +30,7 @@ Risk: floors R2 B3 D1, required: code, scope, security, architecture, verifier
 Checks: final `pnpm check:task` pass green on <short SHA>
 Procedure: <verifier, UX reviewer or checker> <result>, or not a feature
 Reviews: code, scope, security, architecture, verifier; 2 rounds
-Reviewer cost: code R1 41k, R2 12k; scope R1 9k
+Reviewer cost: code R1 41k, R2 12k; scope R1 9k, R2 4k; security R1 38k, R2 11k; architecture R1 30k, R2 8k; verifier R1 52k, R2 20k
 Check passes: 3f2a1c9 2, 8b7d0e4 1
 
 | Reviewer | ID  | Severity | Closure    | Summary                                        |
