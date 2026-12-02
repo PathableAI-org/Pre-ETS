@@ -29,12 +29,13 @@ relays them to its person.
    [Claims](task-file.md#claims) lists, judged from the predicted output and from any
    [content signal](../../../docs/engineering/git-workflow.md#floors-and-the-classifier) it lists under `notPredicted`
    that is likely (when unsure, draft the item):
-   - a Procedure for a feature, which a predicted UX reviewer marks as one with UI;
+   - a Procedure for any feature;
    - Claims when the predicted list includes the
      [verifier](../../../docs/engineering/git-workflow.md#required-reviewers);
    - Plan-held items the task needs: telemetry rows when a reversibility reason names an observability module or
-     telemetry, and public signatures when one names exported package types or the architecture reviewer is predicted;
-   - User flows when it changes UI.
+     telemetry, public signatures when one names exported package types or the architecture reviewer is predicted, and
+     a client-component reason when it adds a client component, which the classifier does not predict;
+   - User flows when it changes UI, which a predicted UX reviewer marks.
 
    With `approved-items: source`, an item the source lacks is a
    [correction](../../../docs/engineering/git-workflow.md#corrections): stop and report it.
