@@ -104,8 +104,8 @@ yet answered.
 
 1. **Build.** Implement only the task. [What you keep](build.md#what-you-keep) says what you write yourself:
    - Keep the [digest](build.md#digest). Start the `implementer` with the [brief](build.md#implementer-brief). When it
-     replies, run the [check step](build.md#check-step) yourself. Name each check pass in the round summary, in one
-     short clause.
+     replies, run the [check step](build.md#check-step) yourself. Name each check pass in the round summary, and the
+     tokens each reviewer, verifier or checker completion in the round reported, in one short clause.
    - If anything fails, see [When a check fails](check-fails.md).
    - Read and own the diff. Commit locally only when your check report shows every check passed and nothing changed
      by checks on the tree you commit, and commit all of it: send a change you do not accept back to the implementer
