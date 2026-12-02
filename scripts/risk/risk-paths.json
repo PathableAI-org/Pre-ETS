@@ -73,26 +73,6 @@
       "paths": ["packages/domain/src/**"]
     },
     {
-      "level": "B3",
-      "reason": "agent guardrails",
-      "paths": [
-        ".claude/agents/**",
-        ".agents/skills/orchestrate/**",
-        ".agents/agent-rules.md",
-        "scripts/risk/**",
-        "scripts/task-checks/**",
-        "scripts/classify.ts",
-        "scripts/check-task.ts",
-        ".claude/settings.json",
-        ".github/workflows/**",
-        "scripts/risk.ts",
-        "scripts/task-checks.ts",
-        "scripts/git-access.ts",
-        ".husky/**",
-        ".claude/skills/orchestrate"
-      ]
-    },
-    {
       "level": "B2",
       "reason": "frontend feature",
       "paths": [
@@ -225,6 +205,27 @@
         "packages/frontend/src/app/auth/**",
         "packages/frontend/src/app/session/**",
         "packages/frontend/src/app/tenant-context.ts"
+      ]
+    }
+  ],
+  "architecture": [
+    {
+      "reason": "agent guardrails",
+      "paths": [
+        ".claude/agents/**",
+        ".agents/skills/orchestrate/**",
+        ".agents/agent-rules.md",
+        "scripts/risk/**",
+        "scripts/task-checks/**",
+        "scripts/classify.ts",
+        "scripts/check-task.ts",
+        ".claude/settings.json",
+        ".github/workflows/**",
+        "scripts/risk.ts",
+        "scripts/task-checks.ts",
+        "scripts/git-access.ts",
+        ".husky/**",
+        ".claude/skills/orchestrate"
       ]
     }
   ],
