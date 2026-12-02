@@ -64,14 +64,17 @@ const toOptions = (values: ReturnType<typeof parseValues>): Options => ({
   base: values.base,
   head: values.head,
   ids: splitList(values.requirements),
-  paths: splitList(values.paths),
+  paths: splitList(values.paths).map((item) => item.replace(/^(?:\.\/+)+/, "")).filter((item) => item !== ""),
   raises: values.raise,
   task: values.task
 })
 
+const hasMode = (values: ReturnType<typeof parseValues>, options: Options): boolean =>
+  values.paths.length > 0 ? options.paths.length > 0 : values.base !== undefined && values.head !== undefined
+
 const validOptions = (values: ReturnType<typeof parseValues>): Options | undefined => {
-  const diff = values.base !== undefined && values.head !== undefined
-  return values.paths.length === 0 && !diff ? undefined : toOptions(values)
+  const options = toOptions(values)
+  return hasMode(values, options) ? options : undefined
 }
 
 const parseOptions = (): Options | undefined => {

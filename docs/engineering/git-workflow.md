@@ -57,7 +57,7 @@ floors:
 
 Before anything is built, `pnpm classify --paths <glob,...> [--head <rev>] --task <task file> [--raise <value>,...]`
 (or `--requirements <ID,...>` in place of `--task`) predicts the same output for expected paths, with no diff. Each
-pattern, with surrounding spaces trimmed, is expanded against the files tracked at `--head` (default `HEAD`); a pattern
+pattern, with surrounding spaces and a leading `./` removed, is expanded against the files tracked at `--head` (default `HEAD`); a pattern
 that names a tracked directory matches the files under it, and a pattern that matches none is taken as one new file at
 that path, so a new `packages/*/package.json` is a new package. The output names the patterns under
 `paths`, the expanded files under `files` in place of `base`, and the patterns taken as new files under `newFiles`, so a mistyped pattern shows, and lists under `notPredicted` the content signals only

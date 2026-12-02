@@ -518,6 +518,27 @@ void describe("the classify command with --paths", () => {
     }
   })
 
+  void it("removes leading ./ segments from a pattern before expanding it", () => {
+    const plain = parse("--paths", "packages/frontend-services/src/session")
+    const output = parse("--paths", "./packages/frontend-services/src/session")
+    assert.deepEqual(output.paths, ["packages/frontend-services/src/session"])
+    assert.deepEqual(output.files, plain.files)
+    assert.equal(output.blastRadius.floor, plain.blastRadius.floor)
+    assert.deepEqual(output.newFiles, [])
+    assert.deepEqual(parse("--paths", "././src/plain.ts").files, ["src/plain.ts"])
+  })
+
+  void it("exits 2 with the usage line for a --paths with only empty items", () => {
+    for (const args of [
+      ["--paths", " , "],
+      ["--paths", " , ", "--base", "main", "--head", "HEAD"]
+    ]) {
+      const result = run(...args)
+      assert.equal(result.status, 2)
+      assert.match(result.stderr, /usage: pnpm classify/)
+    }
+  })
+
   void it("treats a file added after --head as a new file there", () => {
     repo.commit("later", { "late/only.ts": "export const late = 1\n" })
     assert.deepEqual(parse("--paths", "late/*.ts").files, ["late/only.ts"])

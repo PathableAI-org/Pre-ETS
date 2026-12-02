@@ -23,7 +23,9 @@ relays them to its person.
      task file that already holds the key keeps it. Then run
      `pnpm classify --paths <expected-paths> --task <task file>` (or `--requirements <IDs>` before the file exists)
      for the predicted `required` list, and estimate the counted files by
-     [Git workflow's size rule](../../../docs/engineering/git-workflow.md#git-and-pull-request-workflow).
+     [Git workflow's size rule](../../../docs/engineering/git-workflow.md#git-and-pull-request-workflow). When the
+     key is `none`, run the classifier without `--paths` as [Start](SKILL.md#start) step 5 does, and judge the items
+     at step 2 from the requirement IDs and the paths the task will touch.
 2. **List what is missing.** Outcome, In scope, Exclusions and Acceptance criteria are always needed, and
    `requirements` when the work implements requirements. A task with behavior also needs what
    [Claims](task-file.md#claims) lists, judged from the predicted output and from any
