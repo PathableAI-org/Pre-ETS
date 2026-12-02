@@ -24,6 +24,12 @@
     "**/.fallow/**",
     ".agents/skills/speckit-*/**",
     ".claude/skills/speckit-*/**",
+    ".agents/skills/quint-lang/**",
+    ".agents/skills/quint-modeling/**",
+    ".agents/skills/quint-verification/**",
+    ".claude/skills/quint-lang/**",
+    ".claude/skills/quint-modeling/**",
+    ".claude/skills/quint-verification/**",
     ".specify/presets/*/.composed/**",
     "**/pnpm-lock.yaml"
   ],
