@@ -227,7 +227,7 @@ Cost (<p> pull requests, <u> unknown): reviewer tokens per role <role total, ...
 **Open patterns since accepted changes.** <issue: count, or "None.">
 ```
 
-The `Cost:` line is input to [Revisiting the table](../../../docs/engineering/orchestration.md#revisiting-the-table).
+The cost line is input to [Revisiting the table](../../../docs/engineering/orchestration.md#revisiting-the-table).
 When no candidate survives, say `No verified patterns.` after the window line. When the window is too small, say so
 and list the pull requests read.
 
