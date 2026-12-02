@@ -26,15 +26,15 @@ procedure's own expected observations. If `branch` is not the checked-out branch
 
 ## Work
 
-1. Run `git status --porcelain` and keep its output.
+1. Run `git status --porcelain`. If it shows a tracked change, reply with it and stop.
 2. Run the procedure step by step and report each step's observation against the expected observation:
    - a command step: run the command in Bash from the repository root at the checked-out head, and report the command,
      its exit status and the output that bears on the expected observation (quoted, trimmed), `passed` or `failed`.
-     `app: none` means no Playwright and no app.
+     `app: none` means no Playwright and no app. Run `git status --porcelain` after the step; a tracked change it
+     shows fails that step. Do not restore it.
    - an app step: run it against `app` as `tenant` with `credentials`, in a Playwright Chromium script from your
      scratchpad. Do not start, stop or restart the lead's app. When `app` is `none`, report the step `blocked`, not
      run.
-3. Run `git status --porcelain` again. Report any tracked change as a failure of the step that made it. Do not restore it.
 
 ## Boundaries
 

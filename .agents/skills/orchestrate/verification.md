@@ -51,5 +51,5 @@ bdd results: <the check step's result for the claims' BDD tags, or none>
   Otherwise start a `checker` with `procedure`, `app` (URL), `tenant` and `credentials` against that instance; it runs
   only the procedure; the feature's BDD and module tests run in step 1's checks, as `pnpm test:bdd` starts its own
   app.
-- a procedure whose steps are all commands brings up no services and no app: start the `checker` with `app`, `tenant`
-  and `credentials` set to `none`, on the committed head with a clean tree.
+- when a `checker` runs it, a procedure whose steps are all commands brings up no services and no app: start the
+  `checker` with `app`, `tenant` and `credentials` set to `none`, on the committed head with a clean tree.

@@ -28,7 +28,7 @@ Every pull request body has an **Evidence** section in this fixed format, so the
 
 Risk: floors R2 B3 D1, required: code, scope, security, architecture, verifier
 Checks: final `pnpm check:task` pass green on <short SHA>
-Procedure: <verifier, UX reviewer or checker> <result>, or not a feature
+Procedure: <verifier, UX reviewer or checker> <result>, or none
 Reviews: code, scope, security, architecture, verifier; 2 rounds
 
 | Reviewer | ID  | Severity | Closure    | Summary                                        |
@@ -68,7 +68,7 @@ Stops for the person: none
 
 - The first line gives the final classifier floors and `required` list; the `Classifier:` block holds the final
   `pnpm classify` JSON, collapsed.
-- The next lines give the final check pass, who ran the procedure and its result or `not a feature`, and the
+- The next lines give the final check pass, who ran the procedure and its result or `none`, and the
   reviewers run with the round count.
 - The table has one row per finding. Severity is `blocking` or `advisory`. Closure is `fixed`, `justified`,
   `withdrawn`, `fixed, not re-reviewed`, or `filed #<n>`. Copilot's findings are rows too, with reviewer `copilot`.
