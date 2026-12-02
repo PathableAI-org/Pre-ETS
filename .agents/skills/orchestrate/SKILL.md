@@ -111,7 +111,7 @@ yet answered.
    value you raised above its floor, and paste its output in the round summary. Start exactly the roles in its
    `required` list, each in a fresh context with only its [request fields](review.md#requests):
    - the code, scope, security and architecture reviewers among them, in parallel;
-   - when the `verifier` or the `ux-reviewer` is required, or a feature's procedure falls to a checker:
+   - when the `verifier` or the `ux-reviewer` is required, or a procedure falls to a checker:
      [verification.md](verification.md).
 3. **Answer.** Read every reply. Answer every finding with a fix, which goes through step 1, or a written
    justification, and record each in the Evidence table. Start the next round with each reviewer's own previous findings

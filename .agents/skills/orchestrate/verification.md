@@ -1,6 +1,6 @@
 # Verification and UX review
 
-Read this at [Round](SKILL.md#round) step 2 only when the verifier or the UX reviewer is required, or a feature's procedure falls to a checker.
+Read this at [Round](SKILL.md#round) step 2 only when the verifier or the UX reviewer is required, or a procedure falls to a checker.
 
 ## UX reviewer and verifier requests
 
@@ -39,7 +39,7 @@ bdd results: <the check step's result for the claims' BDD tags, or none>
 
 ## Running the head
 
-- when the `verifier` or the `ux-reviewer` is required, or a feature's procedure falls to a checker, first bring up
+- when the `verifier` or the `ux-reviewer` is required, or a procedure with app steps falls to a checker, first bring up
   the services (`pre-ets-setup services`) and start one instance of the committed head from a detached worktree in
   the background, with the settings in
   [the verification harness's Environment](../../../docs/engineering/verification-harness.md#environment), which owns
@@ -51,3 +51,5 @@ bdd results: <the check step's result for the claims' BDD tags, or none>
   Otherwise start a `checker` with `procedure`, `app` (URL), `tenant` and `credentials` against that instance; it runs
   only the procedure; the feature's BDD and module tests run in step 1's checks, as `pnpm test:bdd` starts its own
   app.
+- a procedure whose steps are all commands brings up no services and no app: start the `checker` with `app`, `tenant`
+  and `credentials` set to `none`, on the committed head with a clean tree.

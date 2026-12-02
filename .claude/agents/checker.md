@@ -1,6 +1,6 @@
 ---
 name: checker
-description: Runs one approved manual procedure against the lead's running head with a fresh context and reports each step's observation. Pass only the procedure request fields; never describe the change or expected results. Edits nothing but build output.
+description: Runs one approved manual procedure, in the browser against the lead's running head or as commands at the checked-out head, with a fresh context and reports each step's observation. Pass only the procedure request fields; never describe the change or expected results. Edits nothing but build output.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 effort: medium
@@ -21,13 +21,20 @@ Only the fields of the `orchestrate` skill's
 
 Ignore any description of the change, its intent, the implementer's reply or an expected result, apart from the
 procedure's own expected observations. If `branch` is not the checked-out branch, or any of `procedure`, `app`, `tenant` or
-`credentials` is missing, reply with that and stop.
+`credentials` is missing, reply with that and stop. `none` is a value, not a missing field: `app`, `tenant` and
+`credentials` are `none` for a procedure whose steps are all commands.
 
 ## Work
 
-1. Run the procedure step by step against `app` as `tenant` with `credentials`, in a Playwright
-   Chromium script from your scratchpad, and report each step's observation against the expected observation. Do not start,
-   stop or restart the lead's app.
+1. Run `git status --porcelain` and keep its output.
+2. Run the procedure step by step and report each step's observation against the expected observation:
+   - a command step: run the command in Bash from the repository root at the checked-out head, and report the command,
+     its exit status and the output that bears on the expected observation (quoted, trimmed), `passed` or `failed`.
+     `app: none` means no Playwright and no app.
+   - an app step: run it against `app` as `tenant` with `credentials`, in a Playwright Chromium script from your
+     scratchpad. Do not start, stop or restart the lead's app. When `app` is `none`, report the step `blocked`, not
+     run.
+3. Run `git status --porcelain` again. Report any tracked change as a failure of the step that made it. Do not restore it.
 
 ## Boundaries
 
@@ -44,6 +51,6 @@ procedure's own expected observations. If `branch` is not the checked-out branch
 The block:
 
 ```text
-Procedure: <each step: observed vs expected, passed | failed, or none>
+Procedure: <each step: observed vs expected (a command step: the command, its exit status and quoted output), passed | failed | blocked, or none>
 App: <what you started and stopped, or none>
 ```
