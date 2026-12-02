@@ -18,7 +18,8 @@ since: <40-character SHA it reviewed last round, or none>
 task: <absolute path to the task file>
 ```
 
-UX reviewer and verifier: [their requests](verification.md#ux-reviewer-and-verifier-requests).
+UX reviewer and verifier: [their requests](verification.md#ux-reviewer-and-verifier-requests), sent only when
+[Round](SKILL.md#round) step 2 lets the observers start.
 Checker for orchestration guidance: [its request](verification.md#scenario-procedure).
 
 ## Clean loop
@@ -27,11 +28,13 @@ Repeat [Round](SKILL.md#round) steps 2 and 3 until no code, security, architectu
 open as blocking, every scope finding is answered, every advisory finding is fixed or justified, the latest
 verification reply, when required, reports every claim established (with `approved-items: source`, every assigned claim part, or a result its approved limitation covers, as [Verification by risk](../../../docs/engineering/verification-harness.md#verification-by-risk) sets) and every approved telemetry row `present`, and
 every procedure check passed. A telemetry row reported `missing` or `violated` is a blocking verification finding. A procedure
-checker's failure goes through step 1 like any check failure (fix, the check step and a fresh procedure checker, then a
-review round on the fix commits). The loop is clean only when every scenario of the
-[scenario procedure](verification.md#scenario-procedure) passed too, when it ran. A failed scenario is handled like a failed procedure step
-(fix through step 1, the check step and a fresh scenario checker, then a review round on the fix commits). A task that
-changes a rule on purpose changes that scenario's expected answer in
+checker's failure goes through step 1 like any check failure (fix, the check step, a review round on the fix commits,
+then a fresh procedure checker on the new head once that round leaves no blocking code, security or architecture
+finding open). A fix after a verifier or UX reviewer finding takes, in that order, any review round
+[Round](SKILL.md#round) step 3 sets for the fix commits and then that observer again on the new head, once step 3 lets
+it, re-establishing only what the change since it last observed could affect. The loop is clean only when every scenario of the
+[scenario procedure](verification.md#scenario-procedure) passed too, when it ran. A failed scenario is handled like a failed
+procedure step, as above. A task that changes a rule on purpose changes that scenario's expected answer in
 [`orchestration-scenarios.md`](../../../docs/engineering/orchestration-scenarios.md) in the same pull request; never
 change an expected answer to make a scenario pass when the rule was not meant to change. An advisory fix committed under [Round](SKILL.md#round) step 3 counts as fixed without
 a new round. A blocking finding, fixed or justified, goes back to the reviewer that raised it as that

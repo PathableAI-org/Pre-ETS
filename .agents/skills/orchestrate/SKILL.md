@@ -57,7 +57,8 @@ Stop and wait at:
 - The counted files are estimated above about 20. Propose a split.
 - A round ends with a code, security, architecture, UX or verification finding open as blocking in round three or
   later, whether new or carried. Rounds on the fix of findings Copilot raised after the push are counted apart: the first
-  review round on that fix is round one of a new count. Scope findings are advisory: they never hold the push by severity or trigger this
+  review round on that fix is round one of a new count. A UX or verification finding counts its rounds from the
+  first round, in its count, in which the observer that raised it ran, which is its round one. Scope findings are advisory: they never hold the push by severity or trigger this
   stop, but you answer each one. Send the open findings and your options.
 - A blocking finding whose fix needs a design trade-off, or that sets two documented guarantees against each other.
   Stop when it first appears, with options, instead of trying fixes round by round. This stop, a correction and a
@@ -114,8 +115,11 @@ yet answered.
    `required` list in the first round, and the roles step 3 names in a later round, each in a fresh context with only
    its [request fields](review.md#requests):
    - the code, scope, security and architecture reviewers among them, in parallel;
-   - when the `verifier` or the `ux-reviewer` is required, or a procedure falls to a checker:
-     [verification.md](verification.md).
+   - the `verifier`, the `ux-reviewer` and a procedure's checker, when required, not alongside them: start them in the
+     first round, whichever it is, in which every code, security and architecture reviewer that the latest classifier
+     run requires has reviewed and none of their blocking findings is open once step 3 has answered that round's
+     replies. Start them on the head step 3 leaves, as [verification.md](verification.md)
+     sets, with that round's number; step 3 answers their replies.
 3. **Answer.** Read every reply. Answer every finding with a fix, which goes through step 1, or a written
    justification, and record each in the Evidence table. Put accepted fixes in one batch. Then:
    - An advisory fix goes through step 1 (the implementer or your edit, then the check step) and is committed without
@@ -127,7 +131,9 @@ yet answered.
      ran before with its own previous findings and your answers, plus `since: <sha>`, the commit it reviewed last, so
      it reviews only what changed.
    - A fix of either kind on a head that a verifier, UX reviewer or procedure checker has observed takes that observer
-     again on the new head.
+     again on the new head, once any review round these bullets set for the fix commits leaves no blocking code,
+     security or architecture finding open. The verifier and the UX reviewer re-establish only what the change since
+     they last observed could affect; a procedure checker runs the whole procedure again.
    - Rerun the classifier on the new head as step 2 does, and paste it in the round summary for the Evidence section.
      When its `required` list gains a role, run that role on the whole diff.
 
