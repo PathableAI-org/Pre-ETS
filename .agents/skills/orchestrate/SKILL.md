@@ -112,10 +112,10 @@ yet answered.
    `required` list in the first round, and the roles step 3 names in a later round, each in a fresh context with only
    its [request fields](review.md#requests):
    - the code, scope, security and architecture reviewers among them, in parallel;
-   - the `verifier`, the `ux-reviewer` and a feature's procedure checker, when required, not alongside them: start
-     them in the first round, whichever it is, in which no blocking code, security or architecture finding is open
-     once step 3 has answered that round's replies. Bring up the services then and start them on the head step 3
-     leaves, as [verification.md](verification.md) sets, with that round's number; step 3 answers their replies.
+   - the `verifier`, the `ux-reviewer` and a procedure's checker, when required, not alongside them: start them in the
+     first round, whichever it is, in which no blocking code, security or architecture finding is open once step 3
+     has answered that round's replies. Start them on the head step 3 leaves, as [verification.md](verification.md)
+     sets, with that round's number; step 3 answers their replies.
 3. **Answer.** Read every reply. Answer every finding with a fix, which goes through step 1, or a written
    justification, and record each in the Evidence table. Put accepted fixes in one batch. Then:
    - An advisory fix goes through step 1 (the implementer or your edit, then the check step) and is committed without
