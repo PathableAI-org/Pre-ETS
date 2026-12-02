@@ -1,6 +1,7 @@
 # Verification and UX review
 
-Read this at [Round](SKILL.md#round) step 2 only when the verifier or the UX reviewer is required, or a procedure falls to a checker.
+Read this at [Round](SKILL.md#round) step 2 when the verifier or the UX reviewer is required, or a procedure falls to
+a checker, and Round step 2 lets the observers start.
 
 ## UX reviewer and verifier requests
 
@@ -11,7 +12,7 @@ base: <40-character base SHA>
 head: <40-character local head SHA>
 round: <n>
 previous: <its own earlier findings with your answers, or none>
-since: <40-character SHA it reviewed last round, or none>
+since: <40-character SHA it observed last, or none>
 app: <URL of the running head, its tenant's host URL>
 tenant: <its tracked realm tenant alias>
 credentials: <its tracked realm user>
@@ -28,7 +29,7 @@ base: <40-character base SHA>
 head: <40-character local head SHA>
 round: <n>
 previous: <its own earlier findings with your answers, or none>
-since: <40-character SHA it reviewed last round, or none>
+since: <40-character SHA it observed last, or none>
 task: <absolute path to the task file>
 app: <URL of the running head>
 tenant: <its tracked realm tenant alias>
@@ -39,14 +40,18 @@ bdd results: <the check step's result for the claims' BDD tags, or none>
 
 ## Running the head
 
-- when the `verifier` or the `ux-reviewer` is required, or a procedure with app steps falls to a checker, first bring up
-  the services (`pre-ets-setup services`) and start one instance of the committed head from a detached worktree in
-  the background, with the settings in
-  [the verification harness's Environment](../../../docs/engineering/verification-harness.md#environment), which owns
-  the instance's UUID, the host-mode tenants and users and the base instance for `walk base`. The verifier and the
+- once [Round](SKILL.md#round) step 2 lets the observers start, and not before: when the `verifier` or the
+  `ux-reviewer` is required, or a procedure with app steps falls to a checker, bring up the services
+  (`pre-ets-setup services`) and start one instance of the committed head from a detached worktree in the background,
+  with the settings in [the verification harness's Environment](../../../docs/engineering/verification-harness.md#environment),
+  which owns the instance's UUID, the host-mode tenants and users and the base instance for `walk base`. The verifier and the
   UX reviewer observe that one instance in parallel, attributing evidence as
   [Observation](../../../docs/engineering/verification-harness.md#observation) sets out. Only you run the app during
   reviews.
+- after a fix on a head an observer has observed, start it again on the new head only once any review round of the fix
+  commits leaves no blocking code, security or architecture finding open, as [Round](SKILL.md#round) step 3 sets. The
+  verifier and the UX reviewer get `since` at the head they observed last and re-establish only what the change since
+  could affect; a procedure checker gets its usual request and runs the whole procedure again.
 - the task file's Procedure is run by the verifier when required and walked by the UX reviewer for frontend UI.
   Otherwise start a `checker` with `procedure`, `app` (URL), `tenant` and `credentials` against that instance; it runs
   only the procedure; the feature's BDD and module tests run in step 1's checks, as `pnpm test:bdd` starts its own
