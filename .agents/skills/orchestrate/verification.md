@@ -48,9 +48,9 @@ bdd results: <the check step's result for the claims' BDD tags, or none>
   [Observation](../../../docs/engineering/verification-harness.md#observation) sets out. Only you run the app during
   reviews.
 - after a fix on a head an observer has observed, start it again on the new head only once any review round of the fix
-  commits leaves no blocking code, security or architecture finding open, as [Round](SKILL.md#round) step 3 sets, with
-  `since` at the head it observed last. The verifier and the UX reviewer re-establish only what the change since could
-  affect; a procedure checker runs the whole procedure again.
+  commits leaves no blocking code, security or architecture finding open, as [Round](SKILL.md#round) step 3 sets. The
+  verifier and the UX reviewer get `since` at the head they observed last and re-establish only what the change since
+  could affect; a procedure checker gets its usual request and runs the whole procedure again.
 - the task file's Procedure is run by the verifier when required and walked by the UX reviewer for frontend UI.
   Otherwise start a `checker` with `procedure`, `app` (URL), `tenant` and `credentials` against that instance; it runs
   only the procedure; the feature's BDD and module tests run in step 1's checks, as `pnpm test:bdd` starts its own
