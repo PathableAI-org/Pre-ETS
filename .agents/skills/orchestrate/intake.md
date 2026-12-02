@@ -19,6 +19,8 @@ relays them to its person.
    - **A prose goal:** the person's words, quoted, under the sections they answer.
    - `branch`: the branch handed to you, or a new name as
      [Branches](../../../docs/engineering/git-workflow.md#branches) sets.
+   - Acceptance criteria: start each criterion that only the pull request body can satisfy with
+     `(pull request body)`, as [Sections](task-file.md) sets; the marker is not a rewording.
 2. **List what is missing.** Outcome, In scope, Exclusions and Acceptance criteria are always needed, and
    `requirements` when the work implements requirements. A task with behavior also needs what
    [Claims](task-file.md#claims) lists: a Procedure for a feature; Claims when the
