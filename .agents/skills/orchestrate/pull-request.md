@@ -75,9 +75,12 @@ Stops for the person: none
 - The next lines give the final check pass, who ran the procedure and its result or `not a feature`, and the
   reviewers run with the round count.
 - `Reviewer cost:` gives the tokens each reviewer, verifier or checker subagent's completion reported, by role and
-  round (R1, R2, ...). It says `none` when no such subagent ran and `unknown` for a completion that reported no
-  count. `Check passes:` gives, per commit on the branch, the short SHA and the number of `pnpm check:task` passes
-  run on the tree before it was committed.
+  round (R1, R2, ...). A role run again in the same round is listed again under that round
+  (`verifier R1 30k, R1 12k`). Review rounds on a Copilot fix count apart and use `C1`, `C2` (`code C1 9k`). It says
+  `none` when no such subagent ran and `unknown` for a completion that reported no count. `Check passes:` gives, per
+  commit on the branch, the short SHA and the number of `pnpm check:task` passes run on the tree before it was
+  committed. It says `<short SHA> unknown` for a commit whose passes the lead did not see, such as one already on an
+  arrival branch.
 - The table has one row per finding. Severity is `blocking` or `advisory`. Closure is `fixed`, `justified`,
   `withdrawn`, `fixed, not re-reviewed`, or `filed #<n>`. Copilot's findings are rows too, with reviewer `copilot`.
 - `Approved claims:` points to the [task file](task-file.md), which the body's Scope section carries whole (Authority
