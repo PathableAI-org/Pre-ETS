@@ -37,16 +37,18 @@ requests it uses.
 [Required reviewers](#required-reviewers) describes. Without `--task`, `--requirements <ID,...>` gives the IDs and the
 list is the one the floors require. It compares the head with its merge base, `<base>...<head>`. Its path and pattern
 lists live in one file, [`scripts/risk/risk-paths.json`](../../scripts/risk/risk-paths.json), which this guide owns.
-Change the lists there, in a pull request that says why. Test files and fixtures are ignored. The lists set these
-floors:
+Change the lists there, in a pull request that says why. Test files and fixtures are ignored. The classifier reads these
+lists from the head it classifies, so a change to `risk-paths.json` is classified by its own edited lists; a reviewer
+checks any rule it removes or narrows. The lists set these floors:
 
 - **Blast radius.** B3 for authentication, sessions, tenant resolution, configuration, the request pipeline,
   observability, and shared domain types under `packages/domain/src/`. B3 also for the agent loop's own guardrails: the
-  agent definitions in `.claude/agents/`, the orchestrate skill, `.agents/agent-rules.md`, the classifier and task checks
-  (`scripts/risk/`, `scripts/task-checks/`, `scripts/classify.ts`, `scripts/check-task.ts`), `.claude/settings.json`,
-  and the CI workflows in `.github/workflows/`. A change to them reaches every later task, so it adds the architecture
-  reviewer and, when the task has behavior, the verifier. B2 for frontend features, routes and providers,
-  and backend modules and migrations. B1 otherwise.
+  agent definitions in `.claude/agents/`, the orchestrate skill (`.agents/skills/orchestrate/` and its
+  `.claude/skills/orchestrate` link), `.agents/agent-rules.md`, the classifier and task checks (`scripts/risk.ts`,
+  `scripts/risk/`, `scripts/task-checks.ts`, `scripts/task-checks/`, `scripts/classify.ts`, `scripts/check-task.ts`,
+  `scripts/git-access.ts`), `.claude/settings.json`, the pre-commit hook in `.husky/`, and the CI workflows in
+  `.github/workflows/`. A change to them reaches every later task. B2 for frontend features, routes and providers, and
+  backend modules and migrations. B1 otherwise.
 - **Data.** D3 for the participant-record modules it lists, D2 for the identity modules (authentication and
   sessions), and D1 for `packages/backend/`, `packages/domain/`, tenant configuration, and frontend Server Actions and
   route handlers. D0 otherwise.

@@ -84,7 +84,12 @@
         "scripts/classify.ts",
         "scripts/check-task.ts",
         ".claude/settings.json",
-        ".github/workflows/**"
+        ".github/workflows/**",
+        "scripts/risk.ts",
+        "scripts/task-checks.ts",
+        "scripts/git-access.ts",
+        ".husky/**",
+        ".claude/skills/orchestrate"
       ]
     },
     {

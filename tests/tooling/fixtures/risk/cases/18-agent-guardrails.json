@@ -49,6 +49,31 @@
         "path": ".github/workflows/ci.yml",
         "status": "M",
         "addedLines": []
+      },
+      {
+        "path": "scripts/risk.ts",
+        "status": "M",
+        "addedLines": []
+      },
+      {
+        "path": "scripts/task-checks.ts",
+        "status": "M",
+        "addedLines": []
+      },
+      {
+        "path": "scripts/git-access.ts",
+        "status": "M",
+        "addedLines": []
+      },
+      {
+        "path": ".husky/pre-commit",
+        "status": "M",
+        "addedLines": []
+      },
+      {
+        "path": ".claude/skills/orchestrate",
+        "status": "M",
+        "addedLines": []
       }
     ]
   },
@@ -61,10 +86,15 @@
         ".agents/skills/orchestrate/SKILL.md: agent guardrails",
         ".claude/agents/code-reviewer.md: agent guardrails",
         ".claude/settings.json: agent guardrails",
+        ".claude/skills/orchestrate: agent guardrails",
         ".github/workflows/ci.yml: agent guardrails",
+        ".husky/pre-commit: agent guardrails",
         "scripts/check-task.ts: agent guardrails",
         "scripts/classify.ts: agent guardrails",
+        "scripts/git-access.ts: agent guardrails",
+        "scripts/risk.ts: agent guardrails",
         "scripts/risk/risk-paths.json: agent guardrails",
+        "scripts/task-checks.ts: agent guardrails",
         "scripts/task-checks/run.ts: agent guardrails"
       ]
     },
@@ -76,19 +106,27 @@
     "regulatory": "none",
     "required": [
       {
-        "reasons": ["always"],
+        "reasons": [
+          "always"
+        ],
         "role": "code-reviewer"
       },
       {
-        "reasons": ["always"],
+        "reasons": [
+          "always"
+        ],
         "role": "scope-reviewer"
       },
       {
-        "reasons": ["blast radius B3"],
+        "reasons": [
+          "blast radius B3"
+        ],
         "role": "architecture-reviewer"
       },
       {
-        "reasons": ["blast radius B3"],
+        "reasons": [
+          "blast radius B3"
+        ],
         "role": "verifier"
       }
     ],
