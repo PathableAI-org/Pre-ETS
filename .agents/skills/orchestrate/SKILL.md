@@ -119,10 +119,11 @@ yet answered.
    - An advisory fix goes through step 1 (the implementer or your edit, then the check step) and is committed without
      a new review round. Record the finding's closure as `fixed, not re-reviewed`.
    - A blocking fix takes a review round of only the reviewer that raised it, plus each role that
-     `pnpm classify --base <since> --head <head>` lists in `required` for the fix diff alone and that has not yet
-     reviewed those paths, where `<since>` is the head the round reviewed. Start a reviewer that ran before with its
-     own previous findings and your answers, plus `since: <sha>`, the commit it reviewed last, so it reviews only what
-     changed.
+     `pnpm classify --base <since> --head <head> --task <task file>`, with step 2's `--raise`, lists in `required` for
+     the fix diff alone and that has not yet reviewed those paths, where `<since>` is the head the round reviewed. A
+     blocking finding you justify instead takes a review round of the reviewer that raised it. Start a reviewer that
+     ran before with its own previous findings and your answers, plus `since: <sha>`, the commit it reviewed last, so
+     it reviews only what changed.
    - A fix of either kind on a head that a verifier, UX reviewer or procedure checker has observed takes that observer
      again on the new head.
    - Rerun the classifier on the new head as step 2 does, and paste it in the round summary for the Evidence section.
