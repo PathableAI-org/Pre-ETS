@@ -26,6 +26,9 @@ relays them to its person.
      [Git workflow's size rule](../../../docs/engineering/git-workflow.md#git-and-pull-request-workflow). When the
      key is `none`, run the classifier without `--paths` as [Start](SKILL.md#start) step 5 does, and judge the items
      at step 2 from the requirement IDs and the paths the task will touch.
+   - Acceptance criteria: start each criterion that only the pull request body can satisfy with
+     `(pull request body)`, as [Sections](task-file.md) sets. A marker you add is your wording, so the file then
+     needs the person's confirmation.
 2. **List what is missing.** Outcome, In scope, Exclusions and Acceptance criteria are always needed, and
    `requirements` when the work implements requirements. A task with behavior also needs what
    [Claims](task-file.md#claims) lists, judged from the predicted output and from any
