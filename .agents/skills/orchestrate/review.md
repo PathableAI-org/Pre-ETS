@@ -18,7 +18,8 @@ since: <40-character SHA it reviewed last round, or none>
 task: <absolute path to the task file>
 ```
 
-UX reviewer and verifier: [their requests](verification.md#ux-reviewer-and-verifier-requests).
+UX reviewer and verifier: [their requests](verification.md#ux-reviewer-and-verifier-requests), sent only when
+[Round](SKILL.md#round) step 2 lets the observers start.
 
 ## Clean loop
 
@@ -26,7 +27,8 @@ Repeat [Round](SKILL.md#round) steps 2 and 3 until no code, security, architectu
 open as blocking, every scope finding is answered, every advisory finding is fixed or justified, the latest
 verification reply, when required, reports every claim established (with `approved-items: source`, every assigned claim part, or a result its approved limitation covers, as [Verification by risk](../../../docs/engineering/verification-harness.md#verification-by-risk) sets) and every approved telemetry row `present`, and
 every procedure check passed. A telemetry row reported `missing` or `violated` is a blocking verification finding. A procedure
-checker's failure goes through step 1 like any check failure (fix, the check step and a fresh procedure checker, then a
-review round on the fix commits). An advisory fix committed under [Round](SKILL.md#round) step 3 counts as fixed without
+checker's failure goes through step 1 like any check failure (fix, the check step, a review round on the fix commits,
+then a fresh procedure checker on the new head once that round leaves no blocking code, security or architecture
+finding open). An advisory fix committed under [Round](SKILL.md#round) step 3 counts as fixed without
 a new round. A blocking finding, fixed or justified, goes back to the reviewer that raised it as that
 step sets, and is closed only when that reviewer reports it closed.

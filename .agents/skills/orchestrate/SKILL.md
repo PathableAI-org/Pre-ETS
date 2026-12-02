@@ -112,8 +112,10 @@ yet answered.
    `required` list in the first round, and the roles step 3 names in a later round, each in a fresh context with only
    its [request fields](review.md#requests):
    - the code, scope, security and architecture reviewers among them, in parallel;
-   - when the `verifier` or the `ux-reviewer` is required, or a feature's procedure falls to a checker:
-     [verification.md](verification.md).
+   - the `verifier`, the `ux-reviewer` and a feature's procedure checker, when required, not alongside them: only once
+     the round's code, security and architecture replies are answered under step 3 with none of their blocking
+     findings open, bring up the services and start these observers on the head step 3 leaves, as
+     [verification.md](verification.md) sets. Their run belongs to the same round, and step 3 answers their replies.
 3. **Answer.** Read every reply. Answer every finding with a fix, which goes through step 1, or a written
    justification, and record each in the Evidence table. Put accepted fixes in one batch. Then:
    - An advisory fix goes through step 1 (the implementer or your edit, then the check step) and is committed without
@@ -125,7 +127,9 @@ yet answered.
      ran before with its own previous findings and your answers, plus `since: <sha>`, the commit it reviewed last, so
      it reviews only what changed.
    - A fix of either kind on a head that a verifier, UX reviewer or procedure checker has observed takes that observer
-     again on the new head.
+     again on the new head, once any review round these bullets set for the fix commits leaves no blocking code,
+     security or architecture finding open. It re-establishes only what the change since it last observed could
+     affect.
    - Rerun the classifier on the new head as step 2 does, and paste it in the round summary for the Evidence section.
      When its `required` list gains a role, run that role on the whole diff.
 
