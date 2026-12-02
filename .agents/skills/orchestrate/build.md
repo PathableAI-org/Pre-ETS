@@ -82,15 +82,20 @@ specification folders are not edited ([artifacts](../../../docs/engineering/git-
 
 ## Procedure request
 
-Pass these fields and nothing else to a new `checker`, which runs only a feature's manual procedure:
+Pass these fields and nothing else to a new `checker`, which runs only an approved manual procedure:
 
 ```text
 branch: <checked-out branch>
 procedure: <the task file's Procedure section, only when no verifier or UX reviewer runs it>
-app: <URL of the running head>
-tenant: <springfield>
-credentials: <verifier>
+app: <URL of the running head, or none>
+tenant: <springfield, or none>
+credentials: <verifier, or none>
 ```
+
+Set `app`, `tenant` and `credentials` to `none` when every step of the procedure is a command, as the
+[Command channel](../../../docs/engineering/verification-harness.md#telemetry-follows-verification) describes. Start such a checker
+only on a committed head with a clean tree, the checked-out branch at that head. A procedure that mixes command and app
+steps gets the running app as usual, and the checker runs its command steps in Bash.
 
 Leave out the task, the brief's reasoning, the implementer's reply and any expected result; the procedure's expected
 observations are the one allowed exception. Start a new checker for every procedure run, never resume one.
