@@ -426,3 +426,30 @@ void describe("resolving classifier inputs", () => {
     )
   })
 })
+
+void describe("the checker for orchestration guidance", () => {
+  const config = loadRiskConfig()
+  const checker = (path: string) =>
+    classifyRisk({ base: "b", files: [{ addedLines: [], path, status: "M" }], head: "h" }, config, []).required.find((
+      role
+    ) => role.role === "checker")
+
+  for (
+    const path of [
+      ".agents/skills/orchestrate/review.md",
+      ".agents/agent-rules.md",
+      ".claude/agents/checker.md",
+      "docs/engineering/orchestration-scenarios.md"
+    ]
+  ) {
+    void it(`lists the checker for ${path}`, () => {
+      assert.deepEqual(checker(path), { reasons: [`${path}: orchestration guidance`], role: "checker" })
+    })
+  }
+
+  for (const path of ["docs/engineering/fallow.md", ".agents/skills/drift-review/SKILL.md"]) {
+    void it(`does not list the checker for ${path}`, () => {
+      assert.equal(checker(path), undefined)
+    })
+  }
+})

@@ -14,6 +14,7 @@ export interface Role {
   readonly reasons: readonly string[]
   readonly role:
     | "architecture-reviewer"
+    | "checker"
     | "code-reviewer"
     | "scope-reviewer"
     | "security-reviewer"
@@ -30,14 +31,15 @@ export interface RoleFile {
   readonly status: "A" | "D" | "M" | "R"
 }
 
-/** The six roles in review order. */
+/** The seven roles in review order. */
 export const roleOrder: readonly Role["role"][] = [
   "code-reviewer",
   "scope-reviewer",
   "security-reviewer",
   "architecture-reviewer",
   "ux-reviewer",
-  "verifier"
+  "verifier",
+  "checker"
 ]
 
 const dependencyKinds = ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"]
@@ -107,7 +109,8 @@ export const requiredRoles = (files: readonly RoleFile[], config: RiskConfig, fl
     { reasons: securityReasons(files, config, floors), role: "security-reviewer" },
     { reasons: architectureReasons(files, config, floors), role: "architecture-reviewer" },
     { reasons: ruleReasons(config.ui, files), role: "ux-reviewer" },
-    { reasons: verifierReasons(floors), role: "verifier" }
+    { reasons: verifierReasons(floors), role: "verifier" },
+    { reasons: ruleReasons(config.guidance, files), role: "checker" }
   ]
   return candidates.filter((candidate) => candidate.reasons.length > 0).map((candidate) => ({
     reasons: [...new Set(candidate.reasons)].sort(),

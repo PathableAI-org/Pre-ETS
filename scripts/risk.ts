@@ -61,6 +61,7 @@ const configKeys = [
   "reversibility",
   "migrations",
   "security",
+  "guidance",
   "ui",
   "telemetry",
   "entryPoints"

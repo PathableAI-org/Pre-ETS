@@ -1,6 +1,6 @@
 ---
 name: checker
-description: Runs one approved manual procedure, in the browser against the lead's running head or as commands at the checked-out head, with a fresh context and reports each step's observation. Pass only the procedure request fields; never describe the change or expected results. Edits nothing but build output.
+description: Runs one approved manual procedure, in the browser against the lead's running head, as commands at the checked-out head, or as scenarios answered from named files, with a fresh context and reports each step's observation. Pass only the procedure request fields; never describe the change or expected results. Edits nothing but build output.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 effort: medium
@@ -36,6 +36,11 @@ procedure's own expected observations. If `branch` is not the checked-out branch
    - an app step: run it against `app` as `tenant` with `credentials`, in a Playwright Chromium script from your
      scratchpad. Do not start, stop or restart the lead's app. When `app` is `none`, report the step `blocked`, not
      run.
+   - a scenario step: answer the scenario's question only from the files the procedure names. The procedure field may
+     name the scenario file rather than hold the steps inline; read that file. Quote the sentence or sentences that
+     decide the answer, each with its file and heading, and run `grep -nF` for each quote. Report `passed` when the
+     answer matches every point of the expected answer and every quote is found, otherwise `failed`. A scenario
+     procedure needs no app: `app: none` means no Playwright.
 
 ## Boundaries
 
@@ -52,6 +57,6 @@ procedure's own expected observations. If `branch` is not the checked-out branch
 The block:
 
 ```text
-Procedure: <each step: observed vs expected (a command step: the command, its exit status and quoted output), passed | failed | blocked, or none>
+Procedure: <each step: observed vs expected (a command step: the command, its exit status and quoted output; a scenario step: the answer, the quotes with file and heading, the `grep -nF` results), passed | failed | blocked, or none>
 App: <what you started and stopped, or none>
 ```

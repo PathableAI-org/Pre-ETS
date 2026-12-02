@@ -1,6 +1,6 @@
 # Verification and UX review
 
-Read this at [Round](SKILL.md#round) step 2 only when the verifier or the UX reviewer is required, or a procedure falls to a checker.
+Read this at [Round](SKILL.md#round) step 2 only when the verifier or the UX reviewer is required, or a procedure falls to a checker, or the classifier lists `checker` for orchestration guidance.
 
 ## UX reviewer and verifier requests
 
@@ -53,3 +53,19 @@ bdd results: <the check step's result for the claims' BDD tags, or none>
   app.
 - when a `checker` runs it, a procedure whose steps are all commands brings up no services and no app: start the
   `checker` with `app`, `tenant` and `credentials` set to `none`, on the committed head with a clean tree.
+
+## Scenario procedure
+
+When `checker` is in the classifier's `required` list with an `orchestration guidance` reason, start a fresh `checker`
+on the committed head with a clean tree, with exactly these procedure request fields:
+
+```text
+branch: <checked-out branch>
+procedure: the scenario procedure in docs/engineering/orchestration-scenarios.md, every scenario
+app: none
+tenant: none
+credentials: none
+```
+
+This checker is separate from any checker that runs the task file's own Procedure. It brings up no services and no app.
+Run `grep -nF` yourself on each quote in its reply at the head before accepting a passed scenario.

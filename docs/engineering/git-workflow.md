@@ -67,12 +67,13 @@ The classifier's code and tests in [`scripts/risk/`](../../scripts/risk/) decide
 they decide, so a person can tell when each reviewer runs. The code reviewer and the scope reviewer always run, and the
 others run on the final values, each a floor or a value raised above it:
 
-| Reviewer     | Runs when                                                                                                            |
-| ------------ | -------------------------------------------------------------------------------------------------------------------- |
-| Security     | Data D2 or D3, regulatory not `none`, or a change to authentication, session, or tenant paths                        |
-| Architecture | Blast radius B3, a new package, a new `package.json` dependency, or a new module exported from a package entry point |
-| UX           | A change to UI paths under `packages/frontend/`                                                                      |
-| Verifier     | Reversibility R3, blast radius B3, data D2 or D3, or regulatory not `none`                                           |
+| Reviewer     | Runs when                                                                                                                                                                                       |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Security     | Data D2 or D3, regulatory not `none`, or a change to authentication, session, or tenant paths                                                                                                   |
+| Architecture | Blast radius B3, a new package, a new `package.json` dependency, or a new module exported from a package entry point                                                                            |
+| UX           | A change to UI paths under `packages/frontend/`                                                                                                                                                 |
+| Verifier     | Reversibility R3, blast radius B3, data D2 or D3, or regulatory not `none`                                                                                                                      |
+| Checker      | A change to the loop's guidance (`.agents/skills/orchestrate/`, `.agents/agent-rules.md`, `.claude/agents/`) or to the [scenario procedure](orchestration-scenarios.md); it runs that procedure |
 
 Given the task file and the raised values, the classifier adjusts the list in three ways: a value raised above its
 floor adds the roles that value requires; a task with `no-behavior: yes` runs no verifier, and the output lists the

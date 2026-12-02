@@ -16,6 +16,7 @@ export interface RiskConfig {
   readonly data: readonly Rule[]
   readonly entryPoints: readonly string[]
   readonly excluded: readonly string[]
+  readonly guidance: readonly Rule[]
   readonly migrations: { readonly destructive: readonly string[]; readonly paths: readonly string[] }
   readonly reversibility: readonly Rule[]
   readonly security: readonly Rule[]

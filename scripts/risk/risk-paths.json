@@ -208,6 +208,17 @@
       ]
     }
   ],
+  "guidance": [
+    {
+      "reason": "orchestration guidance",
+      "paths": [
+        ".agents/skills/orchestrate/**",
+        ".agents/agent-rules.md",
+        ".claude/agents/**",
+        "docs/engineering/orchestration-scenarios.md"
+      ]
+    }
+  ],
   "ui": [
     {
       "reason": "frontend UI",

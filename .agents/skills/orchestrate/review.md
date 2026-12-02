@@ -27,6 +27,11 @@ open as blocking, every scope finding is answered, every advisory finding is fix
 verification reply, when required, reports every claim established (with `approved-items: source`, every assigned claim part, or a result its approved limitation covers, as [Verification by risk](../../../docs/engineering/verification-harness.md#verification-by-risk) sets) and every approved telemetry row `present`, and
 every procedure check passed. A telemetry row reported `missing` or `violated` is a blocking verification finding. A procedure
 checker's failure goes through step 1 like any check failure (fix, the check step and a fresh procedure checker, then a
-review round on the fix commits). An advisory fix committed under [Round](SKILL.md#round) step 3 counts as fixed without
+review round on the fix commits). The loop is clean only when every scenario of the
+[scenario procedure](verification.md#scenario-procedure) passed too, when it ran. A failed scenario is handled like a failed procedure step
+(fix through step 1, the check step and a fresh scenario checker, then a review round on the fix commits). A task that
+changes a rule on purpose changes that scenario's expected answer in
+[`orchestration-scenarios.md`](../../../docs/engineering/orchestration-scenarios.md) in the same pull request; never
+change an expected answer to make a scenario pass when the rule was not meant to change. An advisory fix committed under [Round](SKILL.md#round) step 3 counts as fixed without
 a new round. A blocking finding, fixed or justified, goes back to the reviewer that raised it as that
 step sets, and is closed only when that reviewer reports it closed.
