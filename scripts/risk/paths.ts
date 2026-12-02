@@ -12,6 +12,7 @@ export interface PathFile {
 }
 
 export interface RiskConfig {
+  readonly architecture: readonly Rule[]
   readonly blastRadius: readonly Rule[]
   readonly data: readonly Rule[]
   readonly entryPoints: readonly string[]
