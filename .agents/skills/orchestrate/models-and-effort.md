@@ -10,7 +10,7 @@ change a row and its definition together.
 
 | Role                                                 | Model                                                                     | Effort   | Steps up                                                                      |
 | ---------------------------------------------------- | ------------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------- |
-| Lead                                                 | `claude-opus-5-5`                                                         | `medium` | No; a person sets it                                                          |
+| Lead                                                 | `claude-opus-5-5`                                                         | `medium` | No; a person sets it, from [intake](intake.md)'s recommendation               |
 | Implementer                                          | `sonnet` (`claude-sonnet-5-5`)                                            | `low`    | On a [failed round](#which-roles-step-up), effort only: `medium`, then `high` |
 | Checker                                              | `sonnet` (`claude-sonnet-5-5`)                                            | `medium` | When a run [did too little](#which-roles-step-up), once, to `high`            |
 | Code, scope, security, architecture and UX reviewers | `opus` (`claude-opus-5-5`)                                                | `high`   | No; [fixed](#which-roles-step-up)                                             |
