@@ -27,7 +27,7 @@ loads on the next turn; the agent types may take a few turns more, so check agai
 If a role's type is still not available when you start it, run that role as a `general-purpose` subagent: set the Agent
 tool's `model` and `effort` from the definition's front matter the first time the role runs, and on later runs keep any
 step-up [the ladder](models-and-effort.md#which-roles-step-up) has already set (a checker at
-`high` after a failed run, say), never stepping a role down. Put the definition's body (from
+`high` after a run that did too little, say), never stepping a role down. Put the definition's body (from
 `.claude/agents/<role>.md`) first in the prompt and the request fields after it, and state its `tools` list in the
 prompt as a limit. Record in the round summary and the pull request body that the roles ran this way, that the `tools`
 limits were not enforced and that `omitClaudeMd` was not applied.

@@ -24,7 +24,8 @@ Set effort explicitly. `claude-opus-5-5` defaults to `medium`. A person starts t
 ## Stepping up
 
 Raise a role that starts low only when a result shows it needs more. The table applies to every role that steps up: the
-implementer, the checker and the verifier. First ask why the result missed, because the answer decides what to change:
+implementer, the checker and the verifier, though its last row is the implementer's only. First ask why the result
+missed, because the answer decides what to change:
 
 | Cause               | What it looks like                                                                                   | What you change                    |
 | ------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------- |
