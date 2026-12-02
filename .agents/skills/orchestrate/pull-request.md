@@ -30,7 +30,7 @@ Every pull request body has an **Evidence** section in this fixed format, so the
 
 Risk: floors R2 B3 D1, required: code, scope, security, architecture, verifier
 Checks: final `pnpm check:task` pass green on <short SHA>
-Procedure: <verifier, UX reviewer or checker> <result>, or not a feature
+Procedure: <verifier, UX reviewer or checker> <result>, or none
 Reviews: code, scope, security, architecture, verifier; 2 rounds
 Reviewer cost: code R1 41k, R2 12k; scope R1 9k, R2 4k; security R1 38k, R2 11k; architecture R1 30k, R2 8k; verifier R1 52k, R2 20k
 Check passes: 3f2a1c9 2, 8b7d0e4 1
@@ -72,7 +72,7 @@ Stops for the person: none
 
 - The first line gives the final classifier floors and `required` list; the `Classifier:` block holds the final
   `pnpm classify` JSON, collapsed.
-- The next lines give the final check pass, who ran the procedure and its result or `not a feature`, and the
+- The next lines give the final check pass, who ran the procedure and its result or `none`, and the
   reviewers run with the round count.
 - `Reviewer cost:` gives the tokens each reviewer, verifier or checker subagent's completion reported, by role and
   round (R1, R2, ...). A role run again in the same round is listed again under that round
