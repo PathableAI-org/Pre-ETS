@@ -19,6 +19,7 @@ task: <absolute path to the task file>
 ```
 
 UX reviewer and verifier: [their requests](verification.md#ux-reviewer-and-verifier-requests).
+Checker for orchestration guidance: [its request](verification.md#scenario-procedure).
 
 ## Clean loop
 

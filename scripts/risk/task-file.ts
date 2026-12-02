@@ -38,7 +38,7 @@ const required = (values: ReadonlyMap<string, string>, key: string): string => {
 /** The role a short or full reviewer name stands for; throws on an unknown name. */
 const parseRoleName = (name: string): RoleName => {
   const full = shortNames.includes(name) ? `${name}-reviewer` : name
-  const found = roleOrder.find((role) => role === full)
+  const found = roleOrder.find((role) => role !== "checker" && role === full)
   if (found === undefined) throw new Error(`task file: unknown reviewer name ${name}`)
   return found
 }

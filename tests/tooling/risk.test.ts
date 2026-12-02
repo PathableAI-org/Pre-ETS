@@ -277,6 +277,16 @@ void describe("the final reviewer list", () => {
     ])
   })
 
+  void it("keeps the checker for orchestration guidance under no-behavior: yes", () => {
+    const result = classifyRisk(change(".agents/agent-rules.md"), config, [], {
+      task: task(taskText("none", "yes", "none"))
+    })
+    assert.deepEqual(result.required.find((role) => role.role === "checker"), {
+      reasons: [".agents/agent-rules.md: orchestration guidance"],
+      role: "checker"
+    })
+  })
+
   void it("adds a reviewer named by its short name, with a reason", () => {
     const result = classifyRisk(plain, config, [], { task: task(taskText("none", "no", "architecture")) })
     assert.deepEqual(result.required.find((role) => role.role === "architecture-reviewer"), {
@@ -338,6 +348,7 @@ void describe("the final reviewer list", () => {
   void it("rejects a raise below its floor, an unknown reviewer, and a contradictory task file", () => {
     assert.throws(() => classifyRisk(session, config, [], { raised: { blastRadius: "B2" } }), /below/)
     assert.throws(() => parseTaskFile(taskText("none", "no", "wizard")), /unknown reviewer name wizard/)
+    assert.throws(() => parseTaskFile(taskText("none", "no", "checker")), /unknown reviewer name checker/)
     assert.throws(() => parseTaskFile(taskText("none", "yes", "verifier")), /no-behavior is yes/)
     assert.throws(() => parseTaskFile(taskText("PREETS", "no", "none")), /no requirement ID/)
     assert.throws(() => parseTaskFile("---\nrequirements: none\n---\n"), /missing front matter key no-behavior/)

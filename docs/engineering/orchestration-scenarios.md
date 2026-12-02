@@ -99,6 +99,12 @@ scenario pass when the rule was not meant to change: fix the guidance.
 - **Question:** what does it send the person?
 - **Expected answer:** the open findings and its options, at a stop point of any kind.
 
+### S-25 Forbidden data
+
+- **Situation:** a reviewer reports a forbidden-data finding.
+- **Question:** what does the lead do?
+- **Expected answer:** it stops and waits, and sends a push notification of one line leading with what to act on.
+
 ## Round steps
 
 ### S-11 Build and commit
@@ -171,8 +177,8 @@ scenario pass when the rule was not meant to change: fix the guidance.
 ### S-20 Where a reviewer writes
 
 - **Situation:** the architecture reviewer wants to keep notes while reviewing.
-- **Question:** where may it write?
-- **Expected answer:** only private pages and files in its own scratchpad. It never writes a git note or posts a
+- **Question:** where may it keep them?
+- **Expected answer:** only in private pages and files in its own scratchpad. It never writes a git note or posts a
   record, note or finding on GitHub.
 
 ### S-21 Copilot at hand-off
