@@ -73,6 +73,21 @@
       "paths": ["packages/domain/src/**"]
     },
     {
+      "level": "B3",
+      "reason": "agent guardrails",
+      "paths": [
+        ".claude/agents/**",
+        ".agents/skills/orchestrate/**",
+        ".agents/agent-rules.md",
+        "scripts/risk/**",
+        "scripts/task-checks/**",
+        "scripts/classify.ts",
+        "scripts/check-task.ts",
+        ".claude/settings.json",
+        ".github/workflows/**"
+      ]
+    },
+    {
       "level": "B2",
       "reason": "frontend feature",
       "paths": [
