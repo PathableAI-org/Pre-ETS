@@ -19,12 +19,30 @@ relays them to its person.
    - **A prose goal:** the person's words, quoted, under the sections they answer.
    - `branch`: the branch handed to you, or a new name as
      [Branches](../../../docs/engineering/git-workflow.md#branches) sets.
+   - `expected-paths`: the paths the task will touch, as globs, looked up yourself from the source and the code; a
+     task file that already holds the key keeps it. Then run
+     `pnpm classify --paths <expected-paths> --task <task file>` (or `--requirements <IDs>` before the file exists)
+     for the predicted `required` list, and estimate the counted files by
+     [Git workflow's size rule](../../../docs/engineering/git-workflow.md#git-and-pull-request-workflow). When the
+     key is `none`, run the classifier without `--paths` as [Start](SKILL.md#start) step 5 does, and judge the items
+     at step 2 from the requirement IDs and the paths the task will touch.
+   - Acceptance criteria: start each criterion that only the pull request body can satisfy with
+     `(pull request body)`, as [Sections](task-file.md) sets. A marker you add is your wording, so the file then
+     needs the person's confirmation.
 2. **List what is missing.** Outcome, In scope, Exclusions and Acceptance criteria are always needed, and
    `requirements` when the work implements requirements. A task with behavior also needs what
-   [Claims](task-file.md#claims) lists: a Procedure for a feature or for tooling; Claims when the
-   [verifier](../../../docs/engineering/git-workflow.md#required-reviewers) is likely to be required, judged from the
-   requirement IDs and the paths the task will touch (when unsure, draft them); Plan-held items the task needs; and
-   User flows when it changes UI. With `approved-items: source`, an item the source lacks is a
+   [Claims](task-file.md#claims) lists, judged from the predicted output and from any
+   [content signal](../../../docs/engineering/git-workflow.md#floors-and-the-classifier) it lists under `notPredicted`
+   that is likely (when unsure, draft the item):
+   - a Procedure for any feature, or for tooling that adds or changes what a command or script does;
+   - Claims when the predicted list includes the
+     [verifier](../../../docs/engineering/git-workflow.md#required-reviewers);
+   - Plan-held items the task needs: telemetry rows when a reversibility reason names an observability module or
+     telemetry, public signatures when one names exported package types or the architecture reviewer is predicted, and
+     a client-component reason when it adds a client component, which the classifier does not predict;
+   - User flows when it changes UI, which a predicted UX reviewer marks.
+
+   With `approved-items: source`, an item the source lacks is a
    [correction](../../../docs/engineering/git-workflow.md#corrections): stop and report it.
 3. **Nothing missing, nothing in your words:** set `confirmed: source` and go to step 6. There is no interview and no
    stop.
@@ -42,8 +60,12 @@ relays them to its person.
    [delivery](../../../docs/delivery/README.md) workflow.
 
 5. **Confirm once.** Write the file from the answers, show the person the whole file, and ask for one confirmation.
+   When the loop will start in a fresh context, ask in the same message which effort the lead runs at, recommending
+   `medium`, or `high` when the predicted `required` list includes the verifier or the estimate is above 10 counted
+   files; the person decides, and the answer is not written into the file. Show the predicted roles there too, and a
+   non-empty `newFiles` list from the prediction, so the person confirms each as a new file or corrects the pattern.
    On yes, set `confirmed` to the person and the date; when the person confirmed through a caller, use the
    delegated form [task-file.md](task-file.md) sets. This is the only stop before the build; a change they ask for
    is shown again in full.
 6. **Start the loop** with the file as its only input, [Start](SKILL.md#start): in this session when intake was
-   short, otherwise in a fresh context, as [fresh-context.md](fresh-context.md#starter) sets out.
+   short, otherwise in a fresh context at the effort the person chose, as [fresh-context.md](fresh-context.md#starter) sets out.

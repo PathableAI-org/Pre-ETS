@@ -11,6 +11,7 @@ source: <issue URL | task-source reference such as `spec-kit 012-idle-timeout sl
 branch: <the branch the loop works on>
 confirmed: <person YYYY-MM-DD | person YYYY-MM-DD by delegation (how) | source>
 requirements: <requirement IDs with AC numbers | none>
+expected-paths: <comma-separated globs | none>
 arrival-branch: no
 person-authored: no
 no-behavior: no
@@ -38,6 +39,10 @@ evidence-only-commit: no
 ```
 
 - **Front matter.** The last seven keys are the [task properties](#task-properties), shown at their defaults.
+- **`expected-paths`.** The paths the task is expected to touch, as comma-separated globs, or `none`. Intake fills it
+  and runs `pnpm classify --paths` on it, as [Floors and the classifier](../../../docs/engineering/git-workflow.md#floors-and-the-classifier)
+  describes, to predict the roles before anything is built. It is a prediction for risk only, not scope: no reviewer
+  judges the diff against it. A file without the key, such as one a task source writes, reads as `none`.
 - **`confirmed`.** `source` only when every section is copied word for word from text a person wrote or approved (an
   issue body, merged artifacts). Otherwise the person who confirmed the whole file and the date. When a person
   confirms through a [caller](fresh-context.md#callers) (a file it hands over, or one intake wrote and it relayed),
@@ -48,9 +53,11 @@ evidence-only-commit: no
   the flows a user walks, from the acceptance criteria, when the task has UI. **Claims**: numbered `V-001`…, each with
   its observation and evidence channel, plus approved limitations. **Procedure**: steps, which may be commands, with expected observations.
   **Plan-held items**: telemetry rows, client-component reasons and new public signatures, written out or named by the
-  document that holds them. [Claims](#claims) says when each is needed.
-- **Person-confirmed content only.** Reviewers read this file, so it never holds the lead's approach, file lists,
-  design notes or reasoning; those go in the [digest](build.md#digest). The security reviewer does not read its
+  document that holds them. [Claims](#claims) says when each is needed. An acceptance criterion that only the pull
+  request body can satisfy, since that body does not exist at local review, starts with `(pull request body)`; the
+  [scope reviewer](../../../.claude/agents/scope-reviewer.md) skips it.
+- **Person-confirmed content only.** Reviewers read this file, so it never holds the lead's approach, file lists
+  (apart from `expected-paths`), design notes or reasoning; those go in the [digest](build.md#digest). The security reviewer does not read its
   claims, procedure or plan-held items.
 - **Changes.** After confirmation, change the file only with the person's confirmation, and update `confirmed`.
 
