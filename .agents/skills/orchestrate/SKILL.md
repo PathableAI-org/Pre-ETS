@@ -94,8 +94,10 @@ yet answered.
 4. Resume an existing pull request or branch for the task. Otherwise work on `branch`: check it out when
    `arrival-branch` is `yes`, and create it as
    [Git workflow's Branches](../../../docs/engineering/git-workflow.md#branches) sets when it is `no`.
-5. Run the classifier as Round step 2 does, with `--head` at the branch's head, and tell the person the roles it lists
-   and that the changed paths may add more at the first review round.
+5. Run `pnpm classify --paths <expected-paths> --task <task file>`, adding `--raise` as Round step 2 does, and tell
+   the person the predicted roles it lists and that the diff may add more at the first review round; the diff-based
+   run each round stays the authority. When `expected-paths` is `none`, run the classifier as Round step 2 does, with
+   `--head` at the branch's head, instead.
 
 ## Round
 
