@@ -464,3 +464,134 @@ void describe("the checker for orchestration guidance", () => {
     })
   }
 })
+
+void describe("the classify command with --paths", () => {
+  const repo = sampleRepo()
+  const dir = mkdtempSync(join(tmpdir(), "classify-paths-"))
+  after(() => {
+    repo.remove()
+    rmSync(dir, { force: true, recursive: true })
+  })
+  repo.commit("tracked files", {
+    "docs/requirements/tenant/PREETS-TENANT-009.md": requirementFixture,
+    "packages/frontend-services/src/session/other.ts": "export const other = 1\n",
+    "packages/frontend-services/src/session/store.ts": "export const store = 1\n",
+    "src/plain.ts": "export const plain = 1\n"
+  })
+  const run = (...args: readonly string[]) =>
+    spawnSync("node", [join(root, "scripts", "classify.ts"), ...args], { cwd: repo.dir, encoding: "utf8" })
+  const parse = (...args: readonly string[]) => {
+    const result = run(...args)
+    assert.equal(result.status, 0, result.stderr)
+    return JSON.parse(result.stdout) as Classification & {
+      readonly files: readonly string[]
+      readonly newFiles: readonly string[]
+      readonly notPredicted: readonly string[]
+      readonly paths: readonly string[]
+    }
+  }
+  const names = (output: Classification) => output.required.map((role) => role.role)
+
+  void it("expands a glob against tracked files and reports paths, files and notPredicted", () => {
+    const output = parse("--paths", "packages/frontend-services/src/session/*.ts,src/plain.ts", "--paths", "src/*.ts")
+    assert.deepEqual(output.paths, ["packages/frontend-services/src/session/*.ts", "src/plain.ts", "src/*.ts"])
+    assert.deepEqual(output.files, [
+      "packages/frontend-services/src/session/other.ts",
+      "packages/frontend-services/src/session/store.ts",
+      "src/app.ts",
+      "src/plain.ts"
+    ])
+    assert.equal(output.notPredicted.length, 4)
+    assert.equal("base" in output, false)
+    assert.equal(output.blastRadius.floor, "B3")
+    assert.deepEqual(output.newFiles, [])
+  })
+
+  void it("lists a mistyped path once, in order, under newFiles", () => {
+    const output = parse("--paths", "src/plian.ts, src/plain.ts,src/plian.ts,docs/new.md")
+    assert.deepEqual(output.newFiles, ["src/plian.ts", "docs/new.md"])
+  })
+
+  void it("takes an unmatched pattern as a new file", () => {
+    const output = parse("--paths", "packages/x/package.json")
+    assert.deepEqual(output.files, ["packages/x/package.json"])
+    assert.deepEqual(output.newFiles, ["packages/x/package.json"])
+    assert.equal(names(output).includes("architecture-reviewer"), true)
+  })
+
+  void it("gives floors and the required list with --requirements", () => {
+    const output = parse(
+      "--paths",
+      "packages/frontend-services/src/session/store.ts",
+      "--requirements",
+      "PREETS-TENANT-009"
+    )
+    assert.equal(output.regulatory, "PREETS-TENANT-009 (Security)")
+    assert.equal(names(output).includes("security-reviewer"), true)
+    assert.equal(names(output).includes("verifier"), true)
+  })
+
+  void it("reads the task file's requirements with --task", () => {
+    const path = join(dir, "task.md")
+    writeFileSync(path, taskText("PREETS-TENANT-009", "no", "none"))
+    const output = parse("--paths", "src/plain.ts", "--task", path)
+    assert.equal(output.regulatory, "PREETS-TENANT-009 (Security)")
+    assert.equal(names(output).includes("verifier"), true)
+    assert.equal(output.task?.path, path)
+  })
+
+  void it("trims whitespace around comma-separated paths", () => {
+    const output = parse("--paths", "src/plain.ts, packages/frontend-services/src/session/store.ts ,, ")
+    assert.deepEqual(output.files, ["packages/frontend-services/src/session/store.ts", "src/plain.ts"])
+  })
+
+  void it("expands a directory pattern to its tracked files and gives its floors", () => {
+    for (const pattern of ["packages/frontend-services/src/session", "packages/frontend-services/src/session/"]) {
+      const output = parse("--paths", pattern)
+      assert.deepEqual(output.files, [
+        "packages/frontend-services/src/session/other.ts",
+        "packages/frontend-services/src/session/store.ts"
+      ])
+      assert.equal(output.blastRadius.floor, "B3")
+    }
+  })
+
+  void it("removes leading ./ segments from a pattern before expanding it", () => {
+    const plain = parse("--paths", "packages/frontend-services/src/session")
+    const output = parse("--paths", "./packages/frontend-services/src/session")
+    assert.deepEqual(output.paths, ["packages/frontend-services/src/session"])
+    assert.deepEqual(output.files, plain.files)
+    assert.equal(output.blastRadius.floor, plain.blastRadius.floor)
+    assert.deepEqual(output.newFiles, [])
+    assert.deepEqual(parse("--paths", "././src/plain.ts").files, ["src/plain.ts"])
+  })
+
+  void it("exits 2 with the usage line for a --paths with only empty items", () => {
+    for (const args of [
+      ["--paths", " , "],
+      ["--paths", " , ", "--base", "main", "--head", "HEAD"]
+    ]) {
+      const result = run(...args)
+      assert.equal(result.status, 2)
+      assert.match(result.stderr, /usage: pnpm classify/)
+    }
+  })
+
+  void it("treats a file added after --head as a new file there", () => {
+    repo.commit("later", { "late/only.ts": "export const late = 1\n" })
+    assert.deepEqual(parse("--paths", "late/*.ts").files, ["late/only.ts"])
+    assert.deepEqual(parse("--paths", "late/*.ts", "--head", "HEAD~1").files, ["late/*.ts"])
+  })
+
+  void it("applies --raise", () => {
+    const output = parse("--paths", "src/plain.ts", "--raise", "B3")
+    assert.equal(output.values?.blastRadius, "B3")
+    assert.equal(names(output).includes("architecture-reviewer"), true)
+  })
+
+  void it("exits 2 for --paths with --base", () => {
+    const result = run("--paths", "src/plain.ts", "--base", "main")
+    assert.equal(result.status, 2)
+    assert.match(result.stderr, /mutually exclusive/)
+  })
+})

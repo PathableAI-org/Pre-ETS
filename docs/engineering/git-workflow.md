@@ -55,6 +55,18 @@ floors:
   package types. R1 otherwise. A migration reaches R2 only once that README adopts a tested down path and the
   classifier learns it, in one pull request.
 
+Before anything is built, `pnpm classify --paths <glob,...> [--head <rev>] --task <task file> [--raise <value>,...]`
+(or `--requirements <ID,...>` in place of `--task`) predicts the same output for expected paths, with no diff. Each
+pattern, with surrounding spaces and a leading `./` removed, is expanded against the files tracked at `--head` (default `HEAD`); a pattern
+that names a tracked directory matches the files under it, and a pattern that matches none is taken as one new file at
+that path, so a new `packages/*/package.json` is a new package. The output names the patterns under
+`paths`, the expanded files under `files` in place of `base`, and the patterns taken as new files under `newFiles`, so a mistyped pattern shows, and lists under `notPredicted` the content signals only
+a diff shows: telemetry attributes in added lines, destructive migration statements, new dependencies and new
+entry-point exports. `--paths` and `--base` are mutually exclusive. [Intake](../../.agents/skills/orchestrate/intake.md)
+runs it on the task file's `expected-paths` to decide which claims, procedure and plan-held items the task needs. The
+prediction never replaces the diff-based run each review round, which stays the authority; a role the diff adds is
+handled as [Recording and changing risk](#recording-and-changing-risk) says.
+
 The task, the maintainer, or the agent doing the work may raise any value above its floor, with a reason. Nobody
 lowers a value below its floor. Rerun the classifier on every review round and paste its output in the round summary.
 
