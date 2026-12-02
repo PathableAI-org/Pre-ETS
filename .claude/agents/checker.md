@@ -38,7 +38,8 @@ procedure's own expected observations. If `branch` is not the checked-out branch
      run.
    - a scenario step: answer the scenario's question only from the files the procedure names. The procedure field may
      name the scenario file rather than hold the steps inline; read that file. Quote the sentence or sentences that
-     decide the answer, each with its file and heading, and run `grep -nF` for each quote. Report `passed` when the
+     decide the answer, each with its file and heading, and check each whole quote with `tr -s '[:space:]' ' ' < <file> | grep -cF -- '<quote>'` (found when it prints 1 or
+     more; never a fragment). Report `passed` when the
      answer matches every point of the expected answer and every quote is found, otherwise `failed`. A scenario
      procedure needs no app: `app: none` means no Playwright.
 
@@ -57,6 +58,6 @@ procedure's own expected observations. If `branch` is not the checked-out branch
 The block:
 
 ```text
-Procedure: <each step: observed vs expected (a command step: the command, its exit status and quoted output; a scenario step: the answer, the quotes with file and heading, the `grep -nF` results), passed | failed | blocked, or none>
+Procedure: <each step: observed vs expected (a command step: the command, its exit status and quoted output; a scenario step: the answer, the quotes with file and heading, each quote's check result), passed | failed | blocked, or none>
 App: <what you started and stopped, or none>
 ```

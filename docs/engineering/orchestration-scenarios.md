@@ -16,8 +16,8 @@ memory:
 - `.claude/agents/` (every definition).
 
 For each scenario, give the answer the files give, and quote the sentence or sentences that decide it, each with its
-file and heading. Then run `grep -nF '<quote>' <file>` for each quote; a quote that wraps across lines is checked by
-a distinctive part of it on one line. A scenario passes when the answer matches every point of the expected answer
+file and heading. Then check each whole quote with `tr -s '[:space:]' ' ' < <file> | grep -cF -- '<quote>'`, which
+joins wrapped lines; the quote is found when it prints 1 or more. Never check a fragment of a quote. A scenario passes when the answer matches every point of the expected answer
 and every quote is found. It fails when the files give a different answer, leave a point of the expected answer
 undecided, or a quote is not found.
 
@@ -148,8 +148,8 @@ scenario pass when the rule was not meant to change: fix the guidance.
 
 - **Situation:** CI fails after the push and the lead expects several fix pushes.
 - **Question:** what does it do before the series, and how does each fix reach the branch?
-- **Expected answer:** it marks the pull request draft and ready again once before the series; each fix goes through
-  the build, review-round and answer steps before it is pushed.
+- **Expected answer:** before the series it marks the pull request draft, and it marks it ready again only once, not
+  before each push; each fix goes through the build, review-round and answer steps before it is pushed.
 
 ## Rules restored by #578
 

@@ -68,4 +68,6 @@ credentials: none
 ```
 
 This checker is separate from any checker that runs the task file's own Procedure. It brings up no services and no app.
-Run `grep -nF` yourself on each quote in its reply at the head before accepting a passed scenario.
+Check each whole quote in its reply yourself at the head, the same way the
+[scenario procedure](../../../docs/engineering/orchestration-scenarios.md#how-a-checker-answers) does, before
+accepting a passed scenario.
