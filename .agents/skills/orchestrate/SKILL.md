@@ -57,7 +57,8 @@ Stop and wait at:
 - The counted files are estimated above about 20. Propose a split.
 - A round ends with a code, security, architecture, UX or verification finding open as blocking in round three or
   later, whether new or carried. Rounds on the fix of findings Copilot raised after the push are counted apart: the first
-  review round on that fix is round one of a new count. Scope findings are advisory: they never hold the push by severity or trigger this
+  review round on that fix is round one of a new count. A UX or verification finding counts its rounds from the
+  round in which the observers first ran, which is its round one. Scope findings are advisory: they never hold the push by severity or trigger this
   stop, but you answer each one. Send the open findings and your options.
 - A blocking finding whose fix needs a design trade-off, or that sets two documented guarantees against each other.
   Stop when it first appears, with options, instead of trying fixes round by round. This stop, a correction and a
