@@ -83,7 +83,8 @@ const architectureReasons = (files: readonly RoleFile[], config: RiskConfig, flo
     `${file.path}: new package`
   ),
   ...files.flatMap(newDependencies),
-  ...files.flatMap(newExports(config))
+  ...files.flatMap(newExports(config)),
+  ...ruleReasons(config.architecture, files)
 ]
 
 const verifierReasons = (floors: Floors): readonly string[] => [

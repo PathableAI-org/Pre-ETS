@@ -277,6 +277,19 @@ void describe("the final reviewer list", () => {
     ])
   })
 
+  void it("requires the architecture reviewer for a guardrail path without raising a floor", () => {
+    const result = classifyRisk(change(".claude/agents/code-reviewer.md"), config, [])
+    assert.deepEqual(result.required.find((role) => role.role === "architecture-reviewer")?.reasons, [
+      ".claude/agents/code-reviewer.md: agent guardrails"
+    ])
+    assert.equal(result.blastRadius.floor, "B1")
+    assert.equal(names(result).includes("verifier"), false)
+    assert.equal(
+      names(classifyRisk(change("docs/engineering/x.md"), config, [])).includes("architecture-reviewer"),
+      false
+    )
+  })
+
   void it("adds a reviewer named by its short name, with a reason", () => {
     const result = classifyRisk(plain, config, [], { task: task(taskText("none", "no", "architecture")) })
     assert.deepEqual(result.required.find((role) => role.role === "architecture-reviewer"), {
