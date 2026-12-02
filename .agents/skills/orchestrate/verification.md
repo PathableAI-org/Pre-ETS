@@ -1,7 +1,7 @@
 # Verification and UX review
 
 Read this at [Round](SKILL.md#round) step 2 when the verifier or the UX reviewer is required, or a procedure falls to
-a checker, and the round's code, security and architecture replies leave no blocking finding open.
+a checker, and Round step 2 lets the observers start.
 
 ## UX reviewer and verifier requests
 
