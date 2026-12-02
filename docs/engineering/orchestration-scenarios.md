@@ -17,8 +17,8 @@ memory:
 
 For each scenario, give the answer the files give, and quote the sentence or sentences that decide it, each with its
 file and heading. Then check each whole quote: write it on one line to a file in your scratchpad through a quoted heredoc
-(`<<'EOF'`), so no shell quoting touches it, and run `tr -s '[:space:]' ' ' < <file> | grep -cFf <quote file>`,
-which joins wrapped lines; the quote is found when it prints 1 or more. Never check a fragment of a quote. A scenario passes when the answer matches every point of the expected answer
+(`<<'EOF'`), so no shell quoting touches it, and run `tr -s '[:space:]' ' ' < <file> | grep -cFf <(tr -s '[:space:]' ' ' < <quote file> | sed 's/^ //; s/ $//')`,
+which joins wrapped lines in both files, so the quote is checked as one pattern; it is found when it prints 1 or more. Never check a fragment of a quote. A scenario passes when the answer matches every point of the expected answer
 and every quote is found. It fails when the files give a different answer, leave a point of the expected answer
 undecided, or a quote is not found.
 

@@ -463,7 +463,8 @@ void describe("the checker for orchestration guidance", () => {
       ".agents/skills/orchestrate/review.md",
       ".agents/agent-rules.md",
       ".claude/agents/checker.md",
-      "docs/engineering/orchestration-scenarios.md"
+      "docs/engineering/orchestration-scenarios.md",
+      ".claude/skills/orchestrate"
     ]
   ) {
     void it(`lists the checker for ${path}`, () => {

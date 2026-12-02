@@ -236,7 +236,8 @@
         ".agents/skills/orchestrate/**",
         ".agents/agent-rules.md",
         ".claude/agents/**",
-        "docs/engineering/orchestration-scenarios.md"
+        "docs/engineering/orchestration-scenarios.md",
+        ".claude/skills/orchestrate"
       ]
     }
   ],
