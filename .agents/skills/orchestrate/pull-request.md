@@ -30,6 +30,8 @@ Risk: floors R2 B3 D1, required: code, scope, security, architecture, verifier
 Checks: final `pnpm check:task` pass green on <short SHA>
 Procedure: <verifier, UX reviewer or checker> <result>, or not a feature
 Reviews: code, scope, security, architecture, verifier; 2 rounds
+Reviewer cost: code R1 41k, R2 12k; scope R1 9k
+Check passes: 3f2a1c9 2, 8b7d0e4 1
 
 | Reviewer | ID  | Severity | Closure    | Summary                                        |
 | -------- | --- | -------- | ---------- | ---------------------------------------------- |
@@ -70,6 +72,10 @@ Stops for the person: none
   `pnpm classify` JSON, collapsed.
 - The next lines give the final check pass, who ran the procedure and its result or `not a feature`, and the
   reviewers run with the round count.
+- `Reviewer cost:` gives the tokens each reviewer, verifier or checker subagent's completion reported, by role and
+  round (R1, R2, ...). It says `none` when no such subagent ran and `unknown` for a completion that reported no
+  count. `Check passes:` gives, per commit on the branch, the short SHA and the number of `pnpm check:task` passes
+  run on the tree before it was committed.
 - The table has one row per finding. Severity is `blocking` or `advisory`. Closure is `fixed`, `justified`,
   `withdrawn`, `fixed, not re-reviewed`, or `filed #<n>`. Copilot's findings are rows too, with reviewer `copilot`.
 - `Approved claims:` points to the [task file](task-file.md), which the body's Scope section carries whole (Authority
