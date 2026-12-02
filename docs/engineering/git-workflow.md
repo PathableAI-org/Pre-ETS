@@ -66,7 +66,9 @@ lowers a value below its floor. Rerun the classifier on every review round and p
 
 ### Required reviewers
 
-In the [orchestration loop](orchestration.md) the lead starts exactly the roles in the classifier's `required` list.
+In the [orchestration loop](orchestration.md) the lead starts exactly the roles in the classifier's `required` list
+in the first review round; the skill's [Round](../../.agents/skills/orchestrate/SKILL.md#round) step 3 sets which
+roles a later round starts.
 The classifier's code and tests in [`scripts/risk/`](../../scripts/risk/) decide that list; this section describes what
 they decide, so a person can tell when each reviewer runs. The code reviewer and the scope reviewer always run, and the
 others run on the final values, each a floor or a value raised above it:
