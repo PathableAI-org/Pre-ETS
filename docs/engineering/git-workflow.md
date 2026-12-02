@@ -97,8 +97,10 @@ A task run through the loop is one pull request, whatever its risk. Risk decides
 [Required reviewers](#required-reviewers), and the evidence. Work with behavior whose final values are R3, B3, D2 or D3, or a
 regulatory attribute other than `none` is **verifier-required** work, and its claims get a verification report.
 [The verification harness](verification-harness.md#verification-by-risk) owns what the evidence contains and what the
-verifier does for each case. Work with no behavior, such as refactors, tooling, documentation, and dependency
-updates, uses normal CI and no verification report. Requirements and delivery-plan changes are not classified. They
+verifier does for each case. Work with no behavior, such as refactors, documentation, and dependency
+updates, uses normal CI and no verification report. Tooling that adds or changes what a command or script does is
+behavior and carries a Procedure of commands ([Verification by risk](verification-harness.md#verification-by-risk));
+a refactor of tooling that changes no command's behavior has no behavior. Requirements and delivery-plan changes are not classified. They
 use their own workflows and land on `main` directly.
 
 Pull requests and issues opened before the matrix use tiers. Read **High** as verifier-required,

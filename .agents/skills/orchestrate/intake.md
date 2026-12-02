@@ -31,7 +31,7 @@ relays them to its person.
    [Claims](task-file.md#claims) lists, judged from the predicted output and from any
    [content signal](../../../docs/engineering/git-workflow.md#floors-and-the-classifier) it lists under `notPredicted`
    that is likely (when unsure, draft the item):
-   - a Procedure for any feature;
+   - a Procedure for any feature, or for tooling that adds or changes what a command or script does;
    - Claims when the predicted list includes the
      [verifier](../../../docs/engineering/git-workflow.md#required-reviewers);
    - Plan-held items the task needs: telemetry rows when a reversibility reason names an observability module or
