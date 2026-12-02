@@ -38,7 +38,8 @@ procedure's own expected observations. If `branch` is not the checked-out branch
      run.
    - a scenario step: answer the scenario's question only from the files the procedure names. The procedure field may
      name the scenario file rather than hold the steps inline; read that file. Quote the sentence or sentences that
-     decide the answer, each with its file and heading, and check each whole quote: write it on one line to a scratchpad file with a file tool, not the shell, and run
+     decide the answer, each with its file and heading, and check each whole quote: write it on one line to a scratchpad file through a quoted heredoc (`<<'EOF'`), so
+     no shell quoting touches it, and run
      `tr -s '[:space:]' ' ' < <file> | grep -cFf <quote file>` (found when it prints 1 or more; never a fragment). Report `passed` when the
      answer matches every point of the expected answer and every quote is found, otherwise `failed`. A scenario
      procedure needs no app: `app: none` means no Playwright.
