@@ -112,9 +112,8 @@ approves what "done" means before anything is built. The skill's
 3. **Review.** The required reviewers run on the local head, each in a fresh context. When the verifier, the UX
    reviewer or a procedure checker is required, the lead starts them in the first round whose code, security and
    architecture findings leave none open as blocking, so they observe a settled head, and runs the head for those that
-   observe the app. After a fix they
-   observe the new head again, once any static review of the fix commits is through; the verifier and the UX reviewer
-   re-establish only what the change could affect.
+   observe the app. After a fix they observe the new head again, once any static review of the fix commits is through;
+   the verifier and the UX reviewer re-establish only what the change could affect.
 4. **Answer.** The lead answers every finding with a fix, which goes through step 1, or a written justification.
 5. **Push.** When the loop is clean, the lead pushes, opens the pull request ready for review, and watches CI.
 6. **Hand off.** The lead notifies the person, who reviews and merges, or asks the lead to merge after approving the
