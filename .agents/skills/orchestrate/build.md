@@ -18,8 +18,8 @@ your round summary and on the Evidence section's `Lead edits:` line, for example
 take a task back and write it yourself at any step of [the ladder](models-and-effort.md#the-ladder). And you may write
 an edit so small that its brief would be at least as long as its diff, such as a one-line fix you decided. Name that
 edit in your round summary, for example `Lead edit: one-line import fix in domain index (brief longer than diff)`. What
-you write, whether prose, code you take back or a small edit, still goes through the check step and the review round;
-nothing skips them.
+you write, whether prose, code you take back or a small edit, still goes through the check step, and is reviewed as
+[Round](SKILL.md#round) sets; nothing skips the check step.
 
 ## Digest
 
