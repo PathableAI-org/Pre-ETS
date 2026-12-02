@@ -1,17 +1,16 @@
 <!--
 Sync Impact Report
-Version change: 1.8.0 → 1.9.0 (MINOR: the lead runs a task's checks itself instead of delegating them to a subagent)
-Reason: The independence the loop needs from its checks is that they are chosen and run mechanically, and `pnpm
-check:task` now does that. The lead runs it on the tree it will commit, which removes one subagent run per check pass.
-Changed rules: Development Workflow and Review preamble no longer delegates checks to subagents; item 4 commits only
-work that passed the check step the lead runs, instead of work a fresh checker has passed. The checker subagent runs
-only a feature's manual procedure.
+Version change: 1.9.0 → 1.10.0 (MINOR: the lead writes a prose-only task itself instead of delegating it)
+Reason: A brief for a prose-only task is about as long as the prose, and in #567 to #581 the lead already wrote most
+docs edits under the "brief longer than diff" exception. Code stays with the implementer, and every task still goes
+through the check step and review.
+Changed rules: Development Workflow and Review preamble delegates the implementation of code, not of every task, and
+the lead writes a task whose changes are prose only (documentation, skill and agent-definition text); item 4 says the
+same.
 Modified principles: none.
 Modified sections: Development Workflow and Review preamble and item 4.
-Affected artifacts: docs/engineering/orchestration.md (Roles, Delegating implementation, Decisions),
-docs/engineering/verification-harness.md (BDD runs), .agents/skills/orchestrate/ (SKILL.md, build.md, check-fails.md and
-the files that name the checker), .claude/agents/ (checker, implementer, verifier), .github/PULL_REQUEST_TEMPLATE/
-(Evidence block), docs/engineering/guidance-retrospective.md and its skill (same pull request).
+Affected artifacts: docs/engineering/orchestration.md (One round, Delegating implementation, Decisions),
+.agents/skills/orchestrate/build.md (What you keep), in the same pull request.
 Follow-up: none.
 -->
 
@@ -221,7 +220,8 @@ set a value below its floor. Work linked to a requirement classified Regulatory 
 attribute unless a feature-specific exception under Governance is approved.
 
 Each task runs through the loop that [Orchestration](../../docs/engineering/orchestration.md) defines: one lead
-session that delegates implementation to a clean-context subagent, runs the task's checks itself through the command
+session that delegates the implementation of code to a clean-context subagent and writes a prose-only task itself,
+runs the task's checks itself through the command
 that chooses and runs them, and runs the independent reviews and verification its risk requires on local commits before anything is pushed. A person's approval of the pull request is
 the gate.
 
@@ -241,7 +241,8 @@ the gate.
    telemetry contract rows (signal, attributes, allowed data classes), client-component reason (Principle IV), and
    new public signature (Architecture Constraints) the task needs. When the task lacks them, the lead drafts them
    from the acceptance criteria and the person approves them once, in the same confirmation as its scope.
-4. Implement through the loop's implementer, and commit only work that passed the check step the lead runs on the tree it
+4. Implement code through the loop's implementer; the lead writes a task whose changes are prose only (documentation,
+   skill and agent-definition text) itself. Commit only work that passed the check step the lead runs on the tree it
    commits. Each
    feature's manual procedure runs against the running head: the verifier runs it when the risk requires the
    verifier, the UX reviewer walks it for frontend UI, and otherwise a checker runs it; the feature's BDD and
@@ -284,4 +285,4 @@ amended date while preserving the original ratification date.
 Plans and pull requests MUST be reviewed against the applicable principles. Any required follow-up
 synchronization MUST be recorded; this constitution workflow modifies only this file.
 
-**Version**: 1.9.0 | **Ratified**: 2026-09-13 | **Last Amended**: 2026-12-01
+**Version**: 1.10.0 | **Ratified**: 2026-09-13 | **Last Amended**: 2026-12-02
