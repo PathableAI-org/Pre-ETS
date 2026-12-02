@@ -4,7 +4,7 @@
  * The `classify` package script runs it (scripts/classify.ts).
  */
 import { readFileSync } from "node:fs"
-import { basename, join } from "node:path"
+import { basename, join, matchesGlob } from "node:path"
 
 import type { TaskFileInputs } from "./risk/task-file.ts"
 
@@ -93,6 +93,64 @@ export const readChangeSet = (cwd: string, base: string, head: string, config: R
   return { base: baseSha, files, head: headSha }
 }
 
+/** The content signals only a diff shows, which a prediction from paths cannot name. */
+const notPredicted: readonly string[] = [
+  "telemetry attributes in added lines",
+  "destructive migration statements",
+  "new dependencies",
+  "new entry-point exports"
+]
+
+export interface Prediction {
+  readonly changes: ChangeSet
+  /** The expanded paths, sorted and unique. */
+  readonly files: readonly string[]
+}
+
+const trackedEntry = (cwd: string, sha: string, path: string, config: RiskConfig): ChangedFile => {
+  const content = basename(path) === "package.json" || config.entryPoints.includes(path)
+    ? readAtSha(cwd, sha, path)
+    : undefined
+  return content === undefined
+    ? { addedLines: [], path, status: "M" }
+    : { addedLines: [], after: content, before: content, path, status: "M" }
+}
+
+const expandPattern = (
+  cwd: string,
+  sha: string,
+  tracked: readonly string[],
+  pattern: string,
+  config: RiskConfig
+): readonly ChangedFile[] => {
+  const matched = tracked.filter((path) => matchesGlob(path, pattern))
+  return matched.length === 0
+    ? [{ addedLines: [], path: pattern, status: "A" }]
+    : matched.map((path) => trackedEntry(cwd, sha, path, config))
+}
+
+/**
+ * The change set the `patterns` predict at `head`: a tracked file a pattern matches is modified with no added lines, and
+ * a pattern that matches none is one added file at that path.
+ */
+export const predictChangeSet = (
+  cwd: string,
+  head: string,
+  patterns: readonly string[],
+  config: RiskConfig
+): Prediction => {
+  const headSha = resolveSha(cwd, head)
+  const tracked = blobsAt(cwd, headSha, ".").map((blob) => blob.path)
+  const entries = new Map(
+    patterns.flatMap((pattern) => expandPattern(cwd, headSha, tracked, pattern, config)).map((
+      file
+    ) => [file.path, file])
+  )
+  const files = [...entries.keys()].sort()
+  const changed = files.flatMap((path) => entries.get(path) ?? [])
+  return { changes: { base: "", files: changed, head: headSha }, files }
+}
+
 /** The requirements `ids` name, read from `docs/requirements` at `head`. Throws naming every ID not found. */
 export const readRequirements = (cwd: string, head: string, ids: readonly string[]): readonly Requirement[] => {
   const blobs = blobsAt(cwd, resolveSha(cwd, head), "docs/requirements")
@@ -144,6 +202,16 @@ export const classifyRisk = (
     task: adjustments.task,
     values
   }
+}
+
+/** The classification of a prediction: today's output without `base`, plus `paths`, `files` and `notPredicted`. */
+export const formatPrediction = (
+  classification: Classification,
+  paths: readonly string[],
+  files: readonly string[]
+): string => {
+  const { base: _base, ...rest } = classification
+  return `${JSON.stringify({ ...rest, files, notPredicted, paths }, null, 2)}\n`
 }
 
 export const formatClassification = (classification: Classification): string =>
