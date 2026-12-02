@@ -37,7 +37,7 @@ docs/engineering/git-workflow.md#visual-review. -->
 
 Risk: floors R? B? D?, required: <reviewers>
 Checks: final `pnpm check:task` pass green on <short SHA>
-Procedure: <verifier, UX reviewer or checker> <result>, or not a feature
+Procedure: <verifier, UX reviewer or checker> <result>, or none
 Reviews: <reviewers run>; <n> rounds
 
 | Reviewer | ID | Severity | Closure | Summary |
