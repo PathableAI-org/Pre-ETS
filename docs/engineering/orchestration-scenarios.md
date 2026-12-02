@@ -118,10 +118,13 @@ scenario pass when the rule was not meant to change: fix the guidance.
 
 ### S-12 Starting reviewers
 
-- **Situation:** the first review round begins.
-- **Question:** which roles does the lead start, and what does it pass them?
-- **Expected answer:** exactly the roles in the classifier's `required` list, each in a fresh context with only its
-  request fields; never a description of the change, its intent, what to check or another reviewer's findings.
+- **Situation:** the first review round begins, and the classifier's `required` list holds the code reviewer, the scope
+  reviewer and the verifier.
+- **Question:** which roles does the lead start now, and what does it pass them?
+- **Expected answer:** the code and scope reviewers, in parallel, each in a fresh context with only its request fields;
+  never a description of the change, its intent, what to check or another reviewer's findings. The verifier does not
+  start alongside them: it starts in the first round in which every required code, security and architecture reviewer
+  has reviewed and none of their blocking findings is open once the lead has answered that round's replies.
 
 ### S-13 Advisory fix
 
