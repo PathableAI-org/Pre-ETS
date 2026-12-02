@@ -17,13 +17,13 @@ A run reads pull requests merged since the previous run's window ended, or in th
 and excluding dependency updates. From each, it
 reads:
 
-| Source           | What it reads                                                                                                                                                                                                                                                                                   |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Evidence section | The pull request body's [Evidence section](../../.agents/skills/orchestrate/pull-request.md#evidence-section): the findings table (reviewer, ID, severity, closure, summary), the step-ups line, the classifier block, and the claims and telemetry rows other than `established` and `present` |
-| Risk section     | The pull request body's [Risk section](git-workflow.md#risk): the final reversibility, blast radius, data and regulatory values                                                                                                                                                                 |
-| Copilot reviews  | Review comments from Copilot on the pull request                                                                                                                                                                                                                                                |
-| Human reviews    | Review comments and requested changes from people on merged pull requests                                                                                                                                                                                                                       |
-| Drift issues     | Issues labelled `drift` opened or closed in the window, and the closing reason                                                                                                                                                                                                                  |
+| Source           | What it reads                                                                                                                                                                                                                                                                                                                             |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Evidence section | The pull request body's [Evidence section](../../.agents/skills/orchestrate/pull-request.md#evidence-section): the findings table (reviewer, ID, severity, closure, summary), the step-ups line, the classifier block, the claims and telemetry rows other than `established` and `present`, and the reviewer cost and check passes lines |
+| Risk section     | The pull request body's [Risk section](git-workflow.md#risk): the final reversibility, blast radius, data and regulatory values                                                                                                                                                                                                           |
+| Copilot reviews  | Review comments from Copilot on the pull request                                                                                                                                                                                                                                                                                          |
+| Human reviews    | Review comments and requested changes from people on merged pull requests                                                                                                                                                                                                                                                                 |
+| Drift issues     | Issues labelled `drift` opened or closed in the window, and the closing reason                                                                                                                                                                                                                                                            |
 
 A finding is counted once per pull request by its reviewer and ID, in its latest state, however many rounds repeat it.
 
@@ -139,7 +139,9 @@ Observations are not filed as issues. They go in the run's log comment.
 
 Every run comments on the tracking issue, **Guidance retrospective log**, also labelled `guidance`. The comment names
 the window, the pull requests read, the pattern candidates and why each was kept or dropped, the issues filed or
-updated, the observations, and the follow-up results below. Its first line is a marker:
+updated, the observations, and the follow-up results below. It also records the reviewer cost totals per role and
+the check passes per commit, as input to [Revisiting the table](orchestration.md#revisiting-the-table). They are not
+defect occurrences and never produce a proposal alone. Its first line is a marker:
 
 ```text
 <!-- guidance-retrospective since=<ISO date> until=<ISO date> sha=<full sha> -->
