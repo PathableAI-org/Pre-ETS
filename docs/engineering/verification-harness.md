@@ -36,6 +36,8 @@ Evidence channels are:
 - **Assistive technology**: a manual check with a screen reader or other assistive technology.
 - **Module test**: public-interface examples, properties, or integration tests.
 - **Requirements BDD**: tagged scenarios under `tests/bdd/`.
+- **Command**: a command run at the committed head from the repository root, observed by its exit status and its
+  output. It needs no services, app, tenant or credentials, so it is the channel for what tooling does.
 
 Pick the channel that can actually observe the fact. Telemetry does not replace browser interaction for what a
 person perceives, and it does not replace module tests for durable regressions.
@@ -59,13 +61,15 @@ the behavior. Durable tests still do not assert spans, logs, or attributes. The 
 The [risk matrix](git-workflow.md#risk) scales what verification needs, and
 [Required reviewers](git-workflow.md#required-reviewers) says when the verifier runs. The row sets the minimum.
 
-| Risk                                 | Claims and `verification.md`                                                                                                                                        | Verifier                                                                                                                                                                                                                                                                             |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Loop task that requires the verifier | The task's [approved claims](#claims): numbered claims, each with its observation and channel, one per irreversible change, and the manual procedure for a feature. | One reply on the local head before the pull request opens, through [the verification loop](#the-verification-loop). Every claim must be `established` (or covered by an approved limitation: see below) and every approved telemetry row `present`, with no forbidden data observed. |
-| No behavior                          | None                                                                                                                                                                | None. Normal CI and the checks the pull request names.                                                                                                                                                                                                                               |
+| Risk                                 | Claims and `verification.md`                                                                                                                                                                                                          | Verifier                                                                                                                                                                                                                                                                             |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Loop task that requires the verifier | The task's [approved claims](#claims): numbered claims, each with its observation and channel, one per irreversible change, and the manual procedure for a feature or for tooling that adds or changes what a command or script does. | One reply on the local head before the pull request opens, through [the verification loop](#the-verification-loop). Every claim must be `established` (or covered by an approved limitation: see below) and every approved telemetry row `present`, with no forbidden data observed. |
+| No behavior                          | None                                                                                                                                                                                                                                  | None. Normal CI and the checks the pull request names.                                                                                                                                                                                                                               |
 
 Loop tasks that do not require the verifier use the check step and the other reviewers only, and need no claims beyond the
-manual procedure for a feature.
+manual procedure for a feature. Tooling that adds or changes what a command or script does is behavior and needs that
+procedure, whose steps are commands observed through the Command channel; a checker runs it and no verifier is needed.
+A refactor of tooling that changes no command's behavior needs none.
 
 For a task that carries [approved items](../../.agents/skills/orchestrate/task-file.md#task-properties), the approved claims and the manual
 procedure are the parts and sections assigned to that task. A `not established` or `blocked` result passes only with a
@@ -82,7 +86,7 @@ A claim is a statement about the running application that one observation can es
 - the **evidence channel** from [Telemetry follows verification](#telemetry-follows-verification)
 
 Every irreversible change gets one more claim, for example a migration run against seeded data and checked, or an
-exporter observed sending only allowed attributes. A feature also has a manual procedure: the steps and expected
+exporter observed sending only allowed attributes. A feature, and tooling that adds or changes what a command or script does, also has a manual procedure: the steps and expected
 observations an agent can execute, as [Principle V](../../.specify/memory/constitution.md) requires. An ID keeps its
 claim once a reply uses it; a new claim takes the next number.
 
