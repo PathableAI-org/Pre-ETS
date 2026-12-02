@@ -26,11 +26,17 @@ relays them to its person.
      [Git workflow's size rule](../../../docs/engineering/git-workflow.md#git-and-pull-request-workflow).
 2. **List what is missing.** Outcome, In scope, Exclusions and Acceptance criteria are always needed, and
    `requirements` when the work implements requirements. A task with behavior also needs what
-   [Claims](task-file.md#claims) lists: a Procedure for a feature; Claims when the predicted `required` list includes the
-   [verifier](../../../docs/engineering/git-workflow.md#required-reviewers), or a
+   [Claims](task-file.md#claims) lists, judged from the predicted output and from any
    [content signal](../../../docs/engineering/git-workflow.md#floors-and-the-classifier) it lists under `notPredicted`
-   is likely (when unsure, draft them); Plan-held items the task needs; and
-   User flows when it changes UI. With `approved-items: source`, an item the source lacks is a
+   that is likely (when unsure, draft the item):
+   - a Procedure for a feature, which a predicted UX reviewer marks as one with UI;
+   - Claims when the predicted list includes the
+     [verifier](../../../docs/engineering/git-workflow.md#required-reviewers);
+   - Plan-held items the task needs: telemetry rows when a reversibility reason names an observability module or
+     telemetry, and public signatures when one names exported package types or the architecture reviewer is predicted;
+   - User flows when it changes UI.
+
+   With `approved-items: source`, an item the source lacks is a
    [correction](../../../docs/engineering/git-workflow.md#corrections): stop and report it.
 3. **Nothing missing, nothing in your words:** set `confirmed: source` and go to step 6. There is no interview and no
    stop.

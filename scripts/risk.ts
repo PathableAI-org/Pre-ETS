@@ -107,42 +107,28 @@ export interface Prediction {
   readonly files: readonly string[]
 }
 
-const trackedEntry = (cwd: string, sha: string, path: string, config: RiskConfig): ChangedFile => {
-  const content = basename(path) === "package.json" || config.entryPoints.includes(path)
-    ? readAtSha(cwd, sha, path)
-    : undefined
-  return content === undefined
-    ? { addedLines: [], path, status: "M" }
-    : { addedLines: [], after: content, before: content, path, status: "M" }
-}
+const trackedEntry = (path: string): ChangedFile => ({ addedLines: [], path, status: "M" })
 
-const expandPattern = (
-  cwd: string,
-  sha: string,
-  tracked: readonly string[],
-  pattern: string,
-  config: RiskConfig
-): readonly ChangedFile[] => {
-  const matched = tracked.filter((path) => matchesGlob(path, pattern))
-  return matched.length === 0
-    ? [{ addedLines: [], path: pattern, status: "A" }]
-    : matched.map((path) => trackedEntry(cwd, sha, path, config))
+const expandPattern = (tracked: readonly string[], pattern: string): readonly ChangedFile[] => {
+  const directory = `${pattern.replace(/\/$/, "")}/`
+  const matched = tracked.filter((path) => matchesGlob(path, pattern) || path.startsWith(directory))
+  return matched.length === 0 ? [{ addedLines: [], path: pattern, status: "A" }] : matched.map(trackedEntry)
 }
 
 /**
  * The change set the `patterns` predict at `head`: a tracked file a pattern matches is modified with no added lines, and
- * a pattern that matches none is one added file at that path.
+ * a pattern that names a tracked directory matches every file under it, and a pattern that matches none is one added
+ * file at that path.
  */
 export const predictChangeSet = (
   cwd: string,
   head: string,
-  patterns: readonly string[],
-  config: RiskConfig
+  patterns: readonly string[]
 ): Prediction => {
   const headSha = resolveSha(cwd, head)
   const tracked = blobsAt(cwd, headSha, ".").map((blob) => blob.path)
   const entries = new Map(
-    patterns.flatMap((pattern) => expandPattern(cwd, headSha, tracked, pattern, config)).map((
+    patterns.flatMap((pattern) => expandPattern(tracked, pattern)).map((
       file
     ) => [file.path, file])
   )

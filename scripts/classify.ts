@@ -46,7 +46,7 @@ interface Options {
 type ResolvedInputs = ReturnType<typeof resolveInputs>
 
 const splitList = (values: readonly string[]): readonly string[] =>
-  values.flatMap((value) => value.split(",")).filter((item) => item !== "")
+  values.flatMap((value) => value.split(",")).map((item) => item.trim()).filter((item) => item !== "")
 
 const parseValues = () =>
   parseArgs({
@@ -84,7 +84,7 @@ const parseOptions = (): Options | undefined => {
 
 const predict = (cwd: string, { base, head, paths }: Options, inputs: ResolvedInputs): void => {
   if (base !== undefined) throw new Error("--paths and --base are mutually exclusive")
-  const prediction = predictChangeSet(cwd, head ?? "HEAD", paths, loadRiskConfig())
+  const prediction = predictChangeSet(cwd, head ?? "HEAD", paths)
   const requirements = readRequirements(cwd, prediction.changes.head, inputs.ids)
   const result = classifyRisk(prediction.changes, loadRiskConfig(), requirements, inputs.adjustments)
   process.stdout.write(formatPrediction(result, paths, prediction.files))

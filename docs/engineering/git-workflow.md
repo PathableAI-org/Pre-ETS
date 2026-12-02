@@ -57,8 +57,9 @@ floors:
 
 Before anything is built, `pnpm classify --paths <glob,...> [--head <rev>] --task <task file> [--raise <value>,...]`
 (or `--requirements <ID,...>` in place of `--task`) predicts the same output for expected paths, with no diff. Each
-pattern is expanded against the files tracked at `--head` (default `HEAD`), and a pattern that matches none is taken as
-one new file at that path, so a new `packages/*/package.json` is a new package. The output names the patterns under
+pattern, with surrounding spaces trimmed, is expanded against the files tracked at `--head` (default `HEAD`); a pattern
+that names a tracked directory matches the files under it, and a pattern that matches none is taken as one new file at
+that path, so a new `packages/*/package.json` is a new package. The output names the patterns under
 `paths` and the expanded files under `files` in place of `base`, and lists under `notPredicted` the content signals only
 a diff shows: telemetry attributes in added lines, destructive migration statements, new dependencies and new
 entry-point exports. `--paths` and `--base` are mutually exclusive. [Intake](../../.agents/skills/orchestrate/intake.md)

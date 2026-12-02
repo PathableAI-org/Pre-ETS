@@ -485,13 +485,35 @@ void describe("the classify command with --paths", () => {
     assert.equal(names(output).includes("verifier"), true)
   })
 
-  void it("gives the final list with --task", () => {
+  void it("reads the task file's requirements with --task", () => {
     const path = join(dir, "task.md")
     writeFileSync(path, taskText("PREETS-TENANT-009", "no", "none"))
-    const output = parse("--paths", "packages/frontend-services/src/session/store.ts", "--task", path)
-    assert.equal(names(output).includes("security-reviewer"), true)
+    const output = parse("--paths", "src/plain.ts", "--task", path)
+    assert.equal(output.regulatory, "PREETS-TENANT-009 (Security)")
     assert.equal(names(output).includes("verifier"), true)
     assert.equal(output.task?.path, path)
+  })
+
+  void it("trims whitespace around comma-separated paths", () => {
+    const output = parse("--paths", "src/plain.ts, packages/frontend-services/src/session/store.ts ,, ")
+    assert.deepEqual(output.files, ["packages/frontend-services/src/session/store.ts", "src/plain.ts"])
+  })
+
+  void it("expands a directory pattern to its tracked files and gives its floors", () => {
+    for (const pattern of ["packages/frontend-services/src/session", "packages/frontend-services/src/session/"]) {
+      const output = parse("--paths", pattern)
+      assert.deepEqual(output.files, [
+        "packages/frontend-services/src/session/other.ts",
+        "packages/frontend-services/src/session/store.ts"
+      ])
+      assert.equal(output.blastRadius.floor, "B3")
+    }
+  })
+
+  void it("treats a file added after --head as a new file there", () => {
+    repo.commit("later", { "late/only.ts": "export const late = 1\n" })
+    assert.deepEqual(parse("--paths", "late/*.ts").files, ["late/only.ts"])
+    assert.deepEqual(parse("--paths", "late/*.ts", "--head", "HEAD~1").files, ["late/*.ts"])
   })
 
   void it("applies --raise", () => {
