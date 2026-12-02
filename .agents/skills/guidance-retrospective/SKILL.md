@@ -86,6 +86,10 @@ For each pull request, collect into a working file in a temporary directory outs
    - From the classifier block, keep the floors and required reviewers. Take the final risk values from the pull request's Risk section.
    - From the claims and telemetry rows, keep each claim whose result is not `established` and each telemetry row not
      `present`.
+   - From `Reviewer cost:` and `Check passes:`, keep the tokens per role and round and the passes per commit. They
+     are not occurrences and never produce a proposal on their own. A section without these lines still parses: total
+     only the pull requests that carry them, and give that count and the number of `unknown` entries.
+     Keep `unknown` entries as missing, never as zero.
 2. **Copilot.** Read `repos/$R/pulls/$n/comments` and keep comments from `copilot-pull-request-reviewer[bot]` or
    `Copilot`. For each, read the replies in its thread (`in_reply_to_id`). It is a late catch only when the reply says
    it was fixed, or a later commit on the pull request changed the cited lines, and its cause falls in a category the
@@ -213,6 +217,7 @@ Then comment on the tracking issue, every run:
 
 **Window** <since> to <until> · <n> merged pull requests, <m> with an Evidence section, <k> with readable sessions
 Filed: #a · Updated: #b · Follow-ups: #c (<before> → <after>)
+Cost (<p> pull requests, <u> unknown): reviewer tokens per role <role total, ...> · check passes per commit <passes: commits, e.g. 1: 12, 2: 3, unknown: 1>
 
 | Candidate | Kind | Occurrences | Outcome                      |
 | --------- | ---- | ----------- | ---------------------------- |
@@ -223,8 +228,9 @@ Filed: #a · Updated: #b · Follow-ups: #c (<before> → <after>)
 **Open patterns since accepted changes.** <issue: count, or "None.">
 ```
 
+The cost line is input to [Revisiting the table](../../../docs/engineering/orchestration.md#revisiting-the-table).
 When no candidate survives, say `No verified patterns.` after the window line. When the window is too small, say so
-and list the pull requests read.
+and list the pull requests read; its cost line then reads `Cost: not collected (window too small)`.
 
 ### 8. Report
 
