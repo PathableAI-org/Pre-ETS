@@ -46,7 +46,7 @@ evidence-only-commit: no
   change through the caller. An empty value means the loop must not start.
 - **Sections.** Keep all eight headings, in this order; write `none` under one that does not apply. **User flows**:
   the flows a user walks, from the acceptance criteria, when the task has UI. **Claims**: numbered `V-001`…, each with
-  its observation and evidence channel, plus approved limitations. **Procedure**: steps with expected observations.
+  its observation and evidence channel, plus approved limitations. **Procedure**: steps, which may be commands, with expected observations.
   **Plan-held items**: telemetry rows, client-component reasons and new public signatures, written out or named by the
   document that holds them. [Claims](#claims) says when each is needed.
 - **Person-confirmed content only.** Reviewers read this file, so it never holds the lead's approach, file lists,
@@ -67,7 +67,8 @@ values.
   review the new commits in the next round.
 - **`no-behavior`**, default `no`. `yes`: the task adds or changes no behavior, as
   [Process by risk](../../../docs/engineering/git-workflow.md#process-by-risk) describes. The classifier reads it, and
-  the task needs none of the items under [Claims](#claims).
+  the task needs none of the items under [Claims](#claims). Tooling that adds or changes what a command or script does
+  is behavior, so it is not `yes`; a refactor of tooling that changes no command's behavior stays `yes`.
 - **`approved-items`**, default `person`. `source`: the task carries its claims, manual
   procedure and plan-held items as already approved; they may be parts of claims, some sections of a procedure, with
   approved limitations on named claims. [Claims](#claims) sets what the file then holds.
@@ -83,13 +84,15 @@ values.
 
 A task with behavior needs these in its file, confirmed with it before implementation:
 
-- for a feature, its agent-executable manual procedure ([Principle V](../../../.specify/memory/constitution.md));
+- for a feature, or for tooling that adds or changes what a command or script does, its agent-executable manual
+  procedure ([Principle V](../../../.specify/memory/constitution.md)); for tooling its steps are commands, observed
+  through the [Command channel](../../../docs/engineering/verification-harness.md#telemetry-follows-verification);
 - when the verifier is required, numbered claims, each with its observation and evidence channel, plus one per
   irreversible change, such as a migration run against seeded data and checked;
 - its plan-held items: any telemetry contract rows (signal, attributes, allowed data classes), client-component reason
   ([Principle IV](../../../.specify/memory/constitution.md)) and new public signature the task needs.
 
-A task with none of these, such as a docs or tooling change, has nothing to approve. With `approved-items: source`
+A task with none of these, such as a docs change or a refactor of tooling, has nothing to approve. With `approved-items: source`
 the file holds only what is assigned to the task: its claims or claim parts (not whole claim IDs when only a
 part is assigned), the limitations approved for them, the assigned sections of the manual procedure (not a whole
 feature procedure), and its telemetry rows and public signatures, copied or named by the document that holds them.
