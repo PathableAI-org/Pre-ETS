@@ -6,11 +6,11 @@ import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-proto"
 import { HttpInstrumentation } from "@opentelemetry/instrumentation-http"
 import { RedisInstrumentation } from "@opentelemetry/instrumentation-redis"
 import { RuntimeNodeInstrumentation } from "@opentelemetry/instrumentation-runtime-node"
-import { envDetector } from "@opentelemetry/resources"
+import { resourceAttributesEnvDetector, serviceNameEnvDetector } from "@opentelemetry/resources"
 import { BatchLogRecordProcessor, SimpleLogRecordProcessor } from "@opentelemetry/sdk-logs"
 import { PeriodicExportingMetricReader } from "@opentelemetry/sdk-metrics"
 import * as otelSdk from "@opentelemetry/sdk-node"
-import { BatchSpanProcessor, SimpleSpanProcessor } from "@opentelemetry/sdk-trace-base"
+import { BatchSpanProcessor, SimpleSpanProcessor } from "@opentelemetry/sdk-trace"
 import { Effect } from "effect"
 
 import type { ExportTiming, OtelEnabled } from "../config.js"
@@ -31,7 +31,7 @@ const exportProcessors = (timing: ExportTiming, url: SignalUrl) => {
   if (timing === "batch") {
     return {
       logRecordProcessor: new BatchLogRecordProcessor({ exporter: new OTLPLogExporter({ url: url("logs") }) }),
-      spanProcessor: new BatchSpanProcessor(new OTLPTraceExporter({ url: url("traces") }))
+      spanProcessor: new BatchSpanProcessor({ exporter: new OTLPTraceExporter({ url: url("traces") }) })
     }
   }
   const concurrencyLimit = Number.POSITIVE_INFINITY
@@ -39,7 +39,9 @@ const exportProcessors = (timing: ExportTiming, url: SignalUrl) => {
     logRecordProcessor: new SimpleLogRecordProcessor({
       exporter: new OTLPLogExporter({ concurrencyLimit, url: url("logs") })
     }),
-    spanProcessor: new SimpleSpanProcessor(new OTLPTraceExporter({ concurrencyLimit, url: url("traces") }))
+    spanProcessor: new SimpleSpanProcessor({
+      exporter: new OTLPTraceExporter({ concurrencyLimit, url: url("traces") })
+    })
   }
 }
 
@@ -76,7 +78,7 @@ export const makeNodeSdkConfiguration = (
         // `OTEL_RESOURCE_ATTRIBUTES`, and the SDK's `telemetry.sdk.*` defaults. The default host and process
         // detectors would export the hostname, OS account, and command line. An explicit list also overrides
         // `OTEL_NODE_RESOURCE_DETECTORS`.
-        resourceDetectors: [envDetector],
+        resourceDetectors: [resourceAttributesEnvDetector, serviceNameEnvDetector],
         spanProcessors: [spanProcessor]
       }).start()
       return {

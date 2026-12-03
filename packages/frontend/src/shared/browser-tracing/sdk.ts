@@ -1,13 +1,23 @@
 import type { Span } from "@opentelemetry/api"
 import type { BrowserTracingConfig } from "@pathableai/pre-ets-frontend-services"
 
+import { context, propagation, trace } from "@opentelemetry/api"
+import {
+  type FetchCustomAttributeFunction,
+  FetchInstrumentation
+} from "@opentelemetry/browser-instrumentation/experimental/fetch"
+import { W3CTraceContextPropagator } from "@opentelemetry/core"
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http"
 import { registerInstrumentations } from "@opentelemetry/instrumentation"
 import { DocumentLoadInstrumentation } from "@opentelemetry/instrumentation-document-load"
-import { type FetchCustomAttributeFunction, FetchInstrumentation } from "@opentelemetry/instrumentation-fetch"
 import { defaultResource, resourceFromAttributes } from "@opentelemetry/resources"
-import { BatchSpanProcessor, SimpleSpanProcessor, type SpanProcessor } from "@opentelemetry/sdk-trace-base"
-import { WebTracerProvider } from "@opentelemetry/sdk-trace-web"
+import {
+  BatchSpanProcessor,
+  SimpleSpanProcessor,
+  type SpanProcessor,
+  StackContextManager,
+  TracerProvider
+} from "@opentelemetry/sdk-trace"
 
 import { filterExport } from "./export-filter.ts"
 import { type Fact, type FactScope, recordFact, replayFacts } from "./facts.ts"
@@ -51,11 +61,11 @@ const causedRequest = (input: RequestInfo | URL, init: RequestInit | undefined):
  */
 const spanProcessor = (config: BrowserTracingConfig, traceUrl: string): SpanProcessor => {
   if (config.exportTiming === "batch") {
-    return new BatchSpanProcessor(filterExport(new OTLPTraceExporter({ url: traceUrl })))
+    return new BatchSpanProcessor({ exporter: filterExport(new OTLPTraceExporter({ url: traceUrl })) })
   }
-  return new SimpleSpanProcessor(
-    filterExport(new OTLPTraceExporter({ concurrencyLimit: Number.POSITIVE_INFINITY, url: traceUrl }))
-  )
+  return new SimpleSpanProcessor({
+    exporter: filterExport(new OTLPTraceExporter({ concurrencyLimit: Number.POSITIVE_INFINITY, url: traceUrl }))
+  })
 }
 
 /**
@@ -66,7 +76,7 @@ const spanProcessor = (config: BrowserTracingConfig, traceUrl: string): SpanProc
  */
 export function startSdk(config: BrowserTracingConfig, startup: SdkStartup): (fact: Fact) => FactScope {
   const traceUrl = new URL("v1/traces", config.endpoint).href
-  const provider = new WebTracerProvider({
+  const provider = new TracerProvider({
     // The default resource contributes only `telemetry.sdk.*` (language `webjs`); the service values replace its name.
     resource: defaultResource().merge(resourceFromAttributes({
       "service.instance.id": config.serviceInstanceId,
@@ -75,11 +85,18 @@ export function startSdk(config: BrowserTracingConfig, startup: SdkStartup): (fa
     })),
     spanProcessors: [spanProcessor(config, traceUrl)]
   })
-  provider.register()
+  // `sdk-trace` has no `register()`: install what `WebTracerProvider.register()` did, the global provider, the
+  // synchronous stack context manager and the W3C `traceparent` propagator.
+  trace.setGlobalTracerProvider(provider)
+  context.setGlobalContextManager(new StackContextManager().enable())
+  propagation.setGlobalPropagator(new W3CTraceContextPropagator())
+  // The browser fetch instrumentation is enabled directly; it does not take part in `registerInstrumentations`.
+  // `propagateTraceHeaderCorsUrls` stays unset, so only same-origin requests carry `traceparent` (D6).
+  new FetchInstrumentation({ applyCustomAttributesOnSpan: fetchOutcome, ignoreUrls: [traceUrl] }).enable({
+    tracerProvider: provider
+  })
   registerInstrumentations({
     instrumentations: [
-      // `propagateTraceHeaderCorsUrls` stays unset, so only same-origin requests carry `traceparent` (D6).
-      new FetchInstrumentation({ applyCustomAttributesOnSpan: fetchOutcome, ignoreUrls: [traceUrl] }),
       new DocumentLoadInstrumentation({
         applyCustomAttributesOnSpan: { documentFetch: outcome("fetched"), documentLoad: outcome("loaded") },
         ignorePerformancePaintEvents: true
