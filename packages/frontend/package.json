@@ -34,7 +34,7 @@
     "server-only": "0.0.1"
   },
   "devDependencies": {
-    "@fast-check/vitest": "0.6.0",
+    "@fast-check/vitest": "0.6.1",
     "@next/eslint-plugin-next": "16.4.6",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
