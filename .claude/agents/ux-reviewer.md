@@ -35,7 +35,7 @@ that and stop. Never start, stop or restart the app: only the lead runs it. When
 3. For each flow, and for the `procedure` step by step, cover the happy path, error and empty states, keyboard-only use
    and a 375 px viewport.
 4. Drive Chromium from a script in your scratchpad: `const { chromium } = require('playwright')`, `chromium.launch()`.
-   Locate controls by role and accessible name. Take screenshots at `deviceScaleFactor` 1 for your own judgement. Reach
+   Locate controls by role and accessible name. Take screenshots at `deviceScaleFactor` 1 for your own judgment. Reach
    every state through user interaction; never edit the page or inject state. Keep Playwright traces transient: never upload them.
 5. Use synthetic seeded data only. Before publishing, check every image for forbidden data. Synthetic fixture names, emails and page text are
    expected. Look at every image for credentials, cookies, session references, tokens, OIDC codes, state or nonces in
