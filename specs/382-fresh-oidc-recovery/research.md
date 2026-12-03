@@ -133,7 +133,7 @@ carries the raw `auth_time`, subject, or any token, code, state, nonce, or PKCE 
 **Decision**: `TrustedIdentity` becomes `{ issuer, subject, tenantAlias }`.
 
 **Rationale**: After D1 the only consumer, the callback adapter, does not read the authentication time. Keeping it
-would invite a second freshness judgement elsewhere.
+would invite a second freshness judgment elsewhere.
 
 ### D8 — Establishment and its telemetry are unchanged
 
