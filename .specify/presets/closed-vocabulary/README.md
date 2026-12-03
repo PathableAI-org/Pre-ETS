@@ -63,7 +63,7 @@ zero reads as "clean."
 
 **It warns, it does not gate.** Two declarations that enumerate differently may be a
 defect, or may be two legitimately different sets that share a name. The pass cannot
-tell those apart, and halting work on something that needs human judgement costs more
+tell those apart, and halting work on something that needs human judgment costs more
 than it saves.
 
 ## Install
