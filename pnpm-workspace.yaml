@@ -4,40 +4,37 @@ packages:
 # One reviewed Effect dependency set shared by every importer.
 catalogs:
   effect:
-    "@effect/opentelemetry": "4.1.7"
-    "@effect/platform-node": "4.1.7"
-    "@effect/vitest": "4.1.7"
-    effect: "4.1.7"
+    "@effect/opentelemetry": "4.2.0"
+    "@effect/platform-node": "4.2.0"
+    "@effect/vitest": "4.2.0"
+    effect: "4.2.0"
 
   # Every @opentelemetry/* version, server and browser, inside the @effect/opentelemetry
   # peer ranges, so each package resolves to one deduplicated version.
   opentelemetry:
-    "@opentelemetry/api": "1.9.1"
-    "@opentelemetry/api-logs": "0.223.0"
-    "@opentelemetry/core": "2.12.0"
-    "@opentelemetry/exporter-logs-otlp-proto": "0.223.0"
-    "@opentelemetry/exporter-metrics-otlp-proto": "0.223.0"
-    "@opentelemetry/exporter-trace-otlp-http": "0.223.0"
-    "@opentelemetry/exporter-trace-otlp-proto": "0.223.0"
-    "@opentelemetry/instrumentation": "0.223.0"
-    "@opentelemetry/instrumentation-document-load": "0.68.0"
-    "@opentelemetry/instrumentation-fetch": "0.223.0"
-    "@opentelemetry/instrumentation-http": "0.223.0"
-    "@opentelemetry/instrumentation-redis": "0.36.0"
-    "@opentelemetry/instrumentation-runtime-node": "0.36.0"
-    "@opentelemetry/resources": "2.12.0"
-    "@opentelemetry/sdk-logs": "0.223.0"
-    "@opentelemetry/sdk-metrics": "2.12.0"
-    "@opentelemetry/sdk-node": "0.223.0"
-    "@opentelemetry/sdk-trace-base": "2.12.0"
-    "@opentelemetry/sdk-trace-node": "2.12.0"
-    "@opentelemetry/sdk-trace-web": "2.12.0"
-    "@opentelemetry/semantic-conventions": "1.43.0"
+    "@opentelemetry/api": ">=1.10.0 <2.0.0"
+    "@opentelemetry/browser-instrumentation": ">=0.13.0 <1.0.0"
+    "@opentelemetry/core": ">=3.0.0 <4.0.0"
+    "@opentelemetry/exporter-logs-otlp-proto": ">=0.301.0 <0.400.0"
+    "@opentelemetry/exporter-metrics-otlp-proto": ">=0.301.0 <0.400.0"
+    "@opentelemetry/exporter-trace-otlp-http": ">=0.301.0 <0.400.0"
+    "@opentelemetry/exporter-trace-otlp-proto": ">=0.301.0 <0.400.0"
+    "@opentelemetry/instrumentation": ">=0.301.0 <0.400.0"
+    "@opentelemetry/instrumentation-document-load": ">=0.70.0 <0.100.0"
+    "@opentelemetry/instrumentation-http": ">=0.301.0 <0.400.0"
+    "@opentelemetry/instrumentation-redis": ">=0.73.0 <0.100.0"
+    "@opentelemetry/instrumentation-runtime-node": ">=0.38.0 <0.100.0"
+    "@opentelemetry/resources": ">=3.0.0 <4.0.0"
+    "@opentelemetry/sdk-logs": ">=3.0.0 <4.0.0"
+    "@opentelemetry/sdk-metrics": ">=3.0.0 <4.0.0"
+    "@opentelemetry/sdk-node": ">=0.301.0 <0.400.0"
+    "@opentelemetry/sdk-trace": ">=3.0.0 <4.0.0"
+    "@opentelemetry/semantic-conventions": ">=1.33.0 <2.0.0"
 
 # This published range admits incompatible shared-platform peer requirements.
 # Restrict the Node parent to its matching published implementation.
 overrides:
-  "@effect/platform-node>@effect/platform-node-shared": "4.1.7"
+  "@effect/platform-node>@effect/platform-node-shared": "4.2.0"
 
 # Enforce the same one-day cooldown locally and in CI.
 minimumReleaseAge: 1440

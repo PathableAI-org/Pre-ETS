@@ -1,5 +1,5 @@
 import type { Attributes } from "@opentelemetry/api"
-import type { ReadableSpan, SpanExporter } from "@opentelemetry/sdk-trace-base"
+import type { ReadableSpan, SpanExporter } from "@opentelemetry/sdk-trace"
 
 import { ExportResultCode } from "@opentelemetry/core"
 

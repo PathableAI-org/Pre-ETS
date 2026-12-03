@@ -1,5 +1,5 @@
 import type { Attributes, Context } from "@opentelemetry/api"
-import type { ReadableSpan, Span, SpanProcessor } from "@opentelemetry/sdk-trace-base"
+import type { ReadableSpan, Span, SpanProcessor } from "@opentelemetry/sdk-trace"
 
 /**
  * Attributes whose value is, or contains, a URL or request target that may carry a query string. Next.js copies
