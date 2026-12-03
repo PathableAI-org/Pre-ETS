@@ -356,7 +356,7 @@ declarations recognised     how many yielded an enumeration this pass could pars
 
 **The unit of `inspected` is the non-empty line, and it is fixed.** Not sentences, not
 fragments that look like candidates. The figure exists so a zero is not read as a clean
-corpus, and only a denominator anyone can recount without judgement can serve as a floor.
+corpus, and only a denominator anyone can recount without judgment can serve as a floor.
 A denominator that depends on what the reader considers a candidate can be argued with,
 and a figure that can be argued with bounds nothing. It reads low — most lines could
 never carry a declaration — and that is correct: the low number is the honest one.
@@ -380,8 +380,8 @@ about what the instrument looked at, wearing the costume of a claim about the sy
 Two declarations that enumerate differently may be a defect, or may be two
 legitimately different sets that happen to share a name — one section intending a
 subset of another, two lifecycle stages with different admissible states. This pass
-cannot tell those apart. Distinguishing them needs human judgement, and halting work
-on something that needs judgement costs more than it saves.
+cannot tell those apart. Distinguishing them needs human judgment, and halting work
+on something that needs judgment costs more than it saves.
 
 Report it, put the evidence next to it, and continue.
 
