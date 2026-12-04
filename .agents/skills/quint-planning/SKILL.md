@@ -1,6 +1,6 @@
 ---
 name: quint-planning
-description: Pre-ETS conventions for Quint models and where they override the vendored quint-lang, quint-modeling and quint-verification skills. Use before writing, changing, reviewing or checking a Quint model in this repository, or a `.qnt` file under docs/models.
+description: Pre-ETS conventions for Quint models and where they override the vendored quint-lang, quint-modeling and quint-verification skills. Use before writing, changing, reviewing or checking a Quint model in this repository, or a `.qnt` file under docs/spec.
 ---
 
 # Quint planning in Pre-ETS
@@ -32,8 +32,9 @@ The vendored skills are pinned at v0.35.0 and kept unmodified so `gh skill updat
 
 ## Layout
 
-- One durable model per component, in `docs/models/<component>/`: plain `.qnt` files plus a `README.md` saying what
-  the model covers, what it leaves out, and which requirements it cites. Literate specs are deferred.
+- Models live in [`docs/spec`](../../../docs/spec/README.md), one durable model per component: `<component>.qnt`, or a
+  `<component>/` folder of plain `.qnt` files when one file is not enough. The model says what it covers, what it leaves
+  out and which requirements it cites, in its header comment or the folder's `README.md`. Literate specs are deferred.
 - **L0** translates the component's requirements into Quint and nothing more: every property cites a requirement, and
   L0 adds no design.
 - **L1** is the technical design. It maps its state to L0's, and L0's invariants are checked on L1.
