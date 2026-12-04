@@ -6,7 +6,8 @@ description: Pre-ETS conventions for Quint models and where they override the ve
 # Quint planning in Pre-ETS
 
 **Provisional.** This skill records a time-boxed experiment (started 2026-12-02, about two weeks). Its decisions hold
-until the experiment's go/no-go; until then Quint has no CI gate and no other repository guidance changes for it.
+until the experiment's go/no-go; until then Quint has no CI gate, and the only other guidance for it is the
+[`docs/spec`](../../../docs/spec/AGENTS.md) folder's and the root `AGENTS.md` pointer to it.
 
 A Quint model here is a **planning instrument**: the behavioural technical plan that sits between an accepted
 requirement in [`docs/requirements`](../../../docs/requirements/README.md) and the code agents write from it. The

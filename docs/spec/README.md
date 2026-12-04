@@ -42,7 +42,12 @@ Run the Quint CLI through pnpm, at the version the
 ```sh
 pnpm dlx @informalsystems/quint@0.35.0 typecheck docs/spec/server.qnt
 pnpm dlx @informalsystems/quint@0.35.0 run docs/spec/server.qnt
+pnpm dlx @informalsystems/quint@0.35.0 run docs/spec/server.qnt --observation allAnswered
 ```
+
+`run` fails when an invariant breaks, but it only reports an observation that no trace reaches. With
+`--observation`, `run` fails when no trace reaches the named observation, and stops at the first trace that does, so
+run it apart from the invariant check.
 
 The `quint-planning` skill owns the conventions for writing and reviewing models: layout, traceability, names and
 roles. [`AGENTS.md`](AGENTS.md) points agents to it.
