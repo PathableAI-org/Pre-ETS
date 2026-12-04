@@ -57,4 +57,7 @@ module server {
 
   // technical: some trace reaches a state where every request so far has a response.
   observation allAnswered = received.size() > 0 and responded == received
+
+  // A request that arrives and is answered leaves nothing unanswered.
+  run answeredTest = init.then(receiveRequest).then(sendResponse).expect(responded == received)
 }

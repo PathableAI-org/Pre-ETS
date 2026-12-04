@@ -46,6 +46,7 @@ jobs:
               - 'dprint*'
             code:
               - 'packages/**'
+              - 'docs/spec/**'
               - 'tests/**'
               - '*.js'
               - '*.mjs'

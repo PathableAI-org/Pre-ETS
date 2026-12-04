@@ -12,6 +12,7 @@
   ],
   "ignorePatterns": [
     "packages/**",
+    "docs/spec/**",
     "**/dist/**",
     "**/build/**",
     "**/coverage/**",

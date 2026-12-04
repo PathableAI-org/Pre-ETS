@@ -36,13 +36,19 @@ detail.
 
 ## Working with the models
 
-Run the Quint CLI through pnpm, at the version the
+Run every gate on every model, as CI does, from the repository root. It needs JDK 21 or later:
+
+```sh
+pnpm --filter @pathableai/pre-ets-spec check
+```
+
+Run one Quint command through the workspace, at the version the
 [`quint-planning`](../../.agents/skills/quint-planning/SKILL.md#tooling) skill pins:
 
 ```sh
-pnpm dlx @informalsystems/quint@0.35.0 typecheck docs/spec/server.qnt
-pnpm dlx @informalsystems/quint@0.35.0 run docs/spec/server.qnt
-pnpm dlx @informalsystems/quint@0.35.0 run docs/spec/server.qnt --observation allAnswered
+pnpm --filter @pathableai/pre-ets-spec exec quint typecheck server.qnt
+pnpm --filter @pathableai/pre-ets-spec exec quint run server.qnt
+pnpm --filter @pathableai/pre-ets-spec exec quint run server.qnt --observation allAnswered
 ```
 
 `run` fails when an invariant breaks, but it only reports an observation that no trace reaches. With

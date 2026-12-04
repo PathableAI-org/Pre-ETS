@@ -1,0 +1,19 @@
+{
+  "name": "@pathableai/pre-ets-spec",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/check.ts && node --test \"test/*.test.ts\"",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint . --max-warnings=0",
+    "lint:fix": "eslint . --max-warnings=0 --fix",
+    "format:check": "dprint check",
+    "format:write": "dprint fmt",
+    "fallow:health": "fallow health --complexity",
+    "fallow:unused": "fallow dead-code",
+    "fallow:audit": "fallow audit --gate new-only --gate-marker spec"
+  },
+  "devDependencies": {
+    "@informalsystems/quint": "0.35.0"
+  }
+}

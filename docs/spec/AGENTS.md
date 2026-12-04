@@ -9,3 +9,5 @@ how it differs from [`docs/requirements`](../requirements/README.md).
   or ask a person to change the plan.
 - A model that fails to typecheck, or an invariant a run breaks, is a planning gap: handle it as the skill's Gaps
   section sets, and never weaken the model or the invariant to make the check pass.
+- This folder is the pnpm workspace `@pathableai/pre-ets-spec`. Run `pnpm --filter @pathableai/pre-ets-spec check`
+  before committing a model change; every gate must pass, and CI runs the same command.

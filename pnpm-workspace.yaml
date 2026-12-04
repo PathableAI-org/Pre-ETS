@@ -1,5 +1,6 @@
 packages:
   - "packages/*"
+  - "docs/spec"
 
 # One reviewed Effect dependency set shared by every importer.
 catalogs:
