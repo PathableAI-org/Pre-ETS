@@ -25,14 +25,31 @@ export const runQuintWithTimeout = (args: readonly string[], seconds: number): P
     }
     child.stdout.on("data", collect)
     child.stderr.on("data", collect)
+    const killGroup = (): void => {
+      if (child.pid !== undefined) {
+        try {
+          process.kill(-child.pid, "SIGKILL")
+        } catch {
+          // The group already ended.
+        }
+      }
+    }
+    const onSignal = (signal: NodeJS.Signals): void => {
+      killGroup()
+      process.exit(signal === "SIGINT" ? 130 : 143)
+    }
+    process.on("SIGINT", onSignal)
+    process.on("SIGTERM", onSignal)
+    process.on("exit", killGroup)
     const timer = setTimeout(() => {
       timedOut = true
-      if (child.pid !== undefined) {
-        process.kill(-child.pid, "SIGKILL")
-      }
+      killGroup()
     }, seconds * 1000)
     child.on("close", (status) => {
       clearTimeout(timer)
+      process.off("SIGINT", onSignal)
+      process.off("SIGTERM", onSignal)
+      process.off("exit", killGroup)
       resolvePromise({ output, status, timedOut })
     })
   })

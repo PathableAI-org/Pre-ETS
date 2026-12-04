@@ -36,14 +36,14 @@ detail.
 
 ## Working with the models
 
-Run every gate on every model, as CI does, from the repository root. It needs JDK 21 or later:
+Run every gate on every model, as CI does, from the repository root:
 
 ```sh
 pnpm --filter @pathableai/pre-ets-spec check
 ```
 
-Run one Quint command through the workspace, at the version the
-[`quint-planning`](../../.agents/skills/quint-planning/SKILL.md#tooling) skill pins:
+Run one Quint command through the workspace, at the version it pins (see the
+[`quint-planning`](../../.agents/skills/quint-planning/SKILL.md#tooling) skill):
 
 ```sh
 pnpm --filter @pathableai/pre-ets-spec exec quint typecheck server.qnt

@@ -108,7 +108,7 @@ From the repository root, run:
 
 - `pnpm check:unused` — dead code, dependency hygiene, cycles, and boundary findings for every scope. The workspace script is `fallow:unused` (`fallow dead-code`).
 - `pnpm check:health` — functions over the complexity ceilings for every scope. The workspace script is `fallow:health` (`fallow health --complexity`).
-- `pnpm check:changes` — changed-file audit for every scope. Each workspace script is `fallow audit --gate new-only` with its own gate marker (`root`, `frontend`, `frontend-services`, `backend`, `domain`, or `spec`).
+- `pnpm check:changes` — changed-file audit for every scope. Each workspace script is `fallow audit --gate new-only` with its own gate marker (`root`, `frontend`, `frontend-services`, `backend`, or `domain`).
 
 `check:unused` and `check:health` examine each whole scope. `check:changes` fails on findings the
 changeset introduced and reports inherited findings without failing on them. Set

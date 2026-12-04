@@ -77,8 +77,7 @@ changed requirement. A model with an open question does not merge.
 ## Gates
 
 `pnpm --filter @pathableai/pre-ets-spec check` runs every gate, locally and in the `ci-spec` workflow on every pull
-request. A failure is a planning gap: handle it as [Gaps](#gaps) sets, and never weaken the model or a property to
-pass.
+request. A failure is a planning gap ([Gaps](#gaps)).
 
 - `quint typecheck` on every `.qnt` file.
 - On each entry module: `quint run` with a fixed seed and fixed `--max-samples` and `--max-steps`; one
@@ -109,8 +108,8 @@ domain events use the words of the requirement's Observability obligations. Mode
 
 ## Tooling
 
-- `docs/spec` is the private pnpm workspace `@pathableai/pre-ets-spec`. It pins `@informalsystems/quint` 0.35.0 as an
-  exact dev dependency: run Quint as `pnpm --filter @pathableai/pre-ets-spec exec quint <command>`, never globally.
+- `docs/spec` is the private pnpm workspace `@pathableai/pre-ets-spec`. Its `package.json` pins `@informalsystems/quint`
+  as an exact dev dependency: run Quint as `pnpm --filter @pathableai/pre-ets-spec exec quint <command>`, never globally.
 - JDK 21 or later is required: `check` fails without it and never skips TLC. TLC runs from the Apalache distribution
   that Quint downloads to `~/.quint` on first use.
 - Report a simulation honestly: "no counterexample in N traces, max-steps M, seed S", never "proved".

@@ -1,8 +1,9 @@
 import assert from "node:assert/strict"
-import { spawnSync } from "node:child_process"
+import { spawn, spawnSync } from "node:child_process"
 import { copyFileSync, rmSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 import { describe, it } from "node:test"
+import { setTimeout as sleep } from "node:timers/promises"
 
 const workspace = resolve(dirname(import.meta.filename), "..")
 const fixtures = join(workspace, "test/fixtures")
@@ -33,6 +34,7 @@ const failing: readonly (readonly [string, RegExp])[] = [
   ["failing_test", /FAIL test \S+failing_test\.qnt: /],
   ["missing_citation", /FAIL lint \S+: property nonNegative has no citation or technical tag/],
   ["unknown_requirement", /FAIL lint \S+: unknown requirement PREETS-FIXTURE-999/],
+  ["technical_word", /FAIL lint \S+: property nonNegative has no citation or technical tag/],
   ["orphan_file", /FAIL lint \S+lib\/extra\.qnt: orphan file/],
   ["free_const", /FAIL lint \S+free_const\.qnt: free const Limit in entry/],
   ["tlc_timeout", /FAIL verify \S+tlc_timeout\.qnt: verify timed out after 1s/]
@@ -63,5 +65,56 @@ void describe("check on committed failing fixtures", () => {
     } finally {
       rmSync(probe)
     }
+  })
+
+  void it("a reference-style requirement link into the spec fails", () => {
+    expectFailure(
+      "ref_link",
+      /FAIL lint \S+PREETS-FIXTURE-001\.md: requirement links into docs\/spec/,
+      join(fixtures, "ref_link/requirements")
+    )
+  })
+
+  void it("a parameterised module instantiated by the main module passes the free-const lint", () => {
+    const { output } = runCheck(join(fixtures, "entry_param"), sharedRequirements)
+    assert.match(output, /PASS lint /)
+    assert.doesNotMatch(output, /free const/)
+  })
+
+  void it("SIGINT during verify leaves no process from the run", async () => {
+    const child = spawn("node", [
+      join(workspace, "scripts/check.ts"),
+      "--root",
+      join(fixtures, "tlc_slow"),
+      "--requirements",
+      sharedRequirements
+    ], { stdio: "ignore" })
+    const closed = new Promise<null | number>((done) => child.on("close", done))
+    const running = (): string =>
+      spawnSync("pgrep", ["-f", "quint.* verify .*tlc_slow"], { encoding: "utf8" }).stdout.trim()
+    const deadline = Date.now() + 60_000
+    while (running() === "" && Date.now() < deadline) {
+      await sleep(200)
+    }
+    await sleep(5000)
+    const before = running()
+    assert.notEqual(before, "", "verify never started")
+    child.kill("SIGINT")
+    const status = await closed
+    assert.notEqual(status, 0)
+    const survivors = (): string =>
+      spawnSync("pgrep", ["-f", "quint.* verify .*tlc_slow\\.qnt|quint-tlc-"], { encoding: "utf8" }).stdout.trim()
+    const settle = Date.now() + 5000
+    while (survivors() !== "" && Date.now() < settle) {
+      await sleep(200)
+    }
+    const after = survivors()
+    assert.equal(
+      after,
+      "",
+      `surviving processes: ${
+        spawnSync("ps", ["-o", "pid,ppid,stat,command", "-p", after.split("\n").join(",")], { encoding: "utf8" }).stdout
+      }`
+    )
   })
 })

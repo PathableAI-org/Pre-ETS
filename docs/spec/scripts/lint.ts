@@ -30,7 +30,7 @@ const findingsForProperty = (
 ): readonly GateResult[] => {
   const cited = citedIds(comments)
   if (cited.length === 0) {
-    return /\btechnical\b/.test(comments)
+    return /^\s*\/\/\s*technical\b/m.test(comments)
       ? []
       : [fail("lint", file, `property ${name} has no citation or technical tag`)]
   }
@@ -51,20 +51,38 @@ const isInside = (parent: string, child: string): boolean => {
 }
 
 const linkPattern = /\]\(([^)\s]+)\)/g
+const referencePattern = /^\s*\[[^\]]+\]:\s*(\S+)/gm
 
 const isLocal = (target: string): boolean => !/^[a-z][a-z0-9+.-]*:/i.test(target)
 
 const linksIntoSpec = (markdown: string, specRoot: string, target: string): boolean =>
   target.includes("docs/spec") || (isLocal(target) && isInside(specRoot, resolve(dirname(markdown), target)))
 
+const matchTargets = (text: string): readonly RegExpExecArray[] => [
+  ...text.matchAll(linkPattern),
+  ...text.matchAll(referencePattern)
+]
+
 const reverseLinks = (markdown: string, specRoot: string): readonly GateResult[] =>
-  [...readFileSync(markdown, "utf8").matchAll(linkPattern)]
+  [...matchTargets(readFileSync(markdown, "utf8"))]
     .map((match) => (match[1] ?? "").split("#")[0] ?? "")
     .filter((target) => linksIntoSpec(markdown, specRoot, target))
     .map(() => fail("lint", markdown, "requirement links into docs/spec"))
 
+const moduleBlocks = (text: string): readonly (readonly [string, string])[] => {
+  const starts = [...text.matchAll(/^module\s+(\w+)/gm)]
+  return starts.map((match, index) => [match[1] ?? "", text.slice(match.index, starts[index + 1]?.index)] as const)
+}
+
+/** The main module: named after the file, else the only module in the file. */
+const mainModule = (entry: string, text: string): string => {
+  const blocks = moduleBlocks(text)
+  const named = blocks.filter(([name]) => name === basename(entry, ".qnt"))
+  return (named.length > 0 ? named : blocks.slice(0, blocks.length === 1 ? 1 : 0)).map(([, body]) => body).join("")
+}
+
 const entryFindings = (entry: string): readonly GateResult[] =>
-  [...readFileSync(entry, "utf8").matchAll(/^\s*const\s+(\w+)/gm)].map((match) =>
+  [...mainModule(entry, readFileSync(entry, "utf8")).matchAll(/^\s*const\s+(\w+)/gm)].map((match) =>
     fail("lint", entry, `free const ${match[1] ?? ""} in entry`)
   )
 

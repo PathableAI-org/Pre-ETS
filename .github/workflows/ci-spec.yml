@@ -38,6 +38,6 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.quint
-          key: quint-0.35.0-apalache-0.62.4
+          key: quint-${{ hashFiles('docs/spec/package.json') }}
       - name: Check the specifications
         run: pnpm --filter @pathableai/pre-ets-spec check
