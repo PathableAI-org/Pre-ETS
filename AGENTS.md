@@ -13,6 +13,7 @@ file too, so the repository keeps no separate Cursor rules. Each workspace's `AG
 - Planning, implementing, or verifying a feature: [Verification harness](docs/engineering/verification-harness.md); why: [principles](docs/engineering/verification-principles.md)
 - Code review; drift review; guidance retrospective: [Code review](docs/engineering/code-review.md); [drift review](docs/engineering/drift-review.md); [retrospective](docs/engineering/guidance-retrospective.md)
 - Tests; requirements BDD: [Testing as evidence](docs/engineering/testing/README.md); [requirements BDD](docs/engineering/testing/requirements-bdd.md)
+- Technical specification in Quint: [docs/spec](docs/spec/README.md); the `quint-planning` skill
 - Requirements; delivery planning and issues: [Durable requirements](docs/requirements/README.md); [delivery planning](docs/delivery/README.md)
 - Domain terms: the root `GLOSSARY.md`; the `domain-modeling` skill
 - Effect code: [Effect guidance](docs/engineering/effect-guidance.md)

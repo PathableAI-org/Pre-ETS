@@ -1,0 +1,53 @@
+# Technical specification
+
+This folder holds the technical specification of Pre-ETS, written in [Quint](https://quint-lang.org). It describes how
+the system should behave: its states, the steps that change them and the properties that must always hold.
+
+## How it differs from requirements
+
+[`docs/requirements`](../requirements/README.md) holds external requirements: business requirements, regulatory
+requirements and product definitions. They say what a user, API client, operator or auditor can expect.
+
+This folder holds the system's technical behavior: the design that satisfies those requirements. A requirement says
+_what_ must be true; a model here says _how_ the system's behavior makes it true, without fixing the code that
+implements it. Requirements never link here; a model cites the requirements it satisfies.
+
+## Desired state, not current state
+
+Like a requirement, a model describes the system we intend to build, not the one that exists today. A model may cover
+behavior that no code implements yet, and the code is not evidence that a model is right.
+
+## Quint as a planning tool
+
+We use Quint to plan, not to verify or test the implementation. Writing a model forces a plan to be precise, and the
+tools check the plan itself:
+
+- a model that does not typecheck describes a plan that does not hang together;
+- an invariant that a run or a check breaks shows a case the plan has not handled.
+
+Either result means we have not thought the plan through yet. We fix the plan, and the model with it, before anyone
+writes code from it. We believe that checking the plan this way makes planning clearer, apart from any implementation
+detail.
+
+## What is here
+
+- [`server.qnt`](server.qnt): the request and response cycle at its highest level. It is a placeholder that gives the
+  folder's tooling and CI something to run against.
+
+## Working with the models
+
+Run the Quint CLI through pnpm, at the version the
+[`quint-planning`](../../.agents/skills/quint-planning/SKILL.md#tooling) skill pins:
+
+```sh
+pnpm dlx @informalsystems/quint@0.35.0 typecheck docs/spec/server.qnt
+pnpm dlx @informalsystems/quint@0.35.0 run docs/spec/server.qnt
+pnpm dlx @informalsystems/quint@0.35.0 run docs/spec/server.qnt --observation allAnswered
+```
+
+`run` fails when an invariant breaks, but it only reports an observation that no trace reaches. With
+`--observation`, `run` fails when no trace reaches the named observation, and stops at the first trace that does, so
+run it apart from the invariant check.
+
+The `quint-planning` skill owns the conventions for writing and reviewing models: layout, traceability, names and
+roles. [`AGENTS.md`](AGENTS.md) points agents to it.
