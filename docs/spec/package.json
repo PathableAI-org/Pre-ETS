@@ -1,0 +1,14 @@
+{
+  "name": "@pathableai/pre-ets-spec",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/check.ts && node --test \"test/*.test.ts\"",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint . --max-warnings=0",
+    "lint:fix": "eslint . --max-warnings=0 --fix"
+  },
+  "devDependencies": {
+    "@informalsystems/quint": "0.35.0"
+  }
+}
