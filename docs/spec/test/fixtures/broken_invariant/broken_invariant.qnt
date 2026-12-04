@@ -12,6 +12,6 @@ module broken_invariant {
 
   action step = any { inc, stay }
 
-  // PREETS-FIXTURE-001 AC1
+  // technical: the counter stays below two; broken on purpose.
   invariant belowTwo = c < 2
 }

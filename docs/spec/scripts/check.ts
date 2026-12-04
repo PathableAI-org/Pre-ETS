@@ -37,8 +37,10 @@ const emit = (result: GateResult): GateResult => {
 }
 
 const gateEntries = async (root: string, files: readonly string[], results: GateResult[]): Promise<void> => {
-  const failedFiles = new Set(results.filter(isFailure).map((result) => result.path))
-  for (const entry of files.filter((file) => isEntry(root, file) && !failedFiles.has(file))) {
+  const failedTypecheck = new Set(
+    results.filter((result) => isFailure(result) && result.gate === "typecheck").map((result) => result.path)
+  )
+  for (const entry of files.filter((file) => isEntry(root, file) && !failedTypecheck.has(file))) {
     results.push(...(await checkEntry(entry)).map(emit))
   }
 }

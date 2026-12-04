@@ -59,7 +59,7 @@ void describe("check on committed failing fixtures", () => {
     const probe = join(workspace, "broken_probe.qnt")
     copyFileSync(join(fixtures, "broken_invariant/broken_invariant.qnt"), probe)
     try {
-      const { output, status } = runCheck(workspace, sharedRequirements)
+      const { output, status } = runCheck(workspace, join(workspace, "../requirements"))
       assert.notEqual(status, 0, output)
       assert.match(output, /FAIL run \S+broken_probe\.qnt: invariant belowTwo violated/)
     } finally {
