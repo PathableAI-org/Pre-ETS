@@ -1,7 +1,7 @@
-import { readdirSync, readFileSync } from "node:fs"
-import { basename, dirname, join, relative, resolve } from "node:path"
+import { readFileSync } from "node:fs"
+import { basename, dirname, relative, resolve } from "node:path"
 
-import { isEntry, reachableFrom } from "./discover.ts"
+import { findFiles, isEntry, reachableFrom } from "./discover.ts"
 import { fail, type GateResult, pass } from "./report.ts"
 
 const propertyPattern = /^\s*(?:invariant|observation)\s+(\w+)/
@@ -17,14 +17,7 @@ const commentsAbove = (lines: readonly string[], index: number): string => {
   return lines.slice(start, index).join("\n")
 }
 
-const findMarkdown = (dir: string): readonly string[] =>
-  readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const path = join(dir, entry.name)
-    if (entry.isDirectory()) {
-      return findMarkdown(path)
-    }
-    return entry.name.endsWith(".md") ? [path] : []
-  })
+const findMarkdown = (dir: string): readonly string[] => findFiles(dir, ".md", new Set())
 
 const citedIds = (comments: string): readonly string[] =>
   [...comments.matchAll(citationPattern)].map((match) => match[0].split(" ")[0] ?? "")
