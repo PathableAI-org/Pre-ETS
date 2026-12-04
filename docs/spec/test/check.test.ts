@@ -109,12 +109,19 @@ void describe("check on committed failing fixtures", () => {
       await sleep(200)
     }
     const after = survivors()
-    assert.equal(
-      after,
-      "",
-      `surviving processes: ${
-        spawnSync("ps", ["-o", "pid,ppid,stat,command", "-p", after.split("\n").join(",")], { encoding: "utf8" }).stdout
-      }`
-    )
+    try {
+      assert.equal(
+        after,
+        "",
+        `surviving processes: ${
+          spawnSync("ps", ["-o", "pid,ppid,stat,command", "-p", after.split("\n").join(",")], { encoding: "utf8" })
+            .stdout
+        }`
+      )
+    } finally {
+      for (const pid of after.split("\n").filter((line) => line !== "")) {
+        spawnSync("kill", ["-KILL", pid])
+      }
+    }
   })
 })

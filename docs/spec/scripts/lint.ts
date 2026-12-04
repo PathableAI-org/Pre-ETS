@@ -30,7 +30,7 @@ const findingsForProperty = (
 ): readonly GateResult[] => {
   const cited = citedIds(comments)
   if (cited.length === 0) {
-    return /^\s*\/\/\s*technical\b/m.test(comments)
+    return /^\s*\/{2,}\s*technical\b/m.test(comments)
       ? []
       : [fail("lint", file, `property ${name} has no citation or technical tag`)]
   }
