@@ -81,6 +81,14 @@ void describe("check on committed failing fixtures", () => {
     assert.doesNotMatch(output, /free const/)
   })
 
+  void it("a lint failure leaves the other gates running, and a /// technical tag counts", () => {
+    const { output, status } = runCheck(join(fixtures, "lint_then_gates"), sharedRequirements)
+    assert.notEqual(status, 0, output)
+    assert.match(output, /FAIL lint \S+: property belowTwo has no citation or technical tag/)
+    assert.doesNotMatch(output, /property nonNegative has no citation/)
+    assert.match(output, /FAIL run \S+lint_then_gates\.qnt: invariant belowTwo violated/)
+  })
+
   void it("SIGINT during verify leaves no process from the run", async () => {
     const child = spawn("node", [
       join(workspace, "scripts/check.ts"),
@@ -90,38 +98,42 @@ void describe("check on committed failing fixtures", () => {
       sharedRequirements
     ], { stdio: "ignore" })
     const closed = new Promise<null | number>((done) => child.on("close", done))
-    const running = (): string =>
-      spawnSync("pgrep", ["-f", "quint.* verify .*tlc_slow"], { encoding: "utf8" }).stdout.trim()
-    const deadline = Date.now() + 60_000
-    while (running() === "" && Date.now() < deadline) {
-      await sleep(200)
-    }
-    await sleep(5000)
-    const before = running()
-    assert.notEqual(before, "", "verify never started")
-    child.kill("SIGINT")
-    const status = await closed
-    assert.notEqual(status, 0)
-    const survivors = (): string =>
-      spawnSync("pgrep", ["-f", "quint.* verify .*tlc_slow\\.qnt|quint-tlc-"], { encoding: "utf8" }).stdout.trim()
-    const settle = Date.now() + 5000
-    while (survivors() !== "" && Date.now() < settle) {
-      await sleep(200)
-    }
-    const after = survivors()
     try {
-      assert.equal(
-        after,
-        "",
-        `surviving processes: ${
-          spawnSync("ps", ["-o", "pid,ppid,stat,command", "-p", after.split("\n").join(",")], { encoding: "utf8" })
-            .stdout
-        }`
-      )
-    } finally {
-      for (const pid of after.split("\n").filter((line) => line !== "")) {
-        spawnSync("kill", ["-KILL", pid])
+      const running = (): string =>
+        spawnSync("pgrep", ["-f", "quint.* verify .*tlc_slow"], { encoding: "utf8" }).stdout.trim()
+      const deadline = Date.now() + 60_000
+      while (running() === "" && Date.now() < deadline) {
+        await sleep(200)
       }
+      await sleep(5000)
+      const before = running()
+      assert.notEqual(before, "", "verify never started")
+      child.kill("SIGINT")
+      const status = await closed
+      assert.notEqual(status, 0)
+      const survivors = (): string =>
+        spawnSync("pgrep", ["-f", "quint.* verify .*tlc_slow\\.qnt|quint-tlc-"], { encoding: "utf8" }).stdout.trim()
+      const settle = Date.now() + 5000
+      while (survivors() !== "" && Date.now() < settle) {
+        await sleep(200)
+      }
+      const after = survivors()
+      try {
+        assert.equal(
+          after,
+          "",
+          `surviving processes: ${
+            spawnSync("ps", ["-o", "pid,ppid,stat,command", "-p", after.split("\n").join(",")], { encoding: "utf8" })
+              .stdout
+          }`
+        )
+      } finally {
+        for (const pid of after.split("\n").filter((line) => line !== "")) {
+          spawnSync("kill", ["-KILL", pid])
+        }
+      }
+    } finally {
+      child.kill("SIGKILL")
     }
   })
 })
