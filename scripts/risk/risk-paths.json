@@ -215,6 +215,9 @@
         ".claude/agents/**",
         ".agents/skills/orchestrate/**",
         ".agents/agent-rules.md",
+        ".agents/roles/**",
+        ".agents/orchestration.yml",
+        ".agents/verification-harness.md",
         "scripts/risk/**",
         "scripts/task-checks/**",
         "scripts/classify.ts",
@@ -235,6 +238,9 @@
       "paths": [
         ".agents/skills/orchestrate/**",
         ".agents/agent-rules.md",
+        ".agents/roles/**",
+        ".agents/orchestration.yml",
+        ".agents/verification-harness.md",
         ".claude/agents/**",
         "docs/engineering/orchestration-scenarios.md",
         ".claude/skills/orchestrate"

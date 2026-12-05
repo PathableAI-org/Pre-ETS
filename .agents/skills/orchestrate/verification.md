@@ -32,6 +32,7 @@ round: <n>
 previous: <its own earlier findings with your answers, or none>
 since: <40-character SHA it observed last, or none>
 task: <absolute path to the task file>
+claims: <the task file's Claims section, copied as written>
 app: <URL of the running head>
 tenant: <its tracked realm tenant alias>
 credentials: <its tracked realm user>
@@ -44,10 +45,10 @@ bdd results: <the check step's result for the claims' BDD tags, or none>
 - once [Round](SKILL.md#round) step 2 lets the observers start, and not before: when the `verifier` or the
   `ux-reviewer` is required, or a procedure with app steps falls to a checker, bring up the services
   (`pre-ets-setup services`) and start one instance of the committed head from a detached worktree in the background,
-  with the settings in [the verification harness's Environment](../../../docs/engineering/verification-harness.md#environment),
+  with the settings in [the verification harness's Environment](../../verification-harness.md#environment),
   which owns the instance's UUID, the host-mode tenants and users and the base instance for `walk base`. The verifier and the
   UX reviewer observe that one instance in parallel, attributing evidence as
-  [Observation](../../../docs/engineering/verification-harness.md#observation) sets out. Only you run the app during
+  [Observation](../../verification-harness.md#observation) sets out. Only you run the app during
   reviews.
 - after a fix on a head an observer has observed, start it again on the new head only once any review round of the fix
   commits leaves no blocking code, security or architecture finding open, as [Round](SKILL.md#round) step 3 sets. The

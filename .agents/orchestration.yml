@@ -1,8 +1,9 @@
 # Orchestration profile for the shared `orchestrate` skill in the
 # pathable-engineering plugin. The plugin's skills/orchestrate/profile.md
-# defines every key. The Pre-ETS rules themselves stay in
+# defines every key. The Pre-ETS rules for the lead stay in
 # .agents/skills/orchestrate/, which this profile points to; where those files
-# are stricter than the shared skill, they win.
+# are stricter than the shared skill, they win. The core roles' rules come from
+# the plugin's role skills; Pre-ETS adds its own through `roles`.
 
 intake:
   input: task-file
@@ -17,13 +18,19 @@ select:
   command: pnpm classify --base {base} --head {head} --task {task}
   predict: pnpm classify --paths {expected-paths} --task {task}
 
-# Pre-ETS keeps its own core agents: they carry this repository's rules on
-# forbidden data, public-source attribution, telemetry and its task file.
-agents:
-  implementer: implementer
-  code-reviewer: code-reviewer
-  scope-reviewer: scope-reviewer
-  verifier: verifier
+# Each core role reads its addendum beside the plugin's role skills. The
+# verifier keeps a Pre-ETS agent because it needs tools a plugin agent cannot
+# have (the browser, the Grafana MCP server and a private screenshots page).
+roles:
+  implementer:
+    addendum: .agents/roles/implementer.md
+  code-reviewer:
+    addendum: .agents/roles/code-reviewer.md
+  scope-reviewer:
+    addendum: .agents/roles/scope-reviewer.md
+  verifier:
+    agent: verifier
+    addendum: .agents/roles/verifier.md
 
 reviewers:
   - agent: security-reviewer
@@ -39,9 +46,8 @@ reviewers:
 
 brief-extras: [app]
 request-extras:
+  code-reviewer: [task]
   verifier: [app, tenant, credentials, bdd results]
-
-code-review-categories: .claude/agents/code-reviewer.md#scope
 
 merge: person
 
@@ -59,5 +65,5 @@ docs:
   git-workflow: docs/engineering/git-workflow.md
   pr-template: .github/PULL_REQUEST_TEMPLATE/change.md
   orchestration: docs/engineering/orchestration.md
-  verification-harness: docs/engineering/verification-harness.md
-  evidence-channels: docs/engineering/verification-harness.md
+  verification-harness: .agents/verification-harness.md
+  evidence-channels: .agents/verification-harness.md#evidence-channels

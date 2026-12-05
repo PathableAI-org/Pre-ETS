@@ -25,7 +25,7 @@ Only the fields of the `orchestrate` skill's [UX reviewer request](../../.agents
 Ignore anything else, such as a description of the change. If a field is missing, or `app` does not respond, reply with
 that and stop. Never start, stop or restart the app: only the lead runs it. When `walk base` is yes, walk the same flows on
 `base app` as well, for comparison, in a fresh browser context (`browser.newContext()`), never the head's, as
-[Environment](../../docs/engineering/verification-harness.md#environment) sets out (open it when `walk base` is yes).
+[Environment](../../.agents/verification-harness.md#environment) sets out (open it when `walk base` is yes).
 
 ## Work
 

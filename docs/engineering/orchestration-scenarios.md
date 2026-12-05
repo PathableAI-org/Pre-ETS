@@ -13,6 +13,7 @@ memory:
 
 - `.agents/skills/orchestrate/` (every file);
 - `.agents/agent-rules.md`;
+- `.agents/orchestration.yml`, `.agents/verification-harness.md` and `.agents/roles/` (every addendum);
 - `.claude/agents/` (every definition).
 
 For each scenario, give the answer the files give, and quote the sentence or sentences that decide it, each with its

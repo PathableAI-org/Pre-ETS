@@ -55,7 +55,7 @@ evidence-only-commit: no
   **Plan-held items**: telemetry rows, client-component reasons and new public signatures, written out or named by the
   document that holds them. [Claims](#claims) says when each is needed. An acceptance criterion that only the pull
   request body can satisfy, since that body does not exist at local review, starts with `(pull request body)`; the
-  [scope reviewer](../../../.claude/agents/scope-reviewer.md) skips it.
+  [scope reviewer](../../roles/scope-reviewer.md) skips it.
 - **Person-confirmed content only.** Reviewers read this file, so it never holds the lead's approach, file lists
   (apart from `expected-paths`), design notes or reasoning; those go in the [digest](build.md#digest). The security reviewer does not read its
   claims, procedure or plan-held items.

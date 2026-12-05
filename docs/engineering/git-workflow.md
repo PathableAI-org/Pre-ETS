@@ -69,7 +69,8 @@ prediction never replaces the diff-based run each review round, which stays the 
 handled as [Recording and changing risk](#recording-and-changing-risk) says.
 
 Some lists add a reviewer without setting a floor: the security paths, the UI paths, and the agent loop's own guardrails
-(`agent guardrails`): the agent definitions in `.claude/agents/`, the orchestrate skill (`.agents/skills/orchestrate/` and
+(`agent guardrails`): the agent definitions in `.claude/agents/`, the role addenda in `.agents/roles/`, the loop's
+profile `.agents/orchestration.yml`, the orchestrate skill (`.agents/skills/orchestrate/` and
 its `.claude/skills/orchestrate` link), `.agents/agent-rules.md`, the classifier and task checks (`scripts/risk.ts`,
 `scripts/risk/`, `scripts/task-checks.ts`, `scripts/task-checks/`, `scripts/classify.ts`, `scripts/check-task.ts`,
 `scripts/git-access.ts`), `.claude/settings.json`, the pre-commit hook in `.husky/`, and the CI workflows in
@@ -88,13 +89,13 @@ The classifier's code and tests in [`scripts/risk/`](../../scripts/risk/) decide
 they decide, so a person can tell when each reviewer runs. The code reviewer and the scope reviewer always run, and the
 others run on the final values, each a floor or a value raised above it:
 
-| Reviewer     | Runs when                                                                                                                                                                                                                              |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Security     | Data D2 or D3, regulatory not `none`, or a change to authentication, session, or tenant paths                                                                                                                                          |
-| Architecture | Blast radius B3, a change to the agent loop's guardrails, a new package, a new `package.json` dependency, or a new module exported from a package entry point                                                                          |
-| UX           | A change to UI paths under `packages/frontend/`                                                                                                                                                                                        |
-| Verifier     | Reversibility R3, blast radius B3, data D2 or D3, or regulatory not `none`                                                                                                                                                             |
-| Checker      | A change to the loop's guidance (`.agents/skills/orchestrate/`, its `.claude/skills/orchestrate` link, `.agents/agent-rules.md`, `.claude/agents/`) or to the [scenario procedure](orchestration-scenarios.md); it runs that procedure |
+| Reviewer     | Runs when                                                                                                                                                                                                                                                                                                                |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Security     | Data D2 or D3, regulatory not `none`, or a change to authentication, session, or tenant paths                                                                                                                                                                                                                            |
+| Architecture | Blast radius B3, a change to the agent loop's guardrails, a new package, a new `package.json` dependency, or a new module exported from a package entry point                                                                                                                                                            |
+| UX           | A change to UI paths under `packages/frontend/`                                                                                                                                                                                                                                                                          |
+| Verifier     | Reversibility R3, blast radius B3, data D2 or D3, or regulatory not `none`                                                                                                                                                                                                                                               |
+| Checker      | A change to the loop's guidance (`.agents/skills/orchestrate/`, its `.claude/skills/orchestrate` link, `.agents/agent-rules.md`, `.agents/roles/`, `.agents/orchestration.yml`, `.agents/verification-harness.md`, `.claude/agents/`) or to the [scenario procedure](orchestration-scenarios.md); it runs that procedure |
 
 Given the task file and the raised values, the classifier adjusts the list in three ways: a value raised above its
 floor adds the roles that value requires; a task with `no-behavior: yes` runs no verifier, and the output lists the
