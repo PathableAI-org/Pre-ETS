@@ -27,7 +27,7 @@ module server {
 
   // What finding or creating a session can answer.
   type SessionResult =
-    | SessionFound
+    | SessionAvailable
     | NoSession
 
   // What matching a route can answer.
@@ -67,7 +67,7 @@ module server {
   action verifySession(result: SessionResult): bool = all {
     canVerifySession,
     match result {
-      | SessionFound => all {
+      | SessionAvailable => all {
         phase' = SessionEstablished,
         session' = Established,
         response' = response,
@@ -113,7 +113,7 @@ module server {
   }
 
   action step = any {
-    nondet result = Set(SessionFound, NoSession).oneOf()
+    nondet result = Set(SessionAvailable, NoSession).oneOf()
     verifySession(result),
     nondet result = Set(RouteMatched, NoRoute).oneOf()
     matchRoute(result),
@@ -121,10 +121,11 @@ module server {
     finished,
   }
 
-  // technical: every request gets a response. Until it is answered, a request always has a next step, and every step
-  // moves it forward, so no request is left without a response.
+  // technical: every request gets a response. Until it is answered, a request always has a next step, and it is
+  // finished exactly when a response has been sent.
   invariant everyRequestAnswered =
-    phase == Responded or canVerifySession or canMatchRoute or canSendRouteResponse
+    (phase == Responded or canVerifySession or canMatchRoute or canSendRouteResponse)
+      and ((phase == Responded) iff (response != Pending))
 
   // technical: only a request with a session reaches a route, so a request without one is never routed and never gets
   // a route's response.
@@ -143,7 +144,7 @@ module server {
   // A request with a session and a route gets the route's response.
   run routeResponseTest =
     init
-      .then(verifySession(SessionFound))
+      .then(verifySession(SessionAvailable))
       .then(matchRoute(RouteMatched))
       .then(sendRouteResponse)
       .expect(phase == Responded and response == RouteResponse)
@@ -157,7 +158,7 @@ module server {
   // A request with a session but no route is answered as NotFound.
   run notFoundTest =
     init
-      .then(verifySession(SessionFound))
+      .then(verifySession(SessionAvailable))
       .then(matchRoute(NoRoute))
       .expect(phase == Responded and response == NotFound)
 }
