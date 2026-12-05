@@ -13,7 +13,9 @@
 // typechecking until the server decides what to do with it.
 //
 // Covers: the order of the two questions and the response each answer leads to.
-// Leaves out: how a session is found or created (including tenant resolution, part of session bootstrapping), what a
+// Session lookup (read the session id, look it up in the session cache) is modeled in session.qnt.
+//
+// Leaves out: how a session is created (including tenant resolution, part of session bootstrapping), what a
 // route does with the request (including input validation and handling), session storage failures, timeouts, and
 // concurrency between requests.
 // Cites: no requirement yet. Every property is technical.
