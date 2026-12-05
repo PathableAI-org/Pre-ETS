@@ -49,7 +49,6 @@ module cacheStore {
     | Touch({ key: str, ttl: int })
     | Delete(str)
     | Tick
-    | Finished
 
   // The stored records, one entry per key. A key that holds no record holds Empty; a record may be expired and still
   // stored. Fixing the domain to Keys keeps Apalache's check fast; Values never holds "", so Empty is never written.
@@ -144,7 +143,7 @@ module cacheStore {
     records' = records,
     now' = now,
     answer' = answer,
-    lastOp' = { op: Finished, recordsBefore: records, nowBefore: now },
+    lastOp' = lastOp,
   }
 
   // Operations are allowed at any time, including MaxTime.
@@ -218,11 +217,10 @@ module cacheStore {
       | _ => true
     }
 
-  // technical: an operation on one key leaves every other key's entry unchanged; tick and finished change no record.
+  // technical: an operation on one key leaves every other key's entry unchanged; tick changes no record.
   invariant keyIsolation =
     match lastOp.op {
       | Tick => records == lastOp.recordsBefore
-      | Finished => records == lastOp.recordsBefore
       | Start => true
       | _ => Keys.forall(j => actsOn(lastOp.op, j) or sameEntry(lastOp.recordsBefore, records, j))
     }
