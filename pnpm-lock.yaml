@@ -427,8 +427,8 @@ importers:
         specifier: workspace:*
         version: link:../frontend-services
       '@pathableai/react':
-        specifier: 0.5.1
-        version: 0.5.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 0.6.1
+        version: 0.6.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       next:
         specifier: 16.5.0
         version: 16.5.0(@babel/core@7.29.17(supports-color@11.0.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1560,14 +1560,14 @@ packages:
   '@oxc-project/types@0.160.0':
     resolution: {integrity: sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA==}
 
-  '@pathableai/react@0.5.1':
-    resolution: {integrity: sha512-u966P07IIqa96QRChHaFun0QswrcgCbXyj3ur6vS33waLQ9RVg6MW1Z9BDLu/QV4F8X1xMgM+zLhJRxSg1xzRA==}
+  '@pathableai/react@0.6.1':
+    resolution: {integrity: sha512-skMaJHEbxSEOEhBJqdYwYivHsiDRijcjdroPdewvkyFet2pX8V3nbA3t2+IbFxgb95ROkmvv4FbANJxhzjlH+g==}
     peerDependencies:
-      react: ^18.0.0 || ^19.0.0
-      react-dom: ^18.0.0 || ^19.0.0
+      react: ^19.0.0
+      react-dom: ^19.0.0
 
-  '@pathableai/styles@0.5.0':
-    resolution: {integrity: sha512-S1F3ENqHWeNf0rIK77ca2P9RQKbwL4bFiidTRkjDauYkhHHlmDZWLZNoOZMItbxFO2bDOsorxG7+QbtJ0kkSlw==}
+  '@pathableai/styles@0.7.0':
+    resolution: {integrity: sha512-OY+fUfa4TsOAyNUEZRnziZuNs61RCbQh4sQ9XA5g3rEgzoU6IRrlwDElpEUY0DqK/3UihQ1b0aLbwDOqryHVWg==}
 
   '@protobufjs/aspromise@1.1.2':
     resolution: {integrity: sha512-j+gKExEuLmKwvz3OgROXtrJ2UG2x8Ch2YZUxahh+s1F2HZ+wAceUNLkvy6zKCPVRkU++ZWQrdxsUeQXmcg4uoQ==}
@@ -4479,13 +4479,13 @@ snapshots:
 
   '@oxc-project/types@0.160.0': {}
 
-  '@pathableai/react@0.5.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@pathableai/react@0.6.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@pathableai/styles': 0.5.0
+      '@pathableai/styles': 0.7.0
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@pathableai/styles@0.5.0':
+  '@pathableai/styles@0.7.0':
     dependencies:
       '@uswds/uswds': 3.14.0
 
