@@ -215,6 +215,8 @@
         ".claude/agents/**",
         ".agents/skills/orchestrate/**",
         ".agents/agent-rules.md",
+        ".agents/roles/**",
+        ".agents/orchestration.yml",
         "scripts/risk/**",
         "scripts/task-checks/**",
         "scripts/classify.ts",
@@ -235,6 +237,8 @@
       "paths": [
         ".agents/skills/orchestrate/**",
         ".agents/agent-rules.md",
+        ".agents/roles/**",
+        ".agents/orchestration.yml",
         ".claude/agents/**",
         "docs/engineering/orchestration-scenarios.md",
         ".claude/skills/orchestrate"

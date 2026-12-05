@@ -1,9 +1,10 @@
 # Code review
 
-The code reviewer is a subagent with a clean context, defined in
-[`.claude/agents/code-reviewer.md`](../../.claude/agents/code-reviewer.md). The lead starts it on local commits, before
-anything is pushed. The definition owns its scope and [Agent rules](../../.agents/agent-rules.md) owns the finding format; this document
-keeps the reasons. [Orchestration](orchestration.md) owns when it runs and the round.
+The code reviewer is a subagent with a clean context: the `pathable-engineering` plugin's `code-reviewer` agent, which
+preloads the plugin's code reviewer role skill and reads the Pre-ETS addendum at
+[`.agents/roles/code-reviewer.md`](../../.agents/roles/code-reviewer.md). The lead starts it on local commits, before
+anything is pushed. The role skill and the addendum own its scope, and [Agent rules](../../.agents/agent-rules.md) adds
+the Pre-ETS finding rules; this document keeps the reasons. [Orchestration](orchestration.md) owns when it runs and the round.
 
 Lint, typecheck, and Fallow check what tools can check. The code reviewer covers what they cannot: whether the code's
 reasoning holds, whether it follows the ownership rules no tool enforces, and whether its tests would notice a
@@ -12,8 +13,8 @@ regression. Its findings are input to the lead and the human review, not approva
 ## Scope
 
 One reviewer owns what tools cannot check, so the code's reasoning, ownership and tests get a reader and nothing is
-checked twice. The categories and what is left to the other reviewers are in the
-[code reviewer's definition](../../.claude/agents/code-reviewer.md#scope).
+checked twice. The core categories and what is left to the other reviewers are in the plugin's code reviewer role
+skill; Pre-ETS adds `module-ownership` in [its addendum](../../.agents/roles/code-reviewer.md#categories).
 
 ## Severity
 

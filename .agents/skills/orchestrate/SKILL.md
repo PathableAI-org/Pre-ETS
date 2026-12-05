@@ -29,7 +29,11 @@ owning documents whole; follow every other link when its step comes up.
 
 ## Subagents
 
-Start each role from its `.claude/agents/` definition, and a lookup as a read-only subagent or Explore at its
+Start each core role (implementer, code reviewer, scope reviewer, verifier) from the agent the profile's `roles` entry
+names: the plugin's `pathable-engineering:<role>` agent, or the Pre-ETS agent under `roles.<role>.agent` (the
+`verifier`). Either way it preloads the plugin's role skills and reads its addendum in `.agents/roles/`. Check that each
+core role's reply ends with its `core:` line, as the shared skill's Roles section says, and do not use a reply without
+it. Start each other role from its `.claude/agents/` definition, and a lookup as a read-only subagent or Explore at its
 [row](models-and-effort.md#roles); never a fork. Pass only its request fields, never a description
 of the change, its intent, what to check or another reviewer's findings. Subagents reply only to you; none
 writes a git note or posts a record, note or finding on GitHub. You answer each finding and write the pull request body.

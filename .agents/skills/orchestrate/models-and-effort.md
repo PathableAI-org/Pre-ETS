@@ -5,8 +5,10 @@ failure, a blocking finding or failed claim in implementer code, or a failed sub
 
 ## Roles
 
-This table is the one place a role's model and effort are set. The agent definitions carry them in their frontmatter;
-change a row and its definition together.
+This table is the one place a role's model and effort are set. The agent definitions carry them in their frontmatter:
+the `pathable-engineering` plugin's for the implementer and the code and scope reviewers, and Pre-ETS's in
+`.claude/agents/` for the others. Change a row and its definition together; a plugin agent's row changes through the
+profile's `models` key.
 
 | Role                                                 | Model                                                                     | Effort   | Steps up                                                                      |
 | ---------------------------------------------------- | ------------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------- |

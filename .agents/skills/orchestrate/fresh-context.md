@@ -22,17 +22,20 @@ directory above its clone; its lead then follows Lead below. You are then the le
 
 ## Lead
 
-If `/orchestrate` is not available, read `SKILL.md` by path in the clone and follow it. Check that the `implementer`,
-`checker` and reviewer agent types are available. If they are not, and this is a cloud session whose working directory
+If `/orchestrate` is not available, read `SKILL.md` by path in the clone and follow it. Check that the plugin's
+`pathable-engineering:implementer`, `pathable-engineering:code-reviewer` and `pathable-engineering:scope-reviewer`, and
+the `verifier`, `checker` and repository reviewer agent types, are available. If they are not, and this is a cloud session whose working directory
 is not the clone, call the `register_repo_root` tool once with the clone's owner, repo and absolute path. The skill
 loads on the next turn; the agent types may take a few turns more, so check again before you start each role.
 
 If a role's type is still not available when you start it, run that role as a `general-purpose` subagent: set the Agent
 tool's `model` and `effort` from the definition's front matter the first time the role runs, and on later runs keep any
 step-up [the ladder](models-and-effort.md#which-roles-step-up) has already set (a checker at
-`high` after a run that did too little, say), never stepping a role down. Put the definition's body (from
-`.claude/agents/<role>.md`) first in the prompt and the request fields after it, and state its `tools` list in the
-prompt as a limit. Record in the round summary and the pull request body that the roles ran this way, that the `tools`
+`high` after a run that did too little, say), never stepping a role down. For a core role, take the model and effort
+from [the Roles table](models-and-effort.md#roles), and start the prompt by telling it to load
+`pathable-engineering:role-common` and its role skill with the Skill tool and to read its addendum in `.agents/roles/`;
+for any other role, put the definition's body (from `.claude/agents/<role>.md`) first. Put the request fields after
+it, and state the role's `tools` list in the prompt as a limit. Record in the round summary and the pull request body that the roles ran this way, that the `tools`
 limits were not enforced and that `omitClaudeMd` was not applied.
 
 ## Callers

@@ -300,6 +300,15 @@ void describe("the final reviewer list", () => {
     )
   })
 
+  for (const path of [".agents/roles/code-reviewer.md", ".agents/orchestration.yml"]) {
+    void it(`requires the architecture reviewer for ${path} as an agent guardrail`, () => {
+      assert.deepEqual(
+        classifyRisk(change(path), config, []).required.find((role) => role.role === "architecture-reviewer")?.reasons,
+        [`${path}: agent guardrails`]
+      )
+    })
+  }
+
   void it("adds a reviewer named by its short name, with a reason", () => {
     const result = classifyRisk(plain, config, [], { task: task(taskText("none", "no", "architecture")) })
     assert.deepEqual(result.required.find((role) => role.role === "architecture-reviewer"), {
@@ -462,6 +471,8 @@ void describe("the checker for orchestration guidance", () => {
     const path of [
       ".agents/skills/orchestrate/review.md",
       ".agents/agent-rules.md",
+      ".agents/roles/code-reviewer.md",
+      ".agents/orchestration.yml",
       ".claude/agents/checker.md",
       "docs/engineering/orchestration-scenarios.md",
       ".claude/skills/orchestrate"
