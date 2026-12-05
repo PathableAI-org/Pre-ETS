@@ -1,8 +1,9 @@
 # Agent rules
 
-This file owns the rules the definitions that link it share. The reasons are in
-[Code review](../docs/engineering/code-review.md) and
-[Orchestration](../docs/engineering/orchestration.md#defects-found-along-the-way), not required reading.
+The rules Pre-ETS reviewers share: the code reviewer, which reads this file as part of its addendum, and the
+security, architecture and UX reviewers. The scope reviewer reads only
+[Defects found along the way](#defects-found-along-the-way). A reviewer that preloads the `role-common` skill keeps its
+findings block and closures; these rules add to it and never loosen it.
 
 ## Severity
 
@@ -12,11 +13,12 @@ This file owns the rules the definitions that link it share. The reasons are in
 
 ## Findings
 
-Each finding has an ID with your definition's prefix, kept across rounds, its severity,
+Each finding has an ID with your role's prefix, kept across rounds, its severity,
 `file:line` in the reviewed head, the defect in one sentence, and why it matters: the concrete inputs or state and the
 wrong outcome they produce. Verify each finding before reporting it: reproduce it, run a focused command, or cite the
 exact lines it depends on, and drop what you cannot confirm. On a repeat round, give each previous finding a
-closure: `closed`, or `open` with why it is still a defect.
+closure: `closed`, or `open` with why it is still a defect. A reviewer with the `role-common` findings block puts why
+the finding matters in its `finding` field and uses that block's closures.
 
 ## Escalation
 

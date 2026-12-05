@@ -13,16 +13,23 @@ clean, and a person approves every pull request before it merges.
 This document is a note for people: what the loop is, who does what, and why it is built this way, with the record of
 its decisions. The rules the lead works by live in the
 [`orchestrate` skill](../../.agents/skills/orchestrate/SKILL.md), each in the file the lead reads at the step that needs
-it, and a lead reads nothing from this document to run a task. Each agent definition owns the rules its role works by,
-and [Agent rules](../../.agents/agent-rules.md) owns the rules several roles share.
+it, and a lead reads nothing from this document to run a task. The core roles (implementer, code reviewer, scope
+reviewer, verifier) work by the plugin's role skills plus a Pre-ETS addendum in [`.agents/roles/`](../../.agents/roles/);
+each other agent definition owns the rules its role works by; and [Agent rules](../../.agents/agent-rules.md) holds the
+rules Pre-ETS reviewers share.
 
 The loop extends the shared `orchestrate` skill in the `pathable-engineering` plugin, which sets the loop every PathAble
 repository keeps. Pre-ETS plugs into it through [`.agents/orchestration.yml`](../../.agents/orchestration.yml), and
-where the shared skill and this repository's skill differ, the repository's skill wins.
+where the shared skill and this repository's skill differ, the repository's skill wins. The core roles' rules are not
+copied here: each core role's agent preloads the plugin's `role-common` skill and its role skill, so a change to them
+reaches Pre-ETS with the plugin, and Pre-ETS adds only its own rules. A core role runs as the plugin's agent unless it
+needs tools a plugin agent cannot have; the verifier is the one that does, for the browser, the Grafana MCP server and
+its screenshots page. Every core role's reply ends with a `core:` line naming its role skill, which tells the lead the
+plugin's rules were loaded.
 
 [Git and pull request workflow](git-workflow.md#risk) owns risk, [branches](git-workflow.md#branches), [merges](git-workflow.md#merge-timing) and [corrections](git-workflow.md#corrections).
 [The verification harness](verification-harness.md) owns claims and the verifier's loop.
-[The code reviewer's definition](../../.claude/agents/code-reviewer.md#scope) owns its scope. This document does not restate them.
+The plugin's code reviewer role and [its Pre-ETS addendum](../../.agents/roles/code-reviewer.md) own its scope. This document does not restate them.
 
 ## Task file
 
@@ -52,8 +59,8 @@ what the lead does when it is set.
 Earlier, each role ran as its own cloud session, started and briefed by an orchestrator session. That meant five or six
 sessions per feature for a person to follow. Subagents give the same independence with one session:
 
-- **Clean context.** A subagent started from a `.claude/agents/` definition begins with only its definition and the
-  prompt it is given. It never sees the lead session's conversation.
+- **Clean context.** A subagent started from an agent definition begins with only its definition, the skills it
+  preloads and the prompt it is given. It never sees the lead session's conversation.
 - **Fixed brief.** Each role's instructions live in its definition, with its model, effort and tools, and the fields the
   lead passes it are in the `orchestrate` skill's templates. The fields are fixed because a reviewer handed the
   author's hypothesis tends to confirm it. Each definition tells its subagent to ignore anything
@@ -74,10 +81,10 @@ One lead, one writer. Exploration and verification may run in parallel.
 | Role                   | Runs as                                                                           | Writes                                                                  |
 | ---------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | Lead                   | The one session for the task                                                      | Branches, commits, briefs, lead-written code, push, pull request body   |
-| Implementer            | [`implementer`](../../.claude/agents/implementer.md) subagent                     | Uncommitted edits in the lead's working tree, for one delegated task    |
+| Implementer            | `pathable-engineering:implementer` subagent                                       | Uncommitted edits in the lead's working tree, for one delegated task    |
 | Checker                | [`checker`](../../.claude/agents/checker.md) subagent                             | Runs only an approved manual procedure; build output and its reply only |
-| Code reviewer          | [`code-reviewer`](../../.claude/agents/code-reviewer.md) subagent                 | Its reply only                                                          |
-| Scope reviewer         | [`scope-reviewer`](../../.claude/agents/scope-reviewer.md) subagent               | Its reply only                                                          |
+| Code reviewer          | `pathable-engineering:code-reviewer` subagent                                     | Its reply only                                                          |
+| Scope reviewer         | `pathable-engineering:scope-reviewer` subagent                                    | Its reply only                                                          |
 | Security reviewer      | [`security-reviewer`](../../.claude/agents/security-reviewer.md) subagent         | Its reply only                                                          |
 | Architecture reviewer  | [`architecture-reviewer`](../../.claude/agents/architecture-reviewer.md) subagent | Its reply only                                                          |
 | UX reviewer            | [`ux-reviewer`](../../.claude/agents/ux-reviewer.md) subagent                     | Its reply, and a private screenshots page                               |
@@ -95,10 +102,10 @@ Which reviewers run is the list `pnpm classify` prints for the task file and the
 
 ### Reviewer scopes
 
-Each reviewer's scope is in its definition: [code](../../.claude/agents/code-reviewer.md#scope),
-[scope](../../.claude/agents/scope-reviewer.md), [security](../../.claude/agents/security-reviewer.md),
-[architecture](../../.claude/agents/architecture-reviewer.md), [UX](../../.claude/agents/ux-reviewer.md) and
-[verifier](../../.claude/agents/verifier.md). Each reviewer has one concern, so no concern is checked twice or not at
+Each reviewer's scope is in its definition, and for a core role in the plugin's role skill and its Pre-ETS addendum:
+[code](../../.agents/roles/code-reviewer.md), [scope](../../.agents/roles/scope-reviewer.md),
+[security](../../.claude/agents/security-reviewer.md), [architecture](../../.claude/agents/architecture-reviewer.md),
+[UX](../../.claude/agents/ux-reviewer.md) and [verifier](../../.agents/roles/verifier.md). Each reviewer has one concern, so no concern is checked twice or not at
 all. The scope reviewer's findings are advisory. The verifier's claims are set under [Claims](#claims).
 
 ### Claims
@@ -153,9 +160,10 @@ only while the session has Remote Control connected.
 ## Defects found along the way
 
 An unrelated defect is filed, not fixed or reported on this pull request, so the pull request stays the task and the
-defect is not lost. Filing changes no code, so it needs no approval. The reviewers, the verifier and the lead file it as
-[Agent rules](../../.agents/agent-rules.md#defects-found-along-the-way) says. The implementer and the checker, which post
-nothing, report a defect found along the way to the lead, who files it.
+defect is not lost. Filing changes no code, so it needs no approval. The reviewers and the lead file it as
+[Agent rules](../../.agents/agent-rules.md#defects-found-along-the-way) says. The implementer, the checker and the
+verifier report a defect found along the way to the lead, who files it: the verifier's one write besides its scratchpad
+is its screenshots page.
 
 ## Concurrency
 
