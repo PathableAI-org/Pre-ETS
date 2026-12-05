@@ -53,7 +53,6 @@ The vendored skills are pinned at v0.35.0 and kept unmodified so `gh skill updat
 - An entry module declares no free `const`: instantiate a parameterised module in it.
 - The model says what it covers, what it leaves out and which requirements it cites, in its header comment. Add a
   `README.md` only where it helps a reader.
-- An optional `<component>.check.json` beside the entry holds run and TLC settings only (see [Gates](#gates)).
 - A contract between components is an explicit `assumes` / `guarantees` section in each model's header or README,
   checked by review.
 
@@ -76,24 +75,27 @@ changed requirement. A model with an open question does not merge.
 
 ## Gates
 
-`pnpm --filter @pathableai/pre-ets-spec check` runs every gate, locally and in the `ci-spec` workflow on every pull
-request. A failure is a planning gap ([Gaps](#gaps)).
+`pnpm --filter @pathableai/pre-ets-spec check` runs every gate, locally and in the `ci-spec` workflow on a pull request
+that changes `docs/spec`. A failure is a planning gap ([Gaps](#gaps)). The gates are plain Quint commands on each entry
+module, with Quint's own output:
 
-- `quint typecheck` on every `.qnt` file.
-- On each entry module: `quint run` with a fixed seed and fixed `--max-samples` and `--max-steps`; one
-  `quint run --observation` per observation, which fails when the observation is unreachable; `quint test`;
-  `quint verify --backend tlc` under a per-model timeout, where a timeout fails; and a deadlock check, which runs TLC
-  on the entry compiled to TLA+ with deadlock detection on, under the same timeout, and fails when a reachable state
-  has no next step. `quint verify` turns that detection off, so a model ends in an explicit stutter action (a
-  `finished` action that changes nothing once the lifecycle is over) rather than leaving its last state with no step.
-- A traceability lint, which fails on a property with neither citation nor `technical` tag, a cited ID with no file
-  under `docs/requirements`, a file under `docs/requirements` that links into `docs/spec`, a `.qnt` file no entry
-  imports, and a free `const` in an entry module.
-- The workspace's own tests, which show each gate failing on a committed fixture under `docs/spec/test/fixtures/`.
-  Discovery skips that folder.
+- `quint typecheck`.
+- `quint run` with a fixed seed and fixed `--max-samples` and `--max-steps`, which fails when an invariant breaks.
+- One `quint run --observation` per observation the entry file declares, which fails when no trace reaches it.
+- `quint test`, which also fails when the model has no test: give every model at least one `run ...Test`.
+- `quint verify --backend tlc`, which checks the invariants on every reachable state.
+- `quint verify` on the default Apalache backend, which fails on a deadlock: a reachable state with no next step,
+  within its default bound of 10 steps. TLC does not look for deadlocks when Quint starts it. So a model ends in an
+  explicit stutter action (a `finished` action that changes nothing once the lifecycle is over) rather than leaving
+  its last state with no step.
 
-`<component>.check.json` may change the seed, `maxSamples`, `maxSteps`, `verifyTimeoutSeconds` and the TLC JVM
-settings (`tlc`); it switches no gate off.
+One lint follows: every `invariant` and `observation` in every `.qnt` file has a citation of a requirement with a file
+under `docs/requirements`, or a `technical` tag ([Traceability](#traceability)).
+
+Review holds the other conventions of [Layout](#layout) and [Traceability](#traceability), such as no free `const`
+in an entry, no `.qnt` file left unimported and no link from a requirement to a model. Add a gate for one when a real
+model breaks it, not before. The same goes for per-model settings: when a model needs a longer run, a timeout or TLC
+JVM settings, add that then.
 
 ## Names
 
@@ -113,8 +115,8 @@ domain events use the words of the requirement's Observability obligations. Mode
 
 - `docs/spec` is the private pnpm workspace `@pathableai/pre-ets-spec`. Its `package.json` pins `@informalsystems/quint`
   as an exact dev dependency: run Quint as `pnpm --filter @pathableai/pre-ets-spec exec quint <command>`, never globally.
-- JDK 21 or later is required: `check` fails without it and never skips TLC. TLC runs from the Apalache distribution
-  that Quint downloads to `~/.quint` on first use.
+- JDK 21 or later is required for `quint verify`, so `check` fails without it. TLC and Apalache run from the Apalache
+  distribution that Quint downloads to `~/.quint` on first use.
 - Report a simulation honestly: "no counterexample in N traces, max-steps M, seed S", never "proved".
 
 ## Background
