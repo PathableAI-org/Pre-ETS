@@ -13,24 +13,25 @@
 // typechecking until the server decides what to do with it.
 //
 // Covers: the order of the two questions and the response each answer leads to.
-// Assumes: verifySession's answer comes from session.qnt, which models session lookup (read the session id, look it up
-// in the session cache); session creation is not modeled yet.
+// Assumes: verifySession's answer is session.qnt's SessionResult, imported from it; session.qnt models session lookup
+// (read the session id, look it up in the session cache), and session creation is not modeled yet.
 // Leaves out: how a session is created (including tenant resolution, part of session bootstrapping), what a
 // route does with the request (including input validation and handling), session storage failures, timeouts, and
 // concurrency between requests.
 // Cites: no requirement yet. Every property is technical.
 module server {
+  // What verifying a session can answer. session.qnt owns the type, so an answer it adds stops this model typechecking
+  // until the server handles it.
+  import session.SessionResult from "./session"
+  import session.SessionAvailable from "./session"
+  import session.NoSession from "./session"
+
   // Where the request is in its coordination.
   type Phase =
     | Received
     | SessionEstablished
     | Routed
     | Responded
-
-  // What finding or creating a session can answer.
-  type SessionResult =
-    | SessionAvailable
-    | NoSession
 
   // What matching a route can answer.
   type RouteResult =

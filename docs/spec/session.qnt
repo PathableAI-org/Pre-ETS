@@ -4,8 +4,8 @@
 // SessionAvailable. A miss answers NoSession, and a request that carries no session id is a miss.
 //
 // Assumes: the request and the session cache are fixed when verification starts, and the cache answers every lookup.
-// Guarantees: server.qnt's `verifySession` gets exactly one answer, SessionAvailable or NoSession, here named by
-// VerifyResult. SessionAvailable only when the request carried an id that is in the cache; the cache is never
+// Guarantees: server.qnt's `verifySession` gets exactly one answer of SessionResult, the type this model owns and
+// server.qnt imports. SessionAvailable only when the request carried an id that is in the cache; the cache is never
 // written.
 //
 // Covers: reading the session id and the cache lookup, with a hit, an unknown id, and a missing id.
@@ -27,12 +27,15 @@ module session {
     | IdRead
     | Answered
 
-  // The answer to server.qnt's verifySession. Pending until the lookup answers; the other two are server.qnt's
-  // SessionResult.
-  type VerifyResult =
-    | Pending
+  // What verifying a session can answer. server.qnt imports this type as the answer its verifySession takes.
+  type SessionResult =
     | SessionAvailable
     | NoSession
+
+  // The verification's answer, Pending until the lookup answers.
+  type VerifyResult =
+    | Pending
+    | Answer(SessionResult)
 
   // A small fixed set of ids: enough for a hit and an unknown id.
   pure val SessionIds = Set("s1", "s2")
@@ -94,7 +97,7 @@ module session {
     initialCache' = initialCache,
     sessionId' = sessionId,
     phase' = Answered,
-    result' = if (isHit(sessionId, cache)) SessionAvailable else NoSession,
+    result' = Answer(if (isHit(sessionId, cache)) SessionAvailable else NoSession),
   }
 
   // The verification is over; nothing changes.
@@ -120,7 +123,7 @@ module session {
   // technical: once answered, the result is SessionAvailable exactly when the request carried an id that is in the cache.
   invariant availableOnlyOnHit =
     phase == Answered implies (
-      (result == SessionAvailable) iff match request {
+      (result == Answer(SessionAvailable)) iff match request {
         | SessionIdPresent(id) => cache.contains(id)
         | NoSessionId => false
       }
@@ -130,34 +133,34 @@ module session {
   invariant cacheOnlyRead = cache == initialCache
 
   // technical: a request whose id is in the cache is answered SessionAvailable.
-  observation sessionFound = phase == Answered and result == SessionAvailable
+  observation sessionFound = phase == Answered and result == Answer(SessionAvailable)
 
   // technical: a request whose id is not in the cache is answered NoSession.
   observation unknownSessionRefused =
-    phase == Answered and result == NoSession and request != NoSessionId
+    phase == Answered and result == Answer(NoSession) and request != NoSessionId
 
   // technical: a request that carries no session id is answered NoSession.
   observation missingSessionRefused =
-    phase == Answered and result == NoSession and request == NoSessionId
+    phase == Answered and result == Answer(NoSession) and request == NoSessionId
 
   // An id in the cache is a hit.
   run sessionFoundTest =
     initWith(SessionIdPresent("s1"), Set("s1"))
       .then(readSessionId)
       .then(lookupSession)
-      .expect(phase == Answered and result == SessionAvailable)
+      .expect(phase == Answered and result == Answer(SessionAvailable))
 
   // An id not in the cache is a miss.
   run unknownSessionRefusedTest =
     initWith(SessionIdPresent("s2"), Set("s1"))
       .then(readSessionId)
       .then(lookupSession)
-      .expect(phase == Answered and result == NoSession)
+      .expect(phase == Answered and result == Answer(NoSession))
 
   // A request with no id is a miss, even when the cache holds ids.
   run missingSessionRefusedTest =
     initWith(NoSessionId, Set("s1", "s2"))
       .then(readSessionId)
       .then(lookupSession)
-      .expect(phase == Answered and result == NoSession)
+      .expect(phase == Answered and result == Answer(NoSession))
 }
