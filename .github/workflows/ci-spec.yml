@@ -2,6 +2,13 @@ name: CI Spec
 
 on:
   pull_request:
+    paths:
+      - "docs/spec/**"
+      - "docs/requirements/**"
+      - "pnpm-lock.yaml"
+      - ".node-version"
+      - ".github/workflows/ci-spec.yml"
+      - ".github/actions/setup-node-pnpm/**"
   push:
     branches: [main]
   workflow_dispatch:

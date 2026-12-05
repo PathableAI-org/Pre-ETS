@@ -36,11 +36,26 @@ detail.
 
 ## Working with the models
 
-Run every gate on every model, as CI does, from the repository root:
+Check every model, as CI does on a pull request that changes this folder, from the repository root:
 
 ```sh
 pnpm --filter @pathableai/pre-ets-spec check
 ```
+
+[`scripts/check.ts`](scripts/check.ts) is the whole of it. On each model it runs these Quint commands and shows their
+output unchanged:
+
+| Command                                    | Fails when                                            |
+| ------------------------------------------ | ----------------------------------------------------- |
+| `quint typecheck`                          | the model does not typecheck                          |
+| `quint run`                                | a random trace breaks an invariant                    |
+| `quint run --observation`, per observation | no trace reaches the observation                      |
+| `quint test`                               | a test fails, or the model has none                   |
+| `quint verify --backend tlc`               | any reachable state breaks an invariant               |
+| `quint verify`                             | a state within 10 steps has no next step (a deadlock) |
+
+It then checks that every invariant and observation cites a requirement or is tagged `technical`. It needs JDK 21 or
+later for the two `verify` commands.
 
 Run one Quint command through the workspace, at the version it pins (see the
 [`quint-planning`](../../.agents/skills/quint-planning/SKILL.md#tooling) skill):
@@ -55,9 +70,9 @@ pnpm --filter @pathableai/pre-ets-spec exec quint run server.qnt --observation r
 `--observation`, `run` fails when no trace reaches the named observation, and stops at the first trace that does, so
 run it apart from the invariant check.
 
-Neither `run` nor `quint verify` reports a state with no next step: `run` ends the trace there, and `verify` starts TLC
-with its deadlock detection off. The `deadlock` gate in `check` compiles each entry to TLA+ and runs TLC on it with
-that detection on, so end each model in an explicit stutter action, such as `finished` in `server.qnt`.
+TLC does not look for deadlocks when Quint starts it, and `run` ends a trace at a state with no next step without
+failing. Only `quint verify` on its default backend, Apalache, reports one. So end each model in an explicit stutter
+action, such as `finished` in `server.qnt`: otherwise its last state counts as a deadlock.
 
 The `quint-planning` skill owns the conventions for writing and reviewing models: layout, traceability, names and
 roles. [`AGENTS.md`](AGENTS.md) points agents to it.
