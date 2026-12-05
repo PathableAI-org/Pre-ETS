@@ -1,8 +1,9 @@
 # Testing as evidence
 
 This guide helps humans and agents choose tests for Pre-ETS. Start with the expectation someone depends on,
-then choose evidence that could reveal a meaningful violation. [Verification principles](../verification-principles.md) explains
-the reasoning behind this guide: the product's definition, conformance and implementation evidence, and runtime signals. For a practical introduction to generated tests,
+then choose evidence that could reveal a meaningful violation. The shared `verification-principles` skill explains
+the reasoning behind this guide: the product's definition, conformance and implementation evidence, and runtime signals.
+[Verification principles](../verification-principles.md) links to it and records how Pre-ETS applies it. For a practical introduction to generated tests,
 read [Property-based testing with fast-check](property-based-testing.md).
 For requirements scenarios, steps, and supporting helpers, also read
 [Requirements-backed BDD](requirements-bdd.md) for main-branch sources, semantic scope, requirement tags, and `@partial`.
@@ -209,9 +210,13 @@ Readers do not need access to those discussions to follow this guide.
 
 ## Review a proposed test
 
-- Who depends on this behavior, and under what conditions?
-- What meaningful violation would make this test fail?
-- Does its observation exercise the boundary responsible for that claim?
-- Does existing verification already provide enough evidence?
-- Should this claim constrain future implementations?
-- What inputs, dependencies, interactions, or outcomes remain unverified?
+Use the shared `review-evidence` skill: traced, survives a rewrite, can fail, observes intent, right boundary,
+stable, worth keeping. In Pre-ETS, also check:
+
+- E2E locators and assertions follow
+  [Principle V](../../../.specify/memory/constitution.md#v-meaningful-behavioral-tests).
+- A module test written as evidence for a requirement names its ID as
+  [Requirement references in module tests](#requirement-references-in-module-tests) describes, and a new reference
+  is proposed for a person's approval.
+- A requirements BDD scenario follows [Requirements-backed BDD](requirements-bdd.md), including `@partial`.
+- No durable test asserts telemetry ([Observe telemetry, do not test it](#observe-telemetry-do-not-test-it)).

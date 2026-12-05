@@ -10,7 +10,7 @@ file too, so the repository keeps no separate Cursor rules. Each workspace's `AG
 - Setup, commands, tool configuration: [README](README.md); Claude Code permissions: [guardrails](README.md#claude-code-guardrails)
 - Spec Kit specifications and plans: [Spec Kit features](docs/engineering/spec-kit-features.md); branches, commits, pull requests, risk, `specs/`: [Git workflow](docs/engineering/git-workflow.md)
 - Implementing a delivery-issue task; role models and effort: [Orchestration](docs/engineering/orchestration.md)
-- Planning, implementing, or verifying a feature: [Verification harness](docs/engineering/verification-harness.md); why: [principles](docs/engineering/verification-principles.md)
+- Planning, implementing, or verifying a feature: the `plan-verification` skill and [Verification harness](docs/engineering/verification-harness.md); writing or reviewing tests and evidence: the `review-evidence` skill; why: the `verification-principles` skill. These skills come from the `pathable-engineering` plugin; [Verification principles](docs/engineering/verification-principles.md) links to them for agents without the plugin and records how Pre-ETS applies them
 - Code review; drift review; guidance retrospective: [Code review](docs/engineering/code-review.md); [drift review](docs/engineering/drift-review.md); [retrospective](docs/engineering/guidance-retrospective.md)
 - Tests; requirements BDD: [Testing as evidence](docs/engineering/testing/README.md); [requirements BDD](docs/engineering/testing/requirements-bdd.md)
 - Technical specification in Quint: [docs/spec](docs/spec/README.md); the `quint-planning` skill
