@@ -162,11 +162,14 @@ module cacheStore {
     finished,
   }
 
-  // technical: a read answers the value of a live record, and Absent when the key is absent or expired.
+  // technical: a read answers the value of a live record, and Absent when the key is absent or expired; it writes nothing.
   invariant readsSeeOnlyLive =
     match lastOp.op {
       | Read(k) =>
-        answer == (if (live(lastOp.recordsBefore, lastOp.nowBefore, k)) Got(lastOp.recordsBefore.get(k).value) else Absent)
+        and {
+          answer == (if (live(lastOp.recordsBefore, lastOp.nowBefore, k)) Got(lastOp.recordsBefore.get(k).value) else Absent),
+          records == lastOp.recordsBefore,
+        }
       | _ => true
     }
 
@@ -227,13 +230,12 @@ module cacheStore {
   // technical: every stored record expires within the largest TTL of now.
   invariant boundedLifetime = Keys.forall(k => records.get(k).expiresAt <= now + MaxTtl)
 
-  // technical: a live record stays stored and unchanged, and live until its expiry, unless the operation deleted or touched it.
+  // technical: a live record stays stored and unchanged unless the operation deleted or touched it, so it stays live
+  // until its expiry: time passing never removes it early.
   invariant recordsLiveUntilExpiry =
     lastOp.op != Start implies Keys.forall(k =>
-      (live(lastOp.recordsBefore, lastOp.nowBefore, k) and not(actsOn(lastOp.op, k) and isDeleteOrTouch(lastOp.op))) implies and {
-        records.get(k) == lastOp.recordsBefore.get(k),
-        live(records, now, k) iff (now < lastOp.recordsBefore.get(k).expiresAt),
-      }
+      (live(lastOp.recordsBefore, lastOp.nowBefore, k) and not(actsOn(lastOp.op, k) and isDeleteOrTouch(lastOp.op))) implies
+        records.get(k) == lastOp.recordsBefore.get(k)
     )
 
   // Whether `op` is a Delete or a Touch.
