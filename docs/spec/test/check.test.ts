@@ -37,7 +37,8 @@ const failing: readonly (readonly [string, RegExp])[] = [
   ["technical_word", /FAIL lint \S+: property nonNegative has no citation or technical tag/],
   ["orphan_file", /FAIL lint \S+lib\/extra\.qnt: orphan file/],
   ["free_const", /FAIL lint \S+free_const\.qnt: free const Limit in entry/],
-  ["tlc_timeout", /FAIL verify \S+tlc_timeout\.qnt: verify timed out after 1s/]
+  ["tlc_timeout", /FAIL verify \S+tlc_timeout\.qnt: verify timed out after 1s/],
+  ["dead_end", /FAIL deadlock \S+dead_end\.qnt: a reachable state has no next step/]
 ]
 
 void describe("check on committed failing fixtures", () => {
@@ -87,6 +88,7 @@ void describe("check on committed failing fixtures", () => {
     assert.match(output, /FAIL lint \S+: property belowTwo has no citation or technical tag/)
     assert.doesNotMatch(output, /property nonNegative has no citation/)
     assert.match(output, /FAIL run \S+lint_then_gates\.qnt: invariant belowTwo violated/)
+    assert.match(output, /PASS deadlock \S+lint_then_gates\.qnt/)
   })
 
   void it("SIGINT during verify leaves no process from the run", async () => {

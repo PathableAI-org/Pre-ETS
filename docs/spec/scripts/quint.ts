@@ -16,8 +16,17 @@ export const runQuint = (args: readonly string[]): QuintOutcome => {
 
 /** Runs quint in its own process group and kills the whole group when the timeout passes. */
 export const runQuintWithTimeout = (args: readonly string[], seconds: number): Promise<QuintOutcome> =>
+  runWithTimeout(quintBin, args, seconds, tmpdir())
+
+/** Runs a command in its own process group and kills the whole group when the timeout passes. */
+export const runWithTimeout = (
+  command: string,
+  args: readonly string[],
+  seconds: number,
+  cwd: string
+): Promise<QuintOutcome> =>
   new Promise((resolvePromise) => {
-    const child = spawn(quintBin, [...args], { cwd: tmpdir(), detached: true, stdio: ["ignore", "pipe", "pipe"] })
+    const child = spawn(command, [...args], { cwd, detached: true, stdio: ["ignore", "pipe", "pipe"] })
     let output = ""
     let timedOut = false
     const collect = (chunk: Buffer): void => {

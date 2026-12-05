@@ -31,8 +31,8 @@ detail.
 
 ## What is here
 
-- [`server.qnt`](server.qnt): the request and response cycle at its highest level. It is a placeholder that gives the
-  folder's tooling and CI something to run against.
+- [`server.qnt`](server.qnt): how a server node coordinates one request at its highest level: find or create a
+  session, match a route, send the response. Session, tenant and route details belong to later models.
 
 ## Working with the models
 
@@ -48,12 +48,16 @@ Run one Quint command through the workspace, at the version it pins (see the
 ```sh
 pnpm --filter @pathableai/pre-ets-spec exec quint typecheck server.qnt
 pnpm --filter @pathableai/pre-ets-spec exec quint run server.qnt
-pnpm --filter @pathableai/pre-ets-spec exec quint run server.qnt --observation allAnswered
+pnpm --filter @pathableai/pre-ets-spec exec quint run server.qnt --observation routeResponseSent
 ```
 
 `run` fails when an invariant breaks, but it only reports an observation that no trace reaches. With
 `--observation`, `run` fails when no trace reaches the named observation, and stops at the first trace that does, so
 run it apart from the invariant check.
+
+Neither `run` nor `quint verify` reports a state with no next step: `run` ends the trace there, and `verify` starts TLC
+with its deadlock detection off. The `deadlock` gate in `check` compiles each entry to TLA+ and runs TLC on it with
+that detection on, so end each model in an explicit stutter action, such as `finished` in `server.qnt`.
 
 The `quint-planning` skill owns the conventions for writing and reviewing models: layout, traceability, names and
 roles. [`AGENTS.md`](AGENTS.md) points agents to it.

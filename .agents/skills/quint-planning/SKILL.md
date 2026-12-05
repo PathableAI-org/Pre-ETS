@@ -81,8 +81,11 @@ request. A failure is a planning gap ([Gaps](#gaps)).
 
 - `quint typecheck` on every `.qnt` file.
 - On each entry module: `quint run` with a fixed seed and fixed `--max-samples` and `--max-steps`; one
-  `quint run --observation` per observation, which fails when the observation is unreachable; `quint test`; and
-  `quint verify --backend tlc` under a per-model timeout, where a timeout fails.
+  `quint run --observation` per observation, which fails when the observation is unreachable; `quint test`;
+  `quint verify --backend tlc` under a per-model timeout, where a timeout fails; and a deadlock check, which runs TLC
+  on the entry compiled to TLA+ with deadlock detection on, under the same timeout, and fails when a reachable state
+  has no next step. `quint verify` turns that detection off, so a model ends in an explicit stutter action (a
+  `finished` action that changes nothing once the lifecycle is over) rather than leaving its last state with no step.
 - A traceability lint, which fails on a property with neither citation nor `technical` tag, a cited ID with no file
   under `docs/requirements`, a file under `docs/requirements` that links into `docs/spec`, a `.qnt` file no entry
   imports, and a free `const` in an entry module.

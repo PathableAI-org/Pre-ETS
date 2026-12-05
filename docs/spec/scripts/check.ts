@@ -8,6 +8,7 @@
 import { dirname, resolve } from "node:path"
 import { parseArgs } from "node:util"
 
+import { deadlockGate } from "./deadlock.ts"
 import { findQntFiles, isEntry } from "./discover.ts"
 import { observationGates, runGate, testGate, typecheckGate, verifyGate } from "./gates.ts"
 import { checkJdk } from "./jdk.ts"
@@ -27,7 +28,8 @@ const checkEntry = async (entry: string): Promise<readonly GateResult[]> => {
     runGate(entry, settings),
     ...observationGates(entry, settings),
     testGate(entry, settings),
-    await verifyGate(entry, settings)
+    await verifyGate(entry, settings),
+    await deadlockGate(entry, settings)
   ]
 }
 
