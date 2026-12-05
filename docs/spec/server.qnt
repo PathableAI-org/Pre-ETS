@@ -51,6 +51,11 @@ module server {
   var phase: Phase
   var session: SessionCheck
   var response: Response
+  // How many coordination steps the request has taken.
+  var steps: int
+
+  // The most coordination steps a request may take before it is answered: session, route, response.
+  pure val MaxCoordinationSteps = 3
 
   // When each question, and the final response, may happen. The actions and the invariants share these.
   val canVerifySession = phase == Received
@@ -61,11 +66,13 @@ module server {
     phase' = Received,
     session' = Unchecked,
     response' = Pending,
+    steps' = 0,
   }
 
   // The node finds or creates a session. Without one, the request is answered as Unauthorized.
   action verifySession(result: SessionResult): bool = all {
     canVerifySession,
+    steps' = steps + 1,
     match result {
       | SessionAvailable => all {
         phase' = SessionEstablished,
@@ -84,6 +91,7 @@ module server {
   action matchRoute(result: RouteResult): bool = all {
     canMatchRoute,
     session' = session,
+    steps' = steps + 1,
     match result {
       | RouteMatched => all {
         phase' = Routed,
@@ -102,6 +110,7 @@ module server {
     phase' = Responded,
     session' = session,
     response' = RouteResponse,
+    steps' = steps + 1,
   }
 
   // The request is over; nothing changes.
@@ -110,6 +119,7 @@ module server {
     phase' = phase,
     session' = session,
     response' = response,
+    steps' = steps,
   }
 
   action step = any {
@@ -121,11 +131,19 @@ module server {
     finished,
   }
 
-  // technical: every request gets a response. Until it is answered, a request always has a next step, and it is
-  // finished exactly when a response has been sent.
-  invariant everyRequestAnswered =
-    (phase == Responded or canVerifySession or canMatchRoute or canSendRouteResponse)
-      and ((phase == Responded) iff (response != Pending))
+  // An unanswered request is never at a dead end: some coordination step can always happen.
+  val noDeadEnd = phase == Responded or canVerifySession or canMatchRoute or canSendRouteResponse
+
+  // A request is finished exactly when a response has been sent.
+  val finishedOnlyWhenSent = (phase == Responded) iff (response != Pending)
+
+  // A request never takes more coordination steps than the budget, so it cannot loop.
+  val withinStepBudget = steps <= MaxCoordinationSteps
+
+  // technical: every request gets a response. An unanswered request can always take a step and cannot take more than
+  // MaxCoordinationSteps of them, so within that budget it is finished, and it is finished only once a response has
+  // been sent.
+  invariant everyRequestAnswered = noDeadEnd and finishedOnlyWhenSent and withinStepBudget
 
   // technical: only a request with a session reaches a route, so a request without one is never routed and never gets
   // a route's response.
