@@ -1,0 +1,63 @@
+# Orchestration profile for the shared `orchestrate` skill in the
+# pathable-engineering plugin. The plugin's skills/orchestrate/profile.md
+# defines every key. The Pre-ETS rules themselves stay in
+# .agents/skills/orchestrate/, which this profile points to; where those files
+# are stricter than the shared skill, they win.
+
+intake:
+  input: task-file
+  guide: .agents/skills/orchestrate/intake.md
+
+checks:
+  runner: lead
+  command: pnpm check:task --base {base}
+  red-on-base: .agents/skills/orchestrate/build.md#check-step
+
+select:
+  command: pnpm classify --base {base} --head {head} --task {task}
+  predict: pnpm classify --paths {expected-paths} --task {task}
+
+# Pre-ETS keeps its own core agents: they carry this repository's rules on
+# forbidden data, public-source attribution, telemetry and its task file.
+agents:
+  implementer: implementer
+  code-reviewer: code-reviewer
+  scope-reviewer: scope-reviewer
+  verifier: verifier
+
+reviewers:
+  - agent: security-reviewer
+    kind: static
+  - agent: architecture-reviewer
+    kind: static
+  - agent: ux-reviewer
+    kind: observer
+    extra-fields: [task, app, tenant, credentials, run instructions changed]
+  - agent: checker
+    kind: observer
+    extra-fields: [procedure, app, tenant, credentials]
+
+brief-extras: [app]
+request-extras:
+  verifier: [app, tenant, credentials, bdd results]
+
+code-review-categories: .claude/agents/code-reviewer.md#scope
+
+merge: person
+
+size-limit: about 20 counted files (docs/engineering/git-workflow.md#git-and-pull-request-workflow)
+
+stop-points:
+  - Every stop point in .agents/skills/orchestrate/SKILL.md#stop-points
+
+evidence-extras:
+  - The fixed Evidence format in .agents/skills/orchestrate/pull-request.md#evidence-section
+
+wrap-up: .agents/skills/orchestrate/wrap-up.md
+
+docs:
+  git-workflow: docs/engineering/git-workflow.md
+  pr-template: .github/PULL_REQUEST_TEMPLATE/change.md
+  orchestration: docs/engineering/orchestration.md
+  verification-harness: docs/engineering/verification-harness.md
+  evidence-channels: docs/engineering/verification-harness.md
