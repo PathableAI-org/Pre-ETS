@@ -41,7 +41,7 @@ module session {
   var request: RequestedId
   // The ids in the session cache. Fixed at init and never written.
   var cache: Set[SessionId]
-  // The cache as it was at init, so a property can check it was never written.
+  // The cache as it was at init: bookkeeping only, so cacheOnlyRead can compare against it.
   var initialCache: Set[SessionId]
   // What was read from the request.
   var sessionId: RequestedId
@@ -119,7 +119,12 @@ module session {
 
   // technical: once answered, the result is SessionAvailable exactly when the request carried an id that is in the cache.
   invariant availableOnlyOnHit =
-    phase == Answered implies ((result == SessionAvailable) iff isHit(request, cache))
+    phase == Answered implies (
+      (result == SessionAvailable) iff match request {
+        | SessionIdPresent(id) => cache.contains(id)
+        | NoSessionId => false
+      }
+    )
 
   // technical: verification never changes the cache.
   invariant cacheOnlyRead = cache == initialCache
