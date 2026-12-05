@@ -66,7 +66,7 @@ module sessionVerification {
   type EnvironmentStep =
     | Other
     | Established({ timeoutInEffect: int })
-    | ConfigurationChanged({ recordsBefore: str -> { value: str, expiresAt: int }, nowBefore: int })
+    | ConfigurationChanged({ recordsBefore: str -> C::Record, nowBefore: int })
 
   // What the request carries. Fixed at init.
   var request: RequestedId
@@ -258,7 +258,7 @@ module sessionVerification {
   invariant unrefreshedSessionKeepsDeadline =
     match lastEnvironmentStep {
       | ConfigurationChanged(b) =>
-        SessionIds.forall(id => C::records.get(id) == b.recordsBefore.get(id))
+        SessionIds.forall(id => C::records.get(id).expiresAt == b.recordsBefore.get(id).expiresAt)
       | _ => true
     }
 
@@ -336,6 +336,7 @@ module sessionVerification {
   // A session created under the timeout in effect is refused after that many ticks, even if a larger one held earlier.
   run creationUsesCurrentTimeoutTest =
     initWith(SessionIdPresent("s1"))
+      .then(configurationChanged(2))
       .then(configurationChanged(1))
       .then(sessionEstablishedElsewhere("s1"))
       .then(clockTicks)
@@ -353,6 +354,17 @@ module sessionVerification {
       .then(readSessionId)
       .then(lookupSession)
       .expect(phase == Answered and result == Answer(SessionAvailable))
+
+  // A session that expired is still refused after the timeout is increased: the change does not revive it.
+  run increaseAfterExpiryRefusedTest =
+    initWith(SessionIdPresent("s1"))
+      .then(configurationChanged(1))
+      .then(sessionEstablishedElsewhere("s1"))
+      .then(clockTicks)
+      .then(configurationChanged(2))
+      .then(readSessionId)
+      .then(lookupSession)
+      .expect(phase == Answered and result == Answer(NoSession))
 
   // A session that ends between the id read and the lookup is refused.
   run loggedOutBetweenReadAndLookupTest =
