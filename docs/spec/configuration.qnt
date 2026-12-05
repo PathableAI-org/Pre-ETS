@@ -8,8 +8,9 @@
 // Assumes: one tenant; the tenant file is valid whenever it is read, and every idle timeout it holds is one of
 // `IdleTimeouts`.
 // Guarantees: the effective idle timeout is always one of `IdleTimeouts`, all positive; a change takes effect for
-// every read after it. The module never stutters on its own (`change` is always enabled); a consumer stutters it with
-// `unchanged` in its own steps.
+// every read after it. The module has no stutter action of its own and never deadlocks (`change` is always enabled),
+// but a change to the current value can repeat the state, so a consumer must not assume a step makes progress. A
+// consumer stutters it with `unchanged` in its own steps.
 //
 // tenantConfiguration is parameterised by the idle timeouts. The `configuration` module at the end instantiates it to
 // check this model on its own.
