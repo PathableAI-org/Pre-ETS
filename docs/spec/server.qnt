@@ -16,9 +16,9 @@
 // Covers: the order of the two questions, the response each answer leads to, and session verification through
 // session.qnt.
 // Assumes: session.qnt's guarantees: verification ends with exactly one SessionResult.
-// Leaves out: how a session is created, which happens at login and never while verifying a request (including tenant
-// resolution, part of session bootstrapping), what a route does with the request (including input validation and
-// handling), session storage failures, timeouts, and concurrency between requests.
+// Leaves out: how a session is created (including tenant resolution, part of session bootstrapping), which happens at
+// login and never while verifying a request; what a route does with the request (including input validation and
+// handling); session storage failures, timeouts, and concurrency between requests.
 // Cites: no requirement yet. Every property is technical.
 module server {
   // Session verification, over two session ids. The instance keeps its state apart from the server's, under `S::`.
