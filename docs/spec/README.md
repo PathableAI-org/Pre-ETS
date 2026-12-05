@@ -31,8 +31,8 @@ detail.
 
 ## What is here
 
-- [`server.qnt`](server.qnt): the request and response cycle at its highest level. It is a placeholder that gives the
-  folder's tooling and CI something to run against.
+- [`server.qnt`](server.qnt): how a server node coordinates one request at its highest level: find or create a
+  session, match a route, send the response. Session, tenant and route details belong to later models.
 
 ## Working with the models
 
@@ -48,7 +48,7 @@ Run one Quint command through the workspace, at the version it pins (see the
 ```sh
 pnpm --filter @pathableai/pre-ets-spec exec quint typecheck server.qnt
 pnpm --filter @pathableai/pre-ets-spec exec quint run server.qnt
-pnpm --filter @pathableai/pre-ets-spec exec quint run server.qnt --observation allAnswered
+pnpm --filter @pathableai/pre-ets-spec exec quint run server.qnt --observation routeResponseSent
 ```
 
 `run` fails when an invariant breaks, but it only reports an observation that no trace reaches. With
