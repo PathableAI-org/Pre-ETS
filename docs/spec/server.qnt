@@ -18,11 +18,11 @@
 // Assumes: session.qnt's guarantees: verification ends with exactly one SessionResult.
 // Leaves out: how a session is created (including tenant resolution, part of session bootstrapping), which happens at
 // login and never while verifying a request; what a route does with the request (including input validation and
-// handling); session storage failures, timeouts, and concurrency between requests.
+// handling); what session.qnt leaves out; concurrency between requests.
 // Cites: no requirement yet. Every property is technical.
 module server {
   // Session verification, over two session ids. The instance keeps its state apart from the server's, under `S::`.
-  import sessionVerification(SessionIds = Set("s1", "s2")) as S from "./session"
+  import sessionVerification(SessionIds = Set("s1", "s2"), IdleTtl = 2, MaxTime = 3) as S from "./session"
 
   // Where the request is in its coordination.
   type Phase =
@@ -87,6 +87,7 @@ module server {
     any {
       S::readSessionId,
       S::lookupSession,
+      S::environment,
     },
     phase' = phase,
     session' = session,
@@ -195,11 +196,38 @@ module server {
   // technical: a request with a session but no route is answered as NotFound.
   observation notFoundSent = phase == Responded and response == NotFound
 
+  // The session "s1" is established elsewhere while the request waits; the server's own state does not change.
+  action established = all {
+    S::sessionEstablishedElsewhere("s1"),
+    phase' = phase,
+    session' = session,
+    response' = response,
+    steps' = steps,
+  }
+
+  // Tests pin session verification's steps, because sessionStep also lets the environment move.
+  action sessionReads = all {
+    S::readSessionId,
+    phase' = phase,
+    session' = session,
+    response' = response,
+    steps' = steps,
+  }
+
+  action sessionLooksUp = all {
+    S::lookupSession,
+    phase' = phase,
+    session' = session,
+    response' = response,
+    steps' = steps,
+  }
+
   // A request whose session id is in the cache, with a route, gets the route's response.
   run routeResponseTest =
-    all { S::initWith(S::SessionIdPresent("s1"), Set("s1")), receive }
-      .then(sessionStep)
-      .then(sessionStep)
+    all { S::initWith(S::SessionIdPresent("s1")), receive }
+      .then(established)
+      .then(sessionReads)
+      .then(sessionLooksUp)
       .then(verifySession(S::SessionAvailable))
       .then(matchRoute(RouteMatched))
       .then(sendRouteResponse)
@@ -207,17 +235,18 @@ module server {
 
   // A request without a session id is answered as Unauthorized before any route is matched.
   run unauthorizedTest =
-    all { S::initWith(S::NoSessionId, Set("s1")), receive }
-      .then(sessionStep)
-      .then(sessionStep)
+    all { S::initWith(S::NoSessionId), receive }
+      .then(sessionReads)
+      .then(sessionLooksUp)
       .then(verifySession(S::NoSession))
       .expect(phase == Responded and response == Unauthorized)
 
   // A request whose session id is in the cache, with no route, is answered as NotFound.
   run notFoundTest =
-    all { S::initWith(S::SessionIdPresent("s1"), Set("s1")), receive }
-      .then(sessionStep)
-      .then(sessionStep)
+    all { S::initWith(S::SessionIdPresent("s1")), receive }
+      .then(established)
+      .then(sessionReads)
+      .then(sessionLooksUp)
       .then(verifySession(S::SessionAvailable))
       .then(matchRoute(NoRoute))
       .expect(phase == Responded and response == NotFound)
@@ -225,17 +254,19 @@ module server {
   // verifySession cannot take an answer session verification did not reach: an id missing from the cache is never
   // SessionAvailable.
   run cacheMissNotAvailableTest =
-    all { S::initWith(S::SessionIdPresent("s2"), Set("s1")), receive }
-      .then(sessionStep)
-      .then(sessionStep)
+    all { S::initWith(S::SessionIdPresent("s2")), receive }
+      .then(established)
+      .then(sessionReads)
+      .then(sessionLooksUp)
       .then(verifySession(S::SessionAvailable))
       .fail()
 
   // Nor the other way: an id in the cache is never refused.
   run cacheHitNotRefusedTest =
-    all { S::initWith(S::SessionIdPresent("s1"), Set("s1")), receive }
-      .then(sessionStep)
-      .then(sessionStep)
+    all { S::initWith(S::SessionIdPresent("s1")), receive }
+      .then(established)
+      .then(sessionReads)
+      .then(sessionLooksUp)
       .then(verifySession(S::NoSession))
       .fail()
 }

@@ -35,11 +35,12 @@ detail.
   match a route, send the response. It composes `session.qnt` for session verification; tenant and route details
   belong to later models.
 - [`session.qnt`](session.qnt): how a server node verifies a request's session, the step behind `verifySession`: read
-  the session id from the request, look it up in the session cache, and answer `SessionAvailable` on a hit or
-  `NoSession` on a miss.
+  the session id from the request, look it up in the session cache with one atomic read, and answer `SessionAvailable`
+  for a live session or `NoSession` for a missing or expired one. It consumes `cache.qnt` as a nested instance, so
+  sessions expire on the cache's clock.
 - [`cache.qnt`](cache.qnt): the cache as the components that use it see it: records that expire, and operations
-  (`read`, `createIfAbsent`, `touch`, `delete`) that are each one atomic step. Redis is an implementation detail; the
-  model is not yet connected to `server.qnt` or `session.qnt`.
+  (`read`, `createIfAbsent`, `touch`, `delete`) that are each one atomic step. Redis is an implementation detail;
+  `session.qnt` consumes it.
 
 ## Working with the models
 

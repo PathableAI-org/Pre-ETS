@@ -15,9 +15,8 @@
 // instantiates it to check this model on its own.
 //
 // Covers: read, createIfAbsent, touch and delete on live, absent and expired keys, and the clock.
-// Leaves out: connection to server.qnt and session.qnt, clients and concurrent callers, unavailability and ambiguous
-// outcomes, consume (read-and-delete), unconditional overwrite, compare-and-set, and when expired records are
-// physically removed.
+// Leaves out: clients and concurrent callers, unavailability and ambiguous outcomes, consume (read-and-delete),
+// unconditional overwrite, compare-and-set, and when expired records are physically removed.
 // Cites: no requirement yet. Every property is technical.
 module cacheStore {
   // The keys the model draws from.
@@ -92,12 +91,16 @@ module cacheStore {
     lastOp' = { op: Start, recordsBefore: Keys.mapBy(_ => Empty), nowBefore: 0 },
   }
 
+  // What a read of `k` answers: the value of a live record, otherwise Absent.
+  pure def readAnswer(rs: str -> Record, t: int, k: str): Answer =
+    if (live(rs, t, k)) Got(rs.get(k).value) else Absent
+
   // `get` is a built-in name in Quint, so the get operation is `read`.
   // Answers the value of a live record, otherwise Absent. Nothing is written.
   action read(k: str): bool = all {
     records' = records,
     now' = now,
-    answer' = if (live(records, now, k)) Got(records.get(k).value) else Absent,
+    answer' = readAnswer(records, now, k),
     lastOp' = { op: Read(k), recordsBefore: records, nowBefore: now },
   }
 
