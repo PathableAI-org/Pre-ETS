@@ -31,8 +31,12 @@ detail.
 
 ## What is here
 
-- [`server.qnt`](server.qnt): how a server node coordinates one request at its highest level: find or create a
-  session, match a route, send the response. Session, tenant and route details belong to later models.
+- [`server.qnt`](server.qnt): how a server node coordinates one request at its highest level: verify the session,
+  match a route, send the response. It composes `session.qnt` for session verification; tenant and route details
+  belong to later models.
+- [`session.qnt`](session.qnt): how a server node verifies a request's session, the step behind `verifySession`: read
+  the session id from the request, look it up in the session cache, and answer `SessionAvailable` on a hit or
+  `NoSession` on a miss.
 
 ## Working with the models
 
