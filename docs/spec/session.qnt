@@ -6,34 +6,39 @@
 // touching the cache. Sessions appear, end and expire only through environment steps and the cache's clock.
 //
 // Assumes: cacheStore's guarantees: its operations are atomic, an expired record is absent, and the cache clock is the
-// only time source. IdleTtl is fixed for a run, standing in for tenant configuration. The request is fixed when
-// verification starts.
+// only time source. The configuration model's guarantees: the effective idle timeout is always one of IdleTimeouts, all
+// positive, and a change takes effect for every read after it. The request is fixed when verification starts.
 // Guarantees: verification ends with exactly one answer of SessionResult, which server.qnt's `verifySession` takes.
 // SessionAvailable only when the request carried an id whose record was live in the cache at the lookup step; the
-// answer reflects the cache at that step. Verification never writes the cache.
+// answer reflects the cache at that step. Verification never writes the cache. A session is created with the idle
+// timeout in effect at that step, and a configuration change never changes the cache.
 //
-// sessionVerification is parameterised by the session ids it draws from, the idle timeout and the last clock value.
-// server.qnt instantiates it, so its state stays apart from the server's; the `session` module at the end
-// instantiates it to check this model on its own.
+// sessionVerification is parameterised by the session ids it draws from, the idle timeouts the tenant may hold and the
+// last clock value. server.qnt instantiates it, so its state stays apart from the server's; the `session` module at the
+// end instantiates it to check this model on its own.
 //
 // Covers: reading the session id and the cache lookup, with a live session, an unknown id, an expired session, a
-// missing id, and a session that is established or ended elsewhere, or expires, before the lookup.
+// missing id, and a session that is established or ended elsewhere, or expires, before the lookup; configuration
+// changes, and creation of a session under the timeout in effect.
 // Leaves out: renewal at the gate, the tenant check, the clock-skew `expired` outcome, cache unavailability, environment
 // `touch` (renewal elsewhere), creating a session beyond the environment step, and concurrency between requests.
-// Cites: no requirement yet. Every property is technical.
+// Cites: PREETS-SESSION-008 AC2 and AC4 (partial).
 module sessionVerification {
   // The identity of a session.
   type SessionId = str
 
   // The session ids the model draws from: enough for a live session and an unknown id.
   const SessionIds: Set[SessionId]
-  // The idle timeout, fixed for a run; a placeholder until a later configuration model.
-  const IdleTtl: int
+  // The idle timeouts the tenant configuration may hold, in clock ticks; all positive.
+  const IdleTimeouts: Set[int]
   // The last value of the cache clock.
   const MaxTime: int
 
   // The session cache. A record's value is the opaque constant "session"; nothing reads it.
-  import cacheStore(Keys = SessionIds, Values = Set("session"), Ttls = Set(IdleTtl), MaxTime = MaxTime) as C from "./cache"
+  import cacheStore(Keys = SessionIds, Values = Set("session"), Ttls = IdleTimeouts, MaxTime = MaxTime) as C from "./cache"
+
+  // The tenant configuration; its idle timeout is the time to live of a new session.
+  import tenantConfiguration(IdleTimeouts = IdleTimeouts) as T from "./configuration"
 
   // What the request carries.
   type RequestedId =
@@ -56,12 +61,20 @@ module sessionVerification {
     | Pending
     | Answer(SessionResult)
 
+  // The latest environment step, for bookkeeping, read only by properties: what a session was created under, or the
+  // cache just before a configuration change.
+  type EnvironmentStep =
+    | Other
+    | Established({ timeoutInEffect: int })
+    | ConfigurationChanged({ recordsBefore: str -> { value: str, expiresAt: int }, nowBefore: int })
+
   // What the request carries. Fixed at init.
   var request: RequestedId
   // What was read from the request.
   var sessionId: RequestedId
   var phase: Phase
   var result: VerifyResult
+  var lastEnvironmentStep: EnvironmentStep
 
   // When each step may happen.
   val canReadSessionId = phase == Received
@@ -90,7 +103,9 @@ module sessionVerification {
     sessionId' = NoSessionId,
     phase' = Received,
     result' = Pending,
+    lastEnvironmentStep' = Other,
     C::init,
+    T::init,
   }
 
   action init = {
@@ -105,7 +120,9 @@ module sessionVerification {
     sessionId' = request,
     phase' = IdRead,
     result' = result,
+    lastEnvironmentStep' = Other,
     cacheUnchanged,
+    T::unchanged,
   }
 
   // The node looks the id up in the session cache with one read. A live record answers SessionAvailable; a missing or
@@ -115,6 +132,8 @@ module sessionVerification {
     request' = request,
     sessionId' = sessionId,
     phase' = Answered,
+    lastEnvironmentStep' = Other,
+    T::unchanged,
     match sessionId {
       | SessionIdPresent(id) => all {
         C::read(id),
@@ -136,6 +155,8 @@ module sessionVerification {
   action clockTicks = all {
     canChangeEnvironment,
     sessionUnchanged,
+    lastEnvironmentStep' = Other,
+    T::unchanged,
     C::tick,
   }
 
@@ -143,21 +164,36 @@ module sessionVerification {
   action sessionEstablishedElsewhere(id: SessionId): bool = all {
     canChangeEnvironment,
     sessionUnchanged,
-    C::createIfAbsent(id, "session", IdleTtl),
+    lastEnvironmentStep' = Established({ timeoutInEffect: T::policy.idleTimeout }),
+    T::unchanged,
+    C::createIfAbsent(id, "session", T::policy.idleTimeout),
   }
 
   // Another request or node ends the session `id`.
   action sessionEndedElsewhere(id: SessionId): bool = all {
     canChangeEnvironment,
     sessionUnchanged,
+    lastEnvironmentStep' = Other,
+    T::unchanged,
     C::delete(id),
+  }
+
+  // An operator replaces the tenant configuration with idle timeout `t`; the cache is not touched.
+  action configurationChanged(t: int): bool = all {
+    canChangeEnvironment,
+    sessionUnchanged,
+    cacheUnchanged,
+    lastEnvironmentStep' = ConfigurationChanged({ recordsBefore: C::records, nowBefore: C::now }),
+    T::change(t),
   }
 
   // The world around the request changes until verification answers.
   action environment = {
     nondet id = SessionIds.oneOf()
+    nondet t = IdleTimeouts.oneOf()
     any {
       clockTicks,
+      configurationChanged(t),
       sessionEstablishedElsewhere(id),
       sessionEndedElsewhere(id),
     }
@@ -167,7 +203,9 @@ module sessionVerification {
   action finished = all {
     phase == Answered,
     sessionUnchanged,
+    lastEnvironmentStep' = lastEnvironmentStep,
     cacheUnchanged,
+    T::unchanged,
   }
 
   action step = any {
@@ -192,6 +230,38 @@ module sessionVerification {
       | NoSessionId => result == Answer(NoSession)
     }
 
+  // PREETS-SESSION-008 AC2: a session established at an environment step is created with the idle timeout in effect at
+  // that step.
+  invariant creationUsesCurrentTimeout =
+    match lastEnvironmentStep {
+      | Established(e) =>
+        match C::lastOp.op {
+          | CreateIfAbsent(c) => and { c.ttl == e.timeoutInEffect, e.timeoutInEffect == T::policy.idleTimeout }
+          | _ => false
+        }
+      | _ => true
+    }
+
+  // PREETS-SESSION-008 AC4 (partial): a configuration change leaves the cache as it was, so it revives no session.
+  invariant noRevivalByConfigurationChange =
+    match lastEnvironmentStep {
+      | ConfigurationChanged(b) =>
+        and {
+          C::records == b.recordsBefore,
+          C::now == b.nowBefore,
+          SessionIds.forall(id => C::live(C::records, C::now, id) implies C::live(b.recordsBefore, b.nowBefore, id)),
+        }
+      | _ => true
+    }
+
+  // technical: a configuration change leaves every stored deadline as it was.
+  invariant unrefreshedSessionKeepsDeadline =
+    match lastEnvironmentStep {
+      | ConfigurationChanged(b) =>
+        SessionIds.forall(id => C::records.get(id) == b.recordsBefore.get(id))
+      | _ => true
+    }
+
   // technical: a request whose id is live in the cache at the lookup is answered SessionAvailable.
   observation sessionFound = phase == Answered and result == Answer(SessionAvailable)
 
@@ -208,6 +278,21 @@ module sessionVerification {
       | SessionIdPresent(id) => C::lastOp.recordsBefore.get(id) != C::Empty
       | NoSessionId => false
     }
+
+  // technical: a session found at the lookup outlives what the current timeout would give from now, so it was created
+  // under a larger timeout.
+  observation sessionOutlivesDecrease =
+    phase == Answered and result == Answer(SessionAvailable) and match request {
+      | SessionIdPresent(id) =>
+        and {
+          C::lastOp.recordsBefore.get(id) != C::Empty,
+          C::lastOp.recordsBefore.get(id).expiresAt > C::lastOp.nowBefore + T::policy.idleTimeout,
+        }
+      | NoSessionId => false
+    }
+
+  // technical: a stored but expired record is refused after the idle timeout was increased.
+  observation expiredAfterIncreaseRefused = expiredSessionRefused and T::timeoutIncreased
 
   // technical: a request that carries no session id is answered NoSession.
   observation missingSessionRefused =
@@ -237,15 +322,37 @@ module sessionVerification {
       .then(lookupSession)
       .expect(phase == Answered and result == Answer(NoSession))
 
-  // A session is refused once IdleTtl ticks have passed.
+  // A session is refused once the idle timeout of 2 ticks has passed.
   run expiredSessionRefusedTest =
     initWith(SessionIdPresent("s1"))
+      .then(configurationChanged(2))
       .then(sessionEstablishedElsewhere("s1"))
       .then(clockTicks)
       .then(clockTicks)
       .then(readSessionId)
       .then(lookupSession)
       .expect(phase == Answered and result == Answer(NoSession))
+
+  // A session created under the timeout in effect is refused after that many ticks, even if a larger one held earlier.
+  run creationUsesCurrentTimeoutTest =
+    initWith(SessionIdPresent("s1"))
+      .then(configurationChanged(1))
+      .then(sessionEstablishedElsewhere("s1"))
+      .then(clockTicks)
+      .then(readSessionId)
+      .then(lookupSession)
+      .expect(phase == Answered and result == Answer(NoSession))
+
+  // A session keeps its deadline when the timeout is later decreased.
+  run existingSessionKeepsDeadlineTest =
+    initWith(SessionIdPresent("s1"))
+      .then(configurationChanged(2))
+      .then(sessionEstablishedElsewhere("s1"))
+      .then(configurationChanged(1))
+      .then(clockTicks)
+      .then(readSessionId)
+      .then(lookupSession)
+      .expect(phase == Answered and result == Answer(SessionAvailable))
 
   // A session that ends between the id read and the lookup is refused.
   run loggedOutBetweenReadAndLookupTest =
@@ -267,5 +374,5 @@ module sessionVerification {
 
 // Session verification checked on its own, over two session ids.
 module session {
-  import sessionVerification(SessionIds = Set("s1", "s2"), IdleTtl = 2, MaxTime = 3).* from "./session"
+  import sessionVerification(SessionIds = Set("s1", "s2"), IdleTimeouts = Set(1, 2), MaxTime = 3).* from "./session"
 }

@@ -37,13 +37,13 @@ detail.
 - [`session.qnt`](session.qnt): how a server node verifies a request's session, the step behind `verifySession`: read
   the session id from the request, look it up in the session cache with one atomic read, and answer `SessionAvailable`
   for a live session or `NoSession` for a missing or expired one. It consumes `cache.qnt` as a nested instance, so
-  sessions expire on the cache's clock.
+  sessions expire on the cache's clock, and it consumes `configuration.qnt` for the idle timeout of a new session.
 - [`cache.qnt`](cache.qnt): the cache as the components that use it see it: records that expire, and operations
   (`read`, `createIfAbsent`, `touch`, `delete`) that are each one atomic step. Redis is an implementation detail;
   `session.qnt` consumes it.
 - [`configuration.qnt`](configuration.qnt): the tenant configuration that governs sessions, as a source of current
-  values that other components read: for now the tenant's effective idle timeout, which an operator can change. No
-  model consumes it yet.
+  values that other components read: for now the tenant's effective idle timeout, which an operator can change.
+  `session.qnt` consumes it.
 
 ## Working with the models
 
