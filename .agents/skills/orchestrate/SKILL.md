@@ -6,6 +6,11 @@ argument-hint: <task file path | issue number or URL | task-source reference | "
 
 # Lead a task
 
+This skill is Pre-ETS's extension of the shared `orchestrate` loop in the `pathable-engineering` plugin
+(`pathable-engineering:orchestrate`), plugged in through the profile at [`.agents/orchestration.yml`](../../orchestration.yml).
+The shared skill sets the loop every PathAble repository keeps; this skill and the files beside it set how Pre-ETS runs
+it, and where the two differ, these files win. Answer every rule question from these files first.
+
 Your argument is one of these:
 
 - a path to a [task file](task-file.md) with `confirmed` set: go to [Start](#start);

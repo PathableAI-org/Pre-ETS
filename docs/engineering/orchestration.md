@@ -16,6 +16,10 @@ its decisions. The rules the lead works by live in the
 it, and a lead reads nothing from this document to run a task. Each agent definition owns the rules its role works by,
 and [Agent rules](../../.agents/agent-rules.md) owns the rules several roles share.
 
+The loop extends the shared `orchestrate` skill in the `pathable-engineering` plugin, which sets the loop every PathAble
+repository keeps. Pre-ETS plugs into it through [`.agents/orchestration.yml`](../../.agents/orchestration.yml), and
+where the shared skill and this repository's skill differ, the repository's skill wins.
+
 [Git and pull request workflow](git-workflow.md#risk) owns risk, [branches](git-workflow.md#branches), [merges](git-workflow.md#merge-timing) and [corrections](git-workflow.md#corrections).
 [The verification harness](verification-harness.md) owns claims and the verifier's loop.
 [The code reviewer's definition](../../.claude/agents/code-reviewer.md#scope) owns its scope. This document does not restate them.
