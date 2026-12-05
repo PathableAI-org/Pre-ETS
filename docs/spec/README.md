@@ -55,5 +55,9 @@ pnpm --filter @pathableai/pre-ets-spec exec quint run server.qnt --observation r
 `--observation`, `run` fails when no trace reaches the named observation, and stops at the first trace that does, so
 run it apart from the invariant check.
 
+Neither `run` nor `quint verify` reports a state with no next step: `run` ends the trace there, and `verify` starts TLC
+with its deadlock detection off. The `deadlock` gate in `check` compiles each entry to TLA+ and runs TLC on it with
+that detection on, so end each model in an explicit stutter action, such as `finished` in `server.qnt`.
+
 The `quint-planning` skill owns the conventions for writing and reviewing models: layout, traceability, names and
 roles. [`AGENTS.md`](AGENTS.md) points agents to it.

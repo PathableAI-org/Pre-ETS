@@ -57,7 +57,8 @@ module server {
   // The most coordination steps a request may take before it is answered: session, route, response.
   pure val MaxCoordinationSteps = 3
 
-  // When each question, and the final response, may happen. The actions and the invariants share these.
+  // When each question, and the final response, may happen. Each coordination action's guard is exactly one of these
+  // and nothing more, so noDeadEnd can check the guards in one place.
   val canVerifySession = phase == Received
   val canMatchRoute = phase == SessionEstablished
   val canSendRouteResponse = phase == Routed
@@ -131,7 +132,9 @@ module server {
     finished,
   }
 
-  // An unanswered request is never at a dead end: some coordination step can always happen.
+  // The guards above cover every phase before Responded. This checks the guard values only. An action with an extra
+  // condition, or one left out of `step`, can still strand a request; the deadlock gate catches that, because a
+  // stranded request is a reachable state with no next step.
   val noDeadEnd = phase == Responded or canVerifySession or canMatchRoute or canSendRouteResponse
 
   // A request is finished exactly when a response has been sent.
@@ -140,9 +143,9 @@ module server {
   // A request never takes more coordination steps than the budget, so it cannot loop.
   val withinStepBudget = steps <= MaxCoordinationSteps
 
-  // technical: every request gets a response. An unanswered request can always take a step and cannot take more than
-  // MaxCoordinationSteps of them, so within that budget it is finished, and it is finished only once a response has
-  // been sent.
+  // technical: every request gets a response. An unanswered request can always take a step (noDeadEnd here, and the
+  // deadlock gate for the actions themselves); it cannot take more than MaxCoordinationSteps of them, so within that
+  // budget it is finished; and it is finished only once a response has been sent.
   invariant everyRequestAnswered = noDeadEnd and finishedOnlyWhenSent and withinStepBudget
 
   // technical: only a request with a session reaches a route, so a request without one is never routed and never gets
