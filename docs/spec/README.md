@@ -41,6 +41,9 @@ detail.
 - [`cache.qnt`](cache.qnt): the cache as the components that use it see it: records that expire, and operations
   (`read`, `createIfAbsent`, `touch`, `delete`) that are each one atomic step. Redis is an implementation detail;
   `session.qnt` consumes it.
+- [`configuration.qnt`](configuration.qnt): the tenant configuration that governs sessions, as a source of current
+  values that other components read: for now the tenant's effective idle timeout, which an operator can change. No
+  model consumes it yet.
 
 ## Working with the models
 
