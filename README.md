@@ -325,7 +325,9 @@ unstacking, remote branch deletion, and edits to check configuration and to the
 settings file. Routine
 read-only and check commands run without a prompt. Rules match command text,
 so they stop the usual form of a command and are not a security boundary; the
-written guidance still governs. Codex and Cursor do not read the settings file. Put personal
+written guidance still governs. It also enables the `pathable-engineering` plugin from the
+[PathAble plugin marketplace](https://github.com/PathableAI-org/agent-plugins), whose skills hold the shared
+verification practice. Codex and Cursor do not read the settings file. Put personal
 overrides in the gitignored `.claude/settings.local.json`.
 
 ## Renovate
