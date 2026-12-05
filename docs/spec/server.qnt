@@ -16,9 +16,9 @@
 // Covers: the order of the two questions, the response each answer leads to, and session verification through
 // session.qnt.
 // Assumes: session.qnt's guarantees: verification ends with exactly one SessionResult.
-// Leaves out: how a session is created (including tenant resolution, part of session bootstrapping), what a
-// route does with the request (including input validation and handling), session storage failures, timeouts, and
-// concurrency between requests.
+// Leaves out: how a session is created, which happens at login and never while verifying a request (including tenant
+// resolution, part of session bootstrapping), what a route does with the request (including input validation and
+// handling), session storage failures, timeouts, and concurrency between requests.
 // Cites: no requirement yet. Every property is technical.
 module server {
   // Session verification, over two session ids. The instance keeps its state apart from the server's, under `S::`.
@@ -58,9 +58,11 @@ module server {
   // The most coordination steps a request may take before it is answered: session, route, response.
   pure val MaxCoordinationSteps = 3
 
-  // When each question, and the final response, may happen. Each coordination action's guard is exactly one of these
-  // and nothing more, so noDeadEnd can check the guards in one place.
+  // Whether session verification has reached its answer.
   val sessionAnswered = S::phase == S::Answered
+
+  // When each step of the request may happen, so noDeadEnd can check them in one place. An action may add conditions
+  // of session verification's own (its step guards, S::finished, the answer it reached); the deadlock gate covers those.
   val canTakeSessionStep = phase == Received and not(sessionAnswered)
   val canVerifySession = phase == Received and sessionAnswered
   val canMatchRoute = phase == SessionEstablished
@@ -227,5 +229,13 @@ module server {
       .then(sessionStep)
       .then(sessionStep)
       .then(verifySession(S::SessionAvailable))
+      .fail()
+
+  // Nor the other way: an id in the cache is never refused.
+  run cacheHitNotRefusedTest =
+    all { S::initWith(S::SessionIdPresent("s1"), Set("s1")), receive }
+      .then(sessionStep)
+      .then(sessionStep)
+      .then(verifySession(S::NoSession))
       .fail()
 }
