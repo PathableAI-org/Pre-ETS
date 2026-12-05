@@ -1,7 +1,7 @@
 # Agent rules
 
 The rules Pre-ETS reviewers share: the code reviewer, which reads this file as part of its addendum, and the
-security, architecture and UX reviewers. The scope reviewer and the verifier read only
+security, architecture and UX reviewers. The scope reviewer reads only
 [Defects found along the way](#defects-found-along-the-way). A reviewer that preloads the `role-common` skill keeps its
 findings block and closures; these rules add to it and never loosen it.
 

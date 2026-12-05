@@ -160,9 +160,10 @@ only while the session has Remote Control connected.
 ## Defects found along the way
 
 An unrelated defect is filed, not fixed or reported on this pull request, so the pull request stays the task and the
-defect is not lost. Filing changes no code, so it needs no approval. The reviewers, the verifier and the lead file it as
-[Agent rules](../../.agents/agent-rules.md#defects-found-along-the-way) says. The implementer and the checker, which post
-nothing, report a defect found along the way to the lead, who files it.
+defect is not lost. Filing changes no code, so it needs no approval. The reviewers and the lead file it as
+[Agent rules](../../.agents/agent-rules.md#defects-found-along-the-way) says. The implementer, the checker and the
+verifier report a defect found along the way to the lead, who files it: the verifier's one write besides its scratchpad
+is its screenshots page.
 
 ## Concurrency
 

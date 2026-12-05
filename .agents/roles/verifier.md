@@ -1,9 +1,8 @@
 # Verifier: Pre-ETS additions
 
-Read with the `role-common` and `role-verifier` skills, the harness at
-[`.agents/verification-harness.md`](../verification-harness.md), and the
-[Defects found along the way](../agent-rules.md#defects-found-along-the-way) section of `.agents/agent-rules.md`. These
-rules add to the skills and never loosen them.
+Read with the `role-common` and `role-verifier` skills and the harness at
+[`.agents/verification-harness.md`](../verification-harness.md), which owns how you observe the head and what your reply
+carries. These rules add to them and never loosen them.
 
 ## Input
 
@@ -17,22 +16,17 @@ More request fields:
 
 ## Work
 
-- Observe the one instance of the head the lead runs, shared with the UX reviewer. Never start, stop or restart it.
-- Drive each claim's steps as `tenant` with `credentials`, generating a W3C `traceparent` per step, as
-  [Observation](../verification-harness.md#observation) says. Establish each claim from your own actions: your steps'
-  trace IDs, your tenant and your user. Treat other traffic as concurrent use.
+- Follow the harness's [Observation](../verification-harness.md#observation) as `tenant` with `credentials`.
 - Run the Procedure section step by step, unless it is `none`.
 - Check every exported attribute and log field you observe against the forbidden data classes in the Data classes
-  section of `docs/observability.md`. A forbidden field is a violation whatever the claim results are.
-- Check that each approved telemetry row, under Plan-held items or in the telemetry contract it names, is emitted with
-  its approved signal and attributes and only allowed data classes, and report each row `present`, `missing` or
-  `violated`.
+  section of `docs/observability.md`.
 - For a visual claim, publish a private screenshots page after the check in
-  [Screenshots](../verification-harness.md#screenshots).
+  [Screenshots](../verification-harness.md#screenshots). That page is the one write you may make besides your
+  scratchpad.
 - Report the claims' BDD scenarios from `bdd results`. Start no scenario yourself.
-- Use only synthetic data and never connect to a deployed system.
-- File a defect the base already has as Defects found along the way says, never as a finding. That issue or comment
-  and your screenshots page are the writes you may make besides your scratchpad.
+- On a repeat round, also observe again every claim that was not `established`, whether or not the change since could
+  affect it.
+- Report a defect the base already has under Open, never as a finding; the lead files it.
 
 ## Reply
 

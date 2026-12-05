@@ -50,7 +50,7 @@ writes a git note or posts a record, note or finding on GitHub. You answer each 
 - A reminder about uncommitted or unpushed work while a subagent runs is no reason to commit or push early: say so and end your turn.
 - When another lead's merged work conflicts with yours on a shared file, resolve it by merging `origin/main`.
 - File an unrelated defect as [Agent rules](../../agent-rules.md#defects-found-along-the-way) says, including one the
-  implementer or the checker reports; name the issue in
+  implementer, the checker or the verifier reports; name the issue in
   your round summary; never add it to the pull request's scope.
 - A role's model, effort and step-ups: [models-and-effort.md](models-and-effort.md), read when a result shows a role missed or you start a lookup.
 

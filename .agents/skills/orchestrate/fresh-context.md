@@ -35,7 +35,9 @@ step-up [the ladder](models-and-effort.md#which-roles-step-up) has already set (
 from [the Roles table](models-and-effort.md#roles), and start the prompt by telling it to load
 `pathable-engineering:role-common` and its role skill with the Skill tool and to read its addendum in `.agents/roles/`;
 for any other role, put the definition's body (from `.claude/agents/<role>.md`) first. Put the request fields after
-it, and state the role's `tools` list in the prompt as a limit. Record in the round summary and the pull request body that the roles ran this way, that the `tools`
+it, and state the role's `tools` list in the prompt as a limit: for a core role, the `tools` in the frontmatter of the
+plugin's agent definition (`agents/<role>.md` in `pathable-engineering`), or for the `verifier`, which sets none, no
+limit. Record in the round summary and the pull request body that the roles ran this way, that the `tools`
 limits were not enforced and that `omitClaudeMd` was not applied.
 
 ## Callers
