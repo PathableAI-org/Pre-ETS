@@ -4,17 +4,22 @@
 // SessionAvailable. A miss answers NoSession, and a request that carries no session id is a miss.
 //
 // Assumes: the request and the session cache are fixed when verification starts, and the cache answers every lookup.
-// Guarantees: server.qnt's `verifySession` gets exactly one answer of SessionResult, the type this model owns and
-// server.qnt imports. SessionAvailable only when the request carried an id that is in the cache; the cache is never
-// written.
+// Guarantees: verification ends with exactly one answer of SessionResult, which server.qnt's `verifySession` takes.
+// SessionAvailable only when the request carried an id that is in the cache; the cache is never written.
+//
+// sessionVerification is parameterised by the session ids it draws from. server.qnt instantiates it, so its state
+// stays apart from the server's; the `session` module at the end instantiates it to check this model on its own.
 //
 // Covers: reading the session id and the cache lookup, with a hit, an unknown id, and a missing id.
 // Leaves out: creating a session, tenant resolution, session expiry and renewal, cache failures and timeouts, and
 // concurrency between requests.
 // Cites: no requirement yet. Every property is technical.
-module session {
-  // The identity of a session. The model draws ids from the small fixed set SessionIds.
+module sessionVerification {
+  // The identity of a session.
   type SessionId = str
+
+  // The session ids the model draws from: enough for a hit and an unknown id.
+  const SessionIds: Set[SessionId]
 
   // What the request carries.
   type RequestedId =
@@ -36,9 +41,6 @@ module session {
   type VerifyResult =
     | Pending
     | Answer(SessionResult)
-
-  // A small fixed set of ids: enough for a hit and an unknown id.
-  pure val SessionIds = Set("s1", "s2")
 
   // What the request carries. Fixed at init.
   var request: RequestedId
@@ -163,4 +165,9 @@ module session {
       .then(readSessionId)
       .then(lookupSession)
       .expect(phase == Answered and result == Answer(NoSession))
+}
+
+// Session verification checked on its own, over two session ids.
+module session {
+  import sessionVerification(SessionIds = Set("s1", "s2")).* from "./session"
 }
