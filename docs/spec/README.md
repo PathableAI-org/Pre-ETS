@@ -37,6 +37,9 @@ detail.
 - [`session.qnt`](session.qnt): how a server node verifies a request's session, the step behind `verifySession`: read
   the session id from the request, look it up in the session cache, and answer `SessionAvailable` on a hit or
   `NoSession` on a miss.
+- [`cache.qnt`](cache.qnt): the cache as the components that use it see it: records that expire, and operations
+  (`read`, `createIfAbsent`, `touch`, `delete`) that are each one atomic step. Redis is an implementation detail; the
+  model is not yet connected to `server.qnt` or `session.qnt`.
 
 ## Working with the models
 
