@@ -269,14 +269,14 @@ importers:
         specifier: 13.3.0
         version: 13.3.0
       '@dprint/json':
-        specifier: 0.26.0
-        version: 0.26.0
+        specifier: 0.27.0
+        version: 0.27.0
       '@dprint/markdown':
         specifier: 0.29.1
         version: 0.29.1
       '@dprint/typescript':
-        specifier: 0.101.0
-        version: 0.101.0
+        specifier: 0.103.1
+        version: 0.103.1
       '@effect/language-service':
         specifier: 0.87.5
         version: 0.87.5
@@ -732,8 +732,8 @@ packages:
     cpu: [x64]
     os: [freebsd]
 
-  '@dprint/json@0.26.0':
-    resolution: {integrity: sha512-yuesFKq2aFAx8VU1I2A3HFVMlX8ED52ZKUKGW6+WKviRFtvgkxxE7zcQ7pqTZURH/TLHj84mHaBjMOqTYR3m6Q==}
+  '@dprint/json@0.27.0':
+    resolution: {integrity: sha512-9blCnqxzJUdB3KOgjf54SVG8GZ/pU3KEOAUu/u1ZdssfP0dugaA+eS6QtMm9t9W1DooXpdcbodGahTkpPWzWzw==}
 
   '@dprint/linux-arm64-glibc@0.66.1':
     resolution: {integrity: sha512-7LUmlw/k2eNvgxKs5Yg2unCmL9dnWccv/Oczxd+lHxhH6nBDaB5gj+FISk2XcQET89+EQfM5uEI2/wcA1KZCvw==}
@@ -804,8 +804,8 @@ packages:
   '@dprint/markdown@0.29.1':
     resolution: {integrity: sha512-7X6GRUtZ734SKwl7ti55oI+riLmgyUDsW2YMWQbzFMcVO9GknBc6F5UO+KvClIKOVRzjFvwq3Anr8q35wGgG2A==}
 
-  '@dprint/typescript@0.101.0':
-    resolution: {integrity: sha512-UesK6sSHYFaQW8T1nbvjXTKm63dgbkobApw/AGRyovP+MnlqkgEM+GfVYnBP/b0GWmaBmk/GOkoR4j9DVSrAnQ==}
+  '@dprint/typescript@0.103.1':
+    resolution: {integrity: sha512-VSaR70Zso+/in1f9oHz4E5SN62dmI6MHhW4RLhDnkLnd2B3vL+P18JSM+XYctP3iC5EnJ2AixKKq0mltwnsTBQ==}
 
   '@dprint/win32-arm64@0.66.1':
     resolution: {integrity: sha512-Gqwu7lHQ8LRd/N+PAFuCHQcKuXrUtCmaJfkVZ5cwZ40cfmNbF7pa7KcreTN1CuUWzWShE0izAHsBETov4aNtZg==}
@@ -3739,7 +3739,7 @@ snapshots:
   '@dprint/freebsd-x64@0.66.1':
     optional: true
 
-  '@dprint/json@0.26.0': {}
+  '@dprint/json@0.27.0': {}
 
   '@dprint/linux-arm64-glibc@0.66.1':
     optional: true
@@ -3776,7 +3776,7 @@ snapshots:
 
   '@dprint/markdown@0.29.1': {}
 
-  '@dprint/typescript@0.101.0': {}
+  '@dprint/typescript@0.103.1': {}
 
   '@dprint/win32-arm64@0.66.1':
     optional: true
