@@ -173,8 +173,9 @@ module server {
   // A request is finished exactly when a response has been sent.
   val finishedOnlyWhenSent = (phase == Responded) iff (response != Pending)
 
-  // A request never takes more coordination steps than the budget, so it cannot loop. Session steps are not counted:
-  // session verification takes at most two before it is answered.
+  // A request never takes more coordination steps than the budget, so its coordination cannot loop. Session steps,
+  // environment steps included, are neither counted nor bounded: sessions may be established and ended elsewhere any
+  // number of times while verification waits.
   val withinStepBudget = steps <= MaxCoordinationSteps
 
   // technical: every request gets a response. An unanswered request can always take a step (noDeadEnd here, and the
@@ -197,7 +198,7 @@ module server {
   observation notFoundSent = phase == Responded and response == NotFound
 
   // The session "s1" is established elsewhere while the request waits; the server's own state does not change.
-  action established = all {
+  action sessionEstablishedElsewhere = all {
     S::sessionEstablishedElsewhere("s1"),
     phase' = phase,
     session' = session,
@@ -225,7 +226,7 @@ module server {
   // A request whose session id is in the cache, with a route, gets the route's response.
   run routeResponseTest =
     all { S::initWith(S::SessionIdPresent("s1")), receive }
-      .then(established)
+      .then(sessionEstablishedElsewhere)
       .then(sessionReads)
       .then(sessionLooksUp)
       .then(verifySession(S::SessionAvailable))
@@ -244,7 +245,7 @@ module server {
   // A request whose session id is in the cache, with no route, is answered as NotFound.
   run notFoundTest =
     all { S::initWith(S::SessionIdPresent("s1")), receive }
-      .then(established)
+      .then(sessionEstablishedElsewhere)
       .then(sessionReads)
       .then(sessionLooksUp)
       .then(verifySession(S::SessionAvailable))
@@ -255,7 +256,7 @@ module server {
   // SessionAvailable.
   run cacheMissNotAvailableTest =
     all { S::initWith(S::SessionIdPresent("s2")), receive }
-      .then(established)
+      .then(sessionEstablishedElsewhere)
       .then(sessionReads)
       .then(sessionLooksUp)
       .then(verifySession(S::SessionAvailable))
@@ -264,7 +265,7 @@ module server {
   // Nor the other way: an id in the cache is never refused.
   run cacheHitNotRefusedTest =
     all { S::initWith(S::SessionIdPresent("s1")), receive }
-      .then(established)
+      .then(sessionEstablishedElsewhere)
       .then(sessionReads)
       .then(sessionLooksUp)
       .then(verifySession(S::NoSession))
