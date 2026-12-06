@@ -49,8 +49,8 @@ detail.
   mode, for now always to [`staticTenantResolution.qnt`](multi-tenancy/staticTenantResolution.qnt), the static tenant
   resolution protocol. [`tenant.qnt`](multi-tenancy/tenant.qnt) holds the tenant types, for now the tenant alias.
 - [`systemConfiguration.qnt`](systemConfiguration.qnt): the types of the system configuration, the process-level
-  settings a deployment starts with and keeps: for now the resolution mode, static only. Protocols read it as data. It is not the
-  tenant configuration of `configuration.qnt`. `multi-tenancy/tenantResolution.qnt` reads it.
+  settings a deployment starts with and keeps: for now the resolution mode, static only. Protocols read it as data.
+  It is not the tenant configuration of `configuration.qnt`. `multi-tenancy/tenantResolution.qnt` reads it.
 
 ## Working with the models
 
