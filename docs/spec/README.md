@@ -53,17 +53,17 @@ Check every model, as CI does on a pull request that changes this folder, from t
 pnpm --filter @pathableai/pre-ets-spec check
 ```
 
-[`scripts/check.ts`](scripts/check.ts) is the whole of it. On each model it runs these Quint commands and shows their
-output unchanged:
+[`scripts/check.ts`](scripts/check.ts) is the whole of it. Models may sit in folders at any depth. On each model file
+it runs these Quint commands, by what the file declares, and shows their output unchanged:
 
-| Command                                    | Fails when                                            |
-| ------------------------------------------ | ----------------------------------------------------- |
-| `quint typecheck`                          | the model does not typecheck                          |
-| `quint run`                                | a random trace breaks an invariant                    |
-| `quint run --observation`, per observation | no trace reaches the observation                      |
-| `quint test`                               | a test fails, or the model has none                   |
-| `quint verify --backend tlc`               | any reachable state breaks an invariant               |
-| `quint verify`                             | a state within 10 steps has no next step (a deadlock) |
+| Command                                    | Runs on                                       | Fails when                                            |
+| ------------------------------------------ | --------------------------------------------- | ----------------------------------------------------- |
+| `quint typecheck`                          | every file                                    | the model does not typecheck                          |
+| `quint run`                                | files with `init`, `step` and no free `const` | a random trace breaks an invariant                    |
+| `quint run --observation`, per observation | files with `init`, `step` and no free `const` | no trace reaches the observation                      |
+| `quint test`                               | files that declare a `run ...Test`            | a test fails                                          |
+| `quint verify --backend tlc`               | files with `init`, `step` and no free `const` | any reachable state breaks an invariant               |
+| `quint verify`                             | files with `init`, `step` and no free `const` | a state within 10 steps has no next step (a deadlock) |
 
 It then checks that every invariant and observation cites a requirement or is tagged `technical`. It needs JDK 21 or
 later for the two `verify` commands.
