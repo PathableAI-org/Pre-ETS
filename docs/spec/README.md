@@ -44,6 +44,15 @@ detail.
 - [`configuration.qnt`](configuration.qnt): the tenant configuration that governs sessions, as a source of current
   values that other components read: for now the tenant's effective idle timeout, which an operator can change.
   `session.qnt` consumes it.
+- [`tenantResolution.qnt`](tenantResolution.qnt): how each request's tenant is selected: from the request's host in
+  host mode, or the static alias in static mode, with no process-wide current tenant. Two requests are resolved
+  concurrently, each answering with the alias it selected or not found. It nests `systemConfiguration.qnt` for the
+  resolution mode.
+- [`systemConfiguration.qnt`](systemConfiguration.qnt): the system configuration, the process-level settings a
+  deployment starts with and keeps: for now the resolution mode. It is not the tenant configuration of
+  `configuration.qnt`. `tenantResolution.qnt` consumes it.
+- [`shared/tenant.qnt`](shared/tenant.qnt): types shared by several models with no clear owner, for now the tenant
+  alias. A shared type that one component clearly owns stays in that component.
 
 ## Working with the models
 
