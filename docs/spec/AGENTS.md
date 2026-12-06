@@ -11,3 +11,4 @@ how it differs from [`docs/requirements`](../requirements/README.md).
   section sets, and never weaken the model or the invariant to make the check pass.
 - This folder is the pnpm workspace `@pathableai/pre-ets-spec`. Run `pnpm --filter @pathableai/pre-ets-spec check`
   before committing a model change.
+- A component folder may hold a `README.md` for people. Agents do not read it unless a person asks.

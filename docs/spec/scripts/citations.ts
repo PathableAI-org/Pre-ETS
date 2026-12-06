@@ -31,7 +31,3 @@ export const citationFindings = (model: string, requirementIds: ReadonlySet<stri
     return name === undefined ? [] : propertyFindings(name, commentsAbove(lines, index), requirementIds)
   })
 }
-
-/** The names of the observations a model's text declares. */
-export const observationNames = (model: string): readonly string[] =>
-  [...model.matchAll(/^\s*observation\s+(\w+)/gm)].map((match) => match[1] ?? "")

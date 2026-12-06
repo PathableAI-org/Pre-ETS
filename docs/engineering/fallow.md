@@ -167,10 +167,11 @@ before changing `.fallowrc.json` or moving files to satisfy the preset.
 ## Complexity, dead code, and type-aware analysis
 
 Shared [`.fallowrc.shared.json`](../../.fallowrc.shared.json) fails complexity above cyclomatic
-10, cognitive 10, and CRAP 30. Two overrides are already authorized, with reasons in config:
+10, cognitive 10, and CRAP 30. Three overrides are already authorized, with reasons in config:
 
 - Root [`tests/bdd/support/server.ts`](../../tests/bdd/support/server.ts): CRAP 60 for `response.on("end")`, `signalProcessGroup`, `stopSite`, and `waitUntilReady`.
 - Frontend [`src/features/onsite/visit-state.ts`](../../packages/frontend/src/features/onsite/visit-state.ts): cyclomatic 15 for `transitionVisit`.
+- Root [`docs/spec/scripts/plan.ts`](../spec/scripts/plan.ts): CRAP 60, because the spec check's planner has no automated tests by decision.
 
 Fix a complexity finding by changing the representation, not by moving branches into
 single-use helpers. Splitting one decision into `isX`, `kindOf`, and `shapeFromValues`
