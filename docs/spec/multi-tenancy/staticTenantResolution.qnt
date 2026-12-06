@@ -7,8 +7,9 @@
 // Guarantees: `staticResolution` is total and deterministic, and resolves exactly the configured alias, never another.
 //
 // Covers: resolving the tenant from the configured static alias.
-// Leaves out: host mode and anything about the request or its host, an alias with no tenant file and any tenant file,
-// PREETS-TENANT-003 AC1, PREETS-TENANT-004, PREETS-TENANT-005 and PREETS-TENANT-006.
+// Leaves out: host mode and anything about the request or its host (it takes the alias, never a request), an alias
+// with no tenant file and any tenant file, PREETS-TENANT-003 AC1, PREETS-TENANT-004, PREETS-TENANT-005 and
+// PREETS-TENANT-006.
 // Cites: PREETS-TENANT-003 AC3.
 module staticTenantResolutionInterface {
   import tenant.* from "./tenant"
