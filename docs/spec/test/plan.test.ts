@@ -28,6 +28,8 @@ void describe("plan", () => {
     assert.deepEqual(gates("passing"), {
       "a/b/c/deep.qnt": ["typecheck", "run", "run observation", "verify tlc", "verify"],
       "checked.qnt": ["typecheck", "test"],
+      "params.qnt": ["typecheck", "run", "verify tlc", "verify"],
+      "relay.qnt": ["typecheck", "run", "verify tlc", "verify"],
       "shapes.qnt": ["typecheck"]
     })
     assert.ok(
@@ -44,5 +46,11 @@ void describe("plan", () => {
   void it("reports a stateful file with no init", () => {
     const findings = plan(join(fixtures, "stateful")).findings
     assert.ok(findings.includes("counter.qnt: declares a var but has no runnable main module"))
+  })
+
+  void it("does not run a main module with a free const", () => {
+    const result = plan(join(fixtures, "free-const"))
+    assert.deepEqual(gates("free-const"), { "open.qnt": ["typecheck"] })
+    assert.ok(result.findings.includes("open.qnt: declares a var but has no runnable main module"))
   })
 })

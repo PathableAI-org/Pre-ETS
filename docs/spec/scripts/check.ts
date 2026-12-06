@@ -11,11 +11,10 @@ import { tmpdir } from "node:os"
 import { basename, dirname, join, relative, resolve } from "node:path"
 
 import { citationFindings } from "./citations.ts"
-import { plan } from "./plan.ts"
+import { plan, quintBin } from "./plan.ts"
 
 const workspace = resolve(dirname(import.meta.filename), "..")
 const repoRoot = resolve(workspace, "../..")
-const quintBin = join(workspace, "node_modules/.bin/quint")
 
 const { commands, files: models, findings } = plan(workspace)
 

@@ -56,18 +56,14 @@ pnpm --filter @pathableai/pre-ets-spec check
 [`scripts/check.ts`](scripts/check.ts) is the whole of it. Models may sit in folders at any depth. On each model file
 it runs these Quint commands, by what the file declares, and shows their output unchanged:
 
-| Command                                    | Runs on                            | Fails when                                            |
-| ------------------------------------------ | ---------------------------------- | ----------------------------------------------------- |
-| `quint typecheck`                          | every file                         | the model does not typecheck                          |
-| `quint run`                                | runnable models                    | a random trace breaks an invariant                    |
-| `quint run --observation`, per observation | runnable models                    | no trace reaches the observation                      |
-| `quint test`                               | files that declare a `run ...Test` | a test fails                                          |
-| `quint verify --backend tlc`               | runnable models                    | any reachable state breaks an invariant               |
-| `quint verify`                             | runnable models                    | a state within 10 steps has no next step (a deadlock) |
-
-A runnable model is a file whose main module has `init` and `step` and no free `const`. The check also fails on a file
-that is neither runnable nor imported, directly or through other files, by a runnable model, and on a file that
-declares `var`s but is not runnable.
+| Command                                    | Runs on                                       | Fails when                                            |
+| ------------------------------------------ | --------------------------------------------- | ----------------------------------------------------- |
+| `quint typecheck`                          | every file                                    | the model does not typecheck                          |
+| `quint run`                                | files with `init`, `step` and no free `const` | a random trace breaks an invariant                    |
+| `quint run --observation`, per observation | files with `init`, `step` and no free `const` | no trace reaches the observation                      |
+| `quint test`                               | files that declare a `run ...Test`            | a test fails                                          |
+| `quint verify --backend tlc`               | files with `init`, `step` and no free `const` | any reachable state breaks an invariant               |
+| `quint verify`                             | files with `init`, `step` and no free `const` | a state within 10 steps has no next step (a deadlock) |
 
 It then checks that every invariant and observation cites a requirement or is tagged `technical`. It needs JDK 21 or
 later for the two `verify` commands.

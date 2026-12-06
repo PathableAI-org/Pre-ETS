@@ -55,7 +55,9 @@ at v0.35.0 so `gh skill update` can replace it. They lag the CLI:
 - A runnable model is a file whose main module (Quint's default: the file's only module, or else the module named
   after the file) has `init` and `step` and declares no free `const`: instantiate a parameterised module in it. Other
   files are libraries: type-only files, or pure definitions with their tests. Every `.qnt` file is a runnable model or
-  imported, directly or through other files, by one, and only a runnable model declares `var`s.
+  imported, directly or through other files, by one, and only a runnable model declares `var`s. So a stateful,
+  parameterised module stays in the file of the runnable model that instantiates it; only stateless modules go in
+  separate files.
 - The model says what it covers, what it leaves out and which requirements it cites, in its header comment.
 - A component folder may hold a `README.md` for people. Agents do not read it unless a person asks.
 - A contract between components is an explicit `assumes` / `guarantees` section in each model's header or README,

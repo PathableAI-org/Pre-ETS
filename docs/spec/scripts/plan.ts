@@ -57,7 +57,8 @@ interface SourceMap {
   readonly sourceIndex: Readonly<Record<string, string>>
 }
 
-const quintBin = join(import.meta.dirname, "../node_modules/.bin/quint")
+/** The Quint binary this workspace pins. */
+export const quintBin = join(import.meta.dirname, "../node_modules/.bin/quint")
 
 const resolveSource = (from: string, source: string): string =>
   resolve(dirname(from), source.endsWith(".qnt") ? source : `${source}.qnt`)
