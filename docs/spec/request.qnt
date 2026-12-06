@@ -14,7 +14,8 @@ module request {
   import tenant.* from "./multi-tenancy/tenant"
 
   // A request's identity: an opaque symbol that distinguishes requests. Models compare ids only for equality and
-  // never read the number inside; only check modules name concrete ids, such as ReqId(1).
+  // never read the number inside; only check modules name concrete ids, such as ReqId(1). The constructor is ReqId,
+  // not RequestId, because Quint rejects a constructor with the same name as its type.
   type RequestId = ReqId(int)
 
   // The host a request names, as far as tenant resolution can tell. TenantHost(a): the host names tenant `a`, and `a`

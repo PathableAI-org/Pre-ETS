@@ -57,7 +57,7 @@ module tenantResolutionHostMode {
         and {
           isSelected(r1),
           isSelected(r2),
-          r1.host != r2.host,
+          answers.get(r1.id) != answers.get(r2.id),
         }
       )
     )

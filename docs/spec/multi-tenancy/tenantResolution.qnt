@@ -206,7 +206,6 @@ module tenantResolution {
       .expect(Reqs.forall(r => isAnswered(r, Selected(Tenant(1)))))
 
   // PREETS-TENANT-005 AC5: a request with an unmatched host still selects the static alias in static mode.
-  // PREETS-TENANT-003 AC3: static mode never returns NotFound.
   observation unmatchedHostSelectedInStaticMode =
     Requests.exists(r =>
       and {

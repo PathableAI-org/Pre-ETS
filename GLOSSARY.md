@@ -24,7 +24,7 @@ _Avoid_: Tenant mode, routing mode
 **Request host**:
 The host a request names. In host mode it either selects its tenant, when it carries the alias of a tenant with a
 tenant file, or matches none; static mode ignores it.
-_Avoid_: Tenant host, subdomain
+_Avoid_: Subdomain
 
 **System configuration**:
 The process-level settings a deployment starts with and keeps for its lifetime, such as the resolution mode; invalid
