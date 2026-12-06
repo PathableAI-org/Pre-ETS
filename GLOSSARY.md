@@ -25,4 +25,4 @@ _Avoid_: Tenant mode, routing mode
 The process-level settings a deployment starts with and keeps for its lifetime, such as the resolution mode; invalid
 settings prevent startup. It is not the tenant configuration, which is one tenant's settings, read per request and
 changeable by an operator while the process runs.
-_Avoid_: Environment configuration, process configuration, settings
+_Avoid_: Environment configuration, process configuration

@@ -6,10 +6,10 @@
 // mode every request selects the one static alias and the host is ignored. The host's label is lowercase: ports and
 // case are handled in code.
 //
-// Assumes: the system settings model (systemConfiguration.qnt), nested here as `Sys`, because this component is the
-// sole user of that state: settings are valid, chosen once and never change, and a component nests a stateful instance
-// only when it is that state's sole user. The shared `Alias` type of shared/tenant.qnt. The request's host is fixed
-// when the request arrives.
+// Assumes: the system configuration model (systemConfiguration.qnt), nested here as `Sys`, because this component is
+// the sole user of that state: settings are valid, chosen once and never change, and a component nests a stateful
+// instance only when it is that state's sole user. The shared `Alias` type of shared/tenant.qnt. The request's host is
+// fixed when the request arrives.
 // Guarantees: every request is answered by exactly one step, with one result that never changes after; the system
 // settings are never changed here. The module never deadlocks: `finished` stutters once every request is answered.
 //
@@ -205,11 +205,17 @@ module requestTenantResolution {
         }
       )
 
-  // Host mode: the base hostname alone selects no tenant.
+  // Host mode: the base hostname alone, or extra labels in front of it, select no tenant.
   run hostModeBareBaseTest =
     initWith({ mode: Sys::HostMode }, Map("r1" -> BareBase, "r2" -> ExtraLabels))
       .then(selectTenant("r1"))
-      .expect(requests.get("r1").result == NotFound)
+      .then(selectTenant("r2"))
+      .expect(
+        and {
+          requests.get("r1").result == NotFound,
+          requests.get("r2").result == NotFound,
+        }
+      )
 
   // Static mode: a malformed host selects the static alias.
   run staticModeMalformedTest =
