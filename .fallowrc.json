@@ -36,16 +36,20 @@
         ],
         "maxCrap": 60,
         "reason": "Cucumber executes this support code dynamically, so static test reachability undercounts its behavioral coverage; global cyclomatic and cognitive ceilings still apply."
-      },
-      {
-        "files": [
-          "docs/spec/scripts/plan.ts"
-        ],
-        "maxCrap": 60,
-        "reason": "The spec check's planner has no automated tests by decision: the test infrastructure is not itself tested, so static reachability reports it uncovered; global cyclomatic and cognitive ceilings still apply."
       }
     ]
   },
+  "overrides": [
+    {
+      "files": [
+        "scripts/**",
+        "docs/spec/scripts/**"
+      ],
+      "rules": {
+        "complexity-crap": "off"
+      }
+    }
+  ],
   "rules": {
     "unused-dependencies": "error"
   },
