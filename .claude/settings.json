@@ -3,10 +3,14 @@
   "extraKnownMarketplaces": {
     "pathable": {
       "source": { "source": "github", "repo": "PathableAI-org/agent-plugins" }
+    },
+    "quint-llm-kit": {
+      "source": { "source": "github", "repo": "quint-co/quint-llm-kit" }
     }
   },
   "enabledPlugins": {
-    "pathable-engineering@pathable": true
+    "pathable-engineering@pathable": true,
+    "quint-llm-kit@quint-llm-kit": true
   },
   "permissions": {
     "allow": [

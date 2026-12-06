@@ -4,7 +4,7 @@ This folder holds Quint models of the system's desired technical behavior. [READ
 how it differs from [`docs/requirements`](../requirements/README.md).
 
 - Before writing, changing, reviewing or checking a model here, load the `quint-planning` skill. It owns the layout,
-  traceability, names, roles and tooling, and says where the vendored Quint skills are wrong for this repository.
+  traceability, names, roles and tooling, and says where the upstream Quint skills are wrong for this repository.
 - A model describes the desired state, not the current code. Never change a model to match the code; change the code,
   or ask a person to change the plan.
 - A model that fails to typecheck, or an invariant a run breaks, is a planning gap: handle it as the skill's Gaps

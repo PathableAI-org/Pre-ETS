@@ -1,16 +1,17 @@
 ---
 name: quint-planning
-description: Pre-ETS conventions for Quint models and where they override the vendored quint-lang, quint-modeling and quint-verification skills. Use before writing, changing, reviewing or checking a Quint model in this repository, or a `.qnt` file under docs/spec.
+description: Pre-ETS conventions for Quint models and where they override the quint-llm-kit plugin's quint-lang and quint-modeling skills and the vendored quint-verification skill. Use before writing, changing, reviewing or checking a Quint model in this repository, or a `.qnt` file under docs/spec.
 ---
 
 # Quint planning in Pre-ETS
 
 A Quint model here is a **planning instrument**: the behavioural technical plan that sits between an accepted
 requirement in [`docs/requirements`](../../../docs/requirements/README.md) and the code agents write from it. The
-vendored skills own the language and the modelling flow: [`quint-lang`](../quint-lang/SKILL.md) for syntax and the
-CLI, [`quint-modeling`](../quint-modeling/SKILL.md) for building or reviewing a model (start from its
-`guidelines/from-requirements.md`), [`quint-verification`](../quint-verification/SKILL.md) for planning checks. This
-skill adds only what differs in this repository; where they conflict, this skill wins.
+upstream Quint skills own the language and the modelling flow. The
+[`quint-llm-kit`](https://github.com/quint-co/quint-llm-kit) plugin, enabled in `.claude/settings.json`, provides
+`quint-llm-kit:quint-lang` for syntax and the CLI and `quint-llm-kit:quint-modeling` for building or reviewing a model
+(start from its `guidelines/from-requirements.md`). The vendored [`quint-verification`](../quint-verification/SKILL.md)
+plans checks. This skill adds only what differs in this repository; where they conflict, this skill wins.
 
 ## Goals
 
@@ -29,9 +30,10 @@ Non-goals:
 A model on `main` is an accepted plan, and it passes `check` (see [Gates](#gates)). Drafts, sketches and unresolved
 open questions do not merge: settle them, or keep the model on its branch.
 
-## Where the vendored skills are wrong or too broad
+## Where the upstream skills are wrong or too broad
 
-The vendored skills are pinned at v0.35.0 and kept unmodified so `gh skill update` can replace them. They lag the CLI:
+The upstream skills are kept unmodified: the plugin updates with its marketplace, and `quint-verification` is pinned
+at v0.35.0 so `gh skill update` can replace it. They lag the CLI:
 
 - **Witnesses are deprecated.** Write first-class `invariant` and `observation` definitions (v0.34+), never
   `// @invariant` comments or `--witnesses`. Every `invariant` of the main module is checked and every `observation`
@@ -105,10 +107,10 @@ domain events use the words of the requirement's Observability obligations. Mode
 ## Roles
 
 - The **user owns** the state types and the properties: get both approved before writing actions, as
-  `quint-modeling`'s steps already require.
+  `quint-llm-kit:quint-modeling`'s steps already require.
 - The agent writes the Quint.
-- Review is by a fresh-context reviewer that applies
-  [`quint-modeling/guidelines/review.md`](../quint-modeling/guidelines/review.md) plus this skill.
+- Review is by a fresh-context reviewer that applies `quint-llm-kit:quint-modeling`'s `guidelines/review.md` plus
+  this skill.
 - Quint Studio is not part of this workflow: it models from code, so its properties restate the code.
 
 ## Tooling
