@@ -47,7 +47,7 @@ relays them to its person.
 3. **Nothing missing, nothing in your words:** set `confirmed: source` and go to step 6. There is no interview and no
    stop.
 4. **Grill for the rest.** Run the `grilling` skill at once: its first round is your question to the person. Seed its
-   design tree from the missing fields only, in this order, and not from its "Planning a delivery" section: Outcome;
+   design tree from the missing fields only, in this order, and not from the delivery tree in [the planning file](../../planning.md#delivery): Outcome;
    `requirements`; In scope and Exclusions; Acceptance criteria and User flows; then Claims, Procedure and Plan-held
    items. Each question's recommended answer is your draft of the field, so "yes" accepts it; draft claims and the
    procedure from the acceptance criteria. Look facts up yourself, as that skill says.
