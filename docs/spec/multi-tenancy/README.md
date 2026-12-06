@@ -21,7 +21,8 @@ Host mode, where the alias comes from each request's host, is not modelled in th
   the resolution mode, for now always to static resolution.
 - [`staticTenantResolution.qnt`](staticTenantResolution.qnt): the static tenant resolution protocol: the configured
   static alias is the tenant.
-- [`tenant.qnt`](tenant.qnt): the tenant types the protocols share, for now the tenant alias.
+- [`tenant.qnt`](tenant.qnt): the tenant types the protocols share, for now the tenant alias, an opaque symbol that
+  models compare only for equality.
 
 The resolution mode itself is a type of [`systemConfiguration.qnt`](../systemConfiguration.qnt), since the system
 configuration is not specific to tenancy.
