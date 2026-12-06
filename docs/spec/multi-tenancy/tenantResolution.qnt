@@ -12,7 +12,7 @@
 //
 // Covers: dispatch on the resolution mode, to static resolution.
 // Leaves out: host mode, requests and their hosts, concurrency between requests, an alias with no tenant file and any
-// tenant file, PREETS-TENANT-004, PREETS-TENANT-005 and PREETS-TENANT-006.
+// tenant file, PREETS-TENANT-003 AC1, PREETS-TENANT-004, PREETS-TENANT-005 and PREETS-TENANT-006.
 // Cites: PREETS-TENANT-003 AC3.
 module tenantResolutionInterface {
   import tenant.* from "./tenant"

@@ -8,7 +8,7 @@
 //
 // Covers: resolving the tenant from the configured static alias.
 // Leaves out: host mode and anything about the request or its host, an alias with no tenant file and any tenant file,
-// PREETS-TENANT-004 and PREETS-TENANT-006.
+// PREETS-TENANT-003 AC1, PREETS-TENANT-004, PREETS-TENANT-005 and PREETS-TENANT-006.
 // Cites: PREETS-TENANT-003 AC3.
 module staticTenantResolutionInterface {
   import tenant.* from "./tenant"
