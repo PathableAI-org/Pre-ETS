@@ -44,6 +44,13 @@ detail.
 - [`configuration.qnt`](configuration.qnt): the tenant configuration that governs sessions, as a source of current
   values that other components read: for now the tenant's effective idle timeout, which an operator can change.
   `session.qnt` consumes it.
+- [`multi-tenancy/`](multi-tenancy/README.md): the protocols that keep tenants apart, grouped by theme.
+  [`tenantResolution.qnt`](multi-tenancy/tenantResolution.qnt) selects the tenant by dispatching on the resolution
+  mode, for now always to [`staticTenantResolution.qnt`](multi-tenancy/staticTenantResolution.qnt), the static tenant
+  resolution protocol. [`tenant.qnt`](multi-tenancy/tenant.qnt) holds the tenant types, for now the tenant alias.
+- [`systemConfiguration.qnt`](systemConfiguration.qnt): the types of the system configuration, the process-level
+  settings a deployment starts with and keeps: for now the resolution mode, static only. Protocols read it as data.
+  It is not the tenant configuration of `configuration.qnt`. `multi-tenancy/tenantResolution.qnt` reads it.
 
 ## Working with the models
 
