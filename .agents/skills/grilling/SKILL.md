@@ -95,6 +95,13 @@ win on any conflict, and the
    classified `Regulatory` or `Security`: the maintainer cannot set it aside
    without a feature-specific exception under the
    [constitution's governance](../../../.specify/memory/constitution.md#governance).
+6. **Durable or one-off**: for each piece of verification evidence, whether its
+   check stays in the repository or runs once with its result in the pull
+   request. Ask it as its own question, never inside a batch of yeses.
+   Recommend one-off unless you can name the consumer that depends on the claim
+   continuing. Tooling used only as part of CI infrastructure gets one-off
+   evidence, never durable tests. The `plan-verification` skill of the
+   `pathable-engineering` plugin holds the rule.
 
 **Completion evidence** follows from the earlier answers and from what the risk
 requires in
