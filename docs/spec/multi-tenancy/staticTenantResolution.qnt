@@ -9,8 +9,8 @@
 // the result is that alias whatever the request's host, and is never NotFound.
 //
 // Covers: resolving the tenant from the configured static alias.
-// Leaves out: host mode and anything about the request or its host (it takes the alias, never a request), an alias
-// with no tenant file and any tenant file, PREETS-TENANT-003 AC1, PREETS-TENANT-004, PREETS-TENANT-005 AC1 to AC4
+// Leaves out: host mode; the interface never reads a request or its host (it takes the alias, never a request); an
+// alias with no tenant file and any tenant file; PREETS-TENANT-003 AC1, PREETS-TENANT-004, PREETS-TENANT-005 AC1 to AC4
 // and PREETS-TENANT-006.
 // Cites: PREETS-TENANT-003 AC3, PREETS-TENANT-005 AC5.
 module staticTenantResolutionInterface {
@@ -63,7 +63,9 @@ module staticTenantResolution {
   }
 
   // PREETS-TENANT-003 AC3 and PREETS-TENANT-005 AC5: the result is Selected of the static alias whatever the host,
-  // including an UnmatchedHost, so it never substitutes a tenant and never returns NotFound.
+  // including an UnmatchedHost, so it never substitutes a tenant and never returns NotFound. Here it holds by
+  // construction, since the result is computed without the request; tenantResolution.qnt's dispatchesOnMode is the
+  // check that fails if static mode ever reads the host.
   invariant staticAliasWhateverHost = result == Selected(StaticAlias)
 
   // The aliases the tests draw from.
