@@ -22,12 +22,12 @@ unmatched. Tenant files changing between requests is not modelled either.
 ## What is here
 
 - [`tenantResolution.qnt`](tenantResolution.qnt): tenant resolution of a request, which other components import. It
-  dispatches on the resolution mode, and runs in static mode over several requests.
-- [`tenantResolutionHostMode.qnt`](tenantResolutionHostMode.qnt): the same resolution run in host mode.
+  only selects the resolution method for the configured mode. Its runnable model chooses the mode once and resolves
+  one request per step.
 - [`staticTenantResolution.qnt`](staticTenantResolution.qnt): the static tenant resolution protocol: the configured
-  static alias is the tenant.
+  static alias is the tenant, whatever the request's host. Its runnable model resolves one request per step.
 - [`hostTenantResolution.qnt`](hostTenantResolution.qnt): the host tenant resolution protocol: the tenant the request's
-  host names, or none.
+  host names, or none. Its runnable model resolves one request per step.
 - [`tenant.qnt`](tenant.qnt): the tenant types the protocols share: the tenant alias, an opaque symbol that models
   compare only for equality, and the resolution result, a selected alias or not found.
 

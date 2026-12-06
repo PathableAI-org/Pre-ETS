@@ -48,7 +48,6 @@ detail.
   [`tenantResolution.qnt`](multi-tenancy/tenantResolution.qnt) resolves a request's tenant by dispatching on the
   resolution mode: to [`staticTenantResolution.qnt`](multi-tenancy/staticTenantResolution.qnt) in static mode, and to
   [`hostTenantResolution.qnt`](multi-tenancy/hostTenantResolution.qnt) in host mode.
-  [`tenantResolutionHostMode.qnt`](multi-tenancy/tenantResolutionHostMode.qnt) runs it in host mode.
   [`tenant.qnt`](multi-tenancy/tenant.qnt) holds the tenant types: the tenant alias and the resolution result.
 - [`request.qnt`](request.qnt): the request types, the request's identity and its host, which a request-handling
   component reads. A type-only library, not specific to tenancy.
