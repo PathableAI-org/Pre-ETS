@@ -8,7 +8,7 @@ import { tmpdir } from "node:os"
 import { basename, dirname, join, resolve } from "node:path"
 
 /** A fixed seed and fixed bounds, so a simulation result can be reproduced. */
-export const simulation = ["--seed", "0x1", "--max-samples", "10000", "--max-steps", "20"]
+const simulation = ["--seed", "0x1", "--max-samples", "10000", "--max-steps", "20"]
 
 export interface Plan {
   /** The Quint arguments to run, with absolute file paths. */
@@ -205,7 +205,7 @@ const commandsFor = (file: Classified): readonly (readonly string[])[] => [
 
 /** Every model file under `root`, relative to it and sorted. */
 const modelFiles = (root: string): readonly string[] =>
-  globSync("**/*.qnt", { cwd: root, exclude: ["**/node_modules/**", "test/fixtures/**"] }).sort()
+  globSync("**/*.qnt", { cwd: root, exclude: ["**/node_modules/**"] }).sort()
 
 /** Classifies each model under `root` from Quint's parser output and returns the commands and coverage findings. */
 export const plan = (root: string): Plan => {
