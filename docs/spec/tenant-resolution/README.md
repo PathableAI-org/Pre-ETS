@@ -25,7 +25,8 @@ configuration the diagnostic view returns, and its failure outcomes, are the out
 | SPEC-TENANT-006 | A resolved request's tenant configuration is always the content of its own selected alias's tenant file, never another alias's file or a default                                                                                          | Data        | PREETS-TENANT-003 AC4; PREETS-TENANT-004 AC1, AC3; PREETS-TENANT-005 AC3; PREETS-TENANT-006 AC1, AC3 | outcomes.md                   |
 | SPEC-TENANT-007 | No tenant-dependent behavior runs for a request before tenant resolution has resolved that request                                                                                                                                        | Order       | PREETS-TENANT-003 AC2, AC4; PREETS-TENANT-005 AC3                                                    | [pipeline.md](../pipeline.md) |
 | SPEC-TENANT-008 | System configuration is valid exactly when it names a known resolution mode and a configuration directory, plus a valid hostname as the base hostname in host mode or a valid tenant alias as the static alias in static mode             | Computation | PREETS-TENANT-003 design constraints, PREETS-TENANT-003 AC3, PREETS-TENANT-004 AC2                   | rules.md                      |
-| SPEC-TENANT-009 | Tenant-independent behavior never needs tenant resolution                                                                                                                                                                                 | Order       | PREETS-TENANT-003 AC4                                                                                | [pipeline.md](../pipeline.md) |
+| SPEC-TENANT-009 | Retired before merge on 2026-12-07: renumbered SPEC-PIPE-001, the shared pipeline's claim, in the [spec index](../README.md#pipeline-claims). The ID is not reused                                                                        |             |                                                                                                      |                               |
+| SPEC-TENANT-010 | Tenant-independent behavior never needs tenant resolution                                                                                                                                                                                 | Order       | PREETS-TENANT-003 AC4                                                                                | [pipeline.md](../pipeline.md) |
 
 ## Decisions
 
@@ -52,7 +53,7 @@ configuration the diagnostic view returns, and its failure outcomes, are the out
 
 - **Checked in Alloy, exhaustive within scope:** SPEC-TENANT-003 in outcomes.md, at scope 3. SPEC-TENANT-004 to 006
   are checked there too, but only for agreement between their wording and the outcome table (see Limits). SPEC-TENANT-007
-  and 009, and the shared SPEC-PIPE-001, in [pipeline.md](../pipeline.md), over its fixed table.
+  and 010, and the shared SPEC-PIPE-001, in [pipeline.md](../pipeline.md), over its fixed table.
 - **Witnesses**, each found: two tenants resolved with different configurations, static mode resolving a request
   whose host names another alias, and every row that gives a failure
   outcome reached on its own, including tenant not found during a directory outage (D2), a host alias with no tenant
@@ -68,7 +69,7 @@ configuration the diagnostic view returns, and its failure outcomes, are the out
     selected alias, each caught by `tenantDependentNeedsResolvedTenant`.
   - SPEC-PIPE-001: start deployment needs system configuration instead of valid system configuration, caught by
     `servedOnlyAfterStart`.
-  - SPEC-TENANT-009: tenant-independent handlers accept a selected alias, caught by
+  - SPEC-TENANT-010: tenant-independent handlers accept a selected alias, caught by
     `tenantIndependentSkipsResolution`.
   - SPEC-TENANT-006: the directory allowed more than one file for an alias, caught by `exactlyOneOutcome`,
     `failureExactlyWhenConfigurationUnusable` and `resolvedWithOwnFile`.

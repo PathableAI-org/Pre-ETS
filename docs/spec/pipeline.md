@@ -73,14 +73,14 @@ assert tenantDependentNeedsResolvedTenant {
 check tenantDependentNeedsResolvedTenant
 ```
 
-SPEC-TENANT-009: no tenant-independent handler accepts anything tenant resolution leads to.
+SPEC-TENANT-010: no tenant-independent handler accepts anything tenant resolution leads to.
 
 ```alloy
--- SPEC-TENANT-009
+-- SPEC-TENANT-010
 assert tenantIndependentSkipsResolution {
   all h: TenantIndependent | h.accepts not in SelectedAlias.*flow
 }
--- SPEC-TENANT-009
+-- SPEC-TENANT-010
 check tenantIndependentSkipsResolution
 ```
 
@@ -101,6 +101,6 @@ Every handler accepts evidence some path from system configuration produces, so 
 that serves nothing.
 
 ```alloy
--- SPEC-TENANT-007, SPEC-PIPE-001, SPEC-TENANT-009
+-- SPEC-TENANT-007, SPEC-PIPE-001, SPEC-TENANT-010
 run everyHandlerReachable { all h: Handler | h.accepts in SystemConfiguration.^flow }
 ```
