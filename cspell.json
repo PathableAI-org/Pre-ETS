@@ -1,0 +1,20 @@
+{
+  "$schema": "https://raw.githubusercontent.com/streetsidesoftware/cspell/main/cspell.schema.json",
+  "version": "0.2",
+  "language": "en-US",
+  "words": [
+    "Alloy",
+    "disj",
+    "nondet",
+    "pathableai",
+    "unsat",
+    "Apalache",
+    "invariants",
+    "literate",
+    "quint",
+    "tangler",
+    "tangled",
+    "tangles",
+    "tangle"
+  ]
+}

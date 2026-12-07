@@ -95,3 +95,37 @@ propose
 - Follow the [public-source attribution](../docs/requirements/README.md#public-source-attribution) rule: never name a
   specific partner or client.
 - The [constitution](../.specify/memory/constitution.md) owns the principles and governs conflicts.
+
+## Specs
+
+The `formal-specs` plugin's skills (`spec-writing`, `spec-check`, `alloy-lang`) read this section. It is the one owner
+of these rules; the [spec README](../docs/spec/README.md) and [spec AGENTS.md](../docs/spec/AGENTS.md) link here.
+
+- **Spec root:** `docs/spec`. A spec is a folder of literate Markdown files; `docs/spec/examples/booking/` is the only
+  one so far, and it is an example, not a real spec.
+- **Requirements:** `docs/requirements`, as the [requirements guide](../docs/requirements/README.md) describes. A claim's
+  `Serves` column holds a requirement ID, `design`, or `example`.
+- **Glossary:** the root `GLOSSARY.md`.
+- **Spelling:** specs use US spelling ("behavior", "modeled"); `cspell` enforces `en-US`. The plugin's own prose uses
+  British spelling, and ours does not.
+- **Claim IDs:** `SPEC-<AREA>-NNN`, such as `SPEC-BOOK-001`. Cite the ID on the line before the Alloy fact, assertion or
+  `check`, or the Quint invariant or observation, that holds the claim.
+- **Check command:** `pnpm --filter @pathableai/pre-ets-spec check`, which needs JDK 21 or later (Alloy needs 17,
+  `quint verify` needs 21); spelling: `pnpm spell:spec`.
+- **Tools:** Alloy 6.2.0, fetched on first use into `${XDG_CACHE_HOME:-~/.cache}/pre-ets-spec` and checked against a
+  pinned SHA-256; Quint 0.35.0, an exact dev dependency of `@pathableai/pre-ets-spec`, which downloads TLC and
+  Apalache to `~/.quint` on first use. Run Quint as `pnpm --filter @pathableai/pre-ets-spec exec quint <command>`,
+  never globally.
+- **Tangling:** the workspace tangler (`docs/spec/scripts/tangle.ts`) replaces `lmt`. A block's label is a path from
+  `docs/spec`, such as `quint examples/booking/booking.qnt +=`; blocks with one label join in order across files, and
+  the result is written to a temporary folder, never into the tree.
+- **Quint rules:**
+  - The check runs a tangled file's main module when `init` and `step` are visible in it, its own or brought in by an
+    unqualified import or instance. A main module that declares a `const` is a library: it is only typechecked, and the
+    model that instantiates it with chosen constants is run.
+  - Write first-class `invariant` and `observation` definitions, not `val` plus a witness. `--invariant` and
+    `--invariants` replace the declared invariants instead of adding to them. When a skill and the CLI disagree, the CLI
+    wins.
+  - Report a simulation as "no counterexample in N traces, max-steps M, seed S", never "proved".
+- **Gaps:** a spec describes the desired state, not the current code. A failing check is a planning gap: never weaken a
+  model, invariant or assertion to make it pass.
