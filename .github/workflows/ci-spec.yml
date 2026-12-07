@@ -4,7 +4,7 @@ on:
   pull_request:
     paths:
       - "docs/spec/**"
-      - "docs/requirements/**"
+      - "cspell.json"
       - "pnpm-lock.yaml"
       - ".node-version"
       - ".github/workflows/ci-spec.yml"
@@ -46,5 +46,12 @@ jobs:
         with:
           path: ~/.quint
           key: quint-${{ hashFiles('docs/spec/package.json') }}
+      - name: Cache the Alloy jar
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/pre-ets-spec
+          key: alloy-${{ hashFiles('docs/spec/scripts/alloy.ts') }}
+      - name: Check spelling
+        run: pnpm spell:spec
       - name: Check the specifications
         run: pnpm --filter @pathableai/pre-ets-spec check
