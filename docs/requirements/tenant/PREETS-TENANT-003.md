@@ -18,8 +18,11 @@ executes. This includes all authenticated requests, authentication flows that co
 `GET /_test/tenant-config`. Assets, framework requests, and health checks require tenant resolution only when their
 behavior depends on tenant context.
 
-In host mode, selection follows the request Host. In static mode, selection always uses the configured static alias
-regardless of Host. Successful selection must not substitute another tenant.
+In host mode, selection follows the request Host, and two hosts that DNS treats as the same name select the same
+tenant: letter case, one final dot, and a port from 0 to 65535 never change the selected tenant. A tenant alias is a
+DNS hostname label: 1 to 63 letters, digits, and hyphens, starting and ending with a letter or digit, written in
+lowercase. In static mode, selection always uses the configured static alias regardless of Host. Successful selection
+must not substitute another tenant.
 
 ## Rationale
 
@@ -31,6 +34,11 @@ accidentally select another tenant.
 - Legacy source label: Functional Requirement; obligation attribution is recorded in the maintainer decisions below.
 - Decision: Maintainer approval on 2026-10-03 authorizes this replacement, preserving the approved behavior from
   2026-10-02 and 2026-10-03 except for the explicitly revised request scope and static selector clarification.
+- Decision: Maintainer decisions on 2026-12-07, made while specifying tenant resolution and tracked in
+  [#644](https://github.com/PathableAI-org/Pre-ETS/issues/644), make a tenant alias a DNS hostname label (digits allowed) and treat
+  hosts DNS considers the same name as selecting the same tenant, so a valid hostname reaches its tenant and a host
+  whose alias is not a valid label never does. They replace the earlier constraint that no hostname validation is
+  required beyond the literal pattern.
 
 ## Acceptance criteria
 
@@ -42,14 +50,22 @@ accidentally select another tenant.
    configured static alias; `BASE_HOSTNAME` is not required in this mode.
 4. Successful tenant-dependent behavior uses the selected tenant's configuration and never exhibits another tenant's
    configuration. Tenant-independent assets, framework requests, and health checks do not require tenant resolution.
+5. In host mode, hosts that differ only in letter case, in one final dot, or by a port from 0 to 65535 select the same
+   tenant. A host whose label in front of `BASE_HOSTNAME` is not a valid tenant alias, that has more than one label or
+   none in front of `BASE_HOSTNAME`, or that carries a path, credentials, or an out-of-range port selects no tenant and
+   follows PREETS-TENANT-005.
 
 ## Design constraints
 
 - `TENANT_RESOLUTION=host` selects host mode; `BASE_HOSTNAME` is required only in this mode.
-- Host selection directly parses the literal `${alias}.${BASE_HOSTNAME}` pattern. No separate port or additional
-  hostname validation is required beyond this pattern and configured-tenant selection.
+- Host selection parses the `${alias}.${BASE_HOSTNAME}` pattern, where `alias` is a DNS hostname label compared
+  without regard to letter case, ignoring one final dot and a port from 0 to 65535.
+- `BASE_HOSTNAME` must be a valid hostname in host mode. A single label, such as `localhost`, is valid.
 - `TENANT_RESOLUTION=static` selects static mode. `TENANT_STATIC_ALIAS` is required in static mode and names the
-  selected tenant; the host does not change that alias.
+  selected tenant; the host does not change that alias. It must be a valid tenant alias as written and is never
+  lowercased.
+- A setting the selected mode doesn't use is ignored, whatever its value. A required setting that is missing or
+  invalid is system configuration that fails to parse, which prevents the server from starting (PREETS-TENANT-004).
 
 ## Open questions
 
@@ -62,7 +78,7 @@ None.
 
 ## Verification Plan
 
-Application HTTP and browser/BDD evidence must establish tenant selection and configuration application across two distinguishable tenants, interleaved requests, host and static modes, and the specified request classes. Configuration assessment must establish mode-specific prerequisites, including static selection without BASE_HOSTNAME. Diagnostic configuration evidence supports selection, but does not establish user-facing behavior; tenant-independent requests must remain outside the resolution obligation. No unresolved verification question is identified beyond the contract's stated scope.
+Application HTTP and browser/BDD evidence must establish tenant selection and configuration application across two distinguishable tenants, interleaved requests, host and static modes, and the specified request classes. Application HTTP evidence must also establish host equivalence (letter case, one final dot, and in-range ports select the same tenant) and that hosts whose alias is not a valid hostname label select no tenant. Configuration assessment must establish mode-specific prerequisites, including static selection without BASE_HOSTNAME, refusal to start with an invalid BASE_HOSTNAME in host mode or an invalid TENANT_STATIC_ALIAS in static mode, and that the unused setting is ignored. Diagnostic configuration evidence supports selection, but does not establish user-facing behavior; tenant-independent requests must remain outside the resolution obligation. No unresolved verification question is identified beyond the contract's stated scope.
 
 ## Delivery references
 

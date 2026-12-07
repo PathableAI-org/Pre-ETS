@@ -34,6 +34,9 @@ An independent comparison with the expected file can detect wrong-tenant configu
 - Decision: Maintainer review approval on 2026-10-03 adds the non-secret delivery dependency and diagnostic
   `Cache-Control: no-store` behavior. Maintainer approval on 2026-10-03 authorizes this replacement, preserving the approved behavior from
   2026-10-02 and 2026-10-03 except for the explicitly revised request scope and static selector clarification.
+- Decision: Maintainer decisions on 2026-12-07, made while specifying tenant resolution and tracked in
+  [#644](https://github.com/PathableAI-org/Pre-ETS/issues/644), change the failure outcomes this route follows from
+  PREETS-TENANT-004 and PREETS-TENANT-005.
 
 ## Acceptance criteria
 
@@ -43,9 +46,10 @@ An independent comparison with the expected file can detect wrong-tenant configu
    configurations rather than a separate lookup
    or fixture echo; interleaved requests do not substitute another tenant's configuration.
 3. With a usable static file, the endpoint returns `TENANT_STATIC_ALIAS`'s configuration regardless of Host.
-4. Unknown or unresolvable hosts and missing tenant files in host mode receive HTTP 404. Unreadable/malformed
-   selected files in either mode receive HTTP 404; a parsed directory that does not exist, is not a directory,
-   or is unreadable, and a missing static file, receive HTTP 500, following PREETS-TENANT-004.
+4. Hosts that select no alias, and missing tenant files in host mode with a usable directory, receive HTTP 404,
+   following PREETS-TENANT-005. Unreadable/malformed selected files in either mode, a parsed directory that does not
+   exist, is not a directory, or is unreadable once an alias is selected, and a missing static file receive HTTP 500,
+   following PREETS-TENANT-004.
 5. Direct application access under production configuration retains the endpoint; environment gating does not
    disable it. Production ingress protection is a separate obligation.
 6. Diagnostic responses include `Cache-Control: no-store`, including HTTP 404 and HTTP 500 responses from this route.

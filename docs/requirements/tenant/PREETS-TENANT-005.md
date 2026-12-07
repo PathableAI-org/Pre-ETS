@@ -11,7 +11,10 @@ classifications:
 ## Description
 
 In host mode, a tenant-dependent request whose host cannot yield an alias or whose alias is unknown must receive
-HTTP 404 Not Found without fallback tenant context or configuration. Invalid-tenant navigation must appear like
+HTTP 404 Not Found without fallback tenant context or configuration. A host that cannot yield an alias receives HTTP
+404 even while the configuration directory is unusable, so a domain that doesn't exist always looks like one. An
+alias is unknown when the usable configuration directory has no tenant file for it; while the directory is unusable,
+whether the alias exists can't be known, and PREETS-TENANT-004's HTTP 500 applies. Invalid-tenant navigation must appear like
 ordinary navigation to a page that does not exist. These host-based rejection rules do not apply in static mode.
 
 ## Rationale
@@ -23,16 +26,21 @@ Invalid tenant navigation must look like an ordinary missing page and must not e
 - Legacy source label: Functional Requirement; obligation attribution is recorded in the maintainer decisions below.
 - Decision: Maintainer approval on 2026-10-03 authorizes this replacement, preserving the approved behavior from
   2026-10-02 and 2026-10-03 except for the explicitly revised request scope and static selector clarification.
+- Decision: Maintainer decisions on 2026-12-07, made while specifying tenant resolution and tracked in
+  [#644](https://github.com/PathableAI-org/Pre-ETS/issues/644), check the host before the configuration directory and make
+  an unreadable or malformed selected file a configuration failure (HTTP 500) rather than a tenant not found.
 
 ## Acceptance criteria
 
-1. A host outside the configured `${alias}.${BASE_HOSTNAME}` pattern receives HTTP 404 for tenant-dependent requests.
-2. A matching host whose alias is unknown receives HTTP 404 without substituting a configured tenant.
+1. A host that selects no alias under PREETS-TENANT-003 receives HTTP 404 for tenant-dependent requests, including
+   while the configuration directory is unusable.
+2. With a usable configuration directory, a matching host whose alias has no tenant file receives HTTP 404 without
+   substituting a configured tenant.
 3. Both failures provide no successful tenant context or fallback configuration.
 4. Browser navigation for either failure presents the application's ordinary missing-page experience rather than
    an access-denied or tenant-resolution diagnostic page.
-5. Static mode does not reject a request because of its host. Directory failures and a missing static file follow
-   PREETS-TENANT-004's HTTP 500 rules; unreadable/malformed selected files follow its ordinary HTTP 404 rule.
+5. Static mode does not reject a request because of its host. Directory failures, a missing static file, and
+   unreadable/malformed selected files follow PREETS-TENANT-004's HTTP 500 rules.
 
 ## Open questions
 
@@ -46,7 +54,7 @@ None.
 
 ## Verification Plan
 
-HTTP and browser/BDD evidence must establish both invalid-host failure categories as actual HTTP 404 with no fallback and the ordinary missing-page experience. Evidence must distinguish static-mode host exemption from the configuration failures governed by PREETS-TENANT-004. Multiple distinguishable tenants are needed to detect fallback; rendered wording alone does not establish status. No unresolved verification question is identified.
+HTTP and browser/BDD evidence must establish both invalid-host failure categories as actual HTTP 404 with no fallback and the ordinary missing-page experience, including a host that selects no alias while the configuration directory is unusable. Evidence must distinguish static-mode host exemption from the configuration failures governed by PREETS-TENANT-004. Multiple distinguishable tenants are needed to detect fallback; rendered wording alone does not establish status. No unresolved verification question is identified.
 
 ## Delivery references
 
