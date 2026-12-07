@@ -120,6 +120,9 @@ of these rules; the [spec README](../docs/spec/README.md) and [spec AGENTS.md](.
   `docs/spec`, such as `quint examples/booking/booking.qnt +=`; blocks with one label join in order across files, and
   the result is written to a temporary folder, never into the tree.
 - **Quint rules:**
+  - The check runs a tangled file's main module when `init` and `step` are visible in it, its own or brought in by an
+    unqualified import or instance. A main module that declares a `const` is a library: it is only typechecked, and the
+    model that instantiates it with chosen constants is run.
   - Write first-class `invariant` and `observation` definitions, not `val` plus a witness. `--invariant` and
     `--invariants` replace the declared invariants instead of adding to them. When a skill and the CLI disagree, the CLI
     wins.

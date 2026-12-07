@@ -10,6 +10,7 @@ import { tmpdir } from "node:os"
 import { basename, dirname, join, relative, resolve } from "node:path"
 
 import { ensureAlloyJar, failed, outcomes } from "./alloy.ts"
+import { mainModule, type ParseOutput, type SourceMap, visibleNames } from "./modules.ts"
 import { tangle } from "./tangle.ts"
 
 const workspace = resolve(dirname(import.meta.filename), "..")
@@ -32,41 +33,35 @@ const quint = (args: readonly string[], label: string): boolean => {
   return ok
 }
 
-interface Declaration {
-  readonly name?: string
-  readonly qualifier?: string
-}
-
 interface Declared {
+  /** The main module declares a `const`, so it is a library that only a model instantiating it runs. */
+  readonly library: boolean
   readonly names: ReadonlySet<string>
   readonly observations: readonly string[]
   readonly tests: boolean
 }
 
 /**
- * What the file's main module declares, from `quint parse`: the only module, else the module named after the file.
- * Imported modules are not read, so a file that imports a model does not repeat that model's checks. Returns
- * `undefined` when the file has several modules and none is named after it, as Quint itself finds no main module then.
+ * What the file's main module can see, from `quint parse`: the module defined in the file (the only one, else the one
+ * named after it), with the names its own declarations and its `.*` imports and instances bring in. `tests` is true
+ * only for a `run` the main module declares itself. Returns `undefined` when there is no main module.
  */
 const declared = (path: string): Declared | undefined => {
   const out = join(scratch, `${basename(path)}.json`)
-  spawnSync(quintBin, ["parse", path, "--out", out], { cwd: scratch, stdio: "ignore" })
-  const ir = JSON.parse(readFileSync(out, "utf8")) as { modules: { declarations: Declaration[]; name: string }[] }
-  const own = ir.modules.length === 1
-    ? ir.modules
-    : ir.modules.filter((module) => module.name === basename(path, ".qnt"))
-  if (own.length === 0) {
+  const map = join(scratch, `${basename(path)}.map.json`)
+  spawnSync(quintBin, ["parse", path, "--out", out, "--source-map", map], { cwd: scratch, stdio: "ignore" })
+  const ir = JSON.parse(readFileSync(out, "utf8")) as ParseOutput
+  const sources = JSON.parse(readFileSync(map, "utf8")) as SourceMap
+  const main = mainModule(ir, sources, path)
+  if (main === undefined) {
     return undefined
   }
-  const declarations = own.flatMap((module) => module.declarations)
-  const named = (qualifier: string): readonly string[] =>
-    declarations.filter((declaration) => declaration.qualifier === qualifier).map((declaration) =>
-      declaration.name ?? ""
-    )
+  const visible = visibleNames(ir, main)
   return {
-    names: new Set(declarations.flatMap((declaration) => declaration.name === undefined ? [] : [declaration.name])),
-    observations: named("observation"),
-    tests: named("run").length > 0
+    library: main.declarations.some((declaration) => declaration.kind === "const"),
+    names: new Set(visible.keys()),
+    observations: [...visible].filter(([, qualifier]) => qualifier === "observation").map(([name]) => name),
+    tests: main.declarations.some((declaration) => declaration.qualifier === "run")
   }
 }
 
@@ -81,11 +76,11 @@ const checkModel = (model: string): void => {
     failures.push(`${label}: no main module (several modules, none named ${basename(model, ".qnt")})`)
     return
   }
-  const { names, observations, tests } = main
+  const { library, names, observations, tests } = main
   if (tests) {
     quint(["test", model], label)
   }
-  if (!names.has("init") || !names.has("step")) {
+  if (library || !names.has("init") || !names.has("step")) {
     return
   }
   quint(["run", model, ...simulation], label)
@@ -96,9 +91,10 @@ const checkModel = (model: string): void => {
 }
 
 const checkQuint = (): void => {
-  const models = tangle(workspace, join(scratch, "quint"))
+  const { models, rejected } = tangle(workspace, join(scratch, "quint"))
+  failures.push(...rejected)
   models.forEach(checkModel)
-  if (models.length === 0) {
+  if (models.length === 0 && rejected.length === 0) {
     failures.push("no literate Quint found under docs/spec")
   }
 }
