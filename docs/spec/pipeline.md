@@ -8,9 +8,12 @@ This is the one pipeline every request to Pre-ETS passes through, shared by ever
 as evidence: a stage that must come after another needs something only the earlier stage gives. A feature adds its rows
 to these tables in the same pull request as its spec, and the whole table is checked again.
 
-The pipeline's own claims, such as SPEC-PIPE-001, are in the [spec index](README.md#pipeline-claims). The
-tenant-resolution spec added the tenant rows, and [tenant-resolution/README.md](tenant-resolution/README.md) holds their
-claims.
+The pipeline's own claims, such as SPEC-PIPE-001, are in the [spec index](README.md#pipeline-claims). The claims about
+the tenant rows are in [tenant-resolution/README.md](tenant-resolution/README.md).
+
+These tables define their own words. A **stage** is one step of the pipeline; it needs one piece of **evidence** and
+gives one. A **handler** answers a request and accepts one piece of evidence. Each evidence name, such as raw request,
+selected alias, resolved tenant or started deployment, means what the stage that gives it has established.
 
 | Stage                         | Needs                      | Gives                      |
 | ----------------------------- | -------------------------- | -------------------------- |
@@ -22,7 +25,8 @@ claims.
 
 - **Validate system configuration** applies the rule SPEC-TENANT-008, and the deployment stops there when the system
   configuration is invalid.
-- **Start deployment** starts serving only with valid system configuration.
+- **Start deployment** starts serving only with valid system configuration, so a deployment with invalid settings
+  never takes traffic and the deployment it would replace keeps serving.
 - **Select tenant** selects the tenant alias (SPEC-TENANT-001, SPEC-TENANT-002), or ends the request as tenant not
   found.
 - **Read tenant file** reads the selected alias's tenant file, and gives a resolved tenant or ends the request as tenant
@@ -59,9 +63,10 @@ fun flow: Evidence -> Evidence { ~needs.gives }
 
 ## Claims
 
-SPEC-TENANT-007, as two conditions on the table. Every tenant-dependent handler accepts a resolved tenant or something
-only it leads to. And a resolved tenant comes only from tenant resolution: no path from a raw request reaches it without
-selecting a tenant, so a stage that hands out a resolved tenant some other way breaks the second condition.
+SPEC-TENANT-007 is two conditions on the table. The second line says every tenant-dependent handler accepts a
+resolved tenant or something only it leads to. The first line makes a resolved tenant mean one tenant resolution gave:
+no path from a raw request reaches it without selecting a tenant, so a stage that hands one out some other way fails
+the check.
 
 ```alloy
 -- SPEC-TENANT-007
@@ -73,7 +78,8 @@ assert tenantDependentNeedsResolvedTenant {
 check tenantDependentNeedsResolvedTenant
 ```
 
-SPEC-TENANT-010: no tenant-independent handler accepts anything tenant resolution leads to.
+SPEC-TENANT-010: a handler that accepts nothing tenant resolution leads to is answered whatever resolution would have
+given. `SelectedAlias.*flow` is the selected alias and everything after it.
 
 ```alloy
 -- SPEC-TENANT-010
@@ -84,7 +90,8 @@ assert tenantIndependentSkipsResolution {
 check tenantIndependentSkipsResolution
 ```
 
-SPEC-PIPE-001: no handler accepts anything that some path from system configuration reaches without validating it.
+SPEC-PIPE-001: `flow - (Evidence -> ValidSystemConfiguration)` removes every step into valid system configuration, so
+what it still reaches from system configuration is reachable without validating it, and no handler may accept that.
 
 ```alloy
 -- SPEC-PIPE-001

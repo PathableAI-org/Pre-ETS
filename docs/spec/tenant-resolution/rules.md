@@ -1,19 +1,20 @@
 # Tenant resolution rules
 
 Two pure computations: which tenant alias a request selects, and when system configuration is valid. Each has its
-properties in plain words and a table of named examples. Property tests derive from both later.
+properties in plain words and a table of named examples, and property tests derive from both. Each claim's sentence
+is in the [claim map](README.md#claim-map).
 
 ## Selecting a tenant alias
 
 A tenant alias is a DNS hostname label: 1 to 63 letters, digits and hyphens, starting and ending with a letter or a
 digit, and always written in lowercase. Two hosts that DNS treats as the same name select the same alias, so the same
-tenant file (D3 in the [README](README.md)).
+tenant file. A host whose alias is a valid hostname label reaches its tenant, and a host whose alias is not one never
+can.
 
 ### Properties
 
-- **SPEC-TENANT-001:** in host mode, a request host selects alias `a` exactly when, ignoring letter case, one final dot
-  and a port from 0 to 65535, it is `a`, a dot, and the base hostname, where `a` is a hostname label; every other host
-  selects no alias.
+SPEC-TENANT-001 follows from these properties together:
+
 - Two request hosts that differ only in letter case select the same alias, or both select none.
 - A request host with one final dot selects the same alias as the same host without it.
 - A port is well-formed when it is empty or digits with a value from 0 to 65535, following URL rules; an empty port is
@@ -22,8 +23,8 @@ tenant file (D3 in the [README](README.md)).
 - The selected alias is always lowercase and always a hostname label.
 - A bare base hostname, a host with more than one label in front of the base hostname, a host that ends in another
   hostname, and a host with a path, credentials or an out-of-range port select no alias.
-- **SPEC-TENANT-002:** in static mode, every request selects the static alias, whatever its host, including a host that
-  would select no alias, or another alias, in host mode.
+
+SPEC-TENANT-002 covers every host, including one that would select no alias, or another alias, in host mode.
 
 ### Named examples
 
@@ -62,9 +63,8 @@ The base hostname is `example.test`, and the static alias is `springfield` in st
 
 ### Properties
 
-- **SPEC-TENANT-008:** system configuration is valid exactly when it names a known resolution mode and a configuration
-  directory, plus a valid hostname as the base hostname in host mode or a valid tenant alias as the static alias in
-  static mode.
+SPEC-TENANT-008 uses these definitions and properties:
+
 - A valid hostname is one or more hostname labels joined by single dots, with no final dot, port, path or credentials.
   One label is enough: `localhost` is a valid base hostname, as local development's `springfield.localhost` needs.
   Letter case doesn't matter, because SPEC-TENANT-001 compares hosts ignoring it.
