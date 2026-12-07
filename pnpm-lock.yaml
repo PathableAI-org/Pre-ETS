@@ -269,14 +269,14 @@ importers:
         specifier: 13.3.0
         version: 13.3.0
       '@dprint/json':
-        specifier: 0.28.1
-        version: 0.28.1
+        specifier: 0.28.2
+        version: 0.28.2
       '@dprint/markdown':
-        specifier: 0.30.1
-        version: 0.30.1
+        specifier: 0.30.2
+        version: 0.30.2
       '@dprint/typescript':
-        specifier: 0.103.4
-        version: 0.103.4
+        specifier: 0.104.0
+        version: 0.104.0
       '@effect/language-service':
         specifier: 0.87.5
         version: 0.87.5
@@ -732,8 +732,8 @@ packages:
     cpu: [x64]
     os: [freebsd]
 
-  '@dprint/json@0.28.1':
-    resolution: {integrity: sha512-OlB+zm8z8TxeFLZZonT9jBYVTfSayBusWTYsyQITXPJrYm1LXGUcR3qv8Fx8Mj9mzGPvNA6yBjRc/cCAq4/AtA==}
+  '@dprint/json@0.28.2':
+    resolution: {integrity: sha512-pXy8N/NznfAAEhNjowQTIB1ZnlFSTena7W0DBq0NrCKlnqm28HFFa0NqHsR0QgxtrJ7jdwqYFUK+rkziGpjTJQ==}
 
   '@dprint/linux-arm64-glibc@0.66.1':
     resolution: {integrity: sha512-7LUmlw/k2eNvgxKs5Yg2unCmL9dnWccv/Oczxd+lHxhH6nBDaB5gj+FISk2XcQET89+EQfM5uEI2/wcA1KZCvw==}
@@ -801,11 +801,11 @@ packages:
     os: [linux]
     libc: [musl]
 
-  '@dprint/markdown@0.30.1':
-    resolution: {integrity: sha512-pEBMCZ3XDnDGemlwOtiMILV6+D5jug/SThMUSm19WkMg/x1SnU0itcf03cdecQc8u4tMugJWKCMAzubOxJhaXw==}
+  '@dprint/markdown@0.30.2':
+    resolution: {integrity: sha512-ywNuW4jHfPujO2Al6aBtizAi10zJ6Aw7iUBJaMlbUgkxhAURJXayIZ6LT3EekJcJ8uSaBiuPusJaqPSm/c3Xcw==}
 
-  '@dprint/typescript@0.103.4':
-    resolution: {integrity: sha512-znoL9OvLirkGLAgX482UCba6kLqtHsqHPin71FWkMp3ZpQ7bPminASp/sBEiXxvcnjeWwAYZV0cqSSb04bZPaQ==}
+  '@dprint/typescript@0.104.0':
+    resolution: {integrity: sha512-fZQdvRAVXnU6cWIk5I7QOSwJ6MNSu3IlDdzkxpLqbCtBtf7yQLximt8kX6URzn8SL53iUbBGSkcJ1MQwF0++qg==}
 
   '@dprint/win32-arm64@0.66.1':
     resolution: {integrity: sha512-Gqwu7lHQ8LRd/N+PAFuCHQcKuXrUtCmaJfkVZ5cwZ40cfmNbF7pa7KcreTN1CuUWzWShE0izAHsBETov4aNtZg==}
@@ -3743,7 +3743,7 @@ snapshots:
   '@dprint/freebsd-x64@0.66.1':
     optional: true
 
-  '@dprint/json@0.28.1': {}
+  '@dprint/json@0.28.2': {}
 
   '@dprint/linux-arm64-glibc@0.66.1':
     optional: true
@@ -3778,9 +3778,9 @@ snapshots:
   '@dprint/linux-x64-musl@0.66.1':
     optional: true
 
-  '@dprint/markdown@0.30.1': {}
+  '@dprint/markdown@0.30.2': {}
 
-  '@dprint/typescript@0.103.4': {}
+  '@dprint/typescript@0.104.0': {}
 
   '@dprint/win32-arm64@0.66.1':
     optional: true
