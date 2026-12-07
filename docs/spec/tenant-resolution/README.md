@@ -17,11 +17,11 @@ configuration the diagnostic view returns, and its failure outcomes, are the out
 
 | ID              | Claim                                                                                                                                                                                                                                     | Shape       | Serves                                                                                               | Held by                       |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------- | ----------------------------- |
-| SPEC-TENANT-001 | In host mode, a request host selects alias _a_ exactly when, ignoring letter case, one final dot and a port from 0 to 65535, it is _a_, a dot, and the base hostname, where _a_ is a hostname label; every other host selects no alias    | Computation | PREETS-TENANT-003 design constraints; design (D3)                                                    | rules.md                      |
+| SPEC-TENANT-001 | In host mode, a request host selects alias _a_ exactly when, ignoring letter case, one final dot and a port from 0 to 65535, it is _a_, a dot, and the base hostname, where _a_ is a hostname label; every other host selects no alias    | Computation | PREETS-TENANT-003 AC5, design constraints; design (D3)                                               | rules.md                      |
 | SPEC-TENANT-002 | In static mode, every request selects the static alias, whatever its host                                                                                                                                                                 | Computation | PREETS-TENANT-003 AC3, PREETS-TENANT-005 AC5                                                         | rules.md                      |
 | SPEC-TENANT-003 | Every request tenant resolution runs for has exactly one resolution outcome: resolved, tenant not found or configuration failure                                                                                                          | Computation | PREETS-TENANT-004 AC2, AC4; PREETS-TENANT-005 AC1, AC2; design (D1, D2)                              | outcomes.md                   |
-| SPEC-TENANT-004 | A request's outcome is tenant not found exactly when the deployment is in host mode and either its host selects no alias, or the configuration directory is usable and the selected alias has no tenant file                              | Computation | PREETS-TENANT-005 AC1, AC2; PREETS-TENANT-006 AC4; design (D1, D2)                                   | outcomes.md                   |
-| SPEC-TENANT-005 | A request's outcome is configuration failure exactly when an alias is selected and the configuration directory is unusable, the static alias has no tenant file in static mode, or the selected tenant file can't be read or is malformed | Computation | PREETS-TENANT-004 AC2, AC4; PREETS-TENANT-006 AC4; design (D1, D2)                                   | outcomes.md                   |
+| SPEC-TENANT-004 | A request's outcome is tenant not found exactly when the deployment is in host mode and either its host selects no alias, or the configuration directory is usable and the selected alias has no tenant file                              | Computation | PREETS-TENANT-004 AC5; PREETS-TENANT-005 AC1, AC2; PREETS-TENANT-006 AC4; design (D1, D2)            | outcomes.md                   |
+| SPEC-TENANT-005 | A request's outcome is configuration failure exactly when an alias is selected and the configuration directory is unusable, the static alias has no tenant file in static mode, or the selected tenant file can't be read or is malformed | Computation | PREETS-TENANT-004 AC2, AC4, AC6; PREETS-TENANT-005 AC5; PREETS-TENANT-006 AC4; design (D1, D2)       | outcomes.md                   |
 | SPEC-TENANT-006 | A resolved request's tenant configuration is always the content of its own selected alias's tenant file, never another alias's file or a default                                                                                          | Data        | PREETS-TENANT-003 AC4; PREETS-TENANT-004 AC1, AC3; PREETS-TENANT-005 AC3; PREETS-TENANT-006 AC1, AC3 | outcomes.md                   |
 | SPEC-TENANT-007 | No tenant-dependent behavior runs for a request before tenant resolution has resolved that request                                                                                                                                        | Order       | PREETS-TENANT-003 AC2, AC4; PREETS-TENANT-005 AC3                                                    | [pipeline.md](../pipeline.md) |
 | SPEC-TENANT-008 | System configuration is valid exactly when it names a known resolution mode and a configuration directory, plus a valid hostname as the base hostname in host mode or a valid tenant alias as the static alias in static mode             | Computation | PREETS-TENANT-003 design constraints, PREETS-TENANT-003 AC3, PREETS-TENANT-004 AC2                   | rules.md                      |
@@ -31,9 +31,8 @@ configuration the diagnostic view returns, and its failure outcomes, are the out
 
 - **D1.** A selected tenant file that can't be read or is malformed is a configuration failure, not tenant not found
   (SPEC-TENANT-004, SPEC-TENANT-005). Only a request that names no tenant should look like a missing page. A tenant
-  that exists with a broken file is our defect. This departs from PREETS-TENANT-004 AC5, PREETS-TENANT-005 AC5 and
-  PREETS-TENANT-006 AC4 as accepted, which make it a 404; a requirements change is pending. Decided while grilling,
-  before any check ran.
+  that exists with a broken file is our defect. PREETS-TENANT-004 AC6, PREETS-TENANT-005 AC5 and PREETS-TENANT-006 AC4 were
+  changed with this spec to match; before, they made it a 404. Decided while grilling, before any check ran.
 - **D2.** Tenant resolution checks the request host before the configuration directory (SPEC-TENANT-004,
   SPEC-TENANT-005). A host that selects no alias is tenant not found even while the directory is unusable, so a domain
   that doesn't exist always looks like one. Once an alias is selected, an unusable directory is a configuration
@@ -45,8 +44,8 @@ configuration the diagnostic view returns, and its failure outcomes, are the out
   alias (SPEC-TENANT-001). So letter case and one final dot are ignored, digits are allowed, and a label can't start or
   end with a hyphen or exceed 63 characters. A well-formed port is also ignored, following the
   [multi-tenancy strategy](../../multi-tenancy.md#tenant-selection). A host with a path, credentials or an out-of-range
-  port selects no alias. This goes beyond PREETS-TENANT-003's literal pattern, and widens the strategy's letters and
-  hyphens to digits. Decided in review: a host whose alias is a valid hostname label should reach its tenant, and a host
+  port selects no alias. PREETS-TENANT-003 AC5 and its design constraints were changed with this spec to match. The
+  strategy's letters and hyphens still need widening to digits. Decided in review: a host whose alias is a valid hostname label should reach its tenant, and a host
   whose alias is not one never can.
 
 ## Evidence
