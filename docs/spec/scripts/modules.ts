@@ -54,7 +54,9 @@ const brought = (ir: ParseOutput, declaration: Declaration, from: ReadonlySet<nu
     return new Map()
   }
   const theirs = [...visibleNames(ir, proto, true, from)]
-  const all = declaration.defName === undefined || declaration.defName === "*"
+  // An unqualified instance (`import M(N = 3).*`) brings every name. An import or export brings `*` or the one name it
+  // lists; a bare `import M` or `export M` brings names only as `M::name`.
+  const all = declaration.kind === "instance" || declaration.defName === "*"
   return new Map(theirs.filter(([name]) => all || name === declaration.defName))
 }
 
