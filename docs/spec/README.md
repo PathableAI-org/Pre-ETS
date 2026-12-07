@@ -28,6 +28,7 @@ in their feature's claim map.
 | ID            | Claim                                                                                        | Shape | Serves                        | Held by     |
 | ------------- | -------------------------------------------------------------------------------------------- | ----- | ----------------------------- | ----------- |
 | SPEC-PIPE-001 | No request is ever served by a deployment that did not start with valid system configuration | Order | PREETS-TENANT-004 AC2; design | pipeline.md |
+| SPEC-PIPE-002 | Starting a deployment never needs anything tenant resolution gives                           | Order | PREETS-TENANT-004 AC2         | pipeline.md |
 
 ## Commands
 

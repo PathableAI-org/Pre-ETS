@@ -102,12 +102,23 @@ assert servedOnlyAfterStart {
 check servedOnlyAfterStart
 ```
 
+SPEC-PIPE-002: `SelectedAlias.*flow` is everything tenant resolution leads to, so a started deployment must not be in
+it. A stage before start that needed a selected alias or a resolved tenant, such as one reading tenant files, would put
+it there.
+
+```alloy
+-- SPEC-PIPE-002
+assert startNeedsNoTenant { StartedDeployment not in SelectedAlias.*flow }
+-- SPEC-PIPE-002
+check startNeedsNoTenant
+```
+
 ## Witnesses
 
 Every handler accepts evidence some path from system configuration produces, so the claims are not true of a pipeline
 that serves nothing.
 
 ```alloy
--- SPEC-TENANT-007, SPEC-PIPE-001, SPEC-TENANT-010
+-- SPEC-TENANT-007, SPEC-PIPE-001, SPEC-PIPE-002, SPEC-TENANT-010
 run everyHandlerReachable { all h: Handler | h.accepts in SystemConfiguration.^flow }
 ```
