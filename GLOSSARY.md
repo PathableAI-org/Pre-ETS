@@ -5,15 +5,28 @@ glossary defines what the project's domain terms mean; requirements own behavior
 
 ## Tenants
 
+**Tenant**:
+One group Pre-ETS operates on behalf of and is paid by. Every user and every record belongs to exactly one tenant. One
+deployment serves every tenant, yet from outside each tenant looks like its own instance.
+_Avoid_: Organization, customer, client, instance
+
+**Deployment**:
+One running instance of Pre-ETS, with one system configuration and one configuration directory, serving every tenant.
+
+**Operator**:
+A person on our team who maintains a deployment's system configuration and tenant files.
+
 **Tenant alias**:
-The short lowercase name, made of letters and hyphens, that identifies one tenant. In host mode it is the label a
-request's host carries in front of the base hostname; in static mode it is the one alias the deployment is set to.
+The short lowercase name that identifies one tenant: a DNS hostname label of letters, digits and hyphens. In host mode
+it is the label a request's host carries in front of the base hostname; in static mode it is the one alias the
+deployment is set to.
 _Avoid_: Tenant id, tenant slug, subdomain
 
 **Tenant resolution**:
-The selection of exactly one tenant alias for one request, from the request's host or from the static alias as the
-resolution mode says, before any tenant-dependent behavior runs. Each request carries its own selected alias; there is
-no process-wide current tenant. Requirement area `TENANT`.
+The work that gives one request exactly one tenant, from the request host or the static alias as the resolution mode
+says, by selecting its tenant alias and reading that alias's tenant file, before any tenant-dependent behavior runs.
+When it can't, it fails with tenant not found or a configuration failure. Each request carries its own resolution
+outcome; there is no process-wide current tenant. Requirement area `TENANT`.
 _Avoid_: Tenant lookup, current tenant, tenant switching
 
 **Resolution mode**:
@@ -22,8 +35,8 @@ request's host, or static mode, which always selects one configured alias whatev
 _Avoid_: Tenant mode, routing mode
 
 **Request host**:
-The host a request names. In host mode it either selects its tenant, when it carries the alias of a tenant with a
-tenant file, or matches none; static mode ignores it.
+The host a request names. In host mode it selects the tenant alias it carries in front of the base hostname, or no
+alias; static mode ignores it.
 _Avoid_: Subdomain
 
 **System configuration**:
@@ -31,3 +44,34 @@ The process-level settings a deployment starts with and keeps for its lifetime, 
 settings prevent startup. It is not the tenant configuration, which is one tenant's settings, read per request and
 changeable by an operator while the process runs.
 _Avoid_: Environment configuration, process configuration
+
+**Base hostname**:
+The host suffix, in host mode, that every tenant's host ends with after its tenant alias label. It is part of the
+system configuration.
+
+**Static alias**:
+The one tenant alias a static-mode deployment always selects. It is part of the system configuration.
+
+**Configuration directory**:
+The one directory, named by the system configuration, that holds every tenant file of a deployment. It is usable when
+it exists, is a directory and can be read.
+
+**Tenant file**:
+The one file in the configuration directory, named for a tenant alias, that holds that tenant's tenant configuration. A
+deployment knows a tenant only by its tenant file; there is no separate list of tenants. A tenant file is malformed when
+its content is not valid tenant configuration.
+_Avoid_: Tenant record, config file
+
+**Tenant configuration**:
+One tenant's settings as read from its tenant file, such as its display name, identity provider and session policy. An
+operator can change it while the process runs. It is not the system configuration.
+
+**Resolution outcome**:
+How tenant resolution ends for one request: **resolved**, carrying its one tenant's tenant configuration; **tenant not
+found**, when the request names no tenant, which looks like any missing page; or **configuration failure**, when a
+tenant is named but its configuration can't be used, which is a defect for the operators to fix.
+
+**Tenant-dependent behavior**:
+Anything a request does that needs its tenant, such as authenticated pages, sign-in, the tenant diagnostic view and any
+data lookup, since the tenant decides which tenant's data is read. Behavior that needs no tenant, usually assets,
+framework requests and health checks, is **tenant-independent**.

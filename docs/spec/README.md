@@ -5,8 +5,12 @@ formally before development. A spec differs from [`docs/requirements`](../requir
 behavior in words. The repository's rules for specs (claim IDs, spelling, tools, prerequisites, tangling) are in
 [`.agents/planning.md`](../../.agents/planning.md#specs).
 
-No real spec exists yet. [`examples/booking/`](examples/booking/README.md) is one small example of each part, with its
-own toy domain:
+## What is here
+
+- [`pipeline.md`](pipeline.md): the one request pipeline every spec adds its rows to, checked in Alloy.
+- [`tenant-resolution/`](tenant-resolution/README.md): how a request gets its one tenant, and its two failure outcomes.
+
+[`examples/booking/`](examples/booking/README.md) is one small example of each part, with its own toy domain:
 
 | File          | Holds                                                 | Tool  |
 | ------------- | ----------------------------------------------------- | ----- |
@@ -15,6 +19,15 @@ own toy domain:
 | `pipeline.md` | Evidence table for ordering rules, checked in Alloy   | Alloy |
 | `booking.md`  | Behavior model of several actors                      | Quint |
 | `rules.md`    | Properties and named examples                         | none  |
+
+## Pipeline claims
+
+Claims about the shared [pipeline](pipeline.md) that no single feature owns. Feature claims checked in the pipeline stay
+in their feature's claim map.
+
+| ID            | Claim                                                                                        | Shape | Serves                                              | Held by     |
+| ------------- | -------------------------------------------------------------------------------------------- | ----- | --------------------------------------------------- | ----------- |
+| SPEC-PIPE-001 | No request is ever served by a deployment that did not start with valid system configuration | Order | PREETS-TENANT-004 AC2; design (blue-green rollback) | pipeline.md |
 
 ## Commands
 
