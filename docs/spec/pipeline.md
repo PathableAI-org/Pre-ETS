@@ -78,8 +78,8 @@ assert tenantDependentNeedsResolvedTenant {
 check tenantDependentNeedsResolvedTenant
 ```
 
-SPEC-TENANT-010: a handler that accepts nothing tenant resolution leads to is answered whatever resolution would have
-given. `SelectedAlias.*flow` is the selected alias and everything after it.
+SPEC-TENANT-010: a handler waits on tenant resolution when it accepts something resolution leads to.
+`SelectedAlias.*flow` is the selected alias and everything after it.
 
 ```alloy
 -- SPEC-TENANT-010

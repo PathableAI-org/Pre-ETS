@@ -4,9 +4,7 @@ title: Tenant resolution outcomes
 
 # Tenant resolution: does every request get exactly one outcome, and the right one?
 
-Tenant resolution ends every request in one resolution outcome: **resolved**, with one tenant's tenant configuration;
-**tenant not found**, when the request names no tenant; or **configuration failure**, when a tenant is named but its
-configuration can't be used. This file states the design as an outcome table and checks SPEC-TENANT-003 and
+Tenant resolution ends every request in one resolution outcome, as the glossary defines it. This file states the design as an outcome table and checks SPEC-TENANT-003 and
 SPEC-TENANT-011 to 014, from the [claim map](README.md#claim-map), against it.
 
 ## What the model holds
@@ -143,7 +141,7 @@ a case and never overlap.
 -- SPEC-TENANT-003
 assert exactlyOneOutcome { all r: Request | one r.outcome }
 -- SPEC-TENANT-003
-check exactlyOneOutcome for 3
+check exactlyOneOutcome for 3 but 1 Request
 ```
 
 SPEC-TENANT-011: `some selectedFile[r]` means the selected alias has a tenant file in the directory, whatever its
@@ -155,7 +153,7 @@ assert existingTenantNeverLooksMissing {
   all r: Request | some selectedFile[r] implies TenantNotFound not in r.outcome
 }
 -- SPEC-TENANT-011
-check existingTenantNeverLooksMissing for 3
+check existingTenantNeverLooksMissing for 3 but 1 Request
 ```
 
 SPEC-TENANT-012: the check leaves the directory state free, so it covers an outage. `r.outcome = TenantNotFound` also
@@ -167,7 +165,7 @@ assert unknownHostAlwaysLooksMissing {
   all r: Request | (Deployment.mode = HostMode and no r.hostAlias) implies r.outcome = TenantNotFound
 }
 -- SPEC-TENANT-012
-check unknownHostAlwaysLooksMissing for 3
+check unknownHostAlwaysLooksMissing for 3 but 1 Request
 ```
 
 SPEC-TENANT-013: `some selectedAlias[r]` covers both modes; in static mode the static alias is always selected.
@@ -178,7 +176,7 @@ assert notFoundOnlyWhenAbsenceIsKnown {
   all r: Request | (TenantNotFound in r.outcome and some selectedAlias[r]) implies Deployment.directory = Usable
 }
 -- SPEC-TENANT-013
-check notFoundOnlyWhenAbsenceIsKnown for 3
+check notFoundOnlyWhenAbsenceIsKnown for 3 but 1 Request
 ```
 
 SPEC-TENANT-014: over every request of a static-mode deployment.
@@ -189,13 +187,13 @@ assert staticModeNeverNotFound {
   Deployment.mode = StaticMode implies no r: Request | TenantNotFound in r.outcome
 }
 -- SPEC-TENANT-014
-check staticModeNeverNotFound for 3
+check staticModeNeverNotFound for 3 but 1 Request
 ```
 
 ## Scope
 
-Requests don't interact in this model, so one request is enough for every check; the `twoTenantsResolved` witness
-needs two. Host mode needs three aliases (two tenants, and an alias with no tenant file), and static mode two (the static
+Requests don't interact in this model, so every check runs with one request; the witnesses keep three, because
+`twoTenantsResolved` needs two. Host mode needs three aliases (two tenants, and an alias with no tenant file), and static mode two (the static
 alias, and another alias for the host to name). Three tenant files let one deployment hold a readable, an unreadable and
 a malformed file at once. Scope 3 covers all of these, and every check is exhaustive within it.
 
@@ -220,7 +218,7 @@ In static mode, a request whose host names another alias, or none, is resolved w
 alias's file.
 
 ```alloy
--- SPEC-TENANT-014
+-- SPEC-TENANT-002
 run staticIgnoresHost {
   Deployment.mode = StaticMode
   some r: Request, f: ReadableFile {

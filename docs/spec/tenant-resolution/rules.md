@@ -65,8 +65,7 @@ The base hostname is `example.test`, and the static alias is `springfield` in st
 
 SPEC-TENANT-008 uses these definitions and properties:
 
-- A valid hostname is one or more hostname labels joined by single dots, with no final dot, port, path or credentials.
-  One label is enough: `localhost` is a valid base hostname, as local development's `springfield.localhost` needs.
+- A hostname, as the glossary defines it, has no final dot, port, path or credentials. One label is enough: `localhost` is a valid base hostname, as local development's `springfield.localhost` needs.
   Letter case doesn't matter, because SPEC-TENANT-001 compares hosts ignoring it.
 - Static mode never needs a base hostname, and host mode never needs a static alias. A static alias set in host mode,
   or a base hostname set in static mode, is ignored, whatever its value.
@@ -82,7 +81,7 @@ SPEC-TENANT-008 uses these definitions and properties:
 | Host            | named                   | `example.test`      | `springfield`  | Yes    | An unused static alias is harmless            |
 | Host            | named                   | `example.test`      | `Spring field` | Yes    | An unused static alias is ignored             |
 | Host            | named                   | `example..test`     | none           | No     | The base hostname must be valid               |
-| Host            | named                   | `localhost`         | none           | Yes    | One label is a valid hostname                 |
+| Host            | named                   | `localhost`         | none           | Yes    | One label is a hostname                       |
 | Host            | named                   | `Example.Test`      | none           | Yes    | Letter case doesn't matter                    |
 | Host            | named                   | `example.test.`     | none           | No     | A base hostname has no final dot              |
 | Host            | named                   | `example.test:3000` | none           | No     | A base hostname has no port                   |

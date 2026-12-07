@@ -26,6 +26,10 @@ _Avoid_: Tenant id, tenant slug, subdomain
 One dot-separated part of a hostname, as DNS defines it: 1 to 63 letters, digits and hyphens, starting and ending with
 a letter or a digit. Every tenant alias is one, in lowercase.
 
+**Hostname**:
+One or more hostname labels joined by single dots, with no final dot, port, path or credentials. A base hostname is
+one, and a single label such as `localhost` is enough.
+
 **Tenant resolution**:
 The work that gives one request exactly one tenant, from the request host or the static alias as the resolution mode
 says, by selecting its tenant alias and reading that alias's tenant file, before any tenant-dependent behavior runs.
