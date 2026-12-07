@@ -21,6 +21,7 @@
 // handling); what session.qnt leaves out; concurrency between requests.
 // Cites: no requirement yet. Every property is technical.
 module server {
+  import basicSpells.* from "./spells/basicSpells"
   // Session verification, over two session ids. The instance keeps its state apart from the server's, under `S::`.
   import sessionVerification(SessionIds = Set("s1", "s2"), IdleTimeouts = Set(1, 2), MaxTime = 3) as S from "./session"
 
