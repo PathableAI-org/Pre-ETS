@@ -42,7 +42,7 @@ within that authorized scope.
 The readiness result covers both feature artifacts. When the behavioral contract and
 feature verification obligations are sufficiently clear, the person hands the specification
 branch to the lead (the `orchestrate` skill) for the loop's checks, reviews and pull request, outside this command
-(`docs/engineering/spec-kit-features.md`). Do not start `/speckit-plan` on that branch; the plan is a separate task on `{number}-{slug}-plan` from updated `origin/main` after the specification pull request merges.
+(`docs/engineering/spec-kit-features.md`). Do not start `$speckit-plan` on that branch; the plan is a separate task on `{number}-{slug}-plan` from updated `origin/main` after the specification pull request merges.
 
 
 ## User Input
@@ -335,5 +335,5 @@ blocker separately from ordinary clarification coverage, and never describe a pr
 source change as already approved. Clarification remains on the specification pull
 request. The person runs this command outside the orchestration loop and, when the artifacts are ready, hands the branch
 to the lead (the `orchestrate` skill) for the loop's checks, reviews and pull request (`docs/engineering/spec-kit-features.md`). Do not run
-`/speckit-plan` on this branch: the plan is always a separate task on `{number}-{slug}-plan` from updated `origin/main`
+`$speckit-plan` on this branch: the plan is always a separate task on `{number}-{slug}-plan` from updated `origin/main`
 after the specification pull request merges; tasks are generated on the first implementation branch after the plan merges.

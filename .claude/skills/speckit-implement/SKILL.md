@@ -61,7 +61,7 @@ record the count, and any reason `plan.md` gives, for the pull request body.
 The implementer's run ends when the slice's tasks are done and checked.
 
 The slice's checks, commit, reviews and verification run through the orchestration loop on the local head
-([Orchestration](../../../docs/engineering/orchestration.md)). There is no draft push and no verification session; the lead
+([Orchestration](../../../../docs/engineering/orchestration.md)). There is no draft push and no verification session; the lead
 pushes one pull request ready for review after a clean round.
 A result that needs a limitation not already approved in `verification.md` or `plan.md` is a correction for the
 owning phase; stop and report it rather than naming a new limitation in the pull request.
