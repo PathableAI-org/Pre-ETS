@@ -45,15 +45,19 @@ interface Declared {
 
 /**
  * What the file's main module declares, from `quint parse`: the only module, else the module named after the file.
- * Imported modules are not read, so a file that imports a model does not repeat that model's checks.
+ * Imported modules are not read, so a file that imports a model does not repeat that model's checks. Returns
+ * `undefined` when the file has several modules and none is named after it, as Quint itself finds no main module then.
  */
-const declared = (path: string): Declared => {
+const declared = (path: string): Declared | undefined => {
   const out = join(scratch, `${basename(path)}.json`)
   spawnSync(quintBin, ["parse", path, "--out", out], { cwd: scratch, stdio: "ignore" })
   const ir = JSON.parse(readFileSync(out, "utf8")) as { modules: { declarations: Declaration[]; name: string }[] }
   const own = ir.modules.length === 1
     ? ir.modules
     : ir.modules.filter((module) => module.name === basename(path, ".qnt"))
+  if (own.length === 0) {
+    return undefined
+  }
   const declarations = own.flatMap((module) => module.declarations)
   const named = (qualifier: string): readonly string[] =>
     declarations.filter((declaration) => declaration.qualifier === qualifier).map((declaration) =>
@@ -72,7 +76,12 @@ const checkModel = (model: string): void => {
   if (!quint(["typecheck", model], label)) {
     return
   }
-  const { names, observations, tests } = declared(model)
+  const main = declared(model)
+  if (main === undefined) {
+    failures.push(`${label}: no main module (several modules, none named ${basename(model, ".qnt")})`)
+    return
+  }
+  const { names, observations, tests } = main
   if (tests) {
     quint(["test", model], label)
   }
