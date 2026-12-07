@@ -4,57 +4,57 @@ title: Booking request pipeline
 
 # Request pipeline: which evidence each stage needs and gives
 
-An ordering rule is stated as evidence: tenant resolution needs something only authentication gives.
+An ordering rule is stated as evidence: scoping a request to a room needs something only the member check gives.
 
-| Stage            | Needs         | Gives          |
-| ---------------- | ------------- | -------------- |
-| Authenticate     | Raw request   | Authenticated  |
-| Resolve tenant   | Authenticated | Tenant-scoped  |
-| Verify signature | Raw request   | Signed webhook |
+| Stage           | Needs         | Gives         |
+| --------------- | ------------- | ------------- |
+| Check member    | Raw request   | MemberChecked |
+| Scope to room   | MemberChecked | RoomScoped    |
+| Verify calendar | Raw request   | CalendarFeed  |
 
-| Handler             | Accepts        |
-| ------------------- | -------------- |
-| List bookings, Book | Tenant-scoped  |
-| Payment webhook     | Signed webhook |
+| Handler             | Accepts      |
+| ------------------- | ------------ |
+| List bookings, Book | RoomScoped   |
+| Calendar import     | CalendarFeed |
 
-- **SPEC-PIPE-001:** a request never becomes tenant-scoped without first being authenticated.
-- **SPEC-PIPE-002:** every handler accepts evidence that some path from a raw request produces.
+- **SPEC-BOOK-005:** a request never becomes room-scoped without first being member-checked.
+- **SPEC-BOOK-006:** every handler accepts evidence that some path from a raw request produces.
 
 The model is the table, with the order claims as assertions over the transitive closure of `needs` to `gives`.
 
 ```alloy
 abstract sig Evidence {}
-one sig Raw, Authenticated, TenantScoped, SignedWebhook extends Evidence {}
+one sig Raw, MemberChecked, RoomScoped, CalendarFeed extends Evidence {}
 
 abstract sig Stage { needs: one Evidence, gives: one Evidence }
-one sig Authenticate extends Stage {} { needs = Raw and gives = Authenticated }
-one sig ResolveTenant extends Stage {} { needs = Authenticated and gives = TenantScoped }
-one sig VerifySignature extends Stage {} { needs = Raw and gives = SignedWebhook }
+one sig CheckMember extends Stage {} { needs = Raw and gives = MemberChecked }
+one sig ScopeToRoom extends Stage {} { needs = MemberChecked and gives = RoomScoped }
+one sig VerifyCalendar extends Stage {} { needs = Raw and gives = CalendarFeed }
 
 abstract sig Handler { accepts: one Evidence }
-one sig ListBookings, Book extends Handler {} { accepts = TenantScoped }
-one sig PaymentWebhook extends Handler {} { accepts = SignedWebhook }
+one sig ListBookings, Book extends Handler {} { accepts = RoomScoped }
+one sig CalendarImport extends Handler {} { accepts = CalendarFeed }
 
 fun flow: Evidence -> Evidence { ~needs.gives }
 ```
 
-No path from `Raw` to `TenantScoped` avoids `Authenticated`.
+No path from `Raw` to `RoomScoped` avoids `MemberChecked`.
 
 ```alloy
--- SPEC-PIPE-001
-assert authBeforeTenant { TenantScoped not in Raw.^(flow - (Evidence -> Authenticated)) }
--- SPEC-PIPE-001
-check authBeforeTenant
+-- SPEC-BOOK-005
+assert memberBeforeRoom { RoomScoped not in Raw.^(flow - (Evidence -> MemberChecked)) }
+-- SPEC-BOOK-005
+check memberBeforeRoom
 
--- SPEC-PIPE-002
+-- SPEC-BOOK-006
 assert handlersReachable { all h: Handler | h.accepts in Raw.^flow }
--- SPEC-PIPE-002
+-- SPEC-BOOK-006
 check handlersReachable
 ```
 
-Witness: the pipeline does reach tenant-scoped evidence, so the order claim is not true of an empty flow.
+Witness: the pipeline does reach room-scoped evidence, so the order claim is not true of an empty flow.
 
 ```alloy
--- SPEC-PIPE-001
-run tenantReachable { TenantScoped in Raw.^flow }
+-- SPEC-BOOK-005
+run roomReachable { RoomScoped in Raw.^flow }
 ```

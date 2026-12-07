@@ -98,27 +98,31 @@ propose
 
 ## Specs
 
-The `formal-specs` plugin's skills (`spec-writing`, `spec-check`, `alloy-lang`) read this section.
+The `formal-specs` plugin's skills (`spec-writing`, `spec-check`, `alloy-lang`) read this section. It is the one owner
+of these rules; the [spec README](../docs/spec/README.md) and [spec AGENTS.md](../docs/spec/AGENTS.md) link here.
 
 - **Spec root:** `docs/spec`. A spec is a folder of literate Markdown files; `docs/spec/examples/booking/` is the only
-  one so far, and it is an example, not a real spec. See the [spec README](../docs/spec/README.md).
+  one so far, and it is an example, not a real spec.
 - **Requirements:** `docs/requirements`, as the [requirements guide](../docs/requirements/README.md) describes. A claim's
   `Serves` column holds a requirement ID, `design`, or `example`.
 - **Glossary:** the root `GLOSSARY.md`.
+- **Spelling:** specs use US spelling ("behavior", "modeled"); `cspell` enforces `en-US`. The plugin's own prose uses
+  British spelling, and ours does not.
 - **Claim IDs:** `SPEC-<AREA>-NNN`, such as `SPEC-BOOK-001`. Cite the ID on the line before the Alloy fact, assertion or
   `check`, or the Quint invariant or observation, that holds the claim.
-- **Check command:** `pnpm --filter @pathableai/pre-ets-spec check`. It needs JDK 21 or later. Spelling:
-  `pnpm spell:spec`.
+- **Check command:** `pnpm --filter @pathableai/pre-ets-spec check`; spelling: `pnpm spell:spec`. Both need JDK 21 or
+  later (Alloy needs 17, `quint verify` needs 21).
 - **Tools:** Alloy 6.2.0, fetched on first use into `${XDG_CACHE_HOME:-~/.cache}/pre-ets-spec` and checked against a
-  pinned SHA-256; Quint 0.35.0, an exact dev dependency of `@pathableai/pre-ets-spec`. There is no `lmt`: the check
-  tangles literate Quint with its own script (`docs/spec/scripts/tangle.ts`) into a temporary folder, and generated
-  `.qnt` files are never written into the tree. Run Quint as `pnpm --filter @pathableai/pre-ets-spec exec quint
-  <command>`, never globally.
+  pinned SHA-256; Quint 0.35.0, an exact dev dependency of `@pathableai/pre-ets-spec`, which downloads TLC and
+  Apalache to `~/.quint` on first use. Run Quint as `pnpm --filter @pathableai/pre-ets-spec exec quint <command>`,
+  never globally.
+- **Tangling:** the workspace tangler (`docs/spec/scripts/tangle.ts`) replaces `lmt`. A block's label is a path from
+  `docs/spec`, such as `quint examples/booking/booking.qnt +=`; blocks with one label join in order across files, and
+  the result is written to a temporary folder, never into the tree.
 - **Quint rules:**
   - Write first-class `invariant` and `observation` definitions, not `val` plus a witness. `--invariant` and
     `--invariants` replace the declared invariants instead of adding to them. When a skill and the CLI disagree, the CLI
     wins.
-  - `quint verify` needs JDK 21 or later; Quint downloads TLC and Apalache to `~/.quint` on first use.
   - Report a simulation as "no counterexample in N traces, max-steps M, seed S", never "proved".
 - **Gaps:** a spec describes the desired state, not the current code. A failing check is a planning gap: never weaken a
   model, invariant or assertion to make it pass.
