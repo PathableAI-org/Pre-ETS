@@ -17,10 +17,14 @@ One running instance of Pre-ETS, with one system configuration and one configura
 A person on our team who maintains a deployment's system configuration and tenant files.
 
 **Tenant alias**:
-The short lowercase name that identifies one tenant: a DNS hostname label of letters, digits and hyphens. In host mode
+The short lowercase name that identifies one tenant, always a hostname label. In host mode
 it is the label a request's host carries in front of the base hostname; in static mode it is the one alias the
 deployment is set to.
 _Avoid_: Tenant id, tenant slug, subdomain
+
+**Hostname label**:
+One dot-separated part of a hostname, as DNS defines it: 1 to 63 letters, digits and hyphens, starting and ending with
+a letter or a digit. Every tenant alias is one, in lowercase.
 
 **Tenant resolution**:
 The work that gives one request exactly one tenant, from the request host or the static alias as the resolution mode

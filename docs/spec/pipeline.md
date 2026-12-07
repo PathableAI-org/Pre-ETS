@@ -25,8 +25,9 @@ claims.
 - **Start deployment** starts serving only with valid system configuration.
 - **Select tenant** selects the tenant alias (SPEC-TENANT-001, SPEC-TENANT-002), or ends the request as tenant not
   found.
-- **Read tenant file** reads the selected alias's tenant file, and gives a resolved tenant or ends the request with the
-  failure outcome in [tenant-resolution/outcomes.md](tenant-resolution/outcomes.md).
+- **Read tenant file** reads the selected alias's tenant file, and gives a resolved tenant or ends the request as tenant
+  not found or configuration failure, as the outcome table in
+  [tenant-resolution/outcomes.md](tenant-resolution/outcomes.md) says.
 
 | Handler                                              | Accepts         |
 | ---------------------------------------------------- | --------------- |
@@ -58,8 +59,9 @@ fun flow: Evidence -> Evidence { ~needs.gives }
 
 ## Claims
 
-SPEC-TENANT-007, as two conditions on the table: no path from a raw request to a resolved tenant skips selecting a
-tenant, and every tenant-dependent handler accepts a resolved tenant or something only it leads to.
+SPEC-TENANT-007, as two conditions on the table. Every tenant-dependent handler accepts a resolved tenant or something
+only it leads to. And a resolved tenant comes only from tenant resolution: no path from a raw request reaches it without
+selecting a tenant, so a stage that hands out a resolved tenant some other way breaks the second condition.
 
 ```alloy
 -- SPEC-TENANT-007
@@ -71,14 +73,14 @@ assert tenantDependentNeedsResolvedTenant {
 check tenantDependentNeedsResolvedTenant
 ```
 
-SPEC-TENANT-010: no tenant-independent handler accepts anything tenant resolution leads to.
+SPEC-TENANT-009: no tenant-independent handler accepts anything tenant resolution leads to.
 
 ```alloy
--- SPEC-TENANT-010
+-- SPEC-TENANT-009
 assert tenantIndependentSkipsResolution {
   all h: TenantIndependent | h.accepts not in SelectedAlias.*flow
 }
--- SPEC-TENANT-010
+-- SPEC-TENANT-009
 check tenantIndependentSkipsResolution
 ```
 
@@ -99,6 +101,6 @@ Every handler accepts evidence some path from system configuration produces, so 
 that serves nothing.
 
 ```alloy
--- SPEC-TENANT-007, SPEC-PIPE-001, SPEC-TENANT-010
+-- SPEC-TENANT-007, SPEC-PIPE-001, SPEC-TENANT-009
 run everyHandlerReachable { all h: Handler | h.accepts in SystemConfiguration.^flow }
 ```

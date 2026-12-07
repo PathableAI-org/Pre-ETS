@@ -11,8 +11,9 @@ request exactly one outcome (SPEC-TENANT-003), that its two failure outcomes hap
 (SPEC-TENANT-004, SPEC-TENANT-005), and that a resolved request always gets its own tenant's configuration
 (SPEC-TENANT-006).
 
-Every check runs at scope 4, as the README's Limits explain: two tenants, a third alias for the static alias, and an
-alias with no tenant file.
+Every check and witness runs at scope 3, the smallest that holds every case the claims tell apart: in host mode, two
+tenants and an alias with no tenant file; two requests, to show two tenants resolved with different configurations;
+and three tenant files, so that one deployment can hold a readable, an unreadable and a malformed file at once.
 
 ## What the model holds
 
@@ -142,7 +143,7 @@ Every request has exactly one outcome: the rows never miss a case and never over
 -- SPEC-TENANT-003
 assert exactlyOneOutcome { all r: Request | one r.outcome }
 -- SPEC-TENANT-003
-check exactlyOneOutcome for 4
+check exactlyOneOutcome for 3
 ```
 
 Tenant not found happens exactly when, in host mode, the host selects no alias, or the configuration directory is
@@ -159,7 +160,7 @@ assert notFoundExactlyWhenNoTenant {
     ))
 }
 -- SPEC-TENANT-004
-check notFoundExactlyWhenNoTenant for 4
+check notFoundExactlyWhenNoTenant for 3
 ```
 
 Configuration failure happens exactly when an alias is selected and the directory is unusable, the static alias has no
@@ -176,7 +177,7 @@ assert failureExactlyWhenConfigurationUnusable {
   )
 }
 -- SPEC-TENANT-005
-check failureExactlyWhenConfigurationUnusable for 4
+check failureExactlyWhenConfigurationUnusable for 3
 ```
 
 A request has a tenant configuration only when it is resolved, and then it has exactly one: the one its own selected
@@ -195,7 +196,7 @@ assert resolvedWithOwnFile {
   }
 }
 -- SPEC-TENANT-006
-check resolvedWithOwnFile for 4
+check resolvedWithOwnFile for 3
 ```
 
 ## Witnesses
@@ -212,7 +213,7 @@ run twoTenantsResolved {
     r1.hostAlias != r2.hostAlias
     r1.configuration != r2.configuration
   }
-} for 4
+} for 3
 ```
 
 In static mode, a request whose host names another alias, or none, is resolved with the configuration of the static
@@ -227,7 +228,7 @@ run staticIgnoresHost {
     r.hostAlias != Deployment.staticAlias
     f.namedFor = Deployment.staticAlias and r.configuration = f.holds
   }
-} for 4
+} for 3
 ```
 
 In host mode with an unusable directory, a host that selects no alias is still tenant not found (D2).
@@ -237,16 +238,28 @@ In host mode with an unusable directory, a host that selects no alias is still t
 run notFoundDuringOutage {
   Deployment.mode = HostMode and Deployment.directory = Unusable
   some r: Request | no r.hostAlias and TenantNotFound in r.outcome
-} for 4
+} for 3
 ```
 
-Each failure outcome is reachable, so the claims about them are not true of an empty world.
+Each row that gives a failure outcome is reachable on its own, so the claims about them are not true of an empty world.
+Rows 1 and 4 have their own witnesses: `notFoundDuringOutage` above and `staticAliasWithoutFileIsFailure` below.
 
 ```alloy
 -- SPEC-TENANT-004
-run notFoundReachable { some r: Request | TenantNotFound in r.outcome } for 4
+run hostAliasWithoutFileIsNotFound {
+  Deployment.mode = HostMode and Deployment.directory = Usable
+  some r: Request | some r.hostAlias and no selectedFile[r] and TenantNotFound in r.outcome
+} for 3
 -- SPEC-TENANT-005
-run failureReachable { some r: Request | ConfigurationFailure in r.outcome } for 4
+run outageInStaticModeIsFailure {
+  Deployment.mode = StaticMode and Deployment.directory = Unusable
+  some r: Request | ConfigurationFailure in r.outcome
+} for 3
+-- SPEC-TENANT-005
+run unreadableFileIsFailure {
+  Deployment.directory = Usable
+  some r: Request | selectedFile[r] in UnreadableFile and some selectedFile[r] and ConfigurationFailure in r.outcome
+} for 3
 ```
 
 A malformed tenant file is a configuration failure in host mode, not tenant not found (D1), and a static alias with no
@@ -257,10 +270,10 @@ tenant file is a configuration failure (row 4).
 run malformedFileIsFailure {
   Deployment.mode = HostMode and Deployment.directory = Usable
   some r: Request | selectedFile[r] in MalformedFile and some selectedFile[r] and ConfigurationFailure in r.outcome
-} for 4
+} for 3
 -- SPEC-TENANT-005
 run staticAliasWithoutFileIsFailure {
   Deployment.mode = StaticMode and Deployment.directory = Usable
   some r: Request | no selectedFile[r] and ConfigurationFailure in r.outcome
-} for 4
+} for 3
 ```

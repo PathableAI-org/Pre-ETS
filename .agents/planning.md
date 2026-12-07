@@ -101,8 +101,8 @@ propose
 The `formal-specs` plugin's skills (`spec-writing`, `spec-check`, `alloy-lang`) read this section. It is the one owner
 of these rules; the [spec README](../docs/spec/README.md) and [spec AGENTS.md](../docs/spec/AGENTS.md) link here.
 
-- **Spec root:** `docs/spec`. A spec is a folder of literate Markdown files; `docs/spec/examples/booking/` is the only
-  one so far, and it is an example, not a real spec.
+- **Spec root:** `docs/spec`. A spec is a folder of literate Markdown files; `docs/spec/examples/booking/` is an
+  example, not a real spec, and `docs/spec/tenant-resolution/` is the first real one.
 - **Requirements:** `docs/requirements`, as the [requirements guide](../docs/requirements/README.md) describes. A claim's
   `Serves` column holds a requirement ID, `design`, or `example`.
 - **Glossary:** the root `GLOSSARY.md`.
