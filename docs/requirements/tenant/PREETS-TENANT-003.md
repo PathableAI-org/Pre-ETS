@@ -34,6 +34,8 @@ accidentally select another tenant.
 - Legacy source label: Functional Requirement; obligation attribution is recorded in the maintainer decisions below.
 - Decision: Maintainer approval on 2026-10-03 authorizes this replacement, preserving the approved behavior from
   2026-10-02 and 2026-10-03 except for the explicitly revised request scope and static selector clarification.
+- Decision: Maintainer decision on 2026-12-08 makes a host whose port is not digits select no tenant, like an
+  out-of-range port.
 - Decision: Maintainer direction on 2026-12-08 removes `GET /_test/tenant-config` from the tenant-dependent requests
   this requirement names, with the retirement of PREETS-TENANT-006.
 - Decision: Maintainer decisions on 2026-12-07, made while specifying tenant resolution and tracked in
@@ -54,8 +56,8 @@ accidentally select another tenant.
    configuration. Tenant-independent assets, framework requests, and health checks do not require tenant resolution.
 5. In host mode, hosts that differ only in letter case, in one final dot, or by a port from 0 to 65535 select the same
    tenant. A host whose label in front of `BASE_HOSTNAME` is not a valid tenant alias, that has more than one label or
-   none in front of `BASE_HOSTNAME`, or that carries a path, credentials, or an out-of-range port selects no tenant and
-   follows PREETS-TENANT-005.
+   none in front of `BASE_HOSTNAME`, or that carries a path, credentials, a port that is not digits, or an
+   out-of-range port selects no tenant and follows PREETS-TENANT-005.
 
 ## Design constraints
 

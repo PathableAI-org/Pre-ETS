@@ -2,7 +2,7 @@
 
 Requests run at the same time as each other and as operators editing tenant files. Each request takes its tenant
 configuration from its own copy, then the configuration cache, then its tenant file. This file models those three
-places over time and checks SPEC-TENANT-018 to 022, from the [claim map](README.md#claim-map), across every
+places over time and checks SPEC-TENANT-018 to 021 and 033, from the [claim map](README.md#claim-map), across every
 interleaving within its bounds.
 
 ## What the model holds
@@ -164,7 +164,7 @@ and whether the request had already used a configuration, which also breaks SPEC
       ...observed,
       // SPEC-TENANT-019: a request that has used a configuration never ends in failure.
       secondConfiguration: observed.secondConfiguration or firstUsed.get(r) != NoCopy,
-      // SPEC-TENANT-022
+      // SPEC-TENANT-033
       failureOnGoodFile: observed.failureOnGoodFile or isGood(tenantFiles.get(selectedAlias.get(r))),
       failedAliases: observed.failedAliases.union(Set(selectedAlias.get(r))),
       lastEvent: Failed,
@@ -348,12 +348,12 @@ invariant cacheHoldsOnlyConfiguration =
   configurationCache.keys().forall(a => readFromValidFile(a, configurationCache.get(a)))
 ```
 
-SPEC-TENANT-022: no request failed while its tenant file was good. A cache read that fails is where an unavailable
+SPEC-TENANT-033: no request failed while its tenant file was good. A cache read that fails is where an unavailable
 cache could end a request, and a request that met one reads its file instead.
 
 ```quint tenant-resolution/cache.qnt +=
-// SPEC-TENANT-022
-invariant cacheNeverCausesFailure = not(observed.failureOnGoodFile)
+// SPEC-TENANT-033
+invariant validFileNeverFails = not(observed.failureOnGoodFile)
 ```
 
 ## Witnesses
@@ -374,10 +374,10 @@ step that used its request's copy after an edit; and two running requests holdin
   // SPEC-TENANT-020: a request read its file before an edit and its cache write landed after it.
   observation lateWriteAfterEdit = observed.lastEvent == LateWriteAfterEdit
 
-  // SPEC-TENANT-022
+  // SPEC-TENANT-033
   observation servedDuringOutage = observed.lastEvent == ServedDuringOutage
 
-  // SPEC-TENANT-021, SPEC-TENANT-022
+  // SPEC-TENANT-021, SPEC-TENANT-033
   observation failedOnBrokenFile = observed.lastEvent == Failed
 
   // SPEC-TENANT-021: a tenant file fixed after a failure resolves the next request that reads it.

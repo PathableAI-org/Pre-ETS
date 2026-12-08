@@ -5,7 +5,7 @@ title: Tenant resolution outcomes
 # Tenant resolution: does every request get exactly one outcome, and the right one?
 
 Tenant resolution ends every request in one resolution outcome, as the glossary defines it. This file states the
-design as an outcome table and checks SPEC-TENANT-003, 011, 013, 014, 023 and 027 to 030, from the
+design as an outcome table and checks SPEC-TENANT-003, 011, 013, 014, 023, 027, 029, 030 and 034, from the
 [claim map](README.md#claim-map), against it.
 
 ## What the model holds
@@ -199,17 +199,17 @@ assert staticModeNeverNotFound {
 check staticModeNeverNotFound for 3 but 1 Request
 ```
 
-SPEC-TENANT-028: a configuration failure needs a reason the operators must fix: a tenant whose file exists, the static
-alias, or a directory that can't be read.
+SPEC-TENANT-034: in host mode with a usable directory, a request with no tenant file names no tenant, so it looks like
+a missing page and is never a defect for the operators to fix.
 
 ```alloy
--- SPEC-TENANT-028
-assert failureOnlyWhenOperatorsMustFix {
-  all r: Request | ConfigurationFailure in r.outcome
-    implies (some selectedFile[r] or Deployment.mode = StaticMode or Deployment.directory = Unusable)
+-- SPEC-TENANT-034
+assert unknownTenantIsNeverFailure {
+  all r: Request | (Deployment.mode = HostMode and Deployment.directory = Usable and no selectedFile[r])
+    implies ConfigurationFailure not in r.outcome
 }
--- SPEC-TENANT-028
-check failureOnlyWhenOperatorsMustFix for 3 but 1 Request
+-- SPEC-TENANT-034
+check unknownTenantIsNeverFailure for 3 but 1 Request
 ```
 
 SPEC-TENANT-029: a resolved request carries what a valid file named for its own selected alias holds. The check
@@ -315,12 +315,12 @@ Each configuration-failure row is reachable on its own: an outage, an unreadable
 mode, and an outage and a missing static alias file in static mode.
 
 ```alloy
--- SPEC-TENANT-011, SPEC-TENANT-028, SPEC-TENANT-023
+-- SPEC-TENANT-011, SPEC-TENANT-034, SPEC-TENANT-023
 run unreadableFileIsFailure {
   Deployment.directory = Usable
   some r: Request | selectedFile[r] in UnreadableFile and some selectedFile[r] and ConfigurationFailure in r.outcome
 } for 3
--- SPEC-TENANT-011, SPEC-TENANT-028
+-- SPEC-TENANT-011, SPEC-TENANT-034
 run malformedFileIsFailure {
   Deployment.mode = HostMode and Deployment.directory = Usable
   some r: Request | selectedFile[r] in MalformedFile and some selectedFile[r] and ConfigurationFailure in r.outcome

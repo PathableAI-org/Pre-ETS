@@ -11,16 +11,18 @@ the same name, and which select no alias.
 
 ### Properties
 
-SPEC-TENANT-025 follows from these properties together:
+SPEC-TENANT-025, 031 and 032 follow from these properties together:
 
 - Two request hosts that differ only in letter case select the same alias, or both select none.
 - A request host with one final dot selects the same alias as the same host without it.
 - A port is well-formed when it is empty or digits with a value from 0 to 65535, following URL rules; an empty port is
   no port, and leading zeros don't change its value. A request host with a well-formed port selects the same alias as
   the same host without it.
+- A host that is one hostname label, a dot and the base hostname selects that label, lowercased, and no other host
+  selects an alias.
 - The selected alias is always lowercase and always a hostname label.
 - A bare base hostname, a host with more than one label in front of the base hostname, a host that ends in another
-  hostname, and a host with a path, credentials or an out-of-range port select no alias.
+  hostname, and a host with a path, credentials, a port that is not digits or an out-of-range port select no alias.
 
 SPEC-TENANT-002 covers every host, including one that would select no alias, or another alias, in host mode.
 
@@ -53,6 +55,7 @@ The base hostname is `example.test`, and the static alias is `springfield` in st
 | Host   | `springfield.example.test:03000`                                                | `springfield`  | Leading zeros are allowed                  |
 | Host   | `springfield.example.test:65536`                                                | none           | Just past the highest port                 |
 | Host   | `springfield.example.test:99999`                                                | none           | An out-of-range port                       |
+| Host   | `springfield.example.test:abc`                                                  | none           | A port that is not digits                  |
 | Host   | `user@springfield.example.test`                                                 | none           | Credentials in the host                    |
 | Host   | `springfield.example.test/home`                                                 | none           | A path in the host                         |
 | Static | `riverside.example.test`                                                        | `springfield`  | Static mode ignores the host               |
