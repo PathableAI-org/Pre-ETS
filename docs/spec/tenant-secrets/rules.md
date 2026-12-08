@@ -7,7 +7,8 @@ plain words and named examples, and property tests derive from them. Each claim'
 ## Permitted tenant configuration fields
 
 The permitted fields are a closed list: a field is permitted because the list names it, never because its name or value
-looks harmless. A field is named here by its meaning; the code names it as it chooses.
+looks harmless. A field is named here by its meaning; the code names it as it chooses. A field joins the list only
+with a reason in its last column, so a field that would hold a secret never joins it.
 
 | Field                      | Holds                                                                          | Why it is not a secret                                          |
 | -------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------- |
@@ -27,17 +28,20 @@ SPEC-SECRET-001 follows from these properties:
 - A valid tenant file holds only fields from the list above, each where the list puts it: the identity provider's fields
   together, the others at the top level.
 - A field outside the list makes the tenant file malformed, at the top level or inside any group of fields, whatever its
-  name or value, so it ends a request as configuration failure rather than being ignored.
-- Adding a field to the list needs a reason in its last column; a field that would hold a secret is never added.
+  name or value, so a request that reads that tenant file ends as configuration failure rather than ignoring the field.
+- Every tenant file states its client authentication kind, so a missing kind is never read as needing no secret.
 
 SPEC-SECRET-002 follows from these properties:
 
 - A tenant whose client authentication kind needs a secret has exactly one client secret lookup key; a tenant whose kind
   needs no secret has none, so a lookup key is never present without a use.
-- A secret lookup key is a name the secrets provider resolves, never the secret itself, and the secrets provider's own
-  credentials are never a field.
-- Only sign-in resolves a secret lookup key, and the secret it gives is never written into tenant configuration or the
-  configuration cache.
+
+SPEC-SECRET-004 is a rule for the code, which relies on SPEC-TENANT-030 to keep the configuration cache to tenant
+configuration read from a valid tenant file:
+
+- Sign-in resolves a secret lookup key through the secrets provider when it needs the secret, and keeps the secret
+  apart from the tenant configuration it resolved with: the secret is never added to that tenant configuration, never
+  written to the configuration cache and never written to a tenant file.
 
 ### Named examples
 
@@ -47,6 +51,7 @@ client identifier, and idle timeout and warning lead.
 | Tenant file                                                             | Valid? | Why                                                       |
 | ----------------------------------------------------------------------- | ------ | --------------------------------------------------------- |
 | The base file, client authentication kind needs no secret               | Yes    | Every field is permitted                                  |
+| The base file, with no client authentication kind                       | No     | A missing kind is never read as needing no secret         |
 | The base file, kind needs a secret, with a client secret lookup key     | Yes    | The secret is named, not held                             |
 | The base file, kind needs a secret, with no client secret lookup key    | No     | A secret the tenant needs must be named                   |
 | The base file, kind needs no secret, with a client secret lookup key    | No     | A lookup key without a use                                |

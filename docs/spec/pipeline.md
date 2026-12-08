@@ -48,8 +48,8 @@ selected alias, resolved tenant or started deployment, means what the stage that
 | Assets, framework requests, health checks | Raw request           |
 
 The first two rows' handlers are tenant-dependent; so is any data lookup, since the tenant decides which tenant's data it
-reads. The second row's handlers are tenant-independent only while their behavior needs no tenant: an asset or
-framework request that varies by tenant moves to the first row.
+reads. The third row's handlers are tenant-independent only while their behavior needs no tenant: an asset or
+framework request that varies by tenant moves to one of the first two rows.
 
 ```alloy
 abstract sig Evidence {}
@@ -124,9 +124,9 @@ assert startNeedsNoTenant { StartedDeployment not in SelectedAlias.*flow }
 check startNeedsNoTenant
 ```
 
-SPEC-SECRET-003: `*flow.ResolvedTenant` is the resolved tenant and everything that leads to it, which is all of tenant
-resolution, so client authentication must not be in it. A stage that took tenant configuration from client
-authentication, or a configuration cache that needed a secret to give a resolved tenant, would put it there.
+SPEC-SECRET-003: `*flow.ResolvedTenant` is the resolved tenant and everything before it, tenant resolution included,
+so client authentication must not be in it. A take tenant configuration stage, configuration cache included, that
+needed client authentication would put it there.
 
 ```alloy
 -- SPEC-SECRET-003
