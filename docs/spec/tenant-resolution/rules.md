@@ -1,6 +1,8 @@
 # Tenant resolution rules
 
-Two pure computations: which tenant alias a request selects, and when system configuration is valid. Each has its properties in plain words and a table of named examples, and property tests derive from both.
+Two pure computations, which tenant alias a request selects and when system configuration is valid, cache lifetime
+included, and the rules for taking tenant configuration through the configuration cache. Each has its properties in
+plain words and a table of named examples, and property tests derive from them.
 Each claim's sentence is in the [claim map](README.md#claim-map).
 
 ## Selecting a tenant alias
@@ -70,7 +72,7 @@ SPEC-TENANT-020 uses these definitions and properties:
   hostname, as local development's `springfield.localhost` needs. Letter case doesn't matter, because SPEC-TENANT-019
   compares hosts ignoring it.
 - Every mode requires a known resolution mode and a configuration directory; host mode also requires a base
-  hostname, and static mode a static alias.
+  hostname, and static mode a static alias. The cache lifetime is never required.
 - Static mode never needs a base hostname, and host mode never needs a static alias. A static alias set in host mode,
   or a base hostname set in static mode, is ignored, whatever its value.
 - A static alias is never corrected: `Springfield` is refused, not lowercased.
@@ -97,3 +99,72 @@ SPEC-TENANT-020 uses these definitions and properties:
 | none            | named                   | `example.test`      | `springfield`  | No     | A resolution mode must be named               |
 | `subdomain`     | named                   | `example.test`      | none           | No     | Not a known resolution mode                   |
 | Static          | named                   | none                | `north shore`  | No     | The static alias must be a valid tenant alias |
+
+## Cache lifetime
+
+### Properties
+
+SPEC-TENANT-027 follows from these properties:
+
+- The cache lifetime is optional in every resolution mode and is 30 minutes when it is not named.
+- A named cache lifetime must be a positive duration: zero would cache nothing, and a negative or unreadable one has
+  no meaning. A deployment with any other value does not start, as SPEC-PIPE-001 says.
+
+### Named examples
+
+The cache lifetime is independent of the resolution mode, so its examples take a configuration that is otherwise valid.
+
+| Cache lifetime | Valid? | Why                                     |
+| -------------- | ------ | --------------------------------------- |
+| none           | Yes    | Unnamed, it is 30 minutes               |
+| 30 minutes     | Yes    | The default, named                      |
+| 1 second       | Yes    | Any positive duration                   |
+| 0 seconds      | No     | A cached configuration would never last |
+| −5 minutes     | No     | A duration must be positive             |
+| `soon`         | No     | Not a duration                          |
+
+## Taking tenant configuration
+
+A request takes its tenant configuration once, from the configuration cache or, when no cached configuration remains,
+from its tenant file, and keeps it for the rest of the request. [cache.md](cache.md) checks that an edit reaches later
+requests (SPEC-TENANT-028) for a design that follows these rules; the rules themselves are reviewed and not
+tool-checked, for tests of the code to derive from.
+
+### Properties
+
+SPEC-TENANT-029 to 031 follow from these properties, and they extend SPEC-TENANT-022 and 023 from a request that reads
+its tenant file to every request:
+
+- A request reads the configuration cache, and writes to it, only under its own selected alias. Nothing else in a
+  container, such as a current tenant kept for every request, holds tenant configuration between requests.
+- A request keeps the configuration it first used, and every later tenant-dependent step of the request uses that
+  copy, whatever happens to its tenant file, the configuration directory or the cache meanwhile (SPEC-TENANT-029).
+- Only configuration read from a valid tenant file is written to the cache, under the alias the file is named for;
+  a missing file, a broken file, an unusable directory and a default are never cached (SPEC-TENANT-030).
+- A cached configuration lasts one cache lifetime from when the read of its tenant file began, however late it was
+  written, and using it never extends that. SPEC-TENANT-028 relies on this.
+- A request that finds a cached configuration of its selected alias within its lifetime resolves with it, and does not
+  read its tenant file (SPEC-TENANT-031).
+- A request that can't read the cache, because it is unavailable, reads its tenant file and ends with the outcome that
+  file gives, so an unavailable cache alone never ends a request in failure (SPEC-TENANT-023).
+- A request whose tenant file is missing or broken ends in failure only after it finds no cached configuration, so a
+  file that is added or fixed resolves the next request that reads it.
+
+### Named examples
+
+Each example is one request for `springfield`, with a cache lifetime of 30 minutes. "Read 10 minutes ago" is when the
+read of the cached configuration's tenant file began.
+
+| Cache                               | Tenant file      | During the request       | Outcome                                 | Why                                               |
+| ----------------------------------- | ---------------- | ------------------------ | --------------------------------------- | ------------------------------------------------- |
+| Version 1, read 10 minutes ago      | Version 2        | Nothing                  | Resolved with version 1                 | A cached configuration within its lifetime        |
+| Version 1, read 10 minutes ago      | Broken           | Nothing                  | Resolved with version 1                 | A cached configuration hides a broken file        |
+| Version 1, read 40 minutes ago      | Version 2        | Nothing                  | Resolved with version 2                 | Past its lifetime, the file is read again         |
+| Version 1, read 40 minutes ago      | Broken           | Nothing                  | Configuration failure                   | No cached configuration remains                   |
+| Version 1, read 29 minutes ago, hit | Version 2        | Nothing                  | Resolved with version 2                 | A hit 1 minute ago didn't extend the lifetime     |
+| Empty                               | Version 1        | File edited to version 2 | Version 1 at every step                 | A request keeps its first configuration           |
+| Empty                               | Broken           | Nothing                  | Configuration failure                   | The failure is not cached                         |
+| Empty, after the failure above      | Version 1, fixed | Nothing                  | Resolved with version 1                 | A fixed file resolves the next request            |
+| Unavailable                         | Version 1        | Nothing                  | Resolved with version 1                 | An unavailable cache is a reason to read the file |
+| Unavailable                         | Broken           | Nothing                  | Configuration failure                   | The file's own outcome                            |
+| `riverside`'s version 1 only        | Version 1        | Nothing                  | Resolved with `springfield`'s version 1 | Another alias's entry is never read               |

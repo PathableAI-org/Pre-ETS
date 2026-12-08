@@ -16,6 +16,10 @@ tenant file is unreadable, malformed, or well-formed, and a well-formed file hol
 other file holds. A well-formed file in a usable directory is a valid tenant file, as the glossary defines it. A tenant exists
 exactly when its alias has a tenant file; there is no separate list of tenants.
 
+Every request here finds no cached configuration for its selected alias, so it reads the tenant files as they are.
+A request that finds a cached configuration is resolved with it, as the rules in [rules.md](rules.md) say, and
+[cache.md](cache.md) checks when a request reads its tenant file again after an edit.
+
 How a request host selects an alias is the rule SPEC-TENANT-019 in [rules.md](rules.md). This model takes its result as
 given: each request carries the alias its host selects, or none.
 
