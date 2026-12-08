@@ -1,6 +1,7 @@
 # Tenant resolution rules
 
-Two pure computations: which tenant alias a request selects, and when system configuration is valid. Each has its
+Two pure computations: which tenant alias a request selects, and when system configuration is valid, cache lifetime
+included. Each has its
 properties in plain words and a table of named examples, and property tests derive from both. Each claim's sentence
 is in the [claim map](README.md#claim-map).
 
@@ -56,6 +57,7 @@ The base hostname is `example.test`, and the static alias is `springfield` in st
 | Host   | `springfield.example.test:65536`                                                | none           | Just past the highest port                 |
 | Host   | `springfield.example.test:99999`                                                | none           | An out-of-range port                       |
 | Host   | `user@springfield.example.test`                                                 | none           | Credentials in the host                    |
+| Host   | `springfield.example.test/home`                                                 | none           | A path in the host                         |
 | Static | `riverside.example.test`                                                        | `springfield`  | Static mode ignores the host               |
 | Static | `localhost:3000`                                                                | `springfield`  | A host that selects nothing in host mode   |
 
@@ -70,8 +72,6 @@ SPEC-TENANT-008 uses these definitions and properties:
 - Static mode never needs a base hostname, and host mode never needs a static alias. A static alias set in host mode,
   or a base hostname set in static mode, is ignored, whatever its value.
 - A static alias is never corrected: `Springfield` is refused, not lowercased.
-- The cache lifetime is optional in every resolution mode and is 30 minutes when it is not named. A named cache
-  lifetime must be a positive duration: zero would cache nothing, and a negative or unreadable one has no meaning.
 - What happens to invalid system configuration is SPEC-PIPE-001, in the [pipeline](../pipeline.md).
 
 ### Named examples
@@ -95,6 +95,18 @@ SPEC-TENANT-008 uses these definitions and properties:
 | none            | named                   | `example.test`      | `springfield`  | No     | A resolution mode must be named               |
 | `subdomain`     | named                   | `example.test`      | none           | No     | Not a known resolution mode                   |
 | Static          | named                   | none                | `north shore`  | No     | The static alias must be a valid tenant alias |
+
+## Cache lifetime
+
+### Properties
+
+SPEC-TENANT-024 follows from these properties:
+
+- The cache lifetime is optional in every resolution mode and is 30 minutes when it is not named.
+- A named cache lifetime must be a positive duration: zero would cache nothing, and a negative or unreadable one has
+  no meaning. A deployment with any other value does not start, as SPEC-PIPE-001 says.
+
+### Named examples
 
 The cache lifetime is independent of the resolution mode, so its examples take a configuration that is otherwise valid.
 

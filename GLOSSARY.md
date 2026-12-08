@@ -74,7 +74,7 @@ it exists, is a directory and can be read.
 **Tenant file**:
 The one file in the configuration directory, named for a tenant alias, that holds that tenant's tenant configuration. A
 deployment knows a tenant only by its tenant file; there is no separate list of tenants. A tenant file is malformed when
-its content is not valid tenant configuration.
+its content is not valid tenant configuration, and valid when it can be read and is not malformed.
 _Avoid_: Tenant record, config file
 
 **Tenant configuration**:
