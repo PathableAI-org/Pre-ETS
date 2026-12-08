@@ -11,7 +11,13 @@ deployment serves every tenant, yet from outside each tenant looks like its own 
 _Avoid_: Organization, customer, client, instance
 
 **Deployment**:
-One running instance of Pre-ETS, with one system configuration and one configuration directory, serving every tenant.
+One running Pre-ETS, made of one or more containers that share one system configuration, one configuration directory
+and one configuration cache, serving every tenant.
+
+**Container**:
+One running copy of the Pre-ETS application in a deployment. A deployment may run several at once, and any of them may
+serve a request for any tenant.
+_Avoid_: Node, server, instance, pod
 
 **Operator**:
 A person on our team who maintains a deployment's system configuration and tenant files.
@@ -32,7 +38,8 @@ one, and a single label such as `localhost` is enough.
 
 **Tenant resolution**:
 The work that gives one request exactly one tenant, from the request host or the static alias as the resolution mode
-says, by selecting its tenant alias and reading that alias's tenant file, before any tenant-dependent behavior runs.
+says, by selecting its tenant alias and taking that alias's tenant configuration from the configuration cache, or from
+its tenant file when no cached configuration remains, before any tenant-dependent behavior runs.
 When it can't, it fails with tenant not found or a configuration failure. Each request carries its own resolution
 outcome; there is no process-wide current tenant. Requirement area `TENANT`.
 _Avoid_: Tenant lookup, current tenant, tenant switching
@@ -49,7 +56,7 @@ _Avoid_: Subdomain
 
 **System configuration**:
 The process-level settings a deployment starts with and keeps for its lifetime, such as the resolution mode; invalid
-settings prevent startup. It is not the tenant configuration, which is one tenant's settings, read per request and
+settings prevent startup. It is not the tenant configuration, which is one tenant's settings, read through the configuration cache and
 changeable by an operator while the process runs.
 _Avoid_: Environment configuration, process configuration
 
@@ -72,7 +79,17 @@ _Avoid_: Tenant record, config file
 
 **Tenant configuration**:
 One tenant's settings as read from its tenant file, such as its display name, identity provider and session policy. An
-operator can change it while the process runs. It is not the system configuration.
+operator can change it while the process runs; within one request it never changes. It is not the system
+configuration.
+
+**Configuration cache**:
+The store, shared by every container of a deployment, that keeps tenant configuration by tenant alias once a container
+has read it from a valid tenant file. Each **cached configuration** lasts one cache lifetime from when it was cached;
+using it doesn't extend that. It never holds a failure.
+_Avoid_: Tenant cache, config cache
+
+**Cache lifetime**:
+How long a cached configuration lasts. It is part of the system configuration, and 30 minutes unless set.
 
 **Resolution outcome**:
 How tenant resolution ends for one request: **resolved**, carrying its one tenant's tenant configuration; **tenant not
