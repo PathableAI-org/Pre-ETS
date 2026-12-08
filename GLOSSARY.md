@@ -100,3 +100,37 @@ tenant is named but its configuration can't be used, which is a defect for the o
 Anything a request does that needs its tenant, such as authenticated pages, sign-in and any
 data lookup, since the tenant decides which tenant's data is read. Behavior that needs no tenant, usually assets,
 framework requests and health checks, is **tenant-independent**.
+
+## Sessions
+
+**User**:
+A person who signs in to Pre-ETS through their tenant's identity provider. Every user belongs to exactly one tenant.
+_Avoid_: Account
+
+**Sign-in**:
+The flow through which a user authenticates with their tenant's identity provider and gets a session.
+_Avoid_: Login flow, authentication flow
+
+**Session**:
+The application session one user holds after sign-in, bound to that user and to the tenant they signed in through. A
+session is valid until it expires or its record is gone; an expired or missing session is not one admission accepts.
+_Avoid_: Login, auth session, visit
+
+**Resource**:
+Anything a request can ask Pre-ETS for: a page, an action or another endpoint. Every resource is **protected** unless
+it is designated **public**: a public resource is on an explicit list and answers without a session, such as the
+sign-in callback.
+_Avoid_: Route, open route, unauthenticated route
+
+**Action**:
+An operation an open page submits to the server to run, such as saving a form. The requirements call it a Server
+Action, after the framework feature that implements it.
+
+**Admission**:
+The step that decides, for a request to a protected resource that tenant resolution has resolved, whether its session
+lets it in. It compares the session's tenant with the request's tenant by tenant alias, never by tenant configuration.
+_Avoid_: Authorization, auth check, protection gate
+
+**Admission outcome**:
+How admission ends for one request: **admitted**, when the request runs as the session's user in the request's tenant;
+**forbidden**, when its valid session belongs to another tenant; or **unauthenticated**, when it has no valid session.

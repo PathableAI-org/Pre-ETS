@@ -9,11 +9,13 @@ as evidence: a stage that must come after another needs something only the earli
 to these tables in the same pull request as its spec, and the whole table is checked again.
 
 The pipeline's own claims, such as SPEC-PIPE-001, are in the [spec index](README.md#pipeline-claims). The claims about
-the tenant rows are in [tenant-resolution/README.md](tenant-resolution/README.md).
+the tenant rows are in [tenant-resolution/README.md](tenant-resolution/README.md), and those about the admission rows in
+[session-admission/README.md](session-admission/README.md).
 
 These tables define their own words. A **stage** is one step of the pipeline; it needs one piece of **evidence** and
 gives one. A **handler** answers a request and accepts one piece of evidence. Each evidence name, such as raw request,
-selected alias, resolved tenant or started deployment, means what the stage that gives it has established.
+selected alias, resolved tenant, admitted session or started deployment, means what the stage that gives it has
+established.
 
 | Stage                         | Needs                      | Gives                      |
 | ----------------------------- | -------------------------- | -------------------------- |
@@ -22,6 +24,7 @@ selected alias, resolved tenant or started deployment, means what the stage that
 | Receive request               | Started deployment         | Raw request                |
 | Select tenant                 | Raw request                | Selected alias             |
 | Take tenant configuration     | Selected alias             | Resolved tenant            |
+| Admit session                 | Resolved tenant            | Admitted session           |
 
 - **Validate system configuration** applies the rules SPEC-TENANT-020 and 027, and the deployment stops there when the system
   configuration is invalid.
@@ -34,19 +37,29 @@ selected alias, resolved tenant or started deployment, means what the stage that
   [tenant-resolution/cache.md](tenant-resolution/cache.md) says. It gives a resolved tenant or ends the request as
   tenant not found or configuration failure, as the outcome table in
   [tenant-resolution/outcomes.md](tenant-resolution/outcomes.md) says.
+- **Admit session** compares the request's session with its resolved tenant and gives an admitted session, an
+  authenticated user in that tenant, or ends the request as forbidden or unauthenticated, as the outcome table in
+  [session-admission/admission.md](session-admission/admission.md) says. It needs a resolved tenant, so a session
+  never stands in for tenant resolution.
 
-| Handler                                   | Accepts         |
-| ----------------------------------------- | --------------- |
-| Authenticated pages, sign-in              | Resolved tenant |
-| Assets, framework requests, health checks | Raw request     |
+| Handler                                       | Accepts          | Resource  |
+| --------------------------------------------- | ---------------- | --------- |
+| Protected pages, actions, protected endpoints | Admitted session | Protected |
+| Sign-in, recovery content, test routes        | Resolved tenant  | Public    |
+| Assets, framework requests, health checks     | Raw request      | Public    |
 
-The first row's handlers are tenant-dependent; so is any data lookup, since the tenant decides which tenant's data it
-reads. The second row's handlers are tenant-independent only while their behavior needs no tenant: an asset or
-framework request that varies by tenant moves to the first row.
+The first two rows' handlers are tenant-dependent; so is any data lookup, since the tenant decides which tenant's data
+it reads. The third row's handlers are tenant-independent only while their behavior needs no tenant: an asset or
+framework request that varies by tenant moves to the second row, or to the first when it holds protected information.
+
+A handler is protected unless it is designated public. Every handler outside the designated list accepts an admitted
+session, so a new handler added without a designation fails the check below until it does.
+[session-admission/rules.md](session-admission/rules.md) names the resources each public handler stands for.
 
 ```alloy
 abstract sig Evidence {}
-one sig SystemConfiguration, ValidSystemConfiguration, StartedDeployment, RawRequest, SelectedAlias, ResolvedTenant extends Evidence {}
+one sig SystemConfiguration, ValidSystemConfiguration, StartedDeployment, RawRequest, SelectedAlias, ResolvedTenant,
+  AdmittedSession extends Evidence {}
 
 abstract sig Stage { needs: one Evidence, gives: one Evidence }
 one sig ValidateSystemConfiguration extends Stage {} { needs = SystemConfiguration and gives = ValidSystemConfiguration }
@@ -54,11 +67,15 @@ one sig StartDeployment extends Stage {} { needs = ValidSystemConfiguration and 
 one sig ReceiveRequest extends Stage {} { needs = StartedDeployment and gives = RawRequest }
 one sig SelectTenant extends Stage {} { needs = RawRequest and gives = SelectedAlias }
 one sig TakeTenantConfiguration extends Stage {} { needs = SelectedAlias and gives = ResolvedTenant }
+one sig AdmitSession extends Stage {} { needs = ResolvedTenant and gives = AdmittedSession }
 
 abstract sig Handler { accepts: one Evidence }
 abstract sig TenantDependent, TenantIndependent extends Handler {}
-one sig AuthenticatedPages, SignIn extends TenantDependent {} { accepts = ResolvedTenant }
+one sig ProtectedPages, Actions, ProtectedEndpoints extends TenantDependent {} { accepts = AdmittedSession }
+one sig SignIn, RecoveryContent, TestRoutes extends TenantDependent {} { accepts = ResolvedTenant }
 one sig Assets, FrameworkRequests, HealthChecks extends TenantIndependent {} { accepts = RawRequest }
+
+fun designatedPublic: set Handler { SignIn + RecoveryContent + TestRoutes + Assets + FrameworkRequests + HealthChecks }
 
 fun flow: Evidence -> Evidence { ~needs.gives }
 ```
@@ -115,12 +132,39 @@ assert startNeedsNoTenant { StartedDeployment not in SelectedAlias.*flow }
 check startNeedsNoTenant
 ```
 
+SPEC-SESSION-001: an admitted session is what admission gave only if admit session is the one stage that gives it.
+Every handler outside the designated list must then accept an admitted session or something only it leads to, so a
+protected handler that accepts a resolved tenant, or a second stage that hands out an admitted session, fails the
+check.
+
+```alloy
+-- SPEC-SESSION-001
+assert protectedNeedsAdmission {
+  gives.AdmittedSession = AdmitSession
+  all h: Handler - designatedPublic | h.accepts in AdmittedSession.*flow
+}
+-- SPEC-SESSION-001
+check protectedNeedsAdmission
+```
+
+SPEC-SESSION-002: `flow - (Evidence -> ResolvedTenant)` removes every step into a resolved tenant, so an admitted
+session reachable from a raw request without it would be admission from the session alone.
+
+```alloy
+-- SPEC-SESSION-002
+assert admissionNeedsResolvedTenant {
+  AdmittedSession not in RawRequest.^(flow - (Evidence -> ResolvedTenant))
+}
+-- SPEC-SESSION-002
+check admissionNeedsResolvedTenant
+```
+
 ## Witnesses
 
 Every handler accepts evidence some path from system configuration produces, so the claims are not true of a pipeline
 that serves nothing.
 
 ```alloy
--- SPEC-TENANT-007, SPEC-PIPE-001, SPEC-PIPE-002, SPEC-TENANT-010
+-- SPEC-TENANT-007, SPEC-PIPE-001, SPEC-PIPE-002, SPEC-TENANT-010, SPEC-SESSION-001, SPEC-SESSION-002
 run everyHandlerReachable { all h: Handler | h.accepts in SystemConfiguration.^flow }
 ```

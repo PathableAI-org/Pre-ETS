@@ -61,14 +61,15 @@ while requests run.
   after it reads its tenant file, and SPEC-TENANT-030 keeps failures out of the cache. SPEC-TENANT-022 and 023 hold for
   such a request by the rules in rules.md.
 - **Not modeled:** a request's tenant over flows of several requests, such as sign-in and its return; an order among
-  the configurations of successive requests, which may go back to an older one within a cache lifetime; the cache
-  losing its entries in an outage; and checking a session's tenant against the request's tenant.
+  the configurations of successive requests, which may go back to an older one within a cache lifetime; and the cache
+  losing its entries in an outage. Checking a session's tenant against the request's tenant is
+  [session admission](../session-admission/README.md).
 - **Assumed, not modeled:** each deployment has its own configuration cache, so two deployments, such as an earlier and
   a later one running side by side, never share entries; containers that share a configuration cache share one
   configuration directory; a container holds no tenant configuration between requests; and an operator replaces a
   tenant file whole, so each read sees one whole file.
 - **Data lookups are not a pipeline row.** Any data lookup is tenant-dependent, but the pipeline's handlers name only
-  authenticated pages and sign-in, so SPEC-TENANT-007 is checked for those two.
+  protected and public resources, so SPEC-TENANT-007 is checked for those.
 - **The pipeline proves order only.** Its checks show that serving needs valid system configuration and that
   tenant-dependent handlers need a resolved tenant. What makes system configuration valid is the rules SPEC-TENANT-020
   and 027, and that each real handler accepts the evidence the table gives it is for the code to show.
