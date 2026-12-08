@@ -46,11 +46,13 @@ established.
 | --------------------------------------------- | ---------------- | --------- |
 | Protected pages, actions, protected endpoints | Admitted session | Protected |
 | Sign-in, recovery content, test routes        | Resolved tenant  | Public    |
-| Assets, framework requests, health checks     | Raw request      | Public    |
+| Assets, health checks                         | Raw request      | Public    |
 
 The first two rows' handlers are tenant-dependent; so is any data lookup, since the tenant decides which tenant's data
-it reads. The third row's handlers are tenant-independent only while their behavior needs no tenant: an asset or
-framework request that varies by tenant moves to the second row, or to the first when it holds protected information.
+it reads. Assets are the content-hashed build output. The third row's handlers are tenant-independent only while their
+behavior needs no tenant: one that varies by tenant moves to the second row. Any other framework request is a
+protected endpoint until it is designated public, and so takes an admitted session, and the tenant resolution that
+leads to it.
 
 A handler is protected unless it is designated public. Every handler outside the designated list accepts an admitted
 session, so a new handler added without a designation fails the check below until it does.
@@ -72,10 +74,10 @@ one sig AdmitSession extends Stage {} { needs = ResolvedTenant and gives = Admit
 abstract sig Handler { accepts: one Evidence }
 abstract sig TenantDependent, TenantIndependent extends Handler {}
 one sig ProtectedPages, Actions, ProtectedEndpoints extends TenantDependent {} { accepts = AdmittedSession }
-one sig SignIn, RecoveryContent, TestRoutes extends TenantDependent {} { accepts = ResolvedTenant }
-one sig Assets, FrameworkRequests, HealthChecks extends TenantIndependent {} { accepts = RawRequest }
+one sig SignIn, RecoveryPage, TestRoutes extends TenantDependent {} { accepts = ResolvedTenant }
+one sig Assets, HealthChecks extends TenantIndependent {} { accepts = RawRequest }
 
-fun designatedPublic: set Handler { SignIn + RecoveryContent + TestRoutes + Assets + FrameworkRequests + HealthChecks }
+fun designatedPublic: set Handler { SignIn + RecoveryPage + TestRoutes + Assets + HealthChecks }
 
 fun flow: Evidence -> Evidence { ~needs.gives }
 ```
@@ -133,9 +135,8 @@ check startNeedsNoTenant
 ```
 
 SPEC-SESSION-001: an admitted session is what admission gave only if admit session is the one stage that gives it.
-Every handler outside the designated list must then accept an admitted session or something only it leads to, so a
-protected handler that accepts a resolved tenant, or a second stage that hands out an admitted session, fails the
-check.
+Every handler outside the designated list then accepts an admitted session or something only it leads to, so no such
+handler runs for a request admission did not admit.
 
 ```alloy
 -- SPEC-SESSION-001
@@ -147,8 +148,9 @@ assert protectedNeedsAdmission {
 check protectedNeedsAdmission
 ```
 
-SPEC-SESSION-002: `flow - (Evidence -> ResolvedTenant)` removes every step into a resolved tenant, so an admitted
-session reachable from a raw request without it would be admission from the session alone.
+SPEC-SESSION-002: `flow - (Evidence -> ResolvedTenant)` removes every step into a resolved tenant, so no admitted
+session is reachable from a raw request without one. A resolved tenant means tenant resolution gave it by the first
+line of SPEC-TENANT-007's check, so together they say admission always follows tenant resolution.
 
 ```alloy
 -- SPEC-SESSION-002

@@ -2,7 +2,7 @@
 title: Session admission outcomes
 ---
 
-# Session admission: does every protected request get exactly one admission outcome, and the right one?
+# Session admission: does every request to a protected resource get exactly one admission outcome, and the right one?
 
 Admission runs for every request to a protected resource once tenant resolution has resolved it, and ends it in one
 admission outcome, as the glossary defines it. This file states the design as an outcome table and checks
@@ -36,11 +36,13 @@ sig Request {
   resolvedTenant: one TenantAlias,
   session: lone Session,
   outcome: set AdmissionOutcome,
-  runsAs: set User,
-  runsIn: set TenantAlias
+  carriedUser: set User,
+  carriedTenant: set TenantAlias
 }
 
 pred validSession[r: Request] { some r.session and r.session.state = Valid }
+
+pred ownTenantSession[r: Request] { some r.session and r.session.tenant = r.resolvedTenant }
 ```
 
 ## The outcome table
@@ -73,14 +75,14 @@ fact outcomeTable { all r: Request | r.outcome = tableOutcome[r] }
 ```
 
 A request with a valid session carries its session's user and the tenant tenant resolution gave it; a request without
-one carries neither. The hand-over is stated apart from the rows, so a row that admits the wrong case shows in what the
-request runs as. That only an admitted request reaches a protected handler at all is SPEC-SESSION-001, in the
-[pipeline](../pipeline.md).
+one carries neither. A handler runs with what a request carries only once it is admitted, which is SPEC-SESSION-001 in
+the [pipeline](../pipeline.md). The hand-over is stated apart from the rows, so the check of SPEC-SESSION-007 reads
+what an admitted request carries from it, not from the row that admitted it.
 
 ```alloy
 fact handOver {
-  all r: Request | r.runsAs = (validSession[r] => r.session.user else none)
-  all r: Request | r.runsIn = (validSession[r] => r.resolvedTenant else none)
+  all r: Request | r.carriedUser = (validSession[r] => r.session.user else none)
+  all r: Request | r.carriedTenant = (validSession[r] => r.resolvedTenant else none)
 }
 ```
 
@@ -88,73 +90,75 @@ fact handOver {
 
 Each check quantifies over every request within scope. None of them names a row.
 
-SPEC-SESSION-003: `one r.outcome` holds only if exactly one row matches each request. The checks of SPEC-SESSION-004
-and 005 rely on it, since `in` and `not in` pass over a request with no outcome.
+SPEC-SESSION-003: `one r.outcome` holds only if exactly one row matches each request. The check of SPEC-SESSION-004
+relies on it, since `not in` passes over a request with no outcome.
 
 ```alloy
 -- SPEC-SESSION-003
 assert exactlyOneOutcome { all r: Request | one r.outcome }
 -- SPEC-SESSION-003
-check exactlyOneOutcome for 3
+check exactlyOneOutcome for 2
 ```
 
-SPEC-SESSION-004: tenants are told apart by alias. A row that compared tenant configuration instead would leave a
-request on the session of another tenant with the same configuration admitted, or with no outcome at all, which the
-check of SPEC-SESSION-003 catches.
+SPEC-SESSION-004: tenants are told apart by alias, so a request on the session of another tenant is never admitted,
+even when both tenants hold the same tenant configuration.
 
 ```alloy
 -- SPEC-SESSION-004
 assert otherTenantNeverAdmitted {
-  all r: Request | (some r.session and r.session.tenant != r.resolvedTenant) implies Admitted not in r.outcome
+  all r: Request | (some r.session and not ownTenantSession[r]) implies Admitted not in r.outcome
 }
 -- SPEC-SESSION-004
-check otherTenantNeverAdmitted for 3
+check otherTenantNeverAdmitted for 2
 ```
 
-SPEC-SESSION-005: with exactly one outcome per request, this leaves admitted as the only outcome for a valid session of
-the request's own tenant, so a row that refused it fails the check.
+SPEC-SESSION-005: any two requests that agree on whether their session is valid and whether it is of their own tenant
+end in the same outcome, whatever users, tenants or tenant configuration they differ in.
 
 ```alloy
 -- SPEC-SESSION-005
-assert ownTenantNeverRefused {
-  all r: Request | (validSession[r] and r.session.tenant = r.resolvedTenant)
-    implies no r.outcome & (Forbidden + Unauthenticated)
+assert outcomeDependsOnlyOnValidityAndTenant {
+  all r1, r2: Request |
+    ((validSession[r1] iff validSession[r2]) and (ownTenantSession[r1] iff ownTenantSession[r2]))
+      implies r1.outcome = r2.outcome
 }
 -- SPEC-SESSION-005
-check ownTenantNeverRefused for 3
+check outcomeDependsOnlyOnValidityAndTenant for 2
 ```
 
-SPEC-SESSION-006: the check covers an expired session of another tenant, which a table that compared tenants first
-would answer as forbidden.
+SPEC-SESSION-006: any two requests that agree on whether their session is valid are both unauthenticated or both not,
+whichever tenants they and their sessions name.
 
 ```alloy
 -- SPEC-SESSION-006
-assert noValidSessionIsUnauthenticated {
-  all r: Request | not validSession[r] implies r.outcome = Unauthenticated
+assert unauthenticatedIgnoresTenants {
+  all r1, r2: Request | (validSession[r1] iff validSession[r2])
+    implies (Unauthenticated in r1.outcome iff Unauthenticated in r2.outcome)
 }
 -- SPEC-SESSION-006
-check noValidSessionIsUnauthenticated for 3
+check unauthenticatedIgnoresTenants for 2
 ```
 
-SPEC-SESSION-007: an admitted request runs as exactly one user, its session's, and in exactly its resolved tenant, so
-a row that admitted a request with no valid session fails it. For an admitted request the session's tenant is the
-resolved tenant, by SPEC-SESSION-004, so taking either one runs the request in the same tenant.
+SPEC-SESSION-007: an admitted request has a valid session, and carries exactly its session's user and its resolved
+tenant. For an admitted request the session's tenant is the resolved tenant, by SPEC-SESSION-004, so the tenant half
+holds whichever of the two the hand-over takes.
 
 ```alloy
 -- SPEC-SESSION-007
 assert admittedRunsAsSessionUser {
   all r: Request | Admitted in r.outcome
-    implies (validSession[r] and r.runsAs = r.session.user and r.runsIn = r.resolvedTenant)
+    implies (validSession[r] and r.carriedUser = r.session.user and r.carriedTenant = r.resolvedTenant)
 }
 -- SPEC-SESSION-007
-check admittedRunsAsSessionUser for 3
+check admittedRunsAsSessionUser for 2
 ```
 
 ## Scope
 
-Requests don't interact in this model. Three of each signature give two tenant aliases that share one tenant
-configuration and a third alias, a valid and an expired session of different tenants and users, and a request with no
-session, at once. Every check is exhaustive within scope 3.
+Scope 2 is the smallest that tells apart every case the claims name: two tenant aliases sharing one tenant
+configuration, so a comparison of configuration shows; a session of the other tenant, valid or expired; two users; and
+two requests, which SPEC-SESSION-005 and 006 compare. Every check is exhaustive within it. The witnesses run at scope 3
+so that one instance shows several cases at once.
 
 ## Witnesses
 
@@ -163,7 +167,7 @@ Each outcome is reachable, so the checks are not true of a table that never admi
 ```alloy
 -- SPEC-SESSION-003, SPEC-SESSION-005, SPEC-SESSION-007
 run admittedOnOwnTenant {
-  some r: Request | Admitted in r.outcome and some r.runsAs
+  some r: Request | Admitted in r.outcome and some r.carriedUser
 } for 3
 
 -- SPEC-SESSION-004
