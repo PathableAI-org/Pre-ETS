@@ -98,8 +98,9 @@ assert exactlyOneOutcome { all r: Request | one r.outcome }
 check exactlyOneOutcome for 3
 ```
 
-SPEC-SESSION-004: tenants are told apart by alias, so a row that compared tenant configuration would admit a request
-for one tenant on the session of another tenant that holds the same configuration.
+SPEC-SESSION-004: tenants are told apart by alias. A row that compared tenant configuration instead would leave a
+request on the session of another tenant with the same configuration admitted, or with no outcome at all, which the
+check of SPEC-SESSION-003 catches.
 
 ```alloy
 -- SPEC-SESSION-004
@@ -136,7 +137,8 @@ check noValidSessionIsUnauthenticated for 3
 ```
 
 SPEC-SESSION-007: an admitted request runs as exactly one user, its session's, and in exactly its resolved tenant, so
-a row that admitted a request with no valid session, or a hand-over that took the session's tenant, fails it.
+a row that admitted a request with no valid session fails it. For an admitted request the session's tenant is the
+resolved tenant, by SPEC-SESSION-004, so taking either one runs the request in the same tenant.
 
 ```alloy
 -- SPEC-SESSION-007
