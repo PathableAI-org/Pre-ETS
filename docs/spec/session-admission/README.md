@@ -18,10 +18,10 @@ resolution gives the request.
 | SPEC-SESSION-004 | A request whose session's tenant differs from its resolved tenant is never admitted                                                                      | Computation | PREETS-SESSION-005 AC2                              | admission.md                                                    |
 | SPEC-SESSION-005 | A request's admission outcome never depends on anything but whether its session is valid and whether its session's tenant alias is its resolved tenant's | Computation | PREETS-SESSION-005 AC1, AC4; PREETS-SESSION-003 AC3 | admission.md                                                    |
 | SPEC-SESSION-006 | Whether a request ends unauthenticated never depends on its resolved tenant or on the tenant its session names                                           | Computation | PREETS-SESSION-007 AC1; design                      | admission.md                                                    |
-| SPEC-SESSION-007 | An admitted request always runs as its session's user, in its resolved tenant                                                                            | Computation | PREETS-SESSION-003 AC3; PREETS-SESSION-005 AC3      | admission.md                                                    |
+| SPEC-SESSION-007 | An admitted request always runs as its session's user, in its resolved tenant                                                                            | Computation | PREETS-SESSION-003 AC3; PREETS-SESSION-005 AC3      | admission.md; rules.md for what the handler runs with           |
 | SPEC-SESSION-008 | An action that ends unauthenticated always gets HTTP 401 and never starts sign-in                                                                        | Computation | PREETS-SESSION-007 AC1                              | responses.md                                                    |
 | SPEC-SESSION-009 | A request that ends forbidden always gets HTTP 403, whatever resource it asks for                                                                        | Computation | PREETS-SESSION-005 AC2                              | responses.md                                                    |
-| SPEC-SESSION-010 | A refused request never gets back protected content, whatever resource it asks for                                                                       | Computation | PREETS-SESSION-001 AC1; PREETS-SESSION-007 AC3      | responses.md; rules.md for what refusal responses hold          |
+| SPEC-SESSION-010 | A request that ends forbidden or unauthenticated never gets back what a protected handler serves, whatever resource it asks for                          | Computation | PREETS-SESSION-001 AC1; PREETS-SESSION-007 AC3      | responses.md; rules.md for what refusal responses hold          |
 
 The public resources other than assets and health checks take a resolved tenant (PREETS-SESSION-001 AC2) because the
 pipeline classes their handlers tenant-dependent, so SPEC-TENANT-007 in
@@ -31,7 +31,8 @@ pipeline classes their handlers tenant-dependent, so SPEC-TENANT-007 in
 
 - **Alloy checks are exhaustive within their scope.** admission.md says why scope 2 tells apart every case its claims
   name; responses.md and the pipeline are fixed tables, so their checks read every cell.
-- **The designated list and what refusal responses hold are rules, not models.** rules.md names the resources each
+- **What an admitted request's handler runs with, the designated list and what refusal responses hold are rules, not
+  models.** rules.md names the resources each
   public handler stands for, and says that no public resource holds protected information, reviewed and not
   tool-checked. That a real resource is classed under the right handler is for the code to show.
 - **Assumed, not modeled:** a session's tenant is the resolved tenant of the request that signed in, and its user is

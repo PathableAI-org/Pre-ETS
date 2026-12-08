@@ -35,9 +35,7 @@ one sig Admitted, Forbidden, Unauthenticated extends AdmissionOutcome {}
 sig Request {
   resolvedTenant: one TenantAlias,
   session: lone Session,
-  outcome: set AdmissionOutcome,
-  carriedUser: set User,
-  carriedTenant: set TenantAlias
+  outcome: set AdmissionOutcome
 }
 
 pred validSession[r: Request] { some r.session and r.session.state = Valid }
@@ -74,17 +72,9 @@ fun tableOutcome[r: Request]: set AdmissionOutcome {
 fact outcomeTable { all r: Request | r.outcome = tableOutcome[r] }
 ```
 
-A request with a valid session carries its session's user and the tenant tenant resolution gave it; a request without
-one carries neither. A handler runs with what a request carries only once it is admitted, which is SPEC-SESSION-001 in
-the [pipeline](../pipeline.md). The hand-over is stated apart from the rows, so the check of SPEC-SESSION-007 reads
-what an admitted request carries from it, not from the row that admitted it.
-
-```alloy
-fact handOver {
-  all r: Request | r.carriedUser = (validSession[r] => r.session.user else none)
-  all r: Request | r.carriedTenant = (validSession[r] => r.resolvedTenant else none)
-}
-```
+What an admitted request's handler runs with, its session's user and its resolved tenant, is a rule for the code in
+[rules.md](rules.md), part of SPEC-SESSION-007. This model holds the part a wrong row can break: that only a valid
+session is admitted.
 
 ## Checks
 
@@ -113,7 +103,9 @@ check otherTenantNeverAdmitted for 2
 ```
 
 SPEC-SESSION-005: any two requests that agree on whether their session is valid and whether it is of their own tenant
-end in the same outcome, whatever users, tenants or tenant configuration they differ in.
+end in the same outcome, whatever users, tenants or tenant configuration they differ in. That a valid session of the
+request's own tenant is admitted (PREETS-SESSION-005 AC1) follows from this check with the witness
+`admittedOnOwnTenant`: some such request is admitted, so every one is, since they all agree on both questions.
 
 ```alloy
 -- SPEC-SESSION-005
@@ -139,26 +131,24 @@ assert unauthenticatedIgnoresTenants {
 check unauthenticatedIgnoresTenants for 2
 ```
 
-SPEC-SESSION-007: an admitted request has a valid session, and carries exactly its session's user and its resolved
-tenant. For an admitted request the session's tenant is the resolved tenant, by SPEC-SESSION-004, so the tenant half
-holds whichever of the two the hand-over takes.
+SPEC-SESSION-007, in part: an admitted request always has a valid session. The rest of the claim is in
+[rules.md](rules.md).
 
 ```alloy
 -- SPEC-SESSION-007
-assert admittedRunsAsSessionUser {
-  all r: Request | Admitted in r.outcome
-    implies (validSession[r] and r.carriedUser = r.session.user and r.carriedTenant = r.resolvedTenant)
+assert admittedHasValidSession {
+  all r: Request | Admitted in r.outcome implies validSession[r]
 }
 -- SPEC-SESSION-007
-check admittedRunsAsSessionUser for 2
+check admittedHasValidSession for 2
 ```
 
 ## Scope
 
 Scope 2 is the smallest that tells apart every case the claims name: two tenant aliases sharing one tenant
 configuration, so a comparison of configuration shows; a session of the other tenant, valid or expired; two users; and
-two requests, which SPEC-SESSION-005 and 006 compare. Every check is exhaustive within it. The witnesses run at scope 3
-so that one instance shows several cases at once.
+two requests, which SPEC-SESSION-005 and 006 compare. Every check is exhaustive within it, and the witnesses run at the
+same scope.
 
 ## Witnesses
 
@@ -167,23 +157,23 @@ Each outcome is reachable, so the checks are not true of a table that never admi
 ```alloy
 -- SPEC-SESSION-003, SPEC-SESSION-005, SPEC-SESSION-007
 run admittedOnOwnTenant {
-  some r: Request | Admitted in r.outcome and some r.carriedUser
-} for 3
+  some r: Request | Admitted in r.outcome
+} for 2
 
 -- SPEC-SESSION-004
 run otherTenantWithSameConfigurationForbidden {
   some r: Request | validSession[r] and r.session.tenant != r.resolvedTenant
     and r.session.tenant.configuration = r.resolvedTenant.configuration and Forbidden in r.outcome
-} for 3
+} for 2
 
 -- SPEC-SESSION-006
 run expiredSessionOfOtherTenantUnauthenticated {
   some r: Request | r.session.state = Expired and r.session.tenant != r.resolvedTenant
     and Unauthenticated in r.outcome
-} for 3
+} for 2
 
 -- SPEC-SESSION-006
 run missingSessionUnauthenticated {
   some r: Request | no r.session and Unauthenticated in r.outcome
-} for 3
+} for 2
 ```

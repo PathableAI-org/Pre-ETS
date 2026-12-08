@@ -48,8 +48,8 @@ fun protectedContent: set Response { Served }
 - A forbidden request gets the same 403 page whatever it asked for, since the session is valid and only the tenant is
   wrong.
 - Only an admitted request is served. Recovery content, the forbidden page and the start of sign-in hold no protected
-  content, as the [rules](rules.md) say of every public resource; that is reviewed, not checked, so this model takes
-  only what serving gives as protected content.
+  content, as the [rules](rules.md) say of every response admission gives a refused request; that is reviewed, not
+  checked, so this model takes only what serving gives as protected content.
 
 ```alloy
 one sig Answer { response: ResourceKind -> AdmissionOutcome -> Response }

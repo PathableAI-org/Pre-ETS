@@ -99,7 +99,7 @@ tenant is named but its configuration can't be used, which is a defect for the o
 **Tenant-dependent behavior**:
 Anything a request does that needs its tenant, such as authenticated pages, sign-in and any
 data lookup, since the tenant decides which tenant's data is read. Behavior that needs no tenant, usually assets,
-framework requests and health checks, is **tenant-independent**.
+health checks and framework requests designated public, is **tenant-independent**.
 
 ## Sessions
 

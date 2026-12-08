@@ -45,7 +45,7 @@ established.
 | Handler                                       | Accepts          | Resource  |
 | --------------------------------------------- | ---------------- | --------- |
 | Protected pages, actions, protected endpoints | Admitted session | Protected |
-| Sign-in, recovery content, test routes        | Resolved tenant  | Public    |
+| Sign-in, recovery, test routes                | Resolved tenant  | Public    |
 | Assets, health checks                         | Raw request      | Public    |
 
 The first two rows' handlers are tenant-dependent; so is any data lookup, since the tenant decides which tenant's data
@@ -74,10 +74,10 @@ one sig AdmitSession extends Stage {} { needs = ResolvedTenant and gives = Admit
 abstract sig Handler { accepts: one Evidence }
 abstract sig TenantDependent, TenantIndependent extends Handler {}
 one sig ProtectedPages, Actions, ProtectedEndpoints extends TenantDependent {} { accepts = AdmittedSession }
-one sig SignIn, RecoveryPage, TestRoutes extends TenantDependent {} { accepts = ResolvedTenant }
+one sig SignIn, Recovery, TestRoutes extends TenantDependent {} { accepts = ResolvedTenant }
 one sig Assets, HealthChecks extends TenantIndependent {} { accepts = RawRequest }
 
-fun designatedPublic: set Handler { SignIn + RecoveryPage + TestRoutes + Assets + HealthChecks }
+fun designatedPublic: set Handler { SignIn + Recovery + TestRoutes + Assets + HealthChecks }
 
 fun flow: Evidence -> Evidence { ~needs.gives }
 ```
