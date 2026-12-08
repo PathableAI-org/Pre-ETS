@@ -82,7 +82,7 @@ membership source is needed for these outcomes. Preserve the non-secret configur
 ## Related requirements
 
 - Replaces [PREETS-TENANT-001](../deprecated/tenant/PREETS-TENANT-001.md).
-- Used by [PREETS-TENANT-003](PREETS-TENANT-003.md) and [PREETS-TENANT-006](PREETS-TENANT-006.md).
+- Used by [PREETS-TENANT-003](PREETS-TENANT-003.md).
 - Required content constraint: [PREETS-SECURITY-001](../security/PREETS-SECURITY-001.md).
 
 ## Verification Plan

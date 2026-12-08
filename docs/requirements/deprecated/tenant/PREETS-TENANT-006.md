@@ -12,6 +12,12 @@ dependencies:
 
 # Expose parsed tenant configuration for verification
 
+## Deprecation reason and replacements
+
+Maintainer direction on 2026-12-08, while specifying tenant configuration caching, removes the tenant diagnostic
+route from the requirements while the team decides how to treat routes that exist for verification. No requirement
+replaces it. The original content below is retained as history.
+
 **Owner / responsible boundary:** Frontend diagnostic HTTP interface
 
 ## Description
@@ -70,11 +76,11 @@ Apply the directory/file failure policies approved in PREETS-TENANT-004; these r
 
 ## Related requirements
 
-- Replaces the diagnostic obligation in [PREETS-TENANT-002](../deprecated/tenant/PREETS-TENANT-002.md).
-- Depends on [PREETS-TENANT-003](PREETS-TENANT-003.md), [PREETS-TENANT-004](PREETS-TENANT-004.md), and
-  [PREETS-TENANT-005](PREETS-TENANT-005.md).
-- Production access restriction: [PREETS-INFRA-001](../infrastructure/PREETS-INFRA-001.md).
-- Required content constraint: [PREETS-SECURITY-001](../security/PREETS-SECURITY-001.md).
+- Replaces the diagnostic obligation in [PREETS-TENANT-002](PREETS-TENANT-002.md).
+- Depends on [PREETS-TENANT-003](../../tenant/PREETS-TENANT-003.md), [PREETS-TENANT-004](../../tenant/PREETS-TENANT-004.md), and
+  [PREETS-TENANT-005](../../tenant/PREETS-TENANT-005.md).
+- Production access restriction: [PREETS-INFRA-001](../../infrastructure/PREETS-INFRA-001.md).
+- Required content constraint: [PREETS-SECURITY-001](../../security/PREETS-SECURITY-001.md).
 
 ## Verification Plan
 
@@ -86,7 +92,7 @@ Application HTTP evidence must establish complete parsed configuration from norm
 - [S1 — Load and expose the selected non-secret tenant configuration #116](https://github.com/PathableAI-org/Pre-ETS/issues/116): AC 1–3, 5, and success portion of AC 6.
 - [S3 — Complete approved tenant HTTP and browser failure outcomes #118](https://github.com/PathableAI-org/Pre-ETS/issues/118): AC 4 and failed-response portion of AC 6.
 
-Published work is tracked in the [tenant delivery plan](../../delivery/tenant-resolution.md). These links do not
+Published work is tracked in the [tenant delivery plan](../../../delivery/tenant-resolution.md). These links do not
 establish executed verification evidence.
 
 ## Observability

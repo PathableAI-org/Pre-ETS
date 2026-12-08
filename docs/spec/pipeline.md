@@ -33,10 +33,10 @@ selected alias, resolved tenant or started deployment, means what the stage that
   not found or configuration failure, as the outcome table in
   [tenant-resolution/outcomes.md](tenant-resolution/outcomes.md) says.
 
-| Handler                                              | Accepts         |
-| ---------------------------------------------------- | --------------- |
-| Authenticated pages, sign-in, tenant diagnostic view | Resolved tenant |
-| Assets, framework requests, health checks            | Raw request     |
+| Handler                                   | Accepts         |
+| ----------------------------------------- | --------------- |
+| Authenticated pages, sign-in              | Resolved tenant |
+| Assets, framework requests, health checks | Raw request     |
 
 The first row's handlers are tenant-dependent; so is any data lookup, since the tenant decides which tenant's data it
 reads. The second row's handlers are tenant-independent only while their behavior needs no tenant: an asset or
@@ -55,7 +55,7 @@ one sig ReadTenantFile extends Stage {} { needs = SelectedAlias and gives = Reso
 
 abstract sig Handler { accepts: one Evidence }
 abstract sig TenantDependent, TenantIndependent extends Handler {}
-one sig AuthenticatedPages, SignIn, TenantDiagnosticView extends TenantDependent {} { accepts = ResolvedTenant }
+one sig AuthenticatedPages, SignIn extends TenantDependent {} { accepts = ResolvedTenant }
 one sig Assets, FrameworkRequests, HealthChecks extends TenantIndependent {} { accepts = RawRequest }
 
 fun flow: Evidence -> Evidence { ~needs.gives }

@@ -11,7 +11,7 @@ classifications:
 ## Description
 
 Every production ingress must block all traffic to `/_test/*` before it reaches the frontend application,
-regardless of route, HTTP method, or tenant host. The ingress response must not expose diagnostic configuration.
+regardless of route, HTTP method, or tenant host. The ingress response must not expose tenant configuration.
 
 ## Rationale
 
@@ -21,14 +21,16 @@ that external production access is blocked.
 ## Sources
 
 - Legacy source label: Functional Requirement; obligation attribution is recorded in the maintainer decisions below.
+- Decision: Maintainer direction on 2026-12-08 retires PREETS-TENANT-006; this requirement still blocks every
+  `/_test/*` route, and its acceptance criteria no longer name the diagnostic route.
 - Decision: Maintainer approval on 2026-10-03 authorizes this replacement, preserving the approved behavior from
   2026-10-02 and 2026-10-03 except for the explicitly revised request scope and static selector clarification.
 
 ## Acceptance criteria
 
-1. `GET /_test/tenant-config` on a valid configured tenant host is blocked through every production ingress.
-2. Other routes and HTTP methods under `/_test/*` are also blocked before reaching the application.
-3. Blocking responses do not expose tenant configuration, and application availability of diagnostics does not
+1. Every route and HTTP method under `/_test/*`, on any host including a valid configured tenant host, is blocked
+   through every production ingress before reaching the application.
+2. Blocking responses do not expose tenant configuration, and a route's availability in the application does not
    bypass ingress protection.
 
 ## Design constraints
@@ -42,7 +44,6 @@ None.
 ## Related requirements
 
 - Replaces the ingress obligation in [PREETS-TENANT-002](../deprecated/tenant/PREETS-TENANT-002.md).
-- Protects [PREETS-TENANT-006](../tenant/PREETS-TENANT-006.md).
 
 ## Verification Plan
 

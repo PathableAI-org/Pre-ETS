@@ -22,7 +22,7 @@ SPEC-TENANT-001 follows from these properties together:
   the same host without it.
 - The selected alias is always lowercase and always a hostname label.
 - A bare base hostname, a host with more than one label in front of the base hostname, a host that ends in another
-  hostname, and a host with a path, credentials or an out-of-range port select no alias.
+  hostname, and a host with a path, credentials, a port that is not digits or an out-of-range port select no alias.
 
 SPEC-TENANT-002 covers every host, including one that would select no alias, or another alias, in host mode.
 
@@ -55,6 +55,7 @@ The base hostname is `example.test`, and the static alias is `springfield` in st
 | Host   | `springfield.example.test:03000`                                                | `springfield`  | Leading zeros are allowed                  |
 | Host   | `springfield.example.test:65536`                                                | none           | Just past the highest port                 |
 | Host   | `springfield.example.test:99999`                                                | none           | An out-of-range port                       |
+| Host   | `springfield.example.test:abc`                                                  | none           | A port that is not digits                  |
 | Host   | `user@springfield.example.test`                                                 | none           | Credentials in the host                    |
 | Static | `riverside.example.test`                                                        | `springfield`  | Static mode ignores the host               |
 | Static | `localhost:3000`                                                                | `springfield`  | A host that selects nothing in host mode   |
