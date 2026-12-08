@@ -12,6 +12,12 @@ dependencies:
 
 # Expose parsed tenant configuration for verification
 
+## Deprecation reason and replacements
+
+Maintainer direction on 2026-12-08, while specifying tenant configuration caching, removes the tenant diagnostic
+route from the requirements while the team decides how to treat routes that exist for verification. No requirement
+replaces it. The original content below is retained as history.
+
 **Owner / responsible boundary:** Frontend diagnostic HTTP interface
 
 ## Description
@@ -37,21 +43,17 @@ An independent comparison with the expected file can detect wrong-tenant configu
 - Decision: Maintainer decisions on 2026-12-07, made while specifying tenant resolution and tracked in
   [#644](https://github.com/PathableAI-org/Pre-ETS/issues/644), change the failure outcomes this route follows from
   PREETS-TENANT-004 and PREETS-TENANT-005.
-- Decision: Maintainer decisions on 2026-12-08, made while specifying tenant configuration caching, make this route's
-  configuration and failures follow the tenant configuration cache, which applies its failure outcomes to a request
-  that finds no cached configuration for its selected alias (PREETS-TENANT-004 AC9).
 
 ## Acceptance criteria
 
 1. Successful `GET /_test/tenant-config` responses contain the complete parsed configuration selected by normal
-   request resolution, equal to the independently parsed expected `{alias}.json` file in `TENANT_CONFIG_DIR` once
-   that file has been unchanged for more than one tenant configuration cache lifetime (PREETS-TENANT-004 AC7).
+   request resolution, equal to the independently parsed expected `{alias}.json` file in `TENANT_CONFIG_DIR`.
 2. When host-based resolution is enabled, requests for two configured tenant hosts return their respective
    configurations rather than a separate lookup
    or fixture echo; interleaved requests do not substitute another tenant's configuration.
 3. With a usable static file, the endpoint returns `TENANT_STATIC_ALIAS`'s configuration regardless of Host.
-4. Following PREETS-TENANT-004 AC9 for cached configuration, hosts that select no alias, and missing tenant files
-   in host mode with a usable directory, receive HTTP 404, following PREETS-TENANT-005. Unreadable/malformed selected files in either mode, a parsed directory that does not
+4. Hosts that select no alias, and missing tenant files in host mode with a usable directory, receive HTTP 404,
+   following PREETS-TENANT-005. Unreadable/malformed selected files in either mode, a parsed directory that does not
    exist, is not a directory, or is unreadable once an alias is selected, and a missing static file receive HTTP 500,
    following PREETS-TENANT-004.
 5. Direct application access under production configuration retains the endpoint; environment gating does not
@@ -74,11 +76,11 @@ Apply the directory/file failure policies approved in PREETS-TENANT-004; these r
 
 ## Related requirements
 
-- Replaces the diagnostic obligation in [PREETS-TENANT-002](../deprecated/tenant/PREETS-TENANT-002.md).
-- Depends on [PREETS-TENANT-003](PREETS-TENANT-003.md), [PREETS-TENANT-004](PREETS-TENANT-004.md), and
-  [PREETS-TENANT-005](PREETS-TENANT-005.md).
-- Production access restriction: [PREETS-INFRA-001](../infrastructure/PREETS-INFRA-001.md).
-- Required content constraint: [PREETS-SECURITY-001](../security/PREETS-SECURITY-001.md).
+- Replaces the diagnostic obligation in [PREETS-TENANT-002](PREETS-TENANT-002.md).
+- Depends on [PREETS-TENANT-003](../../tenant/PREETS-TENANT-003.md), [PREETS-TENANT-004](../../tenant/PREETS-TENANT-004.md), and
+  [PREETS-TENANT-005](../../tenant/PREETS-TENANT-005.md).
+- Production access restriction: [PREETS-INFRA-001](../../infrastructure/PREETS-INFRA-001.md).
+- Required content constraint: [PREETS-SECURITY-001](../../security/PREETS-SECURITY-001.md).
 
 ## Verification Plan
 
@@ -90,7 +92,7 @@ Application HTTP evidence must establish complete parsed configuration from norm
 - [S1 — Load and expose the selected non-secret tenant configuration #116](https://github.com/PathableAI-org/Pre-ETS/issues/116): AC 1–3, 5, and success portion of AC 6.
 - [S3 — Complete approved tenant HTTP and browser failure outcomes #118](https://github.com/PathableAI-org/Pre-ETS/issues/118): AC 4 and failed-response portion of AC 6.
 
-Published work is tracked in the [tenant delivery plan](../../delivery/tenant-resolution.md). These links do not
+Published work is tracked in the [tenant delivery plan](../../../delivery/tenant-resolution.md). These links do not
 establish executed verification evidence.
 
 ## Observability

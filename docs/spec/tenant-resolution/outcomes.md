@@ -5,8 +5,8 @@ title: Tenant resolution outcomes
 # Tenant resolution: does every request get exactly one outcome, and the right one?
 
 Tenant resolution ends every request in one resolution outcome, as the glossary defines it. This file states the
-design as an outcome table and checks SPEC-TENANT-003, 011 to 016 and 023, from the [claim map](README.md#claim-map),
-against it.
+design as an outcome table and checks SPEC-TENANT-003, 011, 013, 014, 023 and 027 to 030, from the
+[claim map](README.md#claim-map), against it.
 
 ## What the model holds
 
@@ -19,7 +19,7 @@ Every request here finds no cached configuration for its selected alias, so it r
 When a request does that is [cache.md](cache.md)'s question; a request that finds a cached configuration is resolved
 with it, and the claims about cached configuration are held there.
 
-How a request host selects an alias is the rule SPEC-TENANT-001 in [rules.md](rules.md). This model takes its result as
+How a request host selects an alias is the rule SPEC-TENANT-025 in [rules.md](rules.md). This model takes its result as
 given: each request carries the alias its host selects, or none.
 
 ```alloy
@@ -63,11 +63,11 @@ fact filesNamedByAlias {
 ```
 
 Only a deployment that started with valid system configuration serves requests, and valid static mode names a static
-alias. This fact assumes both claims, SPEC-PIPE-001 in the [pipeline](../pipeline.md) and SPEC-TENANT-008 in
+alias. This fact assumes both claims, SPEC-PIPE-001 in the [pipeline](../pipeline.md) and SPEC-TENANT-026 in
 [rules.md](rules.md); it checks neither.
 
 ```alloy
--- assumes SPEC-TENANT-008, SPEC-PIPE-001
+-- assumes SPEC-TENANT-026, SPEC-PIPE-001
 fact servingDeploymentIsValid { Deployment.mode = StaticMode implies one Deployment.staticAlias }
 ```
 
@@ -164,16 +164,16 @@ assert existingTenantNeverLooksMissing {
 check existingTenantNeverLooksMissing for 3 but 1 Request
 ```
 
-SPEC-TENANT-012: the check asks the table for the same request with the directory usable and unusable, so a row that
+SPEC-TENANT-027: the check asks the table for the same request with the directory usable and unusable, so a row that
 consulted the directory for a host that selects no alias would fail it.
 
 ```alloy
--- SPEC-TENANT-012
+-- SPEC-TENANT-027
 assert unknownHostIgnoresDirectory {
   all r: Request | (Deployment.mode = HostMode and no r.hostAlias)
     implies tableOutcome[r, Usable] = tableOutcome[r, Unusable]
 }
--- SPEC-TENANT-012
+-- SPEC-TENANT-027
 check unknownHostIgnoresDirectory for 3 but 1 Request
 ```
 
@@ -199,29 +199,44 @@ assert staticModeNeverNotFound {
 check staticModeNeverNotFound for 3 but 1 Request
 ```
 
-SPEC-TENANT-015: a configuration failure needs a reason the operators must fix: a tenant whose file exists, the static
+SPEC-TENANT-028: a configuration failure needs a reason the operators must fix: a tenant whose file exists, the static
 alias, or a directory that can't be read.
 
 ```alloy
--- SPEC-TENANT-015
+-- SPEC-TENANT-028
 assert failureOnlyWhenOperatorsMustFix {
   all r: Request | ConfigurationFailure in r.outcome
     implies (some selectedFile[r] or Deployment.mode = StaticMode or Deployment.directory = Unusable)
 }
--- SPEC-TENANT-015
+-- SPEC-TENANT-028
 check failureOnlyWhenOperatorsMustFix for 3 but 1 Request
 ```
 
-SPEC-TENANT-016: a resolved request carries what its own selected alias's file holds, and that file is valid.
+SPEC-TENANT-029: a resolved request carries what a valid file named for its own selected alias holds. The check
+finds that file by its name, not through the table's own lookup, so a table that handed over another file's
+configuration breaks it.
 
 ```alloy
--- SPEC-TENANT-016
+-- SPEC-TENANT-029
 assert resolvedCarriesOwnTenant {
   all r: Request | Resolved in r.outcome
-    implies (some selectedFile[r] and selectedFile[r] in ValidFile and r.configuration = selectedFile[r].holds)
+    implies (some f: ValidFile | f.namedFor = selectedAlias[r] and r.configuration = f.holds)
 }
--- SPEC-TENANT-016
+-- SPEC-TENANT-029
 check resolvedCarriesOwnTenant for 3 but 1 Request
+```
+
+SPEC-TENANT-030: a request whose selected alias has a valid file, in a usable directory, ends resolved and in no
+failure outcome.
+
+```alloy
+-- SPEC-TENANT-030
+assert validFileResolves {
+  all r: Request | (selectedFile[r] in ValidFile and some selectedFile[r] and Deployment.directory = Usable)
+    implies r.outcome = Resolved
+}
+-- SPEC-TENANT-030
+check validFileResolves for 3 but 1 Request
 ```
 
 SPEC-TENANT-023: a request that ends in either failure outcome carries no configuration, so no fallback tenant reaches
@@ -239,9 +254,9 @@ check failureCarriesNoConfiguration for 3 but 1 Request
 ## Scope
 
 Requests don't interact in this model, so every check runs with one request; the witnesses keep three, because
-`twoTenantsResolved` needs two. Host mode needs three aliases (two tenants, and an alias with no tenant file), and static mode two (the static
-alias, and another alias for the host to name). Three tenant files let one deployment hold a valid, an unreadable and
-a malformed file at once. Scope 3 covers all of these, and every check is exhaustive within it.
+`twoTenantsResolved` needs two. Host mode needs three aliases (two tenants, and an alias with no tenant file), and
+static mode two (the static alias, and another alias for the host to name). Three tenant files let one deployment
+hold a valid, an unreadable and a malformed file at once. Scope 3 covers all of these, and every check is exhaustive within it.
 
 ## Witnesses
 
@@ -249,7 +264,7 @@ Two requests for two tenants in host mode are both resolved, each with its own t
 configurations differ, so the checks are not true only of a world with one tenant.
 
 ```alloy
--- SPEC-TENANT-003, SPEC-TENANT-016
+-- SPEC-TENANT-003, SPEC-TENANT-029, SPEC-TENANT-030
 run twoTenantsResolved {
   Deployment.mode = HostMode
   some disj r1, r2: Request {
@@ -278,7 +293,7 @@ run staticIgnoresHost {
 In host mode with an unusable directory, a host that selects no alias is tenant not found.
 
 ```alloy
--- SPEC-TENANT-012, SPEC-TENANT-023
+-- SPEC-TENANT-027, SPEC-TENANT-023
 run notFoundDuringOutage {
   Deployment.mode = HostMode and Deployment.directory = Unusable
   some r: Request | no r.hostAlias and TenantNotFound in r.outcome
@@ -300,12 +315,12 @@ Each configuration-failure row is reachable on its own: an outage, an unreadable
 mode, and an outage and a missing static alias file in static mode.
 
 ```alloy
--- SPEC-TENANT-011, SPEC-TENANT-015, SPEC-TENANT-023
+-- SPEC-TENANT-011, SPEC-TENANT-028, SPEC-TENANT-023
 run unreadableFileIsFailure {
   Deployment.directory = Usable
   some r: Request | selectedFile[r] in UnreadableFile and some selectedFile[r] and ConfigurationFailure in r.outcome
 } for 3
--- SPEC-TENANT-011, SPEC-TENANT-015
+-- SPEC-TENANT-011, SPEC-TENANT-028
 run malformedFileIsFailure {
   Deployment.mode = HostMode and Deployment.directory = Usable
   some r: Request | selectedFile[r] in MalformedFile and some selectedFile[r] and ConfigurationFailure in r.outcome

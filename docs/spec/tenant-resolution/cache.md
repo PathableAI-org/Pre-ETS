@@ -7,15 +7,15 @@ interleaving within its bounds.
 
 ## What the model holds
 
-The bounds are two tenant aliases, two requests, a cache lifetime of 2 ticks, and at most two versions of a tenant file,
+The bounds are two tenant aliases, two requests, a cache lifetime of 1 tick, and at most two versions of a tenant file,
 with only springfield's file ever edited. A request that ends can start again as a new request, so two are enough for
 any number of requests over time, two at a time: one request can owe the cache an old configuration while the other
 reads the new one, writes it and starts again to read the cache. A third request at that moment would find the cache
 as it was before both writes, as a request that read earlier does. Two tenants are enough to tell one tenant's
 configuration from another's, and that needs no edits; every claim about edits is about one tenant's file, so one
-edited tenant is enough. A cache lifetime of 2 ticks is the smallest in which an entry outlives the tick its file was
-read in, so an edit can fall between a read and a later request that finds the entry; with 1, no request could ever be
-served a configuration an edit had superseded.
+edited tenant is enough. A cache lifetime of 1 tick is the smallest positive one: an entry serves requests through the
+tick its file was read in, so an edit can still fall between a read and a later request that finds the entry, and the
+next tick shows whether expiry is counted from the read.
 
 Time is kept as ages, not clock times: how many ticks ago each cached or owed configuration's tenant file was read, and
 how many ticks ago each superseded configuration was superseded. The claims only ever ask whether an age is within one
@@ -36,7 +36,7 @@ module cache {
   pure val Aliases: Set[str] = Set("springfield", "riverside")
   pure val Requests: Set[int] = Set(1, 2)
   pure val EditedAliases: Set[str] = Set("springfield")
-  pure val CacheLifetime: int = 2
+  pure val CacheLifetime: int = 1
   pure val LastVersion: int = 2
 
   type TenantConfiguration = { alias: str, version: int }
@@ -45,7 +45,8 @@ module cache {
   type CachedConfiguration = { configuration: TenantConfiguration, readAge: int }
   type CacheEntry = CachedFailure | Cached(CachedConfiguration)
   type CacheRead = Hit(TenantConfiguration) | HitFailure | Miss | ReadError
-  type Owed = NothingOwed | Owes(CachedConfiguration)
+  type OwedWrite = { key: str, entry: CachedConfiguration }
+  type Owed = NothingOwed | Owes(OwedWrite)
   type Event = NoEvent | ServedFromCache | ServedSuperseded | ServedDuringOutage | Failed | LateWriteAfterEdit
     | ResolvedAfterFailure | UsedCopyAfterEdit
   type Observed = {
@@ -56,8 +57,8 @@ module cache {
 
 The state is the tenant files, the configuration cache and whether it is available, and each request's selected alias
 and copy. A request with no selected alias is waiting to start. A request that read its tenant file may still owe the
-cache a write, which it can make at any later step, even after it ends, as a write that is not awaited would. A cache
-entry can hold a failure as well as a configuration, so a design that cached failures could be written here; this one
+cache a write, which it can make at any later step, even after it ends, as a write the request does not wait for
+would. A cache entry can hold a failure as well as a configuration, so a design that cached failures could be written here; this one
 never writes one (SPEC-TENANT-021).
 
 The rest observes and never steers. `supersededAge` records how long ago each configuration stopped being its file's
@@ -172,8 +173,7 @@ than one cache lifetime ago. `endInFailure` ends a request as a failure and reco
 A step uses the request's copy when it has one (SPEC-TENANT-019). Otherwise it reads the cache: a configuration found
 there is used, and a failure found there ends the request. On a miss or a read error it reads the tenant file: a good
 file gives the copy and owes the cache a write, and a missing or broken one ends the request as a failure. A request
-that could not read the cache owes it no write. The cache is keyed by tenant alias, so a request only ever finds its
-own tenant's entry (SPEC-TENANT-018).
+that could not read the cache owes it no write. A request reads the cache under its selected alias.
 
 ```quint tenant-resolution/cache.qnt +=
 action useConfiguration(r: int): bool = all {
@@ -188,7 +188,8 @@ action useConfiguration(r: int): bool = all {
             | Good(v) => use(
                 r,
                 { alias: a, version: v },
-                if (cacheAvailable) Owes({ configuration: { alias: a, version: v }, readAge: 0 }) else NothingOwed,
+                if (cacheAvailable) Owes({ key: a, entry: { configuration: { alias: a, version: v }, readAge: 0 } })
+                  else NothingOwed,
                 if (not(cacheAvailable)) ServedDuringOutage
                 else if (observed.failedAliases.contains(a)) ResolvedAfterFailure
                 else NoEvent,
@@ -202,23 +203,24 @@ action useConfiguration(r: int): bool = all {
 }
 ```
 
-An owed write puts the configuration the request read under its alias, with how long ago its file was read. A write
-while the cache is unavailable is lost. A request ends when its work is done, whatever it still owes the cache, and its
-place can start again as a new request.
+An owed write puts the configuration the request read under the key the request chose when it read, the alias it
+read for, with how long ago its file was read. The configuration carries the alias of the file it came from apart from
+that key, so a design that wrote under any other key would hand one tenant's configuration to another
+(SPEC-TENANT-018). A write while the cache is unavailable is lost. A request ends when its work is done, whatever it
+still owes the cache, and its place can start again as a new request.
 
 ```quint tenant-resolution/cache.qnt +=
   action writeCache(r: int): bool = all {
     owedWrite.get(r) != NothingOwed,
     val e = match owedWrite.get(r) {
       | Owes(x) => x
-      | NothingOwed => { configuration: { alias: "", version: 0 }, readAge: 0 }
+      | NothingOwed => { key: "", entry: { configuration: { alias: "", version: 0 }, readAge: 0 } }
     }
     all {
-      configurationCache' =
-        if (cacheAvailable) configurationCache.put(e.configuration.alias, Cached(e)) else configurationCache,
+      configurationCache' = if (cacheAvailable) configurationCache.put(e.key, Cached(e.entry)) else configurationCache,
       observed' = {
         ...observed,
-        lastEvent: if (cacheAvailable and superseded(e.configuration)) LateWriteAfterEdit else NoEvent,
+        lastEvent: if (cacheAvailable and superseded(e.entry.configuration)) LateWriteAfterEdit else NoEvent,
       },
     },
     owedWrite' = owedWrite.set(r, NothingOwed),
@@ -281,7 +283,7 @@ every read and every edit by one, up to the cap.
       | CachedFailure => CachedFailure
     }),
     owedWrite' = owedWrite.keys().mapBy(r => match owedWrite.get(r) {
-      | Owes(e) => Owes({ ...e, readAge: older(e.readAge, CacheLifetime) })
+      | Owes(w) => Owes({ ...w, entry: { ...w.entry, readAge: older(w.entry.readAge, CacheLifetime) } })
       | NothingOwed => NothingOwed
     }),
     supersededAge' = supersededAge.keys().mapBy(c => older(supersededAge.get(c), CacheLifetime + 1)),
@@ -294,7 +296,7 @@ every read and every edit by one, up to the cap.
     nondet r = Requests.oneOf()
     nondet a = Aliases.oneOf()
     nondet e = EditedAliases.oneOf()
-    nondet f = Set(Missing, Broken, Good(1), Good(2)).oneOf()
+    nondet f = Set(Missing, Broken).union(2.to(LastVersion).map(v => Good(v))).oneOf()
     nondet b = Set(true, false).oneOf()
     any { start(r, a), useConfiguration(r), writeCache(r), end(r), edit(e, f), setCacheAvailable(b), tick }
   }
@@ -331,7 +333,8 @@ request met.
 
 ```quint tenant-resolution/cache.qnt +=
 // SPEC-TENANT-021
-invariant cacheHoldsOnlyConfiguration = configurationCache.keys().forall(a => configurationCache.get(a) != CachedFailure)
+invariant cacheHoldsOnlyConfiguration =
+    configurationCache.keys().forall(a => configurationCache.get(a) != CachedFailure)
 ```
 
 SPEC-TENANT-022: no request failed while its tenant file was good. A cache read that fails is where an unavailable

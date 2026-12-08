@@ -97,6 +97,6 @@ found**, when the request names no tenant, which looks like any missing page; or
 tenant is named but its configuration can't be used, which is a defect for the operators to fix.
 
 **Tenant-dependent behavior**:
-Anything a request does that needs its tenant, such as authenticated pages, sign-in, the tenant diagnostic view and any
+Anything a request does that needs its tenant, such as authenticated pages, sign-in and any
 data lookup, since the tenant decides which tenant's data is read. Behavior that needs no tenant, usually assets,
 framework requests and health checks, is **tenant-independent**.

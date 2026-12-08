@@ -1,20 +1,17 @@
 # Tenant resolution rules
 
 Two pure computations: which tenant alias a request selects, and when system configuration is valid, cache lifetime
-included. Each has its
-properties in plain words and a table of named examples, and property tests derive from both. Each claim's sentence
-is in the [claim map](README.md#claim-map).
+included. Each has its properties in plain words and a table of named examples, and property tests derive from both.
+Each claim's sentence is in the [claim map](README.md#claim-map).
 
 ## Selecting a tenant alias
 
-A tenant alias is a DNS hostname label: 1 to 63 letters, digits and hyphens, starting and ending with a letter or a
-digit, and always written in lowercase. Two hosts that DNS treats as the same name select the same alias, so the same
-tenant file. A host whose alias is a valid hostname label reaches its tenant, and a host whose alias is not one never
-can.
+A tenant alias is a DNS hostname label, as the glossary defines it. The properties below say which hosts DNS treats as
+the same name, and which select no alias.
 
 ### Properties
 
-SPEC-TENANT-001 follows from these properties together:
+SPEC-TENANT-025 follows from these properties together:
 
 - Two request hosts that differ only in letter case select the same alias, or both select none.
 - A request host with one final dot selects the same alias as the same host without it.
@@ -65,10 +62,11 @@ The base hostname is `example.test`, and the static alias is `springfield` in st
 
 ### Properties
 
-SPEC-TENANT-008 uses these definitions and properties:
+SPEC-TENANT-026 uses these definitions and properties:
 
-- A hostname, as the glossary defines it, has no final dot, port, path or credentials. One label is enough: `localhost` is a valid base hostname, as local development's `springfield.localhost` needs.
-  Letter case doesn't matter, because SPEC-TENANT-001 compares hosts ignoring it.
+- A base hostname is a hostname, as the glossary defines it. One label is enough: `localhost` is a valid base
+  hostname, as local development's `springfield.localhost` needs. Letter case doesn't matter, because SPEC-TENANT-025
+  compares hosts ignoring it.
 - Static mode never needs a base hostname, and host mode never needs a static alias. A static alias set in host mode,
   or a base hostname set in static mode, is ignored, whatever its value.
 - A static alias is never corrected: `Springfield` is refused, not lowercased.

@@ -14,9 +14,9 @@ dependencies:
 ## Description
 
 Every tenant-dependent frontend request must select exactly one configured tenant before tenant-dependent behavior
-executes. This includes all authenticated requests, authentication flows that consume tenant configuration, and
-`GET /_test/tenant-config`. Assets, framework requests, and health checks require tenant resolution only when their
-behavior depends on tenant context.
+executes. This includes all authenticated requests and authentication flows that consume tenant configuration.
+Assets, framework requests, and health checks require tenant resolution only when their behavior depends on tenant
+context.
 
 In host mode, selection follows the request Host, and two hosts that DNS treats as the same name select the same
 tenant: letter case, one final dot, and a port from 0 to 65535 never change the selected tenant. A tenant alias is a
@@ -34,6 +34,8 @@ accidentally select another tenant.
 - Legacy source label: Functional Requirement; obligation attribution is recorded in the maintainer decisions below.
 - Decision: Maintainer approval on 2026-10-03 authorizes this replacement, preserving the approved behavior from
   2026-10-02 and 2026-10-03 except for the explicitly revised request scope and static selector clarification.
+- Decision: Maintainer direction on 2026-12-08 removes `GET /_test/tenant-config` from the tenant-dependent requests
+  this requirement names, with the retirement of PREETS-TENANT-006.
 - Decision: Maintainer decisions on 2026-12-07, made while specifying tenant resolution and tracked in
   [#644](https://github.com/PathableAI-org/Pre-ETS/issues/644), make a tenant alias a DNS hostname label (digits allowed) and treat
   hosts DNS considers the same name as selecting the same tenant, so a valid hostname reaches its tenant and a host
@@ -44,8 +46,8 @@ accidentally select another tenant.
 
 1. When host-based resolution is enabled, requests for two configured tenant hosts select their respective tenants,
    including interleaved requests.
-2. Every authenticated request, tenant-configuration-consuming authentication flow, and diagnostic request uses the
-   selected tenant context before executing tenant-dependent behavior.
+2. Every authenticated request and tenant-configuration-consuming authentication flow uses the selected tenant
+   context before executing tenant-dependent behavior.
 3. In static mode with usable configuration, requests with known, unknown, or unresolvable hosts select the same
    configured static alias; `BASE_HOSTNAME` is not required in this mode.
 4. Successful tenant-dependent behavior uses the selected tenant's configuration and never exhibits another tenant's
@@ -78,7 +80,7 @@ None.
 
 ## Verification Plan
 
-Application HTTP and browser/BDD evidence must establish tenant selection and configuration application across two distinguishable tenants, interleaved requests, host and static modes, and the specified request classes. Application HTTP evidence must also establish host equivalence (letter case, one final dot, and in-range ports select the same tenant) and that hosts whose alias is not a valid hostname label select no tenant. Configuration assessment must establish mode-specific prerequisites, including static selection without BASE_HOSTNAME, refusal to start with an invalid BASE_HOSTNAME in host mode or an invalid TENANT_STATIC_ALIAS in static mode, and that the unused setting is ignored. Diagnostic configuration evidence supports selection, but does not establish user-facing behavior; tenant-independent requests must remain outside the resolution obligation. No unresolved verification question is identified beyond the contract's stated scope.
+Application HTTP and browser/BDD evidence must establish tenant selection and configuration application across two distinguishable tenants, interleaved requests, host and static modes, and the specified request classes. Application HTTP evidence must also establish host equivalence (letter case, one final dot, and in-range ports select the same tenant) and that hosts whose alias is not a valid hostname label select no tenant. Configuration assessment must establish mode-specific prerequisites, including static selection without BASE_HOSTNAME, refusal to start with an invalid BASE_HOSTNAME in host mode or an invalid TENANT_STATIC_ALIAS in static mode, and that the unused setting is ignored. Tenant-independent requests must remain outside the resolution obligation. No unresolved verification question is identified beyond the contract's stated scope.
 
 ## Delivery references
 

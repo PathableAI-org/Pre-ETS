@@ -24,13 +24,13 @@ Sentinel gate, deployed ingress suite, or infrastructure review instructions are
 of diagnostics still depends on that separate future infrastructure work; this plan covers direct application
 behavior, including production application mode, rather than a production deployment.
 
-| Accepted requirement                                                   | Selected ACs |
-| ---------------------------------------------------------------------- | ------------ |
-| [PREETS-TENANT-003](../requirements/tenant/PREETS-TENANT-003.md)       | 1–4          |
-| [PREETS-TENANT-004](../requirements/tenant/PREETS-TENANT-004.md)       | 1–5          |
-| [PREETS-TENANT-005](../requirements/tenant/PREETS-TENANT-005.md)       | 1–5          |
-| [PREETS-TENANT-006](../requirements/tenant/PREETS-TENANT-006.md)       | 1–6          |
-| [PREETS-SECURITY-001](../requirements/security/PREETS-SECURITY-001.md) | 1–3          |
+| Accepted requirement                                                        | Selected ACs |
+| --------------------------------------------------------------------------- | ------------ |
+| [PREETS-TENANT-003](../requirements/tenant/PREETS-TENANT-003.md)            | 1–4          |
+| [PREETS-TENANT-004](../requirements/tenant/PREETS-TENANT-004.md)            | 1–5          |
+| [PREETS-TENANT-005](../requirements/tenant/PREETS-TENANT-005.md)            | 1–5          |
+| [PREETS-TENANT-006](../requirements/deprecated/tenant/PREETS-TENANT-006.md) | 1–6          |
+| [PREETS-SECURITY-001](../requirements/security/PREETS-SECURITY-001.md)      | 1–3          |
 
 TENANT-001/002 are superseded history, not delivery scope. No proposed requirement is promoted to accepted work.
 
