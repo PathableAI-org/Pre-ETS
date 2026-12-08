@@ -38,7 +38,8 @@ An independent comparison with the expected file can detect wrong-tenant configu
   [#644](https://github.com/PathableAI-org/Pre-ETS/issues/644), change the failure outcomes this route follows from
   PREETS-TENANT-004 and PREETS-TENANT-005.
 - Decision: Maintainer decisions on 2026-12-08, made while specifying tenant configuration caching, make this route's
-  configuration and failures follow the tenant configuration cache, which applies its outcomes to a request that finds no cached configuration for its selected alias (PREETS-TENANT-004 AC9).
+  configuration and failures follow the tenant configuration cache, which applies its failure outcomes to a request
+  that finds no cached configuration for its selected alias (PREETS-TENANT-004 AC9).
 
 ## Acceptance criteria
 
@@ -49,8 +50,8 @@ An independent comparison with the expected file can detect wrong-tenant configu
    configurations rather than a separate lookup
    or fixture echo; interleaved requests do not substitute another tenant's configuration.
 3. With a usable static file, the endpoint returns `TENANT_STATIC_ALIAS`'s configuration regardless of Host.
-4. Following PREETS-TENANT-004 AC9 for cached configuration, hosts that select no alias, and missing tenant files in host mode with a usable directory, receive HTTP 404,
-   following PREETS-TENANT-005. Unreadable/malformed selected files in either mode, a parsed directory that does not
+4. Following PREETS-TENANT-004 AC9 for cached configuration, hosts that select no alias, and missing tenant files
+   in host mode with a usable directory, receive HTTP 404, following PREETS-TENANT-005. Unreadable/malformed selected files in either mode, a parsed directory that does not
    exist, is not a directory, or is unreadable once an alias is selected, and a missing static file receive HTTP 500,
    following PREETS-TENANT-004.
 5. Direct application access under production configuration retains the endpoint; environment gating does not
