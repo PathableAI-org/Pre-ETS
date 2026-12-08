@@ -81,6 +81,21 @@ _Avoid_: Tenant record, config file
 One tenant's settings as read from its tenant file, such as its display name, identity provider and session policy. An
 operator can change it while the process runs. It is not the system configuration.
 
+**Secret**:
+A value that grants access or proves identity, such as a password, a client secret, a private key or an access token. A
+secret stays on the server and is never part of tenant configuration.
+_Avoid_: Credential, when the value itself is meant
+
+**Secret lookup key**:
+A name in tenant configuration that the secrets provider resolves to one secret. It is not a secret: it grants nothing
+without the secrets provider.
+_Avoid_: Secret reference, secret ID
+
+**Secrets provider**:
+The service, reached only from the server, that resolves a secret lookup key to its secret. Its own credentials are
+never part of tenant configuration.
+_Avoid_: Vault, key store
+
 **Configuration cache**:
 The store, shared by every container of a deployment, that keeps tenant configuration by tenant alias once a container
 has read it from a valid tenant file. Each **cached configuration** lasts one cache lifetime from when its tenant file

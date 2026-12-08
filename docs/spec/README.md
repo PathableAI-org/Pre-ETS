@@ -9,6 +9,8 @@ behavior in words. The repository's rules for specs (claim IDs, spelling, tools,
 
 - [`pipeline.md`](pipeline.md): the one request pipeline every spec adds its rows to, checked in Alloy.
 - [`tenant-resolution/`](tenant-resolution/README.md): how a request gets its one tenant, and its two failure outcomes.
+- [`tenant-secrets/`](tenant-secrets/README.md): how a tenant names the secrets it needs without its configuration
+  holding them.
 
 [`examples/booking/`](examples/booking/README.md) is one small example of each part, with its own toy domain:
 

@@ -9,7 +9,8 @@ as evidence: a stage that must come after another needs something only the earli
 to these tables in the same pull request as its spec, and the whole table is checked again.
 
 The pipeline's own claims, such as SPEC-PIPE-001, are in the [spec index](README.md#pipeline-claims). The claims about
-the tenant rows are in [tenant-resolution/README.md](tenant-resolution/README.md).
+the tenant rows are in [tenant-resolution/README.md](tenant-resolution/README.md), and those about client
+authentication in [tenant-secrets/README.md](tenant-secrets/README.md).
 
 These tables define their own words. A **stage** is one step of the pipeline; it needs one piece of **evidence** and
 gives one. A **handler** answers a request and accepts one piece of evidence. Each evidence name, such as raw request,
@@ -22,6 +23,7 @@ selected alias, resolved tenant or started deployment, means what the stage that
 | Receive request               | Started deployment         | Raw request                |
 | Select tenant                 | Raw request                | Selected alias             |
 | Take tenant configuration     | Selected alias             | Resolved tenant            |
+| Resolve client authentication | Resolved tenant            | Client authentication      |
 
 - **Validate system configuration** applies the rules SPEC-TENANT-020 and 027, and the deployment stops there when the system
   configuration is invalid.
@@ -34,19 +36,24 @@ selected alias, resolved tenant or started deployment, means what the stage that
   [tenant-resolution/cache.md](tenant-resolution/cache.md) says. It gives a resolved tenant or ends the request as
   tenant not found or configuration failure, as the outcome table in
   [tenant-resolution/outcomes.md](tenant-resolution/outcomes.md) says.
+- **Resolve client authentication** gives what the deployment presents to the tenant's identity provider: the secret the
+  secrets provider resolves from the tenant's client secret lookup key, or nothing when the tenant's client
+  authentication kind needs no secret, as [tenant-secrets/rules.md](tenant-secrets/rules.md) says. It comes after tenant
+  resolution because the secret lookup key is part of the resolved tenant's configuration.
 
-| Handler                                   | Accepts         |
-| ----------------------------------------- | --------------- |
-| Authenticated pages, sign-in              | Resolved tenant |
-| Assets, framework requests, health checks | Raw request     |
+| Handler                                   | Accepts               |
+| ----------------------------------------- | --------------------- |
+| Authenticated pages                       | Resolved tenant       |
+| Sign-in                                   | Client authentication |
+| Assets, framework requests, health checks | Raw request           |
 
-The first row's handlers are tenant-dependent; so is any data lookup, since the tenant decides which tenant's data it
+The first two rows' handlers are tenant-dependent; so is any data lookup, since the tenant decides which tenant's data it
 reads. The second row's handlers are tenant-independent only while their behavior needs no tenant: an asset or
 framework request that varies by tenant moves to the first row.
 
 ```alloy
 abstract sig Evidence {}
-one sig SystemConfiguration, ValidSystemConfiguration, StartedDeployment, RawRequest, SelectedAlias, ResolvedTenant extends Evidence {}
+one sig SystemConfiguration, ValidSystemConfiguration, StartedDeployment, RawRequest, SelectedAlias, ResolvedTenant, ClientAuthentication extends Evidence {}
 
 abstract sig Stage { needs: one Evidence, gives: one Evidence }
 one sig ValidateSystemConfiguration extends Stage {} { needs = SystemConfiguration and gives = ValidSystemConfiguration }
@@ -54,10 +61,12 @@ one sig StartDeployment extends Stage {} { needs = ValidSystemConfiguration and 
 one sig ReceiveRequest extends Stage {} { needs = StartedDeployment and gives = RawRequest }
 one sig SelectTenant extends Stage {} { needs = RawRequest and gives = SelectedAlias }
 one sig TakeTenantConfiguration extends Stage {} { needs = SelectedAlias and gives = ResolvedTenant }
+one sig ResolveClientAuthentication extends Stage {} { needs = ResolvedTenant and gives = ClientAuthentication }
 
 abstract sig Handler { accepts: one Evidence }
 abstract sig TenantDependent, TenantIndependent extends Handler {}
-one sig AuthenticatedPages, SignIn extends TenantDependent {} { accepts = ResolvedTenant }
+one sig AuthenticatedPages extends TenantDependent {} { accepts = ResolvedTenant }
+one sig SignIn extends TenantDependent {} { accepts = ClientAuthentication }
 one sig Assets, FrameworkRequests, HealthChecks extends TenantIndependent {} { accepts = RawRequest }
 
 fun flow: Evidence -> Evidence { ~needs.gives }
@@ -115,12 +124,23 @@ assert startNeedsNoTenant { StartedDeployment not in SelectedAlias.*flow }
 check startNeedsNoTenant
 ```
 
+SPEC-SECRET-003: `*flow.ResolvedTenant` is the resolved tenant and everything that leads to it, which is all of tenant
+resolution, so client authentication must not be in it. A stage that took tenant configuration from client
+authentication, or a configuration cache that needed a secret to give a resolved tenant, would put it there.
+
+```alloy
+-- SPEC-SECRET-003
+assert resolutionNeedsNoSecret { ClientAuthentication not in *flow.ResolvedTenant }
+-- SPEC-SECRET-003
+check resolutionNeedsNoSecret
+```
+
 ## Witnesses
 
 Every handler accepts evidence some path from system configuration produces, so the claims are not true of a pipeline
 that serves nothing.
 
 ```alloy
--- SPEC-TENANT-007, SPEC-PIPE-001, SPEC-PIPE-002, SPEC-TENANT-010
+-- SPEC-TENANT-007, SPEC-PIPE-001, SPEC-PIPE-002, SPEC-TENANT-010, SPEC-SECRET-003
 run everyHandlerReachable { all h: Handler | h.accepts in SystemConfiguration.^flow }
 ```

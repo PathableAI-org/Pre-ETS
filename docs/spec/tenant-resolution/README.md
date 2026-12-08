@@ -73,5 +73,6 @@ while requests run.
   tenant-dependent handlers need a resolved tenant. What makes system configuration valid is the rules SPEC-TENANT-020
   and 027, and that each real handler accepts the evidence the table gives it is for the code to show.
 - **Not covered:** the Observability obligation of PREETS-TENANT-004, that operators can tell whether a request's
-  configuration came from the cache or its tenant file; secrets in tenant configuration (PREETS-SECURITY-001), ingress
+  configuration came from the cache or its tenant file; secrets in tenant configuration, which
+  [tenant-secrets](../tenant-secrets/README.md) covers; ingress
   protection (PREETS-INFRA-001), and secrets typed into allowed text fields.
