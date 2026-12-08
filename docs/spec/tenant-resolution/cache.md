@@ -7,11 +7,15 @@ interleaving within its bounds.
 
 ## What the model holds
 
-The bounds are two tenant aliases, three requests, a cache lifetime of 2 ticks, a clock that stops at 6, and at most two
-versions of each tenant file. Three requests are enough for one to write an old configuration into the cache, a second
-to write the new one, and a third to read the cache afterwards. A clock that runs three cache lifetimes past the first
-edit is enough for an entry to be written, expire and be written again. A request that ends can start again as a new
-request, so three are enough for any number of requests over time, three at a time.
+The bounds are two tenant aliases, three requests, a cache lifetime of 2 ticks, and at most two versions of each tenant
+file. Three requests are enough for one to write an old configuration into the cache, a second to write the new one,
+and a third to read the cache afterwards. A request that ends can start again as a new request, so three are enough
+for any number of requests over time, three at a time.
+
+Time is kept as ages, not clock times: how many ticks ago each cached or owed configuration's tenant file was read, and
+how many ticks ago each superseded configuration was superseded. The claims only ever ask whether an age is within one
+cache lifetime, so a read age stops at the cache lifetime and an edit age one tick past it. The model then has finitely
+many states and no last tick, and its checks cover any length of time.
 
 Which alias a request selects is [rules.md](rules.md), and which outcome a request that finds no cached configuration
 gets is [outcomes.md](outcomes.md). Here a request is given its selected alias, and a tenant file is good, holding one
@@ -27,34 +31,32 @@ module cache {
   pure val Aliases: Set[str] = Set("springfield", "riverside")
   pure val Requests: Set[int] = Set(1, 2, 3)
   pure val CacheLifetime: int = 2
-  pure val LastTick: int = 6
   pure val LastVersion: int = 2
 
   type TenantConfiguration = { alias: str, version: int }
   type TenantFile = Missing | Broken | Good(int)
   type Copy = NoCopy | Holds(TenantConfiguration)
-  type CachedConfiguration = { configuration: TenantConfiguration, readAt: int }
+  type CachedConfiguration = { configuration: TenantConfiguration, readAge: int }
   type Owed = NothingOwed | Owes(CachedConfiguration)
   type Event = NoEvent | ServedFromCache | ServedSuperseded | ServedDuringOutage | Failed | LateWriteAfterEdit
 ```
 
-The state is the clock, the tenant files, the configuration cache and whether it is available, and each request's
+The state is the tenant files, the configuration cache and whether it is available, and each request's
 selected alias and copy. A request with no selected alias is waiting to start. A request that read its tenant file may
 still owe the cache a write, which it can make at any later step, even after it ends, as a write that is not awaited
 would.
 
-`supersededAt` records when each configuration stopped being its file's content. The four `saw` flags each record a
+`supersededAge` records how long ago each configuration stopped being its file's content. The four `saw` flags each record a
 step that broke a claim, and `lastEvent` names the last step worth witnessing; none of these steers the model.
 
 ```quint tenant-resolution/cache.qnt +=
-  var now: int
   var tenantFiles: str -> TenantFile
   var configurationCache: str -> CachedConfiguration
   var cacheAvailable: bool
   var selectedAlias: int -> str
   var copy: int -> Copy
   var owedWrite: int -> Owed
-  var supersededAt: TenantConfiguration -> int
+  var supersededAge: TenantConfiguration -> int
 
   var sawOtherTenant: bool
   var sawSecondConfiguration: bool
@@ -63,14 +65,13 @@ step that broke a claim, and `lastEvent` names the last step worth witnessing; n
   var lastEvent: Event
 
   action init = all {
-    now' = 0,
     tenantFiles' = Aliases.mapBy(_ => Good(1)),
     configurationCache' = Map(),
     cacheAvailable' = true,
     selectedAlias' = Requests.mapBy(_ => ""),
     copy' = Requests.mapBy(_ => NoCopy),
     owedWrite' = Requests.mapBy(_ => NothingOwed),
-    supersededAt' = Map(),
+    supersededAge' = Map(),
     sawOtherTenant' = false,
     sawSecondConfiguration' = false,
     sawStaleConfiguration' = false,
@@ -88,8 +89,8 @@ action start(r: int, a: str): bool = all {
   selectedAlias.get(r) == "",
   owedWrite.get(r) == NothingOwed,
   selectedAlias' = selectedAlias.set(r, a),
-  now' = now, tenantFiles' = tenantFiles, configurationCache' = configurationCache,
-  cacheAvailable' = cacheAvailable, copy' = copy, owedWrite' = owedWrite, supersededAt' = supersededAt,
+  tenantFiles' = tenantFiles, configurationCache' = configurationCache,
+  cacheAvailable' = cacheAvailable, copy' = copy, owedWrite' = owedWrite, supersededAge' = supersededAge,
   sawOtherTenant' = sawOtherTenant, sawSecondConfiguration' = sawSecondConfiguration,
   sawStaleConfiguration' = sawStaleConfiguration, sawFailureOnGoodFile' = sawFailureOnGoodFile,
   lastEvent' = NoEvent,
@@ -107,11 +108,11 @@ so a request only ever finds its own tenant's entry (SPEC-TENANT-018).
 
 ```quint tenant-resolution/cache.qnt +=
   def fresh(a: str): bool =
-    cacheAvailable and configurationCache.keys().contains(a) and now < configurationCache.get(a).readAt + CacheLifetime
+    cacheAvailable and configurationCache.keys().contains(a) and configurationCache.get(a).readAge < CacheLifetime
 
-  def superseded(c: TenantConfiguration): bool = supersededAt.keys().contains(c)
+  def superseded(c: TenantConfiguration): bool = supersededAge.keys().contains(c)
 
-  def stale(c: TenantConfiguration): bool = superseded(c) and now > supersededAt.get(c) + CacheLifetime
+  def stale(c: TenantConfiguration): bool = superseded(c) and supersededAge.get(c) > CacheLifetime
 
   def isGood(f: TenantFile): bool = match f { | Good(_) => true | _ => false }
 ```
@@ -154,18 +155,18 @@ so a request only ever finds its own tenant's entry (SPEC-TENANT-018).
           | Good(v) => use(
               r,
               { alias: a, version: v },
-              if (cacheAvailable) Owes({ configuration: { alias: a, version: v }, readAt: now }) else NothingOwed,
+              if (cacheAvailable) Owes({ configuration: { alias: a, version: v }, readAge: 0 }) else NothingOwed,
               if (cacheAvailable) NoEvent else ServedDuringOutage,
             )
           | _ => endInFailure(r)
         }
     },
-    now' = now, tenantFiles' = tenantFiles, configurationCache' = configurationCache,
-    cacheAvailable' = cacheAvailable, supersededAt' = supersededAt,
+    tenantFiles' = tenantFiles, configurationCache' = configurationCache,
+    cacheAvailable' = cacheAvailable, supersededAge' = supersededAge,
   }
 ```
 
-An owed write puts the configuration the request read under its alias, with the time its file was read. A write while
+An owed write puts the configuration the request read under its alias, with how long ago its file was read. A write while
 the cache is unavailable is lost. A request ends when its work is done, whatever it still owes the cache, and its
 place can start again as a new request.
 
@@ -174,7 +175,7 @@ place can start again as a new request.
     owedWrite.get(r) != NothingOwed,
     val e = match owedWrite.get(r) {
       | Owes(x) => x
-      | NothingOwed => { configuration: { alias: "", version: 0 }, readAt: 0 }
+      | NothingOwed => { configuration: { alias: "", version: 0 }, readAge: 0 }
     }
     all {
       configurationCache' =
@@ -182,8 +183,8 @@ place can start again as a new request.
       lastEvent' = if (cacheAvailable and superseded(e.configuration)) LateWriteAfterEdit else NoEvent,
     },
     owedWrite' = owedWrite.set(r, NothingOwed),
-    now' = now, tenantFiles' = tenantFiles, cacheAvailable' = cacheAvailable, selectedAlias' = selectedAlias,
-    copy' = copy, supersededAt' = supersededAt, sawOtherTenant' = sawOtherTenant,
+    tenantFiles' = tenantFiles, cacheAvailable' = cacheAvailable, selectedAlias' = selectedAlias,
+    copy' = copy, supersededAge' = supersededAge, sawOtherTenant' = sawOtherTenant,
     sawSecondConfiguration' = sawSecondConfiguration, sawStaleConfiguration' = sawStaleConfiguration,
     sawFailureOnGoodFile' = sawFailureOnGoodFile,
   }
@@ -192,8 +193,8 @@ place can start again as a new request.
     selectedAlias.get(r) != "",
     selectedAlias' = selectedAlias.set(r, ""),
     copy' = copy.set(r, NoCopy),
-    now' = now, tenantFiles' = tenantFiles, configurationCache' = configurationCache,
-    cacheAvailable' = cacheAvailable, owedWrite' = owedWrite, supersededAt' = supersededAt,
+    tenantFiles' = tenantFiles, configurationCache' = configurationCache,
+    cacheAvailable' = cacheAvailable, owedWrite' = owedWrite, supersededAge' = supersededAge,
     sawOtherTenant' = sawOtherTenant, sawSecondConfiguration' = sawSecondConfiguration,
     sawStaleConfiguration' = sawStaleConfiguration, sawFailureOnGoodFile' = sawFailureOnGoodFile,
     lastEvent' = NoEvent,
@@ -208,42 +209,49 @@ supersedes its configuration now. Each read sees one whole file, old or new.
 ```quint tenant-resolution/cache.qnt +=
   def latestVersion(a: str): int =
     val current = match tenantFiles.get(a) { | Good(v) => v | _ => 1 }
-    supersededAt.keys().filter(c => c.alias == a).fold(current, (m, c) => if (c.version > m) c.version else m)
+    supersededAge.keys().filter(c => c.alias == a).fold(current, (m, c) => if (c.version > m) c.version else m)
 
   action edit(a: str, f: TenantFile): bool = all {
     tenantFiles.get(a) != f,
     match f { | Good(v) => v == latestVersion(a) + 1 and v <= LastVersion | _ => true },
     tenantFiles' = tenantFiles.set(a, f),
-    supersededAt' = match tenantFiles.get(a) {
-      | Good(v) => supersededAt.put({ alias: a, version: v }, now)
-      | _ => supersededAt
+    supersededAge' = match tenantFiles.get(a) {
+      | Good(v) => supersededAge.put({ alias: a, version: v }, 0)
+      | _ => supersededAge
     },
-    now' = now, configurationCache' = configurationCache, cacheAvailable' = cacheAvailable,
+    configurationCache' = configurationCache, cacheAvailable' = cacheAvailable,
     selectedAlias' = selectedAlias, copy' = copy, owedWrite' = owedWrite, sawOtherTenant' = sawOtherTenant,
     sawSecondConfiguration' = sawSecondConfiguration, sawStaleConfiguration' = sawStaleConfiguration,
     sawFailureOnGoodFile' = sawFailureOnGoodFile, lastEvent' = NoEvent,
   }
 ```
 
-The cache can become unavailable and available again at any step, and keeps its entries across an outage. Time moves
-one tick at a time until the last tick.
+The cache can become unavailable and available again at any step, and keeps its entries across an outage. A tick ages
+every read and every edit by one, up to the cap.
 
 ```quint tenant-resolution/cache.qnt +=
   action setCacheAvailable(b: bool): bool = all {
     cacheAvailable != b,
     cacheAvailable' = b,
-    now' = now, tenantFiles' = tenantFiles, configurationCache' = configurationCache,
-    selectedAlias' = selectedAlias, copy' = copy, owedWrite' = owedWrite, supersededAt' = supersededAt,
+    tenantFiles' = tenantFiles, configurationCache' = configurationCache,
+    selectedAlias' = selectedAlias, copy' = copy, owedWrite' = owedWrite, supersededAge' = supersededAge,
     sawOtherTenant' = sawOtherTenant, sawSecondConfiguration' = sawSecondConfiguration,
     sawStaleConfiguration' = sawStaleConfiguration, sawFailureOnGoodFile' = sawFailureOnGoodFile,
     lastEvent' = NoEvent,
   }
 
+  def older(age: int, cap: int): int = if (age < cap) age + 1 else cap
+
   action tick: bool = all {
-    now < LastTick,
-    now' = now + 1,
-    tenantFiles' = tenantFiles, configurationCache' = configurationCache, cacheAvailable' = cacheAvailable,
-    selectedAlias' = selectedAlias, copy' = copy, owedWrite' = owedWrite, supersededAt' = supersededAt,
+    configurationCache' = configurationCache.keys().mapBy(a =>
+      val e = configurationCache.get(a)
+      { ...e, readAge: older(e.readAge, CacheLifetime) }),
+    owedWrite' = owedWrite.keys().mapBy(r => match owedWrite.get(r) {
+      | Owes(e) => Owes({ ...e, readAge: older(e.readAge, CacheLifetime) })
+      | NothingOwed => NothingOwed
+    }),
+    supersededAge' = supersededAge.keys().mapBy(c => older(supersededAge.get(c), CacheLifetime + 1)),
+    tenantFiles' = tenantFiles, cacheAvailable' = cacheAvailable, selectedAlias' = selectedAlias, copy' = copy,
     sawOtherTenant' = sawOtherTenant, sawSecondConfiguration' = sawSecondConfiguration,
     sawStaleConfiguration' = sawStaleConfiguration, sawFailureOnGoodFile' = sawFailureOnGoodFile,
     lastEvent' = NoEvent,
