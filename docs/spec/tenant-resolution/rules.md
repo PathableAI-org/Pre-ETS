@@ -1,25 +1,24 @@
 # Tenant resolution rules
 
-Two pure computations: which tenant alias a request selects, and when system configuration is valid. Each has its
-properties in plain words and a table of named examples, and property tests derive from both. Each claim's sentence
-is in the [claim map](README.md#claim-map).
+Two pure computations: which tenant alias a request selects, and when system configuration is valid. Each has its properties in plain words and a table of named examples, and property tests derive from both.
+Each claim's sentence is in the [claim map](README.md#claim-map).
 
 ## Selecting a tenant alias
 
-A tenant alias is a DNS hostname label: 1 to 63 letters, digits and hyphens, starting and ending with a letter or a
-digit, and always written in lowercase. Two hosts that DNS treats as the same name select the same alias, so the same
-tenant file. A host whose alias is a valid hostname label reaches its tenant, and a host whose alias is not one never
-can.
+A tenant alias is a DNS hostname label, as the glossary defines it. The properties below say which hosts DNS treats as
+the same name, and which select no alias.
 
 ### Properties
 
-SPEC-TENANT-001 follows from these properties together:
+SPEC-TENANT-019, 024 and 025 follow from these properties together:
 
 - Two request hosts that differ only in letter case select the same alias, or both select none.
 - A request host with one final dot selects the same alias as the same host without it.
 - A port is well-formed when it is empty or digits with a value from 0 to 65535, following URL rules; an empty port is
   no port, and leading zeros don't change its value. A request host with a well-formed port selects the same alias as
   the same host without it.
+- After removing one final dot and a well-formed port, a host that is one hostname label, a dot and the base hostname
+  selects that label, lowercased, and no other host selects an alias.
 - The selected alias is always lowercase and always a hostname label.
 - A bare base hostname, a host with more than one label in front of the base hostname, a host that ends in another
   hostname, and a host with a path, credentials, a port that is not digits or an out-of-range port select no alias.
@@ -57,6 +56,7 @@ The base hostname is `example.test`, and the static alias is `springfield` in st
 | Host   | `springfield.example.test:99999`                                                | none           | An out-of-range port                       |
 | Host   | `springfield.example.test:abc`                                                  | none           | A port that is not digits                  |
 | Host   | `user@springfield.example.test`                                                 | none           | Credentials in the host                    |
+| Host   | `springfield.example.test/home`                                                 | none           | A path in the host                         |
 | Static | `riverside.example.test`                                                        | `springfield`  | Static mode ignores the host               |
 | Static | `localhost:3000`                                                                | `springfield`  | A host that selects nothing in host mode   |
 
@@ -64,10 +64,13 @@ The base hostname is `example.test`, and the static alias is `springfield` in st
 
 ### Properties
 
-SPEC-TENANT-008 uses these definitions and properties:
+SPEC-TENANT-020 uses these definitions and properties:
 
-- A hostname, as the glossary defines it, has no final dot, port, path or credentials. One label is enough: `localhost` is a valid base hostname, as local development's `springfield.localhost` needs.
-  Letter case doesn't matter, because SPEC-TENANT-001 compares hosts ignoring it.
+- A base hostname is a hostname, as the glossary defines it. One label is enough: `localhost` is a valid base
+  hostname, as local development's `springfield.localhost` needs. Letter case doesn't matter, because SPEC-TENANT-019
+  compares hosts ignoring it.
+- Every mode requires a known resolution mode and a configuration directory; host mode also requires a base
+  hostname, and static mode a static alias.
 - Static mode never needs a base hostname, and host mode never needs a static alias. A static alias set in host mode,
   or a base hostname set in static mode, is ignored, whatever its value.
 - A static alias is never corrected: `Springfield` is refused, not lowercased.
