@@ -11,7 +11,7 @@ classifications:
 Maintainer approval on 2026-10-03 separates application diagnostics from production ingress protection.
 The original content below is retained as history.
 
-Replaced by [PREETS-TENANT-006](../../tenant/PREETS-TENANT-006.md) and
+Replaced by [PREETS-TENANT-006](PREETS-TENANT-006.md) and
 [PREETS-INFRA-001](../../infrastructure/PREETS-INFRA-001.md).
 
 ## Description

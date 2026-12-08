@@ -25,8 +25,8 @@ retain [PREETS-TENANT-005](../tenant/PREETS-TENANT-005.md)’s HTTP 404 outcome.
 to a resolved request tenant differing from the authenticated session tenant, not an invalid tenant host.
 OIDC configuration follows [PREETS-SECURITY-001](../security/PREETS-SECURITY-001.md): tenant files contain
 non-secret integration settings and lookup keys only; credentials resolve separately on the server.
-Diagnostic access remains subject to [PREETS-TENANT-006](../tenant/PREETS-TENANT-006.md) and
-[PREETS-INFRA-001](../infrastructure/PREETS-INFRA-001.md). Maintainer direction on 2026-10-12 exempts all
+`/_test` access remains subject to [PREETS-INFRA-001](../infrastructure/PREETS-INFRA-001.md); the tenant diagnostic
+route's requirement, PREETS-TENANT-006, was retired on 2026-12-08. Maintainer direction on 2026-10-12 exempts all
 `/_test` routes from authentication and confirms that the diagnostic endpoint does not create an application
 session, as recorded in [PREETS-SESSION-001](../session/PREETS-SESSION-001.md). This refinement awaits Git/PR approval;
 the separate tenant, configuration-safety, and production-ingress obligations remain intact.

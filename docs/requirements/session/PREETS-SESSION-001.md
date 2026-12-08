@@ -49,9 +49,9 @@ and sign-in failures must be explainable without authenticated access.
    separate recovery page or a particular rendering mechanism. The callback must still validate
    authentication before establishing an authenticated session under PREETS-SESSION-003.
    Static assets needed to display unauthenticated pages may load without a session only when they contain
-   no protected information. `GET /_test/tenant-config` does not create an application session.
+   no protected information. A request to a `/_test` route does not create an application session.
    These exceptions do not bypass tenant resolution, the non-secret configuration requirement, or production
-   ingress blocking under PREETS-TENANT-006, PREETS-SECURITY-001, and PREETS-INFRA-001.
+   ingress blocking under PREETS-TENANT-003, PREETS-SECURITY-001, and PREETS-INFRA-001.
 3. Adding an application resource leaves it protected unless it is explicitly designated public.
 
 ## Open questions
@@ -64,7 +64,7 @@ mechanism that protects every in-scope entry point by default; this contract doe
 HTTP/application checks of frontend pages, route handlers, and Server Actions, including direct requests
 and `/`, plus route-policy inspection, establish default enforcement and public exceptions; browser Gherkin
 establishes the protected navigation outcome. A finite route sample alone cannot establish the default for new routes. Application-boundary HTTP evidence
-must demonstrate that `/_test` routes do not require authentication and that a diagnostic request without a
+must demonstrate that `/_test` routes do not require authentication and that a `/_test` request without a
 session does not create one. HTTP/application evidence must also establish unauthenticated callback reachability
 and sign-in error presentation, while failed or rejected callbacks do not establish authenticated access.
 Application/resource-content assessment must demonstrate that publicly accessible assets needed for these
