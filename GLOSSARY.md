@@ -84,7 +84,7 @@ operator can change it while the process runs. It is not the system configuratio
 **Configuration cache**:
 The store, shared by every container of a deployment, that keeps tenant configuration by tenant alias once a container
 has read it from a valid tenant file. Each **cached configuration** lasts one cache lifetime from when its tenant file
-was read, however late it was cached; using it doesn't extend that.
+was read, counted from when the read began, however late it was cached; using it doesn't extend that.
 _Avoid_: Tenant cache, config cache
 
 **Cache lifetime**:

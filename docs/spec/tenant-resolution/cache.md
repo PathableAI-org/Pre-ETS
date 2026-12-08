@@ -48,7 +48,7 @@ module cache {
   type OwedWrite = { key: str, entry: CachedConfiguration }
   type Owed = NothingOwed | Owes(OwedWrite)
   type Event = NoEvent | ServedFromCache | ServedSuperseded | ServedDuringOutage | Failed | LateWriteAfterEdit
-    | ResolvedAfterFailure | UsedCopyAfterEdit | ServedWhileFileBroken
+    | ResolvedAfterFailure | UsedCopyAfterEdit | ServedWhileFileBroken | ResolvedLongAfterEdit
   type Observed = {
     otherTenant: bool, secondConfiguration: bool, staleConfiguration: bool, failureOnGoodFile: bool,
     failureWhileCached: bool,
@@ -157,7 +157,9 @@ use, so that last flag guards against a design that resolves a request again (SP
         or (firstUsed.get(r) != NoCopy and firstUsed.get(r) != Holds(c)),
       // SPEC-TENANT-020
       staleConfiguration: observed.staleConfiguration or (copy.get(r) == NoCopy and stale(c)),
-      lastEvent: event,
+      lastEvent: if (event == NoEvent and copy.get(r) == NoCopy and supersededAge.keys().exists(o => o.alias == c.alias and stale(o)))
+        ResolvedLongAfterEdit
+      else event,
     },
     selectedAlias' = selectedAlias,
   }
@@ -184,7 +186,9 @@ use, so that last flag guards against a design that resolves a request again (SP
 A step uses the request's copy when it has one (SPEC-TENANT-019). Otherwise it reads the cache: a configuration found
 there is used, and a failure found there ends the request. On a miss or a read error it reads the tenant file: a good
 file gives the copy and owes the cache a write, and a missing or broken one ends the request as a failure. A request
-that could not read the cache owes it no write. A request reads the cache under its selected alias.
+that could not read the cache owes it no write. The model takes each read of a tenant file as one instant; a real
+read's age counts from no later than when the read begins, so a read that returns the file from before an edit is
+never younger than that edit (SPEC-TENANT-020). A request reads the cache under its selected alias.
 
 ```quint tenant-resolution/cache.qnt +=
 action useConfiguration(r: int): bool = all {
@@ -375,7 +379,7 @@ invariant cachedConfigurationIsUsed = not(observed.failureWhileCached)
 Each observation is a state some trace must reach, so the invariants are not passing over states that never happen: a
 request served from the cache; one served, within its cache lifetime, a configuration an edit had superseded; a
 configuration written to the cache after an edit had superseded it; a request served from its file while the cache was
-unavailable; a request that failed; one that resolved from a tenant file after a request on that alias had failed; a
+unavailable; a request that resolved more than one cache lifetime after an edit; a request that failed; one that resolved from a tenant file after a request on that alias had failed; a
 step that used its request's copy after an edit; a request served from the cache while its tenant file was missing or
 broken; and two running requests holding two tenants' configurations.
 
@@ -386,6 +390,9 @@ broken; and two running requests holding two tenants' configurations.
   // SPEC-TENANT-020
   observation servedSupersededWithinLifetime = observed.lastEvent == ServedSuperseded
 
+  // SPEC-TENANT-020: a request resolved more than one cache lifetime after an edit to its tenant's file.
+  observation resolvedLongAfterEdit = observed.lastEvent == ResolvedLongAfterEdit
+
   // SPEC-TENANT-020: a request read its file before an edit and its cache write landed after it.
   observation lateWriteAfterEdit = observed.lastEvent == LateWriteAfterEdit
 
@@ -393,7 +400,7 @@ broken; and two running requests holding two tenants' configurations.
   observation servedDuringOutage = observed.lastEvent == ServedDuringOutage
 
   // SPEC-TENANT-021, SPEC-TENANT-031
-  observation failedOnBrokenFile = observed.lastEvent == Failed
+  observation failedOnMissingOrBrokenFile = observed.lastEvent == Failed
 
   // SPEC-TENANT-021: a tenant file fixed after a failure resolves the next request that reads it.
   observation resolvedAfterFailure = observed.lastEvent == ResolvedAfterFailure

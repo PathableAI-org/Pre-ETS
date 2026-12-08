@@ -142,6 +142,8 @@ fact configurationHandedOver {
   all r: Request | r.configuration = (hasValidFile[r] => selectedFile[r].holds else none)
 }
 
+-- A modeling device, not a constraint of the design: two tenant files may hold identical configuration, and this
+-- fact lets the checks tell which file a request's configuration came from.
 fact eachConfigurationOneFile { all disj f, g: WellFormedFile | f.holds != g.holds }
 ```
 
@@ -316,16 +318,15 @@ run hostAliasWithoutFileIsNotFound {
 } for 3
 ```
 
-Each configuration-failure row is reachable on its own: an outage, an unreadable file and a malformed file in host
-mode, and an outage and a missing static alias file in static mode.
+Each configuration-failure row is reachable on its own: an outage, an unreadable file and a malformed file, and an outage and a missing static alias file in static mode.
 
 ```alloy
--- SPEC-TENANT-011, SPEC-TENANT-032, SPEC-TENANT-022
+-- SPEC-TENANT-011, SPEC-TENANT-022
 run unreadableFileIsFailure {
   Deployment.directory = Usable
   some r: Request | selectedFile[r] in UnreadableFile and some selectedFile[r] and ConfigurationFailure in r.outcome
 } for 3
--- SPEC-TENANT-011, SPEC-TENANT-032
+-- SPEC-TENANT-011
 run malformedFileIsFailure {
   Deployment.mode = HostMode and Deployment.directory = Usable
   some r: Request | selectedFile[r] in MalformedFile and some selectedFile[r] and ConfigurationFailure in r.outcome

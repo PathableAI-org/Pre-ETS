@@ -29,7 +29,7 @@ distinguish file failures.
 
 An operator edits a tenant file without restarting any container. Parsed tenant configuration is cached and shared by
 every container of a deployment, and a cached configuration expires one tenant configuration cache lifetime after its
-tenant file was read, however late it was cached; using it never extends that. An edit therefore reaches every request
+tenant file was read, counted from when the read began, however late it was cached; using it never extends that. An edit therefore reaches every request
 that starts more than one cache lifetime after it. Only parsed configuration is cached, so the failure outcomes above
 apply to a request that finds no cached configuration for its selected alias, and a tenant file that is added or fixed
 takes effect for the next such request. Within one request, every tenant-dependent step uses the same configuration,
@@ -65,7 +65,9 @@ request. A request that mixed two versions of a configuration could act on setti
   tenant files without a restart, applied within a configurable cache lifetime of 30 minutes by default; cache only
   parsed configuration, shared by every container of a deployment; and keep one configuration for the whole of a
   request.
-  They qualify the file failure outcomes of AC2 and AC4 to AC6 by whether a cached configuration remains.
+  They qualify the file failure outcomes of AC2 and AC4 to AC6 by whether a cached configuration remains. A cached
+  configuration's lifetime counts from when the read of its tenant file began, so a read that overlaps an edit can't
+  keep the old configuration longer than one cache lifetime after the edit.
 
 ## Acceptance criteria
 
@@ -84,7 +86,8 @@ request. A request that mixed two versions of a configuration could act on setti
    both modes. Invalid JSON and schema-invalid configuration are malformed files; directory failures follow AC2.
 7. Editing a tenant file needs no container restart: every request that starts more than one tenant configuration cache
    lifetime after the edit receives the edited file's outcome and configuration. A cached configuration expires one
-   cache lifetime after its tenant file was read, however late it was cached; using it does not extend that.
+   cache lifetime after its tenant file was read, counted from when the read began, however late it was cached; using
+   it does not extend that.
 8. Every tenant-dependent step of one request uses the same configuration, including when the selected file is
    edited, removed or broken, or the directory becomes unusable, during the request.
 9. Only parsed configuration is cached. The failure outcomes of AC2 and AC4 to AC6 apply to a request that finds no
