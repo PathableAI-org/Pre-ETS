@@ -23,11 +23,11 @@ selected alias, resolved tenant or started deployment, means what the stage that
 | Select tenant                 | Raw request                | Selected alias             |
 | Take tenant configuration     | Selected alias             | Resolved tenant            |
 
-- **Validate system configuration** applies the rule SPEC-TENANT-026, and the deployment stops there when the system
+- **Validate system configuration** applies the rule SPEC-TENANT-025, and the deployment stops there when the system
   configuration is invalid.
 - **Start deployment** starts serving only with valid system configuration, so a deployment with invalid settings
   never takes traffic and the deployment it would replace keeps serving.
-- **Select tenant** selects the tenant alias (SPEC-TENANT-025, SPEC-TENANT-002), or ends the request as tenant not
+- **Select tenant** selects the tenant alias (SPEC-TENANT-024, SPEC-TENANT-002), or ends the request as tenant not
   found.
 - **Take tenant configuration** takes the selected alias's tenant configuration from the configuration cache, or
   reads its tenant file when no cached configuration remains, as

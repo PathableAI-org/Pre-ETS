@@ -2,7 +2,7 @@
 
 Requests run at the same time as each other and as operators editing tenant files. Each request takes its tenant
 configuration from its own copy, then the configuration cache, then its tenant file. This file models those three
-places over time and checks SPEC-TENANT-018 to 021 and 033, from the [claim map](README.md#claim-map), across every
+places over time and checks SPEC-TENANT-018 to 021, 031 and 033, from the [claim map](README.md#claim-map), across every
 interleaving within its bounds.
 
 ## What the model holds
@@ -48,9 +48,10 @@ module cache {
   type OwedWrite = { key: str, entry: CachedConfiguration }
   type Owed = NothingOwed | Owes(OwedWrite)
   type Event = NoEvent | ServedFromCache | ServedSuperseded | ServedDuringOutage | Failed | LateWriteAfterEdit
-    | ResolvedAfterFailure | UsedCopyAfterEdit
+    | ResolvedAfterFailure | UsedCopyAfterEdit | ServedWhileFileBroken
   type Observed = {
     otherTenant: bool, secondConfiguration: bool, staleConfiguration: bool, failureOnGoodFile: bool,
+    failureWhileCached: bool,
     failedAliases: Set[str], lastEvent: Event,
   }
 ```
@@ -58,8 +59,7 @@ module cache {
 The state is the tenant files, the configuration cache and whether it is available, and each request's selected alias
 and copy. A request with no selected alias is waiting to start. A request that read its tenant file may still owe the
 cache a write, which it can make at any later step, even after it ends, as a write the request does not wait for
-would. A cache entry can hold a failure as well as a configuration, so a design that cached failures could be written here; this one
-never writes one (SPEC-TENANT-021).
+would. A cache entry can hold a failure as well as a configuration; this design never writes one (SPEC-TENANT-021).
 
 The rest observes and never steers. `supersededAge` records how long ago each configuration stopped being its file's
 content, and `firstUsed` the configuration each request's first step used. `observed` holds a flag for each claim,
@@ -87,6 +87,7 @@ set by any step that breaks it, the aliases on which a request has failed, and t
     firstUsed' = Requests.mapBy(_ => NoCopy),
     observed' = {
       otherTenant: false, secondConfiguration: false, staleConfiguration: false, failureOnGoodFile: false,
+      failureWhileCached: false,
       failedAliases: Set(), lastEvent: NoEvent,
     },
   }
@@ -129,13 +130,18 @@ longer than one cache lifetime after the edit (SPEC-TENANT-020).
   def stale(c: TenantConfiguration): bool = superseded(c) and supersededAge.get(c) > CacheLifetime
 
   def isGood(f: TenantFile): bool = match f { | Good(_) => true | _ => false }
+
+  def liveEntry(a: str): bool = cacheAvailable and configurationCache.keys().contains(a)
+    and match configurationCache.get(a) { | Cached(e) => e.readAge < CacheLifetime | CachedFailure => false }
 ```
 
 Every tenant-dependent step of a running request uses its tenant configuration, and a request may take any number of
 them. `use` is one step that uses configuration `c`, and records whether it broke SPEC-TENANT-018, 019 or 020: a
 configuration of another alias, one other than the request's first, or, when the request resolves, one superseded more
-than one cache lifetime ago. `endInFailure` ends a request as a failure and records whether its tenant file was good,
-and whether the request had already used a configuration, which also breaks SPEC-TENANT-019.
+than one cache lifetime ago. `endInFailure` ends a request as a failure and records whether its tenant file was good
+(SPEC-TENANT-031), whether the cache held a configuration of its alias within its lifetime (SPEC-TENANT-033), and
+whether the request had already used a configuration. This design reaches `endInFailure` only before a request's first
+use, so that last flag guards against a design that resolves a request again (SPEC-TENANT-019).
 
 ```quint tenant-resolution/cache.qnt +=
   action use(r: int, c: TenantConfiguration, owed: Owed, event: Event): bool = all {
@@ -165,6 +171,8 @@ and whether the request had already used a configuration, which also breaks SPEC
       // SPEC-TENANT-019: a request that has used a configuration never ends in failure.
       secondConfiguration: observed.secondConfiguration or firstUsed.get(r) != NoCopy,
       // SPEC-TENANT-033
+      failureWhileCached: observed.failureWhileCached or liveEntry(selectedAlias.get(r)),
+      // SPEC-TENANT-031
       failureOnGoodFile: observed.failureOnGoodFile or isGood(tenantFiles.get(selectedAlias.get(r))),
       failedAliases: observed.failedAliases.union(Set(selectedAlias.get(r))),
       lastEvent: Failed,
@@ -185,7 +193,10 @@ action useConfiguration(r: int): bool = all {
   match copy.get(r) {
     | Holds(c) => use(r, c, owedWrite.get(r), if (tenantFiles.get(a) != Good(c.version)) UsedCopyAfterEdit else NoEvent)
     | NoCopy => match cacheRead(a) {
-        | Hit(c) => use(r, c, NothingOwed, if (superseded(c)) ServedSuperseded else ServedFromCache)
+        | Hit(c) => use(r, c, NothingOwed,
+            if (not(isGood(tenantFiles.get(a)))) ServedWhileFileBroken
+            else if (superseded(c)) ServedSuperseded
+            else ServedFromCache)
         | HitFailure => endInFailure(r)
         | _ => match tenantFiles.get(a) {
             | Good(v) => use(
@@ -309,31 +320,26 @@ every read and every edit by one, up to the cap.
 
 Each flag invariant says that no step ever broke its claim; `use` and `endInFailure` say what each flag records.
 
-SPEC-TENANT-018: no step used a configuration whose alias is not the request's selected alias.
-
 ```quint tenant-resolution/cache.qnt +=
 // SPEC-TENANT-018
 invariant ownTenantOnly = not(observed.otherTenant)
 ```
-
-SPEC-TENANT-019: no step of a request used a configuration other than the one its first step used.
 
 ```quint tenant-resolution/cache.qnt +=
 // SPEC-TENANT-019
 invariant oneConfigurationPerRequest = not(observed.secondConfiguration)
 ```
 
-SPEC-TENANT-020: no request resolved, more than one cache lifetime after an edit, with the configuration that edit
-superseded.
+`stale` is a configuration superseded more than one cache lifetime ago, and only a request's first use is checked
+against it, since later uses take the request's own copy (SPEC-TENANT-019).
 
 ```quint tenant-resolution/cache.qnt +=
 // SPEC-TENANT-020
 invariant editReachesLaterRequests = not(observed.staleConfiguration)
 ```
 
-SPEC-TENANT-021: every cache entry is a configuration, never a failure, so no request finds a failure that an earlier
-request met; and each is the configuration of the tenant file named for its key, at a version that file has held, so
-no default or another tenant's configuration stands in for it.
+An entry is checked against the file named for its key and the versions that file has held, so a failure, a default
+or another tenant's configuration under a key breaks this check.
 
 ```quint tenant-resolution/cache.qnt +=
 // SPEC-TENANT-021
@@ -348,12 +354,20 @@ invariant cacheHoldsOnlyConfiguration =
   configurationCache.keys().forall(a => readFromValidFile(a, configurationCache.get(a)))
 ```
 
-SPEC-TENANT-033: no request failed while its tenant file was good. A cache read that fails is where an unavailable
-cache could end a request, and a request that met one reads its file instead.
+A good file here is a valid tenant file, since every directory failure is folded into a broken file. A cache read that
+fails is where an unavailable cache could end a request.
+
+```quint tenant-resolution/cache.qnt +=
+// SPEC-TENANT-031
+invariant validFileNeverFails = not(observed.failureOnGoodFile)
+```
+
+A configuration within its lifetime is live while the cache is available; a request that can't read the cache has not
+found it.
 
 ```quint tenant-resolution/cache.qnt +=
 // SPEC-TENANT-033
-invariant validFileNeverFails = not(observed.failureOnGoodFile)
+invariant cachedConfigurationIsUsed = not(observed.failureWhileCached)
 ```
 
 ## Witnesses
@@ -362,7 +376,8 @@ Each observation is a state some trace must reach, so the invariants are not pas
 request served from the cache; one served, within its cache lifetime, a configuration an edit had superseded; a
 configuration written to the cache after an edit had superseded it; a request served from its file while the cache was
 unavailable; a request that failed; one that resolved from a tenant file after a request on that alias had failed; a
-step that used its request's copy after an edit; and two running requests holding two tenants' configurations.
+step that used its request's copy after an edit; a request served from the cache while its tenant file was missing or
+broken; and two running requests holding two tenants' configurations.
 
 ```quint tenant-resolution/cache.qnt +=
   // SPEC-TENANT-018, SPEC-TENANT-020
@@ -374,14 +389,17 @@ step that used its request's copy after an edit; and two running requests holdin
   // SPEC-TENANT-020: a request read its file before an edit and its cache write landed after it.
   observation lateWriteAfterEdit = observed.lastEvent == LateWriteAfterEdit
 
-  // SPEC-TENANT-033
+  // SPEC-TENANT-031
   observation servedDuringOutage = observed.lastEvent == ServedDuringOutage
 
-  // SPEC-TENANT-021, SPEC-TENANT-033
+  // SPEC-TENANT-021, SPEC-TENANT-031
   observation failedOnBrokenFile = observed.lastEvent == Failed
 
   // SPEC-TENANT-021: a tenant file fixed after a failure resolves the next request that reads it.
   observation resolvedAfterFailure = observed.lastEvent == ResolvedAfterFailure
+
+  // SPEC-TENANT-033
+  observation servedWhileFileBroken = observed.lastEvent == ServedWhileFileBroken
 
   // SPEC-TENANT-019: a request kept its configuration after an edit.
   observation usedCopyAfterEdit = observed.lastEvent == UsedCopyAfterEdit

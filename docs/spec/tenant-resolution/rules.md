@@ -11,15 +11,15 @@ the same name, and which select no alias.
 
 ### Properties
 
-SPEC-TENANT-025, 031 and 032 follow from these properties together:
+SPEC-TENANT-024, 029 and 030 follow from these properties together:
 
 - Two request hosts that differ only in letter case select the same alias, or both select none.
 - A request host with one final dot selects the same alias as the same host without it.
 - A port is well-formed when it is empty or digits with a value from 0 to 65535, following URL rules; an empty port is
   no port, and leading zeros don't change its value. A request host with a well-formed port selects the same alias as
   the same host without it.
-- A host that is one hostname label, a dot and the base hostname selects that label, lowercased, and no other host
-  selects an alias.
+- After removing one final dot and a well-formed port, a host that is one hostname label, a dot and the base hostname
+  selects that label, lowercased, and no other host selects an alias.
 - The selected alias is always lowercase and always a hostname label.
 - A bare base hostname, a host with more than one label in front of the base hostname, a host that ends in another
   hostname, and a host with a path, credentials, a port that is not digits or an out-of-range port select no alias.
@@ -65,10 +65,10 @@ The base hostname is `example.test`, and the static alias is `springfield` in st
 
 ### Properties
 
-SPEC-TENANT-026 uses these definitions and properties:
+SPEC-TENANT-025 uses these definitions and properties:
 
 - A base hostname is a hostname, as the glossary defines it. One label is enough: `localhost` is a valid base
-  hostname, as local development's `springfield.localhost` needs. Letter case doesn't matter, because SPEC-TENANT-025
+  hostname, as local development's `springfield.localhost` needs. Letter case doesn't matter, because SPEC-TENANT-024
   compares hosts ignoring it.
 - Every mode requires a known resolution mode and a configuration directory; host mode also requires a base
   hostname, and static mode a static alias. The cache lifetime is never required.
@@ -103,7 +103,7 @@ SPEC-TENANT-026 uses these definitions and properties:
 
 ### Properties
 
-SPEC-TENANT-024 follows from these properties:
+SPEC-TENANT-023 follows from these properties:
 
 - The cache lifetime is optional in every resolution mode and is 30 minutes when it is not named.
 - A named cache lifetime must be a positive duration: zero would cache nothing, and a negative or unreadable one has
