@@ -21,16 +21,18 @@ selected alias, resolved tenant or started deployment, means what the stage that
 | Start deployment              | Valid system configuration | Started deployment         |
 | Receive request               | Started deployment         | Raw request                |
 | Select tenant                 | Raw request                | Selected alias             |
-| Read tenant file              | Selected alias             | Resolved tenant            |
+| Take tenant configuration     | Selected alias             | Resolved tenant            |
 
-- **Validate system configuration** applies the rule SPEC-TENANT-020, and the deployment stops there when the system
+- **Validate system configuration** applies the rules SPEC-TENANT-020 and 027, and the deployment stops there when the system
   configuration is invalid.
 - **Start deployment** starts serving only with valid system configuration, so a deployment with invalid settings
   never takes traffic and the deployment it would replace keeps serving.
 - **Select tenant** selects the tenant alias (SPEC-TENANT-019, SPEC-TENANT-024, SPEC-TENANT-025, SPEC-TENANT-002), or ends the request as tenant not
   found.
-- **Read tenant file** reads the selected alias's tenant file, and gives a resolved tenant or ends the request as tenant
-  not found or configuration failure, as the outcome table in
+- **Take tenant configuration** takes the selected alias's tenant configuration from the configuration cache, or
+  reads its tenant file when no cached configuration remains, as
+  [tenant-resolution/cache.md](tenant-resolution/cache.md) says. It gives a resolved tenant or ends the request as
+  tenant not found or configuration failure, as the outcome table in
   [tenant-resolution/outcomes.md](tenant-resolution/outcomes.md) says.
 
 | Handler                                   | Accepts         |
@@ -51,7 +53,7 @@ one sig ValidateSystemConfiguration extends Stage {} { needs = SystemConfigurati
 one sig StartDeployment extends Stage {} { needs = ValidSystemConfiguration and gives = StartedDeployment }
 one sig ReceiveRequest extends Stage {} { needs = StartedDeployment and gives = RawRequest }
 one sig SelectTenant extends Stage {} { needs = RawRequest and gives = SelectedAlias }
-one sig ReadTenantFile extends Stage {} { needs = SelectedAlias and gives = ResolvedTenant }
+one sig TakeTenantConfiguration extends Stage {} { needs = SelectedAlias and gives = ResolvedTenant }
 
 abstract sig Handler { accepts: one Evidence }
 abstract sig TenantDependent, TenantIndependent extends Handler {}
@@ -103,8 +105,8 @@ check servedOnlyAfterStart
 ```
 
 SPEC-PIPE-002: `SelectedAlias.*flow` is everything tenant resolution leads to, so a started deployment must not be in
-it. A stage before start that needed a selected alias or a resolved tenant, such as one reading tenant files, would put
-it there.
+it. A stage before start that needed a selected alias or a resolved tenant, such as one taking tenant configuration,
+would put it there.
 
 ```alloy
 -- SPEC-PIPE-002
