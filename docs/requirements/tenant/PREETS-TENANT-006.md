@@ -37,16 +37,19 @@ An independent comparison with the expected file can detect wrong-tenant configu
 - Decision: Maintainer decisions on 2026-12-07, made while specifying tenant resolution and tracked in
   [#644](https://github.com/PathableAI-org/Pre-ETS/issues/644), change the failure outcomes this route follows from
   PREETS-TENANT-004 and PREETS-TENANT-005.
+- Decision: Maintainer decisions on 2026-12-08, made while specifying tenant configuration caching, make this route's
+  configuration and failures follow the tenant configuration cache, which applies its outcomes to a request that finds no cached configuration for its selected alias (PREETS-TENANT-004 AC9).
 
 ## Acceptance criteria
 
 1. Successful `GET /_test/tenant-config` responses contain the complete parsed configuration selected by normal
-   request resolution, equal to the independently parsed expected `{alias}.json` file in `TENANT_CONFIG_DIR`.
+   request resolution, equal to the independently parsed expected `{alias}.json` file in `TENANT_CONFIG_DIR` once
+   that file has been unchanged for more than one tenant configuration cache lifetime (PREETS-TENANT-004 AC7).
 2. When host-based resolution is enabled, requests for two configured tenant hosts return their respective
    configurations rather than a separate lookup
    or fixture echo; interleaved requests do not substitute another tenant's configuration.
 3. With a usable static file, the endpoint returns `TENANT_STATIC_ALIAS`'s configuration regardless of Host.
-4. Hosts that select no alias, and missing tenant files in host mode with a usable directory, receive HTTP 404,
+4. Following PREETS-TENANT-004 AC9 for cached configuration, hosts that select no alias, and missing tenant files in host mode with a usable directory, receive HTTP 404,
    following PREETS-TENANT-005. Unreadable/malformed selected files in either mode, a parsed directory that does not
    exist, is not a directory, or is unreadable once an alias is selected, and a missing static file receive HTTP 500,
    following PREETS-TENANT-004.

@@ -13,7 +13,8 @@ classifications:
 In host mode, a tenant-dependent request whose host cannot yield an alias or whose alias is unknown must receive
 HTTP 404 Not Found without fallback tenant context or configuration. A host that cannot yield an alias receives HTTP
 404 even while the configuration directory is unusable, so a domain that doesn't exist always looks like one. An
-alias is unknown when the usable configuration directory has no tenant file for it; while the directory is unusable,
+alias is unknown when the usable configuration directory has no tenant file for it and no cached configuration
+remains for it under PREETS-TENANT-004; while the directory is unusable,
 whether the alias exists can't be known, and PREETS-TENANT-004's HTTP 500 applies. Invalid-tenant navigation must appear like
 ordinary navigation to a page that does not exist. These host-based rejection rules do not apply in static mode.
 
@@ -29,13 +30,15 @@ Invalid tenant navigation must look like an ordinary missing page and must not e
 - Decision: Maintainer decisions on 2026-12-07, made while specifying tenant resolution and tracked in
   [#644](https://github.com/PathableAI-org/Pre-ETS/issues/644), check the host before the configuration directory and make
   an unreadable or malformed selected file a configuration failure (HTTP 500) rather than a tenant not found.
+- Decision: Maintainer decisions on 2026-12-08, made while specifying tenant configuration caching, apply these
+  outcomes to a request that finds no cached configuration for its selected alias (PREETS-TENANT-004 AC9).
 
 ## Acceptance criteria
 
 1. A host that selects no alias under PREETS-TENANT-003 receives HTTP 404 for tenant-dependent requests, including
    while the configuration directory is unusable.
-2. With a usable configuration directory, a matching host whose alias has no tenant file receives HTTP 404 without
-   substituting a configured tenant.
+2. With a usable configuration directory and no cached configuration for its alias (PREETS-TENANT-004 AC9), a
+   matching host whose alias has no tenant file receives HTTP 404 without substituting a configured tenant.
 3. Both failures provide no successful tenant context or fallback configuration.
 4. Browser navigation for either failure presents the application's ordinary missing-page experience rather than
    an access-denied or tenant-resolution diagnostic page.
