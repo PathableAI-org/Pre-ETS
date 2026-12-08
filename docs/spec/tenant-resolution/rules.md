@@ -70,6 +70,8 @@ SPEC-TENANT-008 uses these definitions and properties:
 - Static mode never needs a base hostname, and host mode never needs a static alias. A static alias set in host mode,
   or a base hostname set in static mode, is ignored, whatever its value.
 - A static alias is never corrected: `Springfield` is refused, not lowercased.
+- The cache lifetime is optional in every resolution mode and is 30 minutes when it is not named. A named cache
+  lifetime must be a positive duration: zero would cache nothing, and a negative or unreadable one has no meaning.
 - What happens to invalid system configuration is SPEC-PIPE-001, in the [pipeline](../pipeline.md).
 
 ### Named examples
@@ -93,3 +95,14 @@ SPEC-TENANT-008 uses these definitions and properties:
 | none            | named                   | `example.test`      | `springfield`  | No     | A resolution mode must be named               |
 | `subdomain`     | named                   | `example.test`      | none           | No     | Not a known resolution mode                   |
 | Static          | named                   | none                | `north shore`  | No     | The static alias must be a valid tenant alias |
+
+The cache lifetime is independent of the resolution mode, so its examples take a configuration that is otherwise valid.
+
+| Cache lifetime | Valid? | Why                                     |
+| -------------- | ------ | --------------------------------------- |
+| none           | Yes    | Unnamed, it is 30 minutes               |
+| 30 minutes     | Yes    | The default, named                      |
+| 1 second       | Yes    | Any positive duration                   |
+| 0 seconds      | No     | A cached configuration would never last |
+| −5 minutes     | No     | A duration must be positive             |
+| `soon`         | No     | Not a duration                          |

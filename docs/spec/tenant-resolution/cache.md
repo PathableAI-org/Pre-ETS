@@ -32,7 +32,8 @@ module cache {
   type TenantConfiguration = { alias: str, version: int }
   type TenantFile = Missing | Broken | Good(int)
   type Copy = NoCopy | Holds(TenantConfiguration)
-  type CachedConfiguration = { configuration: TenantConfiguration, cachedAt: int }
+  type CachedConfiguration = { configuration: TenantConfiguration, readAt: int, cachedAt: int }
+  type Owed = NothingOwed | Owes(CachedConfiguration)
   type Phase = Waiting | Running | Ended
 ```
 
@@ -51,7 +52,7 @@ configuration stopped being its file's content, and the tenant file each failed 
   var phase: int -> Phase
   var selectedAlias: int -> str
   var copy: int -> Copy
-  var owedWrite: int -> Copy
+  var owedWrite: int -> Owed
 
   var used: int -> Set[TenantConfiguration]
   var resolvedAt: int -> int
@@ -66,7 +67,7 @@ configuration stopped being its file's content, and the tenant file each failed 
     phase' = Requests.mapBy(_ => Waiting),
     selectedAlias' = Requests.mapBy(_ => ""),
     copy' = Requests.mapBy(_ => NoCopy),
-    owedWrite' = Requests.mapBy(_ => NoCopy),
+    owedWrite' = Requests.mapBy(_ => NothingOwed),
     used' = Requests.mapBy(_ => Set()),
     resolvedAt' = Requests.mapBy(_ => -1),
     supersededAt' = Map(),
@@ -91,16 +92,18 @@ action start(r: int, a: str): bool = all {
 
 Every tenant-dependent step of a running request uses its tenant configuration, and a request may take any number of
 them. A step uses the request's copy when it has one (SPEC-TENANT-019). Otherwise it uses the cached configuration for
-the selected alias while that is within its cache lifetime and the cache is available. Otherwise it reads the tenant
-file: a good file gives the copy and owes the cache a write, and a missing or broken one ends the request as a failure.
-A request whose cache is unavailable owes no write. The cache is keyed by tenant alias, so a request only ever finds its
-own tenant's entry (SPEC-TENANT-018).
+the selected alias while that is within its cache lifetime and the cache is available. A cached configuration's lifetime
+counts from when its tenant file was read, not from when it was cached, so a write that lands late can't keep a
+configuration that an edit has since superseded for longer than one cache lifetime after the edit (SPEC-TENANT-020).
+Otherwise it reads the tenant file: a good file gives the copy and owes the cache a write, and a missing or broken one
+ends the request as a failure. A request whose cache is unavailable owes no write. The cache is keyed by tenant alias,
+so a request only ever finds its own tenant's entry (SPEC-TENANT-018).
 
 ```quint tenant-resolution/cache.qnt +=
   def fresh(a: str): bool =
-    cacheAvailable and configurationCache.keys().contains(a) and now < configurationCache.get(a).cachedAt + CacheLifetime
+    cacheAvailable and configurationCache.keys().contains(a) and now < configurationCache.get(a).readAt + CacheLifetime
 
-  action resolveWith(r: int, c: TenantConfiguration, owed: Copy): bool = all {
+  action resolveWith(r: int, c: TenantConfiguration, owed: Owed): bool = all {
     copy' = copy.set(r, Holds(c)),
     owedWrite' = owedWrite.set(r, owed),
     used' = used.set(r, used.get(r).union(Set(c))),
@@ -123,9 +126,11 @@ own tenant's entry (SPEC-TENANT-018).
           phase' = phase, copy' = copy, owedWrite' = owedWrite, resolvedAt' = resolvedAt, failedOn' = failedOn,
         }
       | NoCopy =>
-          if (fresh(a)) resolveWith(r, configurationCache.get(a).configuration, NoCopy)
+          if (fresh(a)) resolveWith(r, configurationCache.get(a).configuration, NothingOwed)
           else match tenantFiles.get(a) {
-            | Good(v) => resolveWith(r, { alias: a, version: v }, if (cacheAvailable) Holds({ alias: a, version: v }) else NoCopy)
+            | Good(v) => resolveWith(r, { alias: a, version: v }, 
+                          if (cacheAvailable) Owes({ configuration: { alias: a, version: v }, readAt: now, cachedAt: -1 })
+                          else NothingOwed)
             | Missing => endInFailure(r, Missing)
             | Broken => endInFailure(r, Broken)
           }
@@ -135,17 +140,21 @@ own tenant's entry (SPEC-TENANT-018).
   }
 ```
 
-An owed write puts the configuration the request read under its alias, cached now. A write while the cache is
+An owed write puts the configuration the request read under its alias, with the time its file was read. `cachedAt`
+records when the write landed; it observes and never steers. A write while the cache is
 unavailable is lost. A request ends when its work is done, whatever it still owes the cache.
 
 ```quint tenant-resolution/cache.qnt +=
   action writeCache(r: int): bool = all {
-    owedWrite.get(r) != NoCopy,
-    val c = match owedWrite.get(r) { | Holds(x) => x | NoCopy => { alias: "", version: 0 } }
+    owedWrite.get(r) != NothingOwed,
+    val e = match owedWrite.get(r) {
+      | Owes(x) => x
+      | NothingOwed => { configuration: { alias: "", version: 0 }, readAt: 0, cachedAt: 0 }
+    }
     all {
-      configurationCache' = if (cacheAvailable) configurationCache.put(c.alias, { configuration: c, cachedAt: now })
+      configurationCache' = if (cacheAvailable) configurationCache.put(e.configuration.alias, { ...e, cachedAt: now })
                             else configurationCache,
-      owedWrite' = owedWrite.set(r, NoCopy),
+      owedWrite' = owedWrite.set(r, NothingOwed),
     },
     now' = now, tenantFiles' = tenantFiles, cacheAvailable' = cacheAvailable, phase' = phase,
     selectedAlias' = selectedAlias, copy' = copy, used' = used, resolvedAt' = resolvedAt,
@@ -264,12 +273,17 @@ file while the cache was unavailable, a request that failed, and two tenants ser
 
 ```quint tenant-resolution/cache.qnt +=
   // SPEC-TENANT-018, SPEC-TENANT-020
-  observation servedFromCache = Requests.exists(r => used.get(r).size() == 1 and owedWrite.get(r) == NoCopy
+  observation servedFromCache = Requests.exists(r => used.get(r).size() == 1 and owedWrite.get(r) == NothingOwed
     and resolvedAt.get(r) >= 0 and configurationCache.keys().exists(k => used.get(r).contains(configurationCache.get(k).configuration)))
 
   // SPEC-TENANT-019, SPEC-TENANT-020
   observation servedSuperseded = Requests.exists(r => used.get(r).exists(c =>
     supersededAt.keys().contains(c) and resolvedAt.get(r) > supersededAt.get(c)))
+
+  // SPEC-TENANT-020: a request read its file before an edit and its cache write landed after it.
+  observation lateWriteAfterEdit = configurationCache.keys().exists(k =>
+    val e = configurationCache.get(k)
+    supersededAt.keys().contains(e.configuration) and e.cachedAt > supersededAt.get(e.configuration))
 
   // SPEC-TENANT-022
   observation servedDuringOutage = not(cacheAvailable) and Requests.exists(r => resolvedAt.get(r) == now)

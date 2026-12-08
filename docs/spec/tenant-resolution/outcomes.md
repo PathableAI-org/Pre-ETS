@@ -14,6 +14,10 @@ not. Each tenant file is named for one tenant alias, and the directory holds at 
 tenant file is unreadable, malformed, or readable, and a readable file holds one tenant configuration. A tenant exists exactly when its alias has a tenant file;
 there is no separate list of tenants.
 
+Every request here finds no cached configuration for its selected alias, so it reads the tenant files as they are.
+When a request does that is [cache.md](cache.md)'s question; a request that finds a cached configuration is resolved
+with it, and the claims about cached configuration are held there.
+
 How a request host selects an alias is the rule SPEC-TENANT-001 in [rules.md](rules.md). This model takes its result as
 given: each request carries the alias its host selects, or none.
 

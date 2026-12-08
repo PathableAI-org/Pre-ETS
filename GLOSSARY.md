@@ -84,8 +84,8 @@ configuration.
 
 **Configuration cache**:
 The store, shared by every container of a deployment, that keeps tenant configuration by tenant alias once a container
-has read it from a valid tenant file. Each **cached configuration** lasts one cache lifetime from when it was cached;
-using it doesn't extend that. It never holds a failure.
+has read it from a valid tenant file. Each **cached configuration** lasts one cache lifetime from when its tenant file
+was read, however late it was cached; using it doesn't extend that. It never holds a failure.
 _Avoid_: Tenant cache, config cache
 
 **Cache lifetime**:
