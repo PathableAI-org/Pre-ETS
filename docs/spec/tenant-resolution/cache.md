@@ -7,10 +7,13 @@ interleaving within its bounds.
 
 ## What the model holds
 
-The bounds are two tenant aliases, three requests, a cache lifetime of 2 ticks, and at most two versions of each tenant
-file. Three requests are enough for one to write an old configuration into the cache, a second to write the new one,
-and a third to read the cache afterwards. A request that ends can start again as a new request, so three are enough
-for any number of requests over time, three at a time.
+The bounds are two tenant aliases, two requests, a cache lifetime of 2 ticks, and at most two versions of a tenant file,
+with only springfield's file ever edited. A request that ends can start again as a new request, so two are enough for
+any number of requests over time, two at a time: one request can owe the cache an old configuration while the other
+reads the new one, writes it and starts again to read the cache. A third request at that moment would find the cache
+as it was before both writes, as a request that read earlier does. Two tenants are enough to tell one tenant's
+configuration from another's, and that needs no edits; every claim about edits is about one tenant's file, so one
+edited tenant is enough.
 
 Time is kept as ages, not clock times: how many ticks ago each cached or owed configuration's tenant file was read, and
 how many ticks ago each superseded configuration was superseded. The claims only ever ask whether an age is within one
@@ -29,7 +32,8 @@ request, and the cache is the one thing containers share. Any request may run on
 ```quint tenant-resolution/cache.qnt +=
 module cache {
   pure val Aliases: Set[str] = Set("springfield", "riverside")
-  pure val Requests: Set[int] = Set(1, 2, 3)
+  pure val Requests: Set[int] = Set(1, 2)
+  pure val EditedAliases: Set[str] = Set("springfield")
   pure val CacheLifetime: int = 2
   pure val LastVersion: int = 2
 
@@ -260,9 +264,10 @@ every read and every edit by one, up to the cap.
   action step = {
     nondet r = Requests.oneOf()
     nondet a = Aliases.oneOf()
+    nondet e = EditedAliases.oneOf()
     nondet f = Set(Missing, Broken, Good(1), Good(2)).oneOf()
     nondet b = Set(true, false).oneOf()
-    any { start(r, a), useConfiguration(r), writeCache(r), end(r), edit(a, f), setCacheAvailable(b), tick }
+    any { start(r, a), useConfiguration(r), writeCache(r), end(r), edit(e, f), setCacheAvailable(b), tick }
   }
 ```
 

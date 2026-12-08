@@ -41,9 +41,10 @@ while requests run.
   host selects as given.
 - **Alloy checks are exhaustive within scope 3.** outcomes.md says why three atoms hold every case its claims tell
   apart. The pipeline checks are over its fixed table.
-- **The cache model's bounds.** cache.md says why its constants suffice: two tenant aliases, three requests, a cache
-  lifetime of 2 ticks, a clock that stops at tick 6, and two versions of each tenant file. Its TLC check covers every
-  interleaving within them; its simulation is sampled.
+- **The cache model's bounds.** cache.md says why its constants suffice: two tenant aliases, two requests at a time, a
+  cache lifetime of 2 ticks, and two versions of springfield's tenant file, the only one edited. Its TLC check covers
+  every state within them, for any length of time; its simulation is sampled. Three requests at a time, or edits to
+  both tenants' files, are not checked exhaustively.
 - **Time is discrete in cache.md.** A tick stands for any span, so the bound SPEC-TENANT-020 checks is in whole cache
   lifetimes, and how a tenant file's read time is measured is for the code to keep.
 - **Outcomes are not responses.** The requirements own how each resolution outcome is answered; that is not checked
