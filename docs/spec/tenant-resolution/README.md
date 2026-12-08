@@ -48,7 +48,7 @@ while requests run.
   apart. Requests don't interact there, so each check runs with one request. The pipeline checks are over its fixed
   table.
 - **The cache model's bounds.** cache.md says why its constants suffice: two tenant aliases, two requests running or
-  owing the cache a write at a time, a cache lifetime of 1 tick, and two versions of springfield's tenant file, the only one edited. Its TLC check covers
+  owing the cache a write at a time, a cache lifetime of 2 ticks, and two versions of springfield's tenant file, the only one edited. Its TLC check covers
   every state within them, for any length of time; its simulation is sampled, 10,000 traces of up to 20 steps from
   seed 0x1. Three requests at a time, or edits to both tenants' files, are not checked.
 - **Time is discrete in cache.md.** A tick stands for any span, so the bound SPEC-TENANT-020 checks is in whole cache

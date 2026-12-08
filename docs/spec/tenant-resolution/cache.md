@@ -7,15 +7,15 @@ interleaving within its bounds.
 
 ## What the model holds
 
-The bounds are two tenant aliases, two requests, a cache lifetime of 1 tick, and at most two versions of a tenant file,
+The bounds are two tenant aliases, two requests, a cache lifetime of 2 ticks, and at most two versions of a tenant file,
 with only springfield's file ever edited. A request that ends can start again as a new request, so two are enough for
 any number of requests over time, two at a time: one request can owe the cache an old configuration while the other
 reads the new one, writes it and starts again to read the cache. A third request at that moment would find the cache
 as it was before both writes, as a request that read earlier does. Two tenants are enough to tell one tenant's
 configuration from another's, and that needs no edits; every claim about edits is about one tenant's file, so one
-edited tenant is enough. A cache lifetime of 1 tick is the smallest positive one: an entry serves requests through the
-tick its file was read in, so an edit can still fall between a read and a later request that finds the entry, and the
-next tick shows whether expiry is counted from the read.
+edited tenant is enough. A cache lifetime of 2 ticks is the smallest in which an entry can be served after the tick its
+file was read in. With 1, a design whose cache hits renew an entry's lifetime would behave exactly like one whose
+entries expire one lifetime after the read, so the check could not tell them apart.
 
 Time is kept as ages, not clock times: how many ticks ago each cached or owed configuration's tenant file was read, and
 how many ticks ago each superseded configuration was superseded. The claims only ever ask whether an age is within one
@@ -36,7 +36,7 @@ module cache {
   pure val Aliases: Set[str] = Set("springfield", "riverside")
   pure val Requests: Set[int] = Set(1, 2)
   pure val EditedAliases: Set[str] = Set("springfield")
-  pure val CacheLifetime: int = 1
+  pure val CacheLifetime: int = 2
   pure val LastVersion: int = 2
 
   type TenantConfiguration = { alias: str, version: int }
