@@ -67,6 +67,8 @@ SPEC-TENANT-026 uses these definitions and properties:
 - A base hostname is a hostname, as the glossary defines it. One label is enough: `localhost` is a valid base
   hostname, as local development's `springfield.localhost` needs. Letter case doesn't matter, because SPEC-TENANT-025
   compares hosts ignoring it.
+- Every mode requires a known resolution mode and a configuration directory; host mode also requires a base
+  hostname, and static mode a static alias. The cache lifetime is never required.
 - Static mode never needs a base hostname, and host mode never needs a static alias. A static alias set in host mode,
   or a base hostname set in static mode, is ignored, whatever its value.
 - A static alias is never corrected: `Springfield` is refused, not lowercased.

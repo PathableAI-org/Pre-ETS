@@ -134,7 +134,8 @@ longer than one cache lifetime after the edit (SPEC-TENANT-020).
 Every tenant-dependent step of a running request uses its tenant configuration, and a request may take any number of
 them. `use` is one step that uses configuration `c`, and records whether it broke SPEC-TENANT-018, 019 or 020: a
 configuration of another alias, one other than the request's first, or, when the request resolves, one superseded more
-than one cache lifetime ago. `endInFailure` ends a request as a failure and records whether its tenant file was good.
+than one cache lifetime ago. `endInFailure` ends a request as a failure and records whether its tenant file was good,
+and whether the request had already used a configuration, which also breaks SPEC-TENANT-019.
 
 ```quint tenant-resolution/cache.qnt +=
   action use(r: int, c: TenantConfiguration, owed: Owed, event: Event): bool = all {
@@ -161,6 +162,8 @@ than one cache lifetime ago. `endInFailure` ends a request as a failure and reco
     firstUsed' = firstUsed.set(r, NoCopy),
     observed' = {
       ...observed,
+      // SPEC-TENANT-019: a request that has used a configuration never ends in failure.
+      secondConfiguration: observed.secondConfiguration or firstUsed.get(r) != NoCopy,
       // SPEC-TENANT-022
       failureOnGoodFile: observed.failureOnGoodFile or isGood(tenantFiles.get(selectedAlias.get(r))),
       failedAliases: observed.failedAliases.union(Set(selectedAlias.get(r))),
@@ -329,12 +332,20 @@ invariant editReachesLaterRequests = not(observed.staleConfiguration)
 ```
 
 SPEC-TENANT-021: every cache entry is a configuration, never a failure, so no request finds a failure that an earlier
-request met.
+request met; and each is the configuration of the tenant file named for its key, at a version that file has held, so
+no default or another tenant's configuration stands in for it.
 
 ```quint tenant-resolution/cache.qnt +=
 // SPEC-TENANT-021
+def readFromValidFile(a: str, e: CacheEntry): bool = match e {
+  | CachedFailure => false
+  | Cached(x) => x.configuration.alias == a
+      and (tenantFiles.get(a) == Good(x.configuration.version) or superseded(x.configuration))
+}
+
+// SPEC-TENANT-021
 invariant cacheHoldsOnlyConfiguration =
-    configurationCache.keys().forall(a => configurationCache.get(a) != CachedFailure)
+  configurationCache.keys().forall(a => readFromValidFile(a, configurationCache.get(a)))
 ```
 
 SPEC-TENANT-022: no request failed while its tenant file was good. A cache read that fails is where an unavailable

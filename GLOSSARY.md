@@ -79,13 +79,12 @@ _Avoid_: Tenant record, config file
 
 **Tenant configuration**:
 One tenant's settings as read from its tenant file, such as its display name, identity provider and session policy. An
-operator can change it while the process runs; within one request it never changes. It is not the system
-configuration.
+operator can change it while the process runs. It is not the system configuration.
 
 **Configuration cache**:
 The store, shared by every container of a deployment, that keeps tenant configuration by tenant alias once a container
 has read it from a valid tenant file. Each **cached configuration** lasts one cache lifetime from when its tenant file
-was read, however late it was cached; using it doesn't extend that. It never holds a failure.
+was read, however late it was cached; using it doesn't extend that.
 _Avoid_: Tenant cache, config cache
 
 **Cache lifetime**:
