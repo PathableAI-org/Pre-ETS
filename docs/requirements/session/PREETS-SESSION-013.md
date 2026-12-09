@@ -58,6 +58,9 @@ Existing SSO alone provides weak evidence that the authorized user returned to a
   it cannot report a cancellation from the credential step. Cancellation there is evidenced by leaving the step
   unanswered while single sign-on is held, and a provider-reported cancellation from that step only by emulation.
   No behavior changes.
+- Decision: Maintainer direction on 2026-12-09, during review of the sign-in spec, adds AC6: sign-in only ever
+  returns the browser to a page on the tenant's own site, never to an address supplied from outside, so sign-in cannot
+  be used to send a user to another site.
 
 ## Acceptance criteria
 
@@ -71,6 +74,8 @@ Existing SSO alone provides weak evidence that the authorized user returned to a
    recognizing previous expiration is not a prerequisite for enforcing freshness.
 4. The IdP chooses the authentication mechanism; entering a password is not required by this contract.
 5. Cancelled, failed, or unconfirmed fresh authentication leaves protected access unavailable.
+6. Sign-in, whether it completes at the identity provider or finds a valid session to reuse, returns the browser only
+   to a page on the resolved tenant's own site; any other requested destination is replaced by the tenant's home page.
 
 ## Open questions
 

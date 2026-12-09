@@ -138,6 +138,19 @@ Authentication the identity provider performed for this sign-in transaction itse
 session it reused. It is confirmed only from the ID token's authentication time.
 _Avoid_: Reauthentication
 
+**Session identifier**:
+The value a browser presents to name its session. A new one is drawn for every session, so no two sessions ever
+share one.
+_Avoid_: Session ID, session cookie
+
+**Login action**:
+The control on a page that explains a failed or ended sign-in, such as recovery content or the callback's denial
+page, which starts a new sign-in.
+
+**Origin**:
+The scheme, host and port a tenant's pages are served from. A path on the tenant's own origin never leads the browser
+to another site.
+
 **Signed-out page**:
 The public page a logout ends on, whether it ended a valid session or found none.
 
@@ -179,7 +192,8 @@ A user's request to end their session at once, wherever it is in use.
 _Avoid_: Sign-out
 
 **Ended session**:
-A session that has expired, because the shared clock reached its deadline, or that has been logged out.
+A session that has expired, because the shared clock reached its deadline, or that has been logged out, or that a
+callback ended when it established a new session for the same browser.
 
 **Resource**:
 Anything a request can ask Pre-ETS for: a page, an action or another endpoint. Every resource is **protected** unless

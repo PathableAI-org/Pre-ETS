@@ -5,7 +5,7 @@ title: Sign-in callback outcomes
 # Sign-in callback: does every callback get exactly one outcome, and establish a session only when it should?
 
 A callback brings the identity provider's answer to a sign-in transaction back to Pre-ETS. This file states the design
-as an outcome table and a response table, and checks SPEC-SESSION-021, 025 and 028 to 031, from the
+as an outcome table and a response table, and checks SPEC-SESSION-021, 025, 028 to 031 and 039, from the
 [claim map](README.md#claim-map), against them. The race between callbacks for one sign-in transaction is in
 [transactions.md](transactions.md); what an established callback sets is in [rules.md](rules.md).
 
@@ -67,7 +67,8 @@ This is the design. Each row has a condition and the outcome it gives.
   sign-in's state is unknown, so it is neither established nor told it was denied (row 0).
 - A sign-in transaction that is not live, or that began under another tenant, is denied before the identity
   provider's answer is read, since that answer belongs to no attempt this browser can complete here (row 1). Tenants
-  are compared by alias, never by tenant configuration.
+  are compared by alias, never by tenant configuration. A callback from another browser or tenant is denied before it
+  consumes the transaction, so the browser that started it can still complete it ([transactions.md](transactions.md)).
 - A cancellation, an error, a failed token check, or an authentication time that is missing or stale is denied: no
   fresh authentication was confirmed (row 2). Missing and stale are the same outcome; only the operators' diagnostics
   tell them apart.
@@ -108,13 +109,16 @@ fact outcomeTable { all c: Callback | c.outcome = tableOutcome[c] }
 An established callback sends the browser to its sign-in transaction's return page and establishes a session. A
 denied callback gets HTTP 401 with an explanation and a Login action, which starts a new sign-in transaction. An
 unavailable callback gets HTTP 500, as a request whose session the session store cannot answer for does in
-[session-admission](../session-admission/responses.md). Only an established callback writes a session.
+[session-admission](../session-admission/responses.md), with a Login action, since the user's way on is to sign in
+again. Only an established callback writes a session. An unavailable callback whose session write the store applied
+but did not answer has changed sessions all the same; that is the accepted limit in the [README](README.md#limits), and
+the table holds what the callback sets out to do.
 
 | Outcome     | Response         | Status   | Login action | Session change |
 | ----------- | ---------------- | -------- | ------------ | -------------- |
 | Established | Return page      | Redirect | No           | Establishes    |
 | Denied      | Denial page      | 401      | Yes          | None           |
-| Unavailable | Unavailable page | 500      | No           | None           |
+| Unavailable | Unavailable page | 500      | Yes          | None           |
 
 ```alloy
 abstract sig Status {}
@@ -129,7 +133,7 @@ one sig WithLogin, WithoutLogin extends LoginAction {}
 abstract sig Response { status: one Status, login: one LoginAction, change: one SessionChange }
 one sig ReturnPage extends Response {} { status = Redirect and login = WithoutLogin and change = Establishes }
 one sig DenialPage extends Response {} { status = Http401 and login = WithLogin and change = NoChange }
-one sig UnavailablePage extends Response {} { status = Http500 and login = WithoutLogin and change = NoChange }
+one sig UnavailablePage extends Response {} { status = Http500 and login = WithLogin and change = NoChange }
 
 one sig Answer { response: CallbackOutcome -> Response }
 
@@ -146,7 +150,7 @@ fact responseTable {
 Each check quantifies over every callback within scope, or every outcome. None of them names a row.
 
 SPEC-SESSION-029: `one c.outcome` holds only if exactly one row matches each callback, and every outcome has exactly
-one response. The checks of SPEC-SESSION-021, 025 and 028 rely on the first, since `not in` passes over a callback
+one response. The checks of SPEC-SESSION-021, 025, 028 and 039 rely on the first, since `not in` passes over a callback
 with no outcome, and those of 030 and 031 on the second.
 
 ```alloy
@@ -159,14 +163,20 @@ assert exactlyOneOutcome {
 check exactlyOneOutcome for 2
 ```
 
-SPEC-SESSION-021, in part: an established callback always had a live sign-in transaction to consume and fresh
-authentication confirmed. [pipeline.md](../pipeline.md) checks that no stage establishes a session without both.
+SPEC-SESSION-021, in part: an established callback always had a live sign-in transaction to consume, an
+authentication from the identity provider, an ID token that passed its checks and a fresh authentication time. The
+check names each of these rather than the predicate the table uses, so a table that let a cancellation, a failed
+token or a stale time through would fail it. [pipeline.md](../pipeline.md) checks that no stage establishes a session without both.
 
 ```alloy
 -- SPEC-SESSION-021
 assert establishedNeedsTransactionAndFreshness {
-  all c: Callback | Established in c.outcome
-    implies (c.transaction.state = Live and freshAuthenticationConfirmed[c])
+  all c: Callback | Established in c.outcome implies {
+    c.transaction.state = Live
+    c.answer = Authenticated
+    c.token = TokenValid
+    c.authenticationTime = TimeFresh
+  }
 }
 -- SPEC-SESSION-021
 check establishedNeedsTransactionAndFreshness for 2
@@ -184,17 +194,29 @@ assert otherTenantNeverEstablished {
 check otherTenantNeverEstablished for 2
 ```
 
-SPEC-SESSION-028: a sign-in transaction started in another browser or past its lifetime never leads to an established
-callback, whatever the identity provider answered. [transactions.md](transactions.md) checks the race in which the
-lifetime passes while a callback is being served.
+SPEC-SESSION-028: a sign-in transaction started in another browser never leads to an established callback, whatever
+the identity provider answered. That such a callback leaves the transaction unconsumed is SPEC-SESSION-040, in
+[transactions.md](transactions.md), with the race in which a transaction's lifetime passes (SPEC-SESSION-038).
 
 ```alloy
 -- SPEC-SESSION-028
-assert foreignOrLapsedNeverEstablished {
-  all c: Callback | c.transaction.state in OtherBrowser + PastLifetime implies Established not in c.outcome
+assert otherBrowserNeverEstablished {
+  all c: Callback | c.transaction.state = OtherBrowser implies Established not in c.outcome
 }
 -- SPEC-SESSION-028
-check foreignOrLapsedNeverEstablished for 2
+check otherBrowserNeverEstablished for 2
+```
+
+SPEC-SESSION-039: an ID token that fails any of its checks never leads to an established callback, however fresh its
+authentication time. Which checks it must pass is listed in [rules.md](rules.md#confirming-fresh-authentication).
+
+```alloy
+-- SPEC-SESSION-039
+assert failedTokenNeverEstablished {
+  all c: Callback | c.token = TokenInvalid implies Established not in c.outcome
+}
+-- SPEC-SESSION-039
+check failedTokenNeverEstablished for 2
 ```
 
 SPEC-SESSION-030: the denied response has status 401, offers a Login action and changes no session.
@@ -210,7 +232,9 @@ assert deniedGets401AndLogin {
 check deniedGets401AndLogin for 2
 ```
 
-SPEC-SESSION-031: the unavailable response has status 500 and changes no session.
+SPEC-SESSION-031: the unavailable response has status 500 and sets out to change no session. The second check says
+which callbacks are unavailable: every one that a store or the identity provider did not answer, whatever else it
+carries, so a silent store is never reported to the user as a denial.
 
 ```alloy
 -- SPEC-SESSION-031
@@ -220,6 +244,13 @@ assert unavailableGets500 {
 }
 -- SPEC-SESSION-031
 check unavailableGets500 for 2
+
+-- SPEC-SESSION-031
+assert silenceIsUnavailable {
+  all c: Callback | c.reachability = SomeoneSilent implies Unavailable in c.outcome
+}
+-- SPEC-SESSION-031
+check silenceIsUnavailable for 2
 ```
 
 ## Scope
@@ -258,4 +289,15 @@ run otherBrowserDenied {
 
 -- SPEC-SESSION-031
 run unavailable { some c: Callback | Unavailable in c.outcome } for 2
+
+-- SPEC-SESSION-021, SPEC-SESSION-030
+run cancelledDenied {
+  some c: Callback | liveOwnTenant[c] and c.answer = Cancelled and Denied in c.outcome
+} for 2
+
+-- SPEC-SESSION-039
+run failedTokenWithFreshTimeDenied {
+  some c: Callback | liveOwnTenant[c] and c.answer = Authenticated and c.token = TokenInvalid
+    and c.authenticationTime = TimeFresh and Denied in c.outcome
+} for 2
 ```

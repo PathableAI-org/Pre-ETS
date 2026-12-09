@@ -62,7 +62,7 @@ established.
 | Assets, health checks                         | Raw request         | Public    |
 
 The first three rows' handlers are tenant-dependent; so is any data lookup, since the tenant decides which tenant's data
-it reads. Assets are the content-hashed build output. The third row's handlers are tenant-independent only while their
+it reads. Assets are the content-hashed build output. The last row's handlers are tenant-independent only while their
 behavior needs no tenant: one that varies by tenant moves to the second row. Any other framework request is a
 protected endpoint until it is designated public, and so takes an admitted session, and the tenant resolution that
 leads to it.

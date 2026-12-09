@@ -33,6 +33,11 @@ Session correctness must survive request routing between instances.
   renewed the session; the maintainer accepts that. Recovery once the storage answers again is not part of this
   decision.
 
+- Decision: Maintainer direction on 2026-12-09, during review of the sign-in spec, adds AC5: a sign-in callback that
+  the shared storage or the identity provider cannot answer is answered with HTTP 500 and a way to sign in again. A
+  session write the storage applied but whose answer was lost is accepted: the new session is unreachable, because no
+  browser holds its identifier, and expires at its idle deadline.
+
 ## Acceptance criteria
 
 1. Session state is held in distributed storage shared by application instances; requests can use that state
@@ -41,6 +46,8 @@ Session correctness must survive request routing between instances.
 3. An activity update or expiration enforced by one instance is honored by another; requests need not return to the previous instance.
 4. While the shared session storage cannot answer for a request's session, a request to a protected resource is
    answered with HTTP 500. It is not admitted, and a logout does not report success.
+5. While the shared session storage or the tenant's identity provider cannot answer for a sign-in callback, the
+   callback is answered with HTTP 500 and offers to sign in again; it does not report a successful sign-in.
 
 ## Open questions
 

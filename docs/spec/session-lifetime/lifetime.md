@@ -3,8 +3,9 @@
 Requests for one session can reach any container of a deployment, and containers act at the same time as each other,
 as the shared clock and as the session store, which can stop answering. This file models those actors and checks
 SPEC-SESSION-011, 012 and 018, from the [claim map](README.md#claim-map), and SPEC-SESSION-037, from the
-[sign-in claim map](../sign-in/README.md#claim-map), across every interleaving within its bounds. The other claims are rules for the code, in [rules.md](rules.md), or responses, in
-[session-admission](../session-admission/responses.md); this model follows them and checks none of them.
+[sign-in claim map](../sign-in/README.md#claim-map), across every interleaving within its bounds. The other claims are
+rules for the code, in [rules.md](rules.md), or responses, in [session-admission](../session-admission/responses.md);
+this model follows them and checks none of them.
 
 ## What the model holds
 
@@ -195,8 +196,8 @@ action write(c: int, answerLost: bool): bool = all {
 The container answers from the reply. A renewing request whose renewal was written is admitted; a logout gets the
 signed-out page when its write removed the record or its session was already not valid, as the
 [sign-in rules](../sign-in/rules.md#logout) say; a request the session store did not answer is session unavailable,
-admitted to nothing, and gets HTTP 500. Each claim's flag
-records a step that broke it, whichever step gave the reply.
+admitted to nothing, and gets HTTP 500. Each claim's flag records a step that broke it, whichever step gave the
+reply.
 
 ```quint session-lifetime/lifetime.qnt +=
 action respond(c: int): bool = all {
@@ -298,8 +299,8 @@ them can make an ended session's deadline lie ahead again.
 invariant endedNeverValidAgain = ended.forall(s => not(valid(s)))
 ```
 
-SPEC-SESSION-012, 018 and 037 are flags the container's answer sets. Every request here renews, so each flag is about
-a renewing request or a logout. A request is admitted under a session that had
+SPEC-SESSION-012, 018 and 037 are flags the container's answer sets. SPEC-SESSION-012 and 018 are about renewing
+requests, and 037 about logouts. A request is admitted under a session that had
 ended before the step that admitted it; a logout gets the signed-out page without the session store having answered
 that its session is no longer valid, or while its session is still valid; a request is admitted without the session store having
 answered the write that renewed its session.

@@ -44,7 +44,9 @@ since logouts race with renewals and the clock there.
   changes nothing because the write is conditional, and that is held by SPEC-SESSION-011's check, not 015's.
 - **Accepted:** a renewal the session store applied but whose answer was lost leaves the session renewed while the
   request gets HTTP 500 (PREETS-SESSION-006 AC4).
-- **Assumed, not modeled:** the shared clock is one clock, so skew between containers' clocks plays no part; a session
+- **Assumed, not modeled:** a callback that ends the session its request carried, under SPEC-SESSION-034 in
+  [sign-in](../sign-in/README.md), ends it with the same conditional write as a logout, so lifetime.md's logout stands
+  for it; the shared clock is one clock, so skew between containers' clocks plays no part; a session
   belongs to one user and one tenant, and admission compares that tenant (session-admission); every container uses the
   one session store, so a session established on one is found on another (PREETS-SESSION-006 AC1, AC2); a request's
   tenant configuration is the one tenant resolution gave it, which may lag an edit by up to one cache lifetime
