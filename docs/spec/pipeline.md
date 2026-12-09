@@ -38,7 +38,7 @@ established.
   tenant not found or configuration failure, as the outcome table in
   [tenant-resolution/outcomes.md](tenant-resolution/outcomes.md) says.
 - **Admit session** compares the request's session with its resolved tenant and gives an admitted session, an
-  authenticated user in that tenant, or ends the request as forbidden or unauthenticated, as the outcome table in
+  authenticated user in that tenant, or ends the request as forbidden, unauthenticated or session unavailable, as the outcome table in
   [session-admission/admission.md](session-admission/admission.md) says. It needs a resolved tenant, so a session
   never stands in for tenant resolution.
 

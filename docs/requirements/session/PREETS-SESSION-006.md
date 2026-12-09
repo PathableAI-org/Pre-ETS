@@ -27,6 +27,11 @@ Session correctness must survive request routing between instances.
   requirements will define additional session contents; value representation and capacity do not belong in
   this contract. This supersedes the earlier arbitrary application-value obligation while retaining
   cross-instance identity, activity, and expiration guarantees. The refinement is subject to Git/PR approval.
+- Decision: Maintainer direction on 2026-12-09, while specifying session lifetime, adds AC4: a request whose session
+  state the shared storage cannot answer for fails closed and is answered as an internal error (HTTP 500). It is never
+  admitted, and a logout never reports success. A renewal the storage applied but whose answer was lost may still have
+  renewed the session; the maintainer accepts that. Recovery once the storage answers again is not part of this
+  decision.
 
 ## Acceptance criteria
 
@@ -34,6 +39,8 @@ Session correctness must survive request routing between instances.
    through different instances without affinity to the instance that established it.
 2. A session established on one instance is recognized with the same user and tenant state on another instance.
 3. An activity update or expiration enforced by one instance is honored by another; requests need not return to the previous instance.
+4. While the shared session storage cannot answer for a request's session, a request to a protected resource is
+   answered with HTTP 500. It is not admitted, and a logout does not report success.
 
 ## Open questions
 
@@ -47,6 +54,8 @@ Multi-instance application evidence must establish shared session recognition an
 renewal, expiration, and protected access without affinity. Establish a session through one independently
 running application instance and use its identity through another; activity and expiration on one instance
 must be honored by another, including concurrent renewal/expiration conditions governed by PREETS-SESSION-008.
+With the shared storage made unable to answer while an instance keeps running, application evidence must show HTTP 500
+for protected requests and for logout, and that no such request is admitted.
 Same-process or test-owned maps do not establish distributed consistency. Additional application-value
 contents require their own requirements and evidence; no general-purpose serialization or capacity claim
 is established here.

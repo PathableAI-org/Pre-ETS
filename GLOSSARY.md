@@ -113,8 +113,43 @@ _Avoid_: Login flow, authentication flow
 
 **Session**:
 The application session one user holds after sign-in, bound to that user and to the tenant they signed in through. A
-session is valid until it expires or its record is gone; an expired or missing session is not one admission accepts.
+session is valid while the session store holds its record with a deadline still ahead on the shared clock; an ended
+or missing session is not one admission accepts.
 _Avoid_: Login, auth session, visit
+
+**Session store**:
+The store, shared by every container of a deployment, that holds each session's record: its user, tenant, deadline and
+warning lead. A container keeps no session of its own between requests.
+_Avoid_: Session cache
+
+**Shared clock**:
+The session store's clock. Every deadline, and whether a moment is before one, is judged on it, never on a container's
+or a browser's clock.
+
+**Idle timeout**:
+How long a session stays valid without a renewal, set in the tenant configuration in whole minutes.
+_Avoid_: Session timeout, TTL
+
+**Warning lead**:
+How many minutes before a session's deadline the expiration warning opens, set in the tenant configuration; 0 means no
+warning.
+
+**Deadline**:
+The moment on the shared clock at which a session expires unless a renewal moves it.
+_Avoid_: Expiry time, expiration
+
+**Renewal**:
+What admission does to an admitted request's session, unless the request is designated **non-renewing**, on an
+explicit list as public resources are: it moves the session's deadline and adopts the idle timeout and warning lead of
+the request's tenant configuration.
+_Avoid_: Refresh, touch, keep-alive
+
+**Logout**:
+A user's request to end their session at once, wherever it is in use.
+_Avoid_: Sign-out
+
+**Ended session**:
+A session that has expired, because the shared clock reached its deadline, or that has been logged out.
 
 **Resource**:
 Anything a request can ask Pre-ETS for: a page, an action or another endpoint. Every resource is **protected** unless
@@ -133,4 +168,5 @@ _Avoid_: Authorization, auth check, protection gate
 
 **Admission outcome**:
 How admission ends for one request: **admitted**, when the request runs as the session's user in the request's tenant;
-**forbidden**, when its valid session belongs to another tenant; or **unauthenticated**, when it has no valid session.
+**forbidden**, when its valid session belongs to another tenant; **unauthenticated**, when it has no valid session; or
+**session unavailable**, when the session store cannot answer for its session.
