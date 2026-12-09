@@ -36,7 +36,8 @@ Session correctness must survive request routing between instances.
 - Decision: Maintainer direction on 2026-12-09, during review of the sign-in spec, adds AC5: a sign-in callback that
   the shared storage or the identity provider cannot answer is answered with HTTP 500 and a way to sign in again. A
   session write the storage applied but whose answer was lost is accepted: the new session is unreachable, because no
-  browser holds its identifier, and expires at its idle deadline.
+  browser holds its identifier, and expires at its idle deadline, while the valid session the browser carried for
+  that tenant has ended, so the user signs in again.
 
 ## Acceptance criteria
 

@@ -42,17 +42,17 @@ the races between callbacks; these hold for one request at a time. Each claim's 
   time is no earlier than the sign-in transaction's start less 30 seconds and no later than the callback's moment on
   the shared clock plus 30 seconds. Both bounds are inclusive. An ID token with no authentication time is **missing**
   evidence; one outside the bounds is **stale** evidence. Both are denials, the same for the user.
-- SPEC-SESSION-024: the 30-second tolerance is one fixed value, the same for every tenant and identity provider, and allows for the
-  identity provider's clock differing from the shared clock.
-- SPEC-SESSION-024: the window is bound to the sign-in transaction the callback consumes, so an authentication time recent by the
-  callback's clock alone, but older than the transaction, is stale.
+- SPEC-SESSION-024: the 30-second tolerance is one fixed value, the same for every tenant and identity provider, and
+  allows for the identity provider's clock differing from the shared clock.
+- SPEC-SESSION-024: the window is bound to the sign-in transaction the callback consumes, so an authentication time
+  recent by the callback's clock alone, but older than the transaction, is stale.
 - SPEC-SESSION-039: before its authentication time is read, an ID token must pass every one of these checks, or the
   callback is denied: its signature verifies against the identity provider's keys; its issuer is the identity provider
   the sign-in transaction was started with; its audience is the identity provider's registration for that tenant; and
   its one-time value is the one the sign-in transaction holds.
-- SPEC-SESSION-024 and 039: an identity provider that never gives an authentication time, or always gives a stale one, fails every callback of
-  its tenant, with no setting that lets it through. Each callback is judged by itself; nothing remembers a tenant as
-  unsupported.
+- SPEC-SESSION-024 and 039: an identity provider that never gives an authentication time, or always gives a stale one,
+  fails every callback of its tenant, with no setting that lets it through. Each callback is judged by itself; nothing
+  remembers a tenant as unsupported.
 
 ### Named examples
 

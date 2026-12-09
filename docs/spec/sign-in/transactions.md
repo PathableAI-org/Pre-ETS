@@ -3,8 +3,10 @@
 A browser may present one callback twice, by a replay, a double submission or a retry after an error, and the copies
 can reach different containers at the same time, while the shared clock runs and the store that holds sign-in
 transactions and sessions stops answering or loses an answer. A callback may also come from another browser or reach
-another tenant, by mistake or by a stranger replaying it. This file models those actors and checks SPEC-SESSION-027,
-030, 038 and 040, from the [claim map](README.md#claim-map), across every interleaving within its bounds. Which
+another tenant, by mistake or by a stranger replaying it. This file models those actors and checks SPEC-SESSION-027
+and 038, from the [claim map](README.md#claim-map), across every interleaving within its bounds. That a foreign
+callback is matched and denied before consumption is SPEC-SESSION-040, held in [pipeline.md](../pipeline.md); this
+model follows it so that foreign callbacks are among the actors. Which
 answers confirm fresh authentication is in the outcome table of [callback.md](callback.md); this model takes that
 result as one choice.
 
@@ -42,7 +44,7 @@ module transactions {
   type Work = { phase: Phase, reply: Reply, foreign: bool, lapsedBefore: bool }
   type Event = NoEvent | Started | EstablishedSession | DeniedForeign | DeniedAfterRace | DeniedLapsed
     | DeniedUnconfirmed | AppliedUnanswered | AnsweredUnavailable
-  type Observed = { establishedLapsed: bool, foreignConsumed: bool, deniedWrote: bool, lastEvent: Event }
+  type Observed = { establishedLapsed: bool, lastEvent: Event }
 
   pure val NoWork: Work = { phase: Free, reply: NoReply, foreign: false, lapsedBefore: false }
 ```
@@ -50,8 +52,7 @@ module transactions {
 The state is the store's record of the sign-in transaction, whether the store answers, and each container's callback
 in flight. `started`, `lapsed` and `sessions` are history the model observes and never steers by: whether the
 transaction was started, whether its lifetime has passed, and how many sessions the store has written for it, counting
-those written without an answer. `observed` holds a flag for each of SPEC-SESSION-030, 038 and 040, and the last step
-worth witnessing.
+those written without an answer. `observed` holds a flag for SPEC-SESSION-038 and the last step worth witnessing.
 
 ```quint sign-in/transactions.qnt +=
   var transaction: Record
@@ -74,7 +75,7 @@ worth witnessing.
     started' = false,
     lapsed' = false,
     sessions' = 0,
-    observed' = { establishedLapsed: false, foreignConsumed: false, deniedWrote: false, lastEvent: NoEvent },
+    observed' = { establishedLapsed: false, lastEvent: NoEvent },
   }
 ```
 
@@ -137,7 +138,7 @@ Consuming is one step in the store, and removes the record only if the transacti
 that finds it no longer live, because another callback consumed it or its lifetime passed after the read, is denied
 with no change. The store can apply the removal and lose its answer, `answerLost`, so the container hears nothing and
 answers unavailable, and the transaction is consumed all the same. The callback records whether the lifetime had
-passed before this step. A foreign callback that removes the record sets SPEC-SESSION-040's flag.
+passed before this step.
 
 ```quint sign-in/transactions.qnt +=
 action consume(c: int, answerLost: bool): bool = all {
@@ -152,8 +153,6 @@ action consume(c: int, answerLost: bool): bool = all {
       else { ...w, phase: Consumed, lapsedBefore: lapsed }),
     observed' = {
       ...observed,
-      // SPEC-SESSION-040
-      foreignConsumed: observed.foreignConsumed or (stillLive and w.foreign),
       lastEvent:
         if (storeAnswers and not(stillLive)) DeniedAfterRace
         else if (stillLive and answerLost) AppliedUnanswered
@@ -169,8 +168,7 @@ What the identity provider's answer and ID token give is one choice here, `verdi
 is denied and writes nothing; one the identity provider did not answer is unavailable and writes nothing. A confirmed
 one writes the new session; the store may not answer, and writes nothing, or may apply the write and lose its answer,
 and the callback answers unavailable either way. A callback that writes a session from a transaction whose lifetime
-had passed before it was consumed sets SPEC-SESSION-038's flag, and a denied callback that wrote one sets
-SPEC-SESSION-030's.
+had passed before it was consumed sets SPEC-SESSION-038's flag.
 
 ```quint sign-in/transactions.qnt +=
   action establish(c: int, verdict: Verdict, answerLost: bool): bool = all {
@@ -188,8 +186,6 @@ SPEC-SESSION-030's.
         ...observed,
         // SPEC-SESSION-038
         establishedLapsed: observed.establishedLapsed or (writes and w.lapsedBefore),
-        // SPEC-SESSION-030
-        deniedWrote: observed.deniedWrote or (writes and reply == Denied),
         lastEvent:
           if (verdict == Unconfirmed) DeniedUnconfirmed
           else if (writes and answerLost) AppliedUnanswered
@@ -273,19 +269,11 @@ invariant oneSessionPerTransaction = sessions <= 1
 ```
 
 SPEC-SESSION-038: no session is written from a transaction whose lifetime had passed before it was consumed, including
-when it passed between the read and the consumption. SPEC-SESSION-040: no callback from another browser or tenant
-removes the transaction. SPEC-SESSION-030, in part: no callback answered denied has written a session; the rest of the
-claim, its status and Login action, is in [callback.md](callback.md).
+when it passed between the read and the consumption.
 
 ```quint sign-in/transactions.qnt +=
-  // SPEC-SESSION-038
-  invariant neverEstablishedLapsed = not(observed.establishedLapsed)
-
-  // SPEC-SESSION-040
-  invariant foreignNeverConsumes = not(observed.foreignConsumed)
-
-  // SPEC-SESSION-030
-  invariant deniedNeverWrites = not(observed.deniedWrote)
+// SPEC-SESSION-038
+invariant neverEstablishedLapsed = not(observed.establishedLapsed)
 ```
 
 ## Witnesses
@@ -300,7 +288,7 @@ unavailable.
   // SPEC-SESSION-027
   observation established = observed.lastEvent == EstablishedSession
 
-  // SPEC-SESSION-040
+  // SPEC-SESSION-027: a foreign callback is denied and the transaction stays for its own browser.
   observation deniedForeign = observed.lastEvent == DeniedForeign
 
   // SPEC-SESSION-027, SPEC-SESSION-038: another callback consumed it, or its lifetime passed, after this one read it.
@@ -309,10 +297,10 @@ unavailable.
   // SPEC-SESSION-038
   observation deniedLapsed = observed.lastEvent == DeniedLapsed
 
-  // SPEC-SESSION-027, SPEC-SESSION-030: the transaction is consumed though no session follows.
+  // SPEC-SESSION-027: the transaction is consumed though no session follows.
   observation deniedUnconfirmed = observed.lastEvent == DeniedUnconfirmed
 
-  // SPEC-SESSION-027: the store applied a removal or a session write and its answer was lost.
+  // SPEC-SESSION-027, SPEC-SESSION-031: the store applied a removal or a session write and its answer was lost.
   observation appliedUnanswered = observed.lastEvent == AppliedUnanswered
 
   // SPEC-SESSION-027

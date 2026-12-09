@@ -163,10 +163,11 @@ assert exactlyOneOutcome {
 check exactlyOneOutcome for 2
 ```
 
-SPEC-SESSION-021, in part: an established callback always had a live sign-in transaction to consume, an
-authentication from the identity provider, an ID token that passed its checks and a fresh authentication time. The
-check names each of these rather than the predicate the table uses, so a table that let a cancellation, a failed
-token or a stale time through would fail it. [pipeline.md](../pipeline.md) checks that no stage establishes a session without both.
+SPEC-SESSION-021, in part: an established callback always had a live sign-in transaction to consume, an authentication
+from the identity provider, an ID token that passed its checks and a fresh authentication time. The check names each of
+these rather than the predicate the table uses, so a table that let a cancellation, a failed token or a stale time
+through would fail it. [pipeline.md](../pipeline.md) checks that no stage establishes a session without a consumed
+transaction and fresh authentication.
 
 ```alloy
 -- SPEC-SESSION-021
@@ -219,7 +220,9 @@ assert failedTokenNeverEstablished {
 check failedTokenNeverEstablished for 2
 ```
 
-SPEC-SESSION-030: the denied response has status 401, offers a Login action and changes no session.
+SPEC-SESSION-030: the denied response has status 401, offers a Login action and changes no session. That no denied
+callback writes a session also follows from SPEC-SESSION-021's check in [pipeline.md](../pipeline.md): a session is
+established only after fresh authentication, which a denied callback never has.
 
 ```alloy
 -- SPEC-SESSION-030
@@ -232,14 +235,15 @@ assert deniedGets401AndLogin {
 check deniedGets401AndLogin for 2
 ```
 
-SPEC-SESSION-031: the unavailable response has status 500 and sets out to change no session. The second check says
-which callbacks are unavailable: every one that a store or the identity provider did not answer, whatever else it
-carries, so a silent store is never reported to the user as a denial.
+SPEC-SESSION-031: every callback that a store or the identity provider did not answer is unavailable, whatever else
+it carries, so silence is never reported to the user as a denial; and the unavailable response has status 500, offers
+a Login action and sets out to change no session.
 
 ```alloy
 -- SPEC-SESSION-031
 assert unavailableGets500 {
   Answer.response[Unavailable].status = Http500
+  Answer.response[Unavailable].login = WithLogin
   Answer.response[Unavailable].change = NoChange
 }
 -- SPEC-SESSION-031

@@ -26,7 +26,8 @@ established.
 | Select tenant                 | Raw request                | Selected alias             |
 | Take tenant configuration     | Selected alias             | Resolved tenant            |
 | Admit session                 | Resolved tenant            | Admitted session           |
-| Consume sign-in transaction   | Resolved tenant            | Consumed transaction       |
+| Match sign-in transaction     | Resolved tenant            | Matched transaction        |
+| Consume sign-in transaction   | Matched transaction        | Consumed transaction       |
 | Confirm fresh authentication  | Consumed transaction       | Fresh authentication       |
 | Establish session             | Fresh authentication       | Established session        |
 
@@ -45,10 +46,13 @@ established.
   authenticated user in that tenant, or ends the request as forbidden, unauthenticated or session unavailable, as the outcome table in
   [session-admission/admission.md](session-admission/admission.md) says. It needs a resolved tenant, so a session
   never stands in for tenant resolution.
-- **Consume sign-in transaction** takes the live sign-in transaction a callback names, started in its browser under
-  its resolved tenant, and consumes it, or ends the callback denied or unavailable, as the outcome table in
+- **Match sign-in transaction** finds the sign-in transaction a callback names and checks that it began in the
+  callback's browser under its resolved tenant, or ends the callback denied or unavailable, as the outcome table in
   [sign-in/callback.md](sign-in/callback.md) says. It needs a resolved tenant, so a sign-in transaction is held to
-  the tenant it began under across the redirect.
+  the tenant it began under across the redirect, and it changes nothing, so a callback from another browser or tenant
+  leaves the transaction for the browser that started it.
+- **Consume sign-in transaction** consumes the matched transaction while it is still live, or ends the callback
+  denied or unavailable, as [sign-in/transactions.md](sign-in/transactions.md) says.
 - **Confirm fresh authentication** checks the identity provider's answer and its ID token against the consumed
   transaction, as [sign-in/rules.md](sign-in/rules.md) says, or ends the callback denied or unavailable.
 - **Establish session** writes the new session for the ID token's user and the transaction's tenant, and ends the
@@ -74,7 +78,7 @@ session, so a new handler added without a designation fails the check below unti
 ```alloy
 abstract sig Evidence {}
 one sig SystemConfiguration, ValidSystemConfiguration, StartedDeployment, RawRequest, SelectedAlias, ResolvedTenant,
-  AdmittedSession, ConsumedTransaction, FreshAuthentication, EstablishedSession extends Evidence {}
+  AdmittedSession, MatchedTransaction, ConsumedTransaction, FreshAuthentication, EstablishedSession extends Evidence {}
 
 abstract sig Stage { needs: one Evidence, gives: one Evidence }
 one sig ValidateSystemConfiguration extends Stage {} { needs = SystemConfiguration and gives = ValidSystemConfiguration }
@@ -83,7 +87,8 @@ one sig ReceiveRequest extends Stage {} { needs = StartedDeployment and gives = 
 one sig SelectTenant extends Stage {} { needs = RawRequest and gives = SelectedAlias }
 one sig TakeTenantConfiguration extends Stage {} { needs = SelectedAlias and gives = ResolvedTenant }
 one sig AdmitSession extends Stage {} { needs = ResolvedTenant and gives = AdmittedSession }
-one sig ConsumeSignInTransaction extends Stage {} { needs = ResolvedTenant and gives = ConsumedTransaction }
+one sig MatchSignInTransaction extends Stage {} { needs = ResolvedTenant and gives = MatchedTransaction }
+one sig ConsumeSignInTransaction extends Stage {} { needs = MatchedTransaction and gives = ConsumedTransaction }
 one sig ConfirmFreshAuthentication extends Stage {} { needs = ConsumedTransaction and gives = FreshAuthentication }
 one sig EstablishSession extends Stage {} { needs = FreshAuthentication and gives = EstablishedSession }
 
@@ -197,12 +202,26 @@ assert establishedNeedsConsumedTransactionAndFreshness {
 check establishedNeedsConsumedTransactionAndFreshness
 ```
 
+SPEC-SESSION-040: match sign-in transaction is the one stage that gives a matched transaction, and no consumed
+transaction is reachable from a raw request without one, so a stage that consumed a transaction before checking its
+browser and tenant fails the check.
+
+```alloy
+-- SPEC-SESSION-040
+assert consumedOnlyAfterMatch {
+  gives.MatchedTransaction = MatchSignInTransaction
+  ConsumedTransaction not in RawRequest.^(flow - (Evidence -> MatchedTransaction))
+}
+-- SPEC-SESSION-040
+check consumedOnlyAfterMatch
+```
+
 ## Witnesses
 
 Every handler accepts evidence some path from system configuration produces, so the claims are not true of a pipeline
 that serves nothing.
 
 ```alloy
--- SPEC-TENANT-007, SPEC-PIPE-001, SPEC-PIPE-002, SPEC-TENANT-010, SPEC-SESSION-001, SPEC-SESSION-002, SPEC-SESSION-021
+-- SPEC-TENANT-007, SPEC-PIPE-001, SPEC-PIPE-002, SPEC-TENANT-010, SPEC-SESSION-001, SPEC-SESSION-002, SPEC-SESSION-021, SPEC-SESSION-040
 run everyHandlerReachable { all h: Handler | h.accepts in SystemConfiguration.^flow }
 ```

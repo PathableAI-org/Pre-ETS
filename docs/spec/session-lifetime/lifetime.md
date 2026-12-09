@@ -300,10 +300,10 @@ invariant endedNeverValidAgain = ended.forall(s => not(valid(s)))
 ```
 
 SPEC-SESSION-012, 018 and 037 are flags the container's answer sets. SPEC-SESSION-012 and 018 are about renewing
-requests, and 037 about logouts. A request is admitted under a session that had
-ended before the step that admitted it; a logout gets the signed-out page without the session store having answered
-that its session is no longer valid, or while its session is still valid; a request is admitted without the session store having
-answered the write that renewed its session.
+requests, and 037 about logouts. A request is admitted under a session that had ended before the step that admitted it;
+a logout gets the signed-out page without the session store having answered that its session is no longer valid, or
+while its session is still valid; a request is admitted without the session store having answered the write that renewed
+its session.
 
 ```quint session-lifetime/lifetime.qnt +=
   // SPEC-SESSION-012
