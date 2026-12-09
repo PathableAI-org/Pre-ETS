@@ -85,7 +85,8 @@ assert exactlyOneResponse { all k: ResourceKind, o: AdmissionOutcome | one Answe
 check exactlyOneResponse
 ```
 
-SPEC-SESSION-010: over every kind of resource and every refusal, no response is one that serves the resource.
+SPEC-SESSION-010: over every kind of resource and every refusal, no response is one that serves the resource. It
+ranges over session unavailable too; SPEC-SESSION-019's status check is what claims that outcome's response.
 
 ```alloy
 -- SPEC-SESSION-010

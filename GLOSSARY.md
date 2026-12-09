@@ -139,8 +139,9 @@ The moment on the shared clock at which a session expires unless a renewal moves
 _Avoid_: Expiry time, expiration
 
 **Renewal**:
-What admission does to an admitted request's session, unless the request is designated non-renewing: it moves the
-session's deadline and adopts the idle timeout and warning lead of the request's tenant configuration.
+What admission does to an admitted request's session, unless the request is designated **non-renewing**, on an
+explicit list as public resources are: it moves the session's deadline and adopts the idle timeout and warning lead of
+the request's tenant configuration.
 _Avoid_: Refresh, touch, keep-alive
 
 **Logout**:

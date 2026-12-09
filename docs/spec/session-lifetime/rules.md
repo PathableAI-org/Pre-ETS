@@ -25,6 +25,7 @@ The idle timeout and warning lead are those of the request's tenant configuratio
 | Tenant lowers its idle timeout to 10 at 09:12, no request         | 10           | 5            | 09:40            | 5                  |
 | Admitted request at 09:15                                         | 10           | 5            | 09:25            | 5                  |
 | Tenant sets its warning lead to 0 at 09:16, then request at 09:20 | 10           | 0            | 09:30            | 0                  |
+| Request at 09:30, at the deadline                                 | 10           | 0            | Unchanged, ended | Unchanged          |
 | Request at 09:31, after the deadline                              | 10           | 0            | Unchanged, ended | Unchanged          |
 
 ## Which requests change a session
@@ -32,7 +33,7 @@ The idle timeout and warning lead are those of the request's tenant configuratio
 ### Properties
 
 - SPEC-SESSION-015: only an admitted request renews, and the renewal is part of its admission. A request that ends
-  unauthenticated or forbidden changes no session, nor does a request to a public resource.
+  unauthenticated or forbidden changes no session.
 - SPEC-SESSION-016: a renewal changes only the admitted request's own session, and a logout ends only its own session.
   No request changes another session, whether of the same user, the same tenant, another tenant or another browser.
 
@@ -43,5 +44,4 @@ The idle timeout and warning lead are those of the request's tenant configuratio
 | Page fetch, admitted        | `s1`, valid, own tenant     | Renews `s1` only                           |
 | Action, forbidden           | `s1`, valid, another tenant | Nothing                                    |
 | Page fetch, unauthenticated | `s1`, ended                 | Nothing                                    |
-| Sign-in callback, public    | `s1`, valid                 | Nothing                                    |
 | Logout                      | `s1`, valid                 | Ends `s1`; `s2` of the same user unchanged |

@@ -293,7 +293,8 @@ them can make an ended session's deadline lie ahead again.
 invariant endedNeverValidAgain = ended.forall(s => not(valid(s)))
 ```
 
-SPEC-SESSION-012, 017 and 018 are flags the container's answer sets. A request is admitted under a session that had
+SPEC-SESSION-012, 017 and 018 are flags the container's answer sets. Every request here renews, so each flag is about
+a renewing request or a logout. A request is admitted under a session that had
 ended before the step that admitted it; a logout reports success without the session store having answered the write
 that ended its session, or while its session is still valid; a request is admitted without the session store having
 answered the write that renewed its session.

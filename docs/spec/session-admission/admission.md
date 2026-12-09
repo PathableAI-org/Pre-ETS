@@ -6,7 +6,8 @@ title: Session admission outcomes
 
 Admission runs for every request to a protected resource once tenant resolution has resolved it, and ends it in one
 admission outcome, as the glossary defines it. This file states the design as an outcome table and checks
-SPEC-SESSION-003 to 007, from the [claim map](README.md#claim-map), against it.
+SPEC-SESSION-003 to 007, from the [claim map](README.md#claim-map), and SPEC-SESSION-020, from the
+[session lifetime claim map](../session-lifetime/README.md#claim-map), against it.
 
 ## What the model holds
 
@@ -113,7 +114,7 @@ check otherTenantNeverAdmitted for 2
 SPEC-SESSION-005: any two requests that agree on whether their session is valid, whether the session store could answer
 for it, and whether it is of their own tenant end in the same outcome, whatever users, tenants or tenant configuration they differ in. That a valid session of the
 request's own tenant is admitted (PREETS-SESSION-005 AC1) follows from this check with the witness
-`admittedOnOwnTenant`: some such request is admitted, so every one is, since they all agree on both questions.
+`admittedOnOwnTenant`: some such request is admitted, so every one is, since they all agree on all three questions.
 
 ```alloy
 -- SPEC-SESSION-005
@@ -152,11 +153,26 @@ assert admittedHasValidSession {
 check admittedHasValidSession for 2
 ```
 
+SPEC-SESSION-020, from the [session lifetime claim map](../session-lifetime/README.md#claim-map): any two requests that
+agree on whether the session store could answer for their session are both session unavailable or both not, whichever
+tenants they and their sessions name.
+
+```alloy
+-- SPEC-SESSION-020
+assert unavailableIgnoresTenants {
+  all r1, r2: Request | (unknownSession[r1] iff unknownSession[r2])
+    implies (SessionUnavailable in r1.outcome iff SessionUnavailable in r2.outcome)
+}
+-- SPEC-SESSION-020
+check unavailableIgnoresTenants for 2
+```
+
 ## Scope
 
 Scope 2 is the smallest that tells apart every case the claims name: two tenant aliases sharing one tenant
-configuration, so a comparison of configuration shows; a session of the other tenant, valid or expired; two users; and
-two requests, which SPEC-SESSION-005 and 006 compare. Every check is exhaustive within it, and the witnesses run at the
+configuration, so a comparison of configuration shows; a session of the other tenant, valid, expired or unknown; two
+users; and two requests, which SPEC-SESSION-005 and 006 compare, so two sessions in different states can be set side by
+side. Every check is exhaustive within it, and the witnesses run at the
 same scope.
 
 ## Witnesses
@@ -184,6 +200,11 @@ run expiredSessionOfOtherTenantUnauthenticated {
 -- SPEC-SESSION-003, SPEC-SESSION-006
 run unknownSessionOfOwnTenantUnavailable {
   some r: Request | unknownSession[r] and ownTenantSession[r] and SessionUnavailable in r.outcome
+} for 2
+
+-- SPEC-SESSION-020
+run unknownSessionOfOtherTenantUnavailable {
+  some r: Request | unknownSession[r] and not ownTenantSession[r] and SessionUnavailable in r.outcome
 } for 2
 
 -- SPEC-SESSION-006
