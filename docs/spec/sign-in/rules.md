@@ -1,0 +1,121 @@
+# Sign-in rules
+
+What a sign-in transaction asks for, when fresh authentication is confirmed, what an established callback sets, and
+what a logout answers. [callback.md](callback.md) checks each callback's outcome and [transactions.md](transactions.md)
+the races between callbacks; these hold for one request at a time. Each claim's sentence is in the
+[claim map](README.md#claim-map).
+
+## Starting a sign-in transaction
+
+### Properties
+
+- SPEC-SESSION-035: a sign-in requested by a request that carries a valid session of its resolved tenant starts no
+  sign-in transaction and sends the browser straight to the page it asked to return to, so a valid session is reused
+  and a second tab never signs in on its own. A session that has ended, or one of another tenant, is no reason to skip.
+- SPEC-SESSION-022: a sign-in transaction takes its identity provider from the tenant configuration of the resolved
+  tenant of the request that starts it, and records that tenant's alias as its tenant. It never takes the identity
+  provider from the browser, from a session, or from another tenant's tenant configuration.
+- SPEC-SESSION-023: every sign-in transaction asks the identity provider to authenticate the user afresh, accepting no
+  earlier authentication however recent, whether or not the browser held a session before.
+- SPEC-SESSION-024 and 038: a sign-in transaction records its start as the moment on the shared clock at which it is
+  written, which SPEC-SESSION-024's window starts from, and its lifetime is one value from system configuration, the
+  same for every tenant.
+- SPEC-SESSION-032: the page to return to is a path on the tenant's own origin. Anything else is replaced by the
+  tenant's home page, whether sign-in starts a transaction or, under SPEC-SESSION-035, returns at once.
+
+### Named examples
+
+| Request                                                                | Session it carries                | Starts a transaction?                    | Identity provider            |
+| ---------------------------------------------------------------------- | --------------------------------- | ---------------------------------------- | ---------------------------- |
+| Page on `springfield`, no session                                      | None                              | Yes                                      | `springfield`'s              |
+| Login action on `springfield`                                          | `s1`, ended, tenant `springfield` | Yes                                      | `springfield`'s              |
+| Login action on `springfield`                                          | `s1`, valid, tenant `springfield` | No, returns at once                      | None                         |
+| Login action on `springfield` returning to `https://elsewhere.example` | `s1`, valid, tenant `springfield` | No, returns to `springfield`'s home page | None                         |
+| Login action on `springfield`                                          | `s2`, valid, tenant `north-shore` | Yes                                      | `springfield`'s              |
+| Sign-in naming `north-shore`'s provider on `springfield`               | None                              | Yes                                      | `springfield`'s, never named |
+
+## Confirming fresh authentication
+
+### Properties
+
+- SPEC-SESSION-024: fresh authentication is confirmed only when the ID token names an authentication time, and that
+  time is no earlier than the sign-in transaction's start less 30 seconds and no later than the callback's moment on
+  the shared clock plus 30 seconds. Both bounds are inclusive. An ID token with no authentication time is **missing**
+  evidence; one outside the bounds is **stale** evidence. Both are denials, the same for the user.
+- SPEC-SESSION-024: the 30-second tolerance is one fixed value, the same for every tenant and identity provider, and
+  allows for the identity provider's clock differing from the shared clock.
+- SPEC-SESSION-024: the window is bound to the sign-in transaction the callback consumes, so an authentication time
+  recent by the callback's clock alone, but older than the transaction, is stale.
+- SPEC-SESSION-039: before its authentication time is read, an ID token must pass every one of these checks, or the
+  callback is denied: its signature verifies against the identity provider's keys; its issuer is the identity provider
+  the sign-in transaction was started with; its audience is the identity provider's registration for that tenant; and
+  its one-time value is the one the sign-in transaction holds.
+- SPEC-SESSION-024 and 039: an identity provider that never gives an authentication time, or always gives a stale one,
+  fails every callback of its tenant, with no setting that lets it through. Each callback is judged by itself; nothing
+  remembers a tenant as unsupported.
+
+### Named examples
+
+The sign-in transaction started at 10:00:00 on the shared clock.
+
+| Callback at | Authentication time | Confirmed?  | Why                                       |
+| ----------- | ------------------- | ----------- | ----------------------------------------- |
+| 10:01:00    | 10:00:40            | Yes         | Inside both bounds                        |
+| 10:01:00    | 09:59:30            | Yes         | Exactly the start less 30 seconds         |
+| 10:01:00    | 09:59:29            | No, stale   | One second before the lower bound         |
+| 10:01:00    | 10:01:30            | Yes         | Exactly the callback plus 30 seconds      |
+| 10:01:00    | 10:01:31            | No, stale   | One second after the upper bound          |
+| 10:01:00    | 09:40:00            | No, stale   | Single sign-on from before the start      |
+| 10:01:00    | None                | No, missing | The ID token names no authentication time |
+
+## What an established callback sets
+
+### Properties
+
+- SPEC-SESSION-026: the new session's user is the one the ID token names, and its tenant is the sign-in transaction's
+  tenant, which [callback.md](callback.md) checks is the callback's resolved tenant. It takes neither from the browser
+  nor from a session the request carried.
+- SPEC-SESSION-033: the new session's identifier is drawn afresh, so no session, ended or valid, ever had it, and no
+  value the browser sent becomes it.
+- SPEC-SESSION-034: ending the valid session of its tenant that the request carried and writing the new session are
+  one write, so the browser is never left with both valid, nor with neither after an answered write. The carried
+  session ends whatever user it belongs to; a session of another tenant is never ended (PREETS-SESSION-010 AC6). A
+  session a callback ends is an ended session, as one logged out is.
+- SPEC-SESSION-032: the browser goes to the sign-in transaction's return page, a path on the tenant's own origin, and
+  never to an address the callback itself supplies.
+- SPEC-SESSION-013 and 014: the new session's deadline and warning lead are set as SPEC-SESSION-013 and 014 in
+  [session-lifetime](../session-lifetime/README.md) say.
+
+### Named examples
+
+| Callback on `springfield` for transaction of                 | ID token user | Request carried                  | New session               | Ends | Goes to                |
+| ------------------------------------------------------------ | ------------- | -------------------------------- | ------------------------- | ---- | ---------------------- |
+| `springfield`, return page `/roster`                         | `u1`          | Nothing                          | `s9`, `u1`, `springfield` | —    | `/roster`              |
+| `springfield`, return page `/roster`                         | `u2`          | `s1`, valid, `u1`, `springfield` | `s9`, `u2`, `springfield` | `s1` | `/roster`              |
+| `springfield`, return page `/`                               | `u1`          | `s1`, ended                      | `s9`, `u1`, `springfield` | —    | `/`                    |
+| `springfield`, return page `/`                               | `u1`          | `s2`, valid, `u1`, `north-shore` | `s9`, `u1`, `springfield` | —    | `/`                    |
+| `springfield`, callback supplies `https://elsewhere.example` | `u1`          | Nothing                          | `s9`, `u1`, `springfield` | —    | The transaction's page |
+
+## Logout
+
+### Properties
+
+- SPEC-SESSION-036 and 037: a logout is a designated public resource, so admission never refuses it, and it takes a
+  resolved tenant like sign-in. It ends the valid session of its resolved tenant that it carries, if any, and gets the
+  signed-out page.
+- SPEC-SESSION-036: a logout that carries a session that has already ended ends nothing and gets the signed-out page,
+  as a logout of a valid session does. So does one that carries a valid session of another tenant, which it leaves
+  alone (SPEC-SESSION-016), and one that carries no session, which asks the session store nothing.
+- SPEC-SESSION-037: a logout that carries a session gets the signed-out page only once the session store has answered;
+  when it cannot answer, the logout gets HTTP 500, since whether the session ended is unknown.
+
+### Named examples
+
+| Logout on `springfield` carrying | Session store | Changes   | Gets            |
+| -------------------------------- | ------------- | --------- | --------------- |
+| `s1`, valid, `springfield`       | Answers       | Ends `s1` | Signed-out page |
+| `s1`, ended by its deadline      | Answers       | Nothing   | Signed-out page |
+| `s1`, ended by an earlier logout | Answers       | Nothing   | Signed-out page |
+| `s2`, valid, `north-shore`       | Answers       | Nothing   | Signed-out page |
+| No session                       | Not asked     | Nothing   | Signed-out page |
+| `s1`, valid, `springfield`       | No answer     | Unknown   | HTTP 500        |

@@ -2,9 +2,10 @@
 
 Requests for one session can reach any container of a deployment, and containers act at the same time as each other,
 as the shared clock and as the session store, which can stop answering. This file models those actors and checks
-SPEC-SESSION-011, 012, 017 and 018, from the [claim map](README.md#claim-map), across every interleaving within its
-bounds. The other claims are rules for the code, in [rules.md](rules.md), or responses, in
-[session-admission](../session-admission/responses.md); this model follows them and checks none of them.
+SPEC-SESSION-011, 012 and 018, from the [claim map](README.md#claim-map), and SPEC-SESSION-037, from the
+[sign-in claim map](../sign-in/README.md#claim-map), across every interleaving within its bounds. The other claims are
+rules for the code, in [rules.md](rules.md), or responses, in [session-admission](../session-admission/responses.md);
+this model follows them and checks none of them.
 
 ## What the model holds
 
@@ -46,19 +47,20 @@ module lifetime {
     reply: Reply,
     endedBefore: bool,
     answeredByStore: bool,
+    confirmedNotValid: bool,
   }
-  type Event = NoEvent | Created | Admitted | Expired | LoggedOut | RefusedAfterRace | StoppedBeforeWrite
-    | AppliedUnanswered | AnsweredUnavailable
+  type Event = NoEvent | Created | Admitted | Expired | LoggedOut | SignedOutAlreadyEnded | RefusedAfterRace
+    | StoppedBeforeWrite | AppliedUnanswered | AnsweredUnavailable
   type Observed = {
     admittedEnded: bool,
     admittedUnanswered: bool,
-    loggedOutUnanswered: bool,
+    signedOutUnconfirmed: bool,
     lastEvent: Event,
   }
 
   pure val NoWork: Work = {
     phase: Free, kind: Renewing, session: 0, idleTimeout: 0, reply: NoReply, endedBefore: false,
-    answeredByStore: false,
+    answeredByStore: false, confirmedNotValid: false,
   }
 ```
 
@@ -89,7 +91,7 @@ removed them. `observed` holds a flag for each claim that some step broke, and t
     work' = Containers.mapBy(_ => NoWork),
     created' = Set(),
     ended' = Set(),
-    observed' = { admittedEnded: false, admittedUnanswered: false, loggedOutUnanswered: false, lastEvent: NoEvent },
+    observed' = { admittedEnded: false, admittedUnanswered: false, signedOutUnconfirmed: false, lastEvent: NoEvent },
   }
 ```
 
@@ -127,7 +129,7 @@ action arrive(c: int, k: Kind, s: int): bool = all {
 ```
 
 The read finds the session valid, finds it not valid and refuses the request, or gets no answer from the session store.
-The request records whether its session had ended by then.
+The request records whether its session had ended by then, and whether the store answered that it is not valid.
 
 ```quint session-lifetime/lifetime.qnt +=
 action read(c: int): bool = all {
@@ -138,7 +140,7 @@ action read(c: int): bool = all {
     work' = work.set(c,
       if (not(storeAnswers)) { ...w, phase: Written, reply: Unanswered, endedBefore: e }
       else if (valid(w.session)) { ...w, phase: ReadValid, endedBefore: e }
-      else { ...w, phase: Written, reply: Refused, endedBefore: e }),
+      else { ...w, phase: Written, reply: Refused, endedBefore: e, confirmedNotValid: true }),
   },
   observed' = { ...observed, lastEvent: NoEvent },
   record' = record, storeAnswers' = storeAnswers, idleTimeout' = idleTimeout, created' = created, ended' = ended,
@@ -149,8 +151,9 @@ The write is one step in the session store, and changes the record only if the s
 moves the deadline one idle timeout ahead, the one the request took, which may be shorter than what remained. A logout
 removes the record, and the session has ended. A session that ended after the read is refused here, with no change. The
 store can apply the write and lose its answer, `answerLost`, so the container hears nothing, as when the store did not
-apply it at all. The request records whether its session had ended before this write, and whether the store applied
-the write and answered.
+apply it at all. The request records whether its session had ended before this write, whether the store applied
+the write and answered, and whether the store answered that the session is no longer valid: a logout it ended, or a
+session that ended after the read.
 
 ```quint session-lifetime/lifetime.qnt +=
 action write(c: int, answerLost: bool): bool = all {
@@ -175,6 +178,7 @@ action write(c: int, answerLost: bool): bool = all {
         else Ended,
       endedBefore: ended.contains(s),
       answeredByStore: stillValid and answered,
+      confirmedNotValid: answered and (not(stillValid) or w.kind == LoggingOut),
     }),
     observed' = {
       ...observed,
@@ -189,16 +193,17 @@ action write(c: int, answerLost: bool): bool = all {
 }
 ```
 
-The container answers from the reply. A renewing request whose renewal was written is admitted; a logout whose write
-removed the record reports success; a request the session store did not answer is session unavailable, admitted to
-nothing, and gets the response [session-admission](../session-admission/responses.md) gives it. Each claim's flag
-records a step that broke it, whichever step gave the reply.
+The container answers from the reply. A renewing request whose renewal was written is admitted; a logout gets the
+signed-out page when its write removed the record or its session was already not valid, as the
+[sign-in rules](../sign-in/rules.md#logout) say; a request the session store did not answer is session unavailable,
+admitted to nothing, and gets HTTP 500. Each claim's flag records a step that broke it, whichever step gave the
+reply.
 
 ```quint session-lifetime/lifetime.qnt +=
 action respond(c: int): bool = all {
   val w = work.get(c)
   val admitted = w.kind == Renewing and w.reply == Renewed
-  val loggedOut = w.kind == LoggingOut and w.reply == Ended
+  val signedOut = w.kind == LoggingOut and (w.reply == Ended or w.reply == Refused)
   all {
     w.phase == Written,
     work' = work.set(c, NoWork),
@@ -207,12 +212,13 @@ action respond(c: int): bool = all {
       admittedEnded: observed.admittedEnded or (admitted and w.endedBefore),
       // SPEC-SESSION-018
       admittedUnanswered: observed.admittedUnanswered or (admitted and not(w.answeredByStore)),
-      // SPEC-SESSION-017
-      loggedOutUnanswered: observed.loggedOutUnanswered
-        or (loggedOut and (not(w.answeredByStore) or valid(w.session))),
+      // SPEC-SESSION-037
+      signedOutUnconfirmed: observed.signedOutUnconfirmed
+        or (signedOut and (not(w.confirmedNotValid) or valid(w.session))),
       lastEvent:
         if (admitted) Admitted
-        else if (loggedOut) LoggedOut
+        else if (signedOut and w.reply == Ended) LoggedOut
+        else if (signedOut) SignedOutAlreadyEnded
         else if (w.reply == Unanswered) AnsweredUnavailable
         else NoEvent,
     },
@@ -293,18 +299,18 @@ them can make an ended session's deadline lie ahead again.
 invariant endedNeverValidAgain = ended.forall(s => not(valid(s)))
 ```
 
-SPEC-SESSION-012, 017 and 018 are flags the container's answer sets. Every request here renews, so each flag is about
-a renewing request or a logout. A request is admitted under a session that had
-ended before the step that admitted it; a logout reports success without the session store having answered the write
-that ended its session, or while its session is still valid; a request is admitted without the session store having
-answered the write that renewed its session.
+SPEC-SESSION-012, 018 and 037 are flags the container's answer sets. SPEC-SESSION-012 and 018 are about renewing
+requests, and 037 about logouts. A request is admitted under a session that had ended before the step that admitted it;
+a logout gets the signed-out page without the session store having answered that its session is no longer valid, or
+while its session is still valid; a request is admitted without the session store having answered the write that renewed
+its session.
 
 ```quint session-lifetime/lifetime.qnt +=
   // SPEC-SESSION-012
   invariant admittedOnlyWhileValid = not(observed.admittedEnded)
 
-  // SPEC-SESSION-017
-  invariant logoutSuccessNeedsStore = not(observed.loggedOutUnanswered)
+  // SPEC-SESSION-037
+  invariant signedOutNeedsStore = not(observed.signedOutUnconfirmed)
 
   // SPEC-SESSION-018
   invariant admissionNeedsStore = not(observed.admittedUnanswered)
@@ -313,7 +319,8 @@ answered the write that renewed its session.
 ## Witnesses
 
 Each observation is a state some trace must reach, so the invariants are not passing over states that never happen: a
-request admitted and its session renewed; a session expired by the clock; a logout that succeeded; a request whose
+request admitted and its session renewed; a session expired by the clock; a logout that ended its session; a logout of
+a session that had already ended; a request whose
 session ended between its read and its write, refused at the write; a request whose read the store answered and whose
 write it did not; a write the store applied without answering; and a request answered session unavailable.
 
@@ -324,16 +331,19 @@ write it did not; a write the store applied without answering; and a request ans
   // SPEC-SESSION-011
   observation expiredByClock = observed.lastEvent == Expired
 
-  // SPEC-SESSION-017
+  // SPEC-SESSION-037
   observation loggedOut = observed.lastEvent == LoggedOut
+
+  // SPEC-SESSION-037
+  observation signedOutAlreadyEnded = observed.lastEvent == SignedOutAlreadyEnded
 
   // SPEC-SESSION-011, SPEC-SESSION-012: the session ended after the request read it, and the write changed nothing.
   observation refusedAfterRace = observed.lastEvent == RefusedAfterRace
 
-  // SPEC-SESSION-017, SPEC-SESSION-018: the store answered the read, then stopped answering before the write.
+  // SPEC-SESSION-037, SPEC-SESSION-018: the store answered the read, then stopped answering before the write.
   observation stoppedBeforeWrite = observed.lastEvent == StoppedBeforeWrite
 
-  // SPEC-SESSION-017, SPEC-SESSION-018: the store applied the write and its answer was lost.
+  // SPEC-SESSION-037, SPEC-SESSION-018: the store applied the write and its answer was lost.
   observation appliedUnanswered = observed.lastEvent == AppliedUnanswered
 
   // SPEC-SESSION-018

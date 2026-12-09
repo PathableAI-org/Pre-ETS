@@ -111,6 +111,49 @@ _Avoid_: Account
 The flow through which a user authenticates with their tenant's identity provider and gets a session.
 _Avoid_: Login flow, authentication flow
 
+**Identity provider**:
+The OIDC service a tenant configuration names, where that tenant's users authenticate. Pre-ETS never collects their
+credentials.
+_Avoid_: IdP, auth server
+
+**Sign-in transaction**:
+One attempt to sign in, from the moment Pre-ETS sends the browser to the identity provider until a callback consumes it
+or its lifetime passes. It holds the tenant it began under, its start on the shared clock, the page to return to and
+the one-time values that tie the identity provider's answer to it. Only the browser that started it can complete it.
+_Avoid_: Login transaction, authentication attempt
+
+**Callback**:
+The request through which the identity provider's answer to a sign-in transaction returns to Pre-ETS. It ends
+**established**, **denied** or **unavailable**.
+_Avoid_: Redirect, return
+
+**ID token**:
+The identity provider's signed statement, in answer to one sign-in transaction, of which user authenticated and when.
+
+**Authentication time**:
+The moment, named in an ID token, at which the user last authenticated with the identity provider.
+
+**Fresh authentication**:
+Authentication the identity provider performed for this sign-in transaction itself, rather than a single sign-on
+session it reused. It is confirmed only from the ID token's authentication time.
+_Avoid_: Reauthentication
+
+**Session identifier**:
+The value a browser presents to name its session. A new one is drawn for every session, so no two sessions ever
+share one.
+_Avoid_: Session ID, session cookie
+
+**Login action**:
+The control on a page that explains a failed or ended sign-in, such as recovery content or the callback's denial
+page, which starts a new sign-in.
+
+**Origin**:
+The scheme, host and port a tenant's pages are served from. A path on the tenant's own origin never leads the browser
+to another site.
+
+**Signed-out page**:
+The public page a logout ends on, whether it ended a valid session or found none.
+
 **Session**:
 The application session one user holds after sign-in, bound to that user and to the tenant they signed in through. A
 session is valid while the session store holds its record with a deadline still ahead on the shared clock; an ended
@@ -149,7 +192,8 @@ A user's request to end their session at once, wherever it is in use.
 _Avoid_: Sign-out
 
 **Ended session**:
-A session that has expired, because the shared clock reached its deadline, or that has been logged out.
+A session that has expired, because the shared clock reached its deadline, or that has been logged out, or that a
+callback ended when it established a new session for the same browser.
 
 **Resource**:
 Anything a request can ask Pre-ETS for: a page, an action or another endpoint. Every resource is **protected** unless

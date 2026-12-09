@@ -36,15 +36,16 @@ its handler then gets.
 
 Designated public:
 
-| Resource                                            | Pipeline handler | Why it is public                                               |
-| --------------------------------------------------- | ---------------- | -------------------------------------------------------------- |
-| Sign-in start                                       | Sign-in          | Sign-in must begin before a session exists                     |
-| Sign-in callback                                    | Sign-in          | Sign-in completes before a session exists                      |
-| Sign-in error page and the sign-in unavailable page | Sign-in          | A failed sign-in is explained without a session                |
-| Recovery content for an unauthenticated action      | Recovery         | It explains a missing or expired session                       |
-| Every test route                                    | Test routes      | Verification runs before sign-in                               |
-| Content-hashed build output                         | Assets           | It is never tenant-specific and holds no protected information |
-| Health checks                                       | Health checks    | Operators probe a deployment without a session                 |
+| Resource                                            | Pipeline handler   | Why it is public                                               |
+| --------------------------------------------------- | ------------------ | -------------------------------------------------------------- |
+| Sign-in start                                       | Sign-in            | Sign-in must begin before a session exists                     |
+| Sign-in callback                                    | Sign-in completion | Sign-in completes before a session exists                      |
+| Sign-in error page and the sign-in unavailable page | Sign-in            | A failed sign-in is explained without a session                |
+| Recovery content for an unauthenticated action      | Recovery           | It explains a missing or expired session                       |
+| Logout and the signed-out page                      | Logout             | Signing out needs no valid session                             |
+| Every test route                                    | Test routes        | Verification runs before sign-in                               |
+| Content-hashed build output                         | Assets             | It is never tenant-specific and holds no protected information |
+| Health checks                                       | Health checks      | Operators probe a deployment without a session                 |
 
 Not designated, so protected:
 
