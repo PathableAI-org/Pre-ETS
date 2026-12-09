@@ -25,14 +25,14 @@ what admission does to it.
 | SPEC-SESSION-014 | Every creation and every renewal of a session always sets its warning lead to the warning lead of the request's tenant configuration                                  | Computation | PREETS-SESSION-011 AC2                            | rules.md                                          |
 | SPEC-SESSION-015 | A request that ends unauthenticated or forbidden never changes any session                                                                                            | Computation | PREETS-SESSION-008 AC4; 009 AC4; 011 AC4          | rules.md                                          |
 | SPEC-SESSION-016 | A request or logout under one session never changes another session                                                                                                   | Computation | PREETS-SESSION-010 AC6                            | rules.md                                          |
-| SPEC-SESSION-017 | A logout never reports success unless the session store answered the write that ended its session                                                                     | Actors      | PREETS-SESSION-010 AC5; 006 AC4                   | lifetime.md                                       |
 | SPEC-SESSION-018 | No renewing request is ever admitted unless the session store answered the write that renewed its session                                                             | Actors      | PREETS-SESSION-006 AC3, AC4                       | lifetime.md                                       |
 | SPEC-SESSION-019 | A request that ends session unavailable always gets HTTP 500, whatever resource it asks for                                                                           | Computation | PREETS-SESSION-006 AC4                            | [responses.md](../session-admission/responses.md) |
 | SPEC-SESSION-020 | Whether a request ends session unavailable never depends on its resolved tenant or on the tenant its session names                                                    | Computation | PREETS-SESSION-006 AC4                            | [admission.md](../session-admission/admission.md) |
 
 Session unavailable is the admission outcome of a request whose session the session store cannot answer for, in
-[session-admission/admission.md](../session-admission/admission.md). A logout is a request to a protected resource, so
-SPEC-SESSION-019 gives it HTTP 500 too.
+[session-admission/admission.md](../session-admission/admission.md). A logout is a designated public resource, and what
+it answers is in [sign-in](../sign-in/README.md); lifetime.md also checks SPEC-SESSION-037, from that spec's claim map,
+since logouts race with renewals and the clock there.
 
 ## Limits
 
@@ -49,8 +49,8 @@ SPEC-SESSION-019 gives it HTTP 500 too.
   one session store, so a session established on one is found on another (PREETS-SESSION-006 AC1, AC2); a request's
   tenant configuration is the one tenant resolution gave it, which may lag an edit by up to one cache lifetime
   ([tenant-resolution](../tenant-resolution/README.md)).
-- **Not modeled:** sign-in and fresh authentication (PREETS-SESSION-002, 003, 004, 013), for which creation stands as
-  one step; what a logout of an already ended session answers; requests designated non-renewing, such as a heartbeat
+- **Not modeled:** sign-in and fresh authentication, which [sign-in](../sign-in/README.md) specifies, for which
+  creation stands here as one step; requests designated non-renewing, such as a heartbeat
   or background polling, so PREETS-SESSION-008 AC5 and 009 AC3 are not covered, and 008 AC4 and 006 AC4 are covered
   only for renewing requests, through SPEC-SESSION-012 and 018; what the browser counts as activity and
   how it tells the server (the rest of PREETS-SESSION-009); everything in the browser's tabs, including the 2-second

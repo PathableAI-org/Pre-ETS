@@ -9,8 +9,9 @@ as evidence: a stage that must come after another needs something only the earli
 to these tables in the same pull request as its spec, and the whole table is checked again.
 
 The pipeline's own claims, such as SPEC-PIPE-001, are in the [spec index](README.md#pipeline-claims). The claims about
-the tenant rows are in [tenant-resolution/README.md](tenant-resolution/README.md), and those about the admission rows in
-[session-admission/README.md](session-admission/README.md).
+the tenant rows are in [tenant-resolution/README.md](tenant-resolution/README.md), those about the admission rows in
+[session-admission/README.md](session-admission/README.md), and those about the sign-in rows in
+[sign-in/README.md](sign-in/README.md).
 
 These tables define their own words. A **stage** is one step of the pipeline; it needs one piece of **evidence** and
 gives one. A **handler** answers a request and accepts one piece of evidence. Each evidence name, such as raw request,
@@ -25,6 +26,9 @@ established.
 | Select tenant                 | Raw request                | Selected alias             |
 | Take tenant configuration     | Selected alias             | Resolved tenant            |
 | Admit session                 | Resolved tenant            | Admitted session           |
+| Consume sign-in transaction   | Resolved tenant            | Consumed transaction       |
+| Confirm fresh authentication  | Consumed transaction       | Fresh authentication       |
+| Establish session             | Fresh authentication       | Established session        |
 
 - **Validate system configuration** applies the rules SPEC-TENANT-020 and 027, and the deployment stops there when the system
   configuration is invalid.
@@ -41,14 +45,23 @@ established.
   authenticated user in that tenant, or ends the request as forbidden, unauthenticated or session unavailable, as the outcome table in
   [session-admission/admission.md](session-admission/admission.md) says. It needs a resolved tenant, so a session
   never stands in for tenant resolution.
+- **Consume sign-in transaction** takes the live sign-in transaction a callback names, started in its browser under
+  its resolved tenant, and consumes it, or ends the callback denied or unavailable, as the outcome table in
+  [sign-in/callback.md](sign-in/callback.md) says. It needs a resolved tenant, so a sign-in transaction is held to
+  the tenant it began under across the redirect.
+- **Confirm fresh authentication** checks the identity provider's answer and its ID token against the consumed
+  transaction, as [sign-in/rules.md](sign-in/rules.md) says, or ends the callback denied or unavailable.
+- **Establish session** writes the new session for the ID token's user and the transaction's tenant, and ends the
+  valid session the request carried.
 
-| Handler                                       | Accepts          | Resource  |
-| --------------------------------------------- | ---------------- | --------- |
-| Protected pages, actions, protected endpoints | Admitted session | Protected |
-| Sign-in, recovery, test routes                | Resolved tenant  | Public    |
-| Assets, health checks                         | Raw request      | Public    |
+| Handler                                       | Accepts             | Resource  |
+| --------------------------------------------- | ------------------- | --------- |
+| Protected pages, actions, protected endpoints | Admitted session    | Protected |
+| Sign-in, recovery, test routes, logout        | Resolved tenant     | Public    |
+| Sign-in completion                            | Established session | Public    |
+| Assets, health checks                         | Raw request         | Public    |
 
-The first two rows' handlers are tenant-dependent; so is any data lookup, since the tenant decides which tenant's data
+The first three rows' handlers are tenant-dependent; so is any data lookup, since the tenant decides which tenant's data
 it reads. Assets are the content-hashed build output. The third row's handlers are tenant-independent only while their
 behavior needs no tenant: one that varies by tenant moves to the second row. Any other framework request is a
 protected endpoint until it is designated public, and so takes an admitted session, and the tenant resolution that
@@ -61,7 +74,7 @@ session, so a new handler added without a designation fails the check below unti
 ```alloy
 abstract sig Evidence {}
 one sig SystemConfiguration, ValidSystemConfiguration, StartedDeployment, RawRequest, SelectedAlias, ResolvedTenant,
-  AdmittedSession extends Evidence {}
+  AdmittedSession, ConsumedTransaction, FreshAuthentication, EstablishedSession extends Evidence {}
 
 abstract sig Stage { needs: one Evidence, gives: one Evidence }
 one sig ValidateSystemConfiguration extends Stage {} { needs = SystemConfiguration and gives = ValidSystemConfiguration }
@@ -70,14 +83,18 @@ one sig ReceiveRequest extends Stage {} { needs = StartedDeployment and gives = 
 one sig SelectTenant extends Stage {} { needs = RawRequest and gives = SelectedAlias }
 one sig TakeTenantConfiguration extends Stage {} { needs = SelectedAlias and gives = ResolvedTenant }
 one sig AdmitSession extends Stage {} { needs = ResolvedTenant and gives = AdmittedSession }
+one sig ConsumeSignInTransaction extends Stage {} { needs = ResolvedTenant and gives = ConsumedTransaction }
+one sig ConfirmFreshAuthentication extends Stage {} { needs = ConsumedTransaction and gives = FreshAuthentication }
+one sig EstablishSession extends Stage {} { needs = FreshAuthentication and gives = EstablishedSession }
 
 abstract sig Handler { accepts: one Evidence }
 abstract sig TenantDependent, TenantIndependent extends Handler {}
 one sig ProtectedPages, Actions, ProtectedEndpoints extends TenantDependent {} { accepts = AdmittedSession }
-one sig SignIn, Recovery, TestRoutes extends TenantDependent {} { accepts = ResolvedTenant }
+one sig SignIn, Recovery, TestRoutes, Logout extends TenantDependent {} { accepts = ResolvedTenant }
+one sig SignInCompletion extends TenantDependent {} { accepts = EstablishedSession }
 one sig Assets, HealthChecks extends TenantIndependent {} { accepts = RawRequest }
 
-fun designatedPublic: set Handler { SignIn + Recovery + TestRoutes + Assets + HealthChecks }
+fun designatedPublic: set Handler { SignIn + SignInCompletion + Recovery + TestRoutes + Logout + Assets + HealthChecks }
 
 fun flow: Evidence -> Evidence { ~needs.gives }
 ```
@@ -161,12 +178,31 @@ assert admissionNeedsResolvedTenant {
 check admissionNeedsResolvedTenant
 ```
 
+SPEC-SESSION-021: an established session is what establishing gave only if establish session is the one stage that
+gives it, and likewise for a consumed transaction and fresh authentication. `flow - (Evidence -> ConsumedTransaction)`
+removes every step into a consumed transaction, so no established session is reachable from a raw request without
+one, and the same for fresh authentication. A stage that established a session straight from a resolved tenant, or
+from a consumed transaction without confirming fresh authentication, fails the check.
+
+```alloy
+-- SPEC-SESSION-021
+assert establishedNeedsConsumedTransactionAndFreshness {
+  gives.EstablishedSession = EstablishSession
+  gives.ConsumedTransaction = ConsumeSignInTransaction
+  gives.FreshAuthentication = ConfirmFreshAuthentication
+  EstablishedSession not in RawRequest.^(flow - (Evidence -> ConsumedTransaction))
+  EstablishedSession not in RawRequest.^(flow - (Evidence -> FreshAuthentication))
+}
+-- SPEC-SESSION-021
+check establishedNeedsConsumedTransactionAndFreshness
+```
+
 ## Witnesses
 
 Every handler accepts evidence some path from system configuration produces, so the claims are not true of a pipeline
 that serves nothing.
 
 ```alloy
--- SPEC-TENANT-007, SPEC-PIPE-001, SPEC-PIPE-002, SPEC-TENANT-010, SPEC-SESSION-001, SPEC-SESSION-002
+-- SPEC-TENANT-007, SPEC-PIPE-001, SPEC-PIPE-002, SPEC-TENANT-010, SPEC-SESSION-001, SPEC-SESSION-002, SPEC-SESSION-021
 run everyHandlerReachable { all h: Handler | h.accepts in SystemConfiguration.^flow }
 ```

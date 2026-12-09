@@ -1,0 +1,69 @@
+# Sign-in
+
+A user without a valid session signs in through the identity provider of the tenant the request is for. Pre-ETS starts
+a sign-in transaction, sends the browser to the identity provider asking for fresh authentication, and the callback
+that brings the answer back establishes a session only when the answer proves a fresh authentication for that
+transaction, in that tenant. A sign-in holds its tenant across the redirect: the session is bound to the tenant the
+sign-in transaction began under, and the callback must reach that same tenant. Terms are in the root
+[`GLOSSARY.md`](../../../GLOSSARY.md#sessions).
+
+Actors: the browser that starts a sign-in transaction, and may replay or repeat its callback; containers serving
+callbacks for the same sign-in transaction at the same time; the identity provider, which may authenticate the user
+afresh, reuse single sign-on, cancel, fail or stop answering; the store that holds sign-in transactions and sessions,
+which can stop answering or lose an answer; and the shared clock.
+
+[session-admission](../session-admission/README.md) decides which requests a session lets in, and
+[session-lifetime](../session-lifetime/README.md) how a session stays valid once established. This spec says how a
+session comes to exist, and what a logout answers when there is no valid session left to end.
+
+## Claim map
+
+| ID               | Claim                                                                                                                                                                                                                                | Shape       | Serves                                    | Held by                                            |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- | ----------------------------------------- | -------------------------------------------------- |
+| SPEC-SESSION-021 | No session is ever established unless its callback consumed a sign-in transaction and fresh authentication was confirmed for it                                                                                                      | Order       | PREETS-SESSION-013 AC1, AC3, AC5; 003 AC2 | [pipeline.md](../pipeline.md); callback.md         |
+| SPEC-SESSION-022 | Every sign-in transaction is started with the identity provider of the resolved tenant of the request that started it                                                                                                                | Computation | PREETS-SESSION-002 AC2, AC3; 004 AC1      | rules.md                                           |
+| SPEC-SESSION-023 | Every sign-in transaction asks the identity provider for fresh authentication                                                                                                                                                        | Computation | PREETS-SESSION-013 AC3                    | rules.md                                           |
+| SPEC-SESSION-024 | Fresh authentication is never confirmed unless the ID token names an authentication time no earlier than its sign-in transaction's start less 30 seconds and no later than the callback's moment on the shared clock plus 30 seconds | Computation | PREETS-SESSION-013 AC3, AC5               | rules.md                                           |
+| SPEC-SESSION-025 | A callback never establishes a session unless its resolved tenant is its sign-in transaction's tenant                                                                                                                                | Computation | PREETS-SESSION-002 AC2; 003 AC1           | callback.md                                        |
+| SPEC-SESSION-026 | Every session a callback establishes is bound to the user its ID token names and to its sign-in transaction's tenant                                                                                                                 | Computation | PREETS-SESSION-003 AC1                    | rules.md                                           |
+| SPEC-SESSION-027 | No sign-in transaction ever leads to more than one session, whatever callbacks race for it                                                                                                                                           | Actors      | PREETS-SESSION-003 AC2; design            | transactions.md                                    |
+| SPEC-SESSION-028 | A callback never establishes a session from a sign-in transaction started in another browser or past its lifetime                                                                                                                    | Computation | PREETS-SESSION-013 AC5; design            | callback.md; transactions.md for the lifetime race |
+| SPEC-SESSION-029 | Every callback ends in exactly one outcome: established, denied or unavailable                                                                                                                                                       | Computation | PREETS-SESSION-013 AC5; design            | callback.md                                        |
+| SPEC-SESSION-030 | A denied callback always gets HTTP 401 with a Login action and never changes any session                                                                                                                                             | Computation | PREETS-SESSION-013 AC5; 003 AC2           | callback.md                                        |
+| SPEC-SESSION-031 | An unavailable callback always gets HTTP 500 and never changes any session                                                                                                                                                           | Computation | design                                    | callback.md                                        |
+| SPEC-SESSION-032 | An established callback always sends the browser to a path on its tenant's own origin                                                                                                                                                | Computation | design                                    | rules.md                                           |
+| SPEC-SESSION-033 | Every session a callback establishes has an identifier no session had before, never one the browser supplied                                                                                                                         | Computation | PREETS-SESSION-013 AC2; design            | rules.md                                           |
+| SPEC-SESSION-034 | A callback that establishes a session always ends the valid session its request carried                                                                                                                                              | Computation | PREETS-SESSION-013 AC2                    | rules.md                                           |
+| SPEC-SESSION-035 | A sign-in requested with a valid session of the request's resolved tenant never sends the user to the identity provider                                                                                                              | Computation | PREETS-SESSION-013; 010 AC2               | rules.md                                           |
+| SPEC-SESSION-036 | A logout whose session has already ended always gets the signed-out page, unless the session store cannot answer                                                                                                                     | Computation | design                                    | rules.md                                           |
+| SPEC-SESSION-037 | A logout never gets the signed-out page unless the session store answered that its session is no longer valid                                                                                                                        | Actors      | PREETS-SESSION-010 AC5; 006 AC4           | [lifetime.md](../session-lifetime/lifetime.md)     |
+
+A logout is a designated public resource, so admission never refuses it: it ends whatever valid session of its tenant
+the request carries and answers with the signed-out page, or HTTP 500 when the session store cannot answer, as
+[rules.md](rules.md) says. SPEC-SESSION-037 is checked in the session lifetime model, where logouts race with renewals
+and the shared clock.
+
+## Limits
+
+- **Sampled and exhaustive.** callback.md is checked exhaustively by Alloy within its scope, and pipeline.md is a fixed
+  table. transactions.md is checked exhaustively by TLC within its bounds: two containers, one sign-in transaction and
+  lifetimes of 1 or 2 ticks; its header says why those bounds tell apart every race its claims name. The simulation and
+  the witnesses are sampled.
+- **Rules, not models.** SPEC-SESSION-022 to 024, 026 and 032 to 036 hold for one request at a time; they are
+  properties with named examples in rules.md, reviewed and not tool-checked.
+- **Accepted:** a session write the store applied but whose answer was lost leaves an established session that no
+  browser holds, while the callback gets HTTP 500; the session ends at its deadline. SPEC-SESSION-031 holds for every
+  write the store did not apply.
+- **Assumed, not modeled:** the identity provider's own clock may differ from the shared clock by no more than the
+  30-second tolerance; an ID token whose signature, issuer, audience or one-time values do not check is a denial, as
+  rules.md lists; a sign-in transaction's lifetime is one value set in system configuration.
+- **Known gap, not designed:** an operator who changes a tenant's identity provider settings while a sign-in
+  transaction of that tenant is in flight. Which settings that transaction's callback is checked against is left open.
+- **Not modeled:** which identity providers and brokers give fresh authentication evidence, beyond failing closed when
+  one does not (PREETS-SESSION-002, 013 provider compatibility); the operator diagnostics that tell missing from stale
+  authentication time apart (PREETS-SESSION-013 Observability); ending the identity provider's single sign-on session
+  at logout; the browser side of sign-in, including tabs, history and the expiration modal (PREETS-SESSION-004 AC2,
+  010, 012); and recovery content for an unauthenticated action, which [session-admission](../session-admission/README.md)
+  specifies.
+- **Not covered:** which settings a tenant configuration needs for its identity provider, and how their secrets
+  resolve (PREETS-SESSION-002 AC1, PREETS-SECURITY-001), left for the tenant configuration's spec.

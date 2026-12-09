@@ -60,7 +60,8 @@ while requests run.
   021 and 026 also hold for a request served from the cache is reviewed, not checked: a request ends in failure only
   after it reads its tenant file, and SPEC-TENANT-030 keeps failures out of the cache. SPEC-TENANT-022 and 023 hold for
   such a request by the rules in rules.md.
-- **Not modeled:** a request's tenant over flows of several requests, such as sign-in and its return; an order among
+- **Not modeled:** a request's tenant over flows of several requests, except sign-in and its return, which
+  [sign-in](../sign-in/README.md) holds to the tenant the sign-in began under; an order among
   the configurations of successive requests, which may go back to an older one within a cache lifetime; and the cache
   losing its entries in an outage. Checking a session's tenant against the request's tenant is
   [session admission](../session-admission/README.md).
