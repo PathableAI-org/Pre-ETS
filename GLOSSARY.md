@@ -113,8 +113,8 @@ _Avoid_: Login flow, authentication flow
 
 **Session**:
 The application session one user holds after sign-in, bound to that user and to the tenant they signed in through. A
-session is valid from its creation until it ends or its record is gone; an ended or missing session is not one
-admission accepts.
+session is valid while the session store holds its record with a deadline still ahead on the shared clock; an ended
+or missing session is not one admission accepts.
 _Avoid_: Login, auth session, visit
 
 **Session store**:
@@ -139,8 +139,8 @@ The moment on the shared clock at which a session expires unless a renewal moves
 _Avoid_: Expiry time, expiration
 
 **Renewal**:
-What admission does to an admitted request's session: it moves the session's deadline and adopts the tenant's current
-idle timeout and warning lead.
+What admission does to an admitted request's session, unless the request is designated non-renewing: it moves the
+session's deadline and adopts the idle timeout and warning lead of the request's tenant configuration.
 _Avoid_: Refresh, touch, keep-alive
 
 **Logout**:
@@ -167,4 +167,5 @@ _Avoid_: Authorization, auth check, protection gate
 
 **Admission outcome**:
 How admission ends for one request: **admitted**, when the request runs as the session's user in the request's tenant;
-**forbidden**, when its valid session belongs to another tenant; or **unauthenticated**, when it has no valid session.
+**forbidden**, when its valid session belongs to another tenant; **unauthenticated**, when it has no valid session; or
+**session unavailable**, when the session store cannot answer for its session.

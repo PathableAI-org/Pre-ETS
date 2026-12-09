@@ -11,7 +11,8 @@ SPEC-SESSION-003 to 007, from the [claim map](README.md#claim-map), against it.
 ## What the model holds
 
 A request carries the tenant alias tenant resolution gave it, and at most one session. A session is bound to one user
-and one tenant alias, and is valid or expired; a request whose session record is gone carries none. Each tenant alias
+and one tenant alias, and is valid, expired or unknown: unknown when the session store cannot answer for it. A request
+whose session record is gone carries none. Each tenant alias
 has its tenant configuration, and two tenants may hold identical configuration, so a comparison that read
 configuration instead of aliases could mistake one tenant for another.
 
@@ -21,7 +22,7 @@ sig TenantConfiguration {}
 sig User {}
 
 abstract sig SessionState {}
-one sig Valid, Expired extends SessionState {}
+one sig Valid, Expired, Unknown extends SessionState {}
 
 sig Session {
   user: one User,
@@ -30,7 +31,7 @@ sig Session {
 }
 
 abstract sig AdmissionOutcome {}
-one sig Admitted, Forbidden, Unauthenticated extends AdmissionOutcome {}
+one sig Admitted, Forbidden, Unauthenticated, SessionUnavailable extends AdmissionOutcome {}
 
 sig Request {
   resolvedTenant: one TenantAlias,
@@ -40,6 +41,8 @@ sig Request {
 
 pred validSession[r: Request] { some r.session and r.session.state = Valid }
 
+pred unknownSession[r: Request] { some r.session and r.session.state = Unknown }
+
 pred ownTenantSession[r: Request] { some r.session and r.session.tenant = r.resolvedTenant }
 ```
 
@@ -47,24 +50,29 @@ pred ownTenantSession[r: Request] { some r.session and r.session.tenant = r.reso
 
 This is the design. Each row has a condition and the outcome it gives.
 
+- A session the session store cannot answer for is session unavailable, whatever tenant it may name: its state is
+  unknown, so it is neither admitted nor refused as unauthenticated or forbidden (row 0).
 - Admission checks for a valid session before it compares tenants, since there is nothing to compare without one. An
   expired session is no session, so it is unauthenticated whichever tenant it named (row 1).
 - A valid session of another tenant is forbidden, not unauthenticated: the user is signed in, only not to this tenant
   (row 2). It compares tenant aliases, which identify tenants, never their tenant configuration.
 
-| Row | Condition                                                     | Outcome         |
-| --- | ------------------------------------------------------------- | --------------- |
-| 1   | No session, or an expired one                                 | Unauthenticated |
-| 2   | A valid session whose tenant differs from the resolved tenant | Forbidden       |
-| 3   | A valid session whose tenant is the resolved tenant           | Admitted        |
+| Row | Condition                                                     | Outcome             |
+| --- | ------------------------------------------------------------- | ------------------- |
+| 0   | A session the session store cannot answer for                 | Session unavailable |
+| 1   | No session, or an expired one                                 | Unauthenticated     |
+| 2   | A valid session whose tenant differs from the resolved tenant | Forbidden           |
+| 3   | A valid session whose tenant is the resolved tenant           | Admitted            |
 
 ```alloy
-pred row1[r: Request] { not validSession[r] }
+pred row0[r: Request] { unknownSession[r] }
+pred row1[r: Request] { not validSession[r] and not unknownSession[r] }
 pred row2[r: Request] { validSession[r] and r.session.tenant != r.resolvedTenant }
 pred row3[r: Request] { validSession[r] and r.session.tenant = r.resolvedTenant }
 
 fun tableOutcome[r: Request]: set AdmissionOutcome {
-    (row1[r] => Unauthenticated else none)
+    (row0[r] => SessionUnavailable else none)
+  + (row1[r] => Unauthenticated else none)
   + (row2[r] => Forbidden else none)
   + (row3[r] => Admitted else none)
 }
@@ -102,8 +110,8 @@ assert otherTenantNeverAdmitted {
 check otherTenantNeverAdmitted for 2
 ```
 
-SPEC-SESSION-005: any two requests that agree on whether their session is valid and whether it is of their own tenant
-end in the same outcome, whatever users, tenants or tenant configuration they differ in. That a valid session of the
+SPEC-SESSION-005: any two requests that agree on whether their session is valid, whether the session store could answer
+for it, and whether it is of their own tenant end in the same outcome, whatever users, tenants or tenant configuration they differ in. That a valid session of the
 request's own tenant is admitted (PREETS-SESSION-005 AC1) follows from this check with the witness
 `admittedOnOwnTenant`: some such request is admitted, so every one is, since they all agree on both questions.
 
@@ -111,20 +119,21 @@ request's own tenant is admitted (PREETS-SESSION-005 AC1) follows from this chec
 -- SPEC-SESSION-005
 assert outcomeDependsOnlyOnValidityAndTenant {
   all r1, r2: Request |
-    ((validSession[r1] iff validSession[r2]) and (ownTenantSession[r1] iff ownTenantSession[r2]))
+    ((validSession[r1] iff validSession[r2]) and (unknownSession[r1] iff unknownSession[r2])
+      and (ownTenantSession[r1] iff ownTenantSession[r2]))
       implies r1.outcome = r2.outcome
 }
 -- SPEC-SESSION-005
 check outcomeDependsOnlyOnValidityAndTenant for 2
 ```
 
-SPEC-SESSION-006: any two requests that agree on whether their session is valid are both unauthenticated or both not,
-whichever tenants they and their sessions name.
+SPEC-SESSION-006: any two requests that agree on whether their session is valid and whether the session store could
+answer for it are both unauthenticated or both not, whichever tenants they and their sessions name.
 
 ```alloy
 -- SPEC-SESSION-006
 assert unauthenticatedIgnoresTenants {
-  all r1, r2: Request | (validSession[r1] iff validSession[r2])
+  all r1, r2: Request | ((validSession[r1] iff validSession[r2]) and (unknownSession[r1] iff unknownSession[r2]))
     implies (Unauthenticated in r1.outcome iff Unauthenticated in r2.outcome)
 }
 -- SPEC-SESSION-006
@@ -170,6 +179,11 @@ run otherTenantWithSameConfigurationForbidden {
 run expiredSessionOfOtherTenantUnauthenticated {
   some r: Request | r.session.state = Expired and r.session.tenant != r.resolvedTenant
     and Unauthenticated in r.outcome
+} for 2
+
+-- SPEC-SESSION-003, SPEC-SESSION-006
+run unknownSessionOfOwnTenantUnavailable {
+  some r: Request | unknownSession[r] and ownTenantSession[r] and SessionUnavailable in r.outcome
 } for 2
 
 -- SPEC-SESSION-006
