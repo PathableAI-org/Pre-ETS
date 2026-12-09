@@ -60,7 +60,9 @@ Existing SSO alone provides weak evidence that the authorized user returned to a
   No behavior changes.
 - Decision: Maintainer direction on 2026-12-09, during review of the sign-in spec, adds AC6: sign-in only ever
   returns the browser to a page on the tenant's own site, never to an address supplied from outside, so sign-in cannot
-  be used to send a user to another site.
+  be used to send a user to another site. The same review adds AC7: a sign-in callback that reaches another browser or
+  another tenant than the one its login transaction began under is refused without using up that transaction, so a
+  replayed or misdirected callback never cancels or blocks the user's own sign-in.
 
 ## Acceptance criteria
 
@@ -76,6 +78,8 @@ Existing SSO alone provides weak evidence that the authorized user returned to a
 5. Cancelled, failed, or unconfirmed fresh authentication leaves protected access unavailable.
 6. Sign-in, whether it completes at the identity provider or finds a valid session to reuse, returns the browser only
    to a page on the resolved tenant's own site; any other requested destination is replaced by the tenant's home page.
+7. A callback from another browser, or for another tenant, than the one a login transaction began under never
+   consumes that transaction; the browser that started it can still complete the sign-in.
 
 ## Open questions
 
