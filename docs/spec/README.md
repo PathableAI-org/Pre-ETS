@@ -11,6 +11,8 @@ behavior in words. The repository's rules for specs (claim IDs, spelling, tools,
 - [`tenant-resolution/`](tenant-resolution/README.md): how a request gets its one tenant, and its two failure outcomes.
 - [`session-admission/`](session-admission/README.md): which requests a session lets in, and what a refused request
   gets back.
+- [`session-lifetime/`](session-lifetime/README.md): how a session is renewed, expires and is logged out, the same on
+  every container, and what a request gets while the session store cannot answer.
 
 [`examples/booking/`](examples/booking/README.md) is one small example of each part, with its own toy domain:
 
