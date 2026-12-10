@@ -7,7 +7,7 @@ description: Interactively create or update durable Pre-ETS behavioral requireme
 
 Read the [requirements guide](../../../docs/requirements/README.md) and
 [requirement template](../../../docs/requirements/templates/area.md). The guide owns format, Git/PR authority,
-ID continuity, confidentiality, observability, verification, and evidence ownership. Apply its public-source
+ID continuity, confidentiality, operator needs, verification, and evidence ownership. Apply its public-source
 attribution safeguards to prose, examples, filenames, quotations, link labels, and URLs.
 
 ## Develop the contract
@@ -26,9 +26,10 @@ attribution safeguards to prose, examples, filenames, quotations, link labels, a
    and broad quantifiers. Preserve explicitly approved design choices and scope. Split only independently
    meaningful obligations; technical or evidence boundaries alone do not justify fragmentation.
 5. Assess sources and multiple classifications separately, hard dependencies, cross-domain implications,
-   observability obligations, and high-level external verification expectations. Read
-   [Testing as evidence](../../../docs/engineering/testing/README.md) to assess claims; leave internal testing
-   strategies to engineering. Honor documented human verification-plan exceptions without inventing reasons.
+   and high-level external verification expectations. Route an operator need to an operations expectation, as the
+   guide's [Operator needs](../../../docs/requirements/README.md#operator-needs) says; never add an Observability
+   section. Read [Testing as evidence](../../../docs/engineering/testing/README.md) to assess claims; leave internal
+   testing strategies to engineering. Honor documented human verification-plan exceptions without inventing reasons.
 6. Recognize sufficient clarity. Proactively recommend finalizing and identify non-blocking uncertainties;
    do not keep asking speculative questions. Present the completed draft for human review.
 7. Write according to original task authorization and human direction after drafting and human review are
@@ -38,8 +39,9 @@ attribution safeguards to prose, examples, filenames, quotations, link labels, a
 ## Revise and finish
 
 Before modifying an existing requirement, explain material impacts on its behavioral contract, dependent
-requirements, observability, verification expectations, existing evidence relationships, and other domains.
-Normally update the verification plan alongside changed criteria or observability, respecting human exceptions.
+requirements, the operations expectations that serve it, verification expectations, existing evidence
+relationships, and other domains.
+Normally update the verification plan alongside changed criteria, respecting human exceptions.
 Identify evidence potentially invalidated by revision. Group logically dependent changes; avoid unrelated bundles.
 
 Use one ID-named file per contract and minimal frontmatter. Check ID uniqueness across active and deprecated

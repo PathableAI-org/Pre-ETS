@@ -8,7 +8,7 @@ description: Reuse requirements BDD steps and scaffold missing TypeScript bindin
 Read [Requirements-backed BDD](../../../docs/engineering/testing/requirements-bdd.md),
 [Testing as evidence](../../../docs/engineering/testing/README.md),
 [step guidance](../../../tests/bdd/steps/README.md), and the [BDD command guide](../../../features/README.md).
-Follow the requirements register's [public-source attribution rule](../../../docs/requirements/README.md#authoring-and-review).
+Follow the requirements register's [public-source attribution rule](../../../docs/requirements/README.md#public-source-attribution).
 
 Read the requested features under `tests/bdd/requirements/`, resolve their requirement tags against current
 `origin/main`, and inspect declared slices and accessible linked issues. Report unavailable current baseline

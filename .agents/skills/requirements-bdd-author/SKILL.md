@@ -8,7 +8,7 @@ description: Author bounded requirements BDD scenarios for main-branch requireme
 Read [Requirements-backed BDD](../../../docs/engineering/testing/requirements-bdd.md),
 [Testing as evidence](../../../docs/engineering/testing/README.md), and the
 [BDD command guide](../../../features/README.md). Follow the requirements register's
-[public-source attribution rule](../../../docs/requirements/README.md#authoring-and-review).
+[public-source attribution rule](../../../docs/requirements/README.md#public-source-attribution).
 
 Resolve the supplied requirement IDs and slice context against current `origin/main` using the guide's baseline
 procedure. Inspect existing scenarios and steps before adding evidence. If an ID or slice outcome is missing,

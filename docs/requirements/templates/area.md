@@ -9,6 +9,7 @@ classifications:
 Template only: copy to `<domain>/PREETS-<AREA>-<NNN>.md`, replace placeholders, and remove this notice.
 One file represents one coherent contract. Add optional YAML `dependencies` as a list of hard-prerequisite IDs.
 Adjust relative links for the destination. This template allocates no ID and establishes no obligation.
+An operator need is an operations expectation, never a section here; see the guide's Operator needs section.
 
 ## Description
 
@@ -28,15 +29,10 @@ Adjust relative links for the destination. This template allocates no ID and est
 1. <An externally meaningful outcome under named conditions.>
 2. <Relevant failure or boundary outcome supported by the source.>
 
-## Observability
-
-<What operators must detect, distinguish, measure, or diagnose. These are binding acceptance obligations.
-Avoid instrumentation details. Use Not applicable after deliberate consideration when appropriate.>
-
 ## Verification Plan
 
 <What must be demonstrated, expected external evidence category, intended claim, known assumptions/limits,
-and unresolved verification questions. Include observability obligations. Do not write test steps or internal
+and unresolved verification questions. Do not write test steps or internal
 module-testing strategies. For an explicit human exception, record the decision and human-provided reason.>
 
 ## Open questions

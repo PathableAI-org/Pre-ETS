@@ -11,6 +11,8 @@
   "enabledPlugins": {
     "pathable-engineering@pathable": true,
     "formal-specs@pathable": true,
+    "requirements@pathable": true,
+    "operations@pathable": true,
     "quint-llm-kit@quint-llm-kit": true
   },
   "permissions": {

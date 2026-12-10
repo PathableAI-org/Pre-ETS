@@ -5,7 +5,7 @@ description: Publish approved Pre-ETS delivery plans or explicitly authorized re
 
 # Delivery issues
 
-Follow the [requirements guide](../../../docs/requirements/README.md#authoring-and-review)’s public-source
+Follow the [requirements guide](../../../docs/requirements/README.md#public-source-attribution)’s public-source
 attribution rule: never name a specific partner or client in public repository artifacts or GitHub titles/bodies.
 Use generic attribution and check prose, examples, quotations, filenames, link labels, and URLs for identifying
 names or abbreviations. Preserve evidence meaning and approval boundaries without publishing the identity.
