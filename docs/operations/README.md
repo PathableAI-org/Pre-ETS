@@ -1,9 +1,7 @@
 # Operations expectations
 
-An operations expectation is a durable contract with the people who run and change Pre-ETS: operators, on-call, and
-developers who deploy it or set it up. It says what they rely on to see, run and recover the system, and names the
-requirements it serves. A requirement says what users, API clients and auditors rely on; an operator need is never a
-section of a requirement ([Operator needs](../requirements/README.md#operator-needs)).
+This folder holds [operations expectations](../../GLOSSARY.md), which serve requirements as
+[Operator needs](../requirements/README.md#operator-needs) describes.
 
 - **Pre-ETS rules:** the [planning file's Operations section](../../.agents/planning.md#operations) owns the root,
   layout, ID format, areas, template, retired folder and extra rules.

@@ -108,7 +108,8 @@ requirement even when operators carry it out.
 
 Do not add an Observability section to a new or changed requirement. An accepted requirement that already has one
 keeps it, with its obligations binding and in force, including when the requirement is otherwise changed, until a
-follow-up PR moves them into operations expectations and removes the section.
+follow-up PR moves them into operations expectations and removes the section. Removing one any other way drops
+binding obligations: flag it in review.
 
 ## Verification plans
 

@@ -26,8 +26,8 @@ a decision to record.
 - **Evidence substitution.** When implementation evidence stands in for conformance evidence, the person's decision
   is recorded as an "Evidence substitution" in the pull request's Decisions for the reviewer.
 - **Runtime signals.** Whether a part of a requirement has a runtime signal is stated in the operations expectations
-  that serve it, or, until a follow-up moves it, in the requirement's existing Observability section
-  ([Operator needs](../requirements/README.md#operator-needs)). [Observability](../observability.md#data-classes) owns which facts may be emitted.
+  that serve it, or in an existing Observability section, as
+  [Operator needs](../requirements/README.md#operator-needs) describes. [Observability](../observability.md#data-classes) owns which facts may be emitted.
 - **The promise only grows.** Weakening or removing a gating check without an approved requirement change is a
   suppression under [No check suppressions](../../AGENTS.md#no-check-suppressions).
 - **Release record.** Durable requirements decides when a generated release record is introduced. Until then the
