@@ -37,6 +37,14 @@ and sign-in failures must be explainable without authenticated access.
   metadata assets (`/favicon.ico`, icon, manifest, robots, and sitemap routes) and the image optimizer
   (`/_next/image`) stay protected until a public page needs one. That asset is then designated individually,
   with its own content assessment.
+- Decision: Maintainer direction on 2026-12-08, during review of the session admission spec, designates health checks
+  as public resources: they hold no protected information, and operators probe a deployment without a session. No
+  other framework request is designated by this decision; each stays protected until designated individually under
+  the 2026-11-16 decision.
+- Decision: Maintainer direction on 2026-12-09, during review of the sign-in spec, designates logout and the
+  signed-out page as public resources. A logout needs no valid session: it ends the valid session of its tenant it
+  carries, if any, and shows the signed-out page, including when the session has already ended or none is carried.
+  When the shared session storage cannot answer, PREETS-SESSION-006 AC4 still applies.
 
 ## Acceptance criteria
 
@@ -44,7 +52,9 @@ and sign-in failures must be explainable without authenticated access.
    route handler, or Server Action, including `/`. Protection applies at each of these entry points, not only
    to navigation through another page.
 2. Explicitly designated public resources include the OIDC callback, sign-in error page, all routes under
-   `/_test`, and the dedicated expired/missing-session recovery content required by PREETS-SESSION-007.
+   `/_test`, health checks, logout and the signed-out page, and the dedicated expired/missing-session recovery
+   content required by PREETS-SESSION-007. A logout whose session has already ended, or that carries none, ends
+   nothing and shows the signed-out page.
    These resources and recovery content are available without authentication; this does not require a
    separate recovery page or a particular rendering mechanism. The callback must still validate
    authentication before establishing an authenticated session under PREETS-SESSION-003.

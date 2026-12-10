@@ -105,4 +105,118 @@ tenant is named but its configuration can't be used, which is a defect for the o
 **Tenant-dependent behavior**:
 Anything a request does that needs its tenant, such as authenticated pages, sign-in and any
 data lookup, since the tenant decides which tenant's data is read. Behavior that needs no tenant, usually assets,
-framework requests and health checks, is **tenant-independent**.
+health checks and framework requests designated public, is **tenant-independent**.
+
+## Sessions
+
+**User**:
+A person who signs in to Pre-ETS through their tenant's identity provider. Every user belongs to exactly one tenant.
+_Avoid_: Account
+
+**Sign-in**:
+The flow through which a user authenticates with their tenant's identity provider and gets a session.
+_Avoid_: Login flow, authentication flow
+
+**Identity provider**:
+The OIDC service a tenant configuration names, where that tenant's users authenticate. Pre-ETS never collects their
+credentials.
+_Avoid_: IdP, auth server
+
+**Sign-in transaction**:
+One attempt to sign in, from the moment Pre-ETS sends the browser to the identity provider until a callback consumes it
+or its lifetime passes. It holds the tenant it began under, its start on the shared clock, the page to return to and
+the one-time values that tie the identity provider's answer to it. Only the browser that started it can complete it.
+_Avoid_: Login transaction, authentication attempt
+
+**Callback**:
+The request through which the identity provider's answer to a sign-in transaction returns to Pre-ETS. It ends
+**established**, **denied** or **unavailable**.
+_Avoid_: Redirect, return
+
+**ID token**:
+The identity provider's signed statement, in answer to one sign-in transaction, of which user authenticated and when.
+
+**Authentication time**:
+The moment, named in an ID token, at which the user last authenticated with the identity provider.
+
+**Fresh authentication**:
+Authentication the identity provider performed for this sign-in transaction itself, rather than a single sign-on
+session it reused. It is confirmed only from the ID token's authentication time.
+_Avoid_: Reauthentication
+
+**Session identifier**:
+The value a browser presents to name its session. A new one is drawn for every session, so no two sessions ever
+share one.
+_Avoid_: Session ID, session cookie
+
+**Login action**:
+The control on a page that explains a failed or ended sign-in, such as recovery content or the callback's denial
+page, which starts a new sign-in.
+
+**Origin**:
+The scheme, host and port a tenant's pages are served from. A path on the tenant's own origin never leads the browser
+to another site.
+
+**Signed-out page**:
+The public page a logout ends on, whether it ended a valid session or found none.
+
+**Session**:
+The application session one user holds after sign-in, bound to that user and to the tenant they signed in through. A
+session is valid while the session store holds its record with a deadline still ahead on the shared clock; an ended
+or missing session is not one admission accepts.
+_Avoid_: Login, auth session, visit
+
+**Session store**:
+The store, shared by every container of a deployment, that holds each session's record: its user, tenant, deadline and
+warning lead. A container keeps no session of its own between requests.
+_Avoid_: Session cache
+
+**Shared clock**:
+The session store's clock. Every deadline, and whether a moment is before one, is judged on it, never on a container's
+or a browser's clock.
+
+**Idle timeout**:
+How long a session stays valid without a renewal, set in the tenant configuration in whole minutes.
+_Avoid_: Session timeout, TTL
+
+**Warning lead**:
+How many minutes before a session's deadline the expiration warning opens, set in the tenant configuration; 0 means no
+warning.
+
+**Deadline**:
+The moment on the shared clock at which a session expires unless a renewal moves it.
+_Avoid_: Expiry time, expiration
+
+**Renewal**:
+What admission does to an admitted request's session, unless the request is designated **non-renewing**, on an
+explicit list as public resources are: it moves the session's deadline and adopts the idle timeout and warning lead of
+the request's tenant configuration.
+_Avoid_: Refresh, touch, keep-alive
+
+**Logout**:
+A user's request to end their session at once, wherever it is in use.
+_Avoid_: Sign-out
+
+**Ended session**:
+A session that has expired, because the shared clock reached its deadline, or that has been logged out, or that a
+callback ended when it established a new session for the same browser.
+
+**Resource**:
+Anything a request can ask Pre-ETS for: a page, an action or another endpoint. Every resource is **protected** unless
+it is designated **public**: a public resource is on an explicit list and answers without a session, such as the
+sign-in callback.
+_Avoid_: Route, open route, unauthenticated route
+
+**Action**:
+An operation an open page submits to the server to run, such as saving a form. The requirements call it a Server
+Action, after the framework feature that implements it.
+
+**Admission**:
+The step that decides, for a request to a protected resource that tenant resolution has resolved, whether its session
+lets it in. It compares the session's tenant with the request's tenant by tenant alias, never by tenant configuration.
+_Avoid_: Authorization, auth check, protection gate
+
+**Admission outcome**:
+How admission ends for one request: **admitted**, when the request runs as the session's user in the request's tenant;
+**forbidden**, when its valid session belongs to another tenant; **unauthenticated**, when it has no valid session; or
+**session unavailable**, when the session store cannot answer for its session.

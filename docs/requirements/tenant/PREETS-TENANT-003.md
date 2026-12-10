@@ -15,8 +15,9 @@ dependencies:
 
 Every tenant-dependent frontend request must select exactly one configured tenant before tenant-dependent behavior
 executes. This includes all authenticated requests and authentication flows that consume tenant configuration.
-Assets, framework requests, and health checks require tenant resolution only when their behavior depends on tenant
-context.
+Assets and health checks require tenant resolution only when their behavior depends on tenant context. A framework
+request is tenant-independent only once PREETS-SESSION-001 designates it public; until then it is a protected
+resource, and the session check that protects it needs the request's tenant.
 
 In host mode, selection follows the request Host, and two hosts that DNS treats as the same name select the same
 tenant: letter case, one final dot, and a port from 0 to 65535 never change the selected tenant. A tenant alias is a
@@ -34,6 +35,9 @@ accidentally select another tenant.
 - Legacy source label: Functional Requirement; obligation attribution is recorded in the maintainer decisions below.
 - Decision: Maintainer approval on 2026-10-03 authorizes this replacement, preserving the approved behavior from
   2026-10-02 and 2026-10-03 except for the explicitly revised request scope and static selector clarification.
+- Decision: Maintainer direction on 2026-12-08, during review of the session admission spec, makes a framework
+  request tenant-independent only once PREETS-SESSION-001 designates it public. Until then it needs tenant
+  resolution, so on a host that names no tenant it ends as tenant not found.
 - Decision: Maintainer decisions on 2026-12-08 make a host whose port is not digits select no tenant, like an
   out-of-range port, and an empty port no port, as URL parsing treats it.
 - Decision: Maintainer direction on 2026-12-08 removes `GET /_test/tenant-config` from the tenant-dependent requests
@@ -53,7 +57,8 @@ accidentally select another tenant.
 3. In static mode with usable configuration, requests with known, unknown, or unresolvable hosts select the same
    configured static alias; `BASE_HOSTNAME` is not required in this mode.
 4. Successful tenant-dependent behavior uses the selected tenant's configuration and never exhibits another tenant's
-   configuration. Tenant-independent assets, framework requests, and health checks do not require tenant resolution.
+   configuration. Tenant-independent assets, health checks, and framework requests designated public under PREETS-SESSION-001 do
+   not require tenant resolution; any other framework request does.
 5. In host mode, hosts that differ only in letter case, in one final dot, or by a port from 0 to 65535 select the same
    tenant. A host whose label in front of `BASE_HOSTNAME` is not a valid tenant alias, that has more than one label or
    none in front of `BASE_HOSTNAME`, or that carries a path, credentials, a port that is not digits, or an
