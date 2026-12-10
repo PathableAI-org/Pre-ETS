@@ -15,8 +15,7 @@ Your argument is one of these:
 
 - a path to a [task file](task-file.md) with `confirmed` set: go to [Start](#start);
 - a path to a task file with `confirmed` empty, an issue number (`#123`) or URL, a
-  [task-source reference](../../../docs/engineering/git-workflow.md#task-sources) such as
-  `spec-kit 012-idle-timeout slice 2`, or quoted prose: run [intake](intake.md) first;
+  [task-source reference](../../../docs/engineering/git-workflow.md#task-sources), or quoted prose: run [intake](intake.md) first;
 - nothing: ask whoever started you.
 
 Where these files say "the person", a lead started by a caller with no person in its conversation reports to the

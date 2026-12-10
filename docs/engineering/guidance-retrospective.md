@@ -94,7 +94,7 @@ The retrospective never proposes:
 - narrowing what the verifier or reviewer looks for only so that fewer findings are raised. A proposal that narrows a
   critic's scope must rest on `justified` or `withdrawn` occurrences showing the findings were wrong, and is marked
   `loosens-review`;
-- a change to the constitution, requirements, delivery plans, or `specs/`. When a pattern points there, the run
+- a change to requirements or delivery plans. When a pattern points there, the run
   records it as an observation for a person, with the evidence and no proposed wording;
 - a change to check configuration, hooks, or `.claude/settings.json`. Those are observations too.
 
@@ -118,7 +118,7 @@ Each proposal has:
 
 Each candidate is checked before it is reported. The run re-reads every occurrence and the target's current text at
 the default branch, tries to refute the pattern by looking for guidance that already says it or for occurrences that
-differ in cause, reads the turn summaries of the sessions behind the occurrences for why they happened, and confirms that the proposed text sits in the owning document and agrees with the constitution.
+differ in cause, reads the turn summaries of the sessions behind the occurrences for why they happened, and confirms that the proposed text sits in the owning document.
 One run files at most three proposals, highest confidence and occurrence count first. A run with none is a valid
 result.
 

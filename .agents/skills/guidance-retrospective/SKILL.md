@@ -7,8 +7,7 @@ description: Read the Evidence sections of merged pull requests, Copilot and hum
 
 Read [Guidance retrospective](../../../docs/engineering/guidance-retrospective.md) first. It owns the inputs, the
 pattern kinds, what may and may not be proposed, the proposal fields, the issue format, and follow-up. This skill
-supplies the procedure. Also read [AGENTS.md](../../../AGENTS.md), including its table of owning documents, and the
-[constitution](../../../.specify/memory/constitution.md).
+supplies the procedure. Also read [AGENTS.md](../../../AGENTS.md), including its table of owning documents.
 
 Follow the [requirements guide](../../../docs/requirements/README.md#public-source-attribution)'s public-source
 attribution rule: never name a partner or client in any issue, comment, or report.
@@ -136,7 +135,7 @@ For each pull request, collect into a working file in a temporary directory outs
    - the guidance is wrong or too broad (`justified`, `withdrawn`): `clarify` or `remove` it, and set
      `loosensReview` when the change narrows what a critic checks;
    - the guidance does not say it: `add` the fewest words that would have prevented the occurrences.
-6. When the change would touch the constitution, requirements, delivery plans, `specs/`, check configuration, hooks,
+6. When the change would touch requirements, delivery plans, check configuration, hooks,
    or `.claude/settings.json`, make it an observation with its evidence and no wording.
 
 ### 5. Verify and cap
@@ -145,9 +144,8 @@ For each proposal, before keeping it:
 
 1. Re-read every occurrence it cites and confirm each shares the stated cause. Drop occurrences that do not, and drop
    the proposal if fewer than three remain.
-2. Try to refute it: look for guidance that already says this where the agent reads, an approved exception in the
-   constitution or a feature's `specs/` record, or a reason the occurrences were correct.
-3. Check the wording: it sits in the owning document only, agrees with the constitution and with every other owning
+2. Try to refute it: look for guidance that already says this where the agent reads, an approved exception, or a reason the occurrences were correct.
+3. Check the wording: it sits in the owning document only, agrees with every other owning
    document, and does not weaken a check, gate, round limit, or escalation rule.
 4. Write `expectedEffect` as which occurrences it would have prevented, and `risk` as what it costs or could break.
    If you cannot name either concretely, drop it.

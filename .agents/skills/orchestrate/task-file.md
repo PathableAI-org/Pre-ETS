@@ -7,7 +7,7 @@ Path: `.orchestrate/<branch with "/" as "-">.md` in your clone (gitignored). Pas
 
 ```markdown
 ---
-source: <issue URL | task-source reference such as `spec-kit 012-idle-timeout slice 2` | prose>
+source: <issue URL | task-source reference | prose>
 branch: <the branch the loop works on>
 confirmed: <person YYYY-MM-DD | person YYYY-MM-DD by delegation (how) | source>
 requirements: <requirement IDs with AC numbers | none>
@@ -92,12 +92,12 @@ values.
 A task with behavior needs these in its file, confirmed with it before implementation:
 
 - for a feature, or for tooling that adds or changes what a command or script does, its agent-executable manual
-  procedure ([Principle V](../../../.specify/memory/constitution.md)); for tooling its steps are commands, observed
+  procedure; for tooling its steps are commands, observed
   through the [Command channel](../../../docs/engineering/verification-harness.md#telemetry-follows-verification);
 - when the verifier is required, numbered claims, each with its observation and evidence channel, plus one per
   irreversible change, such as a migration run against seeded data and checked;
 - its plan-held items: any telemetry contract rows (signal, attributes, allowed data classes), client-component reason
-  ([Principle IV](../../../.specify/memory/constitution.md)) and new public signature the task needs.
+  and new public signature the task needs.
 
 A task with none of these, such as a docs change or a refactor of tooling, has nothing to approve. With `approved-items: source`
 the file holds only what is assigned to the task: its claims or claim parts (not whole claim IDs when only a

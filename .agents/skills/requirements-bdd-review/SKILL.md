@@ -8,7 +8,7 @@ description: Review requirements BDD scenarios, step implementations, and slice 
 Read [Requirements-backed BDD](../../../docs/engineering/testing/requirements-bdd.md),
 [Testing as evidence](../../../docs/engineering/testing/README.md), and
 [step guidance](../../../tests/bdd/steps/README.md). Follow the requirements register's
-[public-source attribution rule](../../../docs/requirements/README.md#author-a-requirement).
+[public-source attribution rule](../../../docs/requirements/README.md#authoring-and-review).
 
 Inspect the requested changes, their scenario callers, inherited/direct requirement tags, step bindings, and
 relevant helpers. Resolve IDs against current `origin/main` and report the baseline revision. PR-only requirement

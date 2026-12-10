@@ -22,11 +22,8 @@
     "**/.next/**",
     "**/next-env.d.ts",
     "**/.fallow/**",
-    ".agents/skills/speckit-*/**",
-    ".claude/skills/speckit-*/**",
     ".agents/skills/quint-verification/**",
     ".claude/skills/quint-verification/**",
-    ".specify/presets/*/.composed/**",
     "**/pnpm-lock.yaml"
   ],
   "plugins": [

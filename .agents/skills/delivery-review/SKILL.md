@@ -5,7 +5,7 @@ description: Review Pre-ETS delivery plans and proposed issue decomposition agai
 
 # Delivery review
 
-Follow the [requirements guide](../../../docs/requirements/README.md#author-a-requirement)’s public-source
+Follow the [requirements guide](../../../docs/requirements/README.md#authoring-and-review)’s public-source
 attribution rule: never name a specific partner or client in public repository artifacts or GitHub titles/bodies.
 Use generic attribution and check prose, examples, quotations, filenames, link labels, and URLs for identifying
 names or abbreviations. Preserve evidence meaning and approval boundaries without publishing the identity.
@@ -41,4 +41,4 @@ approval/issue history when plans change.
 Return actionable findings with plan location, slice/requirement AC, consequence, and suggested correction. Separate
 confirmed defects, unresolved decisions, and assessment limits. If no defects remain, say so within the review scope.
 Do not edit by default; requested corrections remain delivery-document changes. Do not approve plans, alter requirements,
-implement code/tests, commit automatically, publish GitHub changes, or add Spec Kit integration or RTM/Projects tooling.
+implement code/tests, commit automatically, publish GitHub changes, or add RTM/Projects tooling.

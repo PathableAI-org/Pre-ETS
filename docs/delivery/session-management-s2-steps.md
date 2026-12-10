@@ -71,8 +71,8 @@ interface is introduced in S2-B. S2-D (#218) continues to own authenticated appl
 This refines earlier S2-B wording that said it establishes the authentication transaction; keep the distinction
 between preparing an attempt and completing a recoverable round trip explicit.
 
-The [feature specification](../../specs/007-initiate-tenant-oidc/spec.md) and
-[implementation plan](../../specs/007-initiate-tenant-oidc/plan.md) record the proposed design. Existing issue
+The feature specification and implementation plan (`specs/007-initiate-tenant-oidc/`, now only in Git history)
+record the proposed design. Existing issue
 identities/dependency graph and publication history are unchanged. This revision awaits PR review; live issue
 bodies have not been republished and no behavior is claimed as executed.
 

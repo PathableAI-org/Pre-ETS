@@ -142,7 +142,7 @@ independently of its logical request Hosts and random application ports. CI BDD,
 readiness, scenario-owned transaction prefixes, diagnostics and unconditional owned
 provider cleanup. Callback scenarios compose two independent Next processes on the same
 registered authority to prove cross-instance recovery.
-See the [verification guide](../specs/007-initiate-tenant-oidc/quickstart.md).
+The feature's verification guide, `specs/007-initiate-tenant-oidc/quickstart.md`, is now only in Git history.
 
 Only the tracked Keycloak provider is executed by repository BDD. Microsoft, broker
 chains, and a real confidential-provider round trip are not established here. The freshness

@@ -207,7 +207,7 @@ Pre-ETS adds no categories. It sets the rules two core categories use:
   Fallow does not enforce. The packages that share behavior are frontend-services and the Next app (cookies, cache
   headers and host handling).
 - **complexity**: judged by
-  [Principle VI](../.specify/memory/constitution.md#vi-simplicity-and-verifiable-quality).
+  [Fallow](../docs/engineering/fallow.md#complexity-dead-code-and-type-aware-analysis).
 - **test-meaningfulness**: judged by [Testing as evidence](../docs/engineering/testing/README.md).
 
 ## Context-only tools
@@ -220,8 +220,7 @@ ask
 
 ## Extra rules
 
-- An exception can be approved by the owning document, `AGENTS.md`, the
-  [constitution](../.specify/memory/constitution.md) or the feature's `specs/` record.
-- The review does not review requirements, delivery plans or `specs/`.
+- An exception can be approved by the owning document or `AGENTS.md`.
+- The review does not review requirements or delivery plans.
 - Follow the [public-source attribution](../docs/requirements/README.md#public-source-attribution) rule: never name a
   partner or client in any issue, comment or report.

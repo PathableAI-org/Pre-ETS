@@ -45,4 +45,4 @@ execution results; if no defects are found, say so.
 Do not edit by default or automatically rewrite accepted behavior to resolve substantive questions.
 Requested corrections must preserve IDs, history, and human authority and follow the authoring workflow where
 product decisions are needed. Review adds no automatic commits, GitHub mutations, product/test implementation,
-structural validators, RTM, or synchronization with historical Spec Kit artifacts.
+structural validators, or RTM.

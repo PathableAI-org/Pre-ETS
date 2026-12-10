@@ -46,7 +46,7 @@ required HTTP status.
 ## Sources
 
 - Legacy source label: Functional Requirement; obligation attribution is recorded in the maintainer decisions below.
-- Existing contract: [Tenant-resolution specification](../../../../specs/001-tenant-resolution/spec.md), FR-001 through
+- Existing contract: the tenant-resolution specification (`specs/001-tenant-resolution/spec.md`, now only in Git history), FR-001 through
   FR-004 and FR-008 through FR-010, requires trusted host association, HTTP 403 on failure, and explicit local
   development modes. Its HTTP 403 policy is superseded by the decision below; the historical specification has
   not yet been synchronized.

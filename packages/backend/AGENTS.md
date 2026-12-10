@@ -15,7 +15,7 @@ intentionally boots. Keep broker token verification independent of the frontend
 session cookie path. Do not grow a parallel session store or treat frontend
 validation as durability.
 
-Use the root Spec Kit project and constitution. Plans must name public operations,
+Plans must name public operations,
 service requirements, typed outcomes, validation locations, and concrete
 implementation/test paths. Read [domain persistence](../../docs/domain-persistence.md)
 and other affected strategy docs before designing features.

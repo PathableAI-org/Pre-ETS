@@ -86,7 +86,7 @@ closed issues by plan/slice identity before writing. Partial publication retains
 requires complete verified publication or explicitly approved unissued/deferred work, including required native
 relationships. Publication records remain local until separately committed and pushed.
 
-No active Spec Kit state, synchronization, Projects
+No synchronization, Projects
 automation, RTM generator, or new runtime tool is required. Historical specifications do not override accepted register
 decisions. Read architecture for ownership and implementation context, not to demand synchronization of old specs.
 Issued slices are specified, planned, and implemented through the

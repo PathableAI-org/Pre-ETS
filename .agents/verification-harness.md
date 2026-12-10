@@ -70,7 +70,7 @@ adds a W3C `traceparent` header that the verifier generates for each step. Serve
 step maps to a known trace ID. The verifier establishes a claim from its own step traces, its own tenant and its own
 user, and treats other traffic on the instance as concurrent use. A retry needs no restart, and no new UUID.
 
-It then queries the telemetry with the queries in `contracts/telemetry.md`, or in the approved claims for a loop task.
+It then queries the telemetry with the queries in the task's approved claims.
 It uses the read-only Grafana MCP server configured in `.mcp.json`. It reads a record by its trace ID when the step
 gives one; a trace search lists a new trace only after the trace store's search delay, as
 [Observability](../docs/observability.md#verification) describes. An empty result is inconclusive until the verifier

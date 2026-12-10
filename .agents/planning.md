@@ -9,8 +9,7 @@ and `domain-modeling`). The skills hold the method; this file holds what is spec
 ### Delivery
 
 Seed the design tree from the sections of the [delivery issue template](../.github/ISSUE_TEMPLATE/delivery.md), in
-this order. Link the owning documents; do not restate their rules. They win on any conflict, and the
-[constitution](../.specify/memory/constitution.md) wins over them.
+this order. Link the owning documents; do not restate their rules. They win on any conflict.
 
 1. **Outcome** first: the capability or enabling result the delivery gives. Everything else depends on it.
 2. **Requirements**: the accepted requirement IDs and the exact AC numbers the outcome covers, and any partial
@@ -26,9 +25,7 @@ this order. Link the owning documents; do not restate their rules. They win on a
    reversibility, blast radius, and data, with its reason, from the floors the classifier's path lists would set. Name
    the regulatory attribute from the linked requirement IDs, and name the irreversible change for R3. When it is
    unclear which value applies, recommend the higher one. The maintainer sets the values. Say so when the regulatory
-   attribute comes from a requirement classified `Regulatory` or `Security`: the maintainer cannot set it aside
-   without a feature-specific exception under the
-   [constitution's governance](../.specify/memory/constitution.md#governance).
+   attribute comes from a requirement classified `Regulatory` or `Security`: the maintainer cannot set it aside.
 6. **Verification**: the evidence each claim needs, from what the risk requires in
    [Verification by risk](../docs/engineering/verification-harness.md#verification-by-risk) and
    [Testing as evidence](../docs/engineering/testing/README.md), then whether each check is durable or one-off.
@@ -78,8 +75,6 @@ Route each decision to its owner:
 
 - **Product behavior**: a new or changed requirement, proposed through the `requirements-author` skill in a
   requirements pull request. Never edit a requirement directly.
-- **A principle**: a proposed amendment to the [constitution](../.specify/memory/constitution.md), stated as its
-  [governance](../.specify/memory/constitution.md#governance) section requires.
 - **Design of an existing strategy**: that strategy document, in the change that makes the design true.
 - **Process, roles, models or tooling**: the owning document under `docs/engineering/`, as the routing table in
   [AGENTS.md](../AGENTS.md) assigns it.
@@ -94,7 +89,6 @@ propose
 
 - Follow the [public-source attribution](../docs/requirements/README.md#public-source-attribution) rule: never name a
   specific partner or client.
-- The [constitution](../.specify/memory/constitution.md) owns the principles and governs conflicts.
 
 ## Specs
 

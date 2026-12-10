@@ -10,6 +10,6 @@ discriminating skill descriptions.
 
 Preserve authoring versus review behavior: delivery-plan produces draft documentation; delivery-review reports findings
 without editing by default. Neither approves decomposition, modifies requirements or product code/tests, commits
-implicitly, writes to GitHub, or integrates Spec Kit/RTM/Projects automation. Read-only issue inspection is allowed but
+implicitly, writes to GitHub, or integrates RTM/Projects automation. Read-only issue inspection is allowed but
 unavailable access must be reported. Check preservation of published references and handling of proposed/retired sources,
 partial coverage, unresolved decisions, and planned versus executed evidence.

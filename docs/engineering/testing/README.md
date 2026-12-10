@@ -41,8 +41,7 @@ introduces a distinct uncertainty. Tests at different layers can still repeat th
 
 Prefer semantic assertions that survive an implementation change. A recovery test should establish that a user
 can regain access through the intended interaction. The presence of a button, a particular DOM ancestry, or the
-use of a particular messaging API does not establish that outcome. Follow the
-[constitution's meaningful behavioral testing rules](../../../.specify/memory/constitution.md#v-meaningful-behavioral-tests).
+use of a particular messaging API does not establish that outcome.
 
 ## Choose a boundary for the claim
 
@@ -58,8 +57,7 @@ and current tests before deciding what is missing.
 | Session store: expiration remains authoritative during renewal    | Late or racing activity restores ended access                     | Integration checks of our Redis adapter, including renewal/clear ordering   | Correctness of every Redis operation or real browser coordination |
 | User: inactivity ends protected access and offers usable recovery | Protected content remains usable, or keyboard recovery fails      | Focused browser outcomes; requirements BDD for real-provider user journeys  | General draft persistence or every identity-provider failure      |
 
-Process ownership follows
-[Principle II](../../../.specify/memory/constitution.md#ii-explicit-ownership-and-authoritative-data). Session Redis
+Session Redis
 tests are not evidence of durable business-record storage; see [domain persistence](../../domain-persistence.md).
 
 Property testing describes how cases are generated and checked. Unit, integration, and end-to-end describe
@@ -140,7 +138,7 @@ Run commands from the repository root. Use the linked guides for infrastructure,
 [Requirements BDD commands](../../../features/README.md) is the authoritative Cucumber execution guide.
 Its dry-run command validates discovery, not runtime behavior. [Step guidance](../../../tests/bdd/steps/README.md)
 explains HTTP and browser ownership; the [historical migration ledger](../../../features/TRACEABILITY.md) records retired
-Spec Kit dispositions and is not an active runner. The backend HTTP smoke suite does not validate domain behavior or
+dispositions and is not an active runner. The backend HTTP smoke suite does not validate domain behavior or
 persistence; do not imply a frontend test validates backend behavior.
 
 ## Preserve useful knowledge
@@ -196,7 +194,7 @@ regressions and boundary examples alongside general properties. When consolidati
 evidence for each obligation; when an expectation changes, explain the requirement change. Do not weaken assertions,
 exclude inconvenient generated inputs, or delete failing tests just to make the current implementation pass.
 
-These principles guide ordinary review without an immutable-test mechanism or Spec Kit workflow.
+These principles guide ordinary review without an immutable-test mechanism.
 Requirements BDD follows the [main-branch source prerequisite](requirements-bdd.md#start-from-main-branch-requirements).
 Existing project requirements still govern changes and validation.
 
@@ -213,8 +211,8 @@ Readers do not need access to those discussions to follow this guide.
 Use the shared `review-evidence` skill: traced, survives a rewrite, can fail, observes intent, right boundary,
 stable, worth keeping. In Pre-ETS, also check:
 
-- E2E locators and assertions follow
-  [Principle V](../../../.specify/memory/constitution.md#v-meaningful-behavioral-tests).
+- E2E locators use user-facing semantics (labels, roles and accessible names, or copy that is part of the
+  experience), and assertions target outcomes a user can perceive or use.
 - A module test written as evidence for a requirement names its ID as
   [Requirement references in module tests](#requirement-references-in-module-tests) describes, and a new reference
   is proposed for a person's approval.

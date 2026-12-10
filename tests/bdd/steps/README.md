@@ -64,7 +64,7 @@ controlled time that substitutes for the outcome under test, since it could hide
 observe application outcomes: what the page shows or hides, documents served or restored, status answers, and login
 traffic.
 
-See [requirements BDD commands](../../../features/README.md). Historical Spec Kit dispositions remain
+See [requirements BDD commands](../../../features/README.md). Historical dispositions remain
 in the [migration ledger](../../../features/TRACEABILITY.md).
 
 Initiation and successful callback scenarios use the real tracked Keycloak realm; start Redis and Keycloak and wait

@@ -13,6 +13,6 @@ current main-branch requirements and report unavailable baseline access. Slice/i
 Check semantic assertions, feature-level `@partial`, continued execution, and separation of completeness from runtime
 verification. Steps and relevant helpers need review, not only Gherkin prose.
 
-The skills may not restore Spec Kit source authority, write features into the retired directory,
+The skills may not write features into the retired directory,
 invent requirement IDs, require comprehensive matrices or coverage percentages, or overwrite the historical ledger.
 Do not add implicit commits, GitHub writes, product changes, approval promotion, or generated traceability matrices.

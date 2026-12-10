@@ -1,11 +1,11 @@
 ---
 name: delivery-issues
-description: Publish approved Pre-ETS delivery plans or explicitly authorized revisions as GitHub issues with native relationships and recoverable publication records. Independent of Spec Kit.
+description: Publish approved Pre-ETS delivery plans or explicitly authorized revisions as GitHub issues with native relationships and recoverable publication records.
 ---
 
 # Delivery issues
 
-Follow the [requirements guide](../../../docs/requirements/README.md#author-a-requirement)’s public-source
+Follow the [requirements guide](../../../docs/requirements/README.md#authoring-and-review)’s public-source
 attribution rule: never name a specific partner or client in public repository artifacts or GitHub titles/bodies.
 Use generic attribution and check prose, examples, quotations, filenames, link labels, and URLs for identifying
 names or abbreviations. Preserve evidence meaning and approval boundaries without publishing the identity.
@@ -121,4 +121,4 @@ assessment when repair is authorized; do not claim it is verified or erase its p
 
 Report created/reused issue URLs and states, verified relationships, deferred/unissued work, failures and inspection
 limits, plan status, and whether local records are uncommitted. Do not alter requirements or verification status,
-implement application code/tests, close issues, commit/push automatically, or add Spec Kit/Projects automation.
+implement application code/tests, close issues, commit/push automatically, or add Projects automation.

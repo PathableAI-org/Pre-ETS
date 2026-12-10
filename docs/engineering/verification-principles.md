@@ -16,10 +16,6 @@ a decision to record.
 
 ## How Pre-ETS applies the principles
 
-- **Governance.** The [constitution](../../.specify/memory/constitution.md) governs, in particular
-  [Principle V](../../.specify/memory/constitution.md#v-meaningful-behavioral-tests) (feature verification and
-  module-contract evidence) and
-  [Principle VI](../../.specify/memory/constitution.md#vi-simplicity-and-verifiable-quality).
 - **Owners.** [Durable requirements](../requirements/README.md) owns the form of a requirement, its Observability
   section and its Verification Plan. [Testing as evidence](testing/README.md) owns how to choose and judge a test.
   [The verification harness](verification-harness.md) owns claims, evidence channels and the verification loop.

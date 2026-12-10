@@ -1,6 +1,6 @@
 ---
 name: requirements-bdd-author
-description: Author bounded requirements BDD scenarios for main-branch requirement IDs and delivery slices, independently of Spec Kit.
+description: Author bounded requirements BDD scenarios for main-branch requirement IDs and delivery slices.
 ---
 
 # Author requirements BDD
@@ -8,12 +8,12 @@ description: Author bounded requirements BDD scenarios for main-branch requireme
 Read [Requirements-backed BDD](../../../docs/engineering/testing/requirements-bdd.md),
 [Testing as evidence](../../../docs/engineering/testing/README.md), and the
 [BDD command guide](../../../features/README.md). Follow the requirements register's
-[public-source attribution rule](../../../docs/requirements/README.md#author-a-requirement).
+[public-source attribution rule](../../../docs/requirements/README.md#authoring-and-review).
 
 Resolve the supplied requirement IDs and slice context against current `origin/main` using the guide's baseline
 procedure. Inspect existing scenarios and steps before adding evidence. If an ID or slice outcome is missing,
 ask for the necessary scope; if current baseline access is unavailable, report the limitation and defer dependent
-assertions. Do not substitute Spec Kit sources, PR-only promises, code behavior, or issue text for requirements.
+assertions. Do not substitute PR-only promises, code behavior, or issue text for requirements.
 Read explicitly linked delivery issues when accessible; report unavailable context without inventing it.
 
 Write or update only the requested scenarios under `tests/bdd/requirements/`. Use requirement-ID tags inherited
