@@ -516,73 +516,16 @@ before merging into `main`. BDD checks are not required for merging.
 Organization rules continue to require pull requests and squash merges. GitHub
 automerge remains disabled.
 
-## Spec Kit
+## Agent skills
 
-The repository includes Spec Kit 1.2.3 with one root workflow in `.specify/`.
-The project constitution is [`.specify/memory/constitution.md`](.specify/memory/constitution.md).
-Read it before specifying, planning, implementing, or reviewing a feature.
-
-Core skills are installed for Claude Code, the default integration, in `.claude/skills` and
-for Codex in `.agents/skills`. The installed assess, critique, and Git extensions also
-provide skills; `.specify/extensions.yml` records their workflow hooks. Spec Kit
-registers presets and extensions only for the default integration, so after changing
-them, refresh the Codex copies with `specify integration use codex` followed by
-`specify integration use claude`, then review the diff: in Spec Kit 1.3.2 that round
-trip also clears the executable bit on `.specify/scripts/bash/*.sh`. The two copies are
-separate renderings, not duplicates to merge: they differ only in invocation syntax
-(`/speckit-plan` or `$speckit-plan`), Claude-only frontmatter, and provenance metadata,
-and a symlink between them would be overwritten by whichever integration Spec Kit renders
-last. Never edit one copy by hand. Repository-owned
-skills live only in `.agents/skills`; each has a relative symlink in `.claude/skills` so
+Repository-owned skills live only in `.agents/skills`; each has a relative symlink in `.claude/skills` so
 Claude Code can load it. Add the symlink when adding a repository-owned skill.
-The closed-vocabulary preset extends the analysis command to report
-inconsistent enumerations across feature artifacts.
-
-The project-owned
-[`pre-ets-specification-planning`](.specify/presets/pre-ets-specification-planning/README.md)
-preset composes with the upstream specification, clarification, planning, task,
-constitution, and checklist commands. It enforces one delivery issue per feature,
-read-only requirement/delivery
-authorities, a first-class `verification.md`, and consumer-inward planning in this order:
-module architecture, public TypeScript contracts, contract evidence, then private
-implementation. The project workflow overlay inserts clarification and replaces the review gates and the implement step with stops that hand each phase to the lead as its own loop task and pull request; the workflow never implements. It works without modifying the upstream workflow definition.
-
-Run Spec Kit from the repository root. Set `SPECIFY_INIT_DIR` to this checkout's
-root when invoking its scripts from another working directory. A delivery-issue
-feature follows [Spec Kit features](docs/engineering/spec-kit-features.md):
-specify and clarify, plan, and implement each planned slice as its own task through the
-orchestration loop, each branched from `main` after the previous pull request merges
-([Spec Kit branches](docs/engineering/spec-kit-features.md#spec-kit-branches)). Start with `speckit-specify`
-using exactly one authorized delivery issue. Specification produces `spec.md` and
-`verification.md`; planning produces `contracts/modules.md`, `contracts/telemetry.md` when a claim needs one,
-implementation slices, and a planned `quickstart.md`. The loop's verifier checks
-each verifier-required slice against the running application, as described in the
-[verification harness](docs/engineering/verification-harness.md). The constitution
-defines the required behavioral verification; Gherkin is not mandatory for every
-change, and requirements-backed BDD uses the repository-local `requirements-bdd-*` skills.
-
-Commit shared scripts, templates, preset sources and registry, CLI-generated effective
-skills, workflow overlays, extension configuration, and the constitution. Keep the
-current-feature pointer, local extension overrides, and regenerable preset composition
-caches out of version control.
-
-The [Upgrade Spec Kit workflow](.github/workflows/speckit-upgrade.yml) checks for the
-latest stable release every Monday at 14:00 UTC. It upgrades installed integrations and
-extensions, then opens or refreshes `automation/speckit-upgrade` with changes to
-`.specify/`, `.agents/skills/`, and `.claude/skills/`. It re-renders presets and
-extensions for every installed integration, so `.agents/skills` keeps the project
-presets without the manual Codex refresh. Project behavior belongs in presets, workflow
-overlays, the constitution, and repository guidance rather than direct edits to
-upstream-managed command or template files. The upgrade can regenerate effective skills
-while retaining those project-owned layers. Review the composed diff before merging. Use
-**Run workflow** in GitHub Actions to check immediately or supply a specific release tag
-through `specify_version`.
 
 ## Durable requirements
 
 The [requirements register](docs/requirements/README.md) provides a single-requirement template, stable requirement IDs,
 Git/PR approval and external-evidence conventions, and the repository-local `requirements-author` and `requirements-review`
-skills. It works independently of Spec Kit; existing feature specifications have not been migrated wholesale.
+skills.
 
 The [delivery planning workflow](docs/delivery/README.md) turns accepted criteria into reviewed issue proposals
 using `delivery-plan`, `delivery-review`, and a delivery issue template. The tenant pilot remains a draft;

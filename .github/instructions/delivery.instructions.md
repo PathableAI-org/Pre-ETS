@@ -13,6 +13,5 @@ real dependencies, duplicate-work limits, and source-pinned issue links. Parent 
 Templates intentionally contain placeholders; concrete plans must replace them. Planned evidence and existing code are
 not executed verification. Agent findings do not approve decomposition; apply the guide's recorded state transitions.
 
-Keep unresolved policies visible. Do not infer product approval, invent issue URLs or execution evidence, demand
-historical Spec Kit synchronization, or recommend automatic publication, Projects automation, or an RTM for this workflow.
+Keep unresolved policies visible. Do not infer product approval, invent issue URLs or execution evidence, or recommend automatic publication, Projects automation, or an RTM for this workflow.
 Report actionable planning defects separately from legitimate blocked or unverified work.

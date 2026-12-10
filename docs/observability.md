@@ -526,7 +526,7 @@ has no effect.
 
 ## Verification telemetry conventions
 
-A feature's `contracts/telemetry.md` designs the telemetry its verification
+A task's approved claims design the telemetry its verification
 needs (see the [verification harness](engineering/verification-harness.md)).
 These conventions apply to every telemetry contract and to the instrumentation
 that implements it.

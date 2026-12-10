@@ -1,6 +1,6 @@
 ---
 name: test-outline
-description: Create or extend module test outlines from a feature description or specification, encoding expected public behavior as pending scenarios without implementing tests. Works independently of Spec Kit.
+description: Create or extend module test outlines from a feature description or specification, encoding expected public behavior as pending scenarios without implementing tests.
 ---
 
 # Test outline
@@ -22,13 +22,13 @@ Read applicable repository and workspace guidance, including
 [Testing as evidence](../../../docs/engineering/testing/README.md). Inspect relevant
 contracts, public interfaces, callers, and existing tests, including their assertions
 and parameterized cases. Follow workspace-specific guidance when the target requires it.
-Use [config.test.ts](../../../packages/frontend/tests/lib/config.test.ts) as an example
+Use [config.test.ts](../../../packages/frontend-services/tests/lib/config.test.ts) as an example
 of organizing public capabilities and conditions, not as a template for test bodies.
 
 Infer affected modules from that evidence when the caller has not named them. Ask
 targeted questions where ownership or intended behavior remains ambiguous; do not
 invent requirements or public interfaces. A supplied spec or plan is ordinary input:
-no Spec Kit state, commands, or prior workflow stages are required.
+no prior workflow stages are required.
 
 ## Choose expectations and placement
 
@@ -128,5 +128,5 @@ does not verify application behavior.
 
 Summarize changed files, added expectations, relevant existing coverage, and any unresolved
 questions or conflicts with file locations. Distinguish pending expectations from executed
-evidence. Do not create a separate traceability artifact, run Spec Kit integration, or
+evidence. Do not create a separate traceability artifact or
 commit automatically.

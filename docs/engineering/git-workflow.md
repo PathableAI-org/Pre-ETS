@@ -9,7 +9,7 @@ A pull request run through the [orchestration loop](orchestration.md) aims at ab
 most. Hand-written files count; mechanical edits such as renames and import-line updates do not. Above about 20 the
 lead proposes a split.
 
-Accepted requirements and approved delivery plans stay authoritative. Spec Kit must not silently change them.
+Accepted requirements and approved delivery plans stay authoritative.
 [Testing as evidence](testing/README.md) stays the authority for choosing and judging evidence. This guide owns
 the Git and review boundaries around those processes.
 
@@ -140,8 +140,7 @@ Pull requests and issues opened before the matrix use tiers. Read **High** as ve
 - Anyone, including an agent, may raise a value by recording the reason in the issue, or in the pull request when
   there is no issue.
 - No one lowers a value below its floor. Changing a floor means changing `risk-paths.json` in its own pull request. A
-  regulatory attribute cannot be set aside that way; it needs a feature-specific exception under the
-  [constitution's governance](../../.specify/memory/constitution.md#governance).
+  regulatory attribute from a `Regulatory` or `Security` requirement cannot be set aside.
 - Risk is recorded in the Risk section, not a label. No `risk:` label is applied.
 
 ## Branches
@@ -155,30 +154,7 @@ A [task source](#task-sources) may name its branches differently and hand the le
 
 A task source is a workflow that produces tasks for the [orchestration loop](orchestration.md). The loop knows a task
 only by its [task file](../../.agents/skills/orchestrate/task-file.md). A source's section here, or the document it links to, owns how its tasks fill that file, as a
-table of the values to write, so intake fills it without an interview. The sources are:
-
-- [Spec Kit features](spec-kit-features.md): [how its tasks fill the file](spec-kit-features.md#loop-task-properties).
-
-## Spec Kit features
-
-How a Spec Kit feature runs as a specification task, an engineering-plan task and one task per implementation
-slice, and how its tasks fill the task file, is in [Spec Kit features](spec-kit-features.md).
-
-### Loop task properties
-
-Moved to [Spec Kit features](spec-kit-features.md#loop-task-properties).
-
-### Specification and plan tasks
-
-Moved to [Spec Kit features](spec-kit-features.md#specification-and-plan-tasks).
-
-### Implementation slices
-
-Moved to [Spec Kit features](spec-kit-features.md#implementation-slices).
-
-### Spec Kit branches
-
-Moved to [Spec Kit features](spec-kit-features.md#spec-kit-branches).
+table of the values to write, so intake fills it without an interview. No task source is in use.
 
 ## Approved stacks
 
@@ -210,9 +186,7 @@ docs(plan): plan distributed session contracts for #218
 feat(session): establish distributed application sessions for #218
 ```
 
-Specification and plan may use the Spec Kit commit hook. Its message style is Conventional Commits, so the commit
-matches the decision rather than a fixed `[Spec Kit]` label. Implementation auto-commit is disabled. Make explicit
-commits for coherent steps, for example a contract property, the behavior that satisfies it, composition, and the
+Make explicit commits for coherent steps, for example a contract property, the behavior that satisfies it, composition, and the
 end-to-end evidence. Fixup commits are acceptable before the first review, and only while this agent owns the branch
 and no other work is based on the old commits. After review starts, add commits. The squash merge is what cleans
 `main`.
@@ -221,12 +195,10 @@ Keep each new tool setup in its own focused commit with its configuration, lockf
 validation. Keep machine-local configuration and credentials out of commits.
 
 Do not commit generated output, coverage, build directories, tool reports, critique transcripts, or temporary probes.
-The Spec Kit auto-commit hook runs `git add .` immediately before committing. Remove those files, or keep them
-ignored, before invoking the hook. Unstaging them does not keep them out of the commit.
 
-Pull request bodies use the templates in `.github/PULL_REQUEST_TEMPLATE/`. A specification or plan pull request
-associates the delivery issue with `Contributes to #N`. An implementation pull request uses `Closes #N` only when
-its completion evidence satisfies that issue. None of these pull requests closes the issue merely by existing.
+Pull request bodies use the templates in `.github/PULL_REQUEST_TEMPLATE/`. A pull request that contributes to a
+delivery issue associates it with `Contributes to #N`, and uses `Closes #N` only when its completion evidence satisfies
+that issue. No pull request closes the issue merely by existing.
 
 ### Decisions for the reviewer
 
@@ -329,10 +301,8 @@ request a fresh review for a push that does not change a decision.
 
 Path-scoped instructions in `.github/instructions/` set the review lens:
 
-- Specification files: the delivery issue, accepted requirements, and delivery scope. Module design is out of scope.
-- Plan and contract files: boundaries, public contracts, Effect shape, telemetry contract, slices, and evidence. Acceptance criteria stay as approved.
 - Implementation files: conformance, tests, security, telemetry data classes, and unapproved contract drift.
-- Every phase: the [Decisions for the reviewer](#decisions-for-the-reviewer) section is present and honest, and the
+- Every pull request: the [Decisions for the reviewer](#decisions-for-the-reviewer) section is present and honest, and the
   Risk section matches the classifier's floors.
 
 Respond to each Copilot finding as accepted, rejected with a reason, or waiting on a human decision. Do not apply
@@ -352,7 +322,7 @@ the authority for whether the pull request can merge.
 
 The jobs always report those names. They skip expensive work when the changed paths do not need it, and a skipped
 job still succeeds. Do not add a phase-specific required check. A workflow that does not run leaves a required check
-pending. Do not add a structural validator for generated Spec Kit documents.
+pending.
 
 Requirements BDD stays on its nightly `main` run. An implementation pull request records the BDD command and result
 it actually ran.
@@ -365,7 +335,7 @@ request. Drafts and single review checkpoints are the cost control.
 
 Change the earliest owning decision. A correction to an algorithm or private implementation is an implementation
 change. A public signature, error contract, module boundary, telemetry contract row, or acceptance criterion belongs to
-the plan or specification that owns it. A delivery-slice scope or accepted requirement belongs to the delivery-planning
+the task file the person confirmed (its acceptance criteria, claims and plan-held items) for the task that owns it. A delivery-slice scope or accepted requirement belongs to the delivery-planning
 or requirements workflow; stop the affected feature work.
 
 When the pull request that owns the decision is still open, fix it through the [orchestration loop](orchestration.md).
@@ -375,25 +345,12 @@ repeated, and which earlier evidence no longer applies.
 
 ## Artifacts
 
-Retain the decision record. Do not treat a merged feature specification or plan as a living description of the
-system. Current behavior is the code together with the requirements register, delivery plans, and engineering docs
+Retain the decision record in the pull request. Do not treat a merged task's claims or plan-held items as a living
+description of the system. Current behavior is the code together with the requirements register, delivery plans, and engineering docs
 under `docs/`.
 
-A pull request may change `specs/` only inside the one feature directory it belongs to, `specs/{number}-{slug}/`.
-That includes a later correction whose pull request is for that same feature. Every other directory under `specs/`
-is a historic artifact. Leave it unchanged when later code, requirements, or documentation move on. Do not revise
-an old `plan.md`, `spec.md`, contract, research note, task list, or quickstart so it matches the current system.
-When later work changes behavior, record the current behavior in `docs/`.
-
-| Artifact                                                    | Treatment                                                                                                      |
-| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `spec.md`, `verification.md`                                | Keep. Historical feature contract for that slice, subordinate to accepted requirements and the delivery issue. |
-| `plan.md`, `contracts/*.md`, `research.md`, `data-model.md` | Keep. Historical architecture decision. Implementation must not silently rewrite it.                           |
-| `quickstart.md`                                             | Keep. The plan records the execution mapping. Implementation adds results, conditions, and limitations.        |
-| `checklists/requirements.md`                                | Keep with the specification pull request.                                                                      |
-| `tasks.md`                                                  | Create on the first implementation branch. Leave it as history after merge. It is not an ongoing backlog.      |
-| Critique transcripts                                        | Do not commit new transcripts. The review thread is the record. Transcripts already on `main` stay.            |
-| Temporary probes and raw tool output                        | Do not commit. Summarize meaningful evidence with its conditions and limits.                                   |
+Do not commit critique transcripts, temporary probes or raw tool output. Summarize meaningful evidence with its
+conditions and limits.
 
 ## Working without GraphQL (cloud sessions)
 

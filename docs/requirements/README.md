@@ -170,8 +170,7 @@ contract is sufficiently clear; surface non-blocking uncertainty without endless
 Explain material changes to the contract, dependents, the operations expectations that serve it, verification,
 existing evidence, and other domains before editing an existing requirement. Group logically dependent changes in
 a PR; do not bundle unrelated changes just because they share a domain. Missing implementation or evidence is a legitimate gap, not a defect in
-a clear contract. Requirements remain independent of Spec Kit; historical references do not require synchronizing
-`specs/` or `.specify/` artifacts.
+a clear contract.
 
 ## Transition and scope
 

@@ -12,17 +12,10 @@ application did. Telemetry is designed in for verification rather than added aft
 
 ## Telemetry follows verification
 
-Each phase adds one layer. A loop task outside Spec Kit has no phases: its telemetry contract rows come from the plan, or from the task's
-approved [claims](#claims), as the [constitution](../../.specify/memory/constitution.md) sets.
+A task's telemetry contract rows come from its approved [claims](#claims): for each telemetry-channel observation,
+the span, log, or metric, its attributes, and the verifier's query. The code adds the instrumentation itself.
 
-| Phase            | Artifact                 | Adds                                                                                                       |
-| ---------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| Specification    | `verification.md`        | For each claim, the observation that distinguishes it from its violation, and the evidence channel         |
-| Engineering plan | `contracts/telemetry.md` | For each telemetry-channel observation, the span, log, or metric, its attributes, and the verifier's query |
-| Engineering plan | `plan.md` slices         | Which slice implements which contracts, instrumentation, and claims                                        |
-| Implementation   | Code and `quickstart.md` | The instrumentation itself, and summarized verification results                                            |
-
-The specification names facts, not spans. "The authoritative deadline before and after Continue" is an observation.
+A claim names facts, not spans. "The authoritative deadline before and after Continue" is an observation.
 "`SessionService.refreshForTenant` sets `preets.session.deadline_ms`" is a telemetry contract row.
 
 Evidence channels are server telemetry, browser telemetry, browser interaction, assistive technology, module tests,
@@ -52,7 +45,7 @@ the behavior. Durable tests still do not assert spans, logs, or attributes. The 
 The [risk matrix](git-workflow.md#risk) scales what verification needs, and
 [Required reviewers](git-workflow.md#required-reviewers) says when the verifier runs. The row sets the minimum.
 
-| Risk                                 | Claims and `verification.md`                                                                                                                                                                                                          | Verifier                                                                                                                                                                                                                                                                             |
+| Risk                                 | Claims                                                                                                                                                                                                                                | Verifier                                                                                                                                                                                                                                                                             |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Loop task that requires the verifier | The task's [approved claims](#claims): numbered claims, each with its observation and channel, one per irreversible change, and the manual procedure for a feature or for tooling that adds or changes what a command or script does. | One reply on the local head before the pull request opens, through [the verification loop](#the-verification-loop). Every claim must be `established` (or covered by an approved limitation: see below) and every approved telemetry row `present`, with no forbidden data observed. |
 | No behavior                          | None                                                                                                                                                                                                                                  | None. Normal CI and the checks the pull request names.                                                                                                                                                                                                                               |
@@ -64,8 +57,7 @@ A refactor of tooling that changes no command's behavior needs none.
 
 For a task that carries [approved items](../../.agents/skills/orchestrate/task-file.md#task-properties), the approved claims and the manual
 procedure are the parts and sections assigned to that task. A `not established` or `blocked` result passes only with a
-limitation already approved for that claim on that task; every other claim must be `established`. A Spec Kit slice
-takes its parts, sections and limitations as [implementation slices](spec-kit-features.md#implementation-slices) sets.
+limitation already approved for that claim on that task; every other claim must be `established`.
 [Required reviewers](git-workflow.md#required-reviewers) describes when the verifier runs.
 
 ## Claims
@@ -78,7 +70,7 @@ A claim is a statement about the running application that one observation can es
 
 Every irreversible change gets one more claim, for example a migration run against seeded data and checked, or an
 exporter observed sending only allowed attributes. A feature, and tooling that adds or changes what a command or script does, also has a manual procedure: the steps and expected
-observations an agent can execute, as [Principle V](../../.specify/memory/constitution.md) requires. An ID keeps its
+observations an agent can execute. An ID keeps its
 claim once a reply uses it; a new claim takes the next number.
 
 The lead drafts the claims from the task's acceptance criteria, and the person approves them once, before

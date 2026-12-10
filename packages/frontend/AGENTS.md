@@ -38,8 +38,7 @@ That directory is absent because nothing is shared UI yet. The Bulletproof
 until a server module has a real caller that cannot live in `src/app`.
 
 Before creating or editing UI that uses `@pathableai/react`, read the installed package's
-`agent-guidance/pathable-react/SKILL.md`, then only the linked reference relevant to the task. The rule
-comes from [Principle IV](../../.specify/memory/constitution.md#iv-accessible-server-rendered-ui).
+`agent-guidance/pathable-react/SKILL.md`, then only the linked reference relevant to the task.
 
 ## Fallow boundaries
 

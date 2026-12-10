@@ -1,14 +1,13 @@
 # Repository guidance
 
 Before a task, read its owner below. Each decision has one owning document; others link to it rather than restate
-it. The [constitution](.specify/memory/constitution.md) owns the principles and governs conflicts. Cursor reads this
-file too, so the repository keeps no separate Cursor rules. Each workspace's `AGENTS.md` applies when changing it.
+it. Cursor reads this file too, so the repository keeps no separate Cursor rules. Each workspace's `AGENTS.md` applies when changing it.
 
 ## Where guidance lives
 
 - Writing or changing code: [Coding conventions](docs/engineering/coding-conventions.md)
 - Setup, commands, tool configuration: [README](README.md); Claude Code permissions: [guardrails](README.md#claude-code-guardrails)
-- Spec Kit specifications and plans: [Spec Kit features](docs/engineering/spec-kit-features.md); branches, commits, pull requests, risk, `specs/`: [Git workflow](docs/engineering/git-workflow.md)
+- Branches, commits, pull requests, risk: [Git workflow](docs/engineering/git-workflow.md)
 - Implementing a delivery-issue task; role models and effort: [Orchestration](docs/engineering/orchestration.md); the loop's profile for the shared `pathable-engineering` `orchestrate` skill: [`.agents/orchestration.yml`](.agents/orchestration.yml)
 - Planning, implementing, or verifying a feature: the `plan-verification` skill and [Verification harness](docs/engineering/verification-harness.md), and for observing a running head the agent harness [`.agents/verification-harness.md`](.agents/verification-harness.md); writing or reviewing tests and evidence: the `review-evidence` skill; why: the `verification-principles` skill. These skills come from the `pathable-engineering` plugin; [Verification principles](docs/engineering/verification-principles.md) links to them for agents without the plugin and records how Pre-ETS applies them
 - Code review; drift review; guidance retrospective: [Code review](docs/engineering/code-review.md); the `pathable-engineering` `drift-review` skill and [`.agents/drift-review.md`](.agents/drift-review.md); [retrospective](docs/engineering/guidance-retrospective.md)

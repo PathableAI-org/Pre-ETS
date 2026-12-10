@@ -16,7 +16,7 @@ runs the skill against the default branch.
   reviews one area: the one with the most commits since its last review.
 - **What it looks for.** Code that no longer does what its owning document says, module-boundary violations Fallow
   does not catch, duplication, complexity nothing uses, tests that would not notice a broken promise, and misleading
-  names. Fallow, lint, and typecheck findings are out of scope, and so are requirements, delivery plans, and `specs/`.
+  names. Fallow, lint, and typecheck findings are out of scope, and so are requirements and delivery plans.
 - **Findings.** Every candidate is verified, and at most five are reported, in the same fields the code reviewer uses.
   A run with no finding is a valid result.
 - **Issues.** Each finding is one issue labelled `drift`, titled `drift(<area>): <summary>`. A finding that matches an

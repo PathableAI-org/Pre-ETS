@@ -41,4 +41,4 @@ approval/issue history when plans change.
 Return actionable findings with plan location, slice/requirement AC, consequence, and suggested correction. Separate
 confirmed defects, unresolved decisions, and assessment limits. If no defects remain, say so within the review scope.
 Do not edit by default; requested corrections remain delivery-document changes. Do not approve plans, alter requirements,
-implement code/tests, commit automatically, publish GitHub changes, or add Spec Kit integration or RTM/Projects tooling.
+implement code/tests, commit automatically, publish GitHub changes, or add RTM/Projects tooling.

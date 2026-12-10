@@ -1,6 +1,6 @@
 ---
 name: requirements-author
-description: Interactively create or update durable Pre-ETS behavioral requirements from supplied intent and sources; independent of Spec Kit.
+description: Interactively create or update durable Pre-ETS behavioral requirements from supplied intent and sources.
 ---
 
 # Requirements author
@@ -52,4 +52,4 @@ for human approval; do not silently make them authoritative. Never invent result
 
 Review the diff and formatting, including changed skill files. Report contracts changed, human decisions still
 needed, evidence implications, and limitations. This skill adds no automatic commits, GitHub writes, product/test
-implementation, automation, RTM, or Spec Kit synchronization.
+implementation, automation, or RTM.

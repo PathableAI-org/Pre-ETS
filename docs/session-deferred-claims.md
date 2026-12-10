@@ -7,9 +7,8 @@ decided on 2026-11-16 that these deferrals are work, not waivers
 executed evidence for each deferred claim, and for the public-asset assessment that the same decision unblocked
 ([#499](https://github.com/PathableAI-org/Pre-ETS/issues/499)).
 
-The historic records stay as they are:
-[162 `verification.md`](../specs/162-protect-entry-points/verification.md) and
-[163 `verification.md`](../specs/163-coordinate-tab-activity/verification.md) define each claim, its meaningful
+The historic records, `specs/162-protect-entry-points/verification.md` and
+`specs/163-coordinate-tab-activity/verification.md` (now only in Git history), define each claim, its meaningful
 violation, and its procedure. This page does not restate or change them. Current behavior is described in
 [Session state](session-state.md).
 
@@ -88,7 +87,7 @@ building the frontend. `BDD_PARALLEL` may be set; the selections are independent
 
 ### Manual procedures
 
-Start one production instance as A, as [162 quickstart §2](../specs/162-protect-entry-points/quickstart.md#2-build-and-running-instances)
+Start one production instance as A, as section 2 of the 162 quickstart (`specs/162-protect-entry-points/quickstart.md`, in Git history)
 shows, with owned session and transaction key prefixes and `TENANT_CONFIG_DIR` pointing at an owned copy of
 `fixtures/tenant-config/`. In that copy, give both tenants `"idleTimeoutMinutes": 5` and no warning lead, which
 disables the warning under a five-minute timeout. Sign in through the application and the provider in Chromium with
@@ -101,7 +100,7 @@ the `data-session-deadline` and `data-session-warning-lead` attributes of its `h
 `startTime` of its `POST /auth/logout`, as `tab-sharing.feature` does. Each step uses its own browser context, so its
 session is its own. Suspend a tab with the CDP command `Page.setWebLifecycleState` (`frozen`, then `active`) and
 bring it to the front; do not dispatch a synthetic `visibilitychange`
-([163 quickstart §4](../specs/163-coordinate-tab-activity/quickstart.md#4-requirements-backed-bdd-and-browser-evidence)).
+(section 4 of the 163 quickstart, `specs/163-coordinate-tab-activity/quickstart.md`, in Git history).
 Chromium launched by Playwright ignores that command and keeps every page visible, so drive a separately launched
 Chromium over raw CDP for these steps, and hide the tab, by bringing another to the front, before freezing it.
 To see whether a resumed tab hides its content at once, install a `MutationObserver` before suspending it that records

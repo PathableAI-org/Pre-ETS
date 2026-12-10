@@ -25,8 +25,6 @@ coverage/
 **/.env.*
 !**/.env.example
 
-# Spec / agent / test caches (not needed in images)
+# Agent / test caches (not needed in images)
 .cursor/
-.specify/
-specs/
 agent-transcripts/

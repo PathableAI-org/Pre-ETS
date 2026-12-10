@@ -59,6 +59,5 @@ permanent deletion requires explicit human authorization.
 Report specific actionable findings citing affected requirement IDs, locations, behavioral claims, consequences,
 and suggested corrections. Distinguish confirmed defects/conflicts, possible semantic regressions, potential
 coverage gaps, legitimate intentional changes, and unresolved human decisions. Missing implementation or evidence
-is a legitimate gap. Do not invent policy, results, or stronger approval. Do not synchronize `specs/` or `.specify/`
-with requirements merely because historical references differ. Do not change delivery-planning conventions or
+is a legitimate gap. Do not invent policy, results, or stronger approval. Do not change delivery-planning conventions or
 issue workflows, or demand structural validators, RTMs, dashboards, or manually maintained evidence inventories.

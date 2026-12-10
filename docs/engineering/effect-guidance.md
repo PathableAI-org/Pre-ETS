@@ -35,10 +35,7 @@ fit an example.
 
 ## Coding boundaries
 
-- Follow process ownership in the constitution's
-  [Principle II](../../.specify/memory/constitution.md#ii-explicit-ownership-and-authoritative-data) and
-  [Architecture Constraints](../../.specify/memory/constitution.md#architecture-constraints), the workspace guides,
-  and the strategies in [domain persistence](../domain-persistence.md),
+- Follow process ownership in the workspace guides and the strategies in [domain persistence](../domain-persistence.md),
   [session state](../session-state.md), [authentication](../authentication.md), and
   [multi-tenancy](../multi-tenancy.md).
 - Express effectful business operations as Effects with explicit success, typed error, and

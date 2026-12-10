@@ -8,11 +8,8 @@ the root [AGENTS.md](../../AGENTS.md) holds the rules every agent follows, inclu
 ## Conventions
 
 - Repository layout, separate frontend and backend processes, and shared contracts
-  follow [Architecture Constraints](../../.specify/memory/constitution.md#architecture-constraints)
-  and [Principle II](../../.specify/memory/constitution.md#ii-explicit-ownership-and-authoritative-data).
-  Keep implementation in its owning workspace.
-- Strict TypeScript applies to all code, including non-Effect code
-  ([Principle VI](../../.specify/memory/constitution.md#vi-simplicity-and-verifiable-quality)).
+  follow the [README](../../README.md) and the workspace `AGENTS.md` files. Keep implementation in its owning workspace.
+- Strict TypeScript applies to all code, including non-Effect code.
   `exactOptionalPropertyTypes` is on, so type an optional property you own as
   `readonly x?: T | undefined` and pass a possibly-undefined value directly. Do not
   spread `x === undefined ? {} : { x }` or branch to build two object shapes; lint

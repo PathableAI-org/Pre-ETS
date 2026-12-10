@@ -1,6 +1,6 @@
 ---
 name: delivery-issues
-description: Publish approved Pre-ETS delivery plans or explicitly authorized revisions as GitHub issues with native relationships and recoverable publication records. Independent of Spec Kit.
+description: Publish approved Pre-ETS delivery plans or explicitly authorized revisions as GitHub issues with native relationships and recoverable publication records.
 ---
 
 # Delivery issues
@@ -121,4 +121,4 @@ assessment when repair is authorized; do not claim it is verified or erase its p
 
 Report created/reused issue URLs and states, verified relationships, deferred/unissued work, failures and inspection
 limits, plan status, and whether local records are uncommitted. Do not alter requirements or verification status,
-implement application code/tests, close issues, commit/push automatically, or add Spec Kit/Projects automation.
+implement application code/tests, close issues, commit/push automatically, or add Projects automation.
