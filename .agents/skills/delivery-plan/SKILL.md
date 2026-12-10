@@ -5,7 +5,7 @@ description: Create or update a repo-local delivery plan from accepted Pre-ETS r
 
 # Delivery plan
 
-Follow the [requirements guide](../../../docs/requirements/README.md#author-a-requirement)’s public-source
+Follow the [requirements guide](../../../docs/requirements/README.md#public-source-attribution)’s public-source
 attribution rule: never name a specific partner or client in public repository artifacts or GitHub titles/bodies.
 Use generic attribution and check prose, examples, quotations, filenames, link labels, and URLs for identifying
 names or abbreviations. Preserve evidence meaning and approval boundaries without publishing the identity.

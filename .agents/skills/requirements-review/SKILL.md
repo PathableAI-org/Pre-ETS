@@ -1,6 +1,6 @@
 ---
 name: requirements-review
-description: Independently review Pre-ETS behavioral contracts, sources, dependencies, observability, verification plans, and evidence implications; report without editing by default.
+description: Independently review Pre-ETS behavioral contracts, sources, dependencies, operator needs, verification plans, and evidence implications; report without editing by default.
 ---
 
 # Requirements review
@@ -22,10 +22,12 @@ Independently assess:
   sources limit assessment; they do not alone invalidate attribution. Preserve approved design constraints.
 - Duplicates, conflicts, and dependencies: hard prerequisites, missing IDs, cycles, deprecated prerequisites,
   hidden cross-domain implications, and effects on dependent contracts. Do not automatically split or relocate.
-- Observability: deliberate consideration and meaningful operational obligations, without instrumentation details.
-  Assess these as binding acceptance obligations even outside the acceptance-criteria section.
+- Operator needs: a need only operators, on-call, or a developer running the system would notice belongs in an
+  operations expectation, as the guide's [Operator needs](../../../docs/requirements/README.md#operator-needs) says.
+  Flag a new or added Observability section. An unchanged one in an accepted requirement stays binding until its
+  follow-up move.
 - Verification plans: external claims, evidence categories, assumptions, known limits, unresolved questions,
-  and coverage of criteria and observability. Respect explicit human omissions and their supplied rationale;
+  and coverage of criteria. Respect explicit human omissions and their supplied rationale;
   do not enforce a formal triviality threshold or repeatedly flag authorized exceptions.
 - ID continuity, ID-only filenames, frontmatter, domain ownership, historical content, deprecation reasons,
   replacements, and links. Check Git/PR history for authority; status fields and implementation are not authority.

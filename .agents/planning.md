@@ -35,6 +35,25 @@ this order. Link the owning documents; do not restate their rules. They win on a
 
 **Completion evidence** follows from the earlier answers; confirm it last.
 
+### Operations expectation
+
+Seed the design tree in this order. The `operations` plugin's `operations-writing` skill holds the method and
+[Operations](#operations) holds the Pre-ETS rules; do not restate them.
+
+1. **Who runs the system and what they rely on**: an operator, on-call, or a developer deploying or setting up
+   Pre-ETS, and the one [area](#operations) the need falls in. A need a user, API client or auditor would notice is a
+   requirement: stop and route it as [Decisions](#decisions) says.
+2. **What they must tell apart**: the outcomes the person names and tells apart, or the state they rely on, with no
+   signal named. Look up the outcomes in the accepted requirements and the [glossary](../GLOSSARY.md).
+3. **What a deploy or rollback must preserve**: ordering, compatibility between releases, and any limit, as a named
+   term whose value goes under Limits.
+4. **Which requirements it serves**: accepted requirement IDs merged into `main`, none retired; none for a
+   cross-cutting need.
+5. **Where the obligation comes from**: attributable sources, under the
+   [public-source attribution](../docs/requirements/README.md#public-source-attribution) rule.
+
+The **Verification Plan** follows from the earlier answers; confirm it last.
+
 ## After grilling
 
 - Delivery:
@@ -42,6 +61,9 @@ this order. Link the owning documents; do not restate their rules. They win on a
      propose it in a requirements pull request. Delivery scope waits until that pull request merges.
   2. Then run `delivery-plan` on the accepted requirement IDs to draft the plan and its proposed delivery issues, as
      the [delivery guide](../docs/delivery/README.md) describes.
+- Operations expectation: run the `operations` plugin's `write-operations-expectation` skill to propose it in its own
+  pull request. When it serves a requirement that is not yet accepted, it waits until that requirement's pull request
+  merges.
 
 ## Vocabulary
 
@@ -49,6 +71,8 @@ this order. Link the owning documents; do not restate their rules. They win on a
   already allocated) and the wording of accepted requirements under `docs/requirements/`, including the shared source
   context in `docs/requirements/context/`. Read the [requirements guide](../docs/requirements/README.md) for how they
   are organized.
+- The wording of accepted operations expectations under `docs/operations/`, as [Operations](#operations) organizes
+  them.
 - The strategy documents: [multi-tenancy](../docs/multi-tenancy.md), [authentication](../docs/authentication.md),
   [session state](../docs/session-state.md) and [domain persistence](../docs/domain-persistence.md).
 - The code: module, service, schema and type names in the workspace that owns the concept, found through that
@@ -78,6 +102,9 @@ Route each decision to its owner:
 
 - **Product behavior**: a new or changed requirement, proposed through the `requirements-author` skill in a
   requirements pull request. Never edit a requirement directly.
+- **What operators, on-call or a developer running the system rely on**: a new or changed operations expectation,
+  proposed through the `operations` plugin's `write-operations-expectation` skill, which serves the requirements it
+  supports. It is never a section of a requirement.
 - **A principle**: a proposed amendment to the [constitution](../.specify/memory/constitution.md), stated as its
   [governance](../.specify/memory/constitution.md#governance) section requires.
 - **Design of an existing strategy**: that strategy document, in the change that makes the design true.
@@ -96,6 +123,45 @@ propose
   specific partner or client.
 - The [constitution](../.specify/memory/constitution.md) owns the principles and governs conflicts.
 
+## Requirements
+
+The `requirements` plugin's skills read this section. The [requirements guide](../docs/requirements/README.md) owns
+each rule it points to:
+
+- **Root, layout and IDs:** `docs/requirements/`, IDs `PREETS-AREA-NNN`:
+  [organization and discovery](../docs/requirements/README.md#organization-and-discovery). `OPS` is never an area
+  token ([Operations](#operations)).
+- **Template and classifications:** [`docs/requirements/templates/area.md`](../docs/requirements/templates/area.md):
+  [requirement format](../docs/requirements/README.md#requirement-format).
+- **Retired:** `docs/requirements/deprecated/`: [authority and history](../docs/requirements/README.md#authority-and-history).
+- **Evidence:** [evidence ownership and traceability](../docs/requirements/README.md#evidence-ownership-and-traceability).
+- **Operator needs:** [operator needs](../docs/requirements/README.md#operator-needs).
+
+## Operations
+
+The `operations` plugin's skills (`operations-writing`, `write-operations-expectation`) and its `operations-reviewer`
+agent read this section. It is the one owner of these rules; the [operations guide](../docs/operations/README.md)
+links here.
+
+- **Root:** `docs/operations/`. One expectation per Markdown file, named by its ID alone, in its area's subfolder:
+  `diagnosis/`, `health/`, `deployment/`, `environments/` or `recovery/`. The filesystem is the index; no list of
+  expectations is kept.
+- **ID format:** `PREETS-OPS-NNN`, such as `PREETS-OPS-001`. Numbers are allocated in one sequence from `001` across
+  active and retired expectations, whatever their area, and never reused. An expectation keeps its ID when it moves.
+  `OPS` is reserved for operations expectations and is never a requirement area token.
+- **Areas:** the plugin's five defaults: Diagnosis, Health, Deployment, Environments and Recovery.
+- **Template:** [`docs/operations/templates/expectation.md`](../docs/operations/templates/expectation.md). A template
+  allocates no ID.
+- **Retired:** `docs/operations/deprecated/<area>/`, keeping the ID and historical content, with the reason and any
+  replacement IDs.
+- **Serves:** requirement IDs under the [requirements root](#requirements).
+- **Extra rules:**
+  - The [requirements guide](../docs/requirements/README.md) applies to expectations as to requirements for
+    authority by merge, public-source attribution, verification plans, evidence ownership, and its ban on structural
+    validators.
+  - Engineering design says which signal meets an expectation: [Observability](../docs/observability.md) owns the
+    signals and the data classes they may carry.
+
 ## Specs
 
 The `formal-specs` plugin's skills (`spec-writing`, `spec-check`, `alloy-lang`) read this section. It is the one owner
@@ -104,7 +170,8 @@ of these rules; the [spec README](../docs/spec/README.md) and [spec AGENTS.md](.
 - **Spec root:** `docs/spec`. A spec is a folder of literate Markdown files; `docs/spec/examples/booking/` is an
   example, not a real spec, and `docs/spec/tenant-resolution/` is the first real one.
 - **Requirements:** `docs/requirements`, as the [requirements guide](../docs/requirements/README.md) describes. A claim's
-  `Serves` column holds a requirement ID, `design`, or `example`.
+  `Serves` column holds a requirement ID, an operations expectation ID (`PREETS-OPS-NNN`, [Operations](#operations)),
+  `design`, or `example`.
 - **Glossary:** the root `GLOSSARY.md`.
 - **Spelling:** specs use US spelling ("behavior", "modeled"); `cspell` enforces `en-US`. The plugin's own prose uses
   British spelling, and ours does not.
