@@ -41,7 +41,8 @@ The filesystem is the authoritative index. This guide does not maintain a synchr
 Search the entire active tree before assuming the owning domain; exclude `templates/`, governance guides,
 and `deprecated/` from active-contract discovery. Search active and deprecated contracts before allocating
 IDs in the form `PREETS-AREA-NNN`. Preserve established uppercase area tokens and allocate sequentially
-starting at `001`, after the area's highest allocated number. Templates allocate no IDs.
+starting at `001`, after the area's highest allocated number. The `OPS` token is
+[reserved for operations expectations](../../.agents/planning.md#operations). Templates allocate no IDs.
 Use ID-only filenames. Preserve IDs across moves and refinements of the same contract.
 
 Place an obligation in the domain that owns it. Cross-cutting obligations may belong in `security/`;
@@ -73,7 +74,7 @@ dependencies:
 
 This example illustrates syntax, not a decision to establish a dependency. Keep substantive content in Markdown:
 a human-readable title, description of the expected contract, rationale, sources, acceptance criteria,
-Observability, and Verification Plan. Optional open questions, owner, explicitly approved design constraints,
+and Verification Plan. Optional open questions, owner, explicitly approved design constraints,
 and design or historical replacement references may clarify the contract. Preserve approved design choices;
 do not infer constraints from incidental code. Do not duplicate Git-derived information in metadata.
 Acceptance criteria need no independent stable IDs; the requirement is the durable traceability unit.
@@ -97,14 +98,18 @@ limitation. Do not invent sanitized URLs or claim a reviewed source was unavaila
 accessed, preserve its attribution and explain the limitation; supplied material can still support a draft.
 Keep credentials and sensitive client data out of requirements.
 
-## Observability
+## Operator needs
 
-Every requirement has a dedicated Observability section. Describe externally meaningful obligations about what
-operators must detect, distinguish, measure, or diagnose. These are binding acceptance obligations, even outside
-the Acceptance criteria section. For example, an operator may need to distinguish unknown tenants from failures
-loading known tenants' configuration. Do not prescribe metric names, spans or attributes, instrumentation libraries,
-Grafana queries, or implementation details; those belong in engineering design. Deliberately consider the need
-and use `Not applicable` when no meaningful operational obligation exists.
+A requirement states what users, API clients, and auditors rely on. What operators, on-call, or a developer
+deploying or setting up the system must detect, distinguish, measure, or do is an operations expectation that
+serves the requirement, never a section of it. The [planning file](../../.agents/planning.md#operations) owns
+the Pre-ETS rules for expectations. A duty that answers to an auditor or regulator stays a
+requirement even when operators carry it out.
+
+Do not add an Observability section to a new or changed requirement. An accepted requirement that already has one
+keeps it, with its obligations binding and in force, including when the requirement is otherwise changed, until a
+follow-up PR moves them into operations expectations and removes the section. Removing one any other way drops
+binding obligations: flag it in review.
 
 ## Verification plans
 
@@ -118,8 +123,8 @@ test steps, functions, generators, or detailed implementation instructions. Engi
 
 A plan may reference a manual document or describe one to create, or summarize a Gherkin feature's purpose without
 writing scenarios. Name known limits without exhaustive speculative gaps: a Terraform policy check, for example,
-does not necessarily prove the deployed environment matches configuration. Include observability obligations.
-When criteria or observability change, normally revise the plan in the same PR and identify existing evidence that
+does not necessarily prove the deployed environment matches configuration.
+When criteria change, normally revise the plan in the same PR and identify existing evidence that
 may no longer support the contract.
 
 A human may explicitly decide a plan is unnecessary or premature. Record the exception and human-provided reason:
@@ -162,9 +167,9 @@ Stop for human decisions on conflicts with accepted requirements, material ambig
 conditions, or changes to established obligations. Resolve minor editorial ambiguity directly. Finalize once the
 contract is sufficiently clear; surface non-blocking uncertainty without endless speculative questioning.
 
-Explain material changes to the contract, dependents, observability, verification, existing evidence, and other
-domains before editing an existing requirement. Group logically dependent changes in a PR; do not bundle unrelated
-changes just because they share a domain. Missing implementation or evidence is a legitimate gap, not a defect in
+Explain material changes to the contract, dependents, the operations expectations that serve it, verification,
+existing evidence, and other domains before editing an existing requirement. Group logically dependent changes in
+a PR; do not bundle unrelated changes just because they share a domain. Missing implementation or evidence is a legitimate gap, not a defect in
 a clear contract. Requirements remain independent of Spec Kit; historical references do not require synchronizing
 `specs/` or `.specify/` artifacts.
 
@@ -175,7 +180,8 @@ pointers only and define no active contracts. `context/` holds shared source/sco
 requirements; exclude it alongside templates and governance documents from active-contract discovery.
 See the [migration record](migration-plan.md) for preserved IDs, verification-plan changes, and remaining
 product decisions. New operational observability obligations were deliberately excluded from this migration
-by maintainer direction; existing diagnostic obligations remain binding.
+by maintainer direction; existing Observability sections remain binding as [Operator needs](#operator-needs)
+describes.
 
 Assess structure, IDs, dependencies, and organization through human review assisted by agents. Do not introduce
 structural CI validators, lint scripts, schemas, indexes, RTMs, evidence adapters, result aggregation, verification

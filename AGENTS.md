@@ -15,6 +15,7 @@ file too, so the repository keeps no separate Cursor rules. Each workspace's `AG
 - Tests; requirements BDD: [Testing as evidence](docs/engineering/testing/README.md); [requirements BDD](docs/engineering/testing/requirements-bdd.md)
 - Specs (literate Alloy and Quint); the example and its checks: [docs/spec](docs/spec/README.md); the `formal-specs` plugin skills (`spec-writing`, `spec-check`); [`.agents/planning.md`](.agents/planning.md#specs)
 - Requirements; delivery planning and issues: [Durable requirements](docs/requirements/README.md); [delivery planning](docs/delivery/README.md)
+- Operations expectations (what operators, on-call and developers running the system rely on): the `operations` plugin skills (`operations-writing`, `write-operations-expectation`) and its `operations-reviewer` agent; [Operations expectations](docs/operations/README.md)
 - Domain terms: the root `GLOSSARY.md`; the `pathable-engineering` `domain-modeling` skill
 - Planning by interview: the `pathable-engineering` `grill-me`, `grill-with-docs` and `grilling` skills; this repository's design trees, next steps, vocabulary and decision owners: [`.agents/planning.md`](.agents/planning.md)
 - Effect code: [Effect guidance](docs/engineering/effect-guidance.md)

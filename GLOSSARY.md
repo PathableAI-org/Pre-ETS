@@ -22,6 +22,12 @@ _Avoid_: Node, server, instance, pod
 **Operator**:
 A person on our team who maintains a deployment's system configuration and tenant files.
 
+**Operations expectation**:
+A durable contract that says what the people who run and change Pre-ETS rely on: operators, on-call, and developers
+who deploy it or set it up. It names the requirements it serves; what users, API clients and auditors rely on stays a
+requirement.
+_Avoid_: Observability requirement, operational requirement
+
 **Tenant alias**:
 The short lowercase name that identifies one tenant, always a hostname label. In host mode
 it is the label a request's host carries in front of the base hostname; in static mode it is the one alias the
