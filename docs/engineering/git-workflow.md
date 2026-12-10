@@ -140,7 +140,7 @@ Pull requests and issues opened before the matrix use tiers. Read **High** as ve
 - Anyone, including an agent, may raise a value by recording the reason in the issue, or in the pull request when
   there is no issue.
 - No one lowers a value below its floor. Changing a floor means changing `risk-paths.json` in its own pull request. A
-  regulatory attribute cannot be set aside that way.
+  regulatory attribute from a `Regulatory` or `Security` requirement cannot be set aside.
 - Risk is recorded in the Risk section, not a label. No `risk:` label is applied.
 
 ## Branches
@@ -337,7 +337,7 @@ request. Drafts and single review checkpoints are the cost control.
 
 Change the earliest owning decision. A correction to an algorithm or private implementation is an implementation
 change. A public signature, error contract, module boundary, telemetry contract row, or acceptance criterion belongs to
-the plan or specification that owns it. A delivery-slice scope or accepted requirement belongs to the delivery-planning
+the approved claims and plan-held items of the task that owns it. A delivery-slice scope or accepted requirement belongs to the delivery-planning
 or requirements workflow; stop the affected feature work.
 
 When the pull request that owns the decision is still open, fix it through the [orchestration loop](orchestration.md).
@@ -347,8 +347,8 @@ repeated, and which earlier evidence no longer applies.
 
 ## Artifacts
 
-Retain the decision record. Do not treat a merged feature specification or plan as a living description of the
-system. Current behavior is the code together with the requirements register, delivery plans, and engineering docs
+Retain the decision record in the pull request. Do not treat a merged task's claims or plan-held items as a living
+description of the system. Current behavior is the code together with the requirements register, delivery plans, and engineering docs
 under `docs/`.
 
 Do not commit critique transcripts, temporary probes or raw tool output. Summarize meaningful evidence with its

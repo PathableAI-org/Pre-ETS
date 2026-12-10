@@ -207,7 +207,8 @@ Pre-ETS adds no categories. It sets the rules two core categories use:
   Fallow does not enforce. The packages that share behavior are frontend-services and the Next app (cookies, cache
   headers and host handling).
 - **complexity**: judged by
-  [Fallow](../docs/engineering/fallow.md#complexity-dead-code-and-type-aware-analysis).
+  [module boundaries](../docs/engineering/coding-conventions.md#module-boundaries): no abstraction without a current
+  consumer.
 - **test-meaningfulness**: judged by [Testing as evidence](../docs/engineering/testing/README.md).
 
 ## Context-only tools

@@ -38,8 +38,7 @@ relays them to its person.
    - Claims when the predicted list includes the
      [verifier](../../../docs/engineering/git-workflow.md#required-reviewers);
    - Plan-held items the task needs: telemetry rows when a reversibility reason names an observability module or
-     telemetry, public signatures when one names exported package types or the architecture reviewer is predicted, and
-     a client-component reason when it adds a client component, which the classifier does not predict;
+     telemetry, public signatures when one names exported package types or the architecture reviewer is predicted;
    - User flows when it changes UI, which a predicted UX reviewer marks.
 
    With `approved-items: source`, an item the source lacks is a

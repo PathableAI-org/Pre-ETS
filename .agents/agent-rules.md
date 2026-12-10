@@ -24,7 +24,7 @@ the finding matters in its `finding` field and uses that block's closures.
 
 Escalate to the lead, and through it the person, instead of continuing the round, when:
 
-- a finding needs a correction to the specification or plan: a public signature, error contract, module boundary,
+- a finding needs a correction to the task's approved claims or plan-held items: a public signature, error contract, module boundary,
   telemetry contract row or acceptance criterion
 - a finding is a requirement or delivery-scope discovery
 - you do not accept the lead's justification and the lead does not accept the finding
