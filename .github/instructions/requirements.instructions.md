@@ -25,7 +25,8 @@ do not create another trigger or automation. Findings are advisory; human PR rev
   entries. Respect the documented migration transition for unchanged legacy area documents.
 - Assess high-level external Verification Plans, and normally revise them with changed criteria. Flag a new or added
   Observability section: operator needs are operations expectations, as the guide's Operator needs section says.
-  An existing section in an unchanged accepted requirement stays binding until its follow-up move. Identify existing
+  An existing section in an accepted requirement stays binding, also when it is otherwise changed, until its
+  follow-up move. Identify existing
   evidence that may no longer support revised claims.
   Respect explicit human verification exceptions and their rationale; do not repeatedly report authorized omissions.
 - Protect confidential partner/client identities under the guide's public-source rule, including identifying URLs,

@@ -129,8 +129,7 @@ The `requirements` plugin's skills read this section. The [requirements guide](.
 each rule it points to:
 
 - **Root, layout and IDs:** `docs/requirements/`, IDs `PREETS-AREA-NNN`:
-  [organization and discovery](../docs/requirements/README.md#organization-and-discovery). `OPS` is never an area
-  token ([Operations](#operations)).
+  [organization and discovery](../docs/requirements/README.md#organization-and-discovery).
 - **Template and classifications:** [`docs/requirements/templates/area.md`](../docs/requirements/templates/area.md):
   [requirement format](../docs/requirements/README.md#requirement-format).
 - **Retired:** `docs/requirements/deprecated/`: [authority and history](../docs/requirements/README.md#authority-and-history).

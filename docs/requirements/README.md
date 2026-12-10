@@ -41,8 +41,8 @@ The filesystem is the authoritative index. This guide does not maintain a synchr
 Search the entire active tree before assuming the owning domain; exclude `templates/`, governance guides,
 and `deprecated/` from active-contract discovery. Search active and deprecated contracts before allocating
 IDs in the form `PREETS-AREA-NNN`. Preserve established uppercase area tokens and allocate sequentially
-starting at `001`, after the area's highest allocated number. `OPS` is never an area token; it is reserved
-for [operations expectations](../../.agents/planning.md#operations). Templates allocate no IDs.
+starting at `001`, after the area's highest allocated number. The `OPS` token is
+[reserved for operations expectations](../../.agents/planning.md#operations). Templates allocate no IDs.
 Use ID-only filenames. Preserve IDs across moves and refinements of the same contract.
 
 Place an obligation in the domain that owns it. Cross-cutting obligations may belong in `security/`;
@@ -103,12 +103,12 @@ Keep credentials and sensitive client data out of requirements.
 A requirement states what users, API clients, and auditors rely on. What operators, on-call, or a developer
 deploying or setting up the system must detect, distinguish, measure, or do is an operations expectation that
 serves the requirement, never a section of it. The [planning file](../../.agents/planning.md#operations) owns
-where expectations live and how they are written. A duty that answers to an auditor or regulator stays a
+the Pre-ETS rules for expectations. A duty that answers to an auditor or regulator stays a
 requirement even when operators carry it out.
 
-New and changed requirements carry no Observability section. Accepted requirements that still have one keep it,
-and its obligations stay binding, until a follow-up PR moves them into operations expectations and removes the
-section.
+Do not add an Observability section to a new or changed requirement. An accepted requirement that already has one
+keeps it, with its obligations binding and in force, including when the requirement is otherwise changed, until a
+follow-up PR moves them into operations expectations and removes the section.
 
 ## Verification plans
 

@@ -14,6 +14,3 @@ section of a requirement ([Operator needs](../requirements/README.md#operator-ne
 - **Planning by interview:** the [Operations expectation plan](../../.agents/planning.md#operations-expectation) seeds
   the grilling.
 - **Template:** [templates/expectation.md](templates/expectation.md).
-
-Merge to `main` is acceptance, as for requirements. The filesystem is the index; this guide keeps no list of
-expectations.
