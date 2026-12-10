@@ -301,10 +301,8 @@ request a fresh review for a push that does not change a decision.
 
 Path-scoped instructions in `.github/instructions/` set the review lens:
 
-- Specification files: the delivery issue, accepted requirements, and delivery scope. Module design is out of scope.
-- Plan and contract files: boundaries, public contracts, Effect shape, telemetry contract, slices, and evidence. Acceptance criteria stay as approved.
 - Implementation files: conformance, tests, security, telemetry data classes, and unapproved contract drift.
-- Every phase: the [Decisions for the reviewer](#decisions-for-the-reviewer) section is present and honest, and the
+- Every pull request: the [Decisions for the reviewer](#decisions-for-the-reviewer) section is present and honest, and the
   Risk section matches the classifier's floors.
 
 Respond to each Copilot finding as accepted, rejected with a reason, or waiting on a human decision. Do not apply
@@ -337,7 +335,7 @@ request. Drafts and single review checkpoints are the cost control.
 
 Change the earliest owning decision. A correction to an algorithm or private implementation is an implementation
 change. A public signature, error contract, module boundary, telemetry contract row, or acceptance criterion belongs to
-the approved claims and plan-held items of the task that owns it. A delivery-slice scope or accepted requirement belongs to the delivery-planning
+the task file the person confirmed (its acceptance criteria, claims and plan-held items) for the task that owns it. A delivery-slice scope or accepted requirement belongs to the delivery-planning
 or requirements workflow; stop the affected feature work.
 
 When the pull request that owns the decision is still open, fix it through the [orchestration loop](orchestration.md).
