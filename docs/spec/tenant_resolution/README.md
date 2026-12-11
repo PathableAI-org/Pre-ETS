@@ -64,7 +64,7 @@ while requests run.
   [sign-in](../sign-in/README.md) holds to the tenant the sign-in began under; an order among
   the configurations of successive requests, which may go back to an older one within a cache lifetime; and the cache
   losing its entries in an outage. Checking a session's tenant against the request's tenant is
-  [session admission](../session-admission/README.md).
+  [session admission](../session_admission/README.md).
 - **Assumed, not modeled:** each deployment has its own configuration cache, so two deployments, such as an earlier and
   a later one running side by side, never share entries; containers that share a configuration cache share one
   configuration directory; a container holds no tenant configuration between requests; and an operator replaces a

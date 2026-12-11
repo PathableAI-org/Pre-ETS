@@ -4,7 +4,7 @@ Requests for one session can reach any container of a deployment, and containers
 as the shared clock and as the session store, which can stop answering. This file models those actors and checks
 SPEC-SESSION-011, 012 and 018, from the [claim map](README.md#claim-map), and SPEC-SESSION-037, from the
 [sign-in claim map](../sign-in/README.md#claim-map), across every interleaving within its bounds. The other claims are
-rules for the code, in [rules.md](rules.md), or responses, in [session-admission](../session-admission/responses.md);
+rules for the code, in [rules.md](rules.md), or responses, in [session_admission](../session_admission/responses.md);
 this model follows them and checks none of them.
 
 ## What the model holds
@@ -20,7 +20,7 @@ end that session. Every claim here is about one session; SPEC-SESSION-016, about
 timeout of 2 is the smallest in which a renewal moves a deadline that was still ahead. Two values let the tenant raise
 its idle timeout after a session has ended, so a design in which that brought the session back would break
 SPEC-SESSION-011. Which tenant a session belongs to is admission's question, in
-[session-admission](../session-admission/README.md), so one tenant is enough here.
+[session_admission](../session_admission/README.md), so one tenant is enough here.
 
 A container's request reads its session from the session store, then writes the renewal or the logout, then answers.
 The write is conditional: it changes the record only if the session is still valid at that moment, so a request whose
@@ -29,7 +29,7 @@ so a container that admitted or logged out on its read alone, or wrote without t
 session store may apply a write and still fail to answer it, so a container cannot tell an unanswered write from one
 that never happened.
 
-```quint session-lifetime/lifetime.qnt +=
+```quint session_lifetime/lifetime.qnt +=
 module lifetime {
   pure val Containers: Set[int] = Set(1, 2)
   pure val Sessions: Set[int] = Set(1)
@@ -69,7 +69,7 @@ container's request in flight. `created` and `ended` are history the model obser
 sessions have been created, and which have ended, because the shared clock reached their deadline or a logout's write
 removed them. `observed` holds a flag for each claim that some step broke, and the last step worth witnessing.
 
-```quint session-lifetime/lifetime.qnt +=
+```quint session_lifetime/lifetime.qnt +=
   var record: int -> Record
   var storeAnswers: bool
   var idleTimeout: int
@@ -101,7 +101,7 @@ Sign-in is not modeled: creation is one step that writes a new session's record 
 ahead. A new session never takes the place of an earlier one, so creation only ever uses a session that was never
 created, and the model's one session is created once.
 
-```quint session-lifetime/lifetime.qnt +=
+```quint session_lifetime/lifetime.qnt +=
 action create(s: int): bool = all {
   not(created.contains(s)),
   storeAnswers,
@@ -118,7 +118,7 @@ A request arrives at a free container for a session the browser holds, which may
 timeout of the tenant configuration tenant resolution gave it. A renewing request stands for every request admission
 sees that is not designated non-renewing; a logging-out request is a logout.
 
-```quint session-lifetime/lifetime.qnt +=
+```quint session_lifetime/lifetime.qnt +=
 action arrive(c: int, k: Kind, s: int): bool = all {
   work.get(c).phase == Free,
   created.contains(s),
@@ -131,7 +131,7 @@ action arrive(c: int, k: Kind, s: int): bool = all {
 The read finds the session valid, finds it not valid and refuses the request, or gets no answer from the session store.
 The request records whether its session had ended by then, and whether the store answered that it is not valid.
 
-```quint session-lifetime/lifetime.qnt +=
+```quint session_lifetime/lifetime.qnt +=
 action read(c: int): bool = all {
   val w = work.get(c)
   val e = ended.contains(w.session)
@@ -155,7 +155,7 @@ apply it at all. The request records whether its session had ended before this w
 the write and answered, and whether the store answered that the session is no longer valid: a logout it ended, or a
 session that ended after the read.
 
-```quint session-lifetime/lifetime.qnt +=
+```quint session_lifetime/lifetime.qnt +=
 action write(c: int, answerLost: bool): bool = all {
   val w = work.get(c)
   val s = w.session
@@ -199,7 +199,7 @@ signed-out page when its write removed the record or its session was already not
 admitted to nothing, and gets HTTP 500. Each claim's flag records a step that broke it, whichever step gave the
 reply.
 
-```quint session-lifetime/lifetime.qnt +=
+```quint session_lifetime/lifetime.qnt +=
 action respond(c: int): bool = all {
   val w = work.get(c)
   val admitted = w.kind == Renewing and w.reply == Renewed
@@ -233,7 +233,7 @@ A tick of the shared clock brings every deadline one tick closer. A session whos
 session store may keep an expired record for a while and drop it at any later step, so validity never rests on the
 record being gone.
 
-```quint session-lifetime/lifetime.qnt +=
+```quint session_lifetime/lifetime.qnt +=
   action tick: bool = all {
     record' = record.keys().mapBy(s => match record.get(s) {
       | Held(remaining) => Held(if (remaining > 0) remaining - 1 else 0)
@@ -259,7 +259,7 @@ The session store can stop answering and answer again at any step, and keeps its
 the tenant's idle timeout at any step; it reaches a session only through the next renewal that takes it, and never an
 ended one.
 
-```quint session-lifetime/lifetime.qnt +=
+```quint session_lifetime/lifetime.qnt +=
   action setStoreAnswers(b: bool): bool = all {
     storeAnswers != b,
     storeAnswers' = b,
@@ -294,7 +294,7 @@ SPEC-SESSION-011 is a state invariant: no session that has ended, by the clock o
 deadline ahead. Nothing that renews, creates or changes the idle timeout reads `ended`, so the invariant fails if any of
 them can make an ended session's deadline lie ahead again.
 
-```quint session-lifetime/lifetime.qnt +=
+```quint session_lifetime/lifetime.qnt +=
 // SPEC-SESSION-011
 invariant endedNeverValidAgain = ended.forall(s => not(valid(s)))
 ```
@@ -305,7 +305,7 @@ a logout gets the signed-out page without the session store having answered that
 while its session is still valid; a request is admitted without the session store having answered the write that renewed
 its session.
 
-```quint session-lifetime/lifetime.qnt +=
+```quint session_lifetime/lifetime.qnt +=
   // SPEC-SESSION-012
   invariant admittedOnlyWhileValid = not(observed.admittedEnded)
 
@@ -324,7 +324,7 @@ a session that had already ended; a request whose
 session ended between its read and its write, refused at the write; a request whose read the store answered and whose
 write it did not; a write the store applied without answering; and a request answered session unavailable.
 
-```quint session-lifetime/lifetime.qnt +=
+```quint session_lifetime/lifetime.qnt +=
   // SPEC-SESSION-012, SPEC-SESSION-018
   observation admittedAndRenewed = observed.lastEvent == Admitted
 

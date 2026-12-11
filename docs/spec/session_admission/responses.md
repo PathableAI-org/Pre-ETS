@@ -7,28 +7,18 @@ title: Session admission responses
 Admission ends a request in one admission outcome; what the request gets back depends on that outcome and on the
 kind of protected resource it asked for. This file states the design as a response table and checks SPEC-SESSION-008
 to 010, from the [claim map](README.md#claim-map), and SPEC-SESSION-019, from the
-[session lifetime claim map](../session-lifetime/README.md#claim-map), against it. Every signature is `one`, so the table has exactly
-one instance and every check reads every cell. The admission outcomes are the four of
-[admission.md](admission.md), declared again here because Alloy can't open a module from a folder whose name has a
-hyphen.
+[session lifetime claim map](../session_lifetime/README.md#claim-map), against it. Every signature the table uses is `one`, so the table has
+exactly one instance and every check reads every cell. The admission outcomes are the four of the shared
+[request model](../model/request.md), and the responses are those of the shared [response model](../model/response.md),
+which this file opens.
 
 ```alloy
+module session_admission/responses
+open model/request
+open model/response
+
 abstract sig ResourceKind {}
 one sig Page, Action, Endpoint extends ResourceKind {}
-
-abstract sig AdmissionOutcome {}
-one sig Admitted, Forbidden, Unauthenticated, SessionUnavailable extends AdmissionOutcome {}
-
-abstract sig Status {}
-one sig HandlerStatus, Http401, Http403, Http500, SignInRedirect extends Status {}
-
-abstract sig Response { status: one Status }
-one sig Served extends Response {} { status = HandlerStatus }
-one sig ForbiddenPage extends Response {} { status = Http403 }
-one sig RecoveryContent extends Response {} { status = Http401 }
-one sig StartSignIn extends Response {} { status = SignInRedirect }
-one sig Unauthorized extends Response {} { status = Http401 }
-one sig InternalError extends Response {} { status = Http500 }
 
 fun protectedContent: set Response { Served }
 ```
