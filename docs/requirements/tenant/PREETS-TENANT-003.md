@@ -98,7 +98,3 @@ Application HTTP and browser/BDD evidence must establish tenant selection and co
 
 Published work is tracked in the [tenant delivery plan](../../delivery/tenant-resolution.md). These links do not
 establish executed verification evidence.
-
-## Observability
-
-No additional operational observability obligation is established by the current sources. Migration preserves the existing externally observable behavior; future operational obligations require a separate requirements decision.

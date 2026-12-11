@@ -35,10 +35,6 @@ Undo duration, interaction and accessibility, navigation/session-expiry behavior
 
 Applied by [On-site job-coaching service records](../context/on-site-job-coaching.md#shared-data-input-requirements).
 
-## Observability
-
-No additional operational observability obligation is established by the current sources. Migration preserves the existing externally observable behavior; future operational obligations require a separate requirements decision.
-
 ## Verification Plan
 
 Browser Gherkin/BDD and application/persistence evidence demonstrates the immediate undo opportunity and restoration of the same record, with associations and values intact and authorized review/editing available again. Duration, accessibility, navigation, session-expiry, and failure decisions remain verification conditions; no later recovery interface is implied.

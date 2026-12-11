@@ -107,17 +107,7 @@ record unexecuted provider scenarios as limitations rather than treating them as
 With the local Keycloak, cancellation at the credential step is exercised by leaving the step unanswered; a
 cancellation the provider reports from that step is emulated (accepted limitation, #453).
 
-Evidence assumptions follow the shared session context. The freshness diagnostic in Observability is verified
-manually or with temporary probes against real logs or exported telemetry for missing and stale `auth_time`
-denials, confirming that no tokens or identity claims appear; durable tests do not assert log or telemetry
-output. No other operational monitoring claim is introduced.
-
-## Observability
-
-The 2026-11-09 B6 decision establishes one operational obligation: when freshness confirmation denies a
-login, operator diagnostics distinguish missing from stale `auth_time` evidence for the tenant without exposing
-ID tokens, authorization codes, or identity claims. No other operational observability obligation is
-established; further obligations require a separate requirements decision.
+Evidence assumptions follow the shared session context.
 
 ## Shared context
 

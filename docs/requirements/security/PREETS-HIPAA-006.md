@@ -38,10 +38,6 @@ Permitted browser persistence, cache lifecycle, protected-display removal, appli
 - [PREETS-INFRA-003](../infrastructure/PREETS-INFRA-003.md) owns infrastructure storage, transport, and key-access protection.
 - Accepted [session requirements](../session/) define access loss and recovery.
 
-## Observability
-
-No additional operational observability obligation is established by the current sources. Migration preserves the existing externally observable behavior; future operational obligations require a separate requirements decision.
-
 ## Verification Plan
 
 Application/client and transport observations with synthetic protected data demonstrate the selected safeguards for displays, browser caches/storage, supported exports, transfers, and application key access, including access loss, connectivity recovery, and subsequent shared-device use. Denied identities cannot access protected application contents or keys. Cache lifecycle and access-loss policies bound the claim; this evidence does not establish backup or platform key-management safeguards.

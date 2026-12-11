@@ -34,10 +34,6 @@ Event coverage, clock handling, retention enforcement, audit failure outcomes, t
 audit-retrieval behavior require software contracts. Reviewer assignment, recurring review cadence, and human
 follow-up/escalation are deferred operational work. No event-sourcing architecture or full narrative copies are selected.
 
-## Observability
-
-The activity-examination and protected audit-retrieval obligations are defined in the acceptance criteria. No additional operator monitoring or recurring human review obligation is introduced by this migration.
-
 ## Verification Plan
 
 Application and audit-storage evidence demonstrates that activity within the selected audit coverage produces records identifying actor, target, time, action, and outcome, and that authorized reviewers can retrieve those records, including after ordinary record deletion. Access and integrity evidence demonstrates protection against unauthorized audit retrieval, alteration, and deletion. Coverage, retention, clock, and failure contracts remain verification conditions; a coverage definition alone does not establish recording, and this evidence does not establish recurring human examination.

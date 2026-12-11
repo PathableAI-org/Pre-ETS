@@ -38,10 +38,6 @@ Selected storage/transport protection contract, infrastructure identities, algor
 - Separates infrastructure protection from [PREETS-HIPAA-006](../security/PREETS-HIPAA-006.md).
 - Applies to backups under [PREETS-HIPAA-007](PREETS-HIPAA-007.md).
 
-## Observability
-
-No additional operational observability obligation is established by the current sources. Migration preserves the existing externally observable behavior; future operational obligations require a separate requirements decision.
-
 ## Verification Plan
 
 Deployed configuration assessments and runtime storage/transport/key-access evidence demonstrate the selected confidentiality protections across primary storage, backups, infrastructure transfers, and replacement recovery environments. Authorized, unauthorized, and revoked identity observations establish access restrictions. Configuration and runtime observations support distinct claims; chosen safeguards, identities, rotation, and failure policy remain unresolved, and software evidence does not establish operational approval or provider responsibility allocation.

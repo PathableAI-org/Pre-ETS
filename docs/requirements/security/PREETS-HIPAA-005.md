@@ -35,10 +35,6 @@ application/persistence and transport owners, with product maintainer review, mu
 and retry outcomes before delivering the affected writes. This contract does not select universal rollback,
 atomicity, or a conflict-resolution strategy.
 
-## Observability
-
-No additional operational observability obligation is established by the current sources. Migration preserves the existing externally observable behavior; future operational obligations require a separate requirements decision.
-
 ## Verification Plan
 
 Application/persistence and transmission evidence demonstrates that unauthorized writes leave protected records and associations unchanged, and that interrupted and conflicting writes preserve integrity under the approved failure and concurrency outcomes. It also demonstrates preservation of intended record state and associations through successful updates, deletion, and undo. Real adapters are needed for claims about their behavior. The atomicity, concurrency, retry, and failure contracts remain unresolved and must be defined before delivering the affected writes; software evidence does not establish addressable-safeguard assessment.

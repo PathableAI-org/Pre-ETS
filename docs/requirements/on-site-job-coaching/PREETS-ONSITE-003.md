@@ -30,10 +30,6 @@ These fields preserve familiar visit-log meaning without adding unsupported mand
 
 The source provider’s mandatory-field expectations remain unvalidated; optionality is the supplied product decision for this slice. Content limits and failure outcomes need design before delivery.
 
-## Observability
-
-No additional operational observability obligation is established by the current sources. Migration preserves the existing externally observable behavior; future operational obligations require a separate requirements decision.
-
 ## Verification Plan
 
 Application and browser Gherkin/BDD evidence demonstrates independent entry, revision, clearing, and omission of each narrative, including creation and end capture with all narratives empty. Evidence covers the selected content limits and failure outcomes once decided; it does not validate the source provider’s mandatory-field policy.

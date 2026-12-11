@@ -44,10 +44,6 @@ infrastructure delivery planning, before delivering the affected infrastructure.
 - [PREETS-INFRA-004](PREETS-INFRA-004.md) applies retention and disposal policy to infrastructure copies.
 - Application authorization remains governed by [PREETS-HIPAA-002](../security/PREETS-HIPAA-002.md).
 
-## Observability
-
-No additional operational observability obligation is established by the current sources. Migration preserves the existing externally observable behavior; future operational obligations require a separate requirements decision.
-
 ## Verification Plan
 
 Deployed backup and restoration evidence with synthetic protected datasets demonstrates exact copies and restoration into replacement storage after primary-store loss, preserving identities, associations, values, and deletion state. Measured recovery-point and restore-time evidence establishes the selected bounds, and access observations demonstrate protection after restoration. Scope, retention, keys/schema, and recovery targets must be decided before execution; configuration, reloads, and ordinary process restart alone do not establish backup recovery.

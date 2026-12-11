@@ -40,10 +40,6 @@ Infrastructure copy inventory, retention/hold contract and granularity, authoriz
 - Applies during restoration under [PREETS-HIPAA-007](PREETS-HIPAA-007.md).
 - [PREETS-INFRA-003](PREETS-INFRA-003.md) protects retained copies.
 
-## Observability
-
-Copy-specific disposal scope and results remain observable as required by the acceptance criteria. No additional operator monitoring obligation is introduced by this migration.
-
 ## Verification Plan
 
 Deployed storage/backup evidence demonstrates protection of retained copies, hold and retention enforcement, and authorized eligible disposal, including after application deletion. Restoration evidence demonstrates selected handling of intervening disposals before application exposure; copy-specific results bound the disposal claim. Policy, inventory, granularity, failure, and restore-handling decisions remain conditions; application deletion or expiry configuration alone does not establish copy destruction or physical-media sanitization.

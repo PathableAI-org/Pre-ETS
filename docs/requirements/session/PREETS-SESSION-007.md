@@ -93,11 +93,7 @@ Fresh entry through a new tab, refresh, or browser back/forward navigation belon
 automatic-login evidence. Framework-specific rendering and transport behavior must be exercised at the actual
 application boundary; no rendering mechanism is prescribed by this contract.
 
-Evidence assumptions follow the shared session context. No additional operational monitoring claim is introduced.
-
-## Observability
-
-No additional operational observability obligation is established by the current sources. Migration preserves the existing externally observable behavior; future operational obligations require a separate requirements decision.
+Evidence assumptions follow the shared session context.
 
 ## Shared context
 

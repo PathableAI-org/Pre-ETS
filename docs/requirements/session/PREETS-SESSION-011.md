@@ -93,11 +93,7 @@ adoption of changed warning settings on an authoritative server timer refresh, i
 or out of disabled warnings through explicit `0` and the five-minute-timeout default. Independent sessions may retain
 different settings until their respective refreshes, as explicitly accepted by the maintainer.
 
-Evidence assumptions follow the shared session context. Unresolved verification conditions follow the Open questions above; no additional operational monitoring claim is introduced.
-
-## Observability
-
-No additional operational observability obligation is established by the current sources. Migration preserves the existing externally observable behavior; future operational obligations require a separate requirements decision.
+Evidence assumptions follow the shared session context. Unresolved verification conditions follow the Open questions above.
 
 ## Shared context
 

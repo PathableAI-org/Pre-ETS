@@ -92,11 +92,7 @@ show that no protected text remains in the document, inline script content inclu
 cannot establish it. Script memory that cannot be cleared without a new document is a recorded limitation. With controllable time, browser evidence must establish concealment in every running sharing tab within 2 seconds of expiration, no expired state in a running tab while the session remains valid (temporary concealment at a local deadline,
 followed by restoration once the server confirms the session, is not the expired state), expired-state concealment on resume, once the server confirms the session ended, for tabs suspended across expiration or logout, and, for a tab suspended past its local deadline while another tab renewed the session, server confirmation of the renewed session with its content kept or restored and without the expired state. A tab resumed past its local deadline must still be shown to conceal at once, except a tab that, before its confirmation answers, applies cross-tab renewal messages queued while it was suspended: for that tab, concealment before confirmation is best effort under the 2026-11-17 decision and not a required observation, and evidence must instead establish that it confirms with the server and that, once its session has ended, it enters the expired state within 2 seconds of resuming and obtains no new protected information. Suspension simulated by withholding cross-tab messages cannot produce that case; it needs browser evidence in which a tab of the same browser is frozen through its real lifecycle, and how to produce it reliably is an unresolved verification question. Pre-script paint is a recorded limitation.
 
-Evidence assumptions follow the shared session context. Unresolved verification conditions follow the Open questions above; no additional operational monitoring claim is introduced.
-
-## Observability
-
-No additional operational observability obligation is established by the current sources. Migration preserves the existing externally observable behavior; future operational obligations require a separate requirements decision.
+Evidence assumptions follow the shared session context. Unresolved verification conditions follow the Open questions above.
 
 ## Shared context
 

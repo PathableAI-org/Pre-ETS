@@ -38,10 +38,6 @@ Save interaction and failure/retry outcomes need decisions before delivery. This
 
 Applied by [On-site job-coaching service records](../context/on-site-job-coaching.md#shared-data-input-requirements).
 
-## Observability
-
-No additional operational observability obligation is established by the current sources. Migration preserves the existing externally observable behavior; future operational obligations require a separate requirements decision.
-
 ## Verification Plan
 
 Application/persistence evidence demonstrates retrieval of successfully created and updated records, including incomplete records, after browser closure, a fresh authenticated session, and a backend restart or equivalent process replacement. Identity, associations, and recorded values must survive without submission or approval. Real persistence is needed for the process-boundary claim; browser reloads, simulated adapters, and session changes alone do not establish it. This evidence does not establish durability of unsaved input, backup recovery, or disaster tolerance.

@@ -33,10 +33,6 @@ Protecting the assumed PHI boundary requires evidence at the responsible softwar
 
 Software field/recipient mapping, telemetry allowlists, and behavior when an approved policy is unavailable or changes. Approval of purposes, recipients, disclosure authority, and legal exceptions is deferred operational work; implementation needs the applicable approved policy.
 
-## Observability
-
-No additional operational observability obligation is established by the current sources. Migration preserves the existing externally observable behavior; future operational obligations require a separate requirements decision.
-
 ## Verification Plan
 
 Application/output evidence with synthetic protected data demonstrates permitted-use and recipient enforcement and minimum-necessary exposure where applicable across the named software outputs. Policy assessment supplies the basis for purposes and exceptions; inspection alone does not establish runtime enforcement. The approved policy and field/recipient mappings are prerequisites to execution, and software evidence does not establish legal approval of that policy.

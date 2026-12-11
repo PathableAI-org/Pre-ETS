@@ -67,11 +67,7 @@ interaction after its first renewal completes, is coalesced; and that coalesced 
 60 seconds after it occurs. Merely observing a browser event or network call is insufficient.
 
 Evidence assumptions follow the shared session context. Connectivity-loss input and heartbeat evidence
-belong to the separate pending requirement and are not claimed by this contract. Unresolved verification conditions follow the Open questions above; no additional operational monitoring claim is introduced.
-
-## Observability
-
-No additional operational observability obligation is established by the current sources. Migration preserves the existing externally observable behavior; future operational obligations require a separate requirements decision.
+belong to the separate pending requirement and are not claimed by this contract. Unresolved verification conditions follow the Open questions above.
 
 ## Shared context
 

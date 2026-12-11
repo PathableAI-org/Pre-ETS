@@ -29,10 +29,6 @@ Starting with known identity and time reduces paperwork before documenting the v
 
 Participant source and association interaction are unresolved; multiple participants and on-behalf-of creation remain discovery questions.
 
-## Observability
-
-No additional operational observability obligation is established by the current sources. Migration preserves the existing externally observable behavior; future operational obligations require a separate requirements decision.
-
 ## Verification Plan
 
 Application Gherkin/BDD evidence demonstrates participant-associated creation, automatic capture of the authenticated coach and current start time, and creation without an end time or narratives. The participant-source and association decisions must be resolved before execution; this evidence does not establish participant-management integration beyond the selected scope.

@@ -53,7 +53,3 @@ domain schema require separate decisions.
 Manual local-environment verification and configuration assessment must establish credential prerequisites, loopback binding, healthy Postgres startup, persistence across ordinary recreation, explicit ordered Flyway migration, non-reapplication of successful migrations, and reconstruction from disposable empty storage. Repository-content assessment must establish that tracked examples and migrations contain no production credentials, client records, or PHI. The existing [local Docker guide](../../docker-compose.md) supplies setup context; detailed pre-migration verification instructions remain available in Git history.
 
 Evidence must identify its local platform, revision, observed outcomes, and limitations. It establishes the exercised local environment, not production durability, deployed behavior, application persistence, or approval of the domain schema. Production verification remains outside this contract.
-
-## Observability
-
-No additional operational observability obligation is established by the current sources. Migration preserves the existing externally observable behavior; future operational obligations require a separate requirements decision.

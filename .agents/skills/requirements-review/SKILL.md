@@ -24,7 +24,7 @@ Independently assess:
   hidden cross-domain implications, and effects on dependent contracts. Do not automatically split or relocate.
 - Operator needs: a need only operators, on-call, or a developer running the system would notice belongs in an
   operations expectation, as the guide's [Operator needs](../../../docs/requirements/README.md#operator-needs) says.
-  Flag a new or added Observability section, and treat an existing one as that section says.
+  Flag an added Observability section, as that section says.
 - Verification plans: external claims, evidence categories, assumptions, known limits, unresolved questions,
   and coverage of criteria. Respect explicit human omissions and their supplied rationale;
   do not enforce a formal triviality threshold or repeatedly flag authorized exceptions.

@@ -39,10 +39,6 @@ Emergency authorization contract, grant/revocation propagation, eligible records
 - [PREETS-ONSITE-005](../on-site-job-coaching/PREETS-ONSITE-005.md) retains owner-only ordinary access.
 - [Session requirements](../session/) remain authoritative for session behavior.
 
-## Observability
-
-No additional operational observability obligation is established by the current sources. Migration preserves the existing externally observable behavior; future operational obligations require a separate requirements decision.
-
 ## Verification Plan
 
 Application/HTTP evidence demonstrates emergency retrieval within separately approved authorization, individually traceable identity, and selected audit coverage. It covers out-of-scope, cross-tenant, expired, revoked, and unauthorized requests plus session loss/recovery. Emergency authorization and eligible-record scope remain verification conditions; this evidence neither grants ordinary coach access nor establishes human emergency procedures.

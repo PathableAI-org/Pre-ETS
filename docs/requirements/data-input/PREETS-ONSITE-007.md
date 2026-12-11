@@ -35,10 +35,6 @@ Direct access to a deleted record, retention, later recovery, and permanent dele
 
 Applied by [On-site job-coaching service records](../context/on-site-job-coaching.md#shared-data-input-requirements).
 
-## Observability
-
-No additional operational observability obligation is established by the current sources. Migration preserves the existing externally observable behavior; future operational obligations require a separate requirements decision.
-
 ## Verification Plan
 
 Application/persistence evidence demonstrates that ordinary deletion removes a record from ordinary views across reload and a fresh session while preserving its identity, associations, and values in persistent storage. UI absence alone cannot establish preservation. This evidence does not decide direct deleted-record access, retention duration, later recovery, or final disposal.
