@@ -46,9 +46,9 @@ in their feature's claim map.
 
 ## System claims
 
-Claims that span features: each names the outcomes of more than one feature, so no feature file states it, as the
-`formal-specs` layout rule for the composition file sets. [system.md](system.md) opens every feature's decision tables
-and checks them together.
+Claims that span features: each names the outcomes of more than one feature, which the `formal-specs` layout rule
+keeps out of every feature folder, or holds only under more than one feature's tables. [system.md](system.md) opens
+every feature's decision tables and checks them together.
 
 | ID           | Claim                                                                                       | Shape       | Serves                                        | Held by   |
 | ------------ | ------------------------------------------------------------------------------------------- | ----------- | --------------------------------------------- | --------- |
