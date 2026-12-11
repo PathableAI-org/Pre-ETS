@@ -162,7 +162,7 @@ The `formal-specs` plugin's skills (`spec-writing`, `spec-check`, `alloy-lang`) 
 of these rules; the [spec README](../docs/spec/README.md) and [spec AGENTS.md](../docs/spec/AGENTS.md) link here.
 
 - **Spec root:** `docs/spec`. A spec is a folder of literate Markdown files; `docs/spec/examples/booking/` is an
-  example, not a real spec, and `docs/spec/tenant-resolution/` is the first real one.
+  example, not a real spec, and `docs/spec/tenant_resolution/` is the first real one.
 - **Requirements:** `docs/requirements`, as the [requirements guide](../docs/requirements/README.md) describes. A claim's
   `Serves` column holds a requirement ID, an operations expectation ID (`PREETS-OPS-NNN`, [Operations](#operations)),
   `design`, or `example`.

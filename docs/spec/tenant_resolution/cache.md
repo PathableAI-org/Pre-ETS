@@ -32,7 +32,7 @@ request ends with is not this file's question.
 A container holds nothing between requests, so containers are not modeled: a request's own copy lives as long as the
 request, and the cache is the one thing containers share. Any request may run on any container.
 
-```quint tenant-resolution/cache.qnt +=
+```quint tenant_resolution/cache.qnt +=
 module cache {
   pure val Aliases: Set[str] = Set("springfield", "riverside")
   pure val Requests: Set[int] = Set(1, 2)
@@ -60,7 +60,7 @@ would.
 The rest observes and never steers. `supersededAge` records how long ago each configuration stopped being its file's
 content. `observed` holds a flag set by any step that breaks the claim, and the last step worth witnessing.
 
-```quint tenant-resolution/cache.qnt +=
+```quint tenant_resolution/cache.qnt +=
   var tenantFiles: str -> TenantFile
   var configurationCache: str -> CachedConfiguration
   var cacheAvailable: bool
@@ -88,7 +88,7 @@ A request starts with its selected alias and no copy. A request's place waits un
 place owes the cache nothing, so each place has at most one write in flight; the other place carries on meanwhile, and
 the owed write can still land at any later step.
 
-```quint tenant-resolution/cache.qnt +=
+```quint tenant_resolution/cache.qnt +=
 action start(r: int, a: str): bool = all {
   selectedAlias.get(r) == "",
   owedWrite.get(r) == NothingOwed,
@@ -104,7 +104,7 @@ is unavailable. A cached configuration's lifetime counts from when its tenant fi
 cached, so a write that lands late can't keep a configuration that an edit has since superseded for longer than one
 cache lifetime after the edit.
 
-```quint tenant-resolution/cache.qnt +=
+```quint tenant_resolution/cache.qnt +=
   def cacheRead(a: str): CacheRead =
     if (not(cacheAvailable)) ReadError
     else if (not(configurationCache.keys().contains(a))) Miss
@@ -121,7 +121,7 @@ them. `use` is one step that uses configuration `c`, and records whether, as the
 configuration superseded more than one cache lifetime ago. Only a request's first use is checked, since later uses take
 the request's own copy. `endInFailure` ends a request as a failure.
 
-```quint tenant-resolution/cache.qnt +=
+```quint tenant_resolution/cache.qnt +=
   action use(r: int, c: TenantConfiguration, owed: Owed, event: Event): bool = all {
     copy' = copy.set(r, Holds(c)),
     owedWrite' = owedWrite.set(r, owed),
@@ -149,7 +149,7 @@ owes the cache a write, and a broken one ends the request as a failure. A reques
 it no write. The model takes each read of a tenant file as one instant; a real read's age counts from no later than
 when the read begins, so a read that returns the file from before an edit is never younger than that edit.
 
-```quint tenant-resolution/cache.qnt +=
+```quint tenant_resolution/cache.qnt +=
 action useConfiguration(r: int): bool = all {
   selectedAlias.get(r) != "",
   val a = selectedAlias.get(r)
@@ -178,7 +178,7 @@ An owed write puts the configuration the request read under the alias it read fo
 read. A write while the cache is unavailable is lost. A request ends when its work is done, whatever it still owes the
 cache, and its place can start again as a new request.
 
-```quint tenant-resolution/cache.qnt +=
+```quint tenant_resolution/cache.qnt +=
   action writeCache(r: int): bool = all {
     owedWrite.get(r) != NothingOwed,
     val e = match owedWrite.get(r) {
@@ -212,7 +212,7 @@ cache, and its place can start again as a new request.
 An operator replaces a tenant file whole: with a new version, or with a broken file. Replacing a good file supersedes
 its configuration now. Each read sees one whole file, old or new.
 
-```quint tenant-resolution/cache.qnt +=
+```quint tenant_resolution/cache.qnt +=
   def latestVersion(a: str): int =
     val current = match tenantFiles.get(a) { | Good(v) => v | _ => 1 }
     supersededAge.keys().filter(c => c.alias == a).fold(current, (m, c) => if (c.version > m) c.version else m)
@@ -234,7 +234,7 @@ its configuration now. Each read sees one whole file, old or new.
 The cache can become unavailable and available again at any step, and keeps its entries across an outage. A tick ages
 every read and every edit by one, up to the cap.
 
-```quint tenant-resolution/cache.qnt +=
+```quint tenant_resolution/cache.qnt +=
   action setCacheAvailable(b: bool): bool = all {
     cacheAvailable != b,
     cacheAvailable' = b,
@@ -272,7 +272,7 @@ every read and every edit by one, up to the cap.
 The flag invariant says that no step ever broke the claim. `stale` is a configuration superseded more than one cache
 lifetime ago, and `use` records a request that resolved with one.
 
-```quint tenant-resolution/cache.qnt +=
+```quint tenant_resolution/cache.qnt +=
 // SPEC-TENANT-028
 invariant editReachesLaterRequests = not(observed.staleConfiguration)
 ```
@@ -285,7 +285,7 @@ configuration written to the cache after an edit had superseded it; a request th
 lifetime after an edit; a request served from its file while the cache was unavailable; a request that failed on a
 broken file; and a step that used its request's copy after an edit.
 
-```quint tenant-resolution/cache.qnt +=
+```quint tenant_resolution/cache.qnt +=
   // SPEC-TENANT-028
   observation servedFromCache = observed.lastEvent == ServedFromCache
 

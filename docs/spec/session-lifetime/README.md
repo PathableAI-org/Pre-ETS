@@ -50,7 +50,7 @@ since logouts race with renewals and the clock there.
   belongs to one user and one tenant, and admission compares that tenant (session-admission); every container uses the
   one session store, so a session established on one is found on another (PREETS-SESSION-006 AC1, AC2); a request's
   tenant configuration is the one tenant resolution gave it, which may lag an edit by up to one cache lifetime
-  ([tenant-resolution](../tenant-resolution/README.md)).
+  ([tenant-resolution](../tenant_resolution/README.md)).
 - **Not modeled:** sign-in and fresh authentication, which [sign-in](../sign-in/README.md) specifies, for which
   creation stands here as one step; requests designated non-renewing, such as a heartbeat
   or background polling, so PREETS-SESSION-008 AC5 and 009 AC3 are not covered, and 008 AC4 and 006 AC4 are covered
