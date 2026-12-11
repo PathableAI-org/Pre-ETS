@@ -25,11 +25,15 @@ missing static-mode selected file, and an unreadable or malformed selected tenan
 invalid JSON or configuration that fails the permitted schema. No separate configured-tenant registry is required to
 distinguish file failures.
 
-Parsed tenant configuration is cached and shared by every container of a deployment. Only parsed configuration is cached, so the failure outcomes above
+Parsed tenant configuration is cached and shared by
+every container of a deployment, and a cached configuration expires one tenant configuration cache lifetime after its
+tenant file was read, counted from when the read began, however late it was cached; using it never extends that. An edit therefore reaches every request
+that starts more than one cache lifetime after it. Only parsed configuration is cached, so the failure outcomes above
 apply to a request that finds no cached configuration for its selected alias, and a tenant file that is added or fixed
 takes effect for the next such request. Within one request, every tenant-dependent step uses the same configuration,
 even when the file changes during the request. An unavailable cache never turns a request into a tenant not found or a
-configuration failure: the request reads the tenant file instead.
+configuration failure: the request reads the tenant file instead. `TENANT_CONFIG_CACHE_TTL` sets the cache lifetime and
+is 30 minutes when unset.
 
 ## Rationale
 
@@ -37,7 +41,8 @@ Consumers need the configuration corresponding to the selected tenant. Missing s
 tenant file are system failures, not unknown hosts, and must not silently substitute another file or look like a
 mistyped address.
 
-A tenant's configuration can change while requests are served. A request that mixed two versions of a configuration could act on settings that never existed together.
+A tenant's configuration can change while requests are served. A change need not apply at once, only within a known time, so configuration can be cached and shared rather than read from disk on every
+request. A request that mixed two versions of a configuration could act on settings that never existed together.
 
 ## Sources
 
@@ -51,13 +56,17 @@ A tenant's configuration can change while requests are served. A request that mi
   [#644](https://github.com/PathableAI-org/Pre-ETS/issues/644), supersede part of that direction. An unreadable or malformed
   selected file is HTTP 500 in both modes, because only a request that names no tenant should look like a missing page.
   The host is checked before the directory, so an unusable directory is HTTP 500 only once an alias is selected.
-- Decision: Maintainer decisions on 2026-12-08, made while specifying tenant configuration caching, cache only
-  parsed configuration, shared by every container of a deployment, and keep one configuration for the whole of a
-  request. They qualify the file failure outcomes of AC2 and AC4 to AC6 by whether a cached configuration remains.
+- Decision: Maintainer decisions on 2026-12-08, made while specifying tenant configuration caching, apply edits to
+  tenant files within a configurable cache lifetime of 30 minutes by default; cache only
+  parsed configuration, shared by every container of a deployment; and keep one configuration for the whole of a
+  request.
+  They qualify the file failure outcomes of AC2 and AC4 to AC6 by whether a cached configuration remains. A cached
+  configuration's lifetime counts from when the read of its tenant file began, so a read that overlaps an edit can't
+  keep the old configuration longer than one cache lifetime after the edit.
 - Decision: Maintainer direction on 2026-12-11 moves the obligations of this requirement that only operators or a
-  deploying team notice to operations expectations: editing a tenant file without a restart and the cache lifetime
-  that bounds when an edit applies, startup that never reads tenant files, and a separate configuration cache for
-  each deployment.
+  deploying team notice to operations expectations: editing a tenant file without a restart, startup that never reads
+  tenant files, and a separate configuration cache for each deployment. On review the same day, the maintainer kept
+  the cache lifetime bound here, because users and auditors rely on how long a tenant's configuration can lag an edit.
 
 ## Acceptance criteria
 
@@ -74,13 +83,18 @@ A tenant's configuration can change while requests are served. A request that mi
    not found. A missing static-mode file follows AC4.
 6. With a usable directory, an unreadable or malformed selected file produces actual HTTP 500 without fallback, in
    both modes. Invalid JSON and schema-invalid configuration are malformed files; directory failures follow AC2.
-7. Every tenant-dependent step of one request uses the same configuration, including when the selected file is
+7. Every request that starts more than one tenant configuration cache lifetime after an edit to a tenant file receives the edited file's outcome and configuration. A cached configuration expires one
+   cache lifetime after its tenant file was read, counted from when the read began, however late it was cached; using
+   it does not extend that.
+8. Every tenant-dependent step of one request uses the same configuration, including when the selected file is
    edited, removed or broken, or the directory becomes unusable, during the request.
-8. Only parsed configuration is cached. The failure outcomes of AC2 and AC4 to AC6 apply to a request that finds no
+9. Only parsed configuration is cached. The failure outcomes of AC2 and AC4 to AC6 apply to a request that finds no
    cached configuration for its selected alias; while one remains, the request uses it. Once a tenant file is added
    or fixed, no request fails because of an earlier request's failure.
-9. When the cache is unavailable, a request reads its selected tenant file and ends with the outcome that file gives;
-   an unavailable cache alone never produces HTTP 404 or HTTP 500.
+10. When the cache is unavailable, a request reads its selected tenant file and ends with the outcome that file gives;
+    an unavailable cache alone never produces HTTP 404 or HTTP 500.
+11. `TENANT_CONFIG_CACHE_TTL` sets the cache lifetime and defaults to 30 minutes. A value that is not a positive
+    duration is system configuration that fails to parse, which prevents startup as AC2 says.
 
 ## Design constraints
 
@@ -108,7 +122,7 @@ membership source is needed for these outcomes. Preserve the non-secret configur
 
 ## Verification Plan
 
-Running-application HTTP and configuration-consuming behavior evidence must establish alias-to-file correspondence and no fallback, including interleaved tenants. Evidence must distinguish system configuration parse failure that prevents startup from parsed directory access failures with a selected alias, static missing-file failures, and unreadable/malformed selected-file failures in both modes (HTTP 500), and those from host missing-file failures and hosts that select no alias, including during a directory outage (ordinary HTTP 404). Running-application evidence with a short cache lifetime and more than one container must show that a fix, an added file and a broken file each take effect once no cached configuration remains, a broken file with its failure outcome; that a request served while its file changes uses one configuration throughout; and that requests succeed from the tenant files while the cache is unavailable. Existing failure-outcome evidence that changes files between requests may no longer hold unless it waits out or empties the cache. Expected configuration must be independent of the application response. An error message alone does not establish status; configuration assessment alone does not establish application behavior. No unresolved verification question is identified for the approved response policies.
+Running-application HTTP and configuration-consuming behavior evidence must establish alias-to-file correspondence and no fallback, including interleaved tenants. Evidence must distinguish system configuration parse failure that prevents startup from parsed directory access failures with a selected alias, static missing-file failures, and unreadable/malformed selected-file failures in both modes (HTTP 500), and those from host missing-file failures and hosts that select no alias, including during a directory outage (ordinary HTTP 404). Startup evidence must show that an invalid `TENANT_CONFIG_CACHE_TTL` prevents startup. Running-application evidence with a short cache lifetime and more than one container must show that an edit, a fix, an added file and a broken file each take effect for requests after the lifetime; that failure outcomes are observed once no cached configuration remains; that a request served while its file changes uses one configuration throughout; and that requests succeed from the tenant files while the cache is unavailable. Existing failure-outcome evidence that changes files between requests may no longer hold unless it waits out or empties the cache. Expected configuration must be independent of the application response. An error message alone does not establish status; configuration assessment alone does not establish application behavior. No unresolved verification question is identified for the approved response policies.
 
 ## Delivery references
 

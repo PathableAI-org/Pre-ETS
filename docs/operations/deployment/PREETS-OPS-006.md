@@ -37,15 +37,14 @@ earlier and a later deployment may parse tenant configuration differently, so ne
 
 1. A deployment with valid system configuration starts whatever its tenant files hold, including when a selected
    tenant file is missing, unreadable or malformed.
-2. A tenant configuration cache lifetime that is not a positive duration is system configuration that fails to parse.
-   A deployment that does not start because its system configuration fails to parse never takes traffic, and the
+2. A deployment that does not start because its system configuration fails to parse never takes traffic, and the
    deployment it would replace keeps serving.
 3. Two deployments running side by side, such as an earlier and a later one, never use configuration the other cached.
 
 ## Verification Plan
 
 Startup check in the local verification mode must show that a deployment with missing, unreadable or malformed tenant
-files still starts, and that invalid system configuration, including an invalid cache lifetime, prevents startup. A
+files still starts, and that invalid system configuration prevents startup. A
 deployed-environment check must show that a deployment that fails to start leaves the earlier deployment serving, and
 that two deployments running side by side with different configuration for one alias each serve their own. The
 deployed check covers the aliases and the deployment environment it exercises; a local startup check does not show how
