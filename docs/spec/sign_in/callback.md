@@ -18,11 +18,14 @@ it names, and what the identity provider answered: an authentication, a cancella
 comes with an ID token whose checks pass or fail, and whose authentication time is missing, stale or fresh as
 [rules.md](rules.md) computes it. A callback also notes whether every store and the identity provider it called
 answered. Two tenants may hold identical tenant configuration, so a comparison that read configuration instead of
-aliases could mistake one tenant for another.
+aliases could mistake one tenant for another. The tenant aliases and tenant configuration come from the shared
+[tenancy](../model/tenancy.md) model, and the statuses from the shared [response](../model/response.md) model, which
+this file opens.
 
 ```alloy
-sig TenantAlias { configuration: one TenantConfiguration }
-sig TenantConfiguration {}
+module sign_in/callback
+open model/tenancy
+open model/response
 
 abstract sig TransactionState {}
 one sig Live, Missing, OtherBrowser, PastLifetime extends TransactionState {}
@@ -121,24 +124,21 @@ the table holds what the callback sets out to do.
 | Unavailable | Unavailable page | 500      | Yes          | None           |
 
 ```alloy
-abstract sig Status {}
-one sig Redirect, Http401, Http500 extends Status {}
-
 abstract sig SessionChange {}
 one sig Establishes, NoChange extends SessionChange {}
 
 abstract sig LoginAction {}
 one sig WithLogin, WithoutLogin extends LoginAction {}
 
-abstract sig Response { status: one Status, login: one LoginAction, change: one SessionChange }
-one sig ReturnPage extends Response {} { status = Redirect and login = WithoutLogin and change = Establishes }
-one sig DenialPage extends Response {} { status = Http401 and login = WithLogin and change = NoChange }
-one sig UnavailablePage extends Response {} { status = Http500 and login = WithLogin and change = NoChange }
+abstract sig CallbackResponse { status: one Status, login: one LoginAction, change: one SessionChange }
+one sig ReturnPage extends CallbackResponse {} { status = Redirect and login = WithoutLogin and change = Establishes }
+one sig DenialPage extends CallbackResponse {} { status = Http401 and login = WithLogin and change = NoChange }
+one sig UnavailablePage extends CallbackResponse {} { status = Http500 and login = WithLogin and change = NoChange }
 
-one sig Answer { response: CallbackOutcome -> Response }
+one sig CallbackAnswer { response: CallbackOutcome -> CallbackResponse }
 
 fact responseTable {
-  Answer.response =
+  CallbackAnswer.response =
       Established -> ReturnPage
     + Denied      -> DenialPage
     + Unavailable -> UnavailablePage
@@ -157,7 +157,7 @@ with no outcome, and those of 030 and 031 on the second.
 -- SPEC-SESSION-029
 assert exactlyOneOutcome {
   all c: Callback | one c.outcome
-  all o: CallbackOutcome | one Answer.response[o]
+  all o: CallbackOutcome | one CallbackAnswer.response[o]
 }
 -- SPEC-SESSION-029
 check exactlyOneOutcome for 2
@@ -227,9 +227,9 @@ established only after fresh authentication, which a denied callback never has.
 ```alloy
 -- SPEC-SESSION-030
 assert deniedGets401AndLogin {
-  Answer.response[Denied].status = Http401
-  Answer.response[Denied].login = WithLogin
-  Answer.response[Denied].change = NoChange
+  CallbackAnswer.response[Denied].status = Http401
+  CallbackAnswer.response[Denied].login = WithLogin
+  CallbackAnswer.response[Denied].change = NoChange
 }
 -- SPEC-SESSION-030
 check deniedGets401AndLogin for 2
@@ -242,9 +242,9 @@ a Login action and sets out to change no session.
 ```alloy
 -- SPEC-SESSION-031
 assert unavailableGets500 {
-  Answer.response[Unavailable].status = Http500
-  Answer.response[Unavailable].login = WithLogin
-  Answer.response[Unavailable].change = NoChange
+  CallbackAnswer.response[Unavailable].status = Http500
+  CallbackAnswer.response[Unavailable].login = WithLogin
+  CallbackAnswer.response[Unavailable].change = NoChange
 }
 -- SPEC-SESSION-031
 check unavailableGets500 for 2
@@ -259,8 +259,8 @@ check silenceIsUnavailable for 2
 
 ## Scope
 
-Scope 2 is the smallest that tells apart every case the claims name: two tenant aliases sharing one tenant
-configuration, so a comparison of configuration shows; two sign-in transactions, one of each tenant; and two
+Scope 2 is the smallest that tells apart every case the claims name: two tenant files, named for two aliases,
+holding one identical configuration, so a comparison of configuration shows; two sign-in transactions, one of each tenant; and two
 callbacks, so a callback of one tenant can name the other tenant's sign-in transaction. Every value of the one-valued
 signatures is in scope at once. Every check is exhaustive within it, and the witnesses run at the same scope.
 
@@ -276,7 +276,8 @@ run established { some c: Callback | Established in c.outcome } for 2
 -- SPEC-SESSION-025
 run otherTenantWithSameConfigurationDenied {
   some c: Callback | c.transaction.tenant != c.resolvedTenant
-    and c.transaction.tenant.configuration = c.resolvedTenant.configuration
+    and some configurationOf[c.resolvedTenant]
+    and configurationOf[c.transaction.tenant] = configurationOf[c.resolvedTenant]
     and freshAuthenticationConfirmed[c] and c.transaction.state = Live and Denied in c.outcome
 } for 2
 

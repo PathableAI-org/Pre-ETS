@@ -32,7 +32,7 @@ from its read alone, or consumed without the condition, would break a claim. A c
 the callback's outcome, so a callback that is then denied or unavailable cannot be completed by a copy of it. The store
 may apply a write and still fail to answer it.
 
-```quint sign-in/transactions.qnt +=
+```quint sign_in/transactions.qnt +=
 module transactions {
   pure val Containers: Set[int] = Set(1, 2)
   pure val Lifetimes: Set[int] = Set(1, 2)
@@ -54,7 +54,7 @@ in flight. `started`, `lapsed` and `sessions` are history the model observes and
 transaction was started, whether its lifetime has passed, and how many sessions the store has written for it, counting
 those written without an answer. `observed` holds a flag for SPEC-SESSION-038 and the last step worth witnessing.
 
-```quint sign-in/transactions.qnt +=
+```quint sign_in/transactions.qnt +=
   var transaction: Record
   var storeAnswers: bool
   var work: int -> Work
@@ -84,7 +84,7 @@ those written without an answer. `observed` holds a flag for SPEC-SESSION-038 an
 Starting a sign-in transaction writes its record with its whole lifetime ahead. It happens once: a later sign-in
 starts another transaction, which these callbacks do not name.
 
-```quint sign-in/transactions.qnt +=
+```quint sign_in/transactions.qnt +=
 action start: bool = all {
   not(started),
   storeAnswers,
@@ -102,7 +102,7 @@ A callback naming the transaction arrives at a free container, any number of tim
 transaction began under or, `foreign`, from another. The read gets no answer; denies a foreign callback without
 touching the transaction; finds the transaction live; or finds it gone or lapsed and denies the callback.
 
-```quint sign-in/transactions.qnt +=
+```quint sign_in/transactions.qnt +=
   action arrive(c: int, foreign: bool): bool = all {
     started,
     work.get(c).phase == Free,
@@ -140,7 +140,7 @@ with no change. The store can apply the removal and lose its answer, `answerLost
 answers unavailable, and the transaction is consumed all the same. The callback records whether the lifetime had
 passed before this step.
 
-```quint sign-in/transactions.qnt +=
+```quint sign_in/transactions.qnt +=
 action consume(c: int, answerLost: bool): bool = all {
   val w = work.get(c)
   val stillLive = storeAnswers and live
@@ -170,7 +170,7 @@ one writes the new session; the store may not answer, and writes nothing, or may
 and the callback answers unavailable either way. A callback that writes a session from a transaction whose lifetime
 had passed before it was consumed sets SPEC-SESSION-038's flag.
 
-```quint sign-in/transactions.qnt +=
+```quint sign_in/transactions.qnt +=
   action establish(c: int, verdict: Verdict, answerLost: bool): bool = all {
     val w = work.get(c)
     val writes = verdict == Confirmed and storeAnswers
@@ -219,7 +219,7 @@ A tick of the shared clock brings the transaction's lifetime one tick closer to 
 record for a while and drop it at any later step, so liveness never rests on the record being gone. The store can stop
 answering and answer again at any step, and keeps its records across.
 
-```quint sign-in/transactions.qnt +=
+```quint sign_in/transactions.qnt +=
   action tick: bool = all {
     transaction' = match transaction {
       | Held(remaining) => Held(if (remaining > 0) remaining - 1 else 0)
@@ -263,7 +263,7 @@ SPEC-SESSION-027 is a state invariant: the store never holds more than one sessi
 counting writes whose answer was lost. Nothing that writes a session reads `sessions`, so the invariant fails if two
 callbacks can both go on to write.
 
-```quint sign-in/transactions.qnt +=
+```quint sign_in/transactions.qnt +=
 // SPEC-SESSION-027
 invariant oneSessionPerTransaction = sessions <= 1
 ```
@@ -271,7 +271,7 @@ invariant oneSessionPerTransaction = sessions <= 1
 SPEC-SESSION-038: no session is written from a transaction whose lifetime had passed before it was consumed, including
 when it passed between the read and the consumption.
 
-```quint sign-in/transactions.qnt +=
+```quint sign_in/transactions.qnt +=
 // SPEC-SESSION-038
 invariant neverEstablishedLapsed = not(observed.establishedLapsed)
 ```
@@ -284,7 +284,7 @@ found it gone at its consumption; a callback denied because the lifetime had pas
 fresh authentication was not confirmed; a write the store applied without answering; and a callback answered
 unavailable.
 
-```quint sign-in/transactions.qnt +=
+```quint sign_in/transactions.qnt +=
   // SPEC-SESSION-027
   observation established = observed.lastEvent == EstablishedSession
 

@@ -36,12 +36,12 @@ pipeline classes their handlers tenant-dependent, so SPEC-TENANT-007 in
   public handler stands for, and says that no public resource holds protected information, reviewed and not
   tool-checked. That a real resource is classed under the right handler is for the code to show.
 - **Assumed, not modeled:** a session's tenant is the tenant its sign-in began under, and its user is the user who
-  signed in (PREETS-SESSION-003 AC1, AC2), as [sign-in](../sign-in/README.md) specifies. A session holds one user and
+  signed in (PREETS-SESSION-003 AC1, AC2), as [sign-in](../sign_in/README.md) specifies. A session holds one user and
   one tenant.
 - **Not modeled:** session lifetime, expiry and renewal, which [session_lifetime](../session_lifetime/README.md)
   specifies; a session that expires between admission and the action
   reading it, which the requirements accept may answer an action with sign-in instead of 401 (PREETS-SESSION-007);
-  sign-in and fresh authentication, in [sign-in](../sign-in/README.md); coordination between tabs; and other access checks after
+  sign-in and fresh authentication, in [sign-in](../sign_in/README.md); coordination between tabs; and other access checks after
   admission.
 - **Not covered:** that a request to a public resource never creates a session (PREETS-SESSION-001 AC2); what recovery
   content says and how it is presented (PREETS-SESSION-007 AC2, AC4); the forbidden page's content; and what a refused
