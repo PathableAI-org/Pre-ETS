@@ -215,6 +215,7 @@ configurations differ, so the checks are not true only of a world with one tenan
 -- SPEC-TENANT-003, SPEC-TENANT-022, SPEC-TENANT-023
 run twoTenantsResolved {
   Deployment.mode = HostMode
+  distinctConfigurations
   some disj r1, r2: Request {
     Resolved in r1.outcome and Resolved in r2.outcome
     r1.hostAlias != r2.hostAlias
