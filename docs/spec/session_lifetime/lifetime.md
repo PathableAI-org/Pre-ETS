@@ -3,7 +3,7 @@
 Requests for one session can reach any container of a deployment, and containers act at the same time as each other,
 as the shared clock and as the session store, which can stop answering. This file models those actors and checks
 SPEC-SESSION-011, 012 and 018, from the [claim map](README.md#claim-map), and SPEC-SESSION-037, from the
-[sign-in claim map](../sign-in/README.md#claim-map), across every interleaving within its bounds. The other claims are
+[sign-in claim map](../sign_in/README.md#claim-map), across every interleaving within its bounds. The other claims are
 rules for the code, in [rules.md](rules.md), or responses, in [session_admission](../session_admission/responses.md);
 this model follows them and checks none of them.
 
@@ -195,7 +195,7 @@ action write(c: int, answerLost: bool): bool = all {
 
 The container answers from the reply. A renewing request whose renewal was written is admitted; a logout gets the
 signed-out page when its write removed the record or its session was already not valid, as the
-[sign-in rules](../sign-in/rules.md#logout) say; a request the session store did not answer is session unavailable,
+[sign-in rules](../sign_in/rules.md#logout) say; a request the session store did not answer is session unavailable,
 admitted to nothing, and gets HTTP 500. Each claim's flag records a step that broke it, whichever step gave the
 reply.
 

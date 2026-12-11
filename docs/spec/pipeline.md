@@ -11,7 +11,7 @@ to these tables in the same pull request as its spec, and the whole table is che
 The pipeline's own claims, such as SPEC-PIPE-001, are in the [spec index](README.md#pipeline-claims). The claims about
 the tenant rows are in [tenant_resolution/README.md](tenant_resolution/README.md), those about the admission rows in
 [session_admission/README.md](session_admission/README.md), and those about the sign-in rows in
-[sign-in/README.md](sign-in/README.md).
+[sign_in/README.md](sign_in/README.md).
 
 These tables define their own words. A **stage** is one step of the pipeline; it needs one piece of **evidence** and
 gives one. A **handler** answers a request and accepts one piece of evidence. Each evidence name, such as raw request,
@@ -48,13 +48,13 @@ established.
   never stands in for tenant resolution.
 - **Match sign-in transaction** finds the sign-in transaction a callback names and checks that it began in the
   callback's browser under its resolved tenant, or ends the callback denied or unavailable, as the outcome table in
-  [sign-in/callback.md](sign-in/callback.md) says. It needs a resolved tenant, so a sign-in transaction is held to
+  [sign_in/callback.md](sign_in/callback.md) says. It needs a resolved tenant, so a sign-in transaction is held to
   the tenant it began under across the redirect, and it changes nothing, so a callback from another browser or tenant
   leaves the transaction for the browser that started it.
 - **Consume sign-in transaction** consumes the matched transaction while it is still live, or ends the callback
-  denied or unavailable, as [sign-in/transactions.md](sign-in/transactions.md) says.
+  denied or unavailable, as [sign_in/transactions.md](sign_in/transactions.md) says.
 - **Confirm fresh authentication** checks the identity provider's answer and its ID token against the consumed
-  transaction, as [sign-in/rules.md](sign-in/rules.md) says, or ends the callback denied or unavailable.
+  transaction, as [sign_in/rules.md](sign_in/rules.md) says, or ends the callback denied or unavailable.
 - **Establish session** writes the new session for the ID token's user and the transaction's tenant, and ends the
   valid session the request carried.
 

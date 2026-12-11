@@ -31,7 +31,7 @@ what admission does to it.
 
 Session unavailable is the admission outcome of a request whose session the session store cannot answer for, in
 [session_admission/admission.md](../session_admission/admission.md). A logout is a designated public resource, and what
-it answers is in [sign-in](../sign-in/README.md); lifetime.md also checks SPEC-SESSION-037, from that spec's claim map,
+it answers is in [sign-in](../sign_in/README.md); lifetime.md also checks SPEC-SESSION-037, from that spec's claim map,
 since logouts race with renewals and the clock there.
 
 ## Limits
@@ -45,13 +45,13 @@ since logouts race with renewals and the clock there.
 - **Accepted:** a renewal the session store applied but whose answer was lost leaves the session renewed while the
   request gets HTTP 500 (PREETS-SESSION-006 AC4).
 - **Assumed, not modeled:** a callback that ends the session its request carried, under SPEC-SESSION-034 in
-  [sign-in](../sign-in/README.md), ends it with the same conditional write as a logout, so lifetime.md's logout stands
+  [sign-in](../sign_in/README.md), ends it with the same conditional write as a logout, so lifetime.md's logout stands
   for it; the shared clock is one clock, so skew between containers' clocks plays no part; a session
   belongs to one user and one tenant, and admission compares that tenant (session_admission); every container uses the
   one session store, so a session established on one is found on another (PREETS-SESSION-006 AC1, AC2); a request's
   tenant configuration is the one tenant resolution gave it, which may lag an edit by up to one cache lifetime
   ([tenant-resolution](../tenant_resolution/README.md)).
-- **Not modeled:** sign-in and fresh authentication, which [sign-in](../sign-in/README.md) specifies, for which
+- **Not modeled:** sign-in and fresh authentication, which [sign-in](../sign_in/README.md) specifies, for which
   creation stands here as one step; requests designated non-renewing, such as a heartbeat
   or background polling, so PREETS-SESSION-008 AC5 and 009 AC3 are not covered, and 008 AC4 and 006 AC4 are covered
   only for renewing requests, through SPEC-SESSION-012 and 018; what the browser counts as activity and
