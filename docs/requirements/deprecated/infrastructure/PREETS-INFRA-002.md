@@ -11,7 +11,7 @@ classifications:
 Maintainer decision on 2026-12-11 retires this requirement. Its local setup workflow is something only developers
 notice, so acceptance criteria 1 to 5 and the design constraints on explicit migration and applications on the host
 became the operations expectation [PREETS-OPS-003](../../../operations/environments/PREETS-OPS-003.md). Acceptance
-criterion 6 is a security duty and became [PREETS-SECURITY-002](../../security/PREETS-SECURITY-002.md). The original
+criterion 6 is a security duty; it became, widened, [PREETS-SECURITY-002](../../security/PREETS-SECURITY-002.md). The original
 content below is retained as history.
 
 **Owner / responsible boundary:** Local development infrastructure and backend persistence

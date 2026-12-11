@@ -4,7 +4,7 @@ classifications:
   - Security
 ---
 
-# Keep production credentials and protected data out of tracked examples, fixtures and migrations
+# Keep production credentials and protected data out of tracked examples, fixtures, seed data and migrations
 
 **Owner / responsible boundary:** Repository-tracked examples, test fixtures, seed data and database migrations
 
@@ -32,12 +32,15 @@ record or PHI in a tracked example, fixture, seed or migration would reach all o
 
 ## Acceptance criteria
 
-1. Tracked examples, including environment, configuration and documentation examples, test fixtures, seed data and
-   migrations contain no production credentials, client records, or PHI.
+1. All of the following tracked content contains no production credentials, client records, or PHI:
+   - examples, including environment, configuration and documentation examples;
+   - test fixtures;
+   - seed data;
+   - database migrations.
 
 ## Related requirements
 
-- Replaces acceptance criterion 6 of [PREETS-INFRA-002](../deprecated/infrastructure/PREETS-INFRA-002.md).
+- Replaces and widens acceptance criterion 6 of [PREETS-INFRA-002](../deprecated/infrastructure/PREETS-INFRA-002.md).
 
 ## Verification Plan
 
