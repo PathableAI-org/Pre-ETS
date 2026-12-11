@@ -38,7 +38,7 @@ pipeline classes their handlers tenant-dependent, so SPEC-TENANT-007 in
 - **Assumed, not modeled:** a session's tenant is the tenant its sign-in began under, and its user is the user who
   signed in (PREETS-SESSION-003 AC1, AC2), as [sign-in](../sign-in/README.md) specifies. A session holds one user and
   one tenant.
-- **Not modeled:** session lifetime, expiry and renewal, which [session-lifetime](../session-lifetime/README.md)
+- **Not modeled:** session lifetime, expiry and renewal, which [session_lifetime](../session_lifetime/README.md)
   specifies; a session that expires between admission and the action
   reading it, which the requirements accept may answer an action with sign-in instead of 401 (PREETS-SESSION-007);
   sign-in and fresh authentication, in [sign-in](../sign-in/README.md); coordination between tabs; and other access checks after

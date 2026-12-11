@@ -57,6 +57,15 @@ alias. This fact assumes both claims, SPEC-PIPE-001 in the [pipeline](../pipelin
 fact servingDeploymentIsValid { Deployment.mode = StaticMode implies one Deployment.staticAlias }
 ```
 
+An alias's tenant configuration is what its valid tenant file holds. Two tenant files may hold identical
+configuration, so two aliases may have the same one; a comparison of configuration cannot tell them apart.
+
+```alloy
+fun configurationOf[a: TenantAlias]: lone TenantConfiguration {
+  Deployment.directory = Usable => (a.(Deployment.tenantFiles) & WellFormedFile).holds else none
+}
+```
+
 ## A predicate for checks to assume
 
 Two tenant files may hold identical configuration. A check that must tell which file a configuration came from can

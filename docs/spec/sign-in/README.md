@@ -12,8 +12,8 @@ callbacks for the same sign-in transaction at the same time, some from another b
 which may authenticate the user afresh, reuse single sign-on, cancel, fail or stop answering; the store that holds
 sign-in transactions and sessions, which can stop answering or lose an answer; and the shared clock.
 
-[session-admission](../session-admission/README.md) decides which requests a session lets in, and
-[session-lifetime](../session-lifetime/README.md) how a session stays valid once established. This spec says how a
+[session_admission](../session_admission/README.md) decides which requests a session lets in, and
+[session_lifetime](../session_lifetime/README.md) how a session stays valid once established. This spec says how a
 session comes to exist, and what a logout answers when there is no valid session left to end.
 
 ## Claim map
@@ -36,7 +36,7 @@ session comes to exist, and what a logout answers when there is no valid session
 | SPEC-SESSION-034 | A callback that establishes a session always ends the valid session of its tenant that its request carried                                                                                                                           | Computation | PREETS-SESSION-013 AC2; 010 AC6           | rules.md                                                            |
 | SPEC-SESSION-035 | A sign-in requested with a valid session of the request's resolved tenant never sends the user to the identity provider                                                                                                              | Computation | PREETS-SESSION-013 AC1; 010 AC2           | rules.md                                                            |
 | SPEC-SESSION-036 | A logout that carries no valid session of its own tenant always gets the signed-out page, unless the session store cannot answer                                                                                                     | Computation | PREETS-SESSION-001 AC2                    | rules.md                                                            |
-| SPEC-SESSION-037 | A logout that carries a session never gets the signed-out page unless the session store answered that it carries no valid session of its own tenant                                                                                  | Actors      | PREETS-SESSION-010 AC5; 006 AC4           | [lifetime.md](../session-lifetime/lifetime.md)                      |
+| SPEC-SESSION-037 | A logout that carries a session never gets the signed-out page unless the session store answered that it carries no valid session of its own tenant                                                                                  | Actors      | PREETS-SESSION-010 AC5; 006 AC4           | [lifetime.md](../session_lifetime/lifetime.md)                      |
 | SPEC-SESSION-038 | No session is ever established from a sign-in transaction whose lifetime passed before a callback consumed it                                                                                                                        | Actors      | PREETS-SESSION-013 AC5; design            | transactions.md                                                     |
 | SPEC-SESSION-039 | Fresh authentication is never confirmed from an ID token that its sign-in transaction's identity provider did not sign, that names another tenant's registration, or whose one-time value is not its sign-in transaction's           | Computation | PREETS-SESSION-003 AC2; 013 AC3           | callback.md; rules.md for the checks                                |
 | SPEC-SESSION-040 | No callback ever consumes a sign-in transaction before it is matched to the browser and tenant the transaction began under                                                                                                           | Order       | PREETS-SESSION-013 AC7                    | [pipeline.md](../pipeline.md)                                       |
@@ -66,10 +66,10 @@ checked in the session lifetime model, where logouts race with renewals and the 
   one does not (PREETS-SESSION-002, 013 provider compatibility); the operator diagnostics that tell missing from stale
   authentication time apart (PREETS-OPS-002); ending the identity provider's single sign-on session at
   logout; the browser side of sign-in, including tabs, history and the expiration modal (PREETS-SESSION-004 AC2, 010,
-  012); and recovery content for an unauthenticated action, which [session-admission](../session-admission/README.md)
+  012); and recovery content for an unauthenticated action, which [session_admission](../session_admission/README.md)
   specifies.
 - **Not covered:** that Pre-ETS never collects a username or password and lets the identity provider choose how the user
   authenticates (PREETS-SESSION-002 AC3, 013 AC4): no resource here takes credentials, and the designated list in
-  [session-admission/rules.md](../session-admission/rules.md) shows none; which settings a tenant configuration needs
+  [session_admission/rules.md](../session_admission/rules.md) shows none; which settings a tenant configuration needs
   for its identity provider, and how their secrets resolve (PREETS-SESSION-002 AC1, PREETS-SECURITY-001), left for the
   tenant configuration's spec.
