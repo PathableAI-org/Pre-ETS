@@ -10,11 +10,10 @@ design as an outcome table and checks SPEC-TENANT-003, 011, 013, 014, 018, 021 t
 
 ## What the model holds
 
-A deployment has one resolution mode, a static alias in static mode, and a configuration directory that is usable or
-not. Each tenant file is named for one tenant alias, and the directory holds at most one file named for each alias. A
-tenant file is unreadable, malformed, or well-formed, and a well-formed file holds one tenant configuration, which no
-other file holds. A well-formed file in a usable directory is a valid tenant file, as the glossary defines it. A tenant exists
-exactly when its alias has a tenant file; there is no separate list of tenants.
+The deployment, tenant files, resolution mode and directory state come from the shared [tenancy model](../model/tenancy.md),
+and the request, its outcome and the selected alias and file from the shared [request model](../model/request.md). The
+outcome table below sets two of the request's shared fields, `outcome` and `configuration`; `resolvedTenant` follows
+from the shared fact that a resolved request's tenant is its selected alias.
 
 Every request here finds no cached configuration for its selected alias, so it reads the tenant files as they are.
 A request that finds a cached configuration is resolved with it, as the rules in [rules.md](rules.md) say, and
@@ -24,63 +23,9 @@ How a request host selects an alias is the rule SPEC-TENANT-019 in [rules.md](ru
 given: each request carries the alias its host selects, or none.
 
 ```alloy
-sig TenantAlias {}
-sig TenantConfiguration {}
-
-abstract sig ResolutionMode {}
-one sig HostMode, StaticMode extends ResolutionMode {}
-
-abstract sig DirectoryState {}
-one sig Usable, Unusable extends DirectoryState {}
-
-abstract sig TenantFile { namedFor: one TenantAlias }
-sig UnreadableFile, MalformedFile extends TenantFile {}
-sig WellFormedFile extends TenantFile { holds: one TenantConfiguration }
-
-one sig Deployment {
-  mode: one ResolutionMode,
-  staticAlias: lone TenantAlias,
-  directory: one DirectoryState,
-  tenantFiles: TenantAlias -> lone TenantFile
-}
-
-abstract sig ResolutionOutcome {}
-one sig Resolved, TenantNotFound, ConfigurationFailure extends ResolutionOutcome {}
-
-sig Request {
-  hostAlias: lone TenantAlias,
-  outcome: set ResolutionOutcome,
-  configuration: set TenantConfiguration
-}
-```
-
-The directory's files for each alias are the files named for it. With at most one file per alias in the signature, no
-two files are named for one alias. This is what a directory of files named by alias enforces.
-
-```alloy
-fact filesNamedByAlias {
-  Deployment.tenantFiles = ~namedFor
-}
-```
-
-Only a deployment that started with valid system configuration serves requests, and valid static mode names a static
-alias. This fact assumes both claims, SPEC-PIPE-001 in the [pipeline](../pipeline.md) and SPEC-TENANT-020 in
-[rules.md](rules.md); it checks neither.
-
-```alloy
--- assumes SPEC-TENANT-020, SPEC-PIPE-001
-fact servingDeploymentIsValid { Deployment.mode = StaticMode implies one Deployment.staticAlias }
-```
-
-The selected alias is the static alias in static mode and the host's alias in host mode (SPEC-TENANT-002). The selected
-file is the tenant file of the selected alias, if there is one.
-
-```alloy
-fun selectedAlias[r: Request]: lone TenantAlias {
-  Deployment.mode = StaticMode => Deployment.staticAlias else r.hostAlias
-}
-
-fun selectedFile[r: Request]: lone TenantFile { selectedAlias[r].(Deployment.tenantFiles) }
+module tenant_resolution/outcomes
+open model/tenancy
+open model/request
 ```
 
 ## The outcome table
@@ -141,10 +86,6 @@ pred hasValidFile[r: Request] {
 fact configurationHandedOver {
   all r: Request | r.configuration = (hasValidFile[r] => selectedFile[r].holds else none)
 }
-
--- A modeling device, not a constraint of the design: two tenant files may hold identical configuration, and this
--- fact lets the checks tell which file a request's configuration came from.
-fact eachConfigurationOneFile { all disj f, g: WellFormedFile | f.holds != g.holds }
 ```
 
 ## Checks
@@ -222,13 +163,13 @@ assert unknownTenantIsNeverFailure {
 check unknownTenantIsNeverFailure for 3 but 1 Request
 ```
 
-SPEC-TENANT-022: since no two files hold the same configuration, a resolved request that carried another file's
-configuration would fail this check.
+SPEC-TENANT-022: the check assumes `distinctConfigurations`, that no two files hold the same configuration, so a
+resolved request that carried another file's configuration would fail it.
 
 ```alloy
 -- SPEC-TENANT-022
 assert resolvedCarriesOwnTenant {
-  all r: Request | Resolved in r.outcome
+  distinctConfigurations implies all r: Request | Resolved in r.outcome
     implies (some f: WellFormedFile | f.namedFor = selectedAlias[r] and r.configuration = f.holds)
 }
 -- SPEC-TENANT-022

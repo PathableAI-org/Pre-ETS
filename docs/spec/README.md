@@ -7,8 +7,11 @@ behavior in words. The repository's rules for specs (claim IDs, spelling, tools,
 
 ## What is here
 
+- [`model/tenancy.md`](model/tenancy.md): the shared model of a deployment, its resolution mode, directory and tenant
+  files.
+- [`model/request.md`](model/request.md): the shared model of a request and the resolution fields it carries.
 - [`pipeline.md`](pipeline.md): the one request pipeline every spec adds its rows to, checked in Alloy.
-- [`tenant-resolution/`](tenant-resolution/README.md): how a request gets its one tenant, and its two failure outcomes.
+- [`tenant_resolution/`](tenant_resolution/README.md): how a request gets its one tenant, and its two failure outcomes.
 - [`session-admission/`](session-admission/README.md): which requests a session lets in, and what a refused request
   gets back.
 - [`session-lifetime/`](session-lifetime/README.md): how a session is renewed, expires and is logged out, the same on

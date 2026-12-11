@@ -25,7 +25,7 @@ resolution gives the request.
 
 The public resources other than assets and health checks take a resolved tenant (PREETS-SESSION-001 AC2) because the
 pipeline classes their handlers tenant-dependent, so SPEC-TENANT-007 in
-[tenant-resolution](../tenant-resolution/README.md) holds it for them.
+[tenant-resolution](../tenant_resolution/README.md) holds it for them.
 
 ## Limits
 

@@ -9,7 +9,7 @@ as evidence: a stage that must come after another needs something only the earli
 to these tables in the same pull request as its spec, and the whole table is checked again.
 
 The pipeline's own claims, such as SPEC-PIPE-001, are in the [spec index](README.md#pipeline-claims). The claims about
-the tenant rows are in [tenant-resolution/README.md](tenant-resolution/README.md), those about the admission rows in
+the tenant rows are in [tenant_resolution/README.md](tenant_resolution/README.md), those about the admission rows in
 [session-admission/README.md](session-admission/README.md), and those about the sign-in rows in
 [sign-in/README.md](sign-in/README.md).
 
@@ -39,9 +39,9 @@ established.
   found.
 - **Take tenant configuration** takes the selected alias's tenant configuration from the configuration cache, or
   reads its tenant file when no cached configuration remains, as
-  [tenant-resolution/cache.md](tenant-resolution/cache.md) says. It gives a resolved tenant or ends the request as
+  [tenant_resolution/cache.md](tenant_resolution/cache.md) says. It gives a resolved tenant or ends the request as
   tenant not found or configuration failure, as the outcome table in
-  [tenant-resolution/outcomes.md](tenant-resolution/outcomes.md) says.
+  [tenant_resolution/outcomes.md](tenant_resolution/outcomes.md) says.
 - **Admit session** compares the request's session with its resolved tenant and gives an admitted session, an
   authenticated user in that tenant, or ends the request as forbidden, unauthenticated or session unavailable, as the outcome table in
   [session-admission/admission.md](session-admission/admission.md) says. It needs a resolved tenant, so a session
