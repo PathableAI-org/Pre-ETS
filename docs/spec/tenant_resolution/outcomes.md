@@ -64,9 +64,8 @@ pred row7[r: Request, d: DirectoryState] { d = Usable and selectedFile[r] in Wel
 
 Each row takes the directory state as a parameter, so a check can ask what the table gives the same request in either
 state. A request's outcomes are those of every row whose condition holds in its deployment's directory state. A
-request carries its selected alias's configuration from the shared tenancy model, `configurationOf`, whatever its
-outcome: what the alias's tenant file holds whenever that file is valid. The facts don't say a request has exactly one
-outcome, or that only a resolved request carries a configuration; the checks derive them.
+request carries its selected alias's configuration, whatever its outcome. The facts don't say a request has exactly
+one outcome, or that only a resolved request carries a configuration; the checks derive them.
 
 ```alloy
 fun tableOutcome[r: Request, d: DirectoryState]: set ResolutionOutcome {
@@ -172,9 +171,9 @@ assert resolvedCarriesOwnTenant {
 check resolvedCarriesOwnTenant for 3 but 1 Request
 ```
 
-SPEC-TENANT-023: the check also rules out a failure row that overlaps the valid-file case. A request has a valid file
-when its selected file is well-formed in a usable directory, stated from the files rather than from `configurationOf`,
-so the check names the case it covers.
+SPEC-TENANT-023: the check also rules out a failure row that overlaps the valid-file case. `hasValidFile` states that
+case from the files, a well-formed selected file in a usable directory, rather than from `configurationOf`, so the check
+names the case it covers.
 
 ```alloy
 pred hasValidFile[r: Request] {
