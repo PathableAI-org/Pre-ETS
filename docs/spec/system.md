@@ -4,8 +4,9 @@ title: System claims
 
 # System: what must hold of a request across tenant resolution, session admission and the callback?
 
-Each feature file states one decision table and checks the claims about it. A claim about what one feature hands the
-next has no home in either: [outcomes.md](tenant_resolution/outcomes.md) knows no admission, and
+Each feature file states one decision table and checks the claims about it. A claim that names the outcomes of more
+than one feature belongs to no feature folder, as the `formal-specs` layout rule for the composition file sets, and the
+hand-over between features is checked in neither: [outcomes.md](tenant_resolution/outcomes.md) knows no admission, and
 [admission.md](session_admission/admission.md) checks only requests that resolution resolved, taking their resolved
 tenant as given and guarding on `resolved` in a fact, not in a check. This file opens every feature's decision tables,
 so the facts of each hold at once, and checks the two claims about that hand-over, from the
