@@ -73,7 +73,7 @@ authentication for both first-time entry and expired fresh entry, including abse
 and denial for stale or unconfirmed freshness under PREETS-SESSION-013.
 Automatic redirects or a newly created application session alone do not establish authentication freshness.
 
-Evidence assumptions follow the shared session context. No additional operational monitoring claim is introduced.
+Evidence assumptions follow the shared session context.
 
 ## Shared context
 

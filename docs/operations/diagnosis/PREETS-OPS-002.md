@@ -38,7 +38,8 @@ the tokens or identity data the denial was about.
 
 ## Verification Plan
 
-Manual check, or temporary probes, against real logs or exported telemetry in the local verification mode, for a
-missing and a stale authentication-time denial, showing that an operator can tell the two apart for the tenant and
-that no ID token, authorization code or identity claim appears. Durable tests do not assert log or telemetry output.
-Limit: a local check against the repository's identity provider does not show what a deployed environment records.
+Manual check, or temporary local probes that are never shipped, against real logs or exported telemetry in the
+local verification mode, for a missing and a stale authentication-time denial, showing that an operator can tell the
+two apart for the tenant and that no ID token, authorization code or identity claim appears. Limits: the evidence is a
+manual or temporary check, not a durable test suite; and a local check against the repository's identity provider does
+not show what a deployed environment records.

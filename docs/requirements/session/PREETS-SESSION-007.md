@@ -93,7 +93,7 @@ Fresh entry through a new tab, refresh, or browser back/forward navigation belon
 automatic-login evidence. Framework-specific rendering and transport behavior must be exercised at the actual
 application boundary; no rendering mechanism is prescribed by this contract.
 
-Evidence assumptions follow the shared session context. No additional operational monitoring claim is introduced.
+Evidence assumptions follow the shared session context.
 
 ## Shared context
 

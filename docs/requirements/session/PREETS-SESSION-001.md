@@ -83,7 +83,7 @@ resources is established here.
 Diagnostic configuration safety and production ingress protection require their
 own evidence; unauthenticated application access does not establish either.
 
-Evidence assumptions follow the shared session context. Unresolved verification conditions follow the Open questions above; no additional operational monitoring claim is introduced.
+Evidence assumptions follow the shared session context. Unresolved verification conditions follow the Open questions above.
 
 ## Shared context
 

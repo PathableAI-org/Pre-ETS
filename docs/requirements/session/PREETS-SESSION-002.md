@@ -51,7 +51,7 @@ PREETS-SESSION-013. Local Keycloak execution alone does not establish Microsoft 
 Microsoft execution and any relevant broker-chain behavior must be assessed before claiming support.
 Provider-specific configuration/fixtures do not change the common application contract.
 
-Evidence assumptions follow the shared session context. Unresolved verification conditions follow the Open questions above; no additional operational monitoring claim is introduced.
+Evidence assumptions follow the shared session context. Unresolved verification conditions follow the Open questions above.
 
 ## Shared context
 
