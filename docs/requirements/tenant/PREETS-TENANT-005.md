@@ -31,13 +31,13 @@ Invalid tenant navigation must look like an ordinary missing page and must not e
   [#644](https://github.com/PathableAI-org/Pre-ETS/issues/644), check the host before the configuration directory and make
   an unreadable or malformed selected file a configuration failure (HTTP 500) rather than a tenant not found.
 - Decision: Maintainer decisions on 2026-12-08, made while specifying tenant configuration caching, apply these
-  outcomes to a request that finds no cached configuration for its selected alias (PREETS-TENANT-004 AC9).
+  outcomes to a request that finds no cached configuration for its selected alias (PREETS-TENANT-004 AC8).
 
 ## Acceptance criteria
 
 1. A host that selects no alias under PREETS-TENANT-003 receives HTTP 404 for tenant-dependent requests, including
    while the configuration directory is unusable.
-2. With a usable configuration directory and no cached configuration for its alias (PREETS-TENANT-004 AC9), a
+2. With a usable configuration directory and no cached configuration for its alias (PREETS-TENANT-004 AC8), a
    matching host whose alias has no tenant file receives HTTP 404 without substituting a configured tenant.
 3. Both failures provide no successful tenant context or fallback configuration.
 4. Browser navigation for either failure presents the application's ordinary missing-page experience rather than
