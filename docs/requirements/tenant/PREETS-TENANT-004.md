@@ -28,7 +28,7 @@ distinguish file failures.
 Parsed tenant configuration is cached and shared by
 every container of a deployment, and a cached configuration expires one tenant configuration cache lifetime after its
 tenant file was read, counted from when the read began, however late it was cached; using it never extends that. An edit therefore reaches every request
-that starts more than one cache lifetime after it. Only parsed configuration is cached, so the failure outcomes above
+for its tenant that starts more than one cache lifetime after it. Only parsed configuration is cached, so the failure outcomes above
 apply to a request that finds no cached configuration for its selected alias, and a tenant file that is added or fixed
 takes effect for the next such request. Within one request, every tenant-dependent step uses the same configuration,
 even when the file changes during the request. An unavailable cache never turns a request into a tenant not found or a
@@ -83,7 +83,8 @@ request. A request that mixed two versions of a configuration could act on setti
    not found. A missing static-mode file follows AC4.
 6. With a usable directory, an unreadable or malformed selected file produces actual HTTP 500 without fallback, in
    both modes. Invalid JSON and schema-invalid configuration are malformed files; directory failures follow AC2.
-7. Every request that starts more than one tenant configuration cache lifetime after an edit to a tenant file receives the edited file's outcome and configuration. A cached configuration expires one
+7. Every request that starts more than one tenant configuration cache lifetime after an edit to the tenant file of its
+   selected alias receives the edited file's outcome and configuration. A cached configuration expires one
    cache lifetime after its tenant file was read, counted from when the read began, however late it was cached; using
    it does not extend that.
 8. Every tenant-dependent step of one request uses the same configuration, including when the selected file is

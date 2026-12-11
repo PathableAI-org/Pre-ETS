@@ -15,8 +15,8 @@ that PREETS-TENANT-004 bounds.
 
 ## Rationale
 
-Operators must be able to change a tenant's configuration without restarting the deployment. A restart to apply an
-edit would interrupt every tenant's users for one tenant's change.
+Operators must be able to change a tenant's configuration without restarting the deployment. A single tenant's change
+should not need a restart or a deployment step, which would tie routine tenant changes to the release process.
 
 ## Sources
 
@@ -27,8 +27,8 @@ edit would interrupt every tenant's users for one tenant's change.
 
 ## Acceptance criteria
 
-1. Editing a tenant file needs no container restart and no other operator step: once one tenant configuration cache
-   lifetime has passed, every container of the deployment serves the edited file's outcome and configuration.
+1. Editing a tenant file needs no container restart and no other operator step for the edit to reach every container
+   of the deployment within the bound PREETS-TENANT-004 AC7 sets.
 
 ## Verification Plan
 
