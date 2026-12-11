@@ -48,4 +48,5 @@ Running-application check in the local verification mode, with a short cache lif
 must show that an edit takes effect on every container for requests that start after the lifetime, without a restart,
 and that a configuration cached late after a read that overlapped an edit still expires one lifetime after that read
 began. Configuration assessment must show the default lifetime when the setting is unset. Expected configuration must
-be independent of the application response.
+be independent of the application response. A local run with several containers does not show that a deployed
+environment shares its cache across containers in the same way.

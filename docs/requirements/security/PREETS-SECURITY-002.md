@@ -11,14 +11,13 @@ classifications:
 ## Description
 
 The examples and database migrations tracked in the repository must contain no production credentials, client
-records, or protected health information (PHI). Anyone who can read the repository, including its history, must
-not obtain a production credential, a client record, or PHI from them.
+records, or protected health information (PHI). Anyone who can read the repository must not obtain a production
+credential, a client record, or PHI from them.
 
 ## Rationale
 
-A repository is copied to every developer machine, CI runner and agent environment, and its history is kept. A
-production credential, client record or PHI in a tracked example or migration would reach all of them and could not
-be withdrawn by a later change.
+A repository is copied to every developer machine, CI runner and agent environment. A production credential, client
+record or PHI in a tracked example or migration would reach all of them.
 
 ## Sources
 
@@ -40,3 +39,10 @@ be withdrawn by a later change.
 Repository-content assessment must establish that tracked examples and migrations contain no production credentials,
 client records, or PHI. The assessment covers the tracked content at a named revision; it does not establish the
 contents of untracked local files or of deployed systems.
+
+## Open questions
+
+- Which tracked content counts as an example beyond the local setup examples this obligation came from, such as
+  environment examples, test fixtures and documentation examples.
+- Whether this is a direct HIPAA duty or a product decision informed by HIPAA, and so whether it also takes the
+  Regulatory classification.
