@@ -47,13 +47,15 @@ digest that links records to them.
 
 ## Verification Plan
 
-Runtime telemetry check in the local verification mode, reading exported telemetry alone. Evidence covers a request
-to a protected resource and a logout with the session store stopped, a sign-in callback with the session store
-stopped after login start, and a sign-in callback with the identity provider stopped after login start. It shows that
-an operator can tell from exported telemetry alone which service did not answer for each request and which tenant the
-request was for, and that none of the request's session identifier, the sign-in transaction's one-time values, the
-authorization code, the ID token, the identity claims, or a digest derived from any of them appears. The check is
-one-off, with its result recorded in the pull request that delivers it. Limits: it shows the diagnostic leaves a
-local process, not that a deployed environment's telemetry displays it; a session store that fails partway through a
-callback, such as at the session write after the sign-in transaction was consumed, is not staged; an identity provider
-that times out is not staged apart from one that refuses the connection; and it is not a durable test suite.
+Runtime telemetry check in the local verification mode, reading exported telemetry alone. Evidence covers a request to a
+protected resource and a logout with the session store stopped, a sign-in callback with the session store stopped after
+login start, and a sign-in callback with the identity provider stopped after login start. It shows that an operator can
+tell from exported telemetry alone which service did not answer for each request and which tenant the request was for,
+and that none of the request's session identifier, the sign-in transaction's one-time values, the authorization code,
+the ID token, the identity claims, or a digest derived from any of them appears. The check is one-off, with its result
+recorded in the pull request that delivers it. Limits: it shows the diagnostic leaves a local process, not that a
+deployed environment's telemetry displays it; a session store that fails partway through a callback, such as at the
+session write after the sign-in transaction was consumed, is not staged; an identity provider that times out is not
+staged apart from one that refuses the connection; a session store that times out is not staged apart from one that
+refuses the connection; an answer that cannot be read, from either service, is not staged, though it counts as no
+answer; and it is not a durable test suite.
