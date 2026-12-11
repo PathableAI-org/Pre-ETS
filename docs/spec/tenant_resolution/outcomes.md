@@ -13,7 +13,9 @@ design as an outcome table and checks SPEC-TENANT-003, 011, 013, 014, 018, 021 t
 The deployment, tenant files, resolution mode and directory state come from the shared [tenancy model](../model/tenancy.md),
 and the request, its outcome and the selected alias and file from the shared [request model](../model/request.md). The
 outcome table below sets two of the request's shared fields, `outcome` and `configuration`; `resolvedTenant` follows
-from the shared fact that a resolved request's tenant is its selected alias.
+from the shared fact that a resolved request's tenant is its selected alias. The configuration a request carries is
+its selected alias's configuration, which the tenancy model derives once, in `configurationOf`, from the alias's valid
+tenant file.
 
 Every request here finds no cached configuration for its selected alias, so it reads the tenant files as they are.
 A request that finds a cached configuration is resolved with it, as the rules in [rules.md](rules.md) say, and
@@ -62,9 +64,9 @@ pred row7[r: Request, d: DirectoryState] { d = Usable and selectedFile[r] in Wel
 
 Each row takes the directory state as a parameter, so a check can ask what the table gives the same request in either
 state. A request's outcomes are those of every row whose condition holds in its deployment's directory state. A
-request carries what the file of its selected alias holds whenever that file is valid, whatever its outcome. The facts
-don't say a request has exactly one outcome, or that only a resolved request carries a configuration; the checks derive
-them.
+request carries its selected alias's configuration from the shared tenancy model, `configurationOf`, whatever its
+outcome: what the alias's tenant file holds whenever that file is valid. The facts don't say a request has exactly one
+outcome, or that only a resolved request carries a configuration; the checks derive them.
 
 ```alloy
 fun tableOutcome[r: Request, d: DirectoryState]: set ResolutionOutcome {
@@ -79,13 +81,7 @@ fun tableOutcome[r: Request, d: DirectoryState]: set ResolutionOutcome {
 
 fact outcomeTable { all r: Request | r.outcome = tableOutcome[r, Deployment.directory] }
 
-pred hasValidFile[r: Request] {
-  Deployment.directory = Usable and selectedFile[r] in WellFormedFile and some selectedFile[r]
-}
-
-fact configurationHandedOver {
-  all r: Request | r.configuration = (hasValidFile[r] => selectedFile[r].holds else none)
-}
+fact configurationHandedOver { all r: Request | r.configuration = configurationOf[selectedAlias[r]] }
 ```
 
 ## Checks
@@ -176,9 +172,15 @@ assert resolvedCarriesOwnTenant {
 check resolvedCarriesOwnTenant for 3 but 1 Request
 ```
 
-SPEC-TENANT-023: the check also rules out a failure row that overlaps the valid-file case.
+SPEC-TENANT-023: the check also rules out a failure row that overlaps the valid-file case. A request has a valid file
+when its selected file is well-formed in a usable directory, stated from the files rather than from `configurationOf`,
+so the check names the case it covers.
 
 ```alloy
+pred hasValidFile[r: Request] {
+  Deployment.directory = Usable and selectedFile[r] in WellFormedFile and some selectedFile[r]
+}
+
 -- SPEC-TENANT-023
 assert validFileResolves {
   all r: Request | hasValidFile[r] implies r.outcome = Resolved
