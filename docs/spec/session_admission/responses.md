@@ -87,7 +87,7 @@ assert refusedNeverServed {
 check refusedNeverServed
 ```
 
-SPEC-SESSION-008: the response to an unauthenticated action has status 401. Starting sign-in has its own status, so a
+SPEC-SESSION-008: the response to an unauthenticated action has status 401. Starting sign-in is a redirect, so a
 401 never starts it.
 
 ```alloy

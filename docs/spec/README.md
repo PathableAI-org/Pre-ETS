@@ -13,13 +13,15 @@ behavior in words. The repository's rules for specs (claim IDs, spelling, tools,
   its admission outcome.
 - [`model/session.md`](model/session.md): the shared model of users and sessions, and the states a session is in.
 - [`model/response.md`](model/response.md): the shared model of the statuses and responses outcomes map to.
+- [`system.md`](system.md): the claims that span tenant resolution, session admission and the callback, checked with
+  every feature's decision tables open together.
 - [`pipeline.md`](pipeline.md): the one request pipeline every spec adds its rows to, checked in Alloy.
 - [`tenant_resolution/`](tenant_resolution/README.md): how a request gets its one tenant, and its two failure outcomes.
 - [`session_admission/`](session_admission/README.md): which requests a session lets in, and what a refused request
   gets back.
 - [`session_lifetime/`](session_lifetime/README.md): how a session is renewed, expires and is logged out, the same on
   every container, and what a request gets while the session store cannot answer.
-- [`sign-in/`](sign-in/README.md): how a session comes to exist through fresh authentication at the tenant's identity
+- [`sign_in/`](sign_in/README.md): how a session comes to exist through fresh authentication at the tenant's identity
   provider, held to the tenant the sign-in began under, and what a logout answers.
 
 [`examples/booking/`](examples/booking/README.md) is one small example of each part, with its own toy domain:
@@ -41,6 +43,17 @@ in their feature's claim map.
 | ------------- | -------------------------------------------------------------------------------------------- | ----- | --------------------------------------------- | ----------- |
 | SPEC-PIPE-001 | No request is ever served by a deployment that did not start with valid system configuration | Order | PREETS-TENANT-004 AC2; PREETS-OPS-006; design | pipeline.md |
 | SPEC-PIPE-002 | Starting a deployment never needs anything tenant resolution gives                           | Order | PREETS-OPS-006                                | pipeline.md |
+
+## System claims
+
+Claims that span features: each names the outcomes of more than one feature, which the `formal-specs` layout rule
+keeps out of every feature folder, or holds only under more than one feature's tables. [system.md](system.md) opens
+every feature's decision tables and checks them together.
+
+| ID           | Claim                                                                                       | Shape       | Serves                                        | Held by   |
+| ------------ | ------------------------------------------------------------------------------------------- | ----------- | --------------------------------------------- | --------- |
+| SPEC-SYS-001 | An admitted request was resolved, and its session belongs to the tenant resolution selected | Computation | PREETS-SESSION-005 AC3                        | system.md |
+| SPEC-SYS-002 | No request is admitted while the configuration directory is unusable                        | Computation | PREETS-TENANT-004 AC2; PREETS-SESSION-005 AC3 | system.md |
 
 ## Commands
 

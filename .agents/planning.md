@@ -171,6 +171,8 @@ of these rules; the [spec README](../docs/spec/README.md) and [spec AGENTS.md](.
   British spelling, and ours does not.
 - **Claim IDs:** `SPEC-<AREA>-NNN`, such as `SPEC-BOOK-001`. Cite the ID on the line before the Alloy fact, assertion or
   `check`, or the Quint invariant or observation, that holds the claim.
+- **System claims:** `SPEC-SYS` is the area for claims that span features, held in `docs/spec/system.md`, which opens
+  every feature's decision tables.
 - **Check command:** `pnpm --filter @pathableai/pre-ets-spec check`, which needs JDK 21 or later (Alloy needs 17,
   `quint verify` needs 21); spelling: `pnpm spell:spec`.
 - **Tools:** Alloy 6.2.0, fetched on first use into `${XDG_CACHE_HOME:-~/.cache}/pre-ets-spec` and checked against a
