@@ -47,9 +47,10 @@ configuration, whether the selected tenant's or another's.
 ## Verification Plan
 
 Runtime telemetry check in the local verification mode, starting with no cached configuration for the aliases used.
-Evidence covers a request for each of the six causes, in host mode and, for the static alias with no tenant file, in
-static mode, and shows that an operator can tell from exported telemetry alone which cause ended each request and,
+Evidence covers a request for each of the five causes that host mode can give, in host mode, and a request for the
+static alias with no tenant file, in static mode, and shows that an operator can tell from exported telemetry alone which cause ended each request and,
 where an alias was selected, which alias. Tenant files used by the check hold distinctive marker values, including a
 malformed file, and the evidence shows that none of them appears in the exported telemetry of those requests. The
 check is one-off, with its result recorded in the pull request that delivers it. Limits: it shows the diagnostic
-leaves a local process, not that a deployed environment's telemetry displays it; and it is not a durable test suite.
+leaves a local process, not that a deployed environment's telemetry displays it; static mode is covered only through its missing-file cause, though an unusable directory and
+an unreadable or malformed file can also occur there; and it is not a durable test suite.
