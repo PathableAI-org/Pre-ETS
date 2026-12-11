@@ -2,10 +2,11 @@
 title: Request model
 ---
 
-# Request: what a request carries through resolution
+# Request: what a request carries through resolution and admission
 
-This shared model declares a request's resolution fields. It opens [tenancy](tenancy.md) and [session](session.md), and feature files that decide
-a request's outcome open it, as [outcomes.md](../tenant_resolution/outcomes.md) does.
+This shared model declares a request's resolution fields, its session and its admission outcome. It opens
+[tenancy](tenancy.md) and [session](session.md), and feature files that decide a request's outcome open it, as
+[outcomes.md](../tenant_resolution/outcomes.md) and [admission.md](../session_admission/admission.md) do.
 
 ## What the model holds
 
