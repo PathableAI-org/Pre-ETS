@@ -95,10 +95,6 @@ different settings until their respective refreshes, as explicitly accepted by t
 
 Evidence assumptions follow the shared session context. Unresolved verification conditions follow the Open questions above; no additional operational monitoring claim is introduced.
 
-## Observability
-
-No additional operational observability obligation is established by the current sources. Migration preserves the existing externally observable behavior; future operational obligations require a separate requirements decision.
-
 ## Shared context
 
 The [session scope, sources, and verification context](../context/session-management.md) qualify this contract.

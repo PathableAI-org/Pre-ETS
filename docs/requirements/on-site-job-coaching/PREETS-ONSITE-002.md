@@ -30,10 +30,6 @@ The coach can capture the end without watching the clock while retaining the abi
 
 Date/time interpretation, validation, repeat end actions, and concurrent changes need decisions before delivery. No service-hour calculation or billable-time rule is established.
 
-## Observability
-
-No additional operational observability obligation is established by the current sources. Migration preserves the existing externally observable behavior; future operational obligations require a separate requirements decision.
-
 ## Verification Plan
 
 Application and browser Gherkin/BDD evidence demonstrates explicit end capture, correction of both service times, retention of successful corrections on reopening, and continued editing without submission or approval. Date/time, validation, repeated-action, and concurrency decisions remain verification conditions; no billable-time or duration-calculation claim is made.

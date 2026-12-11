@@ -68,10 +68,6 @@ Same-process or test-owned maps do not establish distributed consistency. Additi
 contents require their own requirements and evidence; no general-purpose serialization or capacity claim
 is established here.
 
-## Observability
-
-No additional operational observability obligation is established by the current sources. Migration preserves the existing externally observable behavior; future operational obligations require a separate requirements decision.
-
 ## Shared context
 
 The [session scope, sources, and verification context](../context/session-management.md) qualify this contract.

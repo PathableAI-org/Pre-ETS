@@ -75,10 +75,6 @@ Automatic redirects or a newly created application session alone do not establis
 
 Evidence assumptions follow the shared session context. No additional operational monitoring claim is introduced.
 
-## Observability
-
-No additional operational observability obligation is established by the current sources. Migration preserves the existing externally observable behavior; future operational obligations require a separate requirements decision.
-
 ## Shared context
 
 The [session scope, sources, and verification context](../context/session-management.md) qualify this contract.

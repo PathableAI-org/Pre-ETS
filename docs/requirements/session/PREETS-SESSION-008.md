@@ -60,10 +60,6 @@ and establish that a later configuration increase cannot revive a session alread
 authoritative deadline. Temporary policy differences during this gradual propagation are accepted, not a
 claim of simultaneous configuration rollout.
 
-## Observability
-
-No additional operational observability obligation is established by the current sources. Migration preserves the existing externally observable behavior; future operational obligations require a separate requirements decision.
-
 ## Shared context
 
 The [session scope, sources, and verification context](../context/session-management.md) qualify this contract.

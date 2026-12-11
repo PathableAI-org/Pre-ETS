@@ -33,10 +33,6 @@ Protecting the assumed PHI boundary requires evidence at the responsible softwar
 
 Role grants, revocation propagation, privileged support access, and authentication assurance.
 
-## Observability
-
-No additional operational observability obligation is established by the current sources. Migration preserves the existing externally observable behavior; future operational obligations require a separate requirements decision.
-
 ## Verification Plan
 
 Application/HTTP evidence demonstrates enforcement for authorized, unauthorized, cross-tenant, and revoked identities on direct reads and mutations. Identity and activity observations distinguish individual human users within one tenant. The selected role, revocation, support-access, and assurance contracts bound the claim; software evidence does not establish operational authorization procedures.

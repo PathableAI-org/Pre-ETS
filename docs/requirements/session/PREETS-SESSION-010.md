@@ -40,10 +40,6 @@ None for synchronization timing or suspended/resumed behavior: the 2026-11-09 B5
 
 Multi-tab browser/BDD and application HTTP evidence must establish a common session and idle state, new-tab joining, cross-tab activity renewal, synchronized warning/expiration, and logout denial across all sharing tabs. Separate tenant and browser-context evidence must establish isolation for activity, continuation, warning, expiration, and logout. Adapter evidence alone does not establish browser synchronization. With controllable time, browser evidence must establish the 2-second bound for renewed deadlines and logout, that an inactive tab past its former deadline stays usable after renewal in another tab, and resume behavior for tabs suspended across renewal, logout, and expiration. A tab resumed past its locally known deadline must still be shown to conceal at once, except a tab that, before its server confirmation answers, applies cross-tab renewal messages queued while it was suspended: for that tab, concealment before confirmation is best effort under the 2026-11-17 decision, not a required observation, and evidence must instead establish that it confirms with the server and that, when the session has ended, it enters the expired state within 2 seconds of resuming and obtains no new protected information. Suspension simulated by withholding cross-tab messages cannot produce that queued-message case and does not show how a browser delivers messages queued while a tab was frozen; it needs browser evidence in which a tab of the same browser is frozen through its real lifecycle, and how to produce it reliably is an unresolved verification question.
 
-## Observability
-
-No additional operational observability obligation is established by the current sources. Migration preserves the existing externally observable behavior; future operational obligations require a separate requirements decision.
-
 ## Shared context
 
 The [session scope, sources, and verification context](../context/session-management.md) qualify this contract.

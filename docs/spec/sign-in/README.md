@@ -64,7 +64,7 @@ checked in the session lifetime model, where logouts race with renewals and the 
   started with (SPEC-SESSION-039); whether the change should deny that callback is left open.
 - **Not modeled:** which identity providers and brokers give fresh authentication evidence, beyond failing closed when
   one does not (PREETS-SESSION-002, 013 provider compatibility); the operator diagnostics that tell missing from stale
-  authentication time apart (PREETS-SESSION-013 Observability); ending the identity provider's single sign-on session at
+  authentication time apart (PREETS-OPS-002); ending the identity provider's single sign-on session at
   logout; the browser side of sign-in, including tabs, history and the expiration modal (PREETS-SESSION-004 AC2, 010,
   012); and recovery content for an unauthenticated action, which [session-admission](../session-admission/README.md)
   specifies.

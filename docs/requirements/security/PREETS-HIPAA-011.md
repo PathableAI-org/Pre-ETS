@@ -40,10 +40,6 @@ Approved retention/hold contract, disposal authority, application copy scope, in
 - [PREETS-INFRA-004](../infrastructure/PREETS-INFRA-004.md) owns retention/disposal of infrastructure copies.
 - [PREETS-HIPAA-012](PREETS-HIPAA-012.md) covers authorized access to retained records.
 
-## Observability
-
-No additional operational observability obligation is established by the current sources. Migration preserves the existing externally observable behavior; future operational obligations require a separate requirements decision.
-
 ## Verification Plan
 
 Application/persistence evidence demonstrates protection of retained and ordinarily deleted records, enforcement of holds and retention policy, and permitted final disposal with selected audit output. Denied or policy-conflicting disposal leaves records and associations unchanged. Approved policy and copy scope bound the claim; application removal does not establish destruction of infrastructure copies or physical media.

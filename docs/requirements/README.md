@@ -106,10 +106,8 @@ serves the requirement, never a section of it. The [planning file](../../.agents
 the Pre-ETS rules for expectations. A duty that answers to an auditor or regulator stays a
 requirement even when operators carry it out.
 
-Do not add an Observability section to a new or changed requirement. An accepted requirement that already has one
-keeps it, with its obligations binding and in force, including when the requirement is otherwise changed, until a
-follow-up PR moves them into operations expectations and removes the section. Removing one any other way drops
-binding obligations: flag it in review.
+A requirement has no Observability section. The operator obligations that requirements once held in one are now
+operations expectations; do not add the section to a new or changed requirement.
 
 ## Verification plans
 
@@ -179,8 +177,8 @@ pointers only and define no active contracts. `context/` holds shared source/sco
 requirements; exclude it alongside templates and governance documents from active-contract discovery.
 See the [migration record](migration-plan.md) for preserved IDs, verification-plan changes, and remaining
 product decisions. New operational observability obligations were deliberately excluded from this migration
-by maintainer direction; existing Observability sections remain binding as [Operator needs](#operator-needs)
-describes.
+by maintainer direction; the Observability sections it kept have since moved into operations expectations, as
+[Operator needs](#operator-needs) describes.
 
 Assess structure, IDs, dependencies, and organization through human review assisted by agents. Do not introduce
 structural CI validators, lint scripts, schemas, indexes, RTMs, evidence adapters, result aggregation, verification

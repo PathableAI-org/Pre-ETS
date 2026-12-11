@@ -40,10 +40,6 @@ Designated-record-set and disclosure-category contract, authorized retrieval/ame
 - [PREETS-HIPAA-011](PREETS-HIPAA-011.md) defines application retention/disposal.
 - [PREETS-ONSITE-005](../on-site-job-coaching/PREETS-ONSITE-005.md) retains owner-only ordinary access.
 
-## Observability
-
-No additional operational observability obligation is established by the current sources. Migration preserves the existing externally observable behavior; future operational obligations require a separate requirements decision.
-
 ## Verification Plan
 
 Application evidence demonstrates authorized record retrieval/copy, accepted amendment linkage in subsequent retrieval, and disclosure-accounting fields within applicable windows and exceptions, including retained ordinarily deleted records. Denial evidence covers unauthorized and out-of-scope access and unchanged state after denied amendments. Designated-record-set, disclosure-category, authorization, and interface decisions remain conditions; this evidence does not establish human rights decisions or response-deadline compliance.

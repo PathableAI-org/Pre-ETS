@@ -31,10 +31,6 @@ The service record can be corrected as understanding develops without importing 
 
 Participant-association correction and coach reassignment are not settled. Save, conflict, and failure behavior need decisions before delivery.
 
-## Observability
-
-No additional operational observability obligation is established by the current sources. Migration preserves the existing externally observable behavior; future operational obligations require a separate requirements decision.
-
 ## Verification Plan
 
 Application and browser Gherkin/BDD evidence demonstrates reopening and updating the same non-deleted record’s times and optional narratives, including after end capture, without submission, approval, signatures, or locking. The save, conflict, and failure contracts must be decided before verification; participant correction and coach reassignment remain outside this claim.
