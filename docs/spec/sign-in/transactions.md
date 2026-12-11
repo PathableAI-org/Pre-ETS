@@ -14,7 +14,7 @@ result as one choice.
 
 The store holds the sign-in transaction's record: how many ticks of the shared clock remain in its lifetime, or no
 record at all. A sign-in transaction is live while its record exists and its lifetime has not passed. As in
-[session-lifetime](../session-lifetime/lifetime.md), time is kept as that remaining count, so the model has finitely
+[session_lifetime](../session_lifetime/lifetime.md), time is kept as that remaining count, so the model has finitely
 many states and its check covers any length of time.
 
 The bounds are two containers, one sign-in transaction and lifetimes of 1 or 2 ticks. Two containers are the fewest

@@ -9,12 +9,15 @@ behavior in words. The repository's rules for specs (claim IDs, spelling, tools,
 
 - [`model/tenancy.md`](model/tenancy.md): the shared model of a deployment, its resolution mode, directory and tenant
   files.
-- [`model/request.md`](model/request.md): the shared model of a request and the resolution fields it carries.
+- [`model/request.md`](model/request.md): the shared model of a request, the resolution fields it carries, its session and
+  its admission outcome.
+- [`model/session.md`](model/session.md): the shared model of users and sessions, and the states a session is in.
+- [`model/response.md`](model/response.md): the shared model of the statuses and responses outcomes map to.
 - [`pipeline.md`](pipeline.md): the one request pipeline every spec adds its rows to, checked in Alloy.
 - [`tenant_resolution/`](tenant_resolution/README.md): how a request gets its one tenant, and its two failure outcomes.
-- [`session-admission/`](session-admission/README.md): which requests a session lets in, and what a refused request
+- [`session_admission/`](session_admission/README.md): which requests a session lets in, and what a refused request
   gets back.
-- [`session-lifetime/`](session-lifetime/README.md): how a session is renewed, expires and is logged out, the same on
+- [`session_lifetime/`](session_lifetime/README.md): how a session is renewed, expires and is logged out, the same on
   every container, and what a request gets while the session store cannot answer.
 - [`sign-in/`](sign-in/README.md): how a session comes to exist through fresh authentication at the tenant's identity
   provider, held to the tenant the sign-in began under, and what a logout answers.

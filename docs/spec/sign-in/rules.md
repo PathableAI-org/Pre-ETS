@@ -84,7 +84,7 @@ The sign-in transaction started at 10:00:00 on the shared clock.
 - SPEC-SESSION-032: the browser goes to the sign-in transaction's return page, a path on the tenant's own origin, and
   never to an address the callback itself supplies.
 - SPEC-SESSION-013 and 014: the new session's deadline and warning lead are set as SPEC-SESSION-013 and 014 in
-  [session-lifetime](../session-lifetime/README.md) say.
+  [session_lifetime](../session_lifetime/README.md) say.
 
 ### Named examples
 

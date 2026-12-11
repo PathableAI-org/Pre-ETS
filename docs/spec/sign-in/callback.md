@@ -109,7 +109,7 @@ fact outcomeTable { all c: Callback | c.outcome = tableOutcome[c] }
 An established callback sends the browser to its sign-in transaction's return page and establishes a session. A
 denied callback gets HTTP 401 with an explanation and a Login action, which starts a new sign-in transaction. An
 unavailable callback gets HTTP 500, as a request whose session the session store cannot answer for does in
-[session-admission](../session-admission/responses.md), with a Login action, since the user's way on is to sign in
+[session_admission](../session_admission/responses.md), with a Login action, since the user's way on is to sign in
 again. Only an established callback writes a session. An unavailable callback whose session write the store applied
 but did not answer has changed sessions all the same; that is the accepted limit in the [README](README.md#limits), and
 the table holds what the callback sets out to do.

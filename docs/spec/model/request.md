@@ -4,27 +4,34 @@ title: Request model
 
 # Request: what a request carries through resolution
 
-This shared model declares a request's resolution fields. It opens [tenancy](tenancy.md), and feature files that decide
+This shared model declares a request's resolution fields. It opens [tenancy](tenancy.md) and [session](session.md), and feature files that decide
 a request's outcome open it, as [outcomes.md](../tenant_resolution/outcomes.md) does.
 
 ## What the model holds
 
 Each request carries the alias its host selects, or none; how a host selects an alias is the rule SPEC-TENANT-019 in
 [rules.md](../tenant_resolution/rules.md). The feature that decides a request's outcome sets `outcome` and
-`configuration`. A resolved request's tenant is its selected alias.
+`configuration`. A resolved request's tenant is its selected alias. A request carries at most one session; the
+session admission feature, [admission.md](../session_admission/admission.md), sets `admissionOutcome`.
 
 ```alloy
 module model/request
 open model/tenancy
+open model/session
 
 abstract sig ResolutionOutcome {}
 one sig Resolved, TenantNotFound, ConfigurationFailure extends ResolutionOutcome {}
+
+abstract sig AdmissionOutcome {}
+one sig Admitted, Forbidden, Unauthenticated, SessionUnavailable extends AdmissionOutcome {}
 
 sig Request {
   hostAlias: lone TenantAlias,
   outcome: set ResolutionOutcome,
   configuration: set TenantConfiguration,
-  resolvedTenant: lone TenantAlias
+  resolvedTenant: lone TenantAlias,
+  session: lone Session,
+  admissionOutcome: set AdmissionOutcome
 }
 ```
 
@@ -55,4 +62,10 @@ A resolved request whose resolved tenant is its selected alias shows the fact is
 run resolvedRequestHasSelectedTenant {
   some r: Request | Resolved in r.outcome and some r.resolvedTenant and r.resolvedTenant = selectedAlias[r]
 } for 3
+```
+
+A request that carries a session shows the declarations are satisfiable together.
+
+```alloy
+run requestWithSession { some r: Request | some r.session } for 3
 ```

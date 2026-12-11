@@ -11,7 +11,7 @@ store's clock is the shared clock every deadline is judged on. Terms are in the 
 Actors: containers serving requests and logouts for the same session at the same time; the session store, which can
 stop answering or lose an answer; the shared clock; and operators changing a tenant's idle timeout or warning lead.
 
-[session-admission](../session-admission/README.md) decides each request's admission outcome from whether its session
+[session_admission](../session_admission/README.md) decides each request's admission outcome from whether its session
 is valid and whether the session store can answer for it. This spec says what makes a session valid over time, and
 what admission does to it.
 
@@ -26,11 +26,11 @@ what admission does to it.
 | SPEC-SESSION-015 | A request that ends unauthenticated or forbidden never changes any session                                                                                            | Computation | PREETS-SESSION-008 AC4; 009 AC4; 011 AC4          | rules.md                                          |
 | SPEC-SESSION-016 | A request or logout under one session never changes another session                                                                                                   | Computation | PREETS-SESSION-010 AC6                            | rules.md                                          |
 | SPEC-SESSION-018 | No renewing request is ever admitted unless the session store answered the write that renewed its session                                                             | Actors      | PREETS-SESSION-006 AC3, AC4                       | lifetime.md                                       |
-| SPEC-SESSION-019 | A request that ends session unavailable always gets HTTP 500, whatever resource it asks for                                                                           | Computation | PREETS-SESSION-006 AC4                            | [responses.md](../session-admission/responses.md) |
-| SPEC-SESSION-020 | Whether a request ends session unavailable never depends on its resolved tenant or on the tenant its session names                                                    | Computation | PREETS-SESSION-006 AC4                            | [admission.md](../session-admission/admission.md) |
+| SPEC-SESSION-019 | A request that ends session unavailable always gets HTTP 500, whatever resource it asks for                                                                           | Computation | PREETS-SESSION-006 AC4                            | [responses.md](../session_admission/responses.md) |
+| SPEC-SESSION-020 | Whether a request ends session unavailable never depends on its resolved tenant or on the tenant its session names                                                    | Computation | PREETS-SESSION-006 AC4                            | [admission.md](../session_admission/admission.md) |
 
 Session unavailable is the admission outcome of a request whose session the session store cannot answer for, in
-[session-admission/admission.md](../session-admission/admission.md). A logout is a designated public resource, and what
+[session_admission/admission.md](../session_admission/admission.md). A logout is a designated public resource, and what
 it answers is in [sign-in](../sign-in/README.md); lifetime.md also checks SPEC-SESSION-037, from that spec's claim map,
 since logouts race with renewals and the clock there.
 
@@ -47,7 +47,7 @@ since logouts race with renewals and the clock there.
 - **Assumed, not modeled:** a callback that ends the session its request carried, under SPEC-SESSION-034 in
   [sign-in](../sign-in/README.md), ends it with the same conditional write as a logout, so lifetime.md's logout stands
   for it; the shared clock is one clock, so skew between containers' clocks plays no part; a session
-  belongs to one user and one tenant, and admission compares that tenant (session-admission); every container uses the
+  belongs to one user and one tenant, and admission compares that tenant (session_admission); every container uses the
   one session store, so a session established on one is found on another (PREETS-SESSION-006 AC1, AC2); a request's
   tenant configuration is the one tenant resolution gave it, which may lag an edit by up to one cache lifetime
   ([tenant-resolution](../tenant_resolution/README.md)).

@@ -10,7 +10,7 @@ to these tables in the same pull request as its spec, and the whole table is che
 
 The pipeline's own claims, such as SPEC-PIPE-001, are in the [spec index](README.md#pipeline-claims). The claims about
 the tenant rows are in [tenant_resolution/README.md](tenant_resolution/README.md), those about the admission rows in
-[session-admission/README.md](session-admission/README.md), and those about the sign-in rows in
+[session_admission/README.md](session_admission/README.md), and those about the sign-in rows in
 [sign-in/README.md](sign-in/README.md).
 
 These tables define their own words. A **stage** is one step of the pipeline; it needs one piece of **evidence** and
@@ -44,7 +44,7 @@ established.
   [tenant_resolution/outcomes.md](tenant_resolution/outcomes.md) says.
 - **Admit session** compares the request's session with its resolved tenant and gives an admitted session, an
   authenticated user in that tenant, or ends the request as forbidden, unauthenticated or session unavailable, as the outcome table in
-  [session-admission/admission.md](session-admission/admission.md) says. It needs a resolved tenant, so a session
+  [session_admission/admission.md](session_admission/admission.md) says. It needs a resolved tenant, so a session
   never stands in for tenant resolution.
 - **Match sign-in transaction** finds the sign-in transaction a callback names and checks that it began in the
   callback's browser under its resolved tenant, or ends the callback denied or unavailable, as the outcome table in
@@ -73,7 +73,7 @@ leads to it.
 
 A handler is protected unless it is designated public. Every handler outside the designated list accepts an admitted
 session, so a new handler added without a designation fails the check below until it does.
-[session-admission/rules.md](session-admission/rules.md) names the resources each public handler stands for.
+[session_admission/rules.md](session_admission/rules.md) names the resources each public handler stands for.
 
 ```alloy
 abstract sig Evidence {}

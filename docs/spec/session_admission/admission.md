@@ -7,38 +7,29 @@ title: Session admission outcomes
 Admission runs for every request to a protected resource once tenant resolution has resolved it, and ends it in one
 admission outcome, as the glossary defines it. This file states the design as an outcome table and checks
 SPEC-SESSION-003 to 007, from the [claim map](README.md#claim-map), and SPEC-SESSION-020, from the
-[session lifetime claim map](../session-lifetime/README.md#claim-map), against it.
+[session lifetime claim map](../session_lifetime/README.md#claim-map), against it.
 
 ## What the model holds
 
 A request carries the tenant alias tenant resolution gave it, and at most one session. A session is bound to one user
 and one tenant alias, and is valid, expired or unknown: unknown when the session store cannot answer for it. A request
-whose session record is gone carries none. Each tenant alias
-has its tenant configuration, and two tenants may hold identical configuration, so a comparison that read
-configuration instead of aliases could mistake one tenant for another.
+whose session record is gone carries none. These come from the shared [tenancy](../model/tenancy.md),
+[request](../model/request.md) and [session](../model/session.md) models, which this file opens. Each tenant alias has
+the tenant configuration its valid tenant file holds, and two tenants may hold identical configuration, so a comparison
+that read configuration instead of aliases could mistake one tenant for another.
+
+The table sets the request's `admissionOutcome` and nothing else of the shared models. Its rows apply to a resolved
+request, one tenant resolution resolved to a tenant; an unresolved request has no admission outcome.
 
 ```alloy
-sig TenantAlias { configuration: one TenantConfiguration }
-sig TenantConfiguration {}
-sig User {}
+module session_admission/admission
+open model/tenancy
+open model/request
+open model/session
 
-abstract sig SessionState {}
-one sig Valid, Expired, Unknown extends SessionState {}
+pred resolved[r: Request] { Resolved in r.outcome and some r.resolvedTenant }
 
-sig Session {
-  user: one User,
-  tenant: one TenantAlias,
-  state: one SessionState
-}
-
-abstract sig AdmissionOutcome {}
-one sig Admitted, Forbidden, Unauthenticated, SessionUnavailable extends AdmissionOutcome {}
-
-sig Request {
-  resolvedTenant: one TenantAlias,
-  session: lone Session,
-  outcome: set AdmissionOutcome
-}
+fun resolvedRequests: set Request { { r: Request | resolved[r] } }
 
 pred validSession[r: Request] { some r.session and r.session.state = Valid }
 
@@ -78,7 +69,9 @@ fun tableOutcome[r: Request]: set AdmissionOutcome {
   + (row3[r] => Admitted else none)
 }
 
-fact outcomeTable { all r: Request | r.outcome = tableOutcome[r] }
+fact outcomeTable {
+  all r: Request | r.admissionOutcome = (resolved[r] => tableOutcome[r] else none)
+}
 ```
 
 What an admitted request's handler runs with, its session's user and its resolved tenant, is a rule for the code in
@@ -87,14 +80,14 @@ session is admitted.
 
 ## Checks
 
-Each check quantifies over every request within scope. None of them names a row.
+Each check quantifies over every resolved request within scope. None of them names a row.
 
-SPEC-SESSION-003: `one r.outcome` holds only if exactly one row matches each request. The check of SPEC-SESSION-004
+SPEC-SESSION-003: `one r.admissionOutcome` holds only if exactly one row matches each request. The check of SPEC-SESSION-004
 relies on it, since `not in` passes over a request with no outcome.
 
 ```alloy
 -- SPEC-SESSION-003
-assert exactlyOneOutcome { all r: Request | one r.outcome }
+assert exactlyOneOutcome { all r: resolvedRequests | one r.admissionOutcome }
 -- SPEC-SESSION-003
 check exactlyOneOutcome for 2
 ```
@@ -105,7 +98,7 @@ even when both tenants hold the same tenant configuration.
 ```alloy
 -- SPEC-SESSION-004
 assert otherTenantNeverAdmitted {
-  all r: Request | (some r.session and not ownTenantSession[r]) implies Admitted not in r.outcome
+  all r: resolvedRequests | (some r.session and not ownTenantSession[r]) implies Admitted not in r.admissionOutcome
 }
 -- SPEC-SESSION-004
 check otherTenantNeverAdmitted for 2
@@ -119,10 +112,10 @@ request's own tenant is admitted (PREETS-SESSION-005 AC1) follows from this chec
 ```alloy
 -- SPEC-SESSION-005
 assert outcomeDependsOnlyOnValidityAndTenant {
-  all r1, r2: Request |
+  all r1, r2: resolvedRequests |
     ((validSession[r1] iff validSession[r2]) and (unknownSession[r1] iff unknownSession[r2])
       and (ownTenantSession[r1] iff ownTenantSession[r2]))
-      implies r1.outcome = r2.outcome
+      implies r1.admissionOutcome = r2.admissionOutcome
 }
 -- SPEC-SESSION-005
 check outcomeDependsOnlyOnValidityAndTenant for 2
@@ -134,8 +127,8 @@ answer for it are both unauthenticated or both not, whichever tenants they and t
 ```alloy
 -- SPEC-SESSION-006
 assert unauthenticatedIgnoresTenants {
-  all r1, r2: Request | ((validSession[r1] iff validSession[r2]) and (unknownSession[r1] iff unknownSession[r2]))
-    implies (Unauthenticated in r1.outcome iff Unauthenticated in r2.outcome)
+  all r1, r2: resolvedRequests | ((validSession[r1] iff validSession[r2]) and (unknownSession[r1] iff unknownSession[r2]))
+    implies (Unauthenticated in r1.admissionOutcome iff Unauthenticated in r2.admissionOutcome)
 }
 -- SPEC-SESSION-006
 check unauthenticatedIgnoresTenants for 2
@@ -147,21 +140,21 @@ SPEC-SESSION-007, in part: an admitted request always has a valid session. The r
 ```alloy
 -- SPEC-SESSION-007
 assert admittedHasValidSession {
-  all r: Request | Admitted in r.outcome implies validSession[r]
+  all r: resolvedRequests | Admitted in r.admissionOutcome implies validSession[r]
 }
 -- SPEC-SESSION-007
 check admittedHasValidSession for 2
 ```
 
-SPEC-SESSION-020, from the [session lifetime claim map](../session-lifetime/README.md#claim-map): any two requests that
+SPEC-SESSION-020, from the [session lifetime claim map](../session_lifetime/README.md#claim-map): any two requests that
 agree on whether the session store could answer for their session are both session unavailable or both not, whichever
 tenants they and their sessions name.
 
 ```alloy
 -- SPEC-SESSION-020
 assert unavailableIgnoresTenants {
-  all r1, r2: Request | (unknownSession[r1] iff unknownSession[r2])
-    implies (SessionUnavailable in r1.outcome iff SessionUnavailable in r2.outcome)
+  all r1, r2: resolvedRequests | (unknownSession[r1] iff unknownSession[r2])
+    implies (SessionUnavailable in r1.admissionOutcome iff SessionUnavailable in r2.admissionOutcome)
 }
 -- SPEC-SESSION-020
 check unavailableIgnoresTenants for 2
@@ -169,8 +162,8 @@ check unavailableIgnoresTenants for 2
 
 ## Scope
 
-Scope 2 is the smallest that tells apart every case the claims name: two tenant aliases sharing one tenant
-configuration, so a comparison of configuration shows; a session of the other tenant, valid, expired or unknown; two
+Scope 2 is the smallest that tells apart every case the claims name: two tenant files, named for two aliases,
+holding one identical configuration, so a comparison of configuration shows; a session of the other tenant, valid, expired or unknown; two
 users; and two requests, which SPEC-SESSION-005 and 006 compare, so two sessions in different states can be set side by
 side. Every check is exhaustive within it, and the witnesses run at the
 same scope.
@@ -182,33 +175,34 @@ Each outcome is reachable, so the checks are not true of a table that never admi
 ```alloy
 -- SPEC-SESSION-003, SPEC-SESSION-005, SPEC-SESSION-007
 run admittedOnOwnTenant {
-  some r: Request | Admitted in r.outcome
+  some r: resolvedRequests | Admitted in r.admissionOutcome
 } for 2
 
 -- SPEC-SESSION-004
 run otherTenantWithSameConfigurationForbidden {
-  some r: Request | validSession[r] and r.session.tenant != r.resolvedTenant
-    and r.session.tenant.configuration = r.resolvedTenant.configuration and Forbidden in r.outcome
+  some r: resolvedRequests | validSession[r] and r.session.tenant != r.resolvedTenant
+    and some configurationOf[r.resolvedTenant]
+    and configurationOf[r.session.tenant] = configurationOf[r.resolvedTenant] and Forbidden in r.admissionOutcome
 } for 2
 
 -- SPEC-SESSION-006
 run expiredSessionOfOtherTenantUnauthenticated {
-  some r: Request | r.session.state = Expired and r.session.tenant != r.resolvedTenant
-    and Unauthenticated in r.outcome
+  some r: resolvedRequests | r.session.state = Expired and r.session.tenant != r.resolvedTenant
+    and Unauthenticated in r.admissionOutcome
 } for 2
 
 -- SPEC-SESSION-003, SPEC-SESSION-006
 run unknownSessionOfOwnTenantUnavailable {
-  some r: Request | unknownSession[r] and ownTenantSession[r] and SessionUnavailable in r.outcome
+  some r: resolvedRequests | unknownSession[r] and ownTenantSession[r] and SessionUnavailable in r.admissionOutcome
 } for 2
 
 -- SPEC-SESSION-020
 run unknownSessionOfOtherTenantUnavailable {
-  some r: Request | unknownSession[r] and not ownTenantSession[r] and SessionUnavailable in r.outcome
+  some r: resolvedRequests | unknownSession[r] and not ownTenantSession[r] and SessionUnavailable in r.admissionOutcome
 } for 2
 
 -- SPEC-SESSION-006
 run missingSessionUnauthenticated {
-  some r: Request | no r.session and Unauthenticated in r.outcome
+  some r: resolvedRequests | no r.session and Unauthenticated in r.admissionOutcome
 } for 2
 ```
