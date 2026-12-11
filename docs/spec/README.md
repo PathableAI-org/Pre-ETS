@@ -55,6 +55,16 @@ every feature's decision tables and checks them together.
 | SPEC-SYS-001 | An admitted request was resolved, and its session belongs to the tenant resolution selected | Computation | PREETS-SESSION-005 AC3                        | system.md |
 | SPEC-SYS-002 | No request is admitted while the configuration directory is unusable                        | Computation | PREETS-TENANT-004 AC2; PREETS-SESSION-005 AC3 | system.md |
 
+### Claims with no ID
+
+A callback the session store cannot answer and a request whose session it cannot answer get the same status. The claim
+has no `SPEC-SYS` ID because no hand-over between features sets that status. SPEC-SESSION-019
+(`sessionUnavailableAlways500` in [responses.md](session_admission/responses.md)) and SPEC-SESSION-031
+(`unavailableGets500` in [callback.md](sign_in/callback.md)) each pin it to the one `Http500` status of the shared
+[response model](model/response.md), as PREETS-SESSION-006 AC4 and AC5 each require HTTP 500. A change that gives
+either a different status fails that feature's check, so no planted bug breaks a system check of the claim while both
+feature files pass.
+
 ## Commands
 
 - `pnpm --filter @pathableai/pre-ets-spec check` runs the Quint and Alloy checks on every spec here and exits non-zero
