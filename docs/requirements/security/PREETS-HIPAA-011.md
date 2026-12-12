@@ -43,6 +43,7 @@ The approved retention policy and the approved application copy scope are not ye
 - [PREETS-ONSITE-007](../data-input/PREETS-ONSITE-007.md) preserves ordinary deletion's non-destructive behavior.
 - [PREETS-INFRA-004](../infrastructure/PREETS-INFRA-004.md) owns retention/disposal of infrastructure copies.
 - [PREETS-HIPAA-012](PREETS-HIPAA-012.md) covers authorized access to retained records.
+- [PREETS-HIPAA-004](PREETS-HIPAA-004.md) defines audit-record content and audit safeguards.
 
 ## Verification Plan
 

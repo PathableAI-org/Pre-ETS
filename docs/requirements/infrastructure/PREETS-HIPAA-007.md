@@ -28,7 +28,7 @@ Coaches, participants and auditors rely on a participant's records surviving the
 
 ## Acceptance criteria
 
-1. The deployed infrastructure produces and retains retrievable exact copies of the protected datasets within the approved backup scope, including stored incomplete and ordinarily deleted records and their associations where the approved copy retention policy retains them.
+1. The deployed infrastructure produces and retains retrievable exact copies of the protected datasets within the approved backup scope, including stored incomplete and ordinarily deleted records and their associations where the approved copy retention policy retains those records.
 2. After loss of the primary store, infrastructure restores an actual backup into a replacement store without relying on the lost store or its application process; restored identities, tenant/owner associations, recorded values, and deletion status match the recovery point of the restored backup.
 3. Restored data remains protected by infrastructure access restrictions and the approved infrastructure confidentiality protections; recovery does not expand access or turn ordinarily deleted records into visible records.
 4. Infrastructure backup and restore behavior meets all of the following approved recovery targets:

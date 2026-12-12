@@ -26,7 +26,7 @@ HIPAA's audit controls standard requires mechanisms that record and examine acti
 
 ## Acceptance criteria
 
-1. The software records the access, change, deletion, undo, and privileged-action activity that the approved risk-based audit coverage selects. Each resulting audit record identifies its actor, target, time, action, and outcome.
+1. The software records the access, change, deletion, undo, and privileged-action activity that the approved risk-based audit coverage selects. Each audit record the software produces identifies its actor, target, time, action, and outcome.
 2. Audit records remain protected from unauthorized access, alteration, and deletion, and are retrievable for examination through an authorized software path; ordinary record deletion does not defeat the approved risk-based audit coverage.
 
 ## Open questions
@@ -37,7 +37,7 @@ follow-up/escalation are deferred operational work. No event-sourcing architectu
 
 ## Verification Plan
 
-Application and audit-storage evidence demonstrates that activity within the approved risk-based audit coverage produces records that each identify actor, target, time, action, and outcome, and that authorized reviewers can retrieve those records, including after ordinary record deletion. Access and integrity evidence demonstrates protection against unauthorized audit retrieval, alteration, and deletion. Coverage, retention, clock, and failure contracts remain verification conditions; a coverage definition alone does not establish recording, and this evidence does not establish recurring human examination.
+Application and audit-storage evidence demonstrates that activity within the approved risk-based audit coverage produces audit records, that every audit record the software produces identifies actor, target, time, action, and outcome, including a record another requirement requires whatever that coverage selects, and that authorized reviewers can retrieve those records, including after ordinary record deletion. Access and integrity evidence demonstrates protection against unauthorized audit retrieval, alteration, and deletion. Coverage, retention, clock, and failure contracts remain verification conditions; a coverage definition alone does not establish recording, and this evidence does not establish recurring human examination.
 
 Unresolved verification conditions follow the Open questions and shared context.
 

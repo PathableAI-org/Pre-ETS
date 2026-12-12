@@ -26,7 +26,11 @@ HIPAA's access control standard requires allowing access to ePHI only to authori
 
 ## Acceptance criteria
 
-1. A direct read or mutation of ePHI succeeds for a person or program whose identity is verified under the approved authentication assurance and who holds the right to that read or mutation under the approved access-rights policy, within the tenant that right belongs to. A direct read or mutation succeeds only under those conditions.
+1. A direct read or mutation of ePHI by a person or program succeeds if, and only if, all of the following are true:
+   - the identity of that person or program is verified under the approved authentication assurance;
+   - that person or program holds the right to that read or mutation under the approved access-rights policy;
+   - the read or mutation is within the tenant that right belongs to.
+
 2. A request from an identity whose access is denied or revoked under the approved access-rights policy reveals no protected contents and makes no mutation, including a request that bypasses the user interface.
 3. Each human user holds a unique identifier that identifies that person and tracks that person's access to ePHI. Access and activity records distinguish different people, including users in the same tenant; a shared account that cannot distinguish its individual users does not satisfy this criterion.
 
