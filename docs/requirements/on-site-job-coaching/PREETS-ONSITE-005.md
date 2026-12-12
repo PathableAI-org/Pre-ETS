@@ -20,7 +20,7 @@ Coaches need continuity across visits; deferring team access must not silently g
 - Source: Handoff steps 8–9. Source labels refer to the shared source context linked below.
 - Refinement: Maintainer-requested assessment changes (2026-10-09) clarify non-deleted scope and authorization across reads and mutations.
 - Product direction: the handoff supplies the proposed product direction.
-- Decision: Maintainer direction on 2026-12-12, answering the open questions of the requirements audit follow-up,
+- Decision: Maintainer direction on 2026-12-12, answering the open questions of [#701](https://github.com/PathableAI-org/Pre-ETS/pull/701),
   replaces the delivery word "slice" with the outcome, keeps "the user's own records" with its dependence on coach
   ownership recorded under Open questions, classifies this requirement as Security as well, and lists AC5's denied
   operations. No obligation changes.

@@ -63,7 +63,7 @@ Existing SSO alone provides weak evidence that the authorized user returned to a
   be used to send a user to another site. The same review adds AC7: a sign-in callback that reaches another browser or
   another tenant than the one its login transaction began under is refused without using up that transaction, so a
   replayed or misdirected callback never cancels or blocks the user's own sign-in.
-- Decision: Maintainer direction on 2026-12-12, answering the open questions of the requirements audit follow-up,
+- Decision: Maintainer direction on 2026-12-12, answering the open questions of [#702](https://github.com/PathableAI-org/Pre-ETS/pull/702),
   confirms that the protocol mechanism under Design constraints is a durable, approved constraint of this contract,
   not only a delivery baseline.
 

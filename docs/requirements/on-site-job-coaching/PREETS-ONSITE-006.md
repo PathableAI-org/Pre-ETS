@@ -19,7 +19,7 @@ The service record can be corrected as understanding develops without importing 
 - Source: Handoff steps 7–8. Source labels refer to the shared source context linked below.
 - Refinement: PR #129 review follow-up (2026-10-10) limits the editing promise to service times and narratives; participant correction and coach reassignment remain unresolved.
 - Product direction: the handoff supplies the proposed product direction.
-- Decision: Maintainer direction on 2026-12-12, answering the open questions of the requirements audit follow-up,
+- Decision: Maintainer direction on 2026-12-12, answering the open questions of [#701](https://github.com/PathableAI-org/Pre-ETS/pull/701),
   makes this requirement the one owner of editing without lifecycle gates and of editing each narrative independently;
   PREETS-ONSITE-002 and PREETS-ONSITE-003 refer to it. AC5 states the independent narrative editing that PREETS-ONSITE-003
   AC3 stated, and AC4 lists the gates it already excluded. No obligation changes.

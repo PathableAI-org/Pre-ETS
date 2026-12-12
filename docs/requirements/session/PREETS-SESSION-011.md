@@ -57,7 +57,7 @@ A person reading without interacting needs an opportunity to keep working.
   available, and restates the assistive-technology criteria as programmatic contracts: what the markup must
   expose, verified through the accessibility tree, rather than an observed announcement. Keyboard, pointer,
   and accessibility-tree evidence remains required. It changes AC5.
-- Decision: Maintainer direction on 2026-12-12, answering the open questions of the requirements audit follow-up,
+- Decision: Maintainer direction on 2026-12-12, answering the open questions of [#702](https://github.com/PathableAI-org/Pre-ETS/pull/702),
   confirms that the default warning is disabled at the minimum idle timeout because the default warning lead is not
   less than that effective idle timeout, the same rule that bounds a nonzero explicit warning lead. The same direction
   sets AC7's resume rule for the warning as the 2026-11-09 local-check-then-confirm rule applies it: a tab resumed
@@ -83,14 +83,16 @@ A person reading without interacting needs an opportunity to keep working.
 6. When the warning is enabled, it opens in every running sharing tab within the synchronization bound of the moment
    the deadline is the warning lead away, and a successful Continue dismisses it in every other sharing tab within
    the synchronization bound of the renewal response.
-7. A tab that resumes before its locally known deadline confirms the session with the server before it shows the
-   warning. Within the synchronization bound of resuming, it shows the warning if the confirmed deadline is the warning
+7. When the warning is enabled and the server is reachable, a tab that resumes before its locally known deadline
+   confirms the session with the server before it shows the warning. Within the synchronization bound of resuming, it shows the warning if the confirmed deadline is the warning
    lead away or less, shows no warning if the confirmed deadline is further away, and enters the expired state if the
    session ended. A tab resumed past its locally known deadline follows PREETS-SESSION-010 AC8 and AC9.
 
 ## Open questions
 
-None.
+Behavior of the warning in a tab while the server is unreachable is undecided; the 2026-12-12 decision assigns it to
+a future session requirement, not yet written (see PREETS-SESSION-010). Whether a warning already open when a tab was
+suspended stays shown until the server answers on resume is undecided.
 
 ## Verification Plan
 

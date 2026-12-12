@@ -20,7 +20,7 @@ The coach can capture the end without watching the clock while retaining the abi
 
 - Source: Handoff steps 3–4; Form, visit-log start/end fields. Source labels refer to the shared source context linked below.
 - Product direction: the handoff supplies the proposed product direction.
-- Decision: Maintainer direction on 2026-12-12, answering the open questions of the requirements audit follow-up,
+- Decision: Maintainer direction on 2026-12-12, answering the open questions of [#701](https://github.com/PathableAI-org/Pre-ETS/pull/701),
   makes PREETS-ONSITE-006 the one owner of editing without submission or approval; AC4 refers to it. No obligation
   changes.
 

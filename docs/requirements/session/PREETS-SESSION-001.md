@@ -43,7 +43,7 @@ session exists, and sign-in failures must be explainable without authenticated a
   signed-out page as public resources. A logout needs no valid session: it ends the valid session of its tenant it
   carries, if any, and shows the signed-out page, including when the session has already ended or none is carried.
   When the session store cannot answer, PREETS-SESSION-006 AC4 still applies.
-- Decision: Maintainer direction on 2026-12-12, answering the open questions of the requirements audit follow-up,
+- Decision: Maintainer direction on 2026-12-12, answering the open questions of [#702](https://github.com/PathableAI-org/Pre-ETS/pull/702),
   keeps the exemption of every route under the test seam path prefix in this requirement rather than in engineering
   guidance, so that AC2 and AC3's default protection are stated together.
 

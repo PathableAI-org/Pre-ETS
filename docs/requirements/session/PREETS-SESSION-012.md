@@ -64,7 +64,7 @@ Server rejection alone cannot protect sensitive information already rendered, in
   conceals at once. A tab covered by this exception that did not conceal at once enters the expired state
   within 2 seconds of resuming if the session has ended; this bound does not relieve any other tab of concealing at once. A resumed tab whose session has ended obtains no new protected information, because the
   server refuses it (PREETS-SESSION-008 AC4; PREETS-SESSION-010 AC5 for logout).
-- Decision: Maintainer direction on 2026-12-12, answering the open questions of the requirements audit follow-up,
+- Decision: Maintainer direction on 2026-12-12, answering the open questions of [#702](https://github.com/PathableAI-org/Pre-ETS/pull/702),
   assigns the behavior of a tab while the server is unreachable (the warning, expiration at a local deadline or on
   resume, and concealment of protected content) to a future session requirement written once the maintainer sets its
   policy.

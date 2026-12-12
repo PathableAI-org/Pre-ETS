@@ -36,7 +36,7 @@ The user needs to know when the application cannot communicate with the server b
   available, and restates the assistive-technology criteria as programmatic contracts: what the markup must
   expose, verified through the accessibility tree, rather than an observed announcement. Keyboard, pointer,
   and accessibility-tree evidence remains required. It changes AC3 and leaves the open focus/announcement decision open.
-- Decision: Maintainer direction on 2026-12-12, answering the open questions of the requirements audit follow-up,
+- Decision: Maintainer direction on 2026-12-12, answering the open questions of [#701](https://github.com/PathableAI-org/Pre-ETS/pull/701),
   confirms that this requirement is the separate pending requirement of the 2026-10-12 session scope decision only for
   heartbeat monitoring and input disabling, and only on server-dependent data-input forms. A future session
   requirement owns server-unreachable tab behavior, an offline browser-expiration policy and input disabling outside

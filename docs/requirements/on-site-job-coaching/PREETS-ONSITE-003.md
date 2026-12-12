@@ -20,7 +20,7 @@ These fields preserve familiar visit-log meaning without adding unsupported mand
 
 - Source: Handoff step 5; Form, visit-log narrative column headings. Source labels refer to the shared source context linked below.
 - Product direction: the handoff supplies the proposed product direction.
-- Decision: Maintainer direction on 2026-12-12, answering the open questions of the requirements audit follow-up,
+- Decision: Maintainer direction on 2026-12-12, answering the open questions of [#701](https://github.com/PathableAI-org/Pre-ETS/pull/701),
   makes PREETS-ONSITE-006 the one owner of editing each narrative independently; AC3 refers to it. No obligation
   changes.
 
@@ -28,7 +28,7 @@ These fields preserve familiar visit-log meaning without adding unsupported mand
 
 1. The record supports separately identifiable free-text values for purpose of visit, observations, interventions, and next steps.
 2. Leaving any or all four values empty does not prevent the coach from creating or updating a record.
-3. Entering, revising, and clearing each narrative value independently, without completing the other narratives, are available to the coach, as PREETS-ONSITE-006 AC5 sets.
+3. Editing each narrative value independently is available to the coach, as PREETS-ONSITE-006 AC5 sets.
 4. A populated narrative is not required to capture service end or retain the record.
 
 ## Open questions

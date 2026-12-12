@@ -36,7 +36,7 @@ Session correctness must survive request routing between instances.
   session write the storage applied but whose answer was lost is accepted: the new session is unreachable, because no
   browser holds its identifier, and expires at its idle deadline, while the valid session the browser carried for
   that tenant has ended, so the user signs in again.
-- Decision: Maintainer direction on 2026-12-12, answering the open questions of the requirements audit follow-up,
+- Decision: Maintainer direction on 2026-12-12, answering the open questions of [#702](https://github.com/PathableAI-org/Pre-ETS/pull/702),
   replaces the prescribed distributed transient session storage in the Description and AC1 with the outcome a user
   relies on: the session behaves the same whichever instance serves a request. The storage mechanism is engineering
   design, and no operations expectation is added. This changes no obligation of AC2 to AC5.
