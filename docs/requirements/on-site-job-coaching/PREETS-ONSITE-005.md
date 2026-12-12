@@ -10,8 +10,8 @@ classifications:
 ## Description
 
 A coach's ordinary views must show the coach's previously created, non-deleted on-site service records. Opening an
-individual non-deleted record for review must be available to the coach. A user may do any of the following to an on-site service record only if it is one of the user's own records in the
-authenticated tenant:
+individual non-deleted record for review must be available to the coach. A user may do any of the following to an
+on-site service record only if it is one of the user's own records in the authenticated tenant:
 
 - see it;
 - access it;
