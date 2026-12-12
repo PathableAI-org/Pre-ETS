@@ -29,6 +29,12 @@ Reading a roster in one tab must remain compatible with working in a participant
 - Source clarification: Maintainer direction on 2026-10-05 authorizes isolation between sessions and resolved tenants, addressing the [Copilot review comment](https://github.com/PathableAI-org/Pre-ETS/pull/112#discussion_r4184264108).
 - Decision: Maintainer direction on 2026-11-09 resolves B5 synchronization and resume. While sharing tabs run and the server is reachable, other tabs reflect a renewed deadline, logout, and expiration within 2 seconds; no tab presents expiration while the server session remains valid. On resume, a tab past its locally known deadline temporarily conceals protected content at once and confirms with the server, restoring content if the session was renewed elsewhere and entering the expired state only if it ended; otherwise it confirms with the server and conceals within 2 seconds if the session ended while suspended. See the [session delivery plan](../../delivery/session-management.md#b5-browser-timing-and-resume-decision-2026-11-09).
 - Decision: Maintainer direction on 2026-11-17, during delivery of [#499](https://github.com/PathableAI-org/Pre-ETS/issues/499), amends the B5 resume rule above: "it is acceptable for this to not be a hard requirement. We can make a best effort to hide private data, but if a sleeping tab gets missed it won't be able to fetch any new information with an expired session". The maintainer's answers on 2026-11-17 to the review questions of [#513](https://github.com/PathableAI-org/Pre-ETS/pull/513) limit and bound that exception. A verification run for #499 reported, with real browser suspension, that a tab frozen while hidden can apply cross-tab renewal messages queued while it was suspended and show protected content before its confirmation with the server answers. For a tab resumed past its locally known deadline that applies such queued renewal messages before its confirmation answers, concealing protected content at once is best effort and a recorded limitation. Every other tab resumed past its locally known deadline still conceals protected content at once. A tab covered by this exception that did not conceal at once enters the expired state within 2 seconds of resuming if the session has ended; this bound does not relieve any other tab of concealing at once. The guarantee is server authority: a resumed tab whose session has ended cannot obtain new protected information, because the server refuses it (PREETS-SESSION-008 AC4; AC5 below for logout). The rest of the resume rule is unchanged: the tab confirms with the server, keeps or restores its content if the session was renewed, and enters the expired state if it ended.
+- Decision: Maintainer direction on 2026-12-12, answering the open questions of [#702](https://github.com/PathableAI-org/Pre-ETS/pull/702),
+  decides that a future session requirement, written once the maintainer sets its policy, owns the behavior of a tab
+  while the server is unreachable (the warning, expiration at a local deadline or on resume, and concealment of
+  protected content), an offline browser-expiration policy, and disabling input outside server-dependent data-input
+  forms when the connection drops. PREETS-ONSITE-009 holds only heartbeat monitoring and input disabling on
+  server-dependent data-input forms.
 
 ## Acceptance criteria
 
@@ -45,6 +51,7 @@ Reading a roster in one tab must remain compatible with working in a participant
    - expiration, measured from the deadline, with protected content concealed.
 
    No tab presents expiration while the server session remains valid.
+
 8. Except as AC9 allows, on resume, a tab past its locally known deadline conceals protected content at once and confirms the session with
    the server; it restores its content if the session was renewed in another tab and enters the expired state only if
    the session ended. A resumed tab whose locally known deadline has not passed confirms the session with the server
@@ -61,8 +68,8 @@ Reading a roster in one tab must remain compatible with working in a participant
 ## Open questions
 
 Behavior when the server is unreachable at a local deadline or on resume, including the warning, expiration and
-concealment in a tab, is assigned by the 2026-11-09 decision to a separate heartbeat/connection-loss requirement. No
-requirement covers it, and which requirement should own it is unsettled.
+concealment in a tab, is undecided. The 2026-11-09 decision assigned it to a separate heartbeat/connection-loss
+requirement, and the 2026-12-12 decision makes that a future session requirement, not yet written.
 
 ## Verification Plan
 

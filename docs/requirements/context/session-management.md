@@ -12,8 +12,9 @@ CI scheduling, and implementation mechanisms remain outside these requirements. 
 framework files, component reuse, and local Keycloak are context rather than required technologies.
 Maintainer direction on 2026-10-12 assigns heartbeat endpoint behavior and disabling input on connection loss
 to a separate requirement; no ID or reviewed text was supplied here. [PREETS-ONSITE-009](../data-input/PREETS-ONSITE-009.md)
-covers heartbeat connectivity and disabled inputs for data-input forms; which requirement owns session behavior while
-the server is unreachable is undecided. These contracts retain
+covers heartbeat connectivity and disabled inputs for data-input forms. Maintainer direction on 2026-12-12 assigns
+session behavior while the server is unreachable, an offline browser-expiration policy and disabling input outside
+those forms to a future session requirement, not yet written; that behavior is undecided. These contracts retain
 server-authoritative expiration without defining that connection-loss workflow.
 
 The handoff mentions **Project Reference Links.txt**, but supplies neither its contents nor an accessible
@@ -148,8 +149,8 @@ Server authority and session/tenant/browser-context isolation remain required. T
 implementation structure or browser mechanism. Limitations: pixels
 painted by the browser or operating system before page scripts run on resume (for example, a wake snapshot) are
 outside application control. Behavior when the server is unreachable at a local deadline or on resume was assigned
-to a separate heartbeat/connection-loss requirement; no requirement covers it yet, and which one should own it is
-undecided.
+to a separate heartbeat/connection-loss requirement; maintainer direction on 2026-12-12 makes that a future session
+requirement, not yet written, and the behavior is undecided.
 
 **Amendment (2026-11-17, [#499](https://github.com/PathableAI-org/Pre-ETS/issues/499), limited in [#513](https://github.com/PathableAI-org/Pre-ETS/pull/513)):** the maintainer made concealment at once
 on resume best effort for one case. A tab the browser froze while hidden can apply cross-tab renewal messages queued

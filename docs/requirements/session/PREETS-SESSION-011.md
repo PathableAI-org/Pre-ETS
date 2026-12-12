@@ -57,6 +57,12 @@ A person reading without interacting needs an opportunity to keep working.
   available, and restates the assistive-technology criteria as programmatic contracts: what the markup must
   expose, verified through the accessibility tree, rather than an observed announcement. Keyboard, pointer,
   and accessibility-tree evidence remains required. It changes AC5.
+- Decision: Maintainer direction on 2026-12-12, answering the open questions of [#702](https://github.com/PathableAI-org/Pre-ETS/pull/702),
+  confirms that the default warning is disabled at the minimum idle timeout because the default warning lead is not
+  less than that effective idle timeout, the same rule that bounds a nonzero explicit warning lead. The same direction
+  sets AC7's resume rule for the warning as the 2026-11-09 local-check-then-confirm rule applies it: a tab resumed
+  before its locally known deadline confirms with the server before it shows the warning, and shows it only if the
+  confirmed deadline is the warning lead away or less.
 
 ## Acceptance criteria
 
@@ -77,12 +83,16 @@ A person reading without interacting needs an opportunity to keep working.
 6. When the warning is enabled, it opens in every running sharing tab within the synchronization bound of the moment
    the deadline is the warning lead away, and a successful Continue dismisses it in every other sharing tab within
    the synchronization bound of the renewal response.
-7. On resume, a tab applies to the warning the same local-check-then-confirm rule that PREETS-SESSION-010 AC8 sets
-   for a resumed tab and its deadline.
+7. When the warning is enabled and the server is reachable, a tab that resumes before its locally known deadline
+   confirms the session with the server before it shows the warning. Within the synchronization bound of resuming, it shows the warning if the confirmed deadline is the warning
+   lead away or less, shows no warning if the confirmed deadline is further away, and enters the expired state if the
+   session ended. A tab resumed past its locally known deadline follows PREETS-SESSION-010 AC8 and AC9.
 
 ## Open questions
 
-None.
+Behavior of the warning in a tab while the server is unreachable is undecided; the 2026-12-12 decision assigns it to
+a future session requirement, not yet written (see PREETS-SESSION-010). Whether a warning already open when a tab was
+suspended stays shown until the server answers on resume is undecided.
 
 ## Verification Plan
 
@@ -95,7 +105,7 @@ Verify that default-disabled warnings also retain normal expiration. Configurati
 the effective timeout, and rejection of negative, fractional, nonnumeric, and equal-to-or-greater-than-timeout
 values. Actual tenant-consuming application requests must demonstrate schema-invalid tenant rejection under
 PREETS-TENANT-004, with no default substitution or fallback. Enabled warnings must occur the warning lead before
-the deadline. Browser Gherkin uses controllable time to establish focus movement into the warning, visible focus, keyboard continuation, blocked keyboard and pointer interaction with background content, appropriate focus restoration, cross-tab opening and dismissal within the synchronization bound, resumed-tab warning behavior, and authoritative renewal. Browser evidence reads the rendered accessibility tree to establish AC5's programmatic exposure: a modal dialog whose accessible name identifies it and whose accessible description carries its explanation, and Continue as a button with an accessible name. Screen-reader and other assistive-technology observations are not required, by the 2026-11-17 maintainer decision above; the accessibility tree does not establish what a particular screen reader announces, and the contract does not claim it. Integrated boundary checks cover late continuation races. Application and multi-tab evidence must establish
+the deadline. Browser Gherkin uses controllable time to establish focus movement into the warning, visible focus, keyboard continuation, blocked keyboard and pointer interaction with background content, appropriate focus restoration, cross-tab opening and dismissal within the synchronization bound, resumed-tab warning behavior (confirmation before any warning, including a tab whose session was renewed elsewhere), and authoritative renewal. Browser evidence reads the rendered accessibility tree to establish AC5's programmatic exposure: a modal dialog whose accessible name identifies it and whose accessible description carries its explanation, and Continue as a button with an accessible name. Screen-reader and other assistive-technology observations are not required, by the 2026-11-17 maintainer decision above; the accessibility tree does not establish what a particular screen reader announces, and the contract does not claim it. Integrated boundary checks cover late continuation races. Application and multi-tab evidence must establish
 adoption of a changed warning lead on a renewal, including transitions into
 or out of disabled warnings through explicit `0` and the default for an idle timeout not greater than the default warning lead. Independent sessions may retain
 different settings until their respective renewals, as explicitly accepted by the maintainer.
