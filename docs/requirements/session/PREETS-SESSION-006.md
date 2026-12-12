@@ -4,14 +4,14 @@ classifications:
   - Functional
 ---
 
-# Shared transient session storage
+# Consistent sessions across application instances
 
 ## Description
 
-Application instances must use distributed transient session storage and retrieve consistent session state
-across horizontally scaled instances without affinity to one instance. Other requirements define the
-session contents needed by their behavior; this contract does not define a general-purpose application-value
-representation or capacity policy.
+A user's session must behave the same whichever application instance serves a request, without affinity to the
+instance that established it: the same user and tenant, the same deadline, and the same renewal, logout and
+expiration. Other requirements define the session contents needed by their behavior; this contract does not define a
+general-purpose application-value representation or capacity policy.
 
 ## Rationale
 
@@ -36,11 +36,15 @@ Session correctness must survive request routing between instances.
   session write the storage applied but whose answer was lost is accepted: the new session is unreachable, because no
   browser holds its identifier, and expires at its idle deadline, while the valid session the browser carried for
   that tenant has ended, so the user signs in again.
+- Decision: Maintainer direction on 2026-12-12, answering the open questions of the requirements audit follow-up,
+  replaces the prescribed distributed transient session storage in the Description and AC1 with the outcome a user
+  relies on: the session behaves the same whichever instance serves a request. The storage mechanism is engineering
+  design, and no operations expectation is added. This changes no obligation of AC2 to AC5.
 
 ## Acceptance criteria
 
-1. Session state is held in distributed storage shared by application instances; requests can use that state
-   through different instances without affinity to the instance that established it.
+1. Any application instance serves a request in a session, not only the instance that established the session, and
+   answers it from the same session state as every other instance.
 2. A session established on one instance is recognized with the same user and tenant state on another instance.
 3. An activity update or expiration enforced by one instance is honored by another; requests need not return to the previous instance.
 4. While the session store cannot answer for a request's session, a request to a protected resource is
@@ -50,9 +54,8 @@ Session correctness must survive request routing between instances.
 
 ## Open questions
 
-None for distributed-storage scope. Other requirements define required session contents and behavioral
-constraints. Engineering selects storage mechanics that preserve those obligations, including expiration
-and cross-instance consistency; this contract does not add a general-purpose value or retention policy.
+None. Other requirements define required session contents and behavioral constraints; this contract adds no
+general-purpose value or retention policy.
 
 ## Verification Plan
 

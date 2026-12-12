@@ -63,6 +63,9 @@ Existing SSO alone provides weak evidence that the authorized user returned to a
   be used to send a user to another site. The same review adds AC7: a sign-in callback that reaches another browser or
   another tenant than the one its login transaction began under is refused without using up that transaction, so a
   replayed or misdirected callback never cancels or blocks the user's own sign-in.
+- Decision: Maintainer direction on 2026-12-12, answering the open questions of the requirements audit follow-up,
+  confirms that the protocol mechanism under Design constraints is a durable, approved constraint of this contract,
+  not only a delivery baseline.
 
 ## Acceptance criteria
 
@@ -96,7 +99,7 @@ Existing SSO alone provides weak evidence that the authorized user returned to a
 
 ## Design constraints
 
-The maintainer approved this protocol mechanism on 2026-10-17 and 2026-11-09 (see Sources): every sign-in transaction
+The maintainer approved this protocol mechanism on 2026-10-17 and 2026-11-09, and confirmed it as a durable constraint on 2026-12-12 (see Sources): every sign-in transaction
 requests `max_age=0`; fresh authentication is confirmed from the validated, signed ID token's `auth_time`; a
 `prompt=login` request, a redirect or a new session identifier alone is not evidence of fresh authentication, and a
 `prompt=login` fallback is not offered for a provider that does not supply `auth_time`.

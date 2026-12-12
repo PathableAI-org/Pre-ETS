@@ -64,6 +64,10 @@ Server rejection alone cannot protect sensitive information already rendered, in
   conceals at once. A tab covered by this exception that did not conceal at once enters the expired state
   within 2 seconds of resuming if the session has ended; this bound does not relieve any other tab of concealing at once. A resumed tab whose session has ended obtains no new protected information, because the
   server refuses it (PREETS-SESSION-008 AC4; PREETS-SESSION-010 AC5 for logout).
+- Decision: Maintainer direction on 2026-12-12, answering the open questions of the requirements audit follow-up,
+  assigns the behavior of a tab while the server is unreachable (the warning, expiration at a local deadline or on
+  resume, and concealment of protected content) to a future session requirement written once the maintainer sets its
+  policy.
 
 ## Acceptance criteria
 
@@ -93,8 +97,8 @@ Server rejection alone cannot protect sensitive information already rendered, in
 ## Open questions
 
 Behavior when the server is unreachable at a local deadline or on resume, including the warning, expiration and
-concealment in a tab, is assigned by the 2026-11-09 decision to a separate heartbeat/connection-loss requirement. No
-requirement covers it, and which requirement should own it is unsettled.
+concealment in a tab, is undecided. The 2026-11-09 decision assigned it to a separate heartbeat/connection-loss
+requirement, and the 2026-12-12 decision makes that a future session requirement, not yet written.
 
 ## Verification Plan
 

@@ -2,6 +2,8 @@
 id: PREETS-ONSITE-008
 classifications:
   - Functional
+dependencies:
+  - PREETS-ONSITE-007
 ---
 
 # Immediate deletion undo
@@ -19,6 +21,8 @@ An accidental deletion can be reversed in the workflow without introducing a gen
 - Source: Handoff step 10. Source labels refer to the source review in [On-site job-coaching service records](../context/on-site-job-coaching.md#sources-and-evidence-limitations).
 - Scope refinement: Maintainer request (2026-10-09) separates shared data-input behavior from on-site policies; the historical ID is retained.
 - Product direction: the handoff supplies the proposed product direction.
+- Decision: Maintainer direction on 2026-12-12, answering the open questions of the requirements audit follow-up,
+  lists PREETS-ONSITE-007 as a dependency: the undo restores a deletion that requirement defines.
 
 ## Acceptance criteria
 

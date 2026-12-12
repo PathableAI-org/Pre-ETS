@@ -2,6 +2,8 @@
 id: PREETS-ONSITE-003
 classifications:
   - Functional
+dependencies:
+  - PREETS-ONSITE-006
 ---
 
 # Optional visit narratives
@@ -18,12 +20,15 @@ These fields preserve familiar visit-log meaning without adding unsupported mand
 
 - Source: Handoff step 5; Form, visit-log narrative column headings. Source labels refer to the shared source context linked below.
 - Product direction: the handoff supplies the proposed product direction.
+- Decision: Maintainer direction on 2026-12-12, answering the open questions of the requirements audit follow-up,
+  makes PREETS-ONSITE-006 the one owner of editing each narrative independently; AC3 refers to it. No obligation
+  changes.
 
 ## Acceptance criteria
 
 1. The record supports separately identifiable free-text values for purpose of visit, observations, interventions, and next steps.
 2. Leaving any or all four values empty does not prevent the coach from creating or updating a record.
-3. Entering, revising, and clearing each narrative value independently, without completing the other narratives, are available to the coach.
+3. Each narrative value is entered, revised, and cleared independently of the others, as PREETS-ONSITE-006 AC5 sets.
 4. A populated narrative is not required to capture service end or retain the record.
 
 ## Open questions

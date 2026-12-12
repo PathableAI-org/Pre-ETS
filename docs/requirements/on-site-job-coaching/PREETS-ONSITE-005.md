@@ -2,13 +2,14 @@
 id: PREETS-ONSITE-005
 classifications:
   - Functional
+  - Security
 ---
 
 # Find and access one’s own records
 
 ## Description
 
-A coach sees their previously created, non-deleted on-site service records and opens an individual non-deleted record for review. This slice must limit record visibility, access, and mutation to the user’s own records in the authenticated tenant.
+A coach sees their previously created, non-deleted on-site service records and opens an individual non-deleted record for review. Record visibility, access, and mutation must be limited to the user’s own records in the authenticated tenant.
 
 ## Rationale
 
@@ -19,6 +20,10 @@ Coaches need continuity across visits; deferring team access must not silently g
 - Source: Handoff steps 8–9. Source labels refer to the shared source context linked below.
 - Refinement: Maintainer-requested assessment changes (2026-10-09) clarify non-deleted scope and authorization across reads and mutations.
 - Product direction: the handoff supplies the proposed product direction.
+- Decision: Maintainer direction on 2026-12-12, answering the open questions of the requirements audit follow-up,
+  replaces the delivery word "slice" with the outcome, keeps "the user's own records" with its dependence on coach
+  ownership recorded under Open questions, classifies this requirement as Security as well, and lists AC5's denied
+  operations. No obligation changes.
 
 ## Acceptance criteria
 
@@ -26,12 +31,17 @@ Coaches need continuity across visits; deferring team access must not silently g
 2. Opening an individual non-deleted record shows the coach its participant, coach, service times, and any recorded narratives.
 3. Another user’s records are absent from the coach’s ordinary views.
 4. A user’s attempt to obtain another user’s record by opening it directly or requesting it through an application access path is denied, even within the same tenant; access to records in another tenant is also denied.
-5. Application access paths deny attempts by a same-tenant non-owner or a cross-tenant user to capture service end, change times or narratives, delete, or undo deletion of a record, including direct requests that bypass ordinary views.
+5. Application access paths deny a same-tenant non-owner and a cross-tenant user each of the following operations on a record, including through direct requests that bypass ordinary views:
+   - capturing its service end;
+   - changing its service times;
+   - changing its narratives;
+   - deleting it;
+   - undoing its deletion.
 6. A denied operation does not alter the targeted record’s participant/coach association, times, narratives, or deletion status and does not disclose its contents.
 
 ## Open questions
 
-Record-list presentation and navigation are undecided. Supervisor/team visibility and organizational authorization models are deferred; no such access is granted by this slice.
+Record-list presentation and navigation are undecided. Supervisor/team visibility and organizational authorization models are deferred; this requirement grants no such access. What makes a record the user’s own depends on the undecided participant-association correction and coach reassignment question recorded in [PREETS-ONSITE-006](PREETS-ONSITE-006.md).
 
 ## Verification Plan
 

@@ -3,6 +3,7 @@ id: PREETS-ONSITE-009
 classifications:
   - Functional
 dependencies:
+  - PREETS-SESSION-008
   - PREETS-SESSION-009
 ---
 
@@ -35,6 +36,11 @@ The user needs to know when the application cannot communicate with the server b
   available, and restates the assistive-technology criteria as programmatic contracts: what the markup must
   expose, verified through the accessibility tree, rather than an observed announcement. Keyboard, pointer,
   and accessibility-tree evidence remains required. It changes AC3 and leaves the open focus/announcement decision open.
+- Decision: Maintainer direction on 2026-12-12, answering the open questions of the requirements audit follow-up,
+  confirms that this requirement is the separate pending requirement of the 2026-10-12 session scope decision only for
+  the heartbeat endpoint and input disabling, and only on server-dependent data-input forms. A future session
+  requirement owns server-unreachable tab behavior, an offline browser-expiration policy and input disabling outside
+  these forms. The same direction adds the PREETS-SESSION-008 dependency, on which AC4's logout and expiration rely.
 
 ## Acceptance criteria
 
@@ -54,11 +60,11 @@ mechanism remain design decisions; successful communication alone does not estab
 
 ## Open questions
 
-[PREETS-SESSION-010](../session/PREETS-SESSION-010.md) and [PREETS-SESSION-012](../session/PREETS-SESSION-012.md)
-leave server-unreachable behavior to a separate heartbeat/connection-loss requirement. This requirement does not
-define how idle warnings, browser-side expiration at a local deadline or on resume, and the concealment of protected
-content behave while the server is unreachable, or an offline browser-expiration policy; which requirement owns that
-behavior is undecided.
+This requirement does not define how idle warnings, browser-side expiration at a local deadline or on resume, and
+the concealment of protected content behave while the server is unreachable, an offline browser-expiration policy, or
+disabling input outside server-dependent data-input forms. That behavior is undecided; the 2026-12-12 decision assigns
+it to a future session requirement, not yet written (see [PREETS-SESSION-010](../session/PREETS-SESSION-010.md) and
+[PREETS-SESSION-012](../session/PREETS-SESSION-012.md)).
 
 Polling interval, timeout and failure/recovery thresholds; initial connectivity-check behavior; which service
 failures count as connectivity failures; pending-write handling and the treatment of unsaved values; the scope
