@@ -144,6 +144,10 @@ Authentication the identity provider performed for this sign-in transaction itse
 session it reused. It is confirmed only from the ID token's authentication time.
 _Avoid_: Reauthentication
 
+**Freshness tolerance**:
+The allowance for clock difference applied to both bounds of the authentication time when fresh authentication is
+confirmed. PREETS-SESSION-013 sets its value.
+
 **Session identifier**:
 The value a browser presents to name its session. A new one is drawn for every session, so no two sessions ever
 share one.
@@ -179,9 +183,21 @@ or a browser's clock.
 How long a session stays valid without a renewal, set in the tenant configuration in whole minutes.
 _Avoid_: Session timeout, TTL
 
+**Minimum idle timeout**:
+The smallest idle timeout a tenant configuration may set. PREETS-SESSION-008 sets its value.
+
+**Maximum idle timeout**:
+The largest idle timeout a tenant configuration may set. PREETS-SESSION-008 sets its value.
+
+**Default idle timeout**:
+The idle timeout of a tenant configuration that sets none. PREETS-SESSION-008 sets its value.
+
 **Warning lead**:
 How many minutes before a session's deadline the expiration warning opens, set in the tenant configuration; 0 means no
 warning.
+
+**Default warning lead**:
+The warning lead used when a tenant configuration sets none. PREETS-SESSION-011 sets its value and when it applies.
 
 **Deadline**:
 The moment on the shared clock at which a session expires unless a renewal moves it. The session requirements also
@@ -193,6 +209,17 @@ What admission does to an admitted request's session, unless the request is desi
 explicit list as public resources are: it moves the session's deadline and adopts the idle timeout and warning lead of
 the request's tenant configuration.
 _Avoid_: Refresh, touch, keep-alive
+
+**Activity communication window**:
+The period, measured from a session's most recent in-page activity communication from any of its tabs, within which
+further in-page interaction is coalesced into one communication. PREETS-SESSION-009 sets its value.
+
+**Synchronization bound**:
+The longest a running tab sharing a session may take to reflect a renewal, logout, expiration or warning change made
+elsewhere, or a resumed tab to conceal protected content. PREETS-SESSION-010 sets its value.
+
+**Resume**:
+A browser tab becoming visible, being unfrozen or being restored from the back/forward cache.
 
 **Logout**:
 A user's request to end their session at once, wherever it is in use.
