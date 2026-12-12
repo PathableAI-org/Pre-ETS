@@ -61,7 +61,7 @@ billing, supervisor/team visibility, and a general trash/recovery interface are 
 - **Earlier design:** **08 — Consumer Service Log Database Blueprint**,
   “Scope and naming,” “Business workflow,” and “Security and integrity rules”; reviewed on 2026-10-06.
   It explicitly requires SME validation and proposes broader models, approvals, finalized-report locking, and
-  technical choices. This handoff scopes those ideas out of the initial record workflow. No accepted obligation
+  technical choices. This handoff scopes those ideas out of the initial record workflow. No existing obligation
   is replaced by following the handoff; these requirements do not endorse or revise the blueprint.
 - **Repository baseline:** GitHub `main` at `62972698fdad9fb7f73f825dc9ac066874948cd9`, fetched on 2026-10-06.
   The register guide, template, and existing areas were inspected before allocating IDs; no on-site workflow

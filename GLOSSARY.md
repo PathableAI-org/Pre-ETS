@@ -224,24 +224,22 @@ How admission ends for one request: **admitted**, when the request runs as the s
 ## Service records
 
 **Coach**:
-The user who delivers an on-site job-coaching service to a participant and documents it in a service record. A
-service record captures the user who started it as its coach.
+The user a service record names as the one who delivered its on-site job-coaching service. Starting a record captures
+the current user as its coach; whether the user who creates a record can differ from its coach is not yet decided.
 
 **Participant**:
 The person who receives a service a coach delivers. Every service record is associated with the participant receiving
-the service; Pre-ETS does not manage participants, and which source owns their information is not yet decided.
-_Avoid_: Consumer
+the service. Participant management, and which source owns participant information, are separate questions not yet
+decided.
 
 **Service record**:
 The documentation of one on-site job-coaching service a coach delivered to a participant: the participant, the coach,
 the service start and end times, and four optional narratives. It documents one service event, not the monthly progress
 report a paper form represents. In full, an **on-site service record**. Requirement area `ONSITE`.
-_Avoid_: Visit log, progress report, visit
 
 **Ordinary view**:
 Any place the normal workflow shows a user records, such as their list of service records or one opened record. A
-deleted record is absent from every ordinary view while the record itself is kept; a direct request that bypasses the
-normal workflow is not an ordinary view.
+direct request that bypasses the normal workflow does not go through an ordinary view.
 
 ## Protected data
 
@@ -259,4 +257,4 @@ PHI in electronic form.
 **Test seam**:
 A route, switch, hook or fixture endpoint in shipped code that exists only so a test can observe or set up something,
 while no production path shows the same fact, as the `pathable-engineering` plugin's `plan-verification` skill defines
-it in its `test-seams.md` reference. No requirement, operations expectation or spec names one.
+it in its `test-seams.md` reference.

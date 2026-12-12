@@ -15,7 +15,9 @@ implementation detail beyond an explicitly approved design constraint, and every
 Keep only the optional sections the guide's Requirement format section allows, and remove the ones that do not apply.
 It allows no Delivery references, Implementation dependencies or Observability section.
 
-**Owner / responsible boundary:** <Optional: the role or boundary responsible for this contract.>
+## Owner / responsible boundary
+
+<Optional: the role or boundary responsible for this contract.>
 
 ## Description
 

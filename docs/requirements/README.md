@@ -80,7 +80,8 @@ traceability unit.
 
 A requirement may add only these optional sections:
 
-- **Owner / responsible boundary:** the role or boundary responsible for the contract, under the title.
+- **Owner / responsible boundary:** the role or boundary responsible for the contract, as the first section under
+  the title.
 - **Design constraints:** a design choice a person explicitly approved, saying so. Preserve approved design choices;
   do not infer constraints from incidental code.
 - **Open questions:** unresolved decisions or source conflicts.

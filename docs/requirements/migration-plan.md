@@ -68,6 +68,11 @@ recorded in the contracts. Current tenant directory/file response decisions are 
 No new operational observability commitments are made. Missing evidence remains an evidence gap, not a change
 to contract authority. Future decisions and new evidence relationships require human review.
 
+_Since then:_ session defaults and live policy changes (PREETS-SESSION-008), synchronization timing and suspended tabs
+(PREETS-SESSION-010 to -012) and OIDC freshness (PREETS-SESSION-013) were decided, as those requirements record.
+Diagnostic access went with the retired PREETS-TENANT-006. Externally supplied secret-content controls remain an open
+question in PREETS-SECURITY-001.
+
 ## Branch software requirements migration
 
 The on-site service-record branch now follows the same individual-contract strategy. This migration preserves

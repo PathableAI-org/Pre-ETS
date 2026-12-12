@@ -11,7 +11,8 @@ and browser protection. API/backend data-resource expiration responses, absolute
 CI scheduling, and implementation mechanisms remain outside these requirements. Redis, browser messaging APIs,
 framework files, component reuse, and local Keycloak are context rather than required technologies.
 Maintainer direction on 2026-10-12 assigns heartbeat endpoint behavior and disabling input on connection loss
-to a separate requirement; no ID or reviewed text was supplied here. These contracts retain
+to a separate requirement; no ID or reviewed text was supplied here. Heartbeat connectivity for data-input forms
+is now [PREETS-ONSITE-009](../data-input/PREETS-ONSITE-009.md). These contracts retain
 server-authoritative expiration without defining that connection-loss workflow.
 
 The handoff mentions **Project Reference Links.txt**, but supplies neither its contents nor an accessible
