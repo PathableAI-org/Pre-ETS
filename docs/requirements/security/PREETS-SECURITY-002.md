@@ -12,8 +12,7 @@ Repository-tracked examples, test fixtures, seed data and database migrations
 
 ## Description
 
-All of the following tracked in the repository must not contain production credentials, production tenant data or
-protected health information (PHI):
+Tracked repository content must not contain production credentials, production tenant data or protected health information (PHI) if it is any of the following:
 
 - examples, including environment, configuration and documentation examples;
 - test fixtures;

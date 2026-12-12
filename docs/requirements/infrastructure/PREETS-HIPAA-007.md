@@ -14,7 +14,7 @@ Deployed backup, storage, and recovery infrastructure
 
 The infrastructure of a deployment that stores ePHI must do all of the following:
 
-- maintain retrievable exact backup copies of protected data;
+- maintain retrievable exact backup copies of the protected data within the approved backup scope;
 - support restoration of protected data and its associations after loss of the primary data store.
 
 ## Rationale

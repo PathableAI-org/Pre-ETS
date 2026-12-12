@@ -13,7 +13,7 @@ Deployed storage, transport, and platform key-management controls
 ## Description
 
 Infrastructure storing or transmitting ePHI must enforce the approved infrastructure confidentiality protections.
-Access to that data and its keys must be restricted to authorized identities.
+Infrastructure storing or transmitting ePHI must restrict access to that data and its keys to authorized identities.
 
 ## Rationale
 

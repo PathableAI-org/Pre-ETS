@@ -13,7 +13,7 @@ Application and software data-handling owners
 ## Description
 
 The software must enforce the approved permitted-use policy for uses and disclosures of PHI. The software must limit
-PHI exposure to the minimum necessary if that standard applies.
+PHI exposure to the minimum necessary if the minimum necessary standard applies.
 
 ## Rationale
 
