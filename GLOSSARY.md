@@ -220,3 +220,43 @@ _Avoid_: Authorization, auth check, protection gate
 How admission ends for one request: **admitted**, when the request runs as the session's user in the request's tenant;
 **forbidden**, when its valid session belongs to another tenant; **unauthenticated**, when it has no valid session; or
 **session unavailable**, when the session store cannot answer for its session.
+
+## Service records
+
+**Coach**:
+The user who delivers an on-site job-coaching service to a participant and documents it in a service record. A
+service record captures the user who started it as its coach.
+
+**Participant**:
+The person who receives a service a coach delivers. Every service record is associated with the participant receiving
+the service; Pre-ETS does not manage participants, and which source owns their information is not yet decided.
+_Avoid_: Consumer
+
+**Service record**:
+The documentation of one on-site job-coaching service a coach delivered to a participant: the participant, the coach,
+the service start and end times, and four optional narratives. It documents one service event, not the monthly progress
+report a paper form represents. In full, an **on-site service record**. Requirement area `ONSITE`.
+_Avoid_: Visit log, progress report, visit
+
+**Ordinary view**:
+Any place the normal workflow shows a user records, such as their list of service records or one opened record. A
+deleted record is absent from every ordinary view while the record itself is kept; a direct request that bypasses the
+normal workflow is not an ordinary view.
+
+## Protected data
+
+**PHI**:
+Protected health information. Pre-ETS handles all non-trivial product data as PHI, whether or not each datum meets
+HIPAA's legal definition: identities, service records, narratives, associations, drafts, deleted records, exports,
+backups and identifying telemetry. Data whose status is uncertain is PHI unless a separately approved policy excludes
+it. Requirement area `HIPAA`.
+
+**ePHI**:
+PHI in electronic form.
+
+## Verification
+
+**Test seam**:
+A route, switch, hook or fixture endpoint in shipped code that exists only so a test can observe or set up something,
+while no production path shows the same fact, as the `pathable-engineering` plugin's `plan-verification` skill defines
+it in its `test-seams.md` reference. No requirement, operations expectation or spec names one.
