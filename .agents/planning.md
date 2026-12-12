@@ -198,7 +198,7 @@ of these rules; the [spec README](../docs/spec/README.md) and [spec AGENTS.md](.
 The `pathable-engineering` plugin's `plan-verification` skill reads this section through its test-seams reference,
 which owns what a test seam is and the rules for one. This section is the one list of open test seams. A requirement,
 operations expectation or spec never names a seam from it; [PREETS-INFRA-001](../docs/requirements/infrastructure/PREETS-INFRA-001.md)
-blocks every seam on it at production ingress while any remains.
+blocks every test seam, listed or not, and every path under the test seam path prefix at production ingress.
 
 - **Path prefix:** the test seam path prefix is `/_test`. Every test seam is a frontend route under it, and
   PREETS-INFRA-001 blocks the whole prefix at production ingress. A test seam outside the prefix, or a change to the

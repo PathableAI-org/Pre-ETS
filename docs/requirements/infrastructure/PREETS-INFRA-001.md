@@ -36,8 +36,8 @@ not establish that external production access is blocked.
   check passes, to an operations expectation, because only the team shipping a change notices it.
 - Engineering guidance: the test-seams reference of the `pathable-engineering` plugin's `plan-verification` skill,
   which this repository adopts, keeps test seams and their paths out of requirements, keeps the list of open test
-  seams in the planning file, and keeps the containment that blocks them in production while any test seam exists.
-  This requirement therefore names neither a test seam nor its path; its coverage is unchanged.
+  seams in the planning file, and keeps containment in production while any test seam exists. This requirement
+  therefore names neither a test seam nor its path, and still covers every route under the test seam path prefix.
 
 ## Acceptance criteria
 

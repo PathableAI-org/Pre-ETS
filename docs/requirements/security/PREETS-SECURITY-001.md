@@ -22,7 +22,7 @@ and resolved values are never part of tenant configuration.
 
 Returning complete parsed configuration is compatible with confidentiality only if the configuration contains no
 credentials or secret key material. Server-only secret resolution must remain outside this configuration. Each secret a capability depends on is one more
-value to resolve and protect, so the design prefers capabilities that need no secret.
+value that could leak.
 
 ## Sources
 
