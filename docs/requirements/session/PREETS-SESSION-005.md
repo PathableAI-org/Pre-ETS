@@ -17,7 +17,6 @@ A Tenant A session must not grant access to Tenant B or reinterpret Tenant B as 
 ## Sources
 
 - Source: Maintainer-supplied discovery summary (2026-10-05), “Tenant/session binding.”
-- Decision: Maintainer approval on 2026-10-05 ("mark these requirements as approved") accepts this requirement and its acceptance criteria. Open policy and design questions remain delivery gates.
 
 ## Acceptance criteria
 

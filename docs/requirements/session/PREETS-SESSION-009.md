@@ -12,6 +12,14 @@ Deliberate authenticated application requests, including fetching a page or subm
 interaction with meaningful application inputs must count as activity and be communicated to the server
 sufficiently to renew a still-valid session. Meaningful interaction includes clicks, typing, and user-driven
 focus changes. Mouse movement and unrelated automatic background traffic must not keep the session alive.
+In-page qualifying interaction reaches the server within activity communication windows, and Continue and logout
+reach it at once.
+
+- The activity communication window must be 60 seconds.
+
+This contract does not define heartbeat monitoring, connection-loss input handling, or an offline browser-expiration
+policy. [PREETS-ONSITE-009](../data-input/PREETS-ONSITE-009.md) holds heartbeat monitoring and disabling form inputs
+during detected connectivity failure for server-dependent data-input forms.
 
 ## Rationale
 
@@ -20,12 +28,10 @@ Activity should reflect use of the application rather than incidental events.
 ## Sources
 
 - Source: Maintainer-supplied discovery summary (2026-10-05), “Browser-side inactivity protection.”
-- Decision: Maintainer approval on 2026-10-05 ("mark these requirements as approved") accepts this requirement and its acceptance criteria. Open policy and design questions remain delivery gates.
-
 - Decision: Maintainer direction on 2026-10-12 counts all deliberate authenticated requests, including page
   fetching and form submission, plus meaningful input interaction such as clicks, typing, and focus changes.
   Mouse movements do not count. Focus activity is user-driven; automatic or programmatic focus changes and
-  background requests do not establish deliberate interaction. This refinement is subject to Git/PR approval.
+  background requests do not establish deliberate interaction.
 
 - Scope decision: Maintainer direction on 2026-10-12 assigns heartbeat endpoint behavior and disabling
   input when the connection drops to a separate pending requirement. No ID or reviewed contract for that
@@ -37,7 +43,7 @@ Activity should reflect use of the application rather than incidental events.
   communication: interaction with no such communication in the previous 60 seconds is sent immediately and opens
   a window; interaction within an open window is coalesced and sent when it ends; interaction when the
   authoritative deadline is less than 60 seconds away is sent immediately. Continue and logout are never coalesced. See the
-  [session delivery plan](../../delivery/session-management.md#b5-browser-timing-and-resume-decision-2026-11-09). This decision establishes no implemented or verified behavior and awaits Git/PR approval.
+  [session delivery plan](../../delivery/session-management.md#b5-browser-timing-and-resume-decision-2026-11-09).
 
 ## Acceptance criteria
 
@@ -45,15 +51,24 @@ Activity should reflect use of the application rather than incidental events.
    activation, keyboard interaction, text entry, touch interaction, and user-driven focus changes involving
    meaningful application inputs must count as qualifying activity. When received by the server before
    expiration, this activity renews the still-valid session. Programmatic focus changes alone do not qualify.
-2. Raw pointer movement alone never renews the idle deadline.
-3. Automatic polling or background traffic unrelated to qualifying activity never renews the idle deadline.
+2. Raw pointer movement alone never renews the session.
+3. Automatic polling or background traffic unrelated to qualifying activity never renews the session.
 4. Qualifying activity communicated after expiration does not revive authenticated access.
+5. In-page qualifying interaction (control activation, typing, keyboard or touch interaction, and user-driven focus
+   changes) is communicated to the server in activity communication windows, each measured from the session's most
+   recent in-page activity communication, whichever sharing tab sent it:
+   - interaction when no in-page activity communication was sent in the previous activity communication window is
+     sent at once and opens a new window;
+   - interaction within an open window is coalesced and sent once when that window ends, so no interaction waits
+     longer than one activity communication window;
+   - interaction when the session's deadline is less than one activity communication window away is sent at once.
+6. Continue and logout are communicated to the server at once and are never coalesced.
 
 ## Open questions
 
-None for activity communication delay: the 2026-11-09 B5 decision above bounds it at 60 seconds. Heartbeat
-and connection-loss input behavior belong to a separate pending requirement described by the maintainer;
-no offline UI policy is adopted here. Local activity alone does not grant server-authorized access.
+The maintainer's 2026-10-12 scope decision assigns heartbeat endpoint behavior and disabling input when the
+connection drops to a separate requirement. PREETS-ONSITE-009 covers both for server-dependent data-input forms
+only. Which requirement, if any, covers disabling input outside those forms when the connection drops is unsettled.
 
 ## Verification Plan
 
@@ -61,13 +76,14 @@ Browser Gherkin exercises semantic controls and raw movement with controllable t
 background requests. Browser evidence must establish authoritative renewal from meaningful clicks, typing,
 keyboard/touch interaction, and user-driven focus changes, including exclusion of programmatic focus changes
 and raw mouse movement. With controllable time, browser evidence must establish that interaction with no in-page
-activity communication in the previous 60 seconds, including interaction in another sharing tab, and interaction
-within 60 seconds of the deadline renew immediately; that repeated interaction within an open window, including
-interaction after its first renewal completes, is coalesced; and that coalesced interaction renews no later than
-60 seconds after it occurs. Merely observing a browser event or network call is insufficient.
+activity communication in the previous activity communication window, including interaction in another sharing tab,
+and interaction less than one activity communication window before the deadline renew immediately; that repeated
+interaction within an open window, including interaction after its first renewal completes, is coalesced; that
+coalesced interaction renews no later than one activity communication window after it occurs; and that Continue and
+logout reach the server at once, never coalesced. Merely observing a browser event or network call is insufficient.
 
 Evidence assumptions follow the shared session context. Connectivity-loss input and heartbeat evidence
-belong to the separate pending requirement and are not claimed by this contract. Unresolved verification conditions follow the Open questions above.
+belong to PREETS-ONSITE-009 where it applies and are not claimed by this contract. Unresolved verification conditions follow the Open questions above.
 
 ## Shared context
 
