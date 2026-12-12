@@ -341,9 +341,9 @@ those dependencies exist. Node pins, Node types, and package engines are grouped
 Updates run outside office hours in America/New_York, with lockfile maintenance
 on Saturdays between midnight and 4 a.m. All Renovate PRs, including major upgrades
 and lockfile maintenance, are eligible for squash automerge after checks pass.
-Renovate performs the merge on a subsequent run after the branch is up to date
-and all reported checks pass (`platformAutomerge: false`, `ignoreTests: false`),
-including checks that GitHub does not require. TypeScript major upgrades remain
+GitHub performs the automerge (`platformAutomerge: true`, `ignoreTests: false`):
+it adds the pull request to the merge queue, which merges it once the required
+`CI result` check passes on the merge group. TypeScript major upgrades remain
 disabled pending lint compatibility. Lockfile maintenance skips Renovate's
 one-day minimum release age, whose `renovate/stability-days` status never passes
 without a release timestamp; pnpm's `minimumReleaseAge` enforces the same
