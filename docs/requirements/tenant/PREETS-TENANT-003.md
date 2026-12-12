@@ -52,6 +52,8 @@ accidentally select another tenant.
 - Decision: Maintainer decision on 2026-12-12, in review of [#700](https://github.com/PathableAI-org/Pre-ETS/pull/700),
   removes from this requirement which settings each resolution mode requires and the refusal to start when a setting
   is missing or invalid: they are internal design decisions, which specs hold, not external product expectations.
+- Decision: Maintainer decision on 2026-12-12, in review of [#700](https://github.com/PathableAI-org/Pre-ETS/pull/700),
+  removes this requirement's design constraints, the resolution settings and their formats, for the same reason.
 
 ## Acceptance criteria
 
@@ -69,17 +71,6 @@ accidentally select another tenant.
    or none in front of the base hostname, or that carries a path, credentials, a port that is not digits, or an
    out-of-range port selects no tenant and follows PREETS-TENANT-005. An empty port, as in a host that ends in a colon,
    is no port.
-
-## Design constraints
-
-- `TENANT_RESOLUTION=host` selects host mode; `BASE_HOSTNAME` is required only in this mode.
-- Host selection parses the `${alias}.${BASE_HOSTNAME}` pattern, where `alias` is a DNS hostname label compared
-  without regard to letter case, ignoring one final dot and an in-range port.
-- `BASE_HOSTNAME` must be a valid hostname in host mode. A single label, such as `localhost`, is valid.
-- `TENANT_RESOLUTION=static` selects static mode. `TENANT_STATIC_ALIAS` is required in static mode and names the
-  selected tenant; the host does not change that alias. It must be a valid tenant alias as written and is never
-  lowercased.
-- A setting the selected mode doesn't use is ignored, whatever its value.
 
 ## Open questions
 

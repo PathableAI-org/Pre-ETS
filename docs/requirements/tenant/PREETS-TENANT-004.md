@@ -72,6 +72,9 @@ request. A request that mixed two versions of a configuration could act on setti
   removes from this requirement the refusal to start on system configuration that fails to parse, including an
   invalid cache lifetime, and the name of the cache lifetime setting: they are internal design decisions, which specs
   hold, not external product expectations.
+- Decision: Maintainer decision on 2026-12-12, in review of [#700](https://github.com/PathableAI-org/Pre-ETS/pull/700),
+  removes this requirement's design constraints, the configuration directory setting, the tenant file name pattern
+  and the shared cache store, for the same reason.
 
 ## Acceptance criteria
 
@@ -98,15 +101,6 @@ request. A request that mixed two versions of a configuration could act on setti
 10. When the cache is unavailable, a request reads its selected tenant file and ends with the outcome that file gives;
     an unavailable cache alone never produces HTTP 404 or HTTP 500.
 11. The cache lifetime is the one the system configuration sets, or the default cache lifetime when it sets none.
-
-## Design constraints
-
-- `TENANT_CONFIG_DIR` is always required and points to the tenant configuration directory.
-- The selected alias maps to `{TENANT_CONFIG_DIR}/{alias}.json`; consumers receive the parsed JSON configuration.
-- Static selection uses the existing `TENANT_STATIC_ALIAS` interface.
-- Cached tenant configuration is shared by every container of a deployment through Redis, and each request also keeps
-  the configuration it first used for the rest of that request. Containers that share a cache share one configuration
-  directory.
 
 ## Open questions
 
