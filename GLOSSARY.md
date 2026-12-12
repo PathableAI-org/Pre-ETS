@@ -184,7 +184,8 @@ How many minutes before a session's deadline the expiration warning opens, set i
 warning.
 
 **Deadline**:
-The moment on the shared clock at which a session expires unless a renewal moves it.
+The moment on the shared clock at which a session expires unless a renewal moves it. The session requirements also
+call it the **idle deadline**.
 _Avoid_: Expiry time, expiration
 
 **Renewal**:
@@ -236,6 +237,22 @@ decided.
 The documentation of one on-site job-coaching service a coach delivered to a participant: the participant, the coach,
 the service start and end times, and four optional narratives. It documents one service event, not the monthly progress
 report a paper form represents. In full, an **on-site service record**. Requirement area `ONSITE`.
+
+**Authorized user**:
+A user whom the governing authorization permits to perform the operation in question. For a service record, that is
+the user whose own record it is, as PREETS-ONSITE-005 limits access.
+
+**Server-dependent data-input form**:
+A form in a record-entry workflow that depends on communicating with the server, such as the service-record form.
+Requirement IDs `ONSITE` for those already allocated, `INPUT` for new ones.
+
+**Connectivity failure**:
+A loss of a server-dependent data-input form's communication with the server while the form is in use. Which failures
+count, and after how long, are not yet decided (PREETS-ONSITE-009).
+
+**Restored connectivity**:
+The return of that communication after a connectivity failure. When connectivity counts as restored is not yet decided
+(PREETS-ONSITE-009).
 
 **Ordinary view**:
 Any place the normal workflow shows a user records, such as their list of service records or one opened record. A
