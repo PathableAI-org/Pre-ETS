@@ -21,21 +21,22 @@ Users depend on recovery after storage loss, independently of ordinary applicati
 ## Sources
 
 - Source: [45 CFR 164.308(a)(7)(ii)(A)–(C)](https://www.ecfr.gov/current/title-45/section-164.308). Reviewed 2026-10-09; rechecked 2026-10-10. The criteria define infrastructure capability; emergency-mode staffing and procedures remain deferred.
-- Scope decision: Maintainer direction (2026-10-10) retains supporting software capabilities and separates infrastructure from application requirements. This scope decision does not approve the detailed obligation or establish verification.
+- Scope decision: Maintainer direction (2026-10-10) retains supporting software capabilities and separates infrastructure from application requirements.
+- Decision: Maintainer decision (2026-10-10): choose backup frequency, acceptable data loss, and restore-time targets during infrastructure delivery planning, before delivering the affected infrastructure.
 
 ## Acceptance criteria
 
-1. The deployed infrastructure produces and retains retrievable exact copies of the protected datasets identified by the backup-scope contract, including stored incomplete and ordinarily deleted records and their associations where retained by policy.
-2. After controlled loss of the primary store, infrastructure can restore an actual backup into a replacement store without relying on the lost store or its application process; restored identities, tenant/owner associations, recorded values, and deletion status match the selected recovery point.
-3. Restored data remains protected by the selected infrastructure access and confidentiality controls; recovery does not expand access or turn ordinarily deleted records into visible records.
-4. The selected backup frequency, permitted data-loss window, and restore-time target are reflected in infrastructure behavior and supported by measured backup/restore evidence. Targets must be specified before delivering the affected infrastructure.
+1. The deployed infrastructure produces and retains retrievable exact copies of the protected datasets within the approved backup scope, including stored incomplete and ordinarily deleted records and their associations where retained by policy.
+2. After controlled loss of the primary store, infrastructure restores an actual backup into a replacement store without relying on the lost store or its application process; restored identities, tenant/owner associations, recorded values, and deletion status match the selected recovery point.
+3. Restored data remains protected by infrastructure access restrictions and the approved infrastructure confidentiality protections; recovery does not expand access or turn ordinarily deleted records into visible records.
+4. Infrastructure backup and restore behavior meets each of the approved recovery targets:
+   - the backup frequency;
+   - the permitted data-loss window;
+   - the restore-time target.
 
 ## Open questions
 
-Backup scope/frequency, retention, acceptable data loss, restore-time targets, recovery-point selection, dependencies such as schema and keys, and infrastructure behavior needed for protected emergency continuity. Provider responsibilities, human recovery procedures, critical-business-operation selection, and contingency review programs remain deferred operational work. No zero-data-loss or continuous-availability guarantee is selected.
-
-Maintainer decision (2026-10-10): choose backup frequency, acceptable data loss, and restore-time targets during
-infrastructure delivery planning, before delivering the affected infrastructure.
+The approved backup scope and the approved recovery targets are not yet chosen. Backup scope/frequency, retention, acceptable data loss, restore-time targets, recovery-point selection, dependencies such as schema and keys, and infrastructure behavior needed for protected emergency continuity. Provider responsibilities, human recovery procedures, critical-business-operation selection, and contingency review programs remain deferred operational work. No zero-data-loss or continuous-availability guarantee is selected.
 
 ## Related requirements
 
@@ -46,9 +47,9 @@ infrastructure delivery planning, before delivering the affected infrastructure.
 
 ## Verification Plan
 
-Deployed backup and restoration evidence with synthetic protected datasets demonstrates exact copies and restoration into replacement storage after primary-store loss, preserving identities, associations, values, and deletion state. Measured recovery-point and restore-time evidence establishes the selected bounds, and access observations demonstrate protection after restoration. Scope, retention, keys/schema, and recovery targets must be decided before execution; configuration, reloads, and ordinary process restart alone do not establish backup recovery.
+Deployed backup and restoration evidence with synthetic protected datasets demonstrates exact copies and restoration into replacement storage after primary-store loss, preserving identities, associations, values, and deletion state. Measured backup-frequency, recovery-point and restore-time evidence shows whether behavior meets the approved recovery targets, and access observations demonstrate protection after restoration. Scope, retention, keys/schema, and recovery targets must be decided before execution; configuration, reloads, and ordinary process restart alone do not establish backup recovery.
 
-Unresolved verification conditions follow the Open questions and shared context. The plan establishes no executed result or compliance claim.
+Unresolved verification conditions follow the Open questions and shared context.
 
 ## Shared context
 
