@@ -22,16 +22,19 @@ HIPAA's access control standard requires allowing access to ePHI only to authori
 
 - Source: [45 CFR 164.312(a)(1), (a)(2)(i), (d)](https://www.ecfr.gov/current/title-45/section-164.312). Reviewed 2026-10-09; applicability follows the shared HIPAA scope linked below.
 - Decision: Maintainer PHI-handling assumption supplied 2026-10-09.
+- Decision: Maintainer decision on 2026-12-12 makes authentication assurance its own undecided policy, the approved authentication assurance, apart from the approved access-rights policy.
 
 ## Acceptance criteria
 
-1. A direct read or mutation of ePHI succeeds for a person or program whose identity is verified and who holds the right to that read or mutation under the approved access-rights policy, within the tenant that right belongs to. A direct read or mutation succeeds only under those conditions.
+1. A direct read or mutation of ePHI succeeds for a person or program whose identity is verified under the approved authentication assurance and who holds the right to that read or mutation under the approved access-rights policy, within the tenant that right belongs to. A direct read or mutation succeeds only under those conditions.
 2. A request from an identity whose access is denied or revoked under the approved access-rights policy reveals no protected contents and makes no mutation, including a request that bypasses the user interface.
 3. Each human user holds a unique identifier that identifies that person and tracks that person's access to ePHI. Access and activity records distinguish different people, including users in the same tenant; a shared account that cannot distinguish its individual users does not satisfy this criterion.
 
 ## Open questions
 
-The approved access-rights policy does not yet decide role grants, revocation propagation, privileged support access, or authentication assurance.
+The approved access-rights policy does not yet decide role grants, revocation propagation, or privileged support access.
+
+The approved authentication assurance, the strength of identity verification that access requires, is not yet decided.
 
 ## Related requirements
 
@@ -39,7 +42,7 @@ The approved access-rights policy does not yet decide role grants, revocation pr
 
 ## Verification Plan
 
-Application/HTTP evidence demonstrates enforcement for authorized, unauthorized, cross-tenant, and revoked identities on direct reads and mutations. Identity and activity observations distinguish individual human users within one tenant. The approved access-rights policy bounds the claim; software evidence does not establish operational authorization procedures.
+Application/HTTP evidence demonstrates enforcement for authorized, unauthorized, cross-tenant, and revoked identities on direct reads and mutations. Identity and activity observations distinguish individual human users within one tenant. The approved access-rights policy and the approved authentication assurance bound the claim; software evidence does not establish operational authorization procedures.
 
 Unresolved verification conditions follow the Open questions and shared context.
 

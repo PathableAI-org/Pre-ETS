@@ -22,10 +22,11 @@ The Privacy Rule permits uses and disclosures of PHI only as it allows, and requ
 
 - Source: [45 CFR 164.502(a), (b)](https://www.ecfr.gov/current/title-45/section-164.502) and [HHS minimum necessary guidance](https://www.hhs.gov/hipaa/for-professionals/privacy/guidance/minimum-necessary-requirement/index.html). Reviewed 2026-10-09; applicability follows the shared HIPAA scope linked below.
 - Decision: Maintainer PHI-handling assumption supplied 2026-10-09.
+- Decision: Maintainer decision on 2026-12-12 moves the statement that software enforcement does not establish legal approval of the policy from criterion 1 to the Verification Plan; the contract is unchanged.
 
 ## Acceptance criteria
 
-1. Application access and outputs follow the purposes, recipients, role-based data needs, and applicable minimum-necessary exceptions that the approved permitted-use policy sets; software enforcement does not establish legal approval of that policy.
+1. Application access and outputs follow the purposes, recipients, role-based data needs, and applicable minimum-necessary exceptions that the approved permitted-use policy sets.
 2. Each of the following software outputs excludes PHI outside the data needs that the approved permitted-use policy sets for its purpose and recipient, and PHI the policy includes remains subject to the applicable software safeguards:
    - forms;
    - exports;

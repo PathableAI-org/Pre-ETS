@@ -316,6 +316,10 @@ without setting its content.
 The rules, such as roles, revocation and support access, that decide who may read or change ePHI.
 PREETS-HIPAA-002 enforces it.
 
+**Approved authentication assurance**:
+The strength of identity verification, such as the authentication factors and assurance level, that a person or
+program must pass before accessing ePHI. PREETS-HIPAA-002 verifies identity under it.
+
 **Approved permitted-use policy**:
 The purposes, recipients, role-based data needs and minimum-necessary limits for using and disclosing PHI.
 PREETS-HIPAA-003 enforces it.
@@ -332,8 +336,8 @@ applies them.
 What an interrupted or conflicting write of a protected record does. PREETS-HIPAA-005 preserves integrity under them.
 
 **Approved application confidentiality safeguards**:
-The encryption, or approved alternative, and other controls that protect ePHI in the application's inputs, displays,
-client storage, exports and transfers. PREETS-HIPAA-006 applies them.
+The encryption, or approved alternative, and other controls that protect ePHI in the application's inputs, client
+storage, exports and transfers. PREETS-HIPAA-006 applies them.
 
 **Approved emergency authorization**:
 The authorization, with its tenant and record scope and its expiry, that lets a requester retrieve ePHI in an
