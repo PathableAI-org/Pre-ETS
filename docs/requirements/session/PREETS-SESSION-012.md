@@ -11,8 +11,8 @@ dependencies:
 ## Description
 
 When inactivity reaches expiration, users’ open application tabs sharing the session must enter a synchronized expired state that obscures previously rendered protected information and presents a blocking expiration modal with explicit reauthentication. While the server is reachable, running sharing
-tabs conceal protected content within the synchronization bound PREETS-SESSION-010 defines, and no tab enters the expired state before the
-server session ends.
+tabs conceal protected content within the synchronization bound PREETS-SESSION-010 defines. No tab enters the expired
+state before the server session ends.
 
 ## Rationale
 
@@ -67,8 +67,8 @@ Server rejection alone cannot protect sensitive information already rendered, in
 
 ## Acceptance criteria
 
-1. At expiration, within the synchronization bound AC6 sets, protected information already rendered in every
-   session-sharing tab is no longer readable.
+1. At expiration, protected information already rendered in every session-sharing tab is no longer readable; while
+   the server is reachable, this happens within the synchronization bound, as AC6 sets.
 2. The blocking expiration modal explains expiration and offers explicit authentication again; dismissing or
    bypassing the modal exposes no protected information. In-page navigation is unavailable
    while the modal is active. Existing-tab refresh and browser back/forward navigation follow
@@ -78,8 +78,7 @@ Server rejection alone cannot protect sensitive information already rendered, in
    protected Server Action encounters expiration convey equivalent expiration explanations and explicit recovery actions.
 5. The expiration modal is exposed programmatically so that assistive technology can announce and present it: when it opens, it is exposed as a modal dialog whose accessible name identifies it and whose accessible description carries the expiration explanation, the authenticate-again action is exposed as a control with an accessible name, and focus moves into the modal. Keyboard users can activate reauthentication with visible focus. While the expired state remains, protected background information is unavailable to keyboard interaction and is not exposed in the accessibility tree.
 6. While the server is reachable, every running sharing tab conceals protected content within the synchronization
-   bound of the deadline, and no
-   running tab enters the expired state before the server session ends. A running tab that reaches its locally known
+   bound of the deadline. No running tab enters the expired state before the server session ends. A running tab that reaches its locally known
    deadline may temporarily conceal protected content while it confirms with the server; that temporary concealment
    is not the expired state, and the tab restores its content if the server confirms the session is still valid.
 7. A resumed tab conceals protected content and confirms the session with the server as PREETS-SESSION-010 AC8 sets,

@@ -39,10 +39,12 @@ Reading a roster in one tab must remain compatible with working in a participant
 5. Logging out in any tab ends authenticated access for the shared session and logs out every tab sharing it; no other tab continues protected use under the logged-out session.
 6. Activity, continuation, warnings, expiration, and logout affect only the associated session. They do not renew, warn, expire, or log out a different session, including sessions for another resolved tenant or in another browser context.
 7. While sharing tabs run and the server is reachable, every other sharing tab reflects each of the following within
-   the synchronization bound, and no tab presents expiration while the server session remains valid:
+   the synchronization bound:
    - a renewed deadline, measured from the renewal response;
    - logout, measured from the server ending the session, with protected content concealed;
    - expiration, measured from the deadline, with protected content concealed.
+
+   No tab presents expiration while the server session remains valid.
 8. Except as AC9 allows, on resume, a tab past its locally known deadline conceals protected content at once and confirms the session with
    the server; it restores its content if the session was renewed in another tab and enters the expired state only if
    the session ended. A resumed tab whose locally known deadline has not passed confirms the session with the server

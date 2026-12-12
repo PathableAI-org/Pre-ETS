@@ -2,6 +2,8 @@
 id: PREETS-SESSION-001
 classifications:
   - Functional
+dependencies:
+  - PREETS-INFRA-001
 ---
 
 # Authentication required by default

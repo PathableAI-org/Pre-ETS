@@ -77,8 +77,8 @@ A person reading without interacting needs an opportunity to keep working.
 6. When the warning is enabled, it opens in every running sharing tab within the synchronization bound of the moment
    the deadline is the warning lead away, and a successful Continue dismisses it in every other sharing tab within
    the synchronization bound of the renewal response.
-7. On resume, a tab checks its locally known deadline and warning lead and confirms the session with the server
-   before acting on them, by the same rule PREETS-SESSION-010 AC8 sets for a resumed tab and its deadline.
+7. On resume, a tab applies to the warning the same local-check-then-confirm rule that PREETS-SESSION-010 AC8 sets
+   for a resumed tab and its deadline.
 
 ## Open questions
 
