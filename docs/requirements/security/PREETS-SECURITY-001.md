@@ -19,11 +19,12 @@ and resolved values are never part of tenant configuration.
 ## Rationale
 
 Returning complete parsed configuration is compatible with confidentiality only if the configuration contains no
-credentials or secret key material. Server-only secret resolution must remain outside this configuration.
+credentials or secret key material. Server-only secret resolution must remain outside this configuration. Each secret a capability depends on is one more
+value to resolve and protect, so the design prefers capabilities that need no secret.
 
 ## Sources
 
-- Decision: Maintainer approval on 2026-10-03 authorizes this security invariant. Maintainer approval of the review
+- Decision: Maintainer approval on 2026-10-03 authorizes recording this security invariant. Maintainer approval of the review
   refinements the same day accepts the non-secret configuration invariant as a prerequisite for shipping full
   diagnostic disclosure.
 - Decision: Maintainer direction on 2026-12-08 retires PREETS-TENANT-006, so this requirement no longer constrains a

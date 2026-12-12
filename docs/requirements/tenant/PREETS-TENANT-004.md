@@ -17,8 +17,7 @@ selected configuration file does not exist, the request must receive HTTP 500 In
 configuration.
 
 System configuration that fails to parse prevents the server from starting. When the system configuration parses and
-a request has selected an alias, a configuration directory that does not exist, is not a directory, or cannot be read
-produces HTTP 500 in either mode. A host-mode request whose host selects no
+a request has selected an alias, a configuration directory that is not usable produces HTTP 500 in either mode. A host-mode request whose host selects no
 alias is a tenant not found under PREETS-TENANT-005 even while the directory is unusable. When the directory is
 usable, a missing host-mode tenant file is treated like a tenant not found: ordinary HTTP 404 without fallback. A
 missing static-mode selected file, and an unreadable or malformed selected tenant file in either mode, produce HTTP
@@ -73,8 +72,8 @@ request. A request that mixed two versions of a configuration could act on setti
 
 1. For two selected aliases with distinct configuration files, consumers receive their corresponding parsed values,
    including across interleaved requests, without substitution of another tenant's configuration.
-2. The system configuration names the configuration directory in every resolution mode. System configuration that
-   fails to parse prevents the server from starting. When the system configuration parses and an alias is selected, a
+2. System configuration that names no configuration directory fails to parse, in every resolution mode. System
+   configuration that fails to parse prevents the server from starting. When the system configuration parses and an alias is selected, a
    configuration directory that is not usable produces actual HTTP 500 without fallback, in both modes. A host-mode host that selects no alias follows
    PREETS-TENANT-005 instead.
 3. In static mode, an existing usable tenant file for the static alias supplies its parsed configuration.

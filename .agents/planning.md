@@ -200,11 +200,13 @@ which owns what a test seam is and the rules for one. This section is the one li
 operations expectation or spec never names a seam from it; [PREETS-INFRA-001](../docs/requirements/infrastructure/PREETS-INFRA-001.md)
 blocks every seam on it at production ingress while any remains.
 
-- **Path prefix:** every test seam is a frontend route under `/_test`, and production ingress blocks the whole prefix.
-  A test seam anywhere else needs the person's decision before it is added.
+- **Path prefix:** the test seam path prefix is `/_test`. Every test seam is a frontend route under it, and
+  PREETS-INFRA-001 blocks the whole prefix at production ingress. A test seam outside the prefix, or a change to the
+  prefix, would change what PREETS-INFRA-001 covers, so it needs the person's decision first.
 - **Adding and removing:** the delivery issue that adds a test seam adds its row below with the removal condition it
   states. The change that removes a seam removes its row and moves the evidence that used it to the production path.
-  When the last row goes, raise the retirement of PREETS-INFRA-001 with the person.
+  PREETS-SESSION-001 exempts every route under the prefix from authentication and relies on PREETS-INFRA-001 to block
+  it, so when the last row goes, raise retiring PREETS-INFRA-001 with the person together with that exemption.
 
 | Test seam                                                                               | What a test observes or sets up through it                                                                                                                               | Removal condition                                                                                                                               |
 | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
