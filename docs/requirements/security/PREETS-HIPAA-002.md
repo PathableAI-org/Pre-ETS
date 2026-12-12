@@ -16,7 +16,7 @@ Access to ePHI must be restricted to authorized people and programs with verifie
 
 ## Rationale
 
-HIPAA's access control standard requires allowing access to ePHI only to authorized people and programs, with unique user identification for identifying and tracking each user, and its person or entity authentication standard requires procedures that verify that whoever seeks access is the one claimed. This contract meets those standards in software. Under the product's assumption that its data is ePHI, a failure exposes or changes a participant's protected information for someone without the right to it, or leaves an auditor unable to tell which person accessed or changed a record.
+HIPAA's access control standard requires allowing access to ePHI only to authorized people and programs, with unique user identification for identifying and tracking each user, and its person or entity authentication standard requires procedures that verify that whoever seeks access is the one claimed. This contract states the software outcomes the product chose to serve those standards. Under the product's assumption that its data is ePHI, a failure exposes or changes a participant's protected information for someone without the right to it, or leaves an auditor unable to tell which person accessed or changed a record.
 
 ## Sources
 
@@ -31,7 +31,11 @@ HIPAA's access control standard requires allowing access to ePHI only to authori
 
 ## Open questions
 
-The approved access-rights policy includes the owner-only ordinary access that [PREETS-ONSITE-005](../on-site-job-coaching/PREETS-ONSITE-005.md) defines. It does not yet decide role grants, revocation propagation, privileged support access, or authentication assurance.
+The approved access-rights policy does not yet decide role grants, revocation propagation, privileged support access, or authentication assurance.
+
+## Related requirements
+
+- The approved access-rights policy includes the owner-only ordinary access that [PREETS-ONSITE-005](../on-site-job-coaching/PREETS-ONSITE-005.md) defines.
 
 ## Verification Plan
 
