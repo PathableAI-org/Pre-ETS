@@ -73,7 +73,7 @@ Some lists add a reviewer without setting a floor: the security paths, the UI pa
 profile `.agents/orchestration.yml`, the orchestrate skill (`.agents/skills/orchestrate/` and
 its `.claude/skills/orchestrate` link), `.agents/agent-rules.md`, the classifier and task checks (`scripts/risk.ts`,
 `scripts/risk/`, `scripts/task-checks.ts`, `scripts/task-checks/`, `scripts/classify.ts`, `scripts/check-task.ts`,
-`scripts/git-access.ts`), `.claude/settings.json`, the pre-commit hook in `.husky/`, and the CI workflows in
+`scripts/git-access.ts`), the merge-command hook in `scripts/claude/`, `.claude/settings.json`, the pre-commit hook in `.husky/`, and the CI workflows in
 `.github/workflows/`. A change to a guardrail reaches every later task, so it adds the architecture reviewer, as
 [Required reviewers](#required-reviewers) lists.
 
@@ -169,9 +169,12 @@ the same approval.
 
 An agent merges a pull request only when a person has approved it and explicitly asked for the merge. Passing checks
 and Copilot comments do not approve a pull request. `main` merges through GitHub's merge queue: merging adds the pull
-request to the queue, which squash-merges it once `CI result` passes on the merge group. An agent enqueues it with the
-`merge-async` route in [Working without GraphQL](working-without-graphql.md).
-`gh pr merge --squash` also enqueues it where GraphQL works.
+request to the queue, which squash-merges it once `CI result` passes on the merge group. An agent enqueues it with exactly
+`gh api -X PUT repos/PathableAI-org/Pre-ETS/pulls/<number>/merge-async -f merge_action=merge_queue`: the settings in
+`.claude/settings.json` allow that request without a prompt and a hook, `scripts/claude/merge-command-hook.ts`, denies
+any other form of it. The request takes no head SHA, so check immediately before it that the pull request's head on
+GitHub is the approved head. See [Working without GraphQL](working-without-graphql.md) for the result route.
+`gh pr merge --squash` also enqueues it where GraphQL works, and still prompts.
 
 The repository squash-merges with the pull request title as the commit subject and a blank body. The title is the
 durable history. Put the rationale in the specification, plan, and evidence files. Two repository settings are
