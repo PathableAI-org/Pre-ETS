@@ -15,6 +15,11 @@
 // explicit `allow` decision. It never allows a compound command, even one whose only `gh api -X PUT` call is the
 // exact form, because an allow covers every part of the command; such a command gets no decision and the permission
 // rules decide.
+//
+// A Bash command that mentions `merge-async` anywhere, in any letter case, and that the hook neither allows nor
+// denies gets an explicit `ask` decision. It names the exact form and says any other merge-queue or merge-async
+// request needs a person. A compound command whose only merge-async call is the exact form is not asked about: it
+// gets no decision, as above.
 // See docs/engineering/git-workflow.md#merge-timing.
 
 import { readFileSync } from "node:fs"
@@ -62,6 +67,10 @@ export interface Payload {
   readonly tool_name?: string
 }
 
+/** The reason the hook gives with its ask decision. */
+export const QUEUE_ASK_REASON =
+  `This command mentions merge-async, and the only merge-queue request an agent may run without a person is exactly ${QUEUE_COMMAND} and nothing else. Any other merge-queue or merge-async request needs a person.`
+
 /** The hook's stdout for a PreToolUse payload, or `undefined` to leave the decision to the permission rules. */
 export function hookOutput(payload: Payload | undefined) {
   if (payload?.tool_name !== "Bash") return undefined
@@ -69,6 +78,9 @@ export function hookOutput(payload: Payload | undefined) {
   const reason = typeof command === "string" ? mergeCommandDenial(command) : undefined
   if (reason !== undefined) return decision("deny", reason)
   if (isExactQueueCommand(command)) return decision("allow", QUEUE_ALLOW_REASON)
+  if (typeof command === "string" && /merge-async/i.test(command) && !onlyExactCalls(command)) {
+    return decision("ask", QUEUE_ASK_REASON)
+  }
   return undefined
 }
 
@@ -94,7 +106,7 @@ export function mergeCommandDenial(command: string): string | undefined {
   return undefined
 }
 
-function decision(permissionDecision: "allow" | "deny", permissionDecisionReason: string) {
+function decision(permissionDecision: "allow" | "ask" | "deny", permissionDecisionReason: string) {
   return {
     hookSpecificOutput: {
       hookEventName: "PreToolUse",
@@ -114,6 +126,18 @@ function main(): void {
   }
   const output = hookOutput(payload)
   if (output) process.stdout.write(`${JSON.stringify(output)}\n`)
+}
+
+/** Whether every `merge-async` mention in the command is part of an exact queue call that the hook already accepts. */
+function onlyExactCalls(command: string): boolean {
+  const prefix = PREFIX.toLowerCase()
+  const lower = command.toLowerCase()
+  let exact = 0
+  for (let at = lower.indexOf(prefix); at !== -1; at = lower.indexOf(prefix, at + 1)) {
+    const rest = command.slice(at)
+    if (STARTS.test(command.slice(0, at)) && QUEUE_STRICT.test(rest)) exact++
+  }
+  return exact > 0 && (lower.match(/merge-async/g) ?? []).length === exact
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) main()

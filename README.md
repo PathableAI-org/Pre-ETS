@@ -320,9 +320,14 @@ must name an exported type.
 [`.claude/settings.json`](.claude/settings.json) enforces part of the agent guidance for
 every Claude Code session. It denies force pushes, `git reset --hard`,
 `gh stack modify`, interactive `gh stack submit`, environment dumps, and reads of
-`.env` files other than `.env.example`. It prompts before merges and auto-merge,
-unstacking, remote branch deletion, and edits to check configuration and to the
-settings file. Routine
+`.env` files other than `.env.example`, and GitHub auto-merge routes. It allows
+without a prompt only the exact merge-queue request
+`gh api -X PUT repos/PathableAI-org/Pre-ETS/pulls/<number>/merge-async -f merge_action=merge_queue`.
+A PreToolUse hook, `scripts/claude/merge-command-hook.ts`, denies other forms of
+that request, asks for any other command that mentions `merge-async`, and
+allows the exact form. It prompts before other merges (`gh pr merge`, the direct
+merge endpoint), unstacking, remote branch deletion, and edits to check
+configuration and to the settings file. Routine
 read-only and check commands run without a prompt. Rules match command text,
 so they stop the usual form of a command and are not a security boundary; the
 written guidance still governs. It also enables the `pathable-engineering` plugin from the

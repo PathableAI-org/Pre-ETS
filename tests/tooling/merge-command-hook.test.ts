@@ -10,6 +10,7 @@ import {
   mergeCommandDenial,
   QUEUE_ALLOW_REASON,
   QUEUE_ALLOW_RULE,
+  QUEUE_ASK_REASON,
   QUEUE_COMMAND
 } from "../../scripts/claude/merge-command-hook.ts"
 
@@ -119,13 +120,9 @@ void describe("merge-queue hook", () => {
     assert.equal(hookOutput({ tool_input: { command: QUEUE }, tool_name: "Edit" }), undefined)
   })
 
-  void it("leaves polling, direct merges and other repositories to the permission rules", () => {
+  void it("leaves a direct merge and other commands to the permission rules", () => {
     for (
       const command of [
-        "gh api repos/PathableAI-org/Pre-ETS/pulls/1042/merge-async/0f1e2d3c-aaaa-bbbb-cccc-000000000000",
-        "gh api -X GET repos/PathableAI-org/Pre-ETS/pulls/1042/merge-async/abc",
-        "gh api -X PUT repos/someone-else/Pre-ETS/pulls/1/merge-async -f merge_action=merge_queue",
-        "gh api -X PUT repos/PathableAI-org/styles/pulls/1/merge-async -f merge_action=merge_queue",
         DIRECT,
         "git status"
       ]
@@ -240,5 +237,72 @@ void describe("merge-queue hook", () => {
     const unreadable = spawnSync(process.execPath, [hookPath], { encoding: "utf8", input: "not json" })
     assert.equal(unreadable.status, 0)
     assert.equal(unreadable.stdout, "")
+  })
+})
+
+void describe("merge-queue hook asks about other merge-async commands", () => {
+  void it("asks about gh api -X PUT repos/{owner}/{repo}/pulls/12/merge-async -f merge_action=direct_merge", () => {
+    const command = "gh api -X PUT repos/{owner}/{repo}/pulls/12/merge-async -f merge_action=direct_merge"
+    assert.equal(denies(command), false)
+    assert.equal(decide(command), "ask")
+    assert.equal(mergeCommandDenial(command), undefined)
+  })
+
+  void it("asks about gh api -X PUT repos/{owner}/{repo}/pulls/12/merge-async --input -", () => {
+    const command = "gh api -X PUT repos/{owner}/{repo}/pulls/12/merge-async --input -"
+    assert.equal(denies(command), false)
+    assert.equal(decide(command), "ask")
+    assert.equal(mergeCommandDenial(command), undefined)
+  })
+
+  void it("asks about gh api --method PUT repos/PathableAI-org/Pre-ETS/pulls/12/merge-async -f merge_action=direct_merge", () => {
+    const command = "gh api --method PUT repos/PathableAI-org/Pre-ETS/pulls/12/merge-async -f merge_action=direct_merge"
+    assert.equal(denies(command), false)
+    assert.equal(decide(command), "ask")
+    assert.equal(mergeCommandDenial(command), undefined)
+  })
+
+  void it("asks about gh api repos/PathableAI-org/Pre-ETS/pulls/12/merge-async -X PUT -f merge_action=direct_merge", () => {
+    const command = "gh api repos/PathableAI-org/Pre-ETS/pulls/12/merge-async -X PUT -f merge_action=direct_merge"
+    assert.equal(denies(command), false)
+    assert.equal(decide(command), "ask")
+    assert.equal(mergeCommandDenial(command), undefined)
+  })
+
+  void it("asks about gh api -XPUT repos/PathableAI-org/Pre-ETS/pulls/12/merge-async -f merge_action=merge_queue", () => {
+    const command = "gh api -XPUT repos/PathableAI-org/Pre-ETS/pulls/12/merge-async -f merge_action=merge_queue"
+    assert.equal(denies(command), false)
+    assert.equal(decide(command), "ask")
+    assert.equal(mergeCommandDenial(command), undefined)
+  })
+
+  void it("asks about gh api -X PUT /repos/PathableAI-org/Pre-ETS/pulls/12/merge-async -f merge_action=merge_queue", () => {
+    const command = "gh api -X PUT /repos/PathableAI-org/Pre-ETS/pulls/12/merge-async -f merge_action=merge_queue"
+    assert.equal(denies(command), false)
+    assert.equal(decide(command), "ask")
+    assert.equal(mergeCommandDenial(command), undefined)
+  })
+
+  void it("asks about gh api -X PUT repos/PathableAI-org/styles/pulls/12/merge-async -f merge_action=merge_queue", () => {
+    const command = "gh api -X PUT repos/PathableAI-org/styles/pulls/12/merge-async -f merge_action=merge_queue"
+    assert.equal(denies(command), false)
+    assert.equal(decide(command), "ask")
+    assert.equal(mergeCommandDenial(command), undefined)
+  })
+
+  void it("asks about polling and names the exact form", () => {
+    const command = "gh api repos/PathableAI-org/Pre-ETS/pulls/12/merge-async/abc"
+    assert.equal(decide(command), "ask")
+    assert.equal(
+      hookOutput({ tool_input: { command }, tool_name: "Bash" })?.hookSpecificOutput.permissionDecisionReason,
+      QUEUE_ASK_REASON
+    )
+    assert.equal(QUEUE_ASK_REASON.includes(QUEUE_COMMAND), true)
+  })
+
+  void it("still gives an exact call inside a compound command no decision", () => {
+    for (const command of [`${QUEUE} | cat`, `${QUEUE} && git status`]) {
+      assert.equal(decide(command), undefined, command)
+    }
   })
 })

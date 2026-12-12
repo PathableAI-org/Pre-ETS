@@ -28,7 +28,7 @@ not yet been run from a cloud session: confirm it on first use, then mark it ver
 **Merge.** The merge routes need the same approval as [Merge timing](git-workflow.md#merge-timing). `merge-async` on a stacked pull
 request merges it and every open layer below it. `main` uses the merge queue. The agent route is exactly
 `gh api -X PUT repos/PathableAI-org/Pre-ETS/pulls/<number>/merge-async -f merge_action=merge_queue`, written with the
-literal owner and repo because the allow rule and the hook match that text; the expected `status` is `enqueued`. Then
+literal owner and repo; the expected `status` is `enqueued`. Then
 read the result route. Do not use `direct_merge` on `main`. The response's `status` is `merged`, `enqueued`, `failed`
 (with `details.message`), or `pending`. Read the result route again later for a pending merge rather than polling in a
-loop. The repository allows squash merges only. Project settings allow only that exact request without a prompt, deny the auto-merge routes and prompt before every other merge route.
+loop. The repository allows squash merges only. What the settings and hook allow, deny or prompt for is in [Claude Code guardrails](../../README.md#claude-code-guardrails).

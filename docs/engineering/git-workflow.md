@@ -170,11 +170,11 @@ the same approval.
 An agent merges a pull request only when a person has approved it and explicitly asked for the merge. Passing checks
 and Copilot comments do not approve a pull request. `main` merges through GitHub's merge queue: merging adds the pull
 request to the queue, which squash-merges it once `CI result` passes on the merge group. An agent enqueues it with exactly
-`gh api -X PUT repos/PathableAI-org/Pre-ETS/pulls/<number>/merge-async -f merge_action=merge_queue`: the settings in
-`.claude/settings.json` allow that request without a prompt and a hook, `scripts/claude/merge-command-hook.ts`, denies
-any other form of it. The request takes no head SHA, so check immediately before it that the pull request's head on
-GitHub is the approved head. See [Working without GraphQL](working-without-graphql.md) for the result route.
-`gh pr merge --squash` also enqueues it where GraphQL works, and still prompts.
+`gh api -X PUT repos/PathableAI-org/Pre-ETS/pulls/<number>/merge-async -f merge_action=merge_queue`; what the settings
+and hook allow, deny or prompt for is in [Claude Code guardrails](../../README.md#claude-code-guardrails). The request
+takes no head SHA, so check immediately before it that the pull request's head on GitHub is the approved head. See
+[Working without GraphQL](working-without-graphql.md) for the result route. `gh pr merge --squash` also enqueues it
+where GraphQL works.
 
 The repository squash-merges with the pull request title as the commit subject and a blank body. The title is the
 durable history. Put the rationale in the specification, plan, and evidence files. Two repository settings are
