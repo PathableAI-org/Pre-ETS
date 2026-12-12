@@ -60,6 +60,9 @@ accessibility, and provider freshness retain their distinct evidence needs. Manu
 execution inventories were removed; no executed results were available to migrate. Deprecated contracts retain
 historical verification notes rather than implying active verification obligations.
 
+_Since then:_ INFRA-001's plan names evidence categories rather than tools, and it covers every route under the test
+seam path prefix instead of naming one route (PR #700).
+
 ## Remaining decisions
 
 Diagnostic access under default session authentication, session defaults and live policy changes, synchronization

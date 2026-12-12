@@ -200,8 +200,8 @@ warning.
 The warning lead used when a tenant configuration sets none. PREETS-SESSION-011 sets its value and when it applies.
 
 **Deadline**:
-The moment on the shared clock at which a session expires unless a renewal moves it. The session requirements also
-call it the **idle deadline**.
+The moment on the shared clock at which a session expires unless a renewal moves it. Some requirements also call it
+the **idle deadline**.
 _Avoid_: Expiry time, expiration
 
 **Renewal**:
@@ -301,7 +301,11 @@ PHI in electronic form.
 **Test seam**:
 A route, switch, hook or fixture endpoint in shipped code that exists only so a test can observe or set up something,
 while no production path shows the same fact, as the `pathable-engineering` plugin's `plan-verification` skill defines
-it in its `test-seams.md` reference.
+it in its `test-seams.md` reference. The planning file's Test seams section lists the open ones.
+
+**Test seam path prefix**:
+The path prefix under which every test seam is a route, as the planning file's Test seams section sets it. Production
+ingress blocks every path under it (PREETS-INFRA-001).
 
 ## Approved policies
 
