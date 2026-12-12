@@ -33,7 +33,7 @@ Participant-association correction and coach reassignment are not settled. Save,
 
 ## Verification Plan
 
-Application and browser Gherkin/BDD evidence demonstrates reopening and updating the same non-deleted record’s times and optional narratives, including after end capture, without submission, approval, signatures, or locking. The evidence depends on the save, conflict, and failure contracts, which are undecided; participant correction and coach reassignment remain outside this claim.
+Application and browser Gherkin/BDD evidence demonstrates reopening and updating the same non-deleted record’s times and optional narratives, including after end capture, without submission, approval, signatures, or locking. The claim is bounded by the save, conflict, and failure contracts in Open questions; participant correction and coach reassignment remain outside this claim.
 
 Unresolved verification conditions follow the Open questions and shared context.
 

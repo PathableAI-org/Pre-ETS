@@ -31,7 +31,7 @@ Participant source and association interaction are unresolved; multiple particip
 
 ## Verification Plan
 
-Application Gherkin/BDD evidence demonstrates participant-associated creation, automatic capture of the authenticated coach and current start time, and creation without an end time or narratives. The evidence depends on the participant-source and association decisions, which are unresolved; it does not establish participant-management integration beyond the selected scope.
+Application Gherkin/BDD evidence demonstrates participant-associated creation, automatic capture of the authenticated coach and current start time, and creation without an end time or narratives. The claim is bounded by the participant-source and association decisions in Open questions; it does not establish participant-management integration beyond the selected scope.
 
 Unresolved verification conditions follow the Open questions and shared context.
 

@@ -18,9 +18,7 @@ when connectivity counts as restored, follows the thresholds and failure scope t
 
 This requirement covers, for server-dependent data-input forms: detecting connectivity failure and recovery while
 such a form is in use, disabling and re-enabling its inputs, and keeping automatic connection checks from renewing the
-idle deadline. It does not define an offline browser-expiration policy, or how idle warnings, expiration and the
-concealment of protected content behave in browser tabs while the server is unreachable.
-Server-authoritative expiration under the session requirements continues to apply throughout failure and recovery.
+idle deadline. Server-authoritative expiration under the session requirements continues to apply throughout failure and recovery.
 
 ## Rationale
 
@@ -55,6 +53,12 @@ requests are the connection checks of criterion 5. Its route, response contract,
 mechanism remain design decisions; successful communication alone does not establish persistence availability.
 
 ## Open questions
+
+[PREETS-SESSION-010](../session/PREETS-SESSION-010.md) and [PREETS-SESSION-012](../session/PREETS-SESSION-012.md)
+leave server-unreachable behavior to a separate heartbeat/connection-loss requirement. This requirement does not
+define how idle warnings, browser-side expiration at a local deadline or on resume, and the concealment of protected
+content behave while the server is unreachable, or an offline browser-expiration policy; which requirement owns that
+behavior is undecided.
 
 Polling interval, timeout and failure/recovery thresholds; initial connectivity-check behavior; which service
 failures count as connectivity failures; pending-write handling and the treatment of unsaved values; the scope
