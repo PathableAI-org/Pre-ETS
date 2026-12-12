@@ -1,5 +1,10 @@
 # Requirements migration record
 
+> **Historical record.** This file records two completed migrations as they stood when they merged. It is not
+> maintained and is not an index: the filesystem is the authoritative index, and each requirement file holds its
+> current contract. Notes marked _Since then_ correct statements that later changes made wrong; the rest is left as
+> it was written.
+
 This migration is the second PR in the governance stack, targeting `codex/requirements-governance` (PR #179).
 It moves contracts into the conventions established there without changing their behavioral statements,
 acceptance criteria, approved design constraints, or unresolved product decisions.
@@ -17,6 +22,9 @@ All 22 IDs remain, including 20 active contracts and two previously superseded h
 This table records the completed migration, not an ongoing requirement index. Former containers remain as
 non-normative historical Git pointers; no requirement history is permanently deleted. Git/PR history governs
 acceptance: PREETS-INFRA-002 entered main through PR #113, despite its former `proposed` field.
+
+_Since then:_ PREETS-TENANT-006 was retired on 2026-12-08 (PR #654) and PREETS-INFRA-002 on 2026-12-11 (PR #678).
+Both now live under `deprecated/`, so 18 of these 22 IDs are active contracts.
 
 ## Content and relationships
 
@@ -38,6 +46,10 @@ Maintainer direction during migration explicitly authorized preserving current o
 that sources establish no additional operational obligation, and deferring new observability decisions to a
 future requirements PR. Each active contract records that scope; TENANT-006 retains its existing diagnostic
 observability obligation. No new monitoring mechanism or failure distinction was invented.
+
+_Since then:_ the operator obligations the Observability sections held moved into operations expectations (PR #673),
+and a requirement no longer has an Observability section, as the [guide's Operator needs section](README.md#operator-needs)
+describes. TENANT-006 is retired.
 
 Verification plans now express expected externally meaningful evidence, claims, conditions, and limitations.
 Internal service/property strategies and procedural commands are retained in pre-migration Git history rather

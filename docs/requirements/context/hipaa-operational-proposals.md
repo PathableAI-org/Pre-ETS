@@ -10,7 +10,7 @@ These source and scope notes preserve PREETS-HIPAA-001, -009, -010, and -013 and
 
 ### Deferred scope and sources
 
-The risk-management program, mitigation accountability, residual-risk authority, and periodic technical/nontechnical evaluations are deferred. Their review cadences and evidence requirements are not software acceptance conditions in this PR.
+The risk-management program, mitigation accountability, residual-risk authority, and periodic technical/nontechnical evaluations are deferred. Their review cadences and evidence requirements are not software acceptance conditions.
 
 - Source: [45 CFR 164.308(a)(1), (2), (8)](https://www.ecfr.gov/current/title-45/section-164.308). Reviewed 2026-10-09; applicability follows the linked HIPAA scope.
 - Scope decision: Maintainer direction (2026-10-10) defers operational requirements from PR #129. This ID is retained for continuity; its operational obligation and acceptance criteria require separate review. No software acceptance criteria or verification claim is introduced by this entry.
