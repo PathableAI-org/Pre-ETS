@@ -73,11 +73,26 @@ dependencies:
 ```
 
 This example illustrates syntax, not a decision to establish a dependency. Keep substantive content in Markdown:
-a human-readable title, description of the expected contract, rationale, sources, acceptance criteria,
-and Verification Plan. Optional open questions, owner, explicitly approved design constraints,
-and design or historical replacement references may clarify the contract. Preserve approved design choices;
-do not infer constraints from incidental code. Do not duplicate Git-derived information in metadata.
-Acceptance criteria need no independent stable IDs; the requirement is the durable traceability unit.
+a human-readable title, Description, Rationale, Sources, Acceptance criteria and Verification Plan, each holding
+what the `formal-specs` plugin's `requirement-writing` skill sets out in its format. Do not duplicate Git-derived
+information in metadata. Acceptance criteria need no independent stable IDs; the requirement is the durable
+traceability unit.
+
+A requirement may add only these optional sections:
+
+- **Owner / responsible boundary:** the role or boundary responsible for the contract, under the title.
+- **Design constraints:** a design choice a person explicitly approved, saying so. Preserve approved design choices;
+  do not infer constraints from incidental code.
+- **Open questions:** unresolved decisions or source conflicts.
+- **Related requirements:** links to related contracts that are not hard prerequisites, including the retired
+  requirement this one replaces.
+- **Shared context:** a link to the [`context/`](context/) file whose source and scope qualifications apply.
+
+A requirement has no Delivery references or Implementation dependencies section: delivery plans and issues own their
+links to requirements, and implementation sequencing belongs to [delivery planning](../delivery/README.md). It has no
+Observability section either, as [Operator needs](#operator-needs) says. A retired requirement in `deprecated/` adds
+its deprecation reason and replacements, and keeps its historical content, as [Authority and history](#authority-and-history)
+says.
 
 Classifications describe the nature of the obligation and may include Functional, Security, Regulatory,
 Contractual, and Product. Sources describe its origin and belong in the body, separately from classifications.
@@ -86,6 +101,22 @@ discovery, and internal decisions are legitimate attributable sources. Naming HI
 do not demand detailed CFR citations or legal interpretation documents. Distinguish direct regulatory duties
 from product decisions informed by regulation and client practices that are not necessarily legal obligations.
 Never invent legal authority, source approval, or attribution.
+
+## Writing rules
+
+Write and review each requirement with the `formal-specs` plugin's `requirement-writing` skill, which owns the writing
+rules and the review checklist. These three of them apply to every Pre-ETS requirement:
+
+- **No test seams.** A requirement never names a [test seam](../../GLOSSARY.md), its path or its switch, as the
+  `pathable-engineering` plugin's `plan-verification` skill defines one in its `test-seams.md` reference. A criterion
+  names the outcome; the seam is only how a test reaches it for now.
+- **No implementation.** A requirement names no tables, endpoints, libraries, metric or setting names, or test steps.
+  The one exception is a design constraint a person explicitly approved, under Design constraints.
+- **Rule patterns.** Write and review the Description and each acceptance criterion with the `formal-specs` plugin's
+  `rule-writing` skill. Criteria stay outcome statements: apply its checks, not its "must" and "only" keywords. A
+  criterion embeds no threshold value or unnamed condition: name each as a term and record it in the
+  [glossary](../../GLOSSARY.md). A criterion with several conditions lists them under "the following" with a threshold,
+  such as any, all or exactly one.
 
 ## Public-source attribution
 
@@ -175,8 +206,8 @@ a clear contract.
 Existing contracts have been migrated to ID-named files. The former area containers retain historical Git
 pointers only and define no active contracts. `context/` holds shared source/scope qualifications, not independent
 requirements; exclude it alongside templates and governance documents from active-contract discovery.
-See the [migration record](migration-plan.md) for preserved IDs, verification-plan changes, and remaining
-product decisions. New operational observability obligations were deliberately excluded from this migration
+The [migration record](migration-plan.md) is a historical record of that completed migration: its preserved IDs,
+verification-plan changes, and the product decisions that remained open then. It is not maintained. New operational observability obligations were deliberately excluded from this migration
 by maintainer direction. The Observability sections it kept have since been removed, and the operator obligations
 they held moved into operations expectations, as [Operator needs](#operator-needs) describes.
 

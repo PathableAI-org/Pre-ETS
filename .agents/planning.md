@@ -120,8 +120,8 @@ propose
 
 ## Requirements
 
-The `requirements` plugin's skills read this section. The [requirements guide](../docs/requirements/README.md) owns
-each rule it points to:
+The `formal-specs` plugin's `requirement-writing` skill reads this section. The
+[requirements guide](../docs/requirements/README.md) owns each rule it points to:
 
 - **Root, layout and IDs:** `docs/requirements/`, IDs `PREETS-AREA-NNN`:
   [organization and discovery](../docs/requirements/README.md#organization-and-discovery).
@@ -130,6 +130,8 @@ each rule it points to:
 - **Retired:** `docs/requirements/deprecated/`: [authority and history](../docs/requirements/README.md#authority-and-history).
 - **Evidence:** [evidence ownership and traceability](../docs/requirements/README.md#evidence-ownership-and-traceability).
 - **Operator needs:** [operator needs](../docs/requirements/README.md#operator-needs).
+- **Extra rules:** [writing rules](../docs/requirements/README.md#writing-rules) and the allowed optional sections in
+  [requirement format](../docs/requirements/README.md#requirement-format).
 
 ## Operations
 
