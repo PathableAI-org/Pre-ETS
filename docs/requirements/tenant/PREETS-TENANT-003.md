@@ -9,7 +9,9 @@ dependencies:
 
 # Select the tenant for tenant-dependent frontend requests
 
-**Owner / responsible boundary:** Frontend request tenant context
+## Owner / responsible boundary
+
+Frontend request tenant context
 
 ## Description
 

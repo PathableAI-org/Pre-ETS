@@ -6,7 +6,9 @@ classifications:
 
 # Exclude secret material from tenant configuration
 
-**Owner / responsible boundary:** Tenant configuration producers and frontend configuration contract
+## Owner / responsible boundary
+
+Tenant configuration producers and frontend configuration contract
 
 ## Description
 

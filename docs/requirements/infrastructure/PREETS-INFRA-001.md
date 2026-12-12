@@ -6,7 +6,9 @@ classifications:
 
 # Block test seams at production ingress
 
-**Owner / responsible boundary:** Production infrastructure ingress
+## Owner / responsible boundary
+
+Production infrastructure ingress
 
 ## Description
 

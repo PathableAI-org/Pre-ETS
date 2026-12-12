@@ -8,7 +8,9 @@ dependencies:
 
 # Retrieve the selected tenant configuration
 
-**Owner / responsible boundary:** Frontend tenant configuration retrieval
+## Owner / responsible boundary
+
+Frontend tenant configuration retrieval
 
 ## Description
 

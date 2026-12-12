@@ -6,7 +6,9 @@ classifications:
 
 # Keep production credentials and protected data out of tracked examples, fixtures, seed data and migrations
 
-**Owner / responsible boundary:** Repository-tracked examples, test fixtures, seed data and database migrations
+## Owner / responsible boundary
+
+Repository-tracked examples, test fixtures, seed data and database migrations
 
 ## Description
 

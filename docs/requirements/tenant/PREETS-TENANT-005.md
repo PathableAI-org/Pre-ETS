@@ -6,7 +6,9 @@ classifications:
 
 # Treat invalid host-based tenants as not found
 
-**Owner / responsible boundary:** Frontend HTTP and browser boundaries
+## Owner / responsible boundary
+
+Frontend HTTP and browser boundaries
 
 ## Description
 
