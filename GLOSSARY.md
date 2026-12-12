@@ -244,7 +244,7 @@ the user whose own record it is, as PREETS-ONSITE-005 limits access.
 
 **Server-dependent data-input form**:
 A form in a record-entry workflow that depends on communicating with the server, such as the service-record form.
-Requirement IDs `ONSITE` for those already allocated, `INPUT` for new ones.
+Requirement area `INPUT`, which keeps its earlier `ONSITE` IDs.
 
 **Connectivity failure**:
 A loss of a server-dependent data-input form's communication with the server while the form is in use. Which failures
