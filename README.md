@@ -492,8 +492,10 @@ BDD runs nightly at 06:17 UTC on `main` and can also be dispatched manually on a
 Shared install steps live in `.github/actions/setup-node-pnpm`.
 
 On pull requests, the jobs detect changed paths with `dorny/paths-filter` and skip expensive
-install/work when those paths are irrelevant. The named checks still run and report success
-when skipped, and `CI result` is the one required status check. Merge groups, pushes to `main`
+install/work when those paths are irrelevant. `CI / Quality`, `CI / Build` and `CI / Fallow`
+still run and report success when their work is skipped. `CI / Spec` is skipped as a whole job
+when its paths did not change. `CI result` counts both as passing and is the one required
+status check. Merge groups, pushes to `main`
 and `workflow_dispatch` always run the full work.
 
 **CI / BDD** installs Chromium, builds the frontend, and executes
@@ -507,14 +509,14 @@ CI uses the pinned Node and pnpm versions, a frozen lockfile, and pnpm store cac
 `HUSKY=0` skips local hook installation; CI invokes the full checks directly and
 never fixes files. Root formatting includes workflow YAML in `.github` and Markdown in `docs`.
 
-Fallow compares PRs against their base commit, pushes against the previous commit,
+Fallow compares PRs against their base commit, merge groups against the merge group's base commit, pushes against the previous commit,
 and manual runs against `HEAD^`. When no previous commit exists, the full-repository
 check still runs. Missing nonempty base references are errors. Audit warnings are
 advisory; failures and runtime errors fail the job.
 
-The `Main CI checks` repository ruleset must require **CI / Quality**,
-**CI / Build**, and **CI / Fallow**, plus an up-to-date branch,
-before merging into `main`. BDD checks are not required for merging.
+The `Main CI checks` repository ruleset must require the one check `CI result`
+(see [Checks](docs/engineering/git-workflow.md#checks)) before merging into `main`. The merge queue tests
+each pull request on the latest `main`. BDD checks are not required for merging.
 Organization rules continue to require pull requests and squash merges. GitHub
 automerge remains disabled.
 

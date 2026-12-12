@@ -169,9 +169,9 @@ the same approval.
 
 An agent merges a pull request only when a person has approved it and explicitly asked for the merge. Passing checks
 and Copilot comments do not approve a pull request. `main` merges through GitHub's merge queue: merging adds the pull
-request to the queue, which squash-merges it once `CI result` passes on the merge group. Enqueue it with
-`gh pr merge --squash`, or with the `merge-async` route in [Working without GraphQL](working-without-graphql.md)
-where GraphQL is blocked.
+request to the queue, which squash-merges it once `CI result` passes on the merge group. An agent enqueues it with the
+`merge-async` route in [Working without GraphQL](working-without-graphql.md), with `merge_action` `default`.
+`gh pr merge --squash` also enqueues it where GraphQL works.
 
 The repository squash-merges with the pull request title as the commit subject and a blank body. The title is the
 durable history. Put the rationale in the specification, plan, and evidence files. Two repository settings are
