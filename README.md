@@ -392,8 +392,8 @@ not remove exceptions just because their releases have aged. Keep the existing
 lockfile when updating dependencies and let pnpm regenerate it.
 
 The Renovate GitHub App must have access and merge permission for this repository.
-Renovate-managed automerge respects branch rules and does not require GitHub's
-repository auto-merge setting. Keep CI and required-check rules configured;
+Renovate's platform automerge needs the repository's "Allow auto-merge" setting
+turned on, and respects branch rules and the merge queue. Keep CI and required-check rules configured;
 Renovate's [automerge documentation](https://docs.renovatebot.com/key-concepts/automerge/)
 describes merge prerequisites and troubleshooting. The policy takes effect once
 `renovate.json` is merged into the default branch.
@@ -517,8 +517,9 @@ advisory; failures and runtime errors fail the job.
 The `Main CI checks` repository ruleset must require the one check `CI result`
 (see [Checks](docs/engineering/git-workflow.md#checks)) before merging into `main`. The merge queue tests
 each pull request on the latest `main`. BDD checks are not required for merging.
-Organization rules continue to require pull requests and squash merges. GitHub
-automerge remains disabled.
+Organization rules continue to require pull requests and squash merges. The
+repository allows GitHub auto-merge so Renovate can enqueue its own pull requests;
+agents never enable auto-merge.
 
 ## Agent skills
 
