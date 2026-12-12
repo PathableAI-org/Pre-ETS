@@ -8,10 +8,10 @@ classifications:
 
 ## Description
 
-The idle timeout of an authenticated user's session must be the tenant's configured idle timeout, or the default idle
-timeout if the tenant configuration omits it. A tenant's configured idle timeout must be a whole number of minutes from
-the minimum idle timeout through the maximum idle timeout inclusive. The expiration of a session must be enforced by
-the server independently of browser timers.
+The idle timeout of an authenticated user's session must be the idle timeout its tenant configuration set when the
+session was established or last renewed, or the default idle timeout if that configuration omitted it. A tenant's
+configured idle timeout must be a whole number of minutes from the minimum idle timeout through the maximum idle
+timeout inclusive. The expiration of a session must be enforced by the server independently of browser timers.
 
 - The minimum idle timeout must be 5 minutes.
 - The maximum idle timeout must be 30 minutes.

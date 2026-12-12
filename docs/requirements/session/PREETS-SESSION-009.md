@@ -11,11 +11,11 @@ classifications:
 An event must be considered qualifying activity if it is any of the following:
 
 - a deliberate authenticated application request, including fetching a page or submitting a form;
-- intentional interaction with a meaningful application input.
+- intentional interaction with a meaningful application input, including clicks, typing, and user-driven focus
+  changes.
 
-Qualifying activity must be communicated to the server so that it renews a still-valid session. Meaningful
-interaction includes clicks, typing, and user-driven focus changes. A session must not be renewed by any of the
-following:
+Qualifying activity must be communicated to the server so that it renews a still-valid session. A session must not be
+renewed by any of the following:
 
 - mouse movement;
 - automatic background traffic unrelated to qualifying activity.

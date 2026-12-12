@@ -10,8 +10,7 @@ dependencies:
 
 ## Description
 
-A protected resource may be accessed only by an authenticated user. A frontend application page, route handler or
-Server Action, including `/`, must be considered a protected resource if it is not explicitly designated public. A
+A protected frontend application page, route handler or Server Action, including `/`, may be accessed only by an authenticated user. A frontend application page, route handler or Server Action must be considered protected if it is not explicitly designated public. A
 new application resource must be considered a protected resource if it is not explicitly designated public.
 Backend/API expiration-response policy remains outside this contract.
 

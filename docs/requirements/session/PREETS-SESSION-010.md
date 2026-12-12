@@ -11,9 +11,14 @@ classifications:
 An application tab must share one application session and its idle state with every other application tab for the
 same resolved tenant within the same browser context. A newly opened tab must join the existing session if one exists.
 Qualifying activity in any tab must renew the session and synchronize relevant timeout state across every tab sharing
-it. A logout in any tab must log out every tab sharing that session. Every other running sharing tab must reflect a
-renewal, a logout and an expiration within the synchronization bound if the server is reachable. A tab must confirm
-the session with the server when it resumes.
+it. A logout in any tab must log out every tab sharing that session. Every running tab sharing a session must reflect
+each of the following within the synchronization bound, if the server is reachable:
+
+- a renewal made in another tab;
+- a logout made in another tab;
+- the session's expiration.
+
+A tab must confirm the session with the server when it resumes.
 
 - The synchronization bound must be 2 seconds.
 

@@ -8,12 +8,14 @@ classifications:
 
 ## Description
 
-A user's session must present all of the following to whichever container serves a request in it, without affinity
-to the container that established it:
+A request in a user's session must be answered with all of the following, whichever container serves it, without
+affinity to the container that established the session:
 
 - the same user and tenant;
 - the same deadline;
-- the same renewal, logout and expiration.
+- the same renewal;
+- the same logout;
+- the same expiration.
 
 Other requirements define the session contents needed by their behavior; this contract does not define a
 general-purpose application-value representation or capacity policy.

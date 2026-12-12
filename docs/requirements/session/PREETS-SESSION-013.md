@@ -9,13 +9,13 @@ classifications:
 ## Description
 
 Every sign-in without a valid application session must complete fresh authentication at the tenant's identity
-provider before establishing a new application session. This includes first-time visits, explicit
-modal/Server Action recovery, and automatic protected-page entry through a new tab, refresh, or browser
-back/forward navigation under PREETS-SESSION-004. An expired session must not be used for protected access. A valid
-application session may be reused without starting an independent sign-in. Fresh authentication may be confirmed
-only if its authentication time is bounded by the sign-in transaction's start and its callback, each widened by the
-freshness tolerance. A callback with missing or stale evidence must be denied. A tenant whose identity provider does
-not supply that evidence must be considered unsupported. Sign-in for an unsupported tenant must fail closed.
+provider before establishing a new application session. This includes first-time visits, explicit modal/Server Action
+recovery, and a fresh entry under PREETS-SESSION-004. An expired session must not be used for protected access. A
+valid application session may be reused without starting an independent sign-in. Fresh authentication may be
+confirmed only if its authentication time is bounded by the sign-in transaction's start and its callback, each widened
+by the freshness tolerance. A callback with missing or stale evidence must be denied. A tenant whose identity
+provider, or a broker in front of it, does not supply that evidence must be considered unsupported. Sign-in for an
+unsupported tenant must fail closed.
 
 - The freshness tolerance must be 30 seconds.
 

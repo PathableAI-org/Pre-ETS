@@ -106,6 +106,14 @@ How tenant resolution ends for one request: **resolved**, carrying its one tenan
 found**, when the request names no tenant, which looks like any missing page; or **configuration failure**, when a
 tenant is named but its configuration can't be used, which is a defect for the operators to fix.
 
+**Uncached request**:
+A request that finds no cached configuration for its selected tenant alias. PREETS-TENANT-004 sets which outcomes
+apply to it.
+
+**Unknown alias**:
+A tenant alias that has no tenant file in a usable configuration directory and no cached configuration.
+PREETS-TENANT-005 sets what a request for it receives.
+
 **Tenant-dependent behavior**:
 Anything a request does that needs its tenant, such as authenticated pages, sign-in and any
 data lookup, since the tenant decides which tenant's data is read. Behavior that needs no tenant, usually assets,
@@ -150,7 +158,7 @@ _Avoid_: Reauthentication
 
 **Unsupported tenant**:
 A tenant whose identity provider, or a broker in front of it, does not supply the evidence that confirms fresh
-authentication. Sign-in for it fails closed (PREETS-SESSION-013).
+authentication. PREETS-SESSION-013 sets what sign-in does for it.
 
 **Freshness tolerance**:
 The allowance for clock difference applied to both bounds of the authentication time when fresh authentication is
@@ -219,10 +227,8 @@ the request's tenant configuration.
 _Avoid_: Refresh, touch, keep-alive
 
 **Qualifying activity**:
-What renews a still-valid session when the server receives it: a deliberate authenticated application request, such
-as fetching a page or submitting a form, or intentional interaction with a meaningful application input, such as a
-click, typing or a user-driven focus change. Mouse movement and unrelated automatic background traffic are not
-qualifying activity. PREETS-SESSION-009 sets what counts.
+The user activity that renews a still-valid session once communicated to the server. PREETS-SESSION-009 sets what
+counts.
 
 **Activity communication window**:
 The period, measured from a session's most recent in-page activity communication from any of its tabs, within which
@@ -233,8 +239,8 @@ The longest a running tab sharing a session may take to reflect a renewal, logou
 elsewhere, or a resumed tab to conceal protected content. PREETS-SESSION-010 sets its value.
 
 **Fresh entry**:
-A request for a protected page from a new tab, an existing-tab refresh or browser back/forward navigation. Without a
-valid session it starts sign-in directly rather than showing expiration (PREETS-SESSION-004).
+An entry to a protected page through a new tab, an existing-tab refresh or browser back/forward navigation.
+PREETS-SESSION-004 sets what it does without a valid session.
 
 **Resume**:
 A browser tab becoming visible, being unfrozen or being restored from the back/forward cache.

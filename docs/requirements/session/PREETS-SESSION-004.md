@@ -10,7 +10,7 @@ classifications:
 
 A request for a protected page that carries no application session must automatically start the resolved tenant's
 OIDC authentication flow. A fresh entry without a valid session must start that flow directly, including if the
-previous session expired. A request for a protected page must be considered a fresh entry if it comes from any of the
+previous session expired. An entry to a protected page must be considered a fresh entry if it is through any of the
 following:
 
 - a new tab;

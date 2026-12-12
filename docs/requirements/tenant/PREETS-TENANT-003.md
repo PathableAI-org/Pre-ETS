@@ -19,10 +19,10 @@ Every tenant-dependent frontend request must select exactly one configured tenan
 executes. This includes all authenticated requests and authentication flows that consume tenant configuration. An
 asset or health check need not go through tenant resolution if its behavior is tenant-independent. A framework request
 may be considered tenant-independent only if PREETS-SESSION-001 designates it public. A framework request that is not
-designated public is a protected resource, and the session check that protects it needs the request's tenant.
+designated public is a protected resource, and its admission needs the request's tenant.
 
 Tenant selection in host mode must follow the request host. Two hosts that DNS treats as the same name must select the
-same tenant in host mode. A difference between two hosts in any of the following must not change the selected tenant:
+same tenant in host mode. Two hosts that differ only in any of the following must select the same tenant in host mode:
 
 - letter case;
 - one final dot;

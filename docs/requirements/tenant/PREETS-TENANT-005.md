@@ -18,7 +18,7 @@ configuration, if any of the following is true:
 - its host selects no alias;
 - its alias is unknown.
 
-A request whose host selects no alias must receive HTTP 404 even if the configuration directory is unusable, so that a
+A host-mode tenant-dependent request whose host selects no alias must receive HTTP 404 even if the configuration directory is unusable, so that a
 domain that doesn't exist looks like one. An alias must be considered unknown if all of the following are true:
 
 - the configuration directory is usable;
