@@ -8,7 +8,7 @@ classifications:
 
 ## Description
 
-A coach must be able to document purpose of visit, observations, interventions, and next steps as independently optional free-text values on an on-site service record.
+A coach documents purpose of visit, observations, interventions, and next steps on an on-site service record as free-text values, each optional and independent of the others.
 
 ## Rationale
 
@@ -22,19 +22,19 @@ These fields preserve familiar visit-log meaning without adding unsupported mand
 ## Acceptance criteria
 
 1. The record supports separately identifiable free-text values for purpose of visit, observations, interventions, and next steps.
-2. The coach can leave any or all four values empty when creating or updating a record.
-3. The coach can enter, revise, and clear each narrative value independently without completing the other narratives.
+2. Leaving any or all four values empty does not prevent the coach from creating or updating a record.
+3. Entering, revising, and clearing each narrative value independently, without completing the other narratives, are available to the coach.
 4. A populated narrative is not required to capture service end or retain the record.
 
 ## Open questions
 
-The source provider’s mandatory-field expectations remain unvalidated; optionality is the supplied product decision for this slice. Content limits and failure outcomes need design before delivery.
+The source provider’s mandatory-field expectations remain unvalidated; optionality is the supplied product decision for this slice. Content limits and failure outcomes are undecided.
 
 ## Verification Plan
 
 Application and browser Gherkin/BDD evidence demonstrates independent entry, revision, clearing, and omission of each narrative, including creation and end capture with all narratives empty. Evidence covers the selected content limits and failure outcomes once decided; it does not validate the source provider’s mandatory-field policy.
 
-Unresolved verification conditions follow the Open questions and shared context. The plan establishes no executed result or compliance claim.
+Unresolved verification conditions follow the Open questions and shared context.
 
 ## Shared context
 
