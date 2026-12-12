@@ -22,7 +22,7 @@ The service record can be corrected as understanding develops without importing 
 
 ## Acceptance criteria
 
-1. After creating and leaving a record, the coach reopens it, and the coach’s updates to its service times and optional narratives are accepted.
+1. After the coach creates and leaves a record, reopening it and updating its service times and optional narratives are available to the coach.
 2. Successful changes update the existing record rather than requiring a replacement record to be created.
 3. Editing remains available after an end time is recorded.
 4. The workflow does not require draft/submitted/approved states, supervisor approval, signatures, or locking to create, review, or update the record.

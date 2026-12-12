@@ -24,7 +24,7 @@ An accidental deletion can be reversed in the workflow without introducing a gen
 
 1. Successful deletion immediately presents an undo opportunity within the current workflow.
 2. Using that opportunity restores the same record to ordinary views with its workflow associations and recorded values intact.
-3. An authorized user’s opening, review, and editing of the restored record succeed as they did before the deletion.
+3. The restored record is again available for an authorized user to open, review, and edit.
 4. Immediate undo does not require finding a separate trash/recovery interface.
 
 ## Open questions

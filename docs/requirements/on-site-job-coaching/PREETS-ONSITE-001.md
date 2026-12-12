@@ -21,9 +21,9 @@ Starting with known identity and time reduces paperwork before documenting the v
 
 ## Acceptance criteria
 
-1. A coach who creates an on-site record for the participant receiving the service gets a record that identifies that participant.
+1. A coach who asks to start an on-site record for the participant receiving the service gets a record that identifies that participant.
 2. Starting the record captures the current authenticated user as coach and the current date/time as the service start without requiring manual coach or start-time entry.
-3. A record is created even when no end time and none of the four narrative values have been entered.
+3. The absence of an end time and of all four narrative values does not prevent the coach from creating a record.
 
 ## Open questions
 

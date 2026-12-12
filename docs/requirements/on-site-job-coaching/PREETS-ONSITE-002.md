@@ -8,7 +8,7 @@ classifications:
 
 ## Description
 
-When a coach explicitly indicates that service has ended, the record captures the current time as the end time. The coach’s edits to the start and end times, made to reflect the service that actually occurred, replace the recorded times.
+When a coach explicitly indicates that service has ended, the record captures the current time as the end time. Editing the start and end times, to reflect the service that actually occurred, is available to the coach.
 
 ## Rationale
 
@@ -22,7 +22,7 @@ The coach can capture the end without watching the clock while retaining the abi
 ## Acceptance criteria
 
 1. When the coach explicitly indicates that service has ended on a record without an end time, the record captures the current date/time as its end without manual time entry.
-2. A coach’s change to the recorded start time or the recorded end time is accepted, including a change to a value initially captured automatically.
+2. Changing the recorded start time and the recorded end time, including values initially captured automatically, is available to the coach.
 3. After a successful update, reopening the record displays the corrected times rather than reverting to the automatically captured values.
 4. Recording an end time does not prevent subsequent editing or require submission or approval.
 

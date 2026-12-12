@@ -11,18 +11,15 @@ dependencies:
 ## Description
 
 While an authorized user is using a server-dependent data-input form, the application must detect a connectivity
-failure, a loss of its communication with the server, without waiting for the user to act on the form. While the
-connectivity failure lasts, the form’s inputs must be disabled. Once restored connectivity is detected and
+failure, a loss of its communication with the server, without waiting for the user to act on the form. While a
+detected connectivity failure lasts, the form’s inputs must be disabled. Once restored connectivity is detected and
 authenticated access remains valid, those inputs must be usable again. What counts as a connectivity failure, and
 when connectivity counts as restored, follows the thresholds and failure scope that remain open below.
 
-This requirement covers the heartbeat and connection-loss input behavior that
-[PREETS-SESSION-008](../session/PREETS-SESSION-008.md), [PREETS-SESSION-009](../session/PREETS-SESSION-009.md),
-[PREETS-SESSION-010](../session/PREETS-SESSION-010.md) and [PREETS-SESSION-012](../session/PREETS-SESSION-012.md)
-leave to a separate requirement, for server-dependent data-input forms: detecting connectivity failure and recovery
-while such a form is in use, disabling and re-enabling its inputs, and keeping automatic connection checks from
-renewing the idle deadline. It does not define an offline browser-expiration policy, or how idle warnings, expiration
-and the concealment of protected content behave in browser tabs while the server is unreachable.
+This requirement covers, for server-dependent data-input forms: detecting connectivity failure and recovery while
+such a form is in use, disabling and re-enabling its inputs, and keeping automatic connection checks from renewing the
+idle deadline. It does not define an offline browser-expiration policy, or how idle warnings, expiration and the
+concealment of protected content behave in browser tabs while the server is unreachable.
 Server-authoritative expiration under the session requirements continues to apply throughout failure and recovery.
 
 ## Rationale
@@ -43,12 +40,12 @@ The user needs to know when the application cannot communicate with the server b
 
 ## Acceptance criteria
 
-1. A connectivity failure that occurs while the data-input form is in use is detected, and criterion 2 applies, without the user submitting, saving, or otherwise acting on the form.
-2. When a connectivity failure is detected, the form’s inputs become disabled, and an attempted edit through pointer, keyboard, or touch interaction changes no input value.
+1. A connectivity failure that occurs while the data-input form is in use disables the form’s inputs, as criterion 2 sets, without the user submitting, saving, or otherwise acting on the form.
+2. When a connectivity failure is detected, the form’s inputs become disabled and cannot be edited through pointer, keyboard, or touch interaction.
 3. The form communicates the connectivity problem and disabled state accessibly. The connectivity problem is exposed through a programmatic announcement that assistive technology can convey: the connectivity message is exposed in the accessibility tree through the mechanism the open focus/announcement decision selects, and each disabled input's disabled state is exposed in the accessibility tree.
 4. Once restored connectivity is detected, the form’s inputs become usable again if authenticated access remains valid; recovery does not bypass logout or session expiration.
-5. Automatic connection checks made while the form is in use do not renew the idle deadline, consistent with [PREETS-SESSION-009](../session/PREETS-SESSION-009.md).
-6. Working or restored connectivity is not presented as confirmation that a record creation or update has been saved; write success remains independently established under the adopting workflow’s save contract, including PREETS-ONSITE-004 where adopted.
+5. Automatic connection checks do not renew the idle deadline, consistent with [PREETS-SESSION-009](../session/PREETS-SESSION-009.md).
+6. Working or restored connectivity does not represent confirmation that a record creation or update has been saved; write success remains independently established under the adopting workflow’s save contract, including PREETS-ONSITE-004 where adopted.
 
 ## Design constraints
 
