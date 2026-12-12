@@ -33,7 +33,7 @@ Reading a roster in one tab must remain compatible with working in a participant
   decides that a future session requirement, written once the maintainer sets its policy, owns the behavior of a tab
   while the server is unreachable (the warning, expiration at a local deadline or on resume, and concealment of
   protected content), an offline browser-expiration policy, and disabling input outside server-dependent data-input
-  forms when the connection drops. PREETS-ONSITE-009 holds only the heartbeat endpoint and input disabling on
+  forms when the connection drops. PREETS-ONSITE-009 holds only heartbeat monitoring and input disabling on
   server-dependent data-input forms.
 
 ## Acceptance criteria

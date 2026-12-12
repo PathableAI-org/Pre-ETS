@@ -38,9 +38,9 @@ The user needs to know when the application cannot communicate with the server b
   and accessibility-tree evidence remains required. It changes AC3 and leaves the open focus/announcement decision open.
 - Decision: Maintainer direction on 2026-12-12, answering the open questions of the requirements audit follow-up,
   confirms that this requirement is the separate pending requirement of the 2026-10-12 session scope decision only for
-  the heartbeat endpoint and input disabling, and only on server-dependent data-input forms. A future session
+  heartbeat monitoring and input disabling, and only on server-dependent data-input forms. A future session
   requirement owns server-unreachable tab behavior, an offline browser-expiration policy and input disabling outside
-  these forms. The same direction adds the PREETS-SESSION-008 dependency, on which AC4's logout and expiration rely.
+  these forms. The same direction adds the PREETS-SESSION-008 dependency, on whose expiration AC4 relies.
 
 ## Acceptance criteria
 

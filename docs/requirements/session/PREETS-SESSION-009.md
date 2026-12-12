@@ -47,7 +47,7 @@ Activity should reflect use of the application rather than incidental events.
 - Decision: Maintainer direction on 2026-12-12, answering the open questions of the requirements audit follow-up,
   assigns disabling input outside server-dependent data-input forms when the connection drops, and an offline
   browser-expiration policy, to a future session requirement written once the maintainer sets its policy.
-  PREETS-ONSITE-009 holds the heartbeat endpoint and input disabling on server-dependent data-input forms.
+  PREETS-ONSITE-009 holds heartbeat monitoring and input disabling on server-dependent data-input forms.
 
 ## Acceptance criteria
 

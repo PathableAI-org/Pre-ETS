@@ -28,12 +28,12 @@ These fields preserve familiar visit-log meaning without adding unsupported mand
 
 1. The record supports separately identifiable free-text values for purpose of visit, observations, interventions, and next steps.
 2. Leaving any or all four values empty does not prevent the coach from creating or updating a record.
-3. Each narrative value is entered, revised, and cleared independently of the others, as PREETS-ONSITE-006 AC5 sets.
+3. Entering, revising, and clearing each narrative value independently, without completing the other narratives, are available to the coach, as PREETS-ONSITE-006 AC5 sets.
 4. A populated narrative is not required to capture service end or retain the record.
 
 ## Open questions
 
-The source provider’s mandatory-field expectations remain unvalidated; optionality is the supplied product decision for this slice. Content limits and failure outcomes are undecided.
+The source provider’s mandatory-field expectations remain unvalidated; optionality is the supplied product decision for this requirement. Content limits and failure outcomes are undecided.
 
 ## Verification Plan
 

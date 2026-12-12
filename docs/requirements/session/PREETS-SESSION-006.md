@@ -60,12 +60,12 @@ general-purpose value or retention policy.
 ## Verification Plan
 
 Multi-instance application evidence must establish shared session recognition and consistent authentication,
-renewal, expiration, and protected access without affinity. Establish a session through one independently
+renewal, logout, expiration, and protected access without affinity. Establish a session through one independently
 running application instance and use its identity through another; activity and expiration on one instance
 must be honored by another, including concurrent renewal/expiration conditions governed by PREETS-SESSION-008.
 With the session store made unable to answer while an instance keeps running, application evidence must show HTTP 500
 for protected requests and for logout, and that no such request is admitted.
-Same-process or test-owned maps do not establish distributed consistency. Additional application-value
+Same-process or test-owned maps do not establish cross-instance consistency. Additional application-value
 contents require their own requirements and evidence; no general-purpose serialization or capacity claim
 is established here.
 

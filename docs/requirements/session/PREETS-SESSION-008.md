@@ -2,8 +2,6 @@
 id: PREETS-SESSION-008
 classifications:
   - Functional
-dependencies:
-  - PREETS-TENANT-004
 ---
 
 # Server-authoritative tenant idle timeout
@@ -40,9 +38,9 @@ A browser cannot grant access after the authoritative deadline.
 
 1. A tenant's idle timeout is a whole number of minutes from the minimum idle timeout through the maximum idle
    timeout inclusive, and an omitted setting yields the default idle timeout. An explicit idle timeout outside that
-   domain makes the server reject the tenant configuration as invalid under PREETS-TENANT-004: a request for that
-   tenant is answered as for a malformed selected file (HTTP 500, PREETS-TENANT-004 AC6), and the default idle timeout
-   is not substituted.
+   domain makes the selected tenant file malformed under PREETS-TENANT-004, so requests for that tenant receive its
+   malformed-file outcome (AC6, subject to AC9's cached-configuration rule), and the default idle timeout is not
+   substituted.
 2. A new authenticated session has a deadline derived from the configured idle timeout.
 3. Before the session's current deadline, the server's receipt of an authenticated request representing qualifying
    activity renews the session, adopting the tenant’s idle timeout and warning lead in effect at that time. Idle
@@ -58,8 +56,8 @@ None. Heartbeat and connection-loss scope is recorded in PREETS-SESSION-009's Op
 
 ## Verification Plan
 
-External configuration assessment and application HTTP evidence must establish the whole-minute domain from the minimum through the maximum idle timeout, the default idle timeout for an omitted setting, HTTP 500 for actual requests of a tenant whose configuration sets an
-invalid explicit idle timeout, without default substitution, initial and renewed deadlines, no revival at or after expiration, and enforcement independent of browser timers. Evidence must include cross-instance and concurrent renewal/expiration conditions and distinguish qualifying activity from background traffic. Internal transformation evidence alone does not establish stored enforcement or protected access. Evidence must include changes to the tenant's idle timeout and warning lead between renewals: an
+External configuration assessment and application HTTP evidence must establish the whole-minute domain from the minimum through the maximum idle timeout, the default idle timeout for an omitted setting, the PREETS-TENANT-004 malformed-file outcome for actual requests of a
+tenant whose configuration sets an invalid explicit idle timeout, without default substitution, initial and renewed deadlines, no revival at or after expiration, and enforcement independent of browser timers. Evidence must include cross-instance and concurrent renewal/expiration conditions and distinguish qualifying activity from background traffic. Internal transformation evidence alone does not establish stored enforcement or protected access. Evidence must include changes to the tenant's idle timeout and warning lead between renewals: an
 unrenewed session retains its established deadline, while a qualifying renewal before that deadline applies
 the then-effective policy. Exercise independently active sessions adopting the change at different renewals
 and establish that a later configuration increase cannot revive a session already expired under its
