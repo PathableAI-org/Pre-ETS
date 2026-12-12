@@ -10,20 +10,18 @@ are deferred operational work.
 “Non-trivial” is not a legal classification or an exemption test. This direction does not by itself establish
 that every tenant is a covered entity or that every datum meets HIPAA’s legal definition.
 
-This area proposes software safeguards across [generalized data input](data-input-workflows.md),
+This area sets software safeguards across [generalized data input](data-input-workflows.md),
 [on-site service recording](on-site-job-coaching.md), persistence, and deployed software interfaces.
 Maintainer direction on 2026-10-10 keeps PR #129 focused on software requirements and defers operational
 requirements. The linked software obligations remain **Regulatory Requirements**: they translate cited standards
-into proposed software outcomes, rather than claiming that every implementation detail is prescribed by law.
+into software outcomes, rather than claiming that every implementation detail is prescribed by law.
 Application obligations live in `security/`; infrastructure obligations are linked from the boundary map below.
 Additional audit fields, test scenarios, and client-cache handling are implementation interpretations.
-Git and PR review govern acceptance; no implementation or executed verification is established by this source context.
 
 Risk-management programs, recurring human reviews, contracts, incident/breach procedures, workforce training,
 and physical device/media handling are deferred to separate operational requirements work. Historical IDs
-for wholly operational proposals are retained as deferred entries, without active acceptance criteria in this
-software proposal. Operational portions of mixed requirements are identified separately from software outcomes.
-Applicable legal obligations remain outside this PR's scope decision; software evidence alone does not establish
+for wholly operational proposals are retained as deferred entries, without active acceptance criteria. Operational portions of mixed requirements are identified separately from software outcomes.
+Applicable legal obligations remain outside this scope decision; software evidence alone does not establish
 HIPAA compliance. The working business-associate model, deployment roles, and contract applicability still
 need separate assessment.
 
@@ -35,7 +33,6 @@ identify the cybersecurity changes as proposed; those proposals are not adopted 
 PR #129 review follow-up on 2026-10-10 strengthens software acceptance criteria for unique identification and
 permitted-use enforcement, and narrows operational scope under maintainer direction. The cited risk-management,
 evaluation, unique-identification, permitted-use, minimum-necessary, and device/media sources were rechecked.
-Those sources do not establish acceptance, implementation, or executed verification.
 
 Under [45 CFR 164.306(d)](https://www.ecfr.gov/current/title-45/section-164.306), required specifications must
 be implemented. Addressable specifications require assessment, implementation when reasonable and appropriate,
@@ -43,7 +40,7 @@ or documented justification and an equivalent alternative when reasonable and ap
 not mean discretionary omission. Encryption and automatic logoff are addressable under the current rule;
 there is no universal HIPAA idle-timeout value, heartbeat endpoint, immediate-undo interaction, or mandate
 for a particular database, audit architecture, MFA implementation, or signature/approval workflow.
-Those product choices remain separately classified. Existing accepted [session requirements](../session/)
+Those product choices remain separately classified. Existing [session requirements](../session/)
 are preserved; this area supplies regulatory rationale and additional obligations, not duplicate timeout policy.
 
 ## Software boundaries and deferred operations

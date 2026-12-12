@@ -11,7 +11,7 @@ not substitutes for authorized amendment, audit, or retention processes.
 This area owns shared behavior for server-dependent record-entry workflows. On 2026-10-09 the maintainer
 requested separation of generalized data-input requirements from on-site-specific requirements. The shared obligations
 originated in the on-site proposal; their existing IDs are preserved despite the historical area prefix.
-Future requirements in this area use PREETS-INPUT IDs. Moving these proposals does not approve or verify them.
+Future requirements in this area use PREETS-INPUT IDs.
 
 Heartbeat connectivity protection applies to server-dependent data-input forms. Durability from creation,
 non-destructive deletion, and immediate undo apply to workflows that explicitly adopt those capabilities in
@@ -33,7 +33,7 @@ session expiry and failure outcomes. Adopting workflows define their field valid
 and handling of unsaved values and pending writes. No autosave, offline queue, retention period, later recovery,
 or permanent-deletion mechanism is selected here.
 
-Protected access, tenant binding, and session expiration follow the accepted
+Protected access, tenant binding, and session expiration follow the
 [session requirements](../session/). Background heartbeats must not count as qualifying activity
 under [PREETS-SESSION-009](../session/PREETS-SESSION-009.md). Shared behavior never expands a workflow’s
 authorization policy. Evidence remains specific to the exercised workflow and application/persistence boundary;

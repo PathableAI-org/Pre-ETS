@@ -1,5 +1,10 @@
 # Requirements migration record
 
+> **Historical record.** This file records two completed migrations as they stood when they merged. It is not
+> maintained and is not an index: the filesystem is the authoritative index, and each requirement file holds its
+> current contract. Notes marked _Since then_ correct statements that later changes made wrong; the rest is left as
+> it was written.
+
 This migration is the second PR in the governance stack, targeting `codex/requirements-governance` (PR #179).
 It moves contracts into the conventions established there without changing their behavioral statements,
 acceptance criteria, approved design constraints, or unresolved product decisions.
@@ -17,6 +22,9 @@ All 22 IDs remain, including 20 active contracts and two previously superseded h
 This table records the completed migration, not an ongoing requirement index. Former containers remain as
 non-normative historical Git pointers; no requirement history is permanently deleted. Git/PR history governs
 acceptance: PREETS-INFRA-002 entered main through PR #113, despite its former `proposed` field.
+
+_Since then:_ PREETS-TENANT-006 was retired on 2026-12-08 (PR #654) and PREETS-INFRA-002 on 2026-12-11 (PR #678).
+Both now live under `deprecated/`, so 18 of these 22 IDs are active contracts.
 
 ## Content and relationships
 
@@ -39,6 +47,10 @@ that sources establish no additional operational obligation, and deferring new o
 future requirements PR. Each active contract records that scope; TENANT-006 retains its existing diagnostic
 observability obligation. No new monitoring mechanism or failure distinction was invented.
 
+_Since then:_ the operator obligations the Observability sections held moved into operations expectations (PR #673),
+and a requirement no longer has an Observability section, as the [guide's Operator needs section](README.md#operator-needs)
+describes. TENANT-006 is retired.
+
 Verification plans now express expected externally meaningful evidence, claims, conditions, and limitations.
 Internal service/property strategies and procedural commands are retained in pre-migration Git history rather
 than prescribed by contracts. The original Sentinel/Playwright selection and deployment gates in INFRA-001
@@ -48,6 +60,9 @@ accessibility, and provider freshness retain their distinct evidence needs. Manu
 execution inventories were removed; no executed results were available to migrate. Deprecated contracts retain
 historical verification notes rather than implying active verification obligations.
 
+_Since then:_ INFRA-001's plan names evidence categories rather than tools, and it covers every route under the test
+seam path prefix instead of naming one route (PR #700).
+
 ## Remaining decisions
 
 Diagnostic access under default session authentication, session defaults and live policy changes, synchronization
@@ -55,6 +70,11 @@ timing and suspended tabs, OIDC freshness, and externally supplied secret-conten
 recorded in the contracts. Current tenant directory/file response decisions are already resolved and remain intact, including the startup configuration-parse prerequisite merged in PR #171.
 No new operational observability commitments are made. Missing evidence remains an evidence gap, not a change
 to contract authority. Future decisions and new evidence relationships require human review.
+
+_Since then:_ session defaults and live policy changes (PREETS-SESSION-008), synchronization timing and suspended tabs
+(PREETS-SESSION-010 to -012) and OIDC freshness (PREETS-SESSION-013) were decided, as those requirements record.
+Diagnostic access went with the retired PREETS-TENANT-006. Externally supplied secret-content controls remain an open
+question in PREETS-SECURITY-001.
 
 ## Branch software requirements migration
 

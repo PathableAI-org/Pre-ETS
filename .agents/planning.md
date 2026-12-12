@@ -35,7 +35,7 @@ this order. Link the owning documents; do not restate their rules. They win on a
 
 ### Operations expectation
 
-Seed the design tree in this order. The `operations` plugin's `operations-writing` skill holds the method and
+Seed the design tree in this order. The `formal-specs` plugin's `operations-writing` skill holds the method and
 [Operations](#operations) holds the Pre-ETS rules; do not restate them.
 
 1. **Who runs the system and what they rely on**: an operator, on-call, or a developer deploying or setting up
@@ -59,7 +59,7 @@ The **Verification Plan** follows from the earlier answers; confirm it last.
      propose it in a requirements pull request. Delivery scope waits until that pull request merges.
   2. Then run `delivery-plan` on the accepted requirement IDs to draft the plan and its proposed delivery issues, as
      the [delivery guide](../docs/delivery/README.md) describes.
-- Operations expectation: run the `operations` plugin's `write-operations-expectation` skill to propose it in its own
+- Operations expectation: run the `formal-specs` plugin's `write-operations-expectation` skill to propose it in its own
   pull request. When it serves a requirement that is not yet accepted, it waits until that requirement's pull request
   merges.
 
@@ -101,7 +101,7 @@ Route each decision to its owner:
 - **Product behavior**: a new or changed requirement, proposed through the `requirements-author` skill in a
   requirements pull request. Never edit a requirement directly.
 - **What operators, on-call or a developer running the system rely on**: a new or changed operations expectation,
-  proposed through the `operations` plugin's `write-operations-expectation` skill, which serves the requirements it
+  proposed through the `formal-specs` plugin's `write-operations-expectation` skill, which serves the requirements it
   supports. It is never a section of a requirement.
 - **Design of an existing strategy**: that strategy document, in the change that makes the design true.
 - **Process, roles, models or tooling**: the owning document under `docs/engineering/`, as the routing table in
@@ -120,8 +120,8 @@ propose
 
 ## Requirements
 
-The `requirements` plugin's skills read this section. The [requirements guide](../docs/requirements/README.md) owns
-each rule it points to:
+The `formal-specs` plugin's `requirement-writing` skill reads this section. The
+[requirements guide](../docs/requirements/README.md) owns each rule it points to:
 
 - **Root, layout and IDs:** `docs/requirements/`, IDs `PREETS-AREA-NNN`:
   [organization and discovery](../docs/requirements/README.md#organization-and-discovery).
@@ -130,10 +130,12 @@ each rule it points to:
 - **Retired:** `docs/requirements/deprecated/`: [authority and history](../docs/requirements/README.md#authority-and-history).
 - **Evidence:** [evidence ownership and traceability](../docs/requirements/README.md#evidence-ownership-and-traceability).
 - **Operator needs:** [operator needs](../docs/requirements/README.md#operator-needs).
+- **Extra rules:** [writing rules](../docs/requirements/README.md#writing-rules) and the allowed optional sections in
+  [requirement format](../docs/requirements/README.md#requirement-format).
 
 ## Operations
 
-The `operations` plugin's skills (`operations-writing`, `write-operations-expectation`) and its `operations-reviewer`
+The `formal-specs` plugin's skills (`operations-writing`, `write-operations-expectation`) and its `operations-reviewer`
 agent read this section. It is the one owner of these rules; the [operations guide](../docs/operations/README.md)
 links here.
 

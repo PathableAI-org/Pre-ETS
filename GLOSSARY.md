@@ -144,6 +144,10 @@ Authentication the identity provider performed for this sign-in transaction itse
 session it reused. It is confirmed only from the ID token's authentication time.
 _Avoid_: Reauthentication
 
+**Freshness tolerance**:
+The allowance for clock difference applied to both bounds of the authentication time when fresh authentication is
+confirmed. PREETS-SESSION-013 sets its value.
+
 **Session identifier**:
 The value a browser presents to name its session. A new one is drawn for every session, so no two sessions ever
 share one.
@@ -179,12 +183,25 @@ or a browser's clock.
 How long a session stays valid without a renewal, set in the tenant configuration in whole minutes.
 _Avoid_: Session timeout, TTL
 
+**Minimum idle timeout**:
+The smallest idle timeout a tenant configuration may set. PREETS-SESSION-008 sets its value.
+
+**Maximum idle timeout**:
+The largest idle timeout a tenant configuration may set. PREETS-SESSION-008 sets its value.
+
+**Default idle timeout**:
+The idle timeout of a tenant configuration that sets none. PREETS-SESSION-008 sets its value.
+
 **Warning lead**:
 How many minutes before a session's deadline the expiration warning opens, set in the tenant configuration; 0 means no
 warning.
 
+**Default warning lead**:
+The warning lead used when a tenant configuration sets none. PREETS-SESSION-011 sets its value and when it applies.
+
 **Deadline**:
-The moment on the shared clock at which a session expires unless a renewal moves it.
+The moment on the shared clock at which a session expires unless a renewal moves it. Some requirements also call it
+the **idle deadline**.
 _Avoid_: Expiry time, expiration
 
 **Renewal**:
@@ -192,6 +209,17 @@ What admission does to an admitted request's session, unless the request is desi
 explicit list as public resources are: it moves the session's deadline and adopts the idle timeout and warning lead of
 the request's tenant configuration.
 _Avoid_: Refresh, touch, keep-alive
+
+**Activity communication window**:
+The period, measured from a session's most recent in-page activity communication from any of its tabs, within which
+further in-page interaction is coalesced into one communication. PREETS-SESSION-009 sets its value.
+
+**Synchronization bound**:
+The longest a running tab sharing a session may take to reflect a renewal, logout, expiration or warning change made
+elsewhere, or a resumed tab to conceal protected content. PREETS-SESSION-010 sets its value.
+
+**Resume**:
+A browser tab becoming visible, being unfrozen or being restored from the back/forward cache.
 
 **Logout**:
 A user's request to end their session at once, wherever it is in use.
@@ -220,3 +248,132 @@ _Avoid_: Authorization, auth check, protection gate
 How admission ends for one request: **admitted**, when the request runs as the session's user in the request's tenant;
 **forbidden**, when its valid session belongs to another tenant; **unauthenticated**, when it has no valid session; or
 **session unavailable**, when the session store cannot answer for its session.
+
+## Service records
+
+**Coach**:
+The user a service record names as the one who delivered its on-site job-coaching service. Starting a record captures
+the current user as its coach; whether the user who creates a record can differ from its coach is not yet decided.
+
+**Participant**:
+The person who receives a service a coach delivers. Every service record is associated with the participant receiving
+the service. Participant management, and which source owns participant information, are separate questions not yet
+decided.
+
+**Service record**:
+The documentation of one on-site job-coaching service a coach delivered to a participant: the participant, the coach,
+the service start and end times, and four optional narratives. It documents one service event, not the monthly progress
+report a paper form represents. In full, an **on-site service record**. Requirement area `ONSITE`.
+
+**Authorized user**:
+A user whom the governing authorization permits to perform the operation in question. For a service record, that is
+the user whose own record it is, as PREETS-ONSITE-005 limits access.
+
+**Server-dependent data-input form**:
+A form in a record-entry workflow that depends on communicating with the server, such as the service-record form.
+Requirement area `INPUT`, which keeps its earlier `ONSITE` IDs.
+
+**Connectivity failure**:
+A loss of a server-dependent data-input form's communication with the server while the form is in use. Which failures
+count, and after how long, are not yet decided (PREETS-ONSITE-009).
+
+**Restored connectivity**:
+The return of that communication after a connectivity failure. When connectivity counts as restored is not yet decided
+(PREETS-ONSITE-009).
+
+**Ordinary view**:
+Any place the normal workflow shows a user records, such as their list of service records or one opened record. A
+direct request that bypasses the normal workflow does not go through an ordinary view.
+
+## Protected data
+
+**PHI**:
+Protected health information. Pre-ETS handles all non-trivial product data as PHI, whether or not each datum meets
+HIPAA's legal definition: identities, service records, narratives, associations, drafts, deleted records, exports,
+backups and identifying telemetry. Data whose status is uncertain is PHI unless a separately approved policy excludes
+it. Requirement area `HIPAA`.
+
+**ePHI**:
+PHI in electronic form.
+
+## Verification
+
+**Test seam**:
+A route, switch, hook or fixture endpoint in shipped code that exists only so a test can observe or set up something,
+while no production path shows the same fact, as the `pathable-engineering` plugin's `plan-verification` skill defines
+it in its `test-seams.md` reference. The planning file's Test seams section lists the open ones.
+
+**Test seam path prefix**:
+The path prefix under which every test seam is a route, as the planning file's Test seams section sets it. Production
+ingress blocks every path under it (PREETS-INFRA-001).
+
+## Approved policies
+
+Each term here names a policy or decision that a person approves outside the requirements; a requirement enforces it
+without setting its content.
+
+**Approved access-rights policy**:
+The rules, such as roles, revocation and support access, that decide who may read or change ePHI.
+PREETS-HIPAA-002 enforces it.
+
+**Approved permitted-use policy**:
+The purposes, recipients, role-based data needs and minimum-necessary limits for using and disclosing PHI.
+PREETS-HIPAA-003 enforces it.
+
+**Approved risk-based audit coverage**:
+The activity involving ePHI, chosen from a risk assessment, that the software must record for examination.
+PREETS-HIPAA-004 records activity within it.
+
+**Approved integrity controls**:
+The record-integrity and transmission-integrity controls that protect ePHI from improper change. PREETS-HIPAA-005
+applies them.
+
+**Approved write-failure and concurrency outcomes**:
+What an interrupted or conflicting write of a protected record does. PREETS-HIPAA-005 preserves integrity under them.
+
+**Approved application confidentiality safeguards**:
+The encryption, or approved alternative, and other controls that protect ePHI in the application's inputs, displays,
+client storage, exports and transfers. PREETS-HIPAA-006 applies them.
+
+**Approved emergency authorization**:
+The authorization, with its tenant and record scope and its expiry, that lets a requester retrieve ePHI in an
+emergency. PREETS-HIPAA-008 enforces it.
+
+**Approved retention policy**:
+The retention, hold and disposal rules for application records. PREETS-HIPAA-011 enforces it.
+
+**Approved application copy scope**:
+The application records and copies that one authorized disposal removes. PREETS-HIPAA-011 disposes within it.
+
+**Approved rights-fulfillment authorization**:
+The authorization that lets a requester retrieve, copy or amend records, or obtain an accounting of disclosures, for an
+individual. PREETS-HIPAA-012 enforces it.
+
+**Approved designated-record-set scope**:
+The records the product maintains as a designated record set for a covered entity. PREETS-HIPAA-012 applies within it.
+
+**Accounting window**:
+The period before an individual's request that an accounting of disclosures covers: up to six years, with the
+exceptions that 45 CFR 164.528(a) sets. PREETS-HIPAA-012 applies it.
+
+**Approved backup scope**:
+The protected data and associations that infrastructure backups copy. PREETS-HIPAA-007 backs up within it.
+
+**Approved recovery targets**:
+The backup frequency, permitted data-loss window and restore-time target for recovery after loss of the primary data
+store. PREETS-HIPAA-007 meets them.
+
+**Approved infrastructure confidentiality protections**:
+The encryption, or approved alternative, and access controls that protect ePHI in deployed storage, backups and
+infrastructure transport, and the keys for them. PREETS-INFRA-003 enforces them.
+
+**Approved copy retention policy**:
+The retention, hold and disposal rules for the storage and backup copies that infrastructure owns. PREETS-INFRA-004
+enforces it.
+
+**Approved infrastructure copy scope**:
+The storage and backup copies that one authorized infrastructure disposal removes. PREETS-INFRA-004 disposes within it.
+
+**Approved post-restore disposal handling**:
+What recovery does with records disposed of after the recovery point of the backup it restores, before restored data
+becomes available. PREETS-INFRA-004 applies it.
