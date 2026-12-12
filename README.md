@@ -518,8 +518,7 @@ The `Main CI checks` repository ruleset must require the one check `CI result`
 (see [Checks](docs/engineering/git-workflow.md#checks)) before merging into `main`. The merge queue tests
 each pull request on the latest `main`. BDD checks are not required for merging.
 Organization rules continue to require pull requests and squash merges. The
-repository allows GitHub auto-merge so Renovate can enqueue its own pull requests;
-agents never enable auto-merge.
+repository allows GitHub auto-merge so Renovate can enqueue its own pull requests.
 
 ## Agent skills
 
