@@ -8,11 +8,16 @@ classifications:
 
 ## Description
 
-Every login without a valid application session must complete a fresh authentication event at the tenant’s
-OIDC provider before establishing a new application session. This includes first-time visits, explicit
+Every sign-in without a valid application session must complete fresh authentication at the tenant’s identity
+provider before establishing a new application session. This includes first-time visits, explicit
 modal/Server Action recovery, and automatic protected-page entry through a new tab, refresh, or browser
 back/forward navigation under PREETS-SESSION-004. Expired sessions remain unusable; valid application
-sessions remain reusable without starting an independent login.
+sessions remain reusable without starting an independent sign-in. Fresh authentication is confirmed only from an
+authentication time bounded by the sign-in transaction's start and its callback, each widened by the freshness
+tolerance; missing or stale evidence is denied, and a tenant whose identity provider cannot supply that evidence is
+unsupported and fails closed.
+
+- The freshness tolerance must be 30 seconds.
 
 ## Rationale
 
@@ -21,25 +26,21 @@ Existing SSO alone provides weak evidence that the authorized user returned to a
 ## Sources
 
 - Source: Maintainer-supplied discovery summary (2026-10-05), “Reauthentication after expiration.”
-- Decision: Maintainer approval on 2026-10-05 ("mark these requirements as approved") accepts this requirement and its acceptance criteria. Open policy and design questions remain delivery gates.
-
 - Decision: Maintainer direction on 2026-10-12 confirms that post-expiration fresh-entry authentication must
   also require fresh OIDC authentication. Starting OIDC automatically does not permit existing SSO alone to
-  satisfy authentication. This scope clarification is subject to Git/PR approval; protocol and provider
-  decisions remain open.
+  satisfy authentication.
 
 - Decision: Maintainer direction on 2026-10-17 requires a fresh provider authentication event for every
   login without a valid application session, including first-time visits and explicit recovery. Existing IdP
   SSO alone cannot establish a new application session. A valid application session remains reusable.
   Freshness enforcement does not depend on recognizing previous expiration after old records are removed;
-  no expiration-recognition retention mechanism is required solely for that decision. Protocol semantics,
-  clock tolerance, and provider/broker support remain B6 decisions. This refinement is subject to Git/PR approval.
+  no expiration-recognition retention mechanism is required solely for that decision. It left protocol
+  semantics, clock tolerance, and provider/broker support to B6.
 
 - Decision: Maintainer direction on 2026-10-17 selects `max_age=0` and validation of signed-ID-token
-  `auth_time` as the delivery protocol baseline, rejecting missing or stale freshness evidence. The
-  authentication-time comparison, clock tolerance, provider/broker support, and unsupported-provider
-  handling remain open. See the [session delivery plan](../../delivery/session-management.md#b6-protocol-baseline-2026-10-17).
-  This decision does not establish implemented or verified provider behavior and awaits Git/PR approval.
+  `auth_time` as the delivery protocol baseline, rejecting missing or stale freshness evidence, and
+  left the authentication-time comparison, clock tolerance, provider/broker support, and unsupported-provider
+  handling to a later decision. See the [session delivery plan](../../delivery/session-management.md#b6-protocol-baseline-2026-10-17).
 
 - Decision: Maintainer direction on 2026-11-09 resolves the remaining B6 questions. Freshness is confirmed
   only when `auth_time` is no earlier than the consumed login transaction's start and no later than the
@@ -47,11 +48,10 @@ Existing SSO alone provides weak evidence that the authorized user returned to a
   authentication denial. Providers or brokers that cannot supply that evidence are unsupported and fail
   closed, with no opt-out or `prompt=login` fallback. The configured issuer's `auth_time` is evaluated;
   broker chains need their own evidence. See the [session delivery plan](../../delivery/session-management.md#b6-freshness-comparison-and-provider-handling-2026-11-09).
-  This decision establishes no implemented or verified provider behavior and awaits Git/PR approval.
 - Decision: Maintainer direction on 2026-11-16 ([#444](https://github.com/PathableAI-org/Pre-ETS/issues/444))
   accepts the outstanding Microsoft scenarios as a limitation. Evidence stays provider-neutral, against the local
   Keycloak environment, until a real client is available for discovery of the Microsoft product, tenant, and any
-  broker topology. Microsoft compatibility remains unverified and unclaimed. See the
+  broker topology. See the
   [shared session context](../context/session-management.md#provider-neutral-compatibility-evidence-2026-10-17).
 - Decision: Maintainer direction on 2026-11-16 ([#453](https://github.com/PathableAI-org/Pre-ETS/issues/453))
   accepts a limitation of AC5 evidence: the local Keycloak's re-authentication step offers no cancel control, so
@@ -66,38 +66,58 @@ Existing SSO alone provides weak evidence that the authorized user returned to a
 
 ## Acceptance criteria
 
-1. Every login without a valid application session, including first-time visits, explicit recovery, and
+1. Every sign-in without a valid application session, including first-time visits, explicit recovery, and
    automatic protected-page entry, initiates tenant OIDC authentication;
    successful fresh authentication establishes a new application session bound to the authenticated user and tenant.
 2. The old application session cannot be renewed or reused for protected access.
-3. An existing IdP/SSO session alone cannot silently satisfy any login without a valid application session:
-   the application requests fresh authentication and verifies protocol evidence that a fresh event occurred.
+3. A single sign-on session the identity provider already holds does not silently satisfy, alone, any sign-in
+   without a valid application session: the application requests fresh authentication and confirms from the identity
+   provider's evidence that fresh authentication occurred, as AC8 sets.
    This obligation applies even when no prior application session is known or its stored record is gone;
    recognizing previous expiration is not a prerequisite for enforcing freshness.
-4. The IdP chooses the authentication mechanism; entering a password is not required by this contract.
+4. The identity provider chooses the authentication mechanism; entering a password is not required by this contract.
 5. Cancelled, failed, or unconfirmed fresh authentication leaves protected access unavailable.
 6. Sign-in, whether it completes at the identity provider or finds a valid session to reuse, returns the browser only
    to a page on the resolved tenant's own site; any other requested destination is replaced by the tenant's home page.
-7. A callback from another browser, or for another tenant, than the one a login transaction began under never
+7. A callback from another browser, or for another tenant, than the one a sign-in transaction began under never
    consumes that transaction; the browser that started it can still complete the sign-in.
+8. Fresh authentication is confirmed only if the authentication time the tenant's identity provider names for the
+   sign-in transaction is no earlier than that transaction's start less the freshness tolerance and no later than the
+   moment of its callback plus the freshness tolerance.
+9. A callback whose evidence names no authentication time, or one outside the bounds of AC8, is an expected
+   authentication denial, like a cancellation or a provider error: it consumes its sign-in transaction, establishes no
+   session, leaves protected access unavailable, and the user may start sign-in again. An identity provider or network
+   that cannot be reached is not this denial.
+10. A tenant whose identity provider, or a broker in front of it, does not supply evidence of fresh authentication
+    under AC8 is unsupported, and sign-in for that tenant fails closed. No tenant opt-out, weaker request for
+    re-authentication, or capability the identity provider advertises substitutes for confirming fresh authentication
+    on each callback. The authentication time evaluated is the one issued by the identity provider the tenant
+    configuration names.
+
+## Design constraints
+
+The maintainer approved this protocol mechanism on 2026-10-17 and 2026-11-09 (see Sources): every sign-in transaction
+requests `max_age=0`; fresh authentication is confirmed from the validated, signed ID token's `auth_time`; a
+`prompt=login` request, a redirect or a new session identifier alone is not evidence of fresh authentication, and a
+`prompt=login` fallback is not offered for a provider that does not supply `auth_time`.
 
 ## Open questions
 
-None for freshness. B6 is resolved by the 2026-11-09 decision above: `max_age=0`, signed-ID-token
-`auth_time` bounded by the login transaction start and callback time with a fixed 30-second tolerance,
-denial for missing or stale evidence, and fail-closed handling of unsupported providers or brokers. Do not
-infer freshness from a new application session identifier.
+None.
 
 ## Verification Plan
 
-OIDC contract/integration checks observe the selected `max_age=0` request and validate signed-ID-token
-`auth_time` evidence, including stale/missing evidence and cancellation under the selected comparison and
-30-second tolerance, with `auth_time` just inside and just outside each bound. Focused real-provider browser Gherkin with an existing SSO session demonstrates fresh authentication and new-session recovery; a mocked callback alone cannot establish provider behavior. Exercise both explicit recovery and automatic
+OIDC contract/integration checks observe the request for fresh authentication that the design constraints name and
+the confirmation of fresh authentication from the ID token's authentication time, including stale and missing
+evidence and cancellation under AC8's bounds and the freshness tolerance, with an authentication time just inside and
+just outside each bound. They also establish that a tenant whose identity provider omits the authentication time or
+returns a stale one is refused sign-in, with no fallback (AC10). Focused real-provider browser Gherkin with an existing SSO session demonstrates fresh authentication and new-session recovery; a mocked callback alone cannot establish provider behavior. Exercise both explicit recovery and automatic
 post-expiration entry through new tabs, refresh, and browser history with existing provider SSO, including
 removed old-session records. Also exercise a first-time application visit with an existing provider SSO
 session and no prior application-session record: fresh authentication is required. Confirm that an existing
-valid application session is reused without starting a new login. Establish fresh-event evidence, denial
-for stale/missing evidence, and continued denial of the old session; a redirect alone is insufficient.
+valid application session is reused without starting a new sign-in. Establish fresh-event evidence, denial
+for stale/missing evidence, and continued denial of the old session; a redirect or a new session identifier alone is
+insufficient.
 
 Provider behavior must be assessed using the common tenant-configured OIDC contract. The repository
 Compose Keycloak environment supports current development/test evidence; Microsoft is a first-class

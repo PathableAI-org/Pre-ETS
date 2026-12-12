@@ -4,7 +4,7 @@ classifications:
   - Functional
 ---
 
-# Automatic login on fresh protected-page entry
+# Automatic sign-in on fresh protected-page entry
 
 ## Description
 
@@ -16,13 +16,11 @@ PREETS-SESSION-010.
 
 ## Rationale
 
-First access should not require finding a separate login control.
+First access should not require finding a separate Login action.
 
 ## Sources
 
 - Source: Maintainer-supplied discovery summary (2026-10-05), “Authentication and protected resources.”
-- Decision: Maintainer approval on 2026-10-05 ("mark these requirements as approved") accepts this requirement and its acceptance criteria. Open policy and design questions remain delivery gates.
-
 - Decision: Maintainer direction on 2026-10-12 replaces the originally accepted expired-SSR redirect policy.
   Fresh protected-page entry through a new tab, refresh, or browser back/forward navigation without a valid
   session starts tenant OIDC directly. Already-open authenticated tabs retain the blocking expiration modal.
@@ -31,14 +29,14 @@ First access should not require finding a separate login control.
   known and an unavailable session when its cause is unknown. The active modal blocks in-page navigation;
   its expiration explanation and recovery are equivalent to the Server Action recovery content.
   Rendering mechanisms belong to engineering. No expiration-recognition retention period is required by
-  this policy. This refinement is subject to Git/PR approval.
+  this policy.
 
 - Decision: Maintainer direction on 2026-10-17 requires a fresh provider authentication event for every
   login without a valid application session, including first-time visits and explicit recovery. Existing IdP
   SSO alone cannot establish a new application session. A valid application session remains reusable.
   Freshness enforcement does not depend on recognizing previous expiration after old records are removed;
-  no expiration-recognition retention mechanism is required solely for that decision. Protocol semantics,
-  clock tolerance, and provider/broker support remain B6 decisions. This refinement is subject to Git/PR approval.
+  no expiration-recognition retention mechanism is required solely for that decision. It left protocol
+  semantics, clock tolerance, and provider/broker support to B6, which PREETS-SESSION-013 records.
 
 ## Acceptance criteria
 
@@ -46,27 +44,23 @@ First access should not require finding a separate login control.
    New-tab entry, existing-tab refresh, and browser back/forward navigation to a protected page with an
    expired session also start tenant OIDC directly rather than redirecting to the session-expired page.
    Every such entry without a valid application session, including a first-time visit, requires fresh
-   authentication and verified provider evidence under PREETS-SESSION-013; existing IdP SSO alone cannot
-   satisfy it. This does not depend on retaining or recognizing a previous expired session.
-   Browser history must not restore usable protected content under an expired session.
+   authentication confirmed under PREETS-SESSION-013; a single sign-on session the identity provider already holds
+   does not satisfy it alone. This does not depend on retaining or recognizing a previous expired session.
+   Browser history does not restore usable protected content under an expired session.
 2. Fresh entry does not replace the browser expiration modal required by PREETS-SESSION-012 or the
    expired- or missing-session Server Action recovery content required by PREETS-SESSION-007.
 
 ## Open questions
 
-The `max_age=0` / signed-ID-token `auth_time` protocol baseline is selected under PREETS-SESSION-013.
-Its 2026-11-09 decision resolves the authentication-time comparison, the fixed 30-second clock tolerance,
-broker evaluation, and fail-closed handling of unsupported providers. Freshness applies to every login without a valid application session, so previous
-expiration need not be recognized to select that policy. Server Action failure/status and recovery
-presentation are governed by PREETS-SESSION-007.
+None.
 
 ## Verification Plan
 
-Actual HTTP redirect evidence and browser Gherkin establish tenant-specific automatic login for missing
+Actual HTTP redirect evidence and browser Gherkin establish tenant-specific automatic sign-in for missing
 sessions and fresh entry after expiration through new tabs, existing-tab refresh, and browser back/forward
 navigation, including when the old stored record has been removed. Browser-history evidence must establish
 that an expired session cannot regain protected use through restored page state.
-A new tab with a still-valid session must join it under PREETS-SESSION-010 rather than start independent login.
+A new tab with a still-valid session must join it under PREETS-SESSION-010 rather than start independent sign-in.
 Separate running-tab and Server Action evidence must establish the explicit recovery paths without treating
 all requests as fresh entry. Real-provider evidence with an existing SSO session must establish fresh
 authentication for both first-time entry and expired fresh entry, including absent/removed old records,

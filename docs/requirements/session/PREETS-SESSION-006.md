@@ -21,12 +21,10 @@ Session correctness must survive request routing between instances.
 
 - Source: Maintainer-supplied discovery summary (2026-10-05), “Session storage and horizontal scaling.”
 - Source clarification: Maintainer direction on 2026-10-05 authorizes cross-instance application-value retrieval, addressing the [Copilot review comment](https://github.com/PathableAI-org/Pre-ETS/pull/112#discussion_r4184264204).
-- Decision: Maintainer approval on 2026-10-05 ("mark these requirements as approved") accepts this requirement and its acceptance criteria. Open policy and design questions remain delivery gates.
-
 - Decision: Maintainer direction on 2026-10-12 narrows this contract to distributed session storage. Later
   requirements will define additional session contents; value representation and capacity do not belong in
   this contract. This supersedes the earlier arbitrary application-value obligation while retaining
-  cross-instance identity, activity, and expiration guarantees. The refinement is subject to Git/PR approval.
+  cross-instance identity, activity, and expiration guarantees.
 - Decision: Maintainer direction on 2026-12-09, while specifying session lifetime, adds AC4: a request whose session
   state the shared storage cannot answer for fails closed and is answered as an internal error (HTTP 500). It is never
   admitted, and a logout never reports success. A renewal the storage applied but whose answer was lost may still have
@@ -45,9 +43,9 @@ Session correctness must survive request routing between instances.
    through different instances without affinity to the instance that established it.
 2. A session established on one instance is recognized with the same user and tenant state on another instance.
 3. An activity update or expiration enforced by one instance is honored by another; requests need not return to the previous instance.
-4. While the shared session storage cannot answer for a request's session, a request to a protected resource is
+4. While the session store cannot answer for a request's session, a request to a protected resource is
    answered with HTTP 500. It is not admitted, and a logout does not report success.
-5. While the shared session storage or the tenant's identity provider cannot answer for a sign-in callback, the
+5. While the session store or the tenant's identity provider cannot answer for a sign-in callback, the
    callback is answered with HTTP 500 and offers to sign in again; it does not report a successful sign-in.
 
 ## Open questions
@@ -62,7 +60,7 @@ Multi-instance application evidence must establish shared session recognition an
 renewal, expiration, and protected access without affinity. Establish a session through one independently
 running application instance and use its identity through another; activity and expiration on one instance
 must be honored by another, including concurrent renewal/expiration conditions governed by PREETS-SESSION-008.
-With the shared storage made unable to answer while an instance keeps running, application evidence must show HTTP 500
+With the session store made unable to answer while an instance keeps running, application evidence must show HTTP 500
 for protected requests and for logout, and that no such request is admitted.
 Same-process or test-owned maps do not establish distributed consistency. Additional application-value
 contents require their own requirements and evidence; no general-purpose serialization or capacity claim
