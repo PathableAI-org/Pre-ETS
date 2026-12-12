@@ -44,7 +44,7 @@
     "@dprint/typescript": "0.104.1",
     "@effect/language-service": "0.87.5",
     "@eslint/js": "10.0.1",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "cspell": "10.7.0",
     "dprint": "0.66.3",
     "dprint-plugin-yaml": "0.6.0",
