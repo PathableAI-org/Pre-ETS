@@ -16,7 +16,9 @@ expiration. The expired state must do all of the following:
 - obscure previously rendered protected information;
 - present a blocking expiration modal with explicit reauthentication.
 
-Every running sharing tab must conceal protected content within the synchronization bound, measured from the deadline, that PREETS-SESSION-010 defines, if the server is reachable. A tab must not enter the expired state before the server session ends.
+Every running sharing tab must conceal protected content within the synchronization bound, measured from the deadline,
+that PREETS-SESSION-010 defines, if the server is reachable. A tab must not enter the expired state before the server
+session ends.
 
 ## Rationale
 
