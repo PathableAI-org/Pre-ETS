@@ -18,6 +18,8 @@ Starting with known identity and time reduces paperwork before documenting the v
 
 - Source: Handoff steps 1–2; Form, consumer information and visit-log date/coach/start fields. Source labels refer to the shared source context linked below.
 - Product direction: the handoff supplies the proposed product direction.
+- Decision: Maintainer direction on 2026-12-12, answering the open questions of [#701](https://github.com/PathableAI-org/Pre-ETS/pull/701),
+  defers an outcome for a start request with no identified participant until the participant-association decision.
 
 ## Acceptance criteria
 
@@ -27,7 +29,7 @@ Starting with known identity and time reduces paperwork before documenting the v
 
 ## Open questions
 
-Participant source and association interaction are unresolved; multiple participants and on-behalf-of creation remain discovery questions.
+Participant source and association interaction are unresolved; multiple participants and on-behalf-of creation remain discovery questions. The outcome of a start request with no identified participant waits for the participant-association decision.
 
 ## Verification Plan
 

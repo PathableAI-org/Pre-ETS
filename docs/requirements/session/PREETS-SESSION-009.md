@@ -44,6 +44,10 @@ Activity should reflect use of the application rather than incidental events.
   a window; interaction within an open window is coalesced and sent when it ends; interaction when the
   authoritative deadline is less than 60 seconds away is sent immediately. Continue and logout are never coalesced. See the
   [session delivery plan](../../delivery/session-management.md#b5-browser-timing-and-resume-decision-2026-11-09).
+- Decision: Maintainer direction on 2026-12-12, answering the open questions of [#702](https://github.com/PathableAI-org/Pre-ETS/pull/702),
+  assigns disabling input outside server-dependent data-input forms when the connection drops, and an offline
+  browser-expiration policy, to a future session requirement written once the maintainer sets its policy.
+  PREETS-ONSITE-009 holds heartbeat monitoring and input disabling on server-dependent data-input forms.
 
 ## Acceptance criteria
 
@@ -66,9 +70,9 @@ Activity should reflect use of the application rather than incidental events.
 
 ## Open questions
 
-The maintainer's 2026-10-12 scope decision assigns heartbeat endpoint behavior and disabling input when the
-connection drops to a separate requirement. PREETS-ONSITE-009 covers both for server-dependent data-input forms
-only. Which requirement, if any, covers disabling input outside those forms when the connection drops is unsettled.
+Disabling input outside server-dependent data-input forms when the connection drops, and an offline
+browser-expiration policy, are undecided; the 2026-12-12 decision assigns them to a future session requirement, not
+yet written. PREETS-ONSITE-009 covers heartbeat monitoring and input disabling for server-dependent data-input forms.
 
 ## Verification Plan
 
