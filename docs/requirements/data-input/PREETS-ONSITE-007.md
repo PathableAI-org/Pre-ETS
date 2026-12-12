@@ -9,8 +9,10 @@ classifications:
 ## Description
 
 Deleting a workflow record from the normal workflow must be available to an authorized user who is permitted to delete
-it. A workflow record deleted from the normal workflow must be removed from ordinary views while the underlying record
-is preserved.
+it. A workflow record deleted from the normal workflow must meet all of the following:
+
+- it is absent from ordinary views;
+- its underlying record is preserved.
 
 ## Rationale
 

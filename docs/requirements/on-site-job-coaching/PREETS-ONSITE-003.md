@@ -11,7 +11,7 @@ dependencies:
 ## Description
 
 Documenting each of the following on an on-site service record, as a free-text value that is optional and independent
-of the others, must be available to its coach:
+of the others, must be available to a coach:
 
 - purpose of visit;
 - observations;

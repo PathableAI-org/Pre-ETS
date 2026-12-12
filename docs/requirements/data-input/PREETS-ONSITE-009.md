@@ -13,10 +13,8 @@ dependencies:
 
 A connectivity failure, a loss of a server-dependent data-input form's communication with the server, must be detected
 while an authorized user is using the form, without waiting for the user to act on the form. The form's inputs must be
-disabled during a detected connectivity failure. Those inputs must be usable again if all of the following are true:
-
-- restored connectivity has been detected;
-- authenticated access remains valid.
+disabled during a detected connectivity failure. Those inputs must be made usable again when restored connectivity is detected, if authenticated access remains
+valid.
 
 What counts as a connectivity failure, and when connectivity counts as restored, follows the thresholds and failure
 scope that remain open below.

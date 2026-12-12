@@ -8,8 +8,7 @@ classifications:
 
 ## Description
 
-Reopening their own non-deleted on-site service record and updating its service times and optional narratives,
-without a submission or approval lifecycle, must be available to a coach. Entering, revising, and clearing each
+A coach's own non-deleted on-site service record must be available to the coach to reopen and to update its service times and optional narratives, without a submission or approval lifecycle. Entering, revising, and clearing each
 narrative independently of the others must be available to the coach whether creating or updating a record.
 
 ## Rationale

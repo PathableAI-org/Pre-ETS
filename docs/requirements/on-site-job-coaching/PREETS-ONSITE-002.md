@@ -10,8 +10,7 @@ dependencies:
 
 ## Description
 
-The current time must be captured as the end time of a record without an end time when its coach explicitly indicates
-that service has ended. Editing the start and end times, to reflect the service that actually occurred, must be
+The end time of an on-site service record without an end time must be set to the current time when a coach explicitly indicates on that record that service has ended. Editing the start and end times, to reflect the service that actually occurred, must be
 available to the coach.
 
 ## Rationale
