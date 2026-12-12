@@ -8,12 +8,20 @@ classifications:
 
 ## Description
 
-Deliberate authenticated application requests, including fetching a page or submitting a form, and intentional
-interaction with meaningful application inputs must count as activity and be communicated to the server
-sufficiently to renew a still-valid session. Meaningful interaction includes clicks, typing, and user-driven
-focus changes. Mouse movement and unrelated automatic background traffic must not keep the session alive.
-In-page qualifying interaction reaches the server within activity communication windows, and Continue and logout
-reach it at once.
+An event must be considered qualifying activity if it is any of the following:
+
+- a deliberate authenticated application request, including fetching a page or submitting a form;
+- intentional interaction with a meaningful application input, including clicks, typing, and user-driven focus
+  changes.
+
+Qualifying activity must be communicated to the server so that it renews a still-valid session. A session must not be
+renewed by any of the following:
+
+- mouse movement;
+- automatic background traffic unrelated to qualifying activity.
+
+In-page qualifying interaction must reach the server within activity communication windows. A Continue or a logout
+must reach the server at once.
 
 - The activity communication window must be 60 seconds.
 

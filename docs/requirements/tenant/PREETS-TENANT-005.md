@@ -12,13 +12,23 @@ Frontend HTTP and browser boundaries
 
 ## Description
 
-In host mode, a tenant-dependent request whose host cannot yield an alias or whose alias is unknown must receive
-HTTP 404 Not Found without fallback tenant context or configuration. A host that cannot yield an alias receives HTTP
-404 even while the configuration directory is unusable, so a domain that doesn't exist always looks like one. An
-alias is unknown when the usable configuration directory has no tenant file for it and no cached configuration
-remains for it under PREETS-TENANT-004; while the directory is unusable,
-whether the alias exists can't be known, and PREETS-TENANT-004's HTTP 500 applies. Invalid-tenant navigation must appear like
-ordinary navigation to a page that does not exist. These host-based rejection rules do not apply in static mode.
+A host-mode tenant-dependent request must receive HTTP 404 Not Found, without fallback tenant context or
+configuration, if any of the following is true:
+
+- its host selects no alias;
+- its alias is unknown.
+
+A host-mode tenant-dependent request whose host selects no alias must receive HTTP 404 even if the configuration
+directory is unusable, so that a domain that doesn't exist looks like one. An alias must be considered unknown if all of
+the following are true:
+
+- the configuration directory is usable;
+- the directory has no tenant file for the alias;
+- no cached configuration remains for the alias under PREETS-TENANT-004.
+
+An alias must not be considered unknown while the configuration directory is unusable; PREETS-TENANT-004's HTTP 500
+applies instead. Invalid-tenant navigation must appear like ordinary navigation to a page that does not exist. A
+static-mode request must not be rejected because of its host.
 
 ## Rationale
 
@@ -40,8 +50,8 @@ Invalid tenant navigation must look like an ordinary missing page and must not e
    while the configuration directory is unusable.
 2. With a usable configuration directory and no cached configuration for its alias (PREETS-TENANT-004 AC9), a
    matching host whose alias has no tenant file receives HTTP 404 without substituting a configured tenant.
-3. Both failures provide no successful tenant context or fallback configuration.
-4. Browser navigation for either failure presents the application's ordinary missing-page experience rather than
+3. Each failure of AC1 and AC2 provides no successful tenant context or fallback configuration.
+4. Browser navigation for each failure of AC1 and AC2 presents the application's ordinary missing-page experience rather than
    an access-denied or tenant-resolution diagnostic page.
 5. Static mode does not reject a request because of its host. Directory failures, a missing static file, and
    unreadable/malformed selected files follow PREETS-TENANT-004's HTTP 500 rules.

@@ -10,14 +10,21 @@ dependencies:
 
 ## Description
 
-When the pre-expiration warning is enabled, users must receive a blocking warning modal across open
-session-sharing tabs when the session's deadline is the tenant's warning lead away, with an explicit action to
-continue the session. If the tenant configuration omits the warning lead, the warning lead is the default warning
-lead for an effective idle timeout greater than the default warning lead; for an effective idle timeout not greater
-than the default warning lead, the warning is disabled by default. The warning lead expresses whole minutes before
-the deadline. An explicit `0` disables the warning at any idle timeout; a nonzero warning lead must be a positive
-integer less than the effective tenant idle timeout. The warning opens and is dismissed across running sharing tabs
-within the synchronization bound PREETS-SESSION-010 defines.
+Every open session-sharing tab must show a blocking warning modal, with an explicit action to continue the session,
+when the session's deadline is the session's warning lead away, if the pre-expiration warning is enabled. The warning
+lead of a tenant whose tenant configuration omits it must be the default warning lead if the effective idle timeout is
+greater than the default warning lead. The warning lead expresses whole minutes before the deadline. The
+pre-expiration warning must be considered disabled if any of the following is true:
+
+- the tenant configuration sets the warning lead to `0`, at any idle timeout;
+- all of the following:
+  - the tenant configuration omits the warning lead;
+  - the effective idle timeout is not greater than the default warning lead.
+
+Otherwise the pre-expiration warning is enabled. A nonzero warning lead must be a positive integer less than the
+effective tenant idle timeout. The warning must open in every running sharing tab within the synchronization bound
+PREETS-SESSION-010 defines, measured from the moment the deadline is the warning lead away. A successful Continue must
+dismiss the warning in every other running sharing tab within that bound, measured from the renewal response.
 
 - The default warning lead must be 5 minutes.
 

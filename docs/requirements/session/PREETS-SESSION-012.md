@@ -10,9 +10,15 @@ dependencies:
 
 ## Description
 
-When inactivity reaches expiration, users’ open application tabs sharing the session must enter a synchronized expired state that obscures previously rendered protected information and presents a blocking expiration modal with explicit reauthentication. While the server is reachable, running sharing
-tabs conceal protected content within the synchronization bound PREETS-SESSION-010 defines. No tab enters the expired
-state before the server session ends.
+Every open application tab sharing a session must enter a synchronized expired state when inactivity reaches
+expiration. The expired state must do all of the following:
+
+- obscure previously rendered protected information;
+- present a blocking expiration modal with explicit reauthentication.
+
+Every running sharing tab must conceal protected content within the synchronization bound, measured from the deadline,
+that PREETS-SESSION-010 defines, if the server is reachable. A tab must not enter the expired state before the server
+session ends.
 
 ## Rationale
 

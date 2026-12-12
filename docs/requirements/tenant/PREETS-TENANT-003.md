@@ -16,17 +16,22 @@ Frontend request tenant context
 ## Description
 
 Every tenant-dependent frontend request must select exactly one configured tenant before tenant-dependent behavior
-executes. This includes all authenticated requests and authentication flows that consume tenant configuration.
-Assets and health checks require tenant resolution only when their behavior depends on tenant context. A framework
-request is tenant-independent only once PREETS-SESSION-001 designates it public; until then it is a protected
-resource, and the session check that protects it needs the request's tenant.
+executes. This includes all authenticated requests and authentication flows that consume tenant configuration. An
+asset or health check need not go through tenant resolution if its behavior is tenant-independent. A framework request
+may be considered tenant-independent only if PREETS-SESSION-001 designates it public. A framework request that is not
+designated public is a protected resource, and its admission needs the request's tenant.
 
-In host mode, selection follows the request Host, and two hosts that DNS treats as the same name select the same
-tenant: letter case, one final dot, and an in-range port never change the selected tenant. A port must be considered
-in range if it is from the lowest port number to the highest port number; any other port is out of range. The lowest
-port number must be 0, and the highest port number must be 65535. Every tenant alias is a hostname label, written in
-lowercase. In static mode, selection always uses the configured static alias regardless of Host. Successful selection
-must not substitute another tenant.
+Tenant selection in host mode must follow the request host. Two hosts that DNS treats as the same name must select the
+same tenant in host mode. Two hosts that differ only in any of the following must select the same tenant in host mode:
+
+- letter case;
+- one final dot;
+- an in-range port.
+
+A port must be considered in range if it is from the lowest port number to the highest port number; any other port is
+out of range. The lowest port number must be 0. The highest port number must be 65535. A tenant alias must be a
+hostname label written in lowercase. Tenant selection in static mode must use the configured static alias regardless
+of the request host. Successful selection must not substitute another tenant.
 
 ## Rationale
 

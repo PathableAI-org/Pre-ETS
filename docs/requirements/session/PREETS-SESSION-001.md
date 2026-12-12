@@ -10,9 +10,10 @@ dependencies:
 
 ## Description
 
-Users must authenticate before accessing frontend application pages, route handlers, and Server Actions,
-including `/`, unless the resource is explicitly designated unauthenticated. New application resources are
-protected by default. Backend/API expiration-response policy remains outside this contract.
+A protected frontend application page, route handler or Server Action, including `/`, may be accessed only by an
+authenticated user. A frontend application page, route handler or Server Action must be considered protected if it is
+not explicitly designated public. A new application resource must be considered a protected resource if it is not
+explicitly designated public. Backend/API expiration-response policy remains outside this contract.
 
 ## Rationale
 
@@ -58,7 +59,7 @@ session exists, and sign-in failures must be explainable without authenticated a
    These resources and recovery content are available without authentication; this does not require a
    separate recovery page or a particular rendering mechanism. The callback must still validate
    authentication before establishing an authenticated session under PREETS-SESSION-003.
-   Static assets needed to display unauthenticated pages may load without a session only when they contain
+   Static assets needed to display unauthenticated pages may load without a session only if they contain
    no protected information. Every route under the test seam path prefix that PREETS-INFRA-001 blocks at every
    production ingress is available without authentication, and a request to such a route does not create an
    application session. These exceptions do not bypass tenant resolution, the non-secret configuration requirement, or production

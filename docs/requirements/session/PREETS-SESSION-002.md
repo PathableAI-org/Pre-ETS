@@ -8,7 +8,8 @@ classifications:
 
 ## Description
 
-Users must authenticate through the OIDC identity provider configured for the resolved tenant; the application must not provide its own username/password sign-in experience.
+A sign-in must authenticate the user through the OIDC identity provider configured for the resolved tenant. The
+application must not provide its own username/password sign-in experience.
 
 ## Rationale
 

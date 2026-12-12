@@ -8,9 +8,16 @@ classifications:
 
 ## Description
 
-A user's session must behave the same whichever application instance serves a request, without affinity to the
-instance that established it: the same user and tenant, the same deadline, and the same renewal, logout and
-expiration. Other requirements define the session contents needed by their behavior; this contract does not define a
+A request in a user's session must be answered with all of the following, whichever container serves it, without
+affinity to the container that established the session:
+
+- the same user and tenant;
+- the same deadline;
+- the same renewal;
+- the same logout;
+- the same expiration.
+
+Other requirements define the session contents needed by their behavior; this contract does not define a
 general-purpose application-value representation or capacity policy.
 
 ## Rationale
@@ -43,10 +50,10 @@ Session correctness must survive request routing between instances.
 
 ## Acceptance criteria
 
-1. Any application instance serves a request in a session, not only the instance that established the session, and
-   answers it from the same session state as every other instance.
-2. A session established on one instance is recognized with the same user and tenant state on another instance.
-3. An activity update or expiration enforced by one instance is honored by another; requests need not return to the previous instance.
+1. Any container serves a request in a session, not only the container that established the session, and answers it
+   from the same session state as every other container.
+2. A session established on one container is recognized with the same user and tenant state on another container.
+3. An activity update or expiration enforced by one container is honored by another; requests need not return to the previous container.
 4. While the session store cannot answer for a request's session, a request to a protected resource is
    answered with HTTP 500. It is not admitted, and a logout does not report success.
 5. While the session store or the tenant's identity provider cannot answer for a sign-in callback, the

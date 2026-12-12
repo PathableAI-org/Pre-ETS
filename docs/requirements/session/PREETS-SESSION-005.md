@@ -8,7 +8,10 @@ classifications:
 
 ## Description
 
-For every protected request using an authenticated session, the application must compare the tenant returned by independent request tenant resolution with the session tenant and grant access only when they are equal; a mismatch must yield a 403 Forbidden page. This contract applies to the result of tenant resolution regardless of how that result is obtained.
+A protected request using an authenticated session may be granted access only if its session tenant equals the tenant
+that independent request tenant resolution returns for it. A protected request whose session tenant differs from that
+tenant must receive a 403 Forbidden page. This contract applies to the result of tenant resolution regardless of how
+that result is obtained.
 
 ## Rationale
 

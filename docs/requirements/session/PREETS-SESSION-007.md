@@ -8,12 +8,15 @@ classifications:
 
 ## Description
 
-When a protected frontend Server Action encounters an expired session or a missing session record, it must
-return HTTP 401, deny the protected operation, and display dedicated unauthenticated recovery content with
-an explanation and an explicit Login action. This outcome does not require an HTTP redirect or a particular
-rendering mechanism.
-New-tab entry, existing-tab refresh, and browser back/forward navigation to a protected page follow
-PREETS-SESSION-004’s fresh-entry flow instead.
+A protected frontend Server Action that encounters an expired session or a missing session record must do all of the
+following:
+
+- return HTTP 401;
+- deny the protected operation;
+- display dedicated unauthenticated recovery content with an explanation and an explicit Login action.
+
+This outcome need not use an HTTP redirect or a particular rendering mechanism. A fresh entry to a protected page must
+follow PREETS-SESSION-004's fresh-entry flow instead.
 
 ## Rationale
 
