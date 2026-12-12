@@ -2,6 +2,7 @@
 id: PREETS-INFRA-001
 classifications:
   - Functional
+  - Security
 ---
 
 # Block test seams at production ingress
@@ -38,6 +39,9 @@ not establish that external production access is blocked.
   which this repository adopts, keeps test seams and their paths out of requirements, keeps the list of open test
   seams in the planning file, and keeps containment in production while any test seam exists. This requirement
   therefore names neither a test seam nor its path, and still covers every route under the test seam path prefix.
+- Decision: Maintainer decision on 2026-12-12, in review of [#700](https://github.com/PathableAI-org/Pre-ETS/pull/700),
+  classifies this requirement Security as well, and keeps the test seam path prefix and the list of open test seams
+  in the planning file.
 
 ## Acceptance criteria
 

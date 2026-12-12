@@ -49,6 +49,9 @@ accidentally select another tenant.
   hosts DNS considers the same name as selecting the same tenant, so a valid hostname reaches its tenant and a host
   whose alias is not a valid label never does. They replace the earlier constraint that no hostname validation is
   required beyond the literal pattern.
+- Decision: Maintainer decision on 2026-12-12, in review of [#700](https://github.com/PathableAI-org/Pre-ETS/pull/700),
+  removes from this requirement which settings each resolution mode requires and the refusal to start when a setting
+  is missing or invalid: they are internal design decisions, which specs hold, not external product expectations.
 
 ## Acceptance criteria
 
@@ -57,7 +60,7 @@ accidentally select another tenant.
 2. Every authenticated request and tenant-configuration-consuming authentication flow uses the selected tenant
    context before executing tenant-dependent behavior.
 3. In static mode with usable configuration, requests with known, unknown, or unresolvable hosts select the same
-   static alias; the system configuration needs no base hostname in this mode.
+   static alias.
 4. Successful tenant-dependent behavior uses the selected tenant's configuration and never exhibits another tenant's
    configuration. Tenant-independent assets, health checks, and framework requests designated public under PREETS-SESSION-001 do
    not require tenant resolution; any other framework request does.
@@ -76,8 +79,7 @@ accidentally select another tenant.
 - `TENANT_RESOLUTION=static` selects static mode. `TENANT_STATIC_ALIAS` is required in static mode and names the
   selected tenant; the host does not change that alias. It must be a valid tenant alias as written and is never
   lowercased.
-- A setting the selected mode doesn't use is ignored, whatever its value. A required setting that is missing or
-  invalid is system configuration that fails to parse, which prevents the server from starting (PREETS-TENANT-004).
+- A setting the selected mode doesn't use is ignored, whatever its value.
 
 ## Open questions
 
@@ -90,4 +92,4 @@ None.
 
 ## Verification Plan
 
-Application HTTP and browser/BDD evidence must establish tenant selection and configuration application across two distinguishable tenants, interleaved requests, host and static modes, and the specified request classes. Application HTTP evidence must also establish host equivalence (letter case, one final dot, and in-range ports select the same tenant) and that hosts whose alias is not a valid hostname label select no tenant. Configuration assessment must establish mode-specific prerequisites, including static selection without a base hostname, refusal to start with an invalid base hostname in host mode or an invalid static alias in static mode, and that the unused setting is ignored. Tenant-independent requests must remain outside the resolution obligation. No unresolved verification question is identified beyond the contract's stated scope.
+Application HTTP and browser/BDD evidence must establish tenant selection and configuration application across two distinguishable tenants, interleaved requests, host and static modes, and the specified request classes. Application HTTP evidence must also establish host equivalence (letter case, one final dot, and in-range ports select the same tenant) and that hosts whose alias is not a valid hostname label select no tenant. Tenant-independent requests must remain outside the resolution obligation. No unresolved verification question is identified beyond the contract's stated scope.

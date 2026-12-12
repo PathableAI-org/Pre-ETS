@@ -34,6 +34,8 @@ value that could leak.
 - Decision: Maintainer direction on 2026-10-03 resolves delivery decision B2: allow non-secret lookup keys in tenant
   files and express resolution through a vendor-agnostic server-only secrets provider. Selection and integration of
   a concrete cloud, Kubernetes, or Docker provider are deferred until cloud infrastructure work starts.
+- Decision: Maintainer decision on 2026-12-12, in review of [#700](https://github.com/PathableAI-org/Pre-ETS/pull/700),
+  removes the design constraint to minimize the need for secrets in capabilities that depend on tenant configuration.
 
 ## Acceptance criteria
 
