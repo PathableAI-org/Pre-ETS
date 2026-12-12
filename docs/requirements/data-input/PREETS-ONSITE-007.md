@@ -22,7 +22,7 @@ Users can remove unwanted records while preserving the possibility of undo and f
 
 ## Acceptance criteria
 
-1. The authorized user can delete the record from the normal record workflow.
+1. Deletion of the record is available to the authorized user from the normal record workflow.
 2. After successful deletion, the record is absent from the authorized user’s ordinary record views, including after reload or a new authenticated session.
 3. Deletion preserves the record and its workflow associations and recorded values.
 4. Normal workflow deletion does not permanently destroy the underlying record.
@@ -39,7 +39,7 @@ Applied by [On-site job-coaching service records](../context/on-site-job-coachin
 
 Application/persistence evidence demonstrates that ordinary deletion removes a record from ordinary views across reload and a fresh session while preserving its identity, associations, and values in persistent storage. UI absence alone cannot establish preservation. This evidence does not decide direct deleted-record access, retention duration, later recovery, or final disposal.
 
-Unresolved verification conditions follow the Open questions and shared context. The plan establishes no executed result or compliance claim.
+Unresolved verification conditions follow the Open questions and shared context.
 
 ## Shared context
 
