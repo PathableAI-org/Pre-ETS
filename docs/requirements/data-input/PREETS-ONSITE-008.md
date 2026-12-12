@@ -24,12 +24,12 @@ An accidental deletion can be reversed in the workflow without introducing a gen
 
 1. Successful deletion immediately presents an undo opportunity within the current workflow.
 2. Using that opportunity restores the same record to ordinary views with its workflow associations and recorded values intact.
-3. The restored record can again be opened, reviewed, and edited by an authorized user.
+3. An authorized user’s opening, review, and editing of the restored record succeed as they did before the deletion.
 4. Immediate undo does not require finding a separate trash/recovery interface.
 
 ## Open questions
 
-Undo duration, interaction and accessibility, navigation/session-expiry behavior, and failed undo outcomes need decisions before delivery. A later recovery interface is out of scope.
+Undo duration, interaction and accessibility, navigation/session-expiry behavior, and failed undo outcomes are undecided. A later recovery interface is out of scope.
 
 ## Related requirements
 
@@ -39,7 +39,7 @@ Applied by [On-site job-coaching service records](../context/on-site-job-coachin
 
 Browser Gherkin/BDD and application/persistence evidence demonstrates the immediate undo opportunity and restoration of the same record, with associations and values intact and authorized review/editing available again. Duration, accessibility, navigation, session-expiry, and failure decisions remain verification conditions; no later recovery interface is implied.
 
-Unresolved verification conditions follow the Open questions and shared context. The plan establishes no executed result or compliance claim.
+Unresolved verification conditions follow the Open questions and shared context.
 
 ## Shared context
 

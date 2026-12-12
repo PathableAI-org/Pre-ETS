@@ -10,9 +10,20 @@ dependencies:
 
 ## Description
 
-While an authorized user is using a server-dependent data-input form, the application must monitor connectivity through a
-heartbeat endpoint, disable form inputs when that monitoring detects a connectivity failure, and re-enable
-those inputs once connectivity is restored and authenticated access remains valid.
+While an authorized user is using a server-dependent data-input form, the application must detect a connectivity
+failure, a loss of its communication with the server, without waiting for the user to act on the form. While the
+connectivity failure lasts, the form’s inputs must be disabled. Once restored connectivity is detected and
+authenticated access remains valid, those inputs must be usable again. What counts as a connectivity failure, and
+when connectivity counts as restored, follows the thresholds and failure scope that remain open below.
+
+This requirement covers the heartbeat and connection-loss input behavior that
+[PREETS-SESSION-008](../session/PREETS-SESSION-008.md), [PREETS-SESSION-009](../session/PREETS-SESSION-009.md),
+[PREETS-SESSION-010](../session/PREETS-SESSION-010.md) and [PREETS-SESSION-012](../session/PREETS-SESSION-012.md)
+leave to a separate requirement, for server-dependent data-input forms: detecting connectivity failure and recovery
+while such a form is in use, disabling and re-enabling its inputs, and keeping automatic connection checks from
+renewing the idle deadline. It does not define an offline browser-expiration policy, or how idle warnings, expiration
+and the concealment of protected content behave in browser tabs while the server is unreachable.
+Server-authoritative expiration under the session requirements continues to apply throughout failure and recovery.
 
 ## Rationale
 
@@ -28,35 +39,30 @@ The user needs to know when the application cannot communicate with the server b
   screen-reader and other assistive-technology observations because no screen-reader testing capability is
   available, and restates the assistive-technology criteria as programmatic contracts: what the markup must
   expose, verified through the accessibility tree, rather than an observed announcement. Keyboard, pointer,
-  and accessibility-tree evidence remains required. It changes AC3 and leaves the open focus/announcement decision open. This refinement establishes no implemented or verified
-  behavior and is subject to Git/PR approval.
+  and accessibility-tree evidence remains required. It changes AC3 and leaves the open focus/announcement decision open.
 
 ## Acceptance criteria
 
-1. The application provides a heartbeat endpoint and monitors communication with it while the data-input form is in use.
-2. When heartbeat monitoring detects a connectivity failure, form inputs become disabled and cannot be edited through pointer, keyboard, or touch interaction.
+1. A connectivity failure that occurs while the data-input form is in use is detected, and criterion 2 applies, without the user submitting, saving, or otherwise acting on the form.
+2. When a connectivity failure is detected, the form’s inputs become disabled, and an attempted edit through pointer, keyboard, or touch interaction changes no input value.
 3. The form communicates the connectivity problem and disabled state accessibly. The connectivity problem is exposed through a programmatic announcement that assistive technology can convey: the connectivity message is exposed in the accessibility tree through the mechanism the open focus/announcement decision selects, and each disabled input's disabled state is exposed in the accessibility tree.
-4. Once heartbeat monitoring establishes restored connectivity, form inputs become usable again if authenticated access remains valid; recovery does not bypass logout or session expiration.
-5. Automatic heartbeat requests do not renew the idle deadline, consistent with [PREETS-SESSION-009](../session/PREETS-SESSION-009.md).
-6. A successful heartbeat does not represent confirmation that a record creation or update has been saved; write success remains independently established under the adopting workflow’s save contract, including PREETS-ONSITE-004 where adopted.
+4. Once restored connectivity is detected, the form’s inputs become usable again if authenticated access remains valid; recovery does not bypass logout or session expiration.
+5. Automatic connection checks made while the form is in use do not renew the idle deadline, consistent with [PREETS-SESSION-009](../session/PREETS-SESSION-009.md).
+6. Working or restored connectivity is not presented as confirmation that a record creation or update has been saved; write success remains independently established under the adopting workflow’s save contract, including PREETS-ONSITE-004 where adopted.
 
 ## Design constraints
 
-A heartbeat endpoint is explicitly requested. Its route, response contract, authentication behavior, and polling
+A heartbeat endpoint is explicitly requested by the maintainer’s 2026-10-09 clarification: the application detects
+connectivity failure and recovery by monitoring communication with it while the form is in use, and its automatic
+requests are the connection checks of criterion 5. Its route, response contract, authentication behavior, and polling
 mechanism remain design decisions; successful communication alone does not establish persistence availability.
 
 ## Open questions
 
 Polling interval, timeout and failure/recovery thresholds; initial connectivity-check behavior; which service
 failures count as connectivity failures; pending-write handling and the treatment of unsaved values; the scope
-of other actions during the disabled state; and focus/announcement behavior during failure and recovery require
-bounded decisions. Offline editing or queuing is not established by this requirement.
-
-## Implementation dependencies
-
-The product maintainer, with the UI and application delivery owners, must record the above decisions before
-this form interaction is delivered. Named individuals remain to be assigned. Apply accepted protected-access
-and session-expiration requirements throughout failure and recovery.
+of other actions during the disabled state; and focus/announcement behavior during failure and recovery are
+undecided. Offline editing or queuing is not established by this requirement.
 
 ## Related requirements
 
@@ -64,9 +70,9 @@ Applied by [On-site job-coaching service records](../context/on-site-job-coachin
 
 ## Verification Plan
 
-Browser/application Gherkin evidence under controlled heartbeat communication failure and recovery demonstrates input disabling across pointer, keyboard, and touch interaction, accessible communication, and re-enabling only with valid authenticated access. Browser evidence reads the rendered accessibility tree to establish the programmatic announcement and the disabled-state exposure, and keyboard evidence establishes focus under the selected interaction contract. Screen-reader and other assistive-technology observations are not required, by the 2026-11-17 maintainer decision above; the accessibility tree does not establish what a particular screen reader announces, and the contract does not claim it. Authoritative session evidence demonstrates that automatic heartbeats do not renew idle expiry; independent write evidence distinguishes heartbeat reachability from successful persistence. Thresholds and failure scope remain unresolved; finite cases do not establish detection of every network or storage failure.
+Browser/application Gherkin evidence under controlled heartbeat communication failure and recovery demonstrates detection while the user is not acting on the form, input disabling across pointer, keyboard, and touch interaction, accessible communication, and re-enabling only with valid authenticated access. Browser evidence reads the rendered accessibility tree to establish the programmatic announcement and the disabled-state exposure, and keyboard evidence establishes focus under the selected interaction contract. Screen-reader and other assistive-technology observations are not required, by the 2026-11-17 maintainer decision above; the accessibility tree does not establish what a particular screen reader announces, and the contract does not claim it. Authoritative session evidence demonstrates that automatic heartbeats do not renew idle expiry; independent write evidence distinguishes heartbeat reachability from successful persistence. Thresholds and failure scope remain unresolved; finite cases do not establish detection of every network or storage failure.
 
-Unresolved verification conditions follow the Open questions and shared context. The plan establishes no executed result or compliance claim.
+Unresolved verification conditions follow the Open questions and shared context.
 
 ## Shared context
 

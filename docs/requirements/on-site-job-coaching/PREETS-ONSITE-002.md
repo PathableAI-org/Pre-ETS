@@ -8,7 +8,7 @@ classifications:
 
 ## Description
 
-A coach must be able to explicitly indicate that service has ended and have the current time captured as the end time, and must be able to edit the start and end times to reflect the service that actually occurred.
+When a coach explicitly indicates that service has ended, the record captures the current time as the end time. The coach’s edits to the start and end times, made to reflect the service that actually occurred, replace the recorded times.
 
 ## Rationale
 
@@ -21,20 +21,20 @@ The coach can capture the end without watching the clock while retaining the abi
 
 ## Acceptance criteria
 
-1. On a record without an end time, the coach can explicitly indicate that service has ended; the record captures the current date/time as its end without manual time entry.
-2. The coach can change the recorded start time and the recorded end time, including values initially captured automatically.
+1. When the coach explicitly indicates that service has ended on a record without an end time, the record captures the current date/time as its end without manual time entry.
+2. A coach’s change to the recorded start time or the recorded end time is accepted, including a change to a value initially captured automatically.
 3. After a successful update, reopening the record displays the corrected times rather than reverting to the automatically captured values.
 4. Recording an end time does not prevent subsequent editing or require submission or approval.
 
 ## Open questions
 
-Date/time interpretation, validation, repeat end actions, and concurrent changes need decisions before delivery. No service-hour calculation or billable-time rule is established.
+Date/time interpretation, validation, repeat end actions, and concurrent changes are undecided. No service-hour calculation or billable-time rule is established.
 
 ## Verification Plan
 
 Application and browser Gherkin/BDD evidence demonstrates explicit end capture, correction of both service times, retention of successful corrections on reopening, and continued editing without submission or approval. Date/time, validation, repeated-action, and concurrency decisions remain verification conditions; no billable-time or duration-calculation claim is made.
 
-Unresolved verification conditions follow the Open questions and shared context. The plan establishes no executed result or compliance claim.
+Unresolved verification conditions follow the Open questions and shared context.
 
 ## Shared context
 

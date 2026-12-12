@@ -8,7 +8,7 @@ classifications:
 
 ## Description
 
-A coach must be able to see their previously created, non-deleted on-site service records and open an individual non-deleted record for review; this slice must limit record visibility, access, and mutation to the user’s own records in the authenticated tenant.
+A coach sees their previously created, non-deleted on-site service records and opens an individual non-deleted record for review. This slice must limit record visibility, access, and mutation to the user’s own records in the authenticated tenant.
 
 ## Rationale
 
@@ -22,22 +22,22 @@ Coaches need continuity across visits; deferring team access must not silently g
 
 ## Acceptance criteria
 
-1. The coach can find their previously created, non-deleted on-site records, including records without an end time or narratives.
-2. The coach can open an individual non-deleted record and review its participant, coach, service times, and any recorded narratives.
+1. The coach’s ordinary views show their previously created, non-deleted on-site records, including records without an end time or narratives.
+2. Opening an individual non-deleted record shows the coach its participant, coach, service times, and any recorded narratives.
 3. Another user’s records are absent from the coach’s ordinary views.
-4. A user cannot obtain another user’s record by opening it directly or requesting it through an application access path, even within the same tenant; access to records in another tenant is also denied.
+4. A user’s attempt to obtain another user’s record by opening it directly or requesting it through an application access path is denied, even within the same tenant; access to records in another tenant is also denied.
 5. Application access paths deny attempts by a same-tenant non-owner or a cross-tenant user to capture service end, change times or narratives, delete, or undo deletion of a record, including direct requests that bypass ordinary views.
 6. A denied operation does not alter the targeted record’s participant/coach association, times, narratives, or deletion status and does not disclose its contents.
 
 ## Open questions
 
-Record-list presentation and navigation need design. Supervisor/team visibility and organizational authorization models are deferred; no such access is granted by this slice.
+Record-list presentation and navigation are undecided. Supervisor/team visibility and organizational authorization models are deferred; no such access is granted by this slice.
 
 ## Verification Plan
 
 Application/HTTP Gherkin evidence demonstrates owner-only discovery and direct access within the authenticated tenant, and denial for same-tenant non-owners and cross-tenant users. It covers reads, end capture, time/narrative changes, deletion, and undo, including bypass of ordinary views. Authorized observations of state after denied mutations establish unchanged associations, values, and deletion status; responses establish no content disclosure. Deleted-record undo denial does not decide owner access outside immediate undo.
 
-Unresolved verification conditions follow the Open questions and shared context. The plan establishes no executed result or compliance claim.
+Unresolved verification conditions follow the Open questions and shared context.
 
 ## Shared context
 
