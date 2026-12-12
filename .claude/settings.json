@@ -13,6 +13,16 @@
     "formal-specs@pathable": true,
     "quint-llm-kit@quint-llm-kit": true
   },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/scripts/claude/merge-command-hook.ts\"" }
+        ]
+      }
+    ]
+  },
   "permissions": {
     "allow": [
       "Bash(git status *)",
@@ -51,6 +61,7 @@
       "Bash(gh pr ready *)",
       "Bash(gh api *pulls/*/ccr/ready_for_review*)",
       "Bash(gh api *pulls/*/ccr/convert_to_draft*)",
+      "Bash(gh api -X PUT repos/PathableAI-org/Pre-ETS/pulls/*/merge-async *)",
       "Bash(gh stack view *)",
       "Bash(gh issue view *)",
       "Bash(gh issue list *)",
@@ -60,8 +71,8 @@
     "ask": [
       "Bash(gh pr merge *)",
       "Bash(gh stack merge *)",
-      "Bash(gh api *pulls/*/merge*)",
-      "Bash(gh api *ccr/auto_merge*)",
+      "Bash(gh api *pulls/*/merge)",
+      "Bash(gh api *pulls/*/merge *)",
       "Bash(gh stack unstack *)",
       "Bash(gh api *stacks/*/unstack*)",
       "Bash(git push --delete *)",
@@ -102,6 +113,10 @@
       "Bash(gh stack modify *)",
       "Bash(gh stack submit)",
       "Bash(gh repo delete *)",
+      "Bash(gh api *auto_merge*)",
+      "Bash(curl *auto_merge*)",
+      "Bash(gh api *enablePullRequestAutoMerge*)",
+      "mcp__github__enable_pr_auto_merge",
       "Bash(env)",
       "Bash(printenv *)",
       "Bash(set)",
