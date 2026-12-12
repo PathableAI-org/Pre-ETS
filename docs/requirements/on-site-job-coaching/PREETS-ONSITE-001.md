@@ -8,7 +8,11 @@ classifications:
 
 ## Description
 
-A coach starts an on-site job-coaching service record associated with the participant receiving the service. The record captures the current authenticated user as the coach and the current time as the service start.
+Starting an on-site job-coaching service record for the participant receiving the service must be available to a
+coach. A started record must capture all of the following:
+
+- the current authenticated user, as the coach;
+- the current time, as the service start.
 
 ## Rationale
 

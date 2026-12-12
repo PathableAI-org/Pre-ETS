@@ -10,7 +10,13 @@ dependencies:
 
 ## Description
 
-A coach documents purpose of visit, observations, interventions, and next steps on an on-site service record as free-text values, each optional and independent of the others.
+Documenting each of the following on an on-site service record, as a free-text value that is optional and independent
+of the others, must be available to its coach:
+
+- purpose of visit;
+- observations;
+- interventions;
+- next steps.
 
 ## Rationale
 

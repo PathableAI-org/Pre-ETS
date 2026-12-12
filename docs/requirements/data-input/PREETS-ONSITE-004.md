@@ -8,7 +8,12 @@ classifications:
 
 ## Description
 
-An authorized user’s created workflow record and its successful updates must remain retrievable independently of the browser, authentication session, or application process in which they were created.
+A workflow record that an authorized user created, with its successful updates, must remain retrievable
+independently of all of the following in which the record was created or updated:
+
+- the browser;
+- the authentication session;
+- the application process.
 
 ## Rationale
 

@@ -9,7 +9,9 @@ classifications:
 
 ## Description
 
-A coach sees their previously created, non-deleted on-site service records and opens an individual non-deleted record for review. Record visibility, access, and mutation must be limited to the user’s own records in the authenticated tenant.
+A coach's ordinary views must show the coach's previously created, non-deleted on-site service records. Opening an
+individual non-deleted record for review must be available to the coach. A user may see, access or change an on-site
+service record only if it is one of the user's own records in the authenticated tenant.
 
 ## Rationale
 

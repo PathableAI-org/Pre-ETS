@@ -11,11 +11,15 @@ dependencies:
 
 ## Description
 
-While an authorized user is using a server-dependent data-input form, the application must detect a connectivity
-failure, a loss of its communication with the server, without waiting for the user to act on the form. While a
-detected connectivity failure lasts, the form’s inputs must be disabled. Once restored connectivity is detected and
-authenticated access remains valid, those inputs must be usable again. What counts as a connectivity failure, and
-when connectivity counts as restored, follows the thresholds and failure scope that remain open below.
+A connectivity failure, a loss of a server-dependent data-input form's communication with the server, must be detected
+while an authorized user is using the form, without waiting for the user to act on the form. The form's inputs must be
+disabled during a detected connectivity failure. Those inputs must be usable again if all of the following are true:
+
+- restored connectivity has been detected;
+- authenticated access remains valid.
+
+What counts as a connectivity failure, and when connectivity counts as restored, follows the thresholds and failure
+scope that remain open below.
 
 This requirement covers, for server-dependent data-input forms: detecting connectivity failure and recovery while
 such a form is in use, disabling and re-enabling its inputs, and keeping automatic connection checks from renewing the

@@ -10,7 +10,8 @@ dependencies:
 
 ## Description
 
-Immediately after deleting a workflow record they are permitted to delete, an authorized user must have an opportunity to undo that deletion and restore the record to ordinary views.
+An opportunity to undo the deletion of a workflow record and restore the record to ordinary views must be available to
+an authorized user immediately after they delete a workflow record they are permitted to delete.
 
 ## Rationale
 
