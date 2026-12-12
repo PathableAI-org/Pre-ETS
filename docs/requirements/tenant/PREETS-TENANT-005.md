@@ -6,7 +6,9 @@ classifications:
 
 # Treat invalid host-based tenants as not found
 
-**Owner / responsible boundary:** Frontend HTTP and browser boundaries
+## Owner / responsible boundary
+
+Frontend HTTP and browser boundaries
 
 ## Description
 
@@ -24,7 +26,6 @@ Invalid tenant navigation must look like an ordinary missing page and must not e
 
 ## Sources
 
-- Legacy source label: Functional Requirement; obligation attribution is recorded in the maintainer decisions below.
 - Decision: Maintainer approval on 2026-10-03 authorizes this replacement, preserving the approved behavior from
   2026-10-02 and 2026-10-03 except for the explicitly revised request scope and static selector clarification.
 - Decision: Maintainer decisions on 2026-12-07, made while specifying tenant resolution and tracked in
@@ -58,11 +59,3 @@ None.
 ## Verification Plan
 
 HTTP and browser/BDD evidence must establish both invalid-host failure categories as actual HTTP 404 with no fallback and the ordinary missing-page experience, including a host that selects no alias while the configuration directory is unusable. Evidence must distinguish static-mode host exemption from the configuration failures governed by PREETS-TENANT-004. Multiple distinguishable tenants are needed to detect fallback; rendered wording alone does not establish status. No unresolved verification question is identified.
-
-## Delivery references
-
-- [Tenant delivery parent #115](https://github.com/PathableAI-org/Pre-ETS/issues/115): coordinates the selected criteria.
-- [S3 — Complete approved tenant HTTP and browser failure outcomes #118](https://github.com/PathableAI-org/Pre-ETS/issues/118): AC 1–5.
-
-Published work is tracked in the [tenant delivery plan](../../delivery/tenant-resolution.md). These links do not
-establish executed verification evidence.

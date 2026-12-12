@@ -39,10 +39,10 @@ behavior in words. The repository's rules for specs (claim IDs, spelling, tools,
 Claims about the shared [pipeline](pipeline.md) that no single feature owns. Feature claims checked in the pipeline stay
 in their feature's claim map.
 
-| ID            | Claim                                                                                        | Shape | Serves                                        | Held by     |
-| ------------- | -------------------------------------------------------------------------------------------- | ----- | --------------------------------------------- | ----------- |
-| SPEC-PIPE-001 | No request is ever served by a deployment that did not start with valid system configuration | Order | PREETS-TENANT-004 AC2; PREETS-OPS-006; design | pipeline.md |
-| SPEC-PIPE-002 | Starting a deployment never needs anything tenant resolution gives                           | Order | PREETS-OPS-006                                | pipeline.md |
+| ID            | Claim                                                                                        | Shape | Serves                 | Held by     |
+| ------------- | -------------------------------------------------------------------------------------------- | ----- | ---------------------- | ----------- |
+| SPEC-PIPE-001 | No request is ever served by a deployment that did not start with valid system configuration | Order | PREETS-OPS-006; design | pipeline.md |
+| SPEC-PIPE-002 | Starting a deployment never needs anything tenant resolution gives                           | Order | PREETS-OPS-006         | pipeline.md |
 
 ## System claims
 

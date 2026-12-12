@@ -1,8 +1,7 @@
 # On-site job-coaching service records
 
-These proposed requirements derive from the maintainer-supplied **Initial on-site job-coaching service-record
-workflow handoff**, provided on 2026-10-06, and the source review below. Drafting does not approve the obligations:
-Git and PR review govern acceptance; source review does not establish implementation or executed verification.
+The on-site requirements derive from the maintainer-supplied **Initial on-site job-coaching service-record
+workflow handoff**, provided on 2026-10-06, and the source review below.
 
 Non-trivial product data in this workflow is assumed to be PHI under maintainer direction on 2026-10-09.
 [HIPAA protection of product data](hipaa.md#scope-and-regulatory-basis) supplies the cross-cutting software
@@ -21,12 +20,11 @@ Employment/report context, monthly intervention planning and support fading, vis
 report generation, and coach/supervisor attestation require separately scoped requirements before claiming
 that the whole paper workflow has been replaced. This boundary does not add those capabilities to this slice.
 
-The current product decisions supplied in the handoff are the basis for the linked proposals: capture the current
+The current product decisions supplied in the handoff are the basis for the linked requirements: capture the current
 user and start time when starting a record; capture end time on an explicit action; permit time correction;
 keep visit narratives optional; make the created record durable; allow subsequent updates without submission
 or approval; limit this slice to the user's own records; and retain deleted records with immediate undo.
-These are maintainer product directions; source-provider validation remains unavailable. Acceptance into the
-requirements register depends on Git and human PR review, not on these source findings.
+These are maintainer product directions; source-provider validation remains unavailable.
 
 The adoption strategy is incremental. An organization should not need to replace its participant-management
 processes to adopt service recording. Participant management and integration with the authoritative participant
@@ -63,12 +61,12 @@ billing, supervisor/team visibility, and a general trash/recovery interface are 
 - **Earlier design:** **08 — Consumer Service Log Database Blueprint**,
   “Scope and naming,” “Business workflow,” and “Security and integrity rules”; reviewed on 2026-10-06.
   It explicitly requires SME validation and proposes broader models, approvals, finalized-report locking, and
-  technical choices. This handoff scopes those ideas out of the initial record workflow. No accepted obligation
-  is replaced by following the handoff; this proposal does not endorse or revise the blueprint.
+  technical choices. This handoff scopes those ideas out of the initial record workflow. No existing obligation
+  is replaced by following the handoff; these requirements do not endorse or revise the blueprint.
 - **Repository baseline:** GitHub `main` at `62972698fdad9fb7f73f825dc9ac066874948cd9`, fetched on 2026-10-06.
   The register guide, template, and existing areas were inspected before allocating IDs; no on-site workflow
   obligation was registered there. GitHub remains authoritative for product requirements and implementation
-  state. This source review establishes no delivery or behavioral verification claim.
+  state.
 
 The planned client discovery engagement did not proceed and client SMEs are currently unavailable, according to
 the handoff. Supplied forms and industry experience inform hypotheses; neither substitutes for independent
@@ -80,7 +78,7 @@ Industry facts, product obligations, implementation choices, and technical guida
 
 ## Open discovery questions and delivery gates
 
-- Can one on-site record involve multiple participants? The proposal covers the stated single-participant
+- Can one on-site record involve multiple participants? The requirements cover the stated single-participant
   happy path without asserting that multiple participants are prohibited in the domain.
 - Do coaches create records on behalf of another coach? This slice captures the current user; delegation,
   coach reassignment, and creator-versus-service-provider distinctions remain unresolved.
@@ -135,13 +133,13 @@ states, and the specific fields remain on-site policies. Shared requirements do 
 
 ## Related requirements and current contracts
 
-On GitHub main, [PREETS-SESSION-001](../session/PREETS-SESSION-001.md),
+[PREETS-SESSION-001](../session/PREETS-SESSION-001.md),
 [PREETS-SESSION-003](../session/PREETS-SESSION-003.md), and
-[PREETS-SESSION-005](../session/PREETS-SESSION-005.md) are accepted requirements for protected access,
-user/tenant identity, and tenant binding. Their acceptance does not establish implementation.
+[PREETS-SESSION-005](../session/PREETS-SESSION-005.md) set protected access,
+user/tenant identity, and tenant binding.
 Record access must respect those boundaries without treating a matching tenant as permission to access another
 coach's records. Participant association and record ownership need application authorization decisions before delivery.
 
 [Session state and domain persistence](../../domain-persistence.md), “When the line is crossed,” provides current
-engineering context for durable domain instances. This proposal requires durability from creation even while
+engineering context for durable domain instances. These requirements require durability from creation even while
 narratives or end time are incomplete. It introduces no final-submit transition or persistence technology.
