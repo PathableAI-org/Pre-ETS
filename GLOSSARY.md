@@ -258,3 +258,74 @@ PHI in electronic form.
 A route, switch, hook or fixture endpoint in shipped code that exists only so a test can observe or set up something,
 while no production path shows the same fact, as the `pathable-engineering` plugin's `plan-verification` skill defines
 it in its `test-seams.md` reference.
+
+## Approved policies
+
+Each term here names a policy or decision that a person approves outside the requirements; a requirement enforces it
+without setting its content.
+
+**Approved access-rights policy**:
+The rules, such as roles, revocation and support access, that decide who may read or change ePHI.
+PREETS-HIPAA-002 enforces it.
+
+**Approved permitted-use policy**:
+The purposes, recipients, role-based data needs and minimum-necessary limits for using and disclosing PHI.
+PREETS-HIPAA-003 enforces it.
+
+**Approved risk-based audit coverage**:
+The activity involving ePHI, chosen from a risk assessment, that the software must record for examination.
+PREETS-HIPAA-004 records activity within it.
+
+**Approved integrity controls**:
+The record-integrity and transmission-integrity controls that protect ePHI from improper change. PREETS-HIPAA-005
+applies them.
+
+**Approved write-failure and concurrency outcomes**:
+What an interrupted or conflicting write of a protected record does. PREETS-HIPAA-005 preserves integrity under them.
+
+**Approved application confidentiality safeguards**:
+The encryption, or approved alternative, and other controls that protect ePHI in the application's inputs, displays,
+client storage, exports and transfers. PREETS-HIPAA-006 applies them.
+
+**Approved emergency authorization**:
+The authorization, with its tenant and record scope and its expiry, that lets a requester retrieve ePHI in an
+emergency. PREETS-HIPAA-008 enforces it.
+
+**Approved retention policy**:
+The retention, hold and disposal rules for application records. PREETS-HIPAA-011 enforces it.
+
+**Approved application copy scope**:
+The application records and copies that one authorized disposal removes. PREETS-HIPAA-011 disposes within it.
+
+**Approved rights-fulfillment authorization**:
+The authorization that lets a requester retrieve, copy or amend records, or obtain an accounting of disclosures, for an
+individual. PREETS-HIPAA-012 enforces it.
+
+**Approved designated-record-set scope**:
+The records the product maintains as a designated record set for a covered entity. PREETS-HIPAA-012 applies within it.
+
+**Accounting window**:
+The period before an individual's request that an accounting of disclosures covers: up to six years, with the
+exceptions that 45 CFR 164.528(a) sets. PREETS-HIPAA-012 applies it.
+
+**Approved backup scope**:
+The protected data and associations that infrastructure backups copy. PREETS-HIPAA-007 backs up within it.
+
+**Approved recovery targets**:
+The backup frequency, permitted data-loss window and restore-time target for recovery after loss of the primary data
+store. PREETS-HIPAA-007 meets them.
+
+**Approved infrastructure confidentiality protections**:
+The encryption, or approved alternative, and access controls that protect ePHI in deployed storage, backups and
+infrastructure transport, and the keys for them. PREETS-INFRA-003 enforces them.
+
+**Approved copy retention policy**:
+The retention, hold and disposal rules for the storage and backup copies that infrastructure owns. PREETS-INFRA-004
+enforces it.
+
+**Approved infrastructure copy scope**:
+The storage and backup copies that one authorized infrastructure disposal removes. PREETS-INFRA-004 disposes within it.
+
+**Approved post-restore disposal handling**:
+What recovery does with records disposed of after the recovery point of the backup it restores, before restored data
+becomes available. PREETS-INFRA-004 applies it.
