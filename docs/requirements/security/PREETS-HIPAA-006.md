@@ -12,7 +12,7 @@ Application, client-storage, and application key-access boundaries
 
 ## Description
 
-The application must protect ePHI with the approved application confidentiality safeguards, including after authenticated access is lost, in all of the following:
+The application must protect ePHI with the approved application confidentiality safeguards, including when authenticated access is lost, in all of the following:
 
 - its inputs;
 - its displays;
@@ -31,8 +31,22 @@ Client and application data handling can expose protected data even when the bac
 
 ## Acceptance criteria
 
-1. The application applies the approved application confidentiality safeguards, encryption or an approved alternative, to ePHI in all of the following: browser storage and caches, application-managed copies, exports, and transfers. Application connections use the protected infrastructure interfaces; this criterion does not introduce an export feature.
-2. Unsaved values and disabled-form data remain subject to the approved application confidentiality safeguards through all of the following: logout, session expiry, connectivity failure and recovery, and shared-device use. Heartbeat recovery does not restore expired authorization.
+1. The application applies the approved application confidentiality safeguards (encryption or an approved alternative) to ePHI in all of the following:
+   - browser storage and caches;
+   - application-managed copies;
+   - exports;
+   - transfers.
+
+   Application connections use the protected infrastructure interfaces; this criterion does not introduce an export feature.
+
+2. Unsaved values and disabled-form data remain subject to the approved application confidentiality safeguards through all of the following:
+   - logout;
+   - session expiry;
+   - connectivity failure and recovery;
+   - shared-device use.
+
+   Heartbeat recovery does not restore expired authorization.
+
 3. Application access to protected data and any keys it uses is limited to authorized identities and paths; application behavior does not bypass deployed storage/transport protections.
 
 ## Open questions

@@ -25,7 +25,7 @@ Protected application behavior cannot establish protection of database volumes, 
 
 ## Acceptance criteria
 
-1. Deployed database/storage volumes, backup copies, and infrastructure-managed network hops containing ePHI use the approved infrastructure confidentiality protections, encryption or an approved alternative, including during backup and restoration.
+1. Deployed database/storage volumes, backup copies, and infrastructure-managed network hops containing ePHI use the approved infrastructure confidentiality protections (encryption or an approved alternative), including during backup and restoration.
 2. Direct infrastructure access to protected data and keys is restricted to authorized identities; unauthorized and revoked identities do not obtain protected contents or keys through those interfaces.
 3. Replacement storage and recovery environments preserve the approved infrastructure confidentiality protections and the access restriction of criterion 2; successful application authentication alone does not establish access to infrastructure copies.
 

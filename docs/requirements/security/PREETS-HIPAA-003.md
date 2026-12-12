@@ -16,7 +16,7 @@ Software must enforce the approved permitted-use policy for uses and disclosures
 
 ## Rationale
 
-The Privacy Rule permits uses and disclosures of PHI only as it allows, and requires limiting them to the minimum necessary where that standard applies. Software outputs such as exports, diagnostics, logs and telemetry reach recipients other than the record's owner, so a failure discloses a participant's PHI to a recipient or for a purpose that the approved permitted-use policy does not allow, and an auditor finds a use or disclosure the policy does not permit.
+The Privacy Rule permits uses and disclosures of PHI only as it allows, and requires limiting them to the minimum necessary where that standard applies. Software outputs such as exports, diagnostics, logs and telemetry reach recipients outside the application's ordinary record views, so a failure discloses a participant's PHI to a recipient or for a purpose that the approved permitted-use policy does not allow, and an auditor finds a use or disclosure the policy does not permit.
 
 ## Sources
 

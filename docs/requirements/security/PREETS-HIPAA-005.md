@@ -16,7 +16,7 @@ ePHI must be protected from improper alteration or destruction, including during
 
 ## Rationale
 
-HIPAA's integrity and transmission security standards require protecting ePHI from improper alteration or destruction, including while it is transmitted. Coaches, participants and auditors rely on a stored record being the record that was entered; a failure leaves a service record silently wrong, lost, or detached from its associations.
+HIPAA's integrity standard requires protecting ePHI from improper alteration or destruction, and its transmission security standard requires guarding ePHI transmitted over a network, with integrity controls for transmissions as an addressable specification. This contract meets those standards in software. Coaches, participants and auditors rely on a stored record being the record that was entered; a failure leaves a service record silently wrong, lost, or detached from its associations.
 
 ## Sources
 

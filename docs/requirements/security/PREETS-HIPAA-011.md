@@ -29,7 +29,7 @@ Ordinary deletion hides a record while preserving it; final disposal is a separa
 2. The application denies a disposal request, including a direct request that bypasses ordinary views, if any of the following is true:
    - it conflicts with the approved retention policy;
    - it conflicts with an applicable hold.
-3. An authorized disposal request that satisfies the approved retention policy removes the targeted application record and its copies within the approved application copy scope, and the disposal is recorded within the approved audit coverage. A denied request leaves the record and its associations unchanged.
+3. An authorized disposal request that satisfies the approved retention policy removes the targeted application record and its copies within the approved application copy scope, and the disposal is recorded within the approved risk-based audit coverage. A denied request leaves the record and its associations unchanged.
 4. Application disposal does not claim removal of infrastructure backups or other retained copies; their treatment follows the separately owned infrastructure policy-enforcement requirement.
 
 ## Open questions
@@ -44,7 +44,7 @@ The approved retention policy and the approved application copy scope are not ye
 
 ## Verification Plan
 
-Application/persistence evidence demonstrates protection of retained and ordinarily deleted records, enforcement of holds and retention policy, and permitted final disposal recorded within the approved audit coverage. Denied or policy-conflicting disposal leaves records and associations unchanged. Approved policy and copy scope bound the claim; application removal does not establish destruction of infrastructure copies or physical media.
+Application/persistence evidence demonstrates protection of retained and ordinarily deleted records, enforcement of holds and retention policy, and permitted final disposal recorded within the approved risk-based audit coverage. Denied or policy-conflicting disposal leaves records and associations unchanged. Approved policy and copy scope bound the claim; application removal does not establish destruction of infrastructure copies or physical media.
 
 Unresolved verification conditions follow the Open questions and shared context.
 

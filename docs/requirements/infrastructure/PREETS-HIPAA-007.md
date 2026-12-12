@@ -16,7 +16,7 @@ For a deployment storing ePHI, infrastructure must maintain retrievable exact ba
 
 ## Rationale
 
-Users depend on recovery after storage loss, independently of ordinary application-process durability. The historical ID is preserved when moving this proposal from the HIPAA area.
+Users depend on recovery after storage loss, independently of ordinary application-process durability. The historical ID is preserved from the HIPAA area.
 
 ## Sources
 
@@ -27,9 +27,9 @@ Users depend on recovery after storage loss, independently of ordinary applicati
 ## Acceptance criteria
 
 1. The deployed infrastructure produces and retains retrievable exact copies of the protected datasets within the approved backup scope, including stored incomplete and ordinarily deleted records and their associations where retained by policy.
-2. After controlled loss of the primary store, infrastructure restores an actual backup into a replacement store without relying on the lost store or its application process; restored identities, tenant/owner associations, recorded values, and deletion status match the selected recovery point.
+2. After controlled loss of the primary store, infrastructure restores an actual backup into a replacement store without relying on the lost store or its application process; restored identities, tenant/owner associations, recorded values, and deletion status match the recovery point of the restored backup.
 3. Restored data remains protected by infrastructure access restrictions and the approved infrastructure confidentiality protections; recovery does not expand access or turn ordinarily deleted records into visible records.
-4. Infrastructure backup and restore behavior meets each of the approved recovery targets:
+4. Infrastructure backup and restore behavior meets all of the following approved recovery targets:
    - the backup frequency;
    - the permitted data-loss window;
    - the restore-time target.

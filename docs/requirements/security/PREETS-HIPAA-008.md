@@ -12,7 +12,11 @@ Application authorization, identity, and record-access boundaries
 
 ## Description
 
-The application must support emergency retrieval of ePHI under the approved emergency authorization. Emergency retrieval must identify the requester, keep to the tenant and record scope of that authorization, and preserve the accepted session safeguards.
+The application must support emergency retrieval of ePHI under the approved emergency authorization. Emergency retrieval must do all of the following:
+
+- identify the requester;
+- keep to the tenant and record scope of that authorization;
+- preserve the accepted session safeguards.
 
 ## Rationale
 
@@ -25,7 +29,7 @@ Emergency retrieval needs a defined software authorization path; its existence d
 
 ## Acceptance criteria
 
-1. A requester who holds the approved emergency authorization retrieves the protected data within that authorization's tenant and record scope through the application path, with individually traceable identity and with the retrieval recorded within the approved audit coverage.
+1. A requester who holds the approved emergency authorization retrieves the protected data within that authorization's tenant and record scope through the application path, with individually traceable identity and with the retrieval recorded within the approved risk-based audit coverage.
 2. An emergency retrieval request is denied without revealing protected contents if any of the following is true:
    - the requester does not hold the approved emergency authorization;
    - the request is outside that authorization's tenant and record scope;
@@ -48,7 +52,7 @@ The approved emergency authorization is not yet decided. Emergency authorization
 
 ## Verification Plan
 
-Application/HTTP evidence demonstrates emergency retrieval within the approved emergency authorization, with individually traceable identity and recording within the approved audit coverage. It covers out-of-scope, cross-tenant, expired, revoked, and unauthorized requests plus session loss/recovery. Emergency authorization and eligible-record scope remain verification conditions; this evidence neither grants ordinary coach access nor establishes human emergency procedures.
+Application/HTTP evidence demonstrates emergency retrieval within the approved emergency authorization, with individually traceable identity and recording within the approved risk-based audit coverage. It covers out-of-scope, cross-tenant, expired, revoked, and unauthorized requests plus session loss/recovery. Emergency authorization and eligible-record scope remain verification conditions; this evidence neither grants ordinary coach access nor establishes human emergency procedures.
 
 Unresolved verification conditions follow the Open questions and shared context.
 
