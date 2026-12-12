@@ -305,4 +305,10 @@ void describe("merge-queue hook asks about other merge-async commands", () => {
       assert.equal(decide(command), undefined, command)
     }
   })
+
+  void it("asks about a compound command with an exact call and another merge-async call", () => {
+    const command = `${QUEUE} && gh api -X PUT repos/{owner}/{repo}/pulls/1/merge-async -f merge_action=direct_merge`
+    assert.equal(denies(command), false)
+    assert.equal(decide(command), "ask")
+  })
 })

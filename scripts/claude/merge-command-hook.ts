@@ -94,16 +94,7 @@ export function isExactQueueCommand(command: unknown): boolean {
  * match is the exact merge-queue form.
  */
 export function mergeCommandDenial(command: string): string | undefined {
-  const text = command
-  const lower = text.toLowerCase()
-  const prefix = PREFIX.toLowerCase()
-  for (let at = lower.indexOf(prefix); at !== -1; at = lower.indexOf(prefix, at + 1)) {
-    const rest = text.slice(at)
-    if (!QUEUE_LOOSE.test(rest)) continue
-    if (STARTS.test(text.slice(0, at)) && QUEUE_STRICT.test(rest)) continue
-    return QUEUE_DENIAL
-  }
-  return undefined
+  return queueCalls(command).some(({ exact, loose }) => loose && !exact) ? QUEUE_DENIAL : undefined
 }
 
 function decision(permissionDecision: "allow" | "ask" | "deny", permissionDecisionReason: string) {
@@ -130,14 +121,27 @@ function main(): void {
 
 /** Whether every `merge-async` mention in the command is part of an exact queue call that the hook already accepts. */
 function onlyExactCalls(command: string): boolean {
+  const exact = queueCalls(command).filter((call) => call.exact).length
+  return exact > 0 && (command.toLowerCase().match(/merge-async/g) ?? []).length === exact
+}
+
+/**
+ * Every `gh api -X PUT` call on this repository's pull requests in the command, with whether the allow rule could
+ * match it (`loose`) and whether it is the exact form, in an allowed position (`exact`). The deny and ask paths both
+ * read this, so they cannot disagree on what counts as exact.
+ */
+function queueCalls(text: string): { exact: boolean; loose: boolean }[] {
+  const lower = text.toLowerCase()
   const prefix = PREFIX.toLowerCase()
-  const lower = command.toLowerCase()
-  let exact = 0
+  const calls: { exact: boolean; loose: boolean }[] = []
   for (let at = lower.indexOf(prefix); at !== -1; at = lower.indexOf(prefix, at + 1)) {
-    const rest = command.slice(at)
-    if (STARTS.test(command.slice(0, at)) && QUEUE_STRICT.test(rest)) exact++
+    const rest = text.slice(at)
+    calls.push({
+      exact: STARTS.test(text.slice(0, at)) && QUEUE_STRICT.test(rest),
+      loose: QUEUE_LOOSE.test(rest)
+    })
   }
-  return exact > 0 && (lower.match(/merge-async/g) ?? []).length === exact
+  return calls
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) main()
