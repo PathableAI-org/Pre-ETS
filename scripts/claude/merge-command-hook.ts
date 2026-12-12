@@ -1,0 +1,147 @@
+// Claude Code PreToolUse hook for Bash.
+//
+// `.claude/settings.json` allows one merge route without a permission prompt: the REST request that adds one of this
+// repository's pull requests to the merge queue (QUEUE_ALLOW_RULE). A `*` in a permission rule matches any
+// characters, spaces included, so that rule on its own would also match other `gh api` writes, such as
+// `.../pulls/1/reviews/2/dismissals -f message=/merge-async x`. This hook narrows it: every `gh api -X PUT` call on
+// this repository's pull requests in the command that the rule could match must be exactly QUEUE_COMMAND, with no
+// other argument (no `merge_method`, `commit_title` or `commit_message`). Only the start of the command or `&&`, `||`,
+// `;` or a newline may come before it, so no wrapper such as `xargs` or `timeout` and no pipe can add arguments; only
+// the end of the command or a shell operator may come after it. The request takes no head SHA, so this route cannot
+// pin the head a person approved; the agent checks the head on GitHub immediately before it.
+//
+// The hook denies anything else (a hook's deny wins over an allow rule) and tells the agent the exact form; a person
+// runs anything else. When the whole Bash command is one exact queue call and nothing else, the hook also returns an
+// explicit `allow` decision. It never allows a compound command, even one whose only `gh api -X PUT` call is the
+// exact form, because an allow covers every part of the command; such a command gets no decision and the permission
+// rules decide.
+//
+// A Bash command that mentions `merge-async` anywhere, in any letter case, and that the hook neither allows nor
+// denies gets an explicit `ask` decision. It names the exact form and says any other merge-queue or merge-async
+// request needs a person. A compound command whose only merge-async call is the exact form is not asked about: it
+// gets no decision, as above.
+// See docs/engineering/git-workflow.md#merge-timing.
+
+import { readFileSync } from "node:fs"
+import { fileURLToPath } from "node:url"
+
+/** The allow rule in `.claude/settings.json` that this hook narrows. */
+export const QUEUE_ALLOW_RULE = "Bash(gh api -X PUT repos/PathableAI-org/Pre-ETS/pulls/*/merge-async *)"
+
+/** The only command form the allow rule may let through. */
+export const QUEUE_COMMAND =
+  "gh api -X PUT repos/PathableAI-org/Pre-ETS/pulls/<number>/merge-async -f merge_action=merge_queue"
+
+const PREFIX = "gh api -X PUT repos/PathableAI-org/Pre-ETS/pulls/"
+const QUEUE_ARGS = " -f merge_action=merge_queue"
+// LOOSE and STRICT are matched against the text from PREFIX onwards. LOOSE covers every command the allow rule could
+// match, whatever the letter case, and a bare call with no arguments. In STRICT, after the arguments only trailing
+// spaces, then the end of the command or a shell operator, may follow.
+const QUEUE_LOOSE = new RegExp(
+  String.raw`^gh api -X PUT repos/PathableAI-org/Pre-ETS/pulls/.*/merge-async(?:\s|[;&|]|$)`,
+  "is"
+)
+const QUEUE_STRICT = new RegExp(
+  String.raw`^gh api -X PUT repos/PathableAI-org/Pre-ETS/pulls/[1-9][0-9]*/merge-async${QUEUE_ARGS}[ \t]*(?:$|[;&|\n])`
+)
+// The whole command, with only spaces or tabs around it, is one exact queue call.
+const QUEUE_EXACT = new RegExp(
+  String.raw`^[ \t]*gh api -X PUT repos/PathableAI-org/Pre-ETS/pulls/[1-9][0-9]*/merge-async${QUEUE_ARGS}[ \t]*$`
+)
+// Matched against the text before PREFIX: empty, or ending in `&&`, `||`, `;` or a newline that no backslash escapes
+// (a line continuation would join the call to a wrapper on the line before), then spaces.
+const STARTS = /(?:^|&&|\|\||;|(?<!\\)\n)[ \t]*$/
+
+const QUEUE_DENIAL = [
+  `This \`gh api -X PUT\` call on a pull request is not the exact merge-queue form that ${QUEUE_ALLOW_RULE} in .claude/settings.json allows:`,
+  `  ${QUEUE_COMMAND}`,
+  "with no other argument (no `merge_method`, `commit_title` or `commit_message`), nothing before it but the start of the command, `&&`, `||`, `;` or an unescaped newline, and nothing after it. Use that form, or ask a person to run any other."
+].join("\n")
+
+/** The reason the hook gives with its allow decision. */
+export const QUEUE_ALLOW_REASON =
+  `The command is exactly ${QUEUE_COMMAND} and nothing else, which ${QUEUE_ALLOW_RULE} in .claude/settings.json allows. This request cannot pin the head SHA, so the agent must first check that the pull request's head on GitHub equals the SHA the approval covers, and enqueues only a pull request that docs/engineering/git-workflow.md#merge-timing lets it merge.`
+
+export interface Payload {
+  readonly tool_input?: { readonly command?: unknown }
+  readonly tool_name?: string
+}
+
+/** The reason the hook gives with its ask decision. */
+export const QUEUE_ASK_REASON =
+  `This command mentions merge-async, and the only merge-queue request an agent may run without a person is exactly ${QUEUE_COMMAND} and nothing else. Any other merge-queue or merge-async request needs a person.`
+
+/** The hook's stdout for a PreToolUse payload, or `undefined` to leave the decision to the permission rules. */
+export function hookOutput(payload: Payload | undefined) {
+  if (payload?.tool_name !== "Bash") return undefined
+  const command = payload.tool_input?.command
+  const reason = typeof command === "string" ? mergeCommandDenial(command) : undefined
+  if (reason !== undefined) return decision("deny", reason)
+  if (isExactQueueCommand(command)) return decision("allow", QUEUE_ALLOW_REASON)
+  if (typeof command === "string" && /merge-async/i.test(command) && !onlyExactCalls(command)) {
+    return decision("ask", QUEUE_ASK_REASON)
+  }
+  return undefined
+}
+
+/** Whether a Bash command is exactly one allowed merge-queue call and nothing else. */
+export function isExactQueueCommand(command: unknown): boolean {
+  return typeof command === "string" && QUEUE_EXACT.test(command)
+}
+
+/**
+ * The reason to deny a Bash command, or `undefined` when every `gh api -X PUT` call in it that the allow rule could
+ * match is the exact merge-queue form.
+ */
+export function mergeCommandDenial(command: string): string | undefined {
+  return queueCalls(command).some(({ exact, loose }) => loose && !exact) ? QUEUE_DENIAL : undefined
+}
+
+function decision(permissionDecision: "allow" | "ask" | "deny", permissionDecisionReason: string) {
+  return {
+    hookSpecificOutput: {
+      hookEventName: "PreToolUse",
+      permissionDecision,
+      permissionDecisionReason
+    }
+  }
+}
+
+function main(): void {
+  let payload: Payload
+  try {
+    payload = JSON.parse(readFileSync(0, "utf8")) as Payload
+  } catch {
+    // Unreadable input: leave the decision to the permission rules.
+    return
+  }
+  const output = hookOutput(payload)
+  if (output) process.stdout.write(`${JSON.stringify(output)}\n`)
+}
+
+/** Whether every `merge-async` mention in the command is part of an exact queue call that the hook already accepts. */
+function onlyExactCalls(command: string): boolean {
+  const exact = queueCalls(command).filter((call) => call.exact).length
+  return exact > 0 && (command.toLowerCase().match(/merge-async/g) ?? []).length === exact
+}
+
+/**
+ * Every `gh api -X PUT` call on this repository's pull requests in the command, with whether the allow rule could
+ * match it (`loose`) and whether it is the exact form, in an allowed position (`exact`). The deny and ask paths both
+ * read this, so they cannot disagree on what counts as exact.
+ */
+function queueCalls(text: string): { exact: boolean; loose: boolean }[] {
+  const lower = text.toLowerCase()
+  const prefix = PREFIX.toLowerCase()
+  const calls: { exact: boolean; loose: boolean }[] = []
+  for (let at = lower.indexOf(prefix); at !== -1; at = lower.indexOf(prefix, at + 1)) {
+    const rest = text.slice(at)
+    calls.push({
+      exact: STARTS.test(text.slice(0, at)) && QUEUE_STRICT.test(rest),
+      loose: QUEUE_LOOSE.test(rest)
+    })
+  }
+  return calls
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) main()

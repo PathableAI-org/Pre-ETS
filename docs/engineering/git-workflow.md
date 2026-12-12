@@ -73,7 +73,7 @@ Some lists add a reviewer without setting a floor: the security paths, the UI pa
 profile `.agents/orchestration.yml`, the orchestrate skill (`.agents/skills/orchestrate/` and
 its `.claude/skills/orchestrate` link), `.agents/agent-rules.md`, the classifier and task checks (`scripts/risk.ts`,
 `scripts/risk/`, `scripts/task-checks.ts`, `scripts/task-checks/`, `scripts/classify.ts`, `scripts/check-task.ts`,
-`scripts/git-access.ts`), `.claude/settings.json`, the pre-commit hook in `.husky/`, and the CI workflows in
+`scripts/git-access.ts`), the merge-command hook in `scripts/claude/`, `.claude/settings.json`, the pre-commit hook in `.husky/`, and the CI workflows in
 `.github/workflows/`. A change to a guardrail reaches every later task, so it adds the architecture reviewer, as
 [Required reviewers](#required-reviewers) lists.
 
@@ -168,8 +168,13 @@ the same approval.
 ## Merge timing
 
 An agent merges a pull request only when a person has approved it and explicitly asked for the merge. Passing checks
-and Copilot comments do not approve a pull request. Merge with `gh pr merge --squash`, or with the merge routes in
-[Working without GraphQL](working-without-graphql.md) where GraphQL is blocked.
+and Copilot comments do not approve a pull request. `main` merges through GitHub's merge queue: merging adds the pull
+request to the queue, which squash-merges it once `CI result` passes on the merge group. An agent enqueues it with exactly
+`gh api -X PUT repos/PathableAI-org/Pre-ETS/pulls/<number>/merge-async -f merge_action=merge_queue`; what the settings
+and hook allow, deny or prompt for is in [Claude Code guardrails](../../README.md#claude-code-guardrails). The request
+takes no head SHA, so check immediately before it that the pull request's head on GitHub is the approved head. See
+[Working without GraphQL](working-without-graphql.md) for the result route. `gh pr merge --squash` also enqueues it
+where GraphQL works.
 
 The repository squash-merges with the pull request title as the commit subject and a blank body. The title is the
 durable history. Put the rationale in the specification, plan, and evidence files. Two repository settings are
@@ -314,15 +319,14 @@ the authority for whether the pull request can merge.
 
 ## Checks
 
-`main` requires these check names on every pull request:
+`main` requires one check on every pull request and merge group: `CI result`. It is the aggregate job of
+`.github/workflows/ci.yml`, which also holds the jobs `CI / Quality`, `CI / Build`, `CI / Fallow` and `CI / Spec`.
+`CI result` passes when every other job in that workflow passed or was skipped, and fails when one failed or was
+cancelled.
 
-- `CI / Quality`
-- `CI / Build`
-- `CI / Fallow`
-
-The jobs always report those names. They skip expensive work when the changed paths do not need it, and a skipped
-job still succeeds. Do not add a phase-specific required check. A workflow that does not run leaves a required check
-pending.
+The jobs skip expensive work when the changed paths do not need it, and a skipped job still counts as a pass. Merge
+groups run every job in full. Do not add another required check. A new pull request CI job goes in `ci.yml` and in the
+`needs` of `CI result`.
 
 Requirements BDD stays on its nightly `main` run. An implementation pull request records the BDD command and result
 it actually ran.
