@@ -12,7 +12,8 @@ Application audit and audit-storage owners
 
 ## Description
 
-Software must record activity involving ePHI within the approved risk-based audit coverage, and must make the resulting audit records available for examination by authorized reviewers through protected audit controls.
+The software must record activity involving ePHI within the approved risk-based audit coverage. The software must make
+each resulting audit record available for examination by an authorized reviewer through protected audit controls.
 
 ## Rationale
 

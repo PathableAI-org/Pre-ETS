@@ -12,7 +12,11 @@ Application authorization and identity owners
 
 ## Description
 
-Access to ePHI must be restricted to authorized people and programs with verified identity and individually traceable user identification.
+ePHI may be accessed only by a person or program that meets all of the following:
+
+- the person or program is authorized under the approved access-rights policy;
+- its identity is verified under the approved authentication assurance;
+- its user identification is individually traceable.
 
 ## Rationale
 

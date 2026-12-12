@@ -12,7 +12,8 @@ Application, client-storage, and application key-access boundaries
 
 ## Description
 
-The application must protect ePHI with the approved application confidentiality safeguards, including when authenticated access is lost, in all of the following:
+The application must protect ePHI with the approved application confidentiality safeguards, including when
+authenticated access is lost, in all of the following:
 
 - its inputs;
 - client storage;

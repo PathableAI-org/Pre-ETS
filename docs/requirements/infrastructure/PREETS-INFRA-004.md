@@ -12,7 +12,8 @@ Deployed storage, backup-retention, and infrastructure deletion controls
 
 ## Description
 
-Infrastructure must protect retained ePHI copies, and must enforce the approved copy retention policy, with its holds and disposal rules, for the storage and backup copies it owns.
+Infrastructure must protect retained ePHI copies. Infrastructure must enforce the approved copy retention policy, with
+its holds and disposal rules, for the storage and backup copies it owns.
 
 ## Rationale
 
