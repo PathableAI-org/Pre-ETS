@@ -8,9 +8,12 @@ classifications:
 
 ## Description
 
-All application tabs for the same resolved tenant within the same browser context must share one application session and its idle state. A newly opened tab must join the existing session when one exists. Qualifying activity in any tab must extend the session and synchronize relevant timeout state across all tabs; logging out in any tab must log out all tabs sharing that session. While sharing tabs run and the server is
-reachable, other tabs must reflect a renewal, logout, and expiration within the synchronization bound, and a tab
-that resumes must confirm the session with the server.
+An application tab must share one application session and its idle state with every other application tab for the
+same resolved tenant within the same browser context. A newly opened tab must join the existing session if one exists.
+Qualifying activity in any tab must renew the session and synchronize relevant timeout state across every tab sharing
+it. A logout in any tab must log out every tab sharing that session. Every other running sharing tab must reflect a
+renewal, a logout and an expiration within the synchronization bound if the server is reachable. A tab must confirm
+the session with the server when it resumes.
 
 - The synchronization bound must be 2 seconds.
 
@@ -52,8 +55,8 @@ Reading a roster in one tab must remain compatible with working in a participant
 
    No tab presents expiration while the server session remains valid.
 
-8. Except as AC9 allows, on resume, a tab past its locally known deadline conceals protected content at once and confirms the session with
-   the server; it restores its content if the session was renewed in another tab and enters the expired state only if
+8. On resume, a tab past its locally known deadline conceals protected content at once, except as AC9 allows, and
+   confirms the session with the server; it restores its content if the session was renewed in another tab and enters the expired state only if
    the session ended. A resumed tab whose locally known deadline has not passed confirms the session with the server
    and conceals protected content within the synchronization bound if the session ended while it was suspended.
    A back/forward-cache restoration with no valid session follows PREETS-SESSION-004's fresh-entry policy instead of

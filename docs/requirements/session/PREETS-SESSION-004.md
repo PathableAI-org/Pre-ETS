@@ -8,11 +8,16 @@ classifications:
 
 ## Description
 
-A user requesting a protected page with no application session must automatically enter the resolved tenant’s
-OIDC authentication flow. Fresh protected-page entry through a new tab, an existing-tab refresh, or browser
-back/forward navigation starts that flow directly without a valid session, including when the previous
-session expired. Opening a tab while a valid session exists still joins that session under
-PREETS-SESSION-010.
+A request for a protected page that carries no application session must automatically start the resolved tenant's
+OIDC authentication flow. A fresh entry without a valid session must start that flow directly, including if the
+previous session expired. A request for a protected page must be considered a fresh entry if it comes from any of the
+following:
+
+- a new tab;
+- an existing-tab refresh;
+- browser back/forward navigation.
+
+A tab opened while a valid session exists must join that session under PREETS-SESSION-010.
 
 ## Rationale
 

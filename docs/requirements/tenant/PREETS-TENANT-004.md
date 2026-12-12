@@ -14,28 +14,34 @@ Frontend tenant configuration retrieval
 
 ## Description
 
-A frontend consumer must receive the parsed configuration corresponding to its selected tenant. When static mode's
-selected configuration file does not exist, the request must receive HTTP 500 Internal Server Error without fallback
+A frontend consumer must receive the parsed configuration corresponding to its selected tenant. A static-mode request
+whose selected configuration file does not exist must receive HTTP 500 Internal Server Error without fallback
 configuration.
 
-When a request has selected an alias, a configuration directory that is not usable produces HTTP 500 in either mode. A host-mode request whose host selects no
-alias is a tenant not found under PREETS-TENANT-005 even while the directory is unusable. When the directory is
-usable, a missing host-mode tenant file is treated like a tenant not found: ordinary HTTP 404 without fallback. A
-missing static-mode selected file, and an unreadable or malformed selected tenant file in either mode, produce HTTP
-500 without fallback: the tenant exists, and its configuration is a defect for operators to fix. Malformed includes
-invalid JSON or configuration that fails the permitted schema. No separate configured-tenant registry is required to
-distinguish file failures.
+A request that has selected an alias must receive HTTP 500 if the configuration directory is not usable, in host mode
+and in static mode. A host-mode request whose host selects no alias must be considered a tenant not found under
+PREETS-TENANT-005, even if the directory is unusable. A host-mode request whose tenant file is missing from a usable
+directory must receive ordinary HTTP 404 without fallback, as for a tenant not found. A request must receive HTTP 500
+without fallback if any of the following is true:
 
-Parsed tenant configuration is cached and shared by
-every container of a deployment, and a cached configuration expires one tenant configuration cache lifetime after its
-tenant file was read, counted from when the read began, however late it was cached; using it never extends that. An edit therefore reaches every request
-for its tenant that starts more than one cache lifetime after it. Only parsed configuration is cached, so the failure outcomes above
-apply to a request that finds no cached configuration for its selected alias, and a tenant file that is added or fixed
-takes effect for the next such request. Within one request, every tenant-dependent step uses the same configuration,
-even when the file changes during the request. An unavailable cache never turns a request into a tenant not found or a
-configuration failure: the request reads the tenant file instead. The system configuration sets the cache lifetime;
-when it sets none, the cache lifetime must be the default cache lifetime. The default cache lifetime must be 30
-minutes.
+- it is a static-mode request whose selected file is missing;
+- its selected tenant file is unreadable;
+- its selected tenant file is malformed.
+
+In each case the tenant exists, and its configuration is a defect for operators to fix. Malformed includes invalid
+JSON or configuration that fails the permitted schema. Distinguishing file failures need not use a separate
+configured-tenant registry.
+
+Parsed tenant configuration must be cached in a cache shared by every container of a deployment. A cached
+configuration must expire one cache lifetime after its tenant file was read, counted from when the read began, however
+late it was cached. Using a cached configuration must not extend that. An edit must reach every request for its tenant
+that starts more than one cache lifetime after it. Only parsed configuration may be cached. A failure outcome above
+must apply to a request only if the request finds no cached configuration for its selected alias. A tenant file that
+is added or fixed must take effect for the next such request. Every tenant-dependent step of one request must use the
+same configuration, even if the file changes during the request. A request must read its tenant file if the cache is
+unavailable. An unavailable cache must not by itself turn a request into a tenant not found or a configuration
+failure. The cache lifetime must be the one the system configuration sets, or the default cache lifetime if it sets
+none. The default cache lifetime must be 30 minutes.
 
 ## Rationale
 
@@ -81,14 +87,14 @@ request. A request that mixed two versions of a configuration could act on setti
 1. For two selected aliases with distinct configuration files, consumers receive their corresponding parsed values,
    including across interleaved requests, without substitution of another tenant's configuration.
 2. When an alias is selected, a
-   configuration directory that is not usable produces actual HTTP 500 without fallback, in both modes. A host-mode host that selects no alias follows
+   configuration directory that is not usable produces actual HTTP 500 without fallback, in host mode and in static mode. A host-mode host that selects no alias follows
    PREETS-TENANT-005 instead.
 3. In static mode, an existing usable tenant file for the static alias supplies its parsed configuration.
 4. In static mode, a missing tenant file for the static alias produces an actual HTTP 500 response without fallback.
 5. With a usable directory, a missing host-mode file produces ordinary HTTP 404 with no fallback, as for a tenant
    not found. A missing static-mode file follows AC4.
 6. With a usable directory, an unreadable or malformed selected file produces actual HTTP 500 without fallback, in
-   both modes. Invalid JSON and schema-invalid configuration are malformed files; directory failures follow AC2.
+   host mode and in static mode. Invalid JSON and schema-invalid configuration are malformed files; directory failures follow AC2.
 7. Every request that starts more than one tenant configuration cache lifetime after an edit to the tenant file of its
    selected alias receives the edited file's outcome and configuration. A cached configuration expires one
    cache lifetime after its tenant file was read, counted from when the read began, however late it was cached; using

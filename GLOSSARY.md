@@ -95,7 +95,11 @@ one.
 _Avoid_: Tenant cache, config cache
 
 **Cache lifetime**:
-How long a cached configuration lasts. It is part of the system configuration, and 30 minutes unless set.
+How long a cached configuration lasts. It is part of the system configuration, and the default cache lifetime unless
+set.
+
+**Default cache lifetime**:
+The cache lifetime of a system configuration that sets none. PREETS-TENANT-004 sets its value.
 
 **Resolution outcome**:
 How tenant resolution ends for one request: **resolved**, carrying its one tenant's tenant configuration; **tenant not
@@ -143,6 +147,10 @@ The moment, named in an ID token, at which the user last authenticated with the 
 Authentication the identity provider performed for this sign-in transaction itself, rather than a single sign-on
 session it reused. It is confirmed only from the ID token's authentication time.
 _Avoid_: Reauthentication
+
+**Unsupported tenant**:
+A tenant whose identity provider, or a broker in front of it, does not supply the evidence that confirms fresh
+authentication. Sign-in for it fails closed (PREETS-SESSION-013).
 
 **Freshness tolerance**:
 The allowance for clock difference applied to both bounds of the authentication time when fresh authentication is
@@ -210,6 +218,12 @@ explicit list as public resources are: it moves the session's deadline and adopt
 the request's tenant configuration.
 _Avoid_: Refresh, touch, keep-alive
 
+**Qualifying activity**:
+What renews a still-valid session when the server receives it: a deliberate authenticated application request, such
+as fetching a page or submitting a form, or intentional interaction with a meaningful application input, such as a
+click, typing or a user-driven focus change. Mouse movement and unrelated automatic background traffic are not
+qualifying activity. PREETS-SESSION-009 sets what counts.
+
 **Activity communication window**:
 The period, measured from a session's most recent in-page activity communication from any of its tabs, within which
 further in-page interaction is coalesced into one communication. PREETS-SESSION-009 sets its value.
@@ -217,6 +231,10 @@ further in-page interaction is coalesced into one communication. PREETS-SESSION-
 **Synchronization bound**:
 The longest a running tab sharing a session may take to reflect a renewal, logout, expiration or warning change made
 elsewhere, or a resumed tab to conceal protected content. PREETS-SESSION-010 sets its value.
+
+**Fresh entry**:
+A request for a protected page from a new tab, an existing-tab refresh or browser back/forward navigation. Without a
+valid session it starts sign-in directly rather than showing expiration (PREETS-SESSION-004).
 
 **Resume**:
 A browser tab becoming visible, being unfrozen or being restored from the back/forward cache.

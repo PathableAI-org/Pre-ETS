@@ -8,7 +8,8 @@ classifications:
 
 ## Description
 
-A successfully authenticated user must receive an application session associated with that user and the tenant under which authentication occurred.
+A successful sign-in must establish an application session bound to the authenticated user and to the tenant under
+which authentication occurred.
 
 ## Rationale
 
