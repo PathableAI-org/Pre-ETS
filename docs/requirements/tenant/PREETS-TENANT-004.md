@@ -16,8 +16,9 @@ A frontend consumer must receive the parsed configuration corresponding to its s
 selected configuration file does not exist, the request must receive HTTP 500 Internal Server Error without fallback
 configuration.
 
-System configuration that fails to parse prevents the server from starting. When `TENANT_CONFIG_DIR` parses and a request has selected an alias, a nonexistent directory, a path that is not a
-directory, or an unreadable directory produces HTTP 500 in either mode. A host-mode request whose host selects no
+System configuration that fails to parse prevents the server from starting. When the system configuration parses and
+a request has selected an alias, a configuration directory that does not exist, is not a directory, or cannot be read
+produces HTTP 500 in either mode. A host-mode request whose host selects no
 alias is a tenant not found under PREETS-TENANT-005 even while the directory is unusable. When the directory is
 usable, a missing host-mode tenant file is treated like a tenant not found: ordinary HTTP 404 without fallback. A
 missing static-mode selected file, and an unreadable or malformed selected tenant file in either mode, produce HTTP
@@ -32,8 +33,9 @@ for its tenant that starts more than one cache lifetime after it. Only parsed co
 apply to a request that finds no cached configuration for its selected alias, and a tenant file that is added or fixed
 takes effect for the next such request. Within one request, every tenant-dependent step uses the same configuration,
 even when the file changes during the request. An unavailable cache never turns a request into a tenant not found or a
-configuration failure: the request reads the tenant file instead. `TENANT_CONFIG_CACHE_TTL` sets the cache lifetime and
-is 30 minutes when unset.
+configuration failure: the request reads the tenant file instead. The system configuration sets the cache lifetime;
+when it sets none, the cache lifetime must be the default cache lifetime. The default cache lifetime must be 30
+minutes.
 
 ## Rationale
 
@@ -46,7 +48,6 @@ request. A request that mixed two versions of a configuration could act on setti
 
 ## Sources
 
-- Legacy source label: Functional Requirement; obligation attribution is recorded in the maintainer decisions below.
 - Decision: Maintainer approval on 2026-10-03 authorizes this replacement, preserving the approved behavior from
   2026-10-02 and 2026-10-03 except for the explicitly revised request scope and static selector clarification.
 - Decision: Maintainer direction on 2026-10-03 resolves B1 and replaces the earlier known-configuration-failure
@@ -72,13 +73,12 @@ request. A request that mixed two versions of a configuration could act on setti
 
 1. For two selected aliases with distinct configuration files, consumers receive their corresponding parsed values,
    including across interleaved requests, without substitution of another tenant's configuration.
-2. `TENANT_CONFIG_DIR` is required in every resolution mode and identifies a directory of `{alias}.json` tenant files.
-   System configuration that fails to parse prevents the server from starting. When the
-   setting parses and an alias is selected, a nonexistent directory, a non-directory path, or an unreadable directory
-   produces actual HTTP 500 without fallback, in both modes. A host-mode host that selects no alias follows
+2. The system configuration names the configuration directory in every resolution mode. System configuration that
+   fails to parse prevents the server from starting. When the system configuration parses and an alias is selected, a
+   configuration directory that is not usable produces actual HTTP 500 without fallback, in both modes. A host-mode host that selects no alias follows
    PREETS-TENANT-005 instead.
-3. In static mode, an existing usable file for `TENANT_STATIC_ALIAS` supplies its parsed configuration.
-4. In static mode, a missing selected `{alias}.json` file produces an actual HTTP 500 response without fallback.
+3. In static mode, an existing usable tenant file for the static alias supplies its parsed configuration.
+4. In static mode, a missing tenant file for the static alias produces an actual HTTP 500 response without fallback.
 5. With a usable directory, a missing host-mode file produces ordinary HTTP 404 with no fallback, as for a tenant
    not found. A missing static-mode file follows AC4.
 6. With a usable directory, an unreadable or malformed selected file produces actual HTTP 500 without fallback, in
@@ -94,14 +94,16 @@ request. A request that mixed two versions of a configuration could act on setti
    or fixed, no request fails because of an earlier request's failure.
 10. When the cache is unavailable, a request reads its selected tenant file and ends with the outcome that file gives;
     an unavailable cache alone never produces HTTP 404 or HTTP 500.
-11. `TENANT_CONFIG_CACHE_TTL` sets the cache lifetime and defaults to 30 minutes. A value that is not a positive
-    duration is system configuration that fails to parse, which prevents startup as AC2 says.
+11. The cache lifetime is the one the system configuration sets, or the default cache lifetime when it sets none. A
+    cache lifetime that is not a positive duration is system configuration that fails to parse, which prevents startup
+    as AC2 says.
 
 ## Design constraints
 
 - `TENANT_CONFIG_DIR` is always required and points to the tenant configuration directory.
 - The selected alias maps to `{TENANT_CONFIG_DIR}/{alias}.json`; consumers receive the parsed JSON configuration.
 - Static selection uses the existing `TENANT_STATIC_ALIAS` interface.
+- `TENANT_CONFIG_CACHE_TTL` sets the cache lifetime.
 - Cached tenant configuration is shared by every container of a deployment through Redis, and each request also keeps
   the configuration it first used for the rest of that request. Containers that share a cache share one configuration
   directory.
@@ -109,11 +111,6 @@ request. A request that mixed two versions of a configuration could act on setti
 ## Open questions
 
 None for the directory/file response policies resolved here.
-
-## Implementation dependencies
-
-Implement the approved directory/file distinction at the responsible boundary. No separate configured-tenant
-membership source is needed for these outcomes. Preserve the non-secret configuration dependency below.
 
 ## Related requirements
 
@@ -123,13 +120,4 @@ membership source is needed for these outcomes. Preserve the non-secret configur
 
 ## Verification Plan
 
-Running-application HTTP and configuration-consuming behavior evidence must establish alias-to-file correspondence and no fallback, including interleaved tenants. Evidence must distinguish system configuration parse failure that prevents startup from parsed directory access failures with a selected alias, static missing-file failures, and unreadable/malformed selected-file failures in both modes (HTTP 500), and those from host missing-file failures and hosts that select no alias, including during a directory outage (ordinary HTTP 404). Startup evidence must show that an invalid `TENANT_CONFIG_CACHE_TTL` prevents startup. Running-application evidence with a short cache lifetime and more than one container must show that an edit, a fix, an added file and a broken file each take effect for requests after the lifetime; that failure outcomes are observed once no cached configuration remains; that a request served while its file changes uses one configuration throughout; and that requests succeed from the tenant files while the cache is unavailable. Existing failure-outcome evidence that changes files between requests may no longer hold unless it waits out or empties the cache. Expected configuration must be independent of the application response. An error message alone does not establish status; configuration assessment alone does not establish application behavior. No unresolved verification question is identified for the approved response policies.
-
-## Delivery references
-
-- [Tenant delivery parent #115](https://github.com/PathableAI-org/Pre-ETS/issues/115): coordinates the selected criteria.
-- [S1 — Load and expose the selected non-secret tenant configuration #116](https://github.com/PathableAI-org/Pre-ETS/issues/116): AC 1–3.
-- [S3 — Complete approved tenant HTTP and browser failure outcomes #118](https://github.com/PathableAI-org/Pre-ETS/issues/118): AC 2, 4–6.
-
-Published work is tracked in the [tenant delivery plan](../../delivery/tenant-resolution.md). These links do not
-establish executed verification evidence.
+Running-application HTTP and configuration-consuming behavior evidence must establish alias-to-file correspondence and no fallback, including interleaved tenants. Evidence must distinguish system configuration parse failure that prevents startup from parsed directory access failures with a selected alias, static missing-file failures, and unreadable/malformed selected-file failures in both modes (HTTP 500), and those from host missing-file failures and hosts that select no alias, including during a directory outage (ordinary HTTP 404). Startup evidence must show that an invalid cache lifetime prevents startup. Running-application evidence with a short cache lifetime and more than one container must show that an edit, a fix, an added file and a broken file each take effect for requests after the lifetime; that failure outcomes are observed once no cached configuration remains; that a request served while its file changes uses one configuration throughout; and that requests succeed from the tenant files while the cache is unavailable. Existing failure-outcome evidence that changes files between requests may no longer hold unless it waits out or empties the cache. Expected configuration must be independent of the application response. An error message alone does not establish status; configuration assessment alone does not establish application behavior. No unresolved verification question is identified for the approved response policies.

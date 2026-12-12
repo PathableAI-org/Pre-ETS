@@ -192,3 +192,21 @@ of these rules; the [spec README](../docs/spec/README.md) and [spec AGENTS.md](.
   - Report a simulation as "no counterexample in N traces, max-steps M, seed S", never "proved".
 - **Gaps:** a spec describes the desired state, not the current code. A failing check is a planning gap: never weaken a
   model, invariant or assertion to make it pass.
+
+## Test seams
+
+The `pathable-engineering` plugin's `plan-verification` skill reads this section through its test-seams reference,
+which owns what a test seam is and the rules for one. This section is the one list of open test seams. A requirement,
+operations expectation or spec never names a seam from it; [PREETS-INFRA-001](../docs/requirements/infrastructure/PREETS-INFRA-001.md)
+blocks every seam on it at production ingress while any remains.
+
+- **Path prefix:** every test seam is a frontend route under `/_test`, and production ingress blocks the whole prefix.
+  A test seam anywhere else needs the person's decision before it is added.
+- **Adding and removing:** the delivery issue that adds a test seam adds its row below with the removal condition it
+  states. The change that removes a seam removes its row and moves the evidence that used it to the production path.
+  When the last row goes, raise the retirement of PREETS-INFRA-001 with the person.
+
+| Test seam                                                                               | What a test observes or sets up through it                                                                                                                               | Removal condition                                                                                                                               |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /_test/tenant-config` (`packages/frontend/src/app/%5Ftest/tenant-config/route.ts`) | The parsed tenant configuration that tenant resolution selected for a request host, for comparison with the expected tenant file                                         | Not yet decided: no production path or contract signal shows a request's selected tenant configuration; a person names the one that replaces it |
+| `/_test/onsite` (`packages/frontend/src/app/%5Ftest/onsite/page.tsx`)                   | A local feedback prototype of the on-site job coaching form, served only in development; requirements scenarios also use it as a tenant-dependent page without a session | Not yet decided: a person decides whether this prototype page is a test seam and, if so, what replaces it                                       |
