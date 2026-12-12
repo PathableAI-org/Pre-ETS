@@ -60,10 +60,9 @@ Reading a roster in one tab must remain compatible with working in a participant
 
 ## Open questions
 
-Behavior when the server is unreachable at a local deadline or on resume is assigned by the 2026-11-09 decision to a
-separate heartbeat/connection-loss requirement. [PREETS-ONSITE-009](../data-input/PREETS-ONSITE-009.md) covers
-heartbeat monitoring and input disabling only for server-dependent data-input forms, not this behavior, so it remains
-unassigned.
+Behavior when the server is unreachable at a local deadline or on resume, including the warning, expiration and
+concealment in a tab, is assigned by the 2026-11-09 decision to a separate heartbeat/connection-loss requirement. No
+requirement covers it, and which requirement should own it is unsettled.
 
 ## Verification Plan
 
