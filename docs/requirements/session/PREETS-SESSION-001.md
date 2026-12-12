@@ -22,7 +22,7 @@ session exists, and sign-in failures must be explainable without authenticated a
 ## Sources
 
 - Source: Maintainer-supplied discovery summary (2026-10-05), “Authentication and protected resources.”
-- Decision: Maintainer direction on 2026-10-12 exempts all routes under the test path prefix, the prefix
+- Decision: Maintainer direction on 2026-10-12 exempts all routes under the test seam path prefix, the prefix
   PREETS-INFRA-001 blocks at every production ingress, from authentication and confirms that the tenant diagnostic
   route under it does not create an application session. The same
   direction exempts the OIDC callback and sign-in error page from authentication so sign-in can complete and failures can be explained before
@@ -56,7 +56,7 @@ session exists, and sign-in failures must be explainable without authenticated a
    separate recovery page or a particular rendering mechanism. The callback must still validate
    authentication before establishing an authenticated session under PREETS-SESSION-003.
    Static assets needed to display unauthenticated pages may load without a session only when they contain
-   no protected information. Every route under the test path prefix that PREETS-INFRA-001 blocks at every
+   no protected information. Every route under the test seam path prefix that PREETS-INFRA-001 blocks at every
    production ingress is available without authentication, and a request to such a route does not create an
    application session. These exceptions do not bypass tenant resolution, the non-secret configuration requirement, or production
    ingress blocking under PREETS-TENANT-003, PREETS-SECURITY-001, and PREETS-INFRA-001.
@@ -72,7 +72,7 @@ mechanism that protects every in-scope entry point by default; this contract doe
 HTTP/application checks of frontend pages, route handlers, and Server Actions, including direct requests
 and `/`, plus route-policy inspection, establish default enforcement and public exceptions; browser Gherkin
 establishes the protected navigation outcome. A finite route sample alone cannot establish the default for new routes. Application-boundary HTTP evidence
-must demonstrate that routes under the test path prefix do not require authentication and that a request to one
+must demonstrate that routes under the test seam path prefix do not require authentication and that a request to one
 without a session does not create one. HTTP/application evidence must also establish unauthenticated callback reachability
 and sign-in error presentation, while failed or rejected callbacks do not establish authenticated access.
 Application/resource-content assessment must demonstrate that publicly accessible assets needed for these
