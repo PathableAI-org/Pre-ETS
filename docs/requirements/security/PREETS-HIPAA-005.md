@@ -16,7 +16,7 @@ ePHI must be protected from improper alteration or destruction, including during
 
 ## Rationale
 
-Protecting the assumed PHI boundary requires evidence at the responsible software boundary.
+HIPAA's integrity standard requires protecting ePHI from improper alteration or destruction, and its transmission security standard requires guarding ePHI transmitted over a network, with integrity controls for transmissions as an addressable specification. This contract states the software outcomes the product chose to serve those standards. Coaches, participants and auditors rely on a stored record being the record that was entered; a failure leaves a service record silently wrong, lost, or detached from its associations.
 
 ## Sources
 
@@ -25,21 +25,21 @@ Protecting the assumed PHI boundary requires evidence at the responsible softwar
 
 ## Acceptance criteria
 
-1. The software applies the selected record-integrity and transmission-integrity controls to protect ePHI from improper alteration or destruction; operational assessment of addressable specifications is deferred separately.
-2. Unauthorized writes leave protected records and their associations unchanged. Interrupted and conflicting writes preserve record and association integrity under the separately approved failure and concurrency outcomes; successful updates and deletion/undo preserve the intended record and associations.
+1. The software applies the approved integrity controls, for stored records and for transmissions, to protect ePHI from improper alteration or destruction; operational assessment of addressable specifications is deferred separately.
+2. Unauthorized writes leave protected records and their associations unchanged. Interrupted and conflicting writes preserve record and association integrity under the approved write-failure and concurrency outcomes; successful updates and deletion/undo preserve the intended record and associations.
 
 ## Open questions
 
-Atomicity, concurrency, retry/deduplication, failure outcomes, and integrity verification mechanisms. The responsible
+The approved integrity controls and the approved write-failure and concurrency outcomes are not yet decided. Atomicity, concurrency, retry/deduplication, failure outcomes, and integrity verification mechanisms. The responsible
 application/persistence and transport owners, with product maintainer review, must define interruption, conflict,
 and retry outcomes before delivering the affected writes. This contract does not select universal rollback,
 atomicity, or a conflict-resolution strategy.
 
 ## Verification Plan
 
-Application/persistence and transmission evidence demonstrates that unauthorized writes leave protected records and associations unchanged, and that interrupted and conflicting writes preserve integrity under the approved failure and concurrency outcomes. It also demonstrates preservation of intended record state and associations through successful updates, deletion, and undo. Real adapters are needed for claims about their behavior. The atomicity, concurrency, retry, and failure contracts remain unresolved and must be defined before delivering the affected writes; software evidence does not establish addressable-safeguard assessment.
+Application/persistence and transmission evidence demonstrates that unauthorized writes leave protected records and associations unchanged, and that interrupted and conflicting writes preserve integrity under the approved write-failure and concurrency outcomes. It also demonstrates preservation of intended record state and associations through successful updates, deletion, and undo. Real adapters are needed for claims about their behavior. The atomicity, concurrency, retry, and failure contracts remain unresolved and must be defined before delivering the affected writes; software evidence does not establish addressable-safeguard assessment.
 
-Unresolved verification conditions follow the Open questions and shared context. The plan establishes no executed result or compliance claim.
+Unresolved verification conditions follow the Open questions and shared context.
 
 ## Shared context
 

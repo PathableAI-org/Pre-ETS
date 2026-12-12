@@ -12,7 +12,13 @@ Application, client-storage, and application key-access boundaries
 
 ## Description
 
-The application must protect ePHI in its inputs, displays, client storage, exports, and transfers using the selected application safeguards, including when authenticated access is lost.
+The application must protect ePHI with the approved application confidentiality safeguards, including when authenticated access is lost, in all of the following:
+
+- its inputs;
+- its displays;
+- client storage;
+- exports;
+- transfers.
 
 ## Rationale
 
@@ -21,17 +27,31 @@ Client and application data handling can expose protected data even when the bac
 ## Sources
 
 - Source: [45 CFR 164.312(a)(2)(iv), (e)](https://www.ecfr.gov/current/title-45/section-164.312). Reviewed 2026-10-09; applicability follows the shared HIPAA scope linked below.
-- Scope decision: Maintainer direction (2026-10-10) retains supporting software capabilities and separates infrastructure from application requirements. This scope decision does not approve the detailed obligation or establish verification.
+- Scope decision: Maintainer direction (2026-10-10) retains supporting software capabilities and separates infrastructure from application requirements.
 
 ## Acceptance criteria
 
-1. The application applies the selected encryption or approved alternative safeguards to ePHI in browser storage/caches, application-managed copies, exports, and transfers. Application connections use the protected infrastructure interfaces; this criterion does not introduce an export feature.
-2. Unsaved values and disabled-form data remain subject to the selected confidentiality controls through logout, session expiry, connectivity failure/recovery, and shared-device use; heartbeat recovery does not restore expired authorization.
+1. The application applies the approved application confidentiality safeguards (encryption or an approved alternative) to ePHI in all of the following:
+   - browser storage and caches;
+   - application-managed copies;
+   - exports;
+   - transfers.
+
+   Application connections use the protected infrastructure interfaces; this criterion does not introduce an export feature.
+
+2. Unsaved values and disabled-form data remain subject to the approved application confidentiality safeguards through all of the following:
+   - logout;
+   - session expiry;
+   - connectivity failure and recovery;
+   - shared-device use.
+
+   Heartbeat recovery does not restore expired authorization.
+
 3. Application access to protected data and any keys it uses is limited to authorized identities and paths; application behavior does not bypass deployed storage/transport protections.
 
 ## Open questions
 
-Permitted browser persistence, cache lifecycle, protected-display removal, application key-access behavior, and handling of incomplete values after access loss. Approval of encryption/alternative treatment, key-custody staffing, and human device procedures remain deferred operational work.
+The approved application confidentiality safeguards are not yet decided. Permitted browser persistence, cache lifecycle, protected-display removal, application key-access behavior, and handling of incomplete values after access loss. Approval of encryption/alternative treatment, key-custody staffing, and human device procedures remain deferred operational work.
 
 ## Related requirements
 
@@ -40,9 +60,9 @@ Permitted browser persistence, cache lifecycle, protected-display removal, appli
 
 ## Verification Plan
 
-Application/client and transport observations with synthetic protected data demonstrate the selected safeguards for displays, browser caches/storage, supported exports, transfers, and application key access, including access loss, connectivity recovery, and subsequent shared-device use. Denied identities cannot access protected application contents or keys. Cache lifecycle and access-loss policies bound the claim; this evidence does not establish backup or platform key-management safeguards.
+Application/client and transport observations with synthetic protected data demonstrate the approved application confidentiality safeguards for displays, browser caches/storage, supported exports, transfers, and application key access, including access loss, connectivity recovery, and subsequent shared-device use. Denied identities cannot access protected application contents or keys. Cache lifecycle and access-loss policies bound the claim; this evidence does not establish backup or platform key-management safeguards.
 
-Unresolved verification conditions follow the Open questions and shared context. The plan establishes no executed result or compliance claim.
+Unresolved verification conditions follow the Open questions and shared context.
 
 ## Shared context
 
