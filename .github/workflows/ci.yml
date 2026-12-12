@@ -1,0 +1,301 @@
+name: CI
+
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CI: "true"
+  HUSKY: "0"
+  # CI mode (docs/observability.md#operating-modes): telemetry off. No collector runs here and
+  # no job observes telemetry, so every application and test process starts with no OpenTelemetry SDK.
+  OTEL_SDK_DISABLED: "true"
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: Detect changed paths
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      format: ${{ steps.set.outputs.format }}
+      code: ${{ steps.set.outputs.code }}
+      build: ${{ steps.set.outputs.build }}
+      fallow: ${{ steps.set.outputs.fallow }}
+      spec: ${{ steps.set.outputs.spec }}
+    steps:
+      - name: Detect pull request path changes
+        if: github.event_name == 'pull_request'
+        id: filter
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: |
+            format:
+              - '*'
+              - '.github/**'
+              - 'docs/**'
+              - 'tests/**'
+              - 'packages/**'
+              - 'features/**'
+              - 'dprint*'
+            code:
+              - 'packages/**'
+              - 'docs/spec/**'
+              - 'tests/**'
+              - '*.js'
+              - '*.mjs'
+              - 'eslint.config.js'
+              - 'tsconfig*.json'
+              - 'cucumber.mjs'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - '.node-version'
+            build:
+              - 'packages/**'
+              - '.github/workflows/ci.yml'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - '.node-version'
+              - '.npmrc'
+            fallow:
+              - 'packages/**'
+              - 'tests/**'
+              - '*.js'
+              - '*.mjs'
+              - 'eslint.config.js'
+              - 'tsconfig*.json'
+              - 'cucumber.mjs'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - '.node-version'
+              - '.fallowrc.json'
+              - '.fallowrc.shared.json'
+              - '.github/workflows/ci.yml'
+            spec:
+              - 'docs/spec/**'
+              - 'cspell.json'
+              - 'pnpm-lock.yaml'
+              - '.node-version'
+              - '.github/workflows/ci.yml'
+              - '.github/actions/setup-node-pnpm/**'
+      - name: Set path filter outputs
+        id: set
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "format=true" >> "$GITHUB_OUTPUT"
+            echo "code=true" >> "$GITHUB_OUTPUT"
+            echo "build=true" >> "$GITHUB_OUTPUT"
+            echo "fallow=true" >> "$GITHUB_OUTPUT"
+            echo "spec=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "format=${{ steps.filter.outputs.format }}" >> "$GITHUB_OUTPUT"
+            echo "code=${{ steps.filter.outputs.code }}" >> "$GITHUB_OUTPUT"
+            echo "build=${{ steps.filter.outputs.build }}" >> "$GITHUB_OUTPUT"
+            echo "fallow=${{ steps.filter.outputs.fallow }}" >> "$GITHUB_OUTPUT"
+            echo "spec=${{ steps.filter.outputs.spec }}" >> "$GITHUB_OUTPUT"
+          fi
+
+  quality:
+    name: CI / Quality
+    needs: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      redis:
+        image: redis:8.12.2
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - name: Skip when no quality-relevant paths changed
+        if: needs.changes.outputs.format != 'true' && needs.changes.outputs.code != 'true'
+        run: echo "No quality-relevant paths changed; skipping."
+      - name: Check out repository
+        if: needs.changes.outputs.format == 'true' || needs.changes.outputs.code == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Set up Node.js and install dependencies
+        if: needs.changes.outputs.format == 'true' || needs.changes.outputs.code == 'true'
+        uses: ./.github/actions/setup-node-pnpm
+      - name: Configure session environment for unit tests
+        if: needs.changes.outputs.code == 'true'
+        run: |
+          echo "REDIS_URL=redis://127.0.0.1:6379" >> "$GITHUB_ENV"
+          echo "SESSION_SIGNING_SECRET=$(openssl rand -base64 32 | tr '+/' '-_' | tr -d '=')" >> "$GITHUB_ENV"
+          echo "SESSION_TTL_SECONDS=86400" >> "$GITHUB_ENV"
+          echo "SESSION_STORE_TIMEOUT_MS=2000" >> "$GITHUB_ENV"
+          echo "SESSION_KEY_PREFIX=ci:quality:${{ github.run_id }}:" >> "$GITHUB_ENV"
+      - name: Check formatting
+        if: needs.changes.outputs.format == 'true'
+        run: pnpm format:check
+      - name: Lint repository and workspaces
+        if: needs.changes.outputs.code == 'true'
+        run: pnpm lint
+      - name: Typecheck workspaces
+        if: needs.changes.outputs.code == 'true'
+        run: pnpm typecheck
+      - name: Run frontend service unit tests
+        if: needs.changes.outputs.code == 'true'
+        run: pnpm --filter @pathableai/pre-ets-frontend-services test
+      - name: Run frontend unit tests
+        if: needs.changes.outputs.code == 'true'
+        run: pnpm --filter @pathableai/pre-ets-frontend test:unit
+      - name: Run domain schema tests
+        if: needs.changes.outputs.code == 'true'
+        run: pnpm --filter @pathableai/pre-ets-domain test
+
+  build:
+    name: CI / Build
+    needs: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Skip when no build-relevant paths changed
+        if: needs.changes.outputs.build != 'true'
+        run: echo "No build-relevant paths changed; skipping."
+      - name: Check out repository
+        if: needs.changes.outputs.build == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Set up Node.js and install dependencies
+        if: needs.changes.outputs.build == 'true'
+        uses: ./.github/actions/setup-node-pnpm
+      - name: Build workspaces
+        if: needs.changes.outputs.build == 'true'
+        run: pnpm build
+      - name: Test backend HTTP server
+        if: needs.changes.outputs.build == 'true'
+        run: pnpm --filter @pathableai/pre-ets-backend test
+      - name: Smoke check backend
+        if: needs.changes.outputs.build == 'true'
+        run: |
+          BACKEND_PORT=3002 node packages/backend/dist/main.js &
+          backend_pid=$!
+          trap 'kill "$backend_pid" 2>/dev/null || true; wait "$backend_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            if test "$(curl --connect-timeout 2 --max-time 3 --fail --silent http://127.0.0.1:3002/healthz)" = "ok"; then
+              exit 0
+            fi
+            if ! kill -0 "$backend_pid" 2>/dev/null; then
+              echo "Backend exited before becoming healthy"
+              exit 1
+            fi
+            sleep 1
+          done
+          echo "Backend did not become healthy"
+          exit 1
+
+  fallow:
+    name: CI / Fallow
+    needs: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Skip when no fallow-relevant paths changed
+        if: needs.changes.outputs.fallow != 'true'
+        run: echo "No fallow-relevant paths changed; skipping."
+      - name: Check out repository
+        if: needs.changes.outputs.fallow == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Set up Node.js and install dependencies
+        if: needs.changes.outputs.fallow == 'true'
+        uses: ./.github/actions/setup-node-pnpm
+      - name: Check unused code and dependencies
+        if: needs.changes.outputs.fallow == 'true'
+        run: pnpm check:unused
+      - name: Check function complexity
+        if: needs.changes.outputs.fallow == 'true'
+        run: pnpm check:health
+      - name: Audit changes
+        if: needs.changes.outputs.fallow == 'true'
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+          MERGE_GROUP_BASE_SHA: ${{ github.event.merge_group.base_sha }}
+        run: |
+          case "$EVENT_NAME" in
+            pull_request) base="$PR_BASE_SHA" ;;
+            merge_group) base="$MERGE_GROUP_BASE_SHA" ;;
+            push) base="$PUSH_BEFORE_SHA" ;;
+            workflow_dispatch) base=$(git rev-parse --verify HEAD^ 2>/dev/null || true) ;;
+            *) echo "Unsupported event: $EVENT_NAME" >&2; exit 1 ;;
+          esac
+          if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ]; then
+            echo "No previous commit is available; the full-repository check completed above."
+            exit 0
+          fi
+          git cat-file -e "$base^{commit}"
+          FALLOW_AUDIT_BASE="$base" pnpm check:changes
+
+  spec:
+    name: CI / Spec
+    needs: changes
+    if: needs.changes.outputs.spec == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Set up Node.js and install dependencies
+        uses: ./.github/actions/setup-node-pnpm
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+      - name: Cache Quint and the TLC distribution
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.quint
+          key: quint-${{ hashFiles('docs/spec/package.json') }}
+      - name: Cache the Alloy jar
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/pre-ets-spec
+          key: alloy-${{ hashFiles('docs/spec/scripts/alloy.ts') }}
+      - name: Check spelling
+        run: pnpm spell:spec
+      - name: Check the specifications
+        run: pnpm --filter @pathableai/pre-ets-spec check
+
+  # Every other job in this workflow must be listed in this job's `needs`.
+  ci-result:
+    name: CI result
+    if: always()
+    needs: [changes, quality, build, fallow, spec]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every job to pass or be skipped
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          echo "$RESULTS" | jq -e 'all(.[]; .result == "success" or .result == "skipped")' > /dev/null

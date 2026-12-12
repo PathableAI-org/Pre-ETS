@@ -477,22 +477,24 @@ complexity checks.
 
 ## Continuous integration
 
-Quality, Build, and Fallow run on every pull request, pushes to `main`, and manual dispatch.
+`.github/workflows/ci.yml` runs on pull requests, merge groups, pushes to `main` and manual dispatch.
 BDD runs nightly at 06:17 UTC on `main` and can also be dispatched manually on any branch.
 
-| Workflow                           | Check name       | Role                                                    |
-| ---------------------------------- | ---------------- | ------------------------------------------------------- |
-| `.github/workflows/ci-quality.yml` | **CI / Quality** | Formatting, lint, types, frontend Vitest                |
-| `.github/workflows/ci-build.yml`   | **CI / Build**   | Package builds, backend HTTP tests and health smoke     |
-| `.github/workflows/ci-bdd.yml`     | **CI / BDD**     | Nightly requirements BDD and production safeguard smoke |
-| `.github/workflows/ci-fallow.yml`  | **CI / Fallow**  | Unused code, complexity, and new-finding audit          |
+| Workflow                       | Check name       | Role                                                                                      |
+| ------------------------------ | ---------------- | ----------------------------------------------------------------------------------------- |
+| `.github/workflows/ci.yml`     | **CI / Quality** | Formatting, lint, types, frontend Vitest                                                  |
+| `.github/workflows/ci.yml`     | **CI / Build**   | Package builds, backend HTTP tests and health smoke                                       |
+| `.github/workflows/ci.yml`     | **CI / Fallow**  | Unused code, complexity, and new-finding audit                                            |
+| `.github/workflows/ci.yml`     | **CI / Spec**    | Spelling and checks of the specifications                                                 |
+| `.github/workflows/ci.yml`     | **CI result**    | The one required check: passes when every other job in the workflow passed or was skipped |
+| `.github/workflows/ci-bdd.yml` | **CI / BDD**     | Nightly requirements BDD and production safeguard smoke                                   |
 
 Shared install steps live in `.github/actions/setup-node-pnpm`.
 
-On pull requests, Quality, Build, and Fallow detect changed paths with `dorny/paths-filter`
-and skip expensive install/work when those paths are irrelevant. The named checks still run
-and report success when skipped so required status checks are not blocked. Pushes to `main`
-and `workflow_dispatch` always run the full work for those three workflows.
+On pull requests, the jobs detect changed paths with `dorny/paths-filter` and skip expensive
+install/work when those paths are irrelevant. The named checks still run and report success
+when skipped, and `CI result` is the one required status check. Merge groups, pushes to `main`
+and `workflow_dispatch` always run the full work.
 
 **CI / BDD** installs Chromium, builds the frontend, and executes
 `pnpm exec cucumber-js --config cucumber.mjs` followed by `pnpm test:bdd:smoke`. After a
