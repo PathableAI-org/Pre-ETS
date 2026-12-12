@@ -8,7 +8,7 @@ classifications:
 
 ## Description
 
-A coach must be able to reopen their own non-deleted on-site service record and update its service times and optional narratives without a submission or approval lifecycle.
+A coach reopens their own non-deleted on-site service record and updates its service times and optional narratives, without a submission or approval lifecycle.
 
 ## Rationale
 
@@ -22,20 +22,20 @@ The service record can be corrected as understanding develops without importing 
 
 ## Acceptance criteria
 
-1. After creating and leaving a record, the coach can reopen it and update service times and optional narratives.
+1. After the coach creates and leaves a record, reopening it and updating its service times and optional narratives are available to the coach.
 2. Successful changes update the existing record rather than requiring a replacement record to be created.
 3. Editing remains available after an end time is recorded.
 4. The workflow does not require draft/submitted/approved states, supervisor approval, signatures, or locking to create, review, or update the record.
 
 ## Open questions
 
-Participant-association correction and coach reassignment are not settled. Save, conflict, and failure behavior need decisions before delivery.
+Participant-association correction and coach reassignment are not settled. Save, conflict, and failure behavior are undecided.
 
 ## Verification Plan
 
-Application and browser Gherkin/BDD evidence demonstrates reopening and updating the same non-deleted record’s times and optional narratives, including after end capture, without submission, approval, signatures, or locking. The save, conflict, and failure contracts must be decided before verification; participant correction and coach reassignment remain outside this claim.
+Application and browser Gherkin/BDD evidence demonstrates reopening and updating the same non-deleted record’s times and optional narratives, including after end capture, without submission, approval, signatures, or locking. The claim is bounded by the save, conflict, and failure contracts in Open questions; participant correction and coach reassignment remain outside this claim.
 
-Unresolved verification conditions follow the Open questions and shared context. The plan establishes no executed result or compliance claim.
+Unresolved verification conditions follow the Open questions and shared context.
 
 ## Shared context
 
