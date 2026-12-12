@@ -16,12 +16,13 @@ Infrastructure storing or transmitting ePHI must enforce the approved infrastruc
 
 ## Rationale
 
-Protected application behavior cannot establish protection of database volumes, backup copies, infrastructure-managed transfers, or platform key access. This separates the infrastructure portion of PREETS-HIPAA-006.
+Participants and auditors rely on database volumes, backup copies, infrastructure-managed transfers and platform keys staying protected whatever the application does. A failure exposes a participant's protected data to anyone who reaches the storage, a backup, a network hop or a key directly.
 
 ## Sources
 
 - Source: [45 CFR 164.312(a)(2)(iv), (e)](https://www.ecfr.gov/current/title-45/section-164.312). Reviewed 2026-10-09; rechecked 2026-10-10. Encryption/alternative approval remains separate operational work.
 - Scope decision: Maintainer direction (2026-10-10) retains supporting software capabilities and separates infrastructure from application requirements.
+- Decision: Maintainer decision on 2026-12-12 has the Rationale state the consequence to whoever relies on this requirement instead of its scope or history; the contract is unchanged.
 
 ## Acceptance criteria
 

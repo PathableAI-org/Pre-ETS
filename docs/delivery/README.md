@@ -66,8 +66,7 @@ history, and record the authorization and pending review. The revised plan remai
 fully synchronized; ordinary publication still requires reviewed decomposition and publication authorization.
 
 Issue closure, PR merge, and plan completion do not approve or verify a requirement. Execution evidence is recorded
-through the requirements workflow after assessment of its scope. A future publication operation may add actual
-issue/PR URLs to requirement delivery references; drafting a plan does not fabricate those references.
+through the requirements workflow after assessment of its scope.
 
 ## Agent use and boundaries
 
