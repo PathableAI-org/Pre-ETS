@@ -2,6 +2,8 @@
 id: PREETS-SESSION-011
 classifications:
   - Functional
+dependencies:
+  - PREETS-SESSION-010
 ---
 
 # Configurable shared pre-expiration warning
@@ -75,8 +77,8 @@ A person reading without interacting needs an opportunity to keep working.
 6. When the warning is enabled, it opens in every running sharing tab within the synchronization bound of the moment
    the deadline is the warning lead away, and a successful Continue dismisses it in every other sharing tab within
    the synchronization bound of the renewal response.
-7. A resumed tab applies the same local-check-then-confirm rule to the warning as PREETS-SESSION-010 AC8 sets for
-   expiration.
+7. On resume, a tab checks its locally known deadline and warning lead and confirms the session with the server
+   before acting on them, by the same rule PREETS-SESSION-010 AC8 sets for a resumed tab and its deadline.
 
 ## Open questions
 
@@ -86,8 +88,8 @@ None.
 
 Configuration-boundary and application/browser evidence establish the omitted-warning default across
 allowed idle intervals, including a warning the default warning lead before the deadline under the default idle
-timeout (at 25 minutes of inactivity with the current values) and no pre-expiration warning at the minimum idle
-timeout. Explicit `0` must suppress warnings at any permitted idle
+timeout (at 25 minutes of inactivity with the current values) and no pre-expiration warning at an idle timeout not
+greater than the default warning lead. Explicit `0` must suppress warnings at any permitted idle
 interval while retaining authoritative expiration, protected-content concealment, and explicit recovery.
 Verify that default-disabled warnings also retain normal expiration. Configuration evidence must establish the whole-minute warning-lead domain, including positive integers below
 the effective timeout, and rejection of negative, fractional, nonnumeric, and equal-to-or-greater-than-timeout
@@ -96,7 +98,7 @@ PREETS-TENANT-004, with no default substitution or fallback. Enabled warnings mu
 the deadline. Browser Gherkin uses controllable time to establish focus movement into the warning, visible focus, keyboard continuation, blocked keyboard and pointer interaction with background content, appropriate focus restoration, cross-tab opening and dismissal within the synchronization bound, resumed-tab warning behavior, and authoritative renewal. Browser evidence reads the rendered accessibility tree to establish AC5's programmatic exposure: a modal dialog whose accessible name identifies it and whose accessible description carries its explanation, and Continue as a button with an accessible name. Screen-reader and other assistive-technology observations are not required, by the 2026-11-17 maintainer decision above; the accessibility tree does not establish what a particular screen reader announces, and the contract does not claim it. Integrated boundary checks cover late continuation races. Application and multi-tab evidence must establish
 adoption of a changed warning lead on a renewal, including transitions into
 or out of disabled warnings through explicit `0` and the default for an idle timeout not greater than the default warning lead. Independent sessions may retain
-different settings until their respective refreshes, as explicitly accepted by the maintainer.
+different settings until their respective renewals, as explicitly accepted by the maintainer.
 
 Evidence assumptions follow the shared session context. Unresolved verification conditions follow the Open questions above.
 

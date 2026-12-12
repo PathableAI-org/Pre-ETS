@@ -47,7 +47,7 @@ A browser cannot grant access after the authoritative deadline.
 
 ## Open questions
 
-None.
+None. Heartbeat and connection-loss scope is recorded in PREETS-SESSION-009's Open questions.
 
 ## Verification Plan
 

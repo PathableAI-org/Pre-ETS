@@ -16,7 +16,7 @@ PREETS-SESSION-010.
 
 ## Rationale
 
-First access should not require finding a separate Login action.
+First access should not require finding a separate sign-in control.
 
 ## Sources
 

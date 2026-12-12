@@ -20,8 +20,9 @@ session exists, and sign-in failures must be explainable without authenticated a
 ## Sources
 
 - Source: Maintainer-supplied discovery summary (2026-10-05), “Authentication and protected resources.”
-- Decision: Maintainer direction on 2026-10-12 exempts the routes that exist only for tests from authentication
-  and confirms that the tenant diagnostic route among them does not create an application session. The same
+- Decision: Maintainer direction on 2026-10-12 exempts all routes under the test path prefix, the prefix
+  PREETS-INFRA-001 blocks at every production ingress, from authentication and confirms that the tenant diagnostic
+  route under it does not create an application session. The same
   direction exempts the OIDC callback and sign-in error page from authentication so sign-in can complete and failures can be explained before
   session establishment. The maintainer also confirms default protection for all other frontend pages, route
   handlers, and Server Actions, including `/`; static assets needed to display unauthenticated pages may be
@@ -53,8 +54,9 @@ session exists, and sign-in failures must be explainable without authenticated a
    separate recovery page or a particular rendering mechanism. The callback must still validate
    authentication before establishing an authenticated session under PREETS-SESSION-003.
    Static assets needed to display unauthenticated pages may load without a session only when they contain
-   no protected information. Test seams are available without authentication, and a request to a test seam does
-   not create an application session. These exceptions do not bypass tenant resolution, the non-secret configuration requirement, or production
+   no protected information. Every route under the test path prefix that PREETS-INFRA-001 blocks at every
+   production ingress is available without authentication, and a request to such a route does not create an
+   application session. These exceptions do not bypass tenant resolution, the non-secret configuration requirement, or production
    ingress blocking under PREETS-TENANT-003, PREETS-SECURITY-001, and PREETS-INFRA-001.
 3. Adding an application resource leaves it protected unless it is explicitly designated public.
 
@@ -68,8 +70,8 @@ mechanism that protects every in-scope entry point by default; this contract doe
 HTTP/application checks of frontend pages, route handlers, and Server Actions, including direct requests
 and `/`, plus route-policy inspection, establish default enforcement and public exceptions; browser Gherkin
 establishes the protected navigation outcome. A finite route sample alone cannot establish the default for new routes. Application-boundary HTTP evidence
-must demonstrate that test seams do not require authentication and that a request to a test seam without a
-session does not create one. HTTP/application evidence must also establish unauthenticated callback reachability
+must demonstrate that routes under the test path prefix do not require authentication and that a request to one
+without a session does not create one. HTTP/application evidence must also establish unauthenticated callback reachability
 and sign-in error presentation, while failed or rejected callbacks do not establish authenticated access.
 Application/resource-content assessment must demonstrate that publicly accessible assets needed for these
 pages contain no protected information, including the public build output designated on 2026-11-16. No specific authentication-failure response for deferred backend

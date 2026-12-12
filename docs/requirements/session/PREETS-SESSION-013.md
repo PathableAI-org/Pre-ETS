@@ -69,7 +69,7 @@ Existing SSO alone provides weak evidence that the authorized user returned to a
 1. Every sign-in without a valid application session, including first-time visits, explicit recovery, and
    automatic protected-page entry, initiates tenant OIDC authentication;
    successful fresh authentication establishes a new application session bound to the authenticated user and tenant.
-2. The old application session cannot be renewed or reused for protected access.
+2. The old application session is not renewed or reused for protected access.
 3. A single sign-on session the identity provider already holds does not silently satisfy, alone, any sign-in
    without a valid application session: the application requests fresh authentication and confirms from the identity
    provider's evidence that fresh authentication occurred, as AC8 sets.
@@ -84,13 +84,13 @@ Existing SSO alone provides weak evidence that the authorized user returned to a
 8. Fresh authentication is confirmed only if the authentication time the tenant's identity provider names for the
    sign-in transaction is no earlier than that transaction's start less the freshness tolerance and no later than the
    moment of its callback plus the freshness tolerance.
-9. A callback whose evidence names no authentication time, or one outside the bounds of AC8, is an expected
+9. A callback matched to its sign-in transaction's browser and tenant (AC7) whose evidence names no authentication time, or one outside the bounds of AC8, is an expected
    authentication denial, like a cancellation or a provider error: it consumes its sign-in transaction, establishes no
    session, leaves protected access unavailable, and the user may start sign-in again. An identity provider or network
    that cannot be reached is not this denial.
 10. A tenant whose identity provider, or a broker in front of it, does not supply evidence of fresh authentication
     under AC8 is unsupported, and sign-in for that tenant fails closed. No tenant opt-out, weaker request for
-    re-authentication, or capability the identity provider advertises substitutes for confirming fresh authentication
+    fresh authentication, or capability the identity provider advertises substitutes for confirming fresh authentication
     on each callback. The authentication time evaluated is the one issued by the identity provider the tenant
     configuration names.
 
