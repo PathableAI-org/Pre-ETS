@@ -12,7 +12,8 @@ Application record lifecycle and persistence interfaces
 
 ## Description
 
-The application must safeguard retained protected records, and must enforce the approved retention policy, with its holds and disposal rules, at its record-lifecycle boundary.
+The application must safeguard retained protected records. The application must enforce the approved retention
+policy, with its holds and disposal rules, at its record-lifecycle boundary.
 
 ## Rationale
 

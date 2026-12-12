@@ -12,7 +12,8 @@ Application record retrieval, amendment, and disclosure-information boundaries
 
 ## Description
 
-Where the product maintains a designated record set or accountable disclosures for a covered entity, the application must support all of the following under the approved rights-fulfillment authorization:
+The application must support all of the following under the approved rights-fulfillment authorization if the
+product maintains a designated record set or accountable disclosures for a covered entity:
 
 - retrieval and copy of records;
 - incorporation or linkage of accepted amendments;

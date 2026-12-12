@@ -17,8 +17,7 @@ Every production ingress must block all traffic to every test seam, and to every
 prefix, before it reaches the frontend application, regardless of route, HTTP method, or tenant host. The ingress
 response must not expose tenant configuration. The
 [Test seams section of the repository's planning file](../../../.agents/planning.md#test-seams) names the test seam
-path prefix and lists the open test seams, where they can be found; a test seam that is missing from that list is still
-covered.
+path prefix and lists the open test seams. A test seam that is missing from that list must still be blocked.
 
 ## Rationale
 

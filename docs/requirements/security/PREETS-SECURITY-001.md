@@ -12,11 +12,11 @@ Tenant configuration producers and frontend configuration contract
 
 ## Description
 
-Tenant configuration is a non-secret application configuration artifact. Credentials, private keys, tokens, and
-other secret material must be obtained through separate server-only mechanisms and must never be included in
-tenant configuration. When a capability needs a secret, the on-disk tenant configuration contains only a non-secret
-lookup key; a vendor-agnostic server-only secrets provider resolves that key to the secret value. Provider credentials
-and resolved values are never part of tenant configuration.
+Tenant configuration is a non-secret application configuration artifact. Secret material, such as a credential,
+private key or token, must be obtained through a separate server-only mechanism. Secret material must not be included
+in tenant configuration. The on-disk tenant configuration for a capability that needs a secret must contain only a
+non-secret lookup key for that secret. A vendor-agnostic server-only secrets provider must resolve that key to the
+secret value. A provider credential or a resolved secret value must not be part of tenant configuration.
 
 ## Rationale
 
