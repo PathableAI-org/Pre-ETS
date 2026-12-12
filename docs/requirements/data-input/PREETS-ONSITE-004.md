@@ -32,7 +32,7 @@ Once a workflow record has been successfully created, incomplete optional values
 
 ## Open questions
 
-Save interaction and failure/retry outcomes need decisions before delivery. This promise does not establish durability for every unsaved keystroke. Deletion visibility follows PREETS-ONSITE-007.
+Save interaction and failure/retry outcomes are undecided. This promise does not establish durability for every unsaved keystroke. Deletion visibility follows PREETS-ONSITE-007.
 
 ## Related requirements
 
@@ -42,7 +42,7 @@ Applied by [On-site job-coaching service records](../context/on-site-job-coachin
 
 Application/persistence evidence demonstrates retrieval of successfully created and updated records, including incomplete records, after browser closure, a fresh authenticated session, and a backend restart or equivalent process replacement. Identity, associations, and recorded values must survive without submission or approval. Real persistence is needed for the process-boundary claim; browser reloads, simulated adapters, and session changes alone do not establish it. This evidence does not establish durability of unsaved input, backup recovery, or disaster tolerance.
 
-Unresolved verification conditions follow the Open questions and shared context. The plan establishes no executed result or compliance claim.
+Unresolved verification conditions follow the Open questions and shared context.
 
 ## Shared context
 

@@ -25,8 +25,6 @@ prevents interaction, or when browser timers do not run as expected.
 
 - Source: Maintainer-supplied discovery summary (2026-10-05), “Authentication and protected resources; Server-authoritative idle timeout.”
 - Source clarification: Maintainer direction on 2026-10-05 authorizes accessible expiration recovery, addressing the [Copilot review comment](https://github.com/PathableAI-org/Pre-ETS/pull/112#discussion_r4184264246).
-- Decision: Maintainer approval on 2026-10-05 ("mark these requirements as approved") accepts this requirement and its acceptance criteria. Open policy and design questions remain delivery gates.
-
 - Decision: Maintainer direction on 2026-10-12 replaces the originally accepted expired-SSR redirect policy.
   Fresh protected-page entry through a new tab, refresh, or browser back/forward navigation without a valid
   session starts tenant OIDC directly. Already-open authenticated tabs retain the blocking expiration modal.
@@ -35,7 +33,7 @@ prevents interaction, or when browser timers do not run as expected.
   known and an unavailable session when its cause is unknown. The active modal blocks in-page navigation;
   its expiration explanation and recovery are equivalent to the Server Action recovery content.
   Rendering mechanisms belong to engineering. No expiration-recognition retention period is required by
-  this policy. This refinement is subject to Git/PR approval.
+  this policy.
 
 - Decision: Maintainer direction on 2026-11-16 ([#444](https://github.com/PathableAI-org/Pre-ETS/issues/444),
   decision 1) accepts one limitation of AC1. A submission made without page scripts that reaches the server in
@@ -54,8 +52,7 @@ prevents interaction, or when browser timers do not run as expected.
   screen-reader and other assistive-technology observations because no screen-reader testing capability is
   available, and restates the assistive-technology criteria as programmatic contracts: what the markup must
   expose, verified through the accessibility tree, rather than an observed announcement. Keyboard, pointer,
-  and accessibility-tree evidence remains required. It changes AC4. This refinement establishes no implemented or verified
-  behavior and is subject to Git/PR approval.
+  and accessibility-tree evidence remains required. It changes AC4.
 
 ## Acceptance criteria
 
@@ -90,7 +87,7 @@ keyboard recovery with visible focus and appropriate focus movement, and read th
 establish that the explanation and the named authenticate-again control are exposed. Screen-reader and other assistive-technology observations are not required, by the 2026-11-17 maintainer decision above; the accessibility tree does not establish what a particular screen reader announces, and the contract does not claim it. Compare
 known-expiration recovery content with PREETS-SESSION-012’s modal for equivalent explanation and recovery.
 Fresh entry through a new tab, refresh, or browser back/forward navigation belongs to PREETS-SESSION-004’s
-automatic-login evidence. Framework-specific rendering and transport behavior must be exercised at the actual
+automatic sign-in evidence. Framework-specific rendering and transport behavior must be exercised at the actual
 application boundary; no rendering mechanism is prescribed by this contract.
 
 Evidence assumptions follow the shared session context.
