@@ -8,7 +8,7 @@ classifications:
 
 ## Description
 
-A coach must be able to start an on-site job-coaching service record associated with the participant receiving the service, with the current authenticated user captured as the coach and the current time captured as the service start.
+A coach starts an on-site job-coaching service record associated with the participant receiving the service. The record captures the current authenticated user as the coach and the current time as the service start.
 
 ## Rationale
 
@@ -21,9 +21,9 @@ Starting with known identity and time reduces paperwork before documenting the v
 
 ## Acceptance criteria
 
-1. A coach can create an on-site record for the participant receiving the service, and the created record identifies that participant.
+1. A coach who asks to start an on-site record for the participant receiving the service gets a record that identifies that participant.
 2. Starting the record captures the current authenticated user as coach and the current date/time as the service start without requiring manual coach or start-time entry.
-3. Creation is possible before an end time or any of the four narrative values has been entered.
+3. The absence of an end time and of all four narrative values does not prevent the coach from creating a record.
 
 ## Open questions
 
@@ -31,9 +31,9 @@ Participant source and association interaction are unresolved; multiple particip
 
 ## Verification Plan
 
-Application Gherkin/BDD evidence demonstrates participant-associated creation, automatic capture of the authenticated coach and current start time, and creation without an end time or narratives. The participant-source and association decisions must be resolved before execution; this evidence does not establish participant-management integration beyond the selected scope.
+Application Gherkin/BDD evidence demonstrates participant-associated creation, automatic capture of the authenticated coach and current start time, and creation without an end time or narratives. The claim is bounded by the participant-source and association decisions in Open questions; it does not establish participant-management integration beyond the selected scope.
 
-Unresolved verification conditions follow the Open questions and shared context. The plan establishes no executed result or compliance claim.
+Unresolved verification conditions follow the Open questions and shared context.
 
 ## Shared context
 

@@ -16,7 +16,7 @@ Access to ePHI must be restricted to authorized people and programs with verifie
 
 ## Rationale
 
-Protecting the assumed PHI boundary requires evidence at the responsible software boundary.
+HIPAA's access control standard requires allowing access to ePHI only to authorized people and programs, with unique user identification for identifying and tracking each user, and its person or entity authentication standard requires procedures that verify that whoever seeks access is the one claimed. This contract states the software outcomes the product chose to serve those standards. Under the product's assumption that its data is ePHI, a failure exposes or changes a participant's protected information for someone without the right to it, or leaves an auditor unable to tell which person accessed or changed a record.
 
 ## Sources
 
@@ -25,19 +25,23 @@ Protecting the assumed PHI boundary requires evidence at the responsible softwar
 
 ## Acceptance criteria
 
-1. Verify identity and enforce the documented user/program rights on direct reads and mutations, including tenant boundaries.
-2. Exercise denied and revoked access; no protected contents or mutation is available through bypassing the UI.
-3. Assign each human user a unique identifier that identifies and tracks that person's access to ePHI. Access and activity evidence distinguishes different people, including users in the same tenant; a shared account that cannot distinguish its individual users does not satisfy this criterion.
+1. A direct read or mutation of ePHI succeeds for a person or program whose identity is verified and who holds the right to that read or mutation under the approved access-rights policy, within the tenant that right belongs to. A direct read or mutation succeeds only under those conditions.
+2. A request from an identity whose access is denied or revoked under the approved access-rights policy reveals no protected contents and makes no mutation, including a request that bypasses the user interface.
+3. Each human user holds a unique identifier that identifies that person and tracks that person's access to ePHI. Access and activity records distinguish different people, including users in the same tenant; a shared account that cannot distinguish its individual users does not satisfy this criterion.
 
 ## Open questions
 
-Role grants, revocation propagation, privileged support access, and authentication assurance.
+The approved access-rights policy does not yet decide role grants, revocation propagation, privileged support access, or authentication assurance.
+
+## Related requirements
+
+- The approved access-rights policy includes the owner-only ordinary access that [PREETS-ONSITE-005](../on-site-job-coaching/PREETS-ONSITE-005.md) defines.
 
 ## Verification Plan
 
-Application/HTTP evidence demonstrates enforcement for authorized, unauthorized, cross-tenant, and revoked identities on direct reads and mutations. Identity and activity observations distinguish individual human users within one tenant. The selected role, revocation, support-access, and assurance contracts bound the claim; software evidence does not establish operational authorization procedures.
+Application/HTTP evidence demonstrates enforcement for authorized, unauthorized, cross-tenant, and revoked identities on direct reads and mutations. Identity and activity observations distinguish individual human users within one tenant. The approved access-rights policy bounds the claim; software evidence does not establish operational authorization procedures.
 
-Unresolved verification conditions follow the Open questions and shared context. The plan establishes no executed result or compliance claim.
+Unresolved verification conditions follow the Open questions and shared context.
 
 ## Shared context
 
