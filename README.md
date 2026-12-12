@@ -320,9 +320,14 @@ must name an exported type.
 [`.claude/settings.json`](.claude/settings.json) enforces part of the agent guidance for
 every Claude Code session. It denies force pushes, `git reset --hard`,
 `gh stack modify`, interactive `gh stack submit`, environment dumps, and reads of
-`.env` files other than `.env.example`. It prompts before merges and auto-merge,
-unstacking, remote branch deletion, and edits to check configuration and to the
-settings file. Routine
+`.env` files other than `.env.example`, and GitHub auto-merge routes. It allows
+without a prompt only the exact merge-queue request
+`gh api -X PUT repos/PathableAI-org/Pre-ETS/pulls/<number>/merge-async -f merge_action=merge_queue`.
+A PreToolUse hook, `scripts/claude/merge-command-hook.ts`, denies other forms of
+that request, asks for any other command that mentions `merge-async`, and
+allows the exact form. It prompts before other merges (`gh pr merge`, the direct
+merge endpoint), unstacking, remote branch deletion, and edits to check
+configuration and to the settings file. Routine
 read-only and check commands run without a prompt. Rules match command text,
 so they stop the usual form of a command and are not a security boundary; the
 written guidance still governs. It also enables the `pathable-engineering` plugin from the
@@ -341,9 +346,9 @@ those dependencies exist. Node pins, Node types, and package engines are grouped
 Updates run outside office hours in America/New_York, with lockfile maintenance
 on Saturdays between midnight and 4 a.m. All Renovate PRs, including major upgrades
 and lockfile maintenance, are eligible for squash automerge after checks pass.
-Renovate performs the merge on a subsequent run after the branch is up to date
-and all reported checks pass (`platformAutomerge: false`, `ignoreTests: false`),
-including checks that GitHub does not require. TypeScript major upgrades remain
+GitHub performs the automerge (`platformAutomerge: true`, `ignoreTests: false`):
+it adds the pull request to the merge queue, which merges it once the required
+`CI result` check passes on the merge group. TypeScript major upgrades remain
 disabled pending lint compatibility. Lockfile maintenance skips Renovate's
 one-day minimum release age, whose `renovate/stability-days` status never passes
 without a release timestamp; pnpm's `minimumReleaseAge` enforces the same
@@ -392,8 +397,8 @@ not remove exceptions just because their releases have aged. Keep the existing
 lockfile when updating dependencies and let pnpm regenerate it.
 
 The Renovate GitHub App must have access and merge permission for this repository.
-Renovate-managed automerge respects branch rules and does not require GitHub's
-repository auto-merge setting. Keep CI and required-check rules configured;
+Renovate's platform automerge needs the repository's "Allow auto-merge" setting
+turned on, and respects branch rules and the merge queue. Keep CI and required-check rules configured;
 Renovate's [automerge documentation](https://docs.renovatebot.com/key-concepts/automerge/)
 describes merge prerequisites and troubleshooting. The policy takes effect once
 `renovate.json` is merged into the default branch.
@@ -477,22 +482,26 @@ complexity checks.
 
 ## Continuous integration
 
-Quality, Build, and Fallow run on every pull request, pushes to `main`, and manual dispatch.
+`.github/workflows/ci.yml` runs on pull requests, merge groups, pushes to `main` and manual dispatch.
 BDD runs nightly at 06:17 UTC on `main` and can also be dispatched manually on any branch.
 
-| Workflow                           | Check name       | Role                                                    |
-| ---------------------------------- | ---------------- | ------------------------------------------------------- |
-| `.github/workflows/ci-quality.yml` | **CI / Quality** | Formatting, lint, types, frontend Vitest                |
-| `.github/workflows/ci-build.yml`   | **CI / Build**   | Package builds, backend HTTP tests and health smoke     |
-| `.github/workflows/ci-bdd.yml`     | **CI / BDD**     | Nightly requirements BDD and production safeguard smoke |
-| `.github/workflows/ci-fallow.yml`  | **CI / Fallow**  | Unused code, complexity, and new-finding audit          |
+| Workflow                       | Check name       | Role                                                                                      |
+| ------------------------------ | ---------------- | ----------------------------------------------------------------------------------------- |
+| `.github/workflows/ci.yml`     | **CI / Quality** | Formatting, lint, types, frontend Vitest                                                  |
+| `.github/workflows/ci.yml`     | **CI / Build**   | Package builds, backend HTTP tests and health smoke                                       |
+| `.github/workflows/ci.yml`     | **CI / Fallow**  | Unused code, complexity, and new-finding audit                                            |
+| `.github/workflows/ci.yml`     | **CI / Spec**    | Spelling and checks of the specifications                                                 |
+| `.github/workflows/ci.yml`     | **CI result**    | The one required check: passes when every other job in the workflow passed or was skipped |
+| `.github/workflows/ci-bdd.yml` | **CI / BDD**     | Nightly requirements BDD and production safeguard smoke                                   |
 
 Shared install steps live in `.github/actions/setup-node-pnpm`.
 
-On pull requests, Quality, Build, and Fallow detect changed paths with `dorny/paths-filter`
-and skip expensive install/work when those paths are irrelevant. The named checks still run
-and report success when skipped so required status checks are not blocked. Pushes to `main`
-and `workflow_dispatch` always run the full work for those three workflows.
+On pull requests, the jobs detect changed paths with `dorny/paths-filter` and skip expensive
+install/work when those paths are irrelevant. `CI / Quality`, `CI / Build` and `CI / Fallow`
+still run and report success when their work is skipped. `CI / Spec` is skipped as a whole job
+when its paths did not change. `CI result` counts both as passing and is the one required
+status check. Merge groups, pushes to `main`
+and `workflow_dispatch` always run the full work.
 
 **CI / BDD** installs Chromium, builds the frontend, and executes
 `pnpm exec cucumber-js --config cucumber.mjs` followed by `pnpm test:bdd:smoke`. After a
@@ -505,16 +514,16 @@ CI uses the pinned Node and pnpm versions, a frozen lockfile, and pnpm store cac
 `HUSKY=0` skips local hook installation; CI invokes the full checks directly and
 never fixes files. Root formatting includes workflow YAML in `.github` and Markdown in `docs`.
 
-Fallow compares PRs against their base commit, pushes against the previous commit,
+Fallow compares PRs against their base commit, merge groups against the merge group's base commit, pushes against the previous commit,
 and manual runs against `HEAD^`. When no previous commit exists, the full-repository
 check still runs. Missing nonempty base references are errors. Audit warnings are
 advisory; failures and runtime errors fail the job.
 
-The `Main CI checks` repository ruleset must require **CI / Quality**,
-**CI / Build**, and **CI / Fallow**, plus an up-to-date branch,
-before merging into `main`. BDD checks are not required for merging.
-Organization rules continue to require pull requests and squash merges. GitHub
-automerge remains disabled.
+The `Main CI checks` repository ruleset must require the one check `CI result`
+(see [Checks](docs/engineering/git-workflow.md#checks)) before merging into `main`. The merge queue tests
+each pull request on the latest `main`. BDD checks are not required for merging.
+Organization rules continue to require pull requests and squash merges. The
+repository allows GitHub auto-merge so Renovate can enqueue its own pull requests.
 
 ## Agent skills
 

@@ -11,8 +11,8 @@
   "automerge": true,
   "automergeType": "pr",
   "automergeStrategy": "squash",
-  // Let Renovate wait for all checks, including those not required by GitHub.
-  "platformAutomerge": false,
+  // GitHub performs the automerge, so it goes through the merge queue on main, which refuses direct merges.
+  "platformAutomerge": true,
   "ignoreTests": false,
   "enabledManagers": [
     "npm",

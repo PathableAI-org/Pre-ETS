@@ -219,6 +219,7 @@
         ".agents/orchestration.yml",
         ".agents/verification-harness.md",
         "scripts/risk/**",
+        "scripts/claude/**",
         "scripts/task-checks/**",
         "scripts/classify.ts",
         "scripts/check-task.ts",
