@@ -14,6 +14,10 @@ _Avoid_: Organization, customer, client, instance
 One running Pre-ETS, made of one or more containers that share one system configuration, one configuration directory
 and one configuration cache, serving every tenant.
 
+**Adjacent release**:
+The release just before or just after a given release: deploying the next release, or rolling back to the previous
+one. Releases further apart are not adjacent.
+
 **Container**:
 One running copy of the Pre-ETS application in a deployment. A deployment may run several at once, and any of them may
 serve a request for any tenant.

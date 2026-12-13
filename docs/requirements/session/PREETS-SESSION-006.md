@@ -4,7 +4,7 @@ classifications:
   - Functional
 ---
 
-# Consistent sessions across application instances
+# Consistent sessions across application instances and adjacent releases
 
 ## Description
 
@@ -17,12 +17,20 @@ affinity to the container that established the session:
 - the same logout;
 - the same expiration.
 
+A session and a sign-in in progress continue across a deployment or a rollback between adjacent releases. All of the
+following hold:
+
+- a session established on one release is honored by an adjacent release;
+- a sign-in transaction begun on one release completes when its callback reaches an adjacent release;
+- no release honors a session, or completes a sign-in transaction, from state it does not recognize.
+
 Other requirements define the session contents needed by their behavior; this contract does not define a
 general-purpose application-value representation or capacity policy.
 
 ## Rationale
 
-Session correctness must survive request routing between instances.
+Session correctness must survive request routing between instances. A deployment of the next release, or a rollback
+to the previous one, must not sign users out or break a sign-in in progress.
 
 ## Sources
 
@@ -48,6 +56,15 @@ Session correctness must survive request routing between instances.
   relies on: the session behaves the same whichever instance serves a request. The storage mechanism is engineering
   design, and no operations expectation is added. This changes no obligation of AC2 to AC5.
 
+- Decision: Maintainer decisions on 2026-12-12, from the grilling of the operations expectations spec
+  ([#743](https://github.com/PathableAI-org/Pre-ETS/issues/743)), add AC6 to AC8 and the adjacent release term: a
+  session established on one release is honored by an adjacent release, a sign-in begun on one release completes when
+  its callback reaches an adjacent release, and neither is ever accepted from state a release does not recognize.
+  Compatibility between releases further apart than adjacent ones is not required. The Verification Plan runs two
+  adjacent releases side by side against one session store, and also requires a deployed-environment check of a real
+  deployment and rollback. The cross-release check is durable, because a regression signs everyone out on the next
+  deployment and shows only then.
+
 ## Acceptance criteria
 
 1. Any container serves a request in a session, not only the container that established the session, and answers it
@@ -58,6 +75,11 @@ Session correctness must survive request routing between instances.
    answered with HTTP 500. It is not admitted, and a logout does not report success.
 5. While the session store or the tenant's identity provider cannot answer for a sign-in callback, the
    callback is answered with HTTP 500 and offers to sign in again; it does not report a successful sign-in.
+6. A session established on one release is honored by an adjacent release with the same user and tenant, deadline,
+   renewal, logout and expiration as on the release that established it.
+7. A sign-in transaction begun on one release completes when its callback reaches an adjacent release.
+8. No release honors a session, or completes a sign-in transaction, from session or sign-in transaction state that it
+   does not recognize.
 
 ## Open questions
 
@@ -72,6 +94,11 @@ running application instance and use its identity through another; activity and 
 must be honored by another, including concurrent renewal/expiration conditions governed by PREETS-SESSION-008.
 With the session store made unable to answer while an instance keeps running, application evidence must show HTTP 500
 for protected requests and for logout, and that no such request is admitted.
+Two adjacent releases running side by side against one session store must show that a session established on each is
+honored by the other and that a sign-in transaction begun on each completes when its callback reaches the other. This
+cross-release check is durable: its consumer is every later change to how sessions or sign-in transactions are stored.
+A deployed-environment check of a real deployment and a real rollback must also show sessions and sign-ins in progress
+continuing. Limit: the local check covers only the two releases it runs.
 Same-process or test-owned maps do not establish cross-instance consistency. Additional application-value
 contents require their own requirements and evidence; no general-purpose serialization or capacity claim
 is established here.
