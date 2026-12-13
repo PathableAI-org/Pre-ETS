@@ -11,16 +11,20 @@ serves:
 ## Description
 
 A team applying a change to production infrastructure relies on every production ingress delivering to the
-application the request host the client sent, port included. The application receives the host exactly as the client
-sent it, with the client's port when the client sent one and with no port when the client sent none. This one rule
-serves both tenant selection and the sign-in callback-origin check.
+application the request host the client sent, port included: with the client's port when the client sent one and with
+no port when the client sent none. This one rule serves both tenant selection and the sign-in callback-origin check.
+Before the change is applied, a policy check of the planned infrastructure rejects any production ingress that would
+rewrite the request host. After the change is applied, the deployment succeeds only when a check against every
+deployed production ingress shows the client's host delivered to the application.
 
 ## Rationale
 
-Tenant selection in host mode follows the request host, and a sign-in callback is checked against the tenant's
-origin, which includes the port. An ingress that rewrites the host sends requests to the wrong tenant or to none, and
-one that adds, drops or changes the port makes sign-in callbacks fail. The application cannot detect the
-rewrite, because it sees only the host it is given, so the team shipping infrastructure must not change it.
+Tenant selection in host mode follows the request host, and the sign-in callback-origin check compares the request
+host, port included, with the tenant's origin. An ingress that rewrites the host can send requests to the wrong tenant
+or to none, and one that adds, drops or changes the port can make sign-in callbacks fail. The application cannot
+detect the rewrite, because it sees only the host it is given, so the team must not learn of it from a production
+request. A policy check of the plan and a check of the deployed ingress catch different failures: a plan can be
+correct and its deployment wrong, and a deployed check covers only the hosts it probes.
 [PREETS-OPS-004](PREETS-OPS-004.md) gates the same ingress on test-seam blocking; this expectation adds what the
 ingress must keep, the client's host, and leaves that gate as it is.
 
@@ -36,8 +40,11 @@ ingress must keep, the client's host, and leaves that gate as it is.
 
 ## Acceptance criteria
 
-1. For every request a production ingress passes to the application, the application receives the request host the
-   client sent, with the same port when the client sent one and with no port when the client sent none.
+1. A production infrastructure change whose plan has any production ingress deliver to the application a request host
+   other than the one the client sent, port included, is rejected before it is applied.
+2. A production deployment is reported as succeeded only once a check against every deployed production ingress has
+   shown the application receiving the request host the client sent, port included; otherwise it is reported as
+   failed.
 
 ## Verification Plan
 
