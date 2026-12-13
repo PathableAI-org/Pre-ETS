@@ -26,7 +26,9 @@ presentation factories; they do not compose Effects.
 
 Own presentation and the Next.js host. Do not move durable domain persistence or
 business authorization into Redis, cookies, or this process; those belong in the
-backend. Do not put services back in `src/lib`. That directory is absent.
+backend, as
+[session state and domain persistence](../backend/AGENTS.md#session-state-and-domain-persistence)
+sets. Do not put services back in `src/lib`. That directory is absent.
 
 Feature UI belongs under `src/features/<feature>/` with a public entry such as
 `src/features/onsite.ts`. That entry owns the private files under

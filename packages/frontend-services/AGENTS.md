@@ -17,7 +17,8 @@ specifiers so NodeNext can typecheck them. Relative imports in this package stil
 
 Do not add React UI, and do not import the Next.js app, React components, or
 `@pathableai/react`. Do not own
-durable domain persistence or business authorization. Do not let the backend import
+durable domain persistence or business authorization; see
+[session state and domain persistence](../backend/AGENTS.md#session-state-and-domain-persistence). Do not let the backend import
 this package. Importing a module must not start the runtime; only
 `startProductionRuntime` does, and only when the Next host calls it.
 
