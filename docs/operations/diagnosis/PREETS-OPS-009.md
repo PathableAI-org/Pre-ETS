@@ -7,12 +7,13 @@ area: Diagnosis
 
 ## Description
 
-An operator can tell from the process's own output, which works before telemetry has started and without it, which one
-of three things happened: telemetry failed to start, the application failed to start for another reason, or telemetry
+An operator can tell from the process's own output, which works before telemetry has started and without it, which of
+three things happened: telemetry failed to start, the application failed to start for another reason, or telemetry
 started but cannot deliver to its collector while the application keeps serving. For either failed start, the output
-names the setting or the service that failed. A missing or malformed telemetry setting is a failure of telemetry to
-start, not of the application's other system configuration. A collector that cannot be reached from the moment the
-process starts is telemetry that started but cannot deliver. The output never carries a credential.
+names the setting, the service or other part that failed. A missing or malformed telemetry setting is a failure of
+telemetry to start, not of the application's other system configuration. A collector that cannot be reached from the
+moment the process starts is telemetry that started but cannot deliver. No output of a process this expectation covers
+carries a credential.
 
 ## Rationale
 
@@ -48,15 +49,16 @@ this expectation covers a session store that stops the application from starting
 ## Acceptance criteria
 
 1. For each process that fails to start, or whose telemetry cannot deliver to its collector while the application
-   serves, an operator can tell from the process's own output alone which one of the following happened: telemetry
+   serves, an operator can tell from the process's own output alone each of the following that happened: telemetry
    failed to start, including because a telemetry setting is missing or malformed; the application failed to start
    for a cause other than telemetry; or telemetry started but cannot deliver to its collector while the application
    keeps serving, including when the collector cannot be reached from the moment the process starts.
-2. When telemetry failed to start, an operator can tell from the process's own output which telemetry setting or
-   service failed.
+2. When telemetry failed to start, an operator can tell from the process's own output which telemetry setting failed
+   or, when no setting is at fault, which part of telemetry failed to start.
 3. When the application failed to start for a cause other than telemetry, an operator can tell from the process's own
-   output which setting or service failed.
-4. No such output carries a credential, such as a telemetry header value or a session store password.
+   output which setting or service failed or, when neither is at fault, which part of the start failed.
+4. No output of a process this expectation covers carries a credential, such as a telemetry header value or a session
+   store password.
 
 ## Verification Plan
 
