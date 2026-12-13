@@ -193,9 +193,9 @@ const respondToSession = (
  * (`deliberate-page-request`, `none`), `preets.protection.server_action` (`fetch` when the request carries
  * `next-action`, `document` for a Server Action candidate sent as a navigation without it, `none` otherwise),
  * `preets.protection.denial_cause` (only with `denied_unauthenticated` on a Server Action candidate: `expired` when
- * the child `SessionService.read` returned the record past its deadline, `unknown` otherwise) and
+ * the descendant `SessionService.read` returned the record past its deadline, `unknown` otherwise) and
  * `preets.tenant.alias`. A denied request never reaches its handler, so activity after expiry or logout shows only on
- * this span and its session-service child; an excluded request reports renewal `none`.
+ * this span and its session-service descendants; an excluded request reports renewal `none`.
  */
 const protectRequest = Effect.fn("protectRequest")(
   function*(_responses: ProtectionResponses, request: NextRequest, classified: ProtectedRequest) {
