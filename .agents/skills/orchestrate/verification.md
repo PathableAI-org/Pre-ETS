@@ -38,12 +38,26 @@ tenant: <its tracked realm tenant alias>
 credentials: <its tracked realm user>
 run instructions changed: <what, or none>
 bdd results: <the check step's result for the claims' BDD tags, or none>
-check report: <the head SHA the checked tree was committed as, then your latest `pnpm check:task` report for that tree, word for word, with each carried-forward check and the commit of its full pass as the report lists them; or none>
+check report: <the head SHA, then the reply of the check-report checker on that head, word for word; or none>
 ```
 
-The `check report` is `none` when no `pnpm check:task` report covers the head, such as a head whose tree differs from
-the last checked one. The verifier cites a check that report shows passed for a claim it settles and observes the
-running head for every other claim, as its [addendum](../../roles/verifier.md#work) sets.
+## Check report for the verifier
+
+You run the check step yourself, so your own `pnpm check:task` report is never the verifier's `check report`: only a
+checker subagent's reply can be cited. Before you start the verifier on a head, start a fresh
+`pathable-engineering:checker` on that committed head with a clean tree, with exactly these check request fields:
+
+```text
+branch: <checked-out branch>
+checks: <the `pnpm check:task --base <base SHA>` command, with the same `--extra` commands, that your check step ran on this tree>
+stages: none
+red on base: not applicable: the check-report pass reruns a check step that already passed on this tree
+```
+
+Check that its reply ends with `core: role-checker`, as [Subagents](SKILL.md#subagents) says for a core role. Pass the
+reply, after the head SHA, as the verifier's `check report`; pass `none` when no such reply covers the verifier's head.
+A check it reports failed is a check failure, handled as [When a check fails](check-fails.md). The verifier cites
+the report as its [addendum](../../roles/verifier.md#work) sets.
 
 ## Running the head
 

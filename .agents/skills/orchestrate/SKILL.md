@@ -127,8 +127,8 @@ yet answered.
      first round, whichever it is, in which every code, security and architecture reviewer that the latest classifier
      run requires has reviewed and none of their blocking findings is open once step 3 has answered that round's
      replies. Start them on the head step 3 leaves, as [verification.md](verification.md)
-     sets, with that round's number; step 3 answers their replies. Pass the verifier the check report for that
-     head. The verifier may still be running when you push in step 4; the UX reviewer and a procedure's checker
+     sets, with that round's number; step 3 answers their replies. Pass the verifier the
+     [check report](verification.md#check-report-for-the-verifier) for that head. The verifier may still be running when you push in step 4; the UX reviewer and a procedure's checker
      report before the push.
 3. **Answer.** Read every reply. Answer every finding with a fix, which goes through step 1, or a written
    justification, and record each in the Evidence table. Put accepted fixes in one batch. Then:
