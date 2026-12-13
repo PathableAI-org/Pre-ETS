@@ -193,8 +193,8 @@ The public page a logout ends on, whether it ended a valid session or found none
 
 **Session**:
 The application session one user holds after sign-in, bound to that user and to the tenant they signed in through. A
-session is valid while the session store holds its record with a deadline still ahead on the shared clock; an ended
-or missing session is not one admission accepts.
+session is valid while the session store holds its record, in a form the release reading it recognizes, with a
+deadline still ahead on the shared clock; an ended, missing or unrecognized session is not one admission accepts.
 _Avoid_: Login, auth session, visit
 
 **Session store**:
