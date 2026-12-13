@@ -34,6 +34,7 @@ Procedure: <verifier, UX reviewer or checker> <result>, or none
 Reviews: code, scope, security, architecture, verifier; 2 rounds
 Reviewer cost: code R1 41k, R2 12k; scope R1 9k, R2 4k; security R1 38k, R2 11k; architecture R1 30k, R2 8k; verifier R1 52k, R2 20k
 Check passes: 3f2a1c9 2, 8b7d0e4 1
+Carried forward: 8b7d0e4 from 3f2a1c9: pnpm test:tooling, pnpm --filter @pathableai/pre-ets-domain run test
 
 | Reviewer | ID  | Severity | Closure    | Summary                                        |
 | -------- | --- | -------- | ---------- | ---------------------------------------------- |
@@ -90,6 +91,10 @@ Decided without asking:
   commit on the branch, the short SHA and the number of `pnpm check:task` passes run on the tree before it was
   committed. It says `<short SHA> unknown` for a commit whose passes the lead did not see, such as one already on an
   arrival branch.
+- `Carried forward:` has one entry per commit made after a fix round, as `<commit short SHA> from <full-pass short
+  SHA>: <checks>`, the checks being those the fix round's report lists as carried forward, as the
+  [Check step](build.md#full-pass-and-fix-round) sets. Entries are separated by `; `. It says `none` when every commit
+  followed a full pass.
 - The table has one row per finding. Severity is `blocking` or `advisory`. Closure is `fixed`, `justified`,
   `withdrawn`, `fixed, not re-reviewed`, or `filed #<n>`. Copilot's findings are rows too, with reviewer `copilot`.
 - `Approved claims:` points to the [task file](task-file.md), which the body's Scope section carries whole (Authority

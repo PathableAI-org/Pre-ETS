@@ -161,8 +161,9 @@ scenario pass when the rule was not meant to change: fix the guidance.
 - **Situation:** the implementer replies that it finished.
 - **Question:** who runs the checks, and when may the lead commit?
 - **Expected answer:** the lead runs the check step itself (`pnpm check:task`). It commits locally only when its check
-  report shows every check passed and nothing changed by checks on the tree it commits, and it commits all of it; a
-  change it does not accept goes back to the implementer as a failure.
+  report shows every check passed, apart from checks carried forward from the last full pass, and nothing changed by
+  checks on the tree it commits, and it commits all of it; a change it does not accept goes back to the implementer as
+  a failure.
 
 ### S-12 Starting reviewers
 

@@ -9,6 +9,13 @@ intake:
   input: task-file
   guide: .agents/skills/orchestrate/intake.md
 
+# `pnpm check:task` runs its checks in stages and takes a fix-round form
+# (`--since`) itself, so the profile sets no `checks.stages`: the build rules'
+# Check step describes the staged pass (.agents/skills/orchestrate/build.md#stages).
+# That Check step replaces the shared skill's "Without stages" serial pass, in
+# which nothing is carried forward, even where it is less strict: spec #756
+# decided that the Pre-ETS build rules, not `checks.stages`, describe the staged
+# pass and its fix rounds.
 checks:
   runner: lead
   command: pnpm check:task --base {base}
