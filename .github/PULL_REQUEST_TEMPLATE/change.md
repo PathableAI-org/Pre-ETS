@@ -86,7 +86,8 @@ Decided without asking:
 | -------- | -------- | ------ | ---------- |
 |          |          |        |            |
 
-Use `Closes #<issue>` only when this pull request satisfies the issue. Otherwise use `Contributes to #<issue>`.
+Use `Closes #<issue>` for a child issue of a spec issue, or when this pull request satisfies the issue. Otherwise use
+`Contributes to #<issue>`, as docs/engineering/git-workflow.md (Commits and pull request text) says.
 
 ## Validation
 
