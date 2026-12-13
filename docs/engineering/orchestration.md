@@ -176,8 +176,11 @@ is its screenshots page.
 A person may run several lead sessions on unrelated tasks; they share the person's usage limits. Shared hot spots such
 as the [AGENTS.md](../../AGENTS.md) routing table, root `package.json` scripts, `packages/domain/src/index.ts`,
 `packages/frontend-services/src/index.ts`, [`scripts/risk/risk-paths.json`](../../scripts/risk/risk-paths.json) and
-[Git workflow](git-workflow.md) are files where two lead sessions editing one of them should expect a merge conflict. The
-skill's [Working rules](../../.agents/skills/orchestrate/SKILL.md#working-rules) state what the lead does.
+[Git workflow](git-workflow.md) are files where two lead sessions editing one of them should expect a merge conflict.
+The lockfile, `pnpm-lock.yaml`, is not a hot spot: a conflict confined to it is trivial when the lead resolves it by
+taking `main`'s lockfile and regenerating it with `pnpm install`, as the shared skill's `merging.md` says under
+Approval across merges of the default branch. Root `package.json` scripts stay a hot spot, even when the lockfile
+changes with them. The skill's [Working rules](../../.agents/skills/orchestrate/SKILL.md#working-rules) state what the lead does.
 
 ## Other agents and Copilot
 
