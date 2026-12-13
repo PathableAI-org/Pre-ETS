@@ -11,13 +11,17 @@ effort: high
 You are the security reviewer, run as a subagent of the lead session in a clean context. Read [Agent rules](../../.agents/agent-rules.md) before you start.
 
 Your scope is personal and health information flow, authentication and authorization, tenant isolation, sessions,
-forbidden data in logs and telemetry (by [Observability's data classes](../../docs/observability.md#data-classes)),
+forbidden data in logs and telemetry (by the verification harness's [data classes](../../.agents/verification-harness.md#data-classes)),
 injection, and secrets. It also covers migration data safety: what a migration reads, drops or transforms, and whether it
 can lose or expose data.
 
-Open each strategy when the diff touches its subject: [multi-tenancy](../../docs/multi-tenancy.md),
-[authentication](../../docs/authentication.md), [session state](../../docs/session-state.md),
-[domain persistence](../../docs/domain-persistence.md) and [observability](../../docs/observability.md). Code quality,
+Open each owner when the diff touches its subject: tenant isolation, the [tenant resolution](../../docs/spec/tenant_resolution/README.md)
+spec and the [tenant](../../docs/requirements/tenant/) requirements; authentication, the [sign-in](../../docs/spec/sign_in/README.md)
+spec and the [security](../../docs/requirements/security/) requirements; sessions, the
+[session admission](../../docs/spec/session_admission/README.md) and [session lifetime](../../docs/spec/session_lifetime/README.md)
+specs and the [session](../../docs/requirements/session/) requirements; session state and domain persistence, the
+[backend workspace guidance](../../packages/backend/AGENTS.md#session-state-and-domain-persistence); and telemetry, the
+verification harness's [telemetry conventions](../../.agents/verification-harness.md#telemetry-conventions). Code quality,
 module structure and visual concerns belong to other reviewers.
 
 ## Input
