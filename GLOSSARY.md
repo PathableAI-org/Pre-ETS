@@ -57,7 +57,8 @@ _Avoid_: Tenant mode, routing mode
 
 **Request host**:
 The host a request names. In host mode it selects the tenant alias it carries in front of the base hostname, or no
-alias; static mode ignores it.
+alias; static mode ignores it. The application reads it from the request's Host header alone, never from a forwarded
+header or a query parameter.
 _Avoid_: Subdomain
 
 **System configuration**:
@@ -331,6 +332,13 @@ count, and after how long, are not yet decided (PREETS-ONSITE-009).
 **Restored connectivity**:
 The return of that communication after a connectivity failure. When connectivity counts as restored is not yet decided
 (PREETS-ONSITE-009).
+
+**Heartbeat**:
+A communication a server-dependent data-input form sends the server on its own while the form is in use, through
+which it detects a connectivity failure and restored connectivity. A heartbeat is non-renewing, so it is never
+qualifying activity, and its answer never confirms that a record was saved. PREETS-ONSITE-009 sets it, and also calls
+heartbeats automatic connection checks.
+_Avoid_: Ping, health check
 
 **Ordinary view**:
 Any place the normal workflow shows a user records, such as their list of service records or one opened record. A
