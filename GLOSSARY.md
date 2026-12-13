@@ -125,7 +125,12 @@ health checks and framework requests designated public, is **tenant-independent*
 One built version of Pre-ETS; every container of a deployment runs the same release.
 
 **Adjacent release**:
-A release is adjacent to another when it is the one released immediately before or immediately after it.
+A release is adjacent to another when it is the one deployed to the same environment immediately before or immediately
+after it.
+
+**Unrecognized state**:
+A session or sign-in transaction record that the session store returned and that a release does not recognize as
+written by itself or by an adjacent release.
 
 **User**:
 A person who signs in to Pre-ETS through their tenant's identity provider. Every user belongs to exactly one tenant.
