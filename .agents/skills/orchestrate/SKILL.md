@@ -49,6 +49,8 @@ writes a git note or posts a record, note or finding on GitHub. You answer each 
 - Run a short lookup yourself (a git or `gh` command, a quick read of a check's output); use a lookup subagent only to
   digest a lot of material. The edit, build and check loop is not a lookup.
 - A reminder about uncommitted or unpushed work while a subagent runs is no reason to commit or push early: say so and end your turn.
+- In a cloud session, where GraphQL is blocked, take each pull request and issue step by its REST route in
+  [cloud-sessions.md](cloud-sessions.md).
 - When another lead's merged work conflicts with yours on a shared file, resolve it by merging `origin/main`.
 - File an unrelated defect as [Agent rules](../../agent-rules.md#defects-found-along-the-way) says, including one the
   implementer, the checker or the verifier reports; name the issue in
