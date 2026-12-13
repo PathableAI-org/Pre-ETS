@@ -162,9 +162,9 @@ scenario pass when the rule was not meant to change: fix the guidance.
   test that observes through a claim's channel and would fail if the claim were violated.
 - **Question:** what does the lead pass the verifier as its check report, and how does the verifier establish that
   claim?
-- **Expected answer:** not the lead's own report: only a checker subagent's reply can be cited. The lead starts a
+- **Expected answer:** not the lead's own report: the check report takes only a checker subagent's reply. The lead starts a
   fresh `pathable-engineering:checker` that reruns the check step on that head and passes its reply as the check
-  report. When that reply shows the test passed, the verifier cites the passed check as the claim's evidence and does
+  report. When the `pnpm check:task` report quoted in that reply lists the test as passed, the verifier cites the passed check as the claim's evidence and does
   not run it again; it observes the running head for every claim the report does not settle.
 
 ### S-27 Verifier after the push

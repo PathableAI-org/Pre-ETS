@@ -43,9 +43,9 @@ check report: <the head SHA, then the reply of the check-report checker on that 
 
 ## Check report for the verifier
 
-You run the check step yourself, so your own `pnpm check:task` report is never the verifier's `check report`: only a
-checker subagent's reply can be cited. Before you start the verifier on a head, start a fresh
-`pathable-engineering:checker` on that committed head with a clean tree, with exactly these check request fields:
+You run the check step yourself, so your own `pnpm check:task` report is never the verifier's `check report`, which
+takes only a checker subagent's reply; `bdd results` stays your check step's result for the claims' BDD tags. Before
+you start the verifier on a head, start a fresh `pathable-engineering:checker` on that committed head with a clean tree, with exactly these check request fields:
 
 ```text
 branch: <checked-out branch>

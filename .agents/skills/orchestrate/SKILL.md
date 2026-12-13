@@ -28,7 +28,8 @@ owning documents whole; follow every other link when its step comes up.
 
 ## Subagents
 
-Start each core role (implementer, code reviewer, scope reviewer, verifier) from the agent the profile's `roles` entry
+Start each core role (implementer, code reviewer, scope reviewer, verifier, and the checker of the
+[check-report pass](verification.md#check-report-for-the-verifier)) from the agent the profile's `roles` entry
 names: the plugin's `pathable-engineering:<role>` agent, or the Pre-ETS agent under `roles.<role>.agent` (the
 `verifier`). Either way it preloads the plugin's role skills and reads its addendum in `.agents/roles/`. Check that each
 core role's reply ends with its `core:` line, as the shared skill's Roles section says, and do not use a reply without
@@ -41,7 +42,8 @@ writes a git note or posts a record, note or finding on GitHub. You answer each 
 
 - One lead session per task, and one task per lead session. Never set `CLAUDE_CODE_EFFORT_LEVEL` in your shell: it
   overrides session, skill and subagent effort. Only you commit and push. The implementer works in your tree only while
-  you wait on it (and the checker, running a procedure, only reads it); other subagents write only private pages and files in their own scratchpad.
+  you wait on it (and the checker, running a procedure, only reads it). The check-report checker runs in your tree, writing only
+  build output, while you leave the tree alone; other subagents write only private pages and files in their own scratchpad.
 - Do not poll. Run long commands and subagents in the background and end your turn. While
   waiting on CI or a person, schedule at most one check-in about two hours out (`send_later` in the cloud), never as a loop.
 - Run a short lookup yourself (a git or `gh` command, a quick read of a check's output); use a lookup subagent only to

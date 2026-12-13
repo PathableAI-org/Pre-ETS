@@ -14,7 +14,8 @@ More request fields:
   respond, reply with that and stop.
 - `bdd results`: the check step's result for the claims' BDD tags, or `none`.
 - `check report`: as the `role-verifier` skill reads it. In Pre-ETS it is the reply of a
-  `pathable-engineering:checker` that ran `pnpm check:task` on your head.
+  `pathable-engineering:checker` that ran `pnpm check:task` on your head. Its `check:task report:` line quotes that
+  command's report: test each check that report lists as passed, by name, as the checks of the reply.
 
 ## Work
 
