@@ -67,13 +67,15 @@ document entry, an action and an application request.
 - A request to a protected resource is a document entry when every one of these holds:
   - its method is GET or HEAD;
   - it is not an action;
-  - it is not a request to the session status read, where an open page asks for its session's state, the activity
-    report, where an open page reports a person's activity, or logout;
+  - it is not a request to the session status read (where an open page asks for its session's state), the activity
+    report (where an open page communicates qualifying activity) or logout;
   - Fetch Metadata marks it as a navigation, or it carries no Fetch Metadata.
 - Every other request to a protected resource is an application request: an action when it is one, and otherwise
   another application request.
+- Every request to a protected resource is exactly one of a document entry, an action or another application request.
 - A request to the session status read, the activity report or logout is never a document entry, whatever its method
-  or Fetch Metadata, because those are session coordination calls an open page makes and never pages a person enters.
+  or Fetch Metadata, because the session status read and the activity report are session coordination calls an open
+  page makes, and logout ends the session rather than entering a page; none of them is a page a person enters.
 - A GET or HEAD that is not an action and carries no Fetch Metadata counts as a navigation, because every fresh entry
   that reaches the server is a document entry, and a browser that sends no Fetch Metadata still makes fresh entries.
   The accepted cost is that in such a browser a background GET, such as a prefetch, can start a sign-in.
