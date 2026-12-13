@@ -67,12 +67,13 @@ document entry, an action and an application request.
 - A request to a protected resource is a document entry when every one of these holds:
   - its method is GET or HEAD;
   - it is not an action;
-  - it is not a request to the session status read, the activity report or logout;
+  - it is not a request to the session status read, where an open page asks for its session's state, the activity
+    report, where an open page reports a person's activity, or logout;
   - Fetch Metadata marks it as a navigation, or it carries no Fetch Metadata.
 - Every other request to a protected resource is an application request: an action when it is one, and otherwise
   another application request.
 - A request to the session status read, the activity report or logout is never a document entry, whatever its method
-  or Fetch Metadata, because those are coordination calls an open page makes and never pages a person enters.
+  or Fetch Metadata, because those are session coordination calls an open page makes and never pages a person enters.
 - A GET or HEAD that is not an action and carries no Fetch Metadata counts as a navigation, because every fresh entry
   that reaches the server is a document entry, and a browser that sends no Fetch Metadata still makes fresh entries.
   The accepted cost is that in such a browser a background GET, such as a prefetch, can start a sign-in.
@@ -81,18 +82,17 @@ document entry, an action and an application request.
 
 ### Named examples
 
-| Request                                                          | Fetch Metadata   | Kind                      | Unauthenticated, it gets |
-| ---------------------------------------------------------------- | ---------------- | ------------------------- | ------------------------ |
-| GET of a protected page opened in a new tab                      | Navigation       | Document entry            | Start sign-in            |
-| HEAD of a protected page                                         | Navigation       | Document entry            | Start sign-in            |
-| GET of a protected page on refresh, in a browser that sends none | None             | Document entry            | Start sign-in            |
-| GET prefetch of a protected page, in a browser that sends none   | None             | Document entry            | Start sign-in            |
-| GET prefetch of a protected page                                 | Not a navigation | Other application request | HTTP 401                 |
-| GET of a protected image the page loads                          | Not a navigation | Other application request | HTTP 401                 |
-| GET of the session status read, opened in a new tab              | Navigation       | Other application request | HTTP 401                 |
-| GET of the session status read, in a browser that sends none     | None             | Other application request | HTTP 401                 |
-| Activity report                                                  | Not a navigation | Other application request | HTTP 401                 |
-| Form submitted to an action without page scripts                 | Navigation       | Action                    | Recovery content         |
-| Action a page script submits                                     | Not a navigation | Action                    | Recovery content         |
-| GET that names an action                                         | Navigation       | Action                    | Recovery content         |
-| POST of a protected page that is not an action                   | Navigation       | Other application request | HTTP 401                 |
+| Request                                                          | Fetch Metadata   | Kind                      |
+| ---------------------------------------------------------------- | ---------------- | ------------------------- |
+| GET of a protected page opened in a new tab                      | Navigation       | Document entry            |
+| HEAD of a protected page                                         | Navigation       | Document entry            |
+| GET of a protected page on refresh, in a browser that sends none | None             | Document entry            |
+| GET prefetch of a protected page, in a browser that sends none   | None             | Document entry            |
+| GET prefetch of a protected page                                 | Not a navigation | Other application request |
+| GET of a protected image the page loads                          | Not a navigation | Other application request |
+| GET of the session status read, opened in a new tab              | Navigation       | Other application request |
+| GET of the session status read, in a browser that sends none     | None             | Other application request |
+| Activity report                                                  | Not a navigation | Other application request |
+| Form submitted to an action without page scripts                 | Navigation       | Action                    |
+| Action a page script submits                                     | Not a navigation | Action                    |
+| POST of a protected page that is not an action                   | Navigation       | Other application request |

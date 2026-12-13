@@ -12,7 +12,8 @@ to 010, 041 and 042, from the [claim map](README.md#claim-map), and SPEC-SESSION
 [session lifetime claim map](../session_lifetime/README.md#claim-map), against it. Every signature the table uses is `one`, so the table has
 exactly one instance and every check reads every cell. The admission outcomes are the four of the shared
 [request model](../model/request.md), and the responses are those of the shared [response model](../model/response.md),
-which this file opens.
+which this file opens. Every request to a protected resource is of exactly one kind, as the rules say, so a check
+over every kind is a check over every resource that reaches admission.
 
 ```alloy
 module session_admission/responses
@@ -38,10 +39,10 @@ fun protectedContent: set Response { Served }
   provider the sign-in uses.
 - An unauthenticated action gets recovery content with HTTP 401 and never starts sign-in, so a user who submitted a
   form sees why it was refused and chooses to sign in again.
-- Any other unauthenticated application request, such as a prefetch of a protected page, an image the page loads or a session
-  coordination call, gets HTTP 401 with no recovery content: the page that made it is already open, so the request
-  never replaces that page with sign-in, and nothing shows a page to explain the 401. This row is a design choice that
-  no requirement states.
+- Any other unauthenticated application request, such as a prefetch of a protected page, an image the page loads or a
+  session coordination call, gets HTTP 401 with no recovery content: it is not a page a person enters, so it never
+  starts sign-in, and a request a page makes on its own never takes that page away to sign in. This row is a design
+  choice that no requirement states.
 - A forbidden request gets the same 403 page whatever its kind, since the session is valid and only the tenant is
   wrong.
 - A request whose session the session store cannot answer for gets an internal error, HTTP 500, whatever its kind:
