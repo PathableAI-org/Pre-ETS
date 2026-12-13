@@ -59,6 +59,7 @@ request-extras:
   verifier: [app, tenant, credentials, bdd results]
 
 merge: person
+merge-route: queue
 
 size-limit: about 20 counted files; hand-written files count, mechanical edits such as renames and import-line updates do not
 

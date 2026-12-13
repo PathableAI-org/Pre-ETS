@@ -77,7 +77,7 @@ it under:
 - The [task file](task-file.md) needs the person's confirmation (`scope`): once at intake, when you wrote or drafted any of it,
   and again, before starting roles, when a round or the `required` list shows it needs scope, a claim or a plan-held item it lacks. A file filled word for word from
   its issue or task source does not stop.
-- The counted files are estimated above about 20 (`size`). Propose a split.
+- The counted files are estimated above the profile's `size-limit` (`size`). Propose a split.
 - A round ends with a code, security, architecture, UX or verification finding open as blocking in round three or
   later, whether new or carried (`review-round-three`). Rounds on the fix of findings Copilot raised after the push are counted apart: the first
   review round on that fix is round one of a new count. A UX or verification finding counts its rounds from the

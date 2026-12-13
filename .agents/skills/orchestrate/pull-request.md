@@ -33,8 +33,7 @@ approved without reading it:
   task's text, substituted observation, and manual check still waiting for a person appears there. Group related
   items rather than dropping one.
 - More than five bullets usually means the pull request carries more than one decision. Consider splitting it.
-- When there is nothing to decide, write `None: conforms to the approved specification and plan, with no
-  limitations.` Do not use that line when the body below records a limitation.
+- When there is nothing to decide, write `None: conforms to the approved contract, with no limitations.` Do not use that line when the body below records a limitation.
 
 The rest of the body is the evidence for those decisions. For example:
 
