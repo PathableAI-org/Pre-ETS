@@ -20,16 +20,18 @@ affinity to the container that established the session:
 A session and a sign-in in progress continue across a deployment or a rollback between adjacent releases. All of the
 following hold:
 
-- a session last written on one release, when it was established or renewed, is honored by an adjacent release;
-- a callback that reaches an adjacent release of the one that began its sign-in transaction ends as it would on
-  that release;
+- a session last written on one release, when it was established or renewed, is honored by an adjacent release
+  under that release's own rules;
+- a callback that reaches an adjacent release of the one that began its sign-in transaction is judged by the release
+  it reaches, as if that release had begun the transaction;
 - no release honors a session, or completes a sign-in transaction, from unrecognized state, and none changes that
-  state, except that a logout, or a callback that establishes a new session, ends the session the
-  browser carried.
+  state, except that a logout, or a callback that establishes a new session, ends the session the browser carried.
 
 These rules bind every pair of adjacent releases, including the first release built to this contract and the release
-before it. A session store that gives no answer, or a reply that is not a store answer at all, is a session store that
-cannot answer, under AC4 and AC5, not unrecognized state. This contract does not require compatibility between releases further apart than adjacent ones.
+before it. A session store that gives no answer, or that returns a reply that is not a store answer at all, cannot
+answer under AC4 and AC5; a record it returns in a form the release does not accept, including one the release cannot
+parse, is unrecognized state under AC8. This contract does not require compatibility between releases further apart
+than adjacent ones.
 
 Other requirements define the session contents needed by their behavior; this contract does not define a
 general-purpose application-value representation or capacity policy.
@@ -71,20 +73,24 @@ to the previous one, must not sign users out or break a sign-in in progress.
   adjacent releases side by side against one session store, and also requires a deployed-environment check of a real
   deployment and rollback. The cross-release check is durable, because a regression signs everyone out on the next
   deployment and shows only then.
-- Decision: Maintainer decisions on 2026-12-13, answering the requirements review of this amendment
-  ([#714](https://github.com/PathableAI-org/Pre-ETS/issues/714)): a release that does not recognize a session's or
-  sign-in transaction's state treats a protected request as unauthenticated and denies the callback with a Login
-  action, and leaves the state intact so that a later deployment can still honor it (AC8). The session store is shared
-  by the deployments of adjacent releases running side by side. AC6 to AC8 bind the first release built to this
-  contract and the release before it, with no transition exception. A logout, or a callback that establishes a new
-  session, ends the session the browser carried even when the release does not recognize its state, so that a user
-  who signed out is never signed in again by a later release. AC7 ties a cross-release callback to the outcome it
-  would have on the release that began its sign-in transaction, so that it never completes where PREETS-SESSION-013
-  or AC5 denies it. Unrecognized state is a record the session store returned that a release does not recognize as
-  written by itself or by an adjacent release, including one it cannot parse; a store that gives no answer, or a reply
-  that is not a store answer at all, stays under AC4 and AC5. AC6 follows the release that last wrote a session, by
-  establishing or renewing it, so that an active user survives back-to-back deployments. Releases are adjacent in the
-  order they are deployed to the same environment. The decisions are recorded in the pull request that delivers this amendment.
+- Decision: Maintainer decisions on 2026-12-13, answering the reviews of this amendment for
+  [#714](https://github.com/PathableAI-org/Pre-ETS/issues/714):
+  - A release that meets unrecognized state treats a protected request as unauthenticated and denies the callback with
+    a Login action. Otherwise it leaves the state as it found it, so that a later deployment can still honor it.
+  - A logout, or a callback that establishes a new session, still ends the session the browser carried, so that a user
+    who signed out is never signed in again by a later release.
+  - Unrecognized state is a matter of a record's form, not of which release wrote it, and includes a record the release
+    cannot parse. A store that gives no answer, or a reply that is not a store answer at all, stays under AC4 and AC5.
+    Aligning PREETS-OPS-008, which counts an answer that cannot be read as no answer, is follow-up work.
+  - An adjacent release carries a session's or sign-in transaction's state and applies its own rules for renewal,
+    logout, expiration and callbacks, so that a change to those rules, including a security fix, never waits a release.
+  - AC6 follows the release that last wrote a session, by establishing or renewing it, so that an active user survives
+    back-to-back deployments.
+  - Releases are adjacent in the order they are deployed to the same environment, and the session store is shared by
+    the deployments of adjacent releases, side by side or one after the other.
+  - AC6 to AC8 bind the first release built to this contract and the release before it, with no transition exception.
+    The release before it may not meet AC8, so AC8 evidence on a rollback to it is a known gap.
+  - The decisions are recorded in the pull request that delivers this amendment.
 
 ## Acceptance criteria
 
@@ -97,16 +103,18 @@ to the previous one, must not sign users out or break a sign-in in progress.
 5. While the session store or the tenant's identity provider cannot answer for a sign-in callback, the
    callback is answered with HTTP 500 and offers to sign in again; it does not report a successful sign-in.
 6. A session last written on one release, when it was established or renewed, is honored by an adjacent release with
-   the same user and tenant, deadline, renewal, logout and expiration as on the release that last wrote it.
-7. A callback that reaches an adjacent release of the one that began its sign-in transaction ends with the same
-   outcome, established, denied or unavailable, as it would end with on that release.
-8. When the session store returns unrecognized state for a request's session or for a callback's sign-in transaction,
-   all of the following hold:
+   the same user and tenant, deadline and warning lead, under the adjacent release's own rules for renewal, logout and
+   expiration.
+7. A callback that reaches an adjacent release of the one that began its sign-in transaction is judged by the release
+   it reaches, from the transaction's state, as if that release had begun the transaction.
+8. When the session store returns unrecognized state for a request's session, all of the following hold:
    - a request to a protected resource in that session is unauthenticated;
-   - the callback is denied and offers a Login action;
    - a logout in that session, or a callback that establishes a new session for its browser, ends that session, and no
      release honors it afterwards;
    - otherwise, the release leaves that state as it found it.
+
+   When the session store returns unrecognized state for a callback's sign-in transaction, the callback is denied and
+   offers a Login action, and the release leaves that state as it found it.
 
 ## Open questions
 
@@ -121,17 +129,18 @@ running application instance and use its identity through another; activity and 
 must be honored by another, including concurrent renewal/expiration conditions governed by PREETS-SESSION-008.
 With the session store made unable to answer while an instance keeps running, application evidence must show HTTP 500
 for protected requests and for logout, and that no such request is admitted.
-Two adjacent releases running side by side against one session store must show that a session established or last
-renewed on each is
-honored by the other, with the same renewal, logout and expiration, and that a callback for a sign-in transaction
-begun on each ends on the other with the outcome it would have on the release that began it, whether established,
-denied or unavailable. This
-cross-release check is durable: its consumer is every later change to how sessions or sign-in transactions are stored.
-A deployed-environment check of a real deployment and a real rollback, with synthetic test users of a synthetic
-tenant, must also show sessions and sign-ins in progress
-continuing. Application evidence must also show that a release presented with unrecognized state answers a protected request as unauthenticated, denies the callback with a Login action, ends that
-session on a logout or on a callback that establishes a new session, after which no release honors it, and otherwise
-leaves that state unchanged. Limit: the local check covers only the two releases and the unrecognized forms of state it runs.
+Two adjacent releases, the release deployed in an environment and the release to be deployed after it, running against
+one session store, must show that a session established or last renewed on each is honored by the other with the same
+user, tenant, deadline and warning lead, and that a callback for a sign-in transaction begun on each is judged on the
+other as if the other had begun it. This cross-release check is durable: its consumer is every later change to how
+sessions or sign-in transactions are stored. A deployed-environment check of a real deployment and a real rollback,
+with synthetic test users of a synthetic tenant, must also show sessions and sign-ins in progress continuing.
+Application evidence must also show that a release presented with unrecognized state, including a record it cannot
+parse, answers a protected request in that session as unauthenticated, ends that session on a logout or on a callback
+that establishes a new session, after which no release honors it, denies a callback whose sign-in transaction it does
+not recognize with a Login action, and otherwise leaves that state unchanged. Limits: the local check covers only the
+two releases and the unrecognized forms of state it runs; AC8 evidence on a rollback to the release before the first
+release built to this contract is a known gap.
 Same-process or test-owned maps do not establish cross-instance consistency. Additional application-value
 contents require their own requirements and evidence; no general-purpose serialization or capacity claim
 is established here.

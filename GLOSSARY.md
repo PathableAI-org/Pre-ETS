@@ -125,12 +125,12 @@ health checks and framework requests designated public, is **tenant-independent*
 One built version of Pre-ETS; every container of a deployment runs the same release.
 
 **Adjacent release**:
-A release is adjacent to another when it is the one deployed to the same environment immediately before or immediately
-after it.
+A release is adjacent to another when it was deployed to the same environment immediately before or immediately after
+a deployment of it.
 
 **Unrecognized state**:
-A session or sign-in transaction record that the session store returned and that a release does not recognize as
-written by itself or by an adjacent release.
+A session or sign-in transaction record that the session store returned in a form that a release does not accept as
+one it or an adjacent release writes, including one it cannot parse.
 
 **User**:
 A person who signs in to Pre-ETS through their tenant's identity provider. Every user belongs to exactly one tenant.
@@ -198,8 +198,8 @@ or missing session is not one admission accepts.
 _Avoid_: Login, auth session, visit
 
 **Session store**:
-The store, shared by every container of a deployment, and by the deployments of adjacent releases running side by side
-while one replaces the other, forward or in a rollback, that holds each session's record: its user, tenant, deadline and warning lead. A
+The store, shared by every container of a deployment, and by the deployments of adjacent releases, whether they run side
+by side or one after the other, that holds each session's record: its user, tenant, deadline and warning lead. A
 container keeps no session of its own between requests.
 _Avoid_: Session cache
 
