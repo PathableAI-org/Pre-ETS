@@ -7,14 +7,15 @@ area: Deployment
 
 ## Description
 
-A team shipping a change, and an operator who stops or replaces a running process, rely on an orderly stop losing
-none of the telemetry of the requests the process has already served. An orderly stop is a stop that whatever runs
-the process asks the process to make; a process that is killed or crashes does not make one. Telemetry here means
-every kind the process records for a request. When the collector can be reached, an orderly stop delivers, within the
-telemetry delivery limit, the telemetry the process still holds of every request it finished serving before the stop
-was asked for. Whether or not the collector can be reached, the process finishes the stop and reports success within
-the stop deadline, and only telemetry not yet delivered by then is lost. Requests still being served when the stop is
-asked for, and requests that arrive during the stop, are outside this expectation.
+A team shipping a change, and an operator who stops or replaces a running process, rely on an orderly stop losing none
+of the telemetry of the requests the process has already served. An orderly stop is a stop that whatever runs the
+process asks the process to make; a process that is killed or crashes does not make one. Telemetry here means every kind
+the process records for a request. When the collector can be reached, an orderly stop delivers, within the telemetry
+delivery limit, the telemetry the process still holds of every request it finished serving before the stop was asked
+for. Whether or not the collector can be reached, the process finishes the stop and reports success within the stop
+deadline, and only telemetry not yet delivered by then is lost. The telemetry and outcome of requests still being served
+when the stop is asked for, and of requests that arrive during the stop, are outside this expectation; the stop deadline
+still applies to every orderly stop.
 
 ## Rationale
 
@@ -61,9 +62,9 @@ such an outage, before the stop is asked for, is not lost by the stop.
 
 ## Verification Plan
 
-Check in the local verification mode. Requests are served, and then the process is asked to stop in an orderly way,
-once with the collector reachable and once with the collector unreachable. Evidence shows that, with the collector
-reachable, the telemetry of every request served before the stop reaches the collector within the telemetry delivery
-limit, and that, in both runs, the process finishes and reports success within the stop deadline. The check is
-one-off, with its result recorded in the pull request that delivers it. Limits: it does not show how a deployed
-environment asks a process to stop, and it is not a durable test suite.
+Check in the local verification mode. Requests are served, and then the process is asked to stop in an orderly way, once
+with the collector reachable and once with the collector unreachable. Evidence shows that, with the collector reachable,
+the telemetry of every request served before the stop reaches the collector within the telemetry delivery limit, for
+each kind of telemetry the process records for a request, and that, in both runs, the process finishes and reports
+success within the stop deadline. The check is one-off, with its result recorded in the pull request that delivers it.
+Limits: it does not show how a deployed environment asks a process to stop, and it is not a durable test suite.
