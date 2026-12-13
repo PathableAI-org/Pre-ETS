@@ -7,7 +7,7 @@ lead runs the check step itself; you run only the check-report pass that the orc
 
 ## Reply
 
-Add this line after `Checks:`, so each check `pnpm check:task` chose shows in your reply by name:
+Add this line after the `Checks:` list, before `Red on base:`, so each check `pnpm check:task` chose shows in your reply by name:
 
 ```text
 check:task report: <the block `pnpm check:task` printed, from its `Tree:` line to its last line, quoted word for word>
