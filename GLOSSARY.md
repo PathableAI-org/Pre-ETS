@@ -125,9 +125,10 @@ health checks and framework requests designated public, is **tenant-independent*
 One built version of Pre-ETS; every container of a deployment runs the same release.
 
 **Adjacent release**:
-A release is adjacent to the release it replaces in an environment when it is newer than that release, or when it is
-the release that the replaced release itself replaced there. A rollback is a deployment of a release older than the one
-it replaces.
+Two releases are adjacent in an environment when one was deployed there to replace the other.
+
+**Rollback**:
+A deployment that replaces a release with the release it had itself replaced.
 
 **Unrecognized state**:
 A session or sign-in transaction record that the session store returned in a form that the release reading it does not

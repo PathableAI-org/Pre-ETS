@@ -32,7 +32,7 @@ it. Between containers of adjacent releases, AC6 to AC8 apply in place of the fi
 A session store that gives no answer, or that returns a reply that is not a store answer at all, cannot
 answer under AC4 and AC5; a record it returns in a form the release does not accept, including one the release cannot
 parse, is unrecognized state under AC8. This contract does not require compatibility between releases further apart
-than adjacent ones. A rollback to a release that is not adjacent to the release it replaces need not keep sessions or
+than adjacent ones. A deployment of a release that is not adjacent to the release it replaces need not keep sessions or
 sign-ins in progress and may sign users out; every other rule of this contract still holds.
 
 Other requirements define the session contents needed by their behavior; this contract does not define a
@@ -89,15 +89,19 @@ to the previous one, must not sign users out or break a sign-in in progress.
     logout, expiration and callbacks, so that a change to those rules, including a security fix, never waits a release.
   - AC6 follows the release that last wrote a session, by establishing or renewing it, so that an active user survives
     back-to-back deployments.
-  - Releases are adjacent in the order they are deployed to the same environment, and the session store is shared by
-    the deployments of adjacent releases, side by side or one after the other.
+  - Two releases are adjacent in an environment when one was deployed there to replace the other, in either direction,
+    and the session store is shared by the deployments of adjacent releases, side by side or one after the other.
   - AC6 to AC8 bind the first release built to them and the release before it, with no transition exception.
-    The release before it may not meet AC8, so AC8 evidence on a rollback to it is a known gap.
-  - A rollback to any release other than the one the replaced release itself replaced need not keep sessions or
-    sign-ins in progress; a forward deployment that skips a release stays inside the contract.
+    The release before it may not meet AC8, so AC8 evidence on a rollback to it is an accepted gap.
+  - A rollback replaces a release with the release it had itself replaced. A forward deployment that skips releases
+    makes the two releases adjacent, so a rollback from it must keep the newer release's sessions.
   - A carried deadline stands unless the adjacent release's own rules end the session sooner.
   - A protected request in a session with unrecognized state is answered as for a missing session record.
-  - The decisions are recorded in the pull request that delivers this amendment.
+  - A session ended on either of two adjacent releases, by a logout or by that release's own rules, is honored by
+    neither afterwards.
+  - A logout, or a callback that establishes a new session, ends an unrecognized session even though the release cannot
+    read its tenant. The browser presents that session's identifier on one tenant's origin, so the session ended is the
+    one presented for that tenant, and no other tenant's session is affected.
 
 ## Acceptance criteria
 
@@ -111,7 +115,9 @@ to the previous one, must not sign users out or break a sign-in in progress.
    callback is answered with HTTP 500 and offers to sign in again; it does not report a successful sign-in.
 6. A session last written on one release, when it was established or renewed, is honored by an adjacent release with
    the same user and tenant, deadline and warning lead, under the adjacent release's own rules for renewal, logout and
-   expiration. The carried deadline stands until a renewal moves it, unless those rules end the session sooner.
+   expiration. The carried deadline stands until a renewal moves it, unless those rules end the session sooner. A
+   session ended on either release, by a logout or by that release's own rules, is honored by no adjacent release
+   afterwards.
 7. A callback that reaches an adjacent release of the one that began its sign-in transaction is judged by the release
    it reaches, from the transaction's state, as if that release had begun the transaction.
 8. When the session store returns unrecognized state for a request's session, all of the following hold:
@@ -128,9 +134,6 @@ to the previous one, must not sign users out or break a sign-in in progress.
 - The boundary between a reply that is not a store answer at all (AC4 and AC5) and a record in a form the release does
   not accept (AC8) has no glossary term; whether to name one is open.
 
-Other requirements define required session contents and behavioral constraints; this contract adds no general-purpose
-value or retention policy.
-
 ## Verification Plan
 
 Multi-instance application evidence must establish shared session recognition and consistent authentication,
@@ -143,16 +146,17 @@ Two adjacent releases, the release deployed in an environment and the release to
 one session store, must show that a session established or last renewed on each is honored by the other with the same
 user, tenant, deadline and warning lead, and that a callback for a sign-in transaction begun on each is judged on the
 other as if the other had begun it. It must also show that renewal, logout and expiration of a carried session
-follow the rules of the release that honors it, and that a logout on either release ends the session for both. This
-cross-release check is durable: its consumer is every later change to how
-sessions or sign-in transactions are stored. A deployed-environment check of a real deployment and a real rollback,
-with synthetic test users of a synthetic tenant, must also show sessions and sign-ins in progress continuing.
+follow the rules of the release that honors it, and that a session ended on either release, by a logout or by that
+release's rules, is honored by neither afterwards. This two-release check is durable: its consumer is every later
+change to how sessions or sign-in transactions are stored. A deployed-environment check of a real deployment and a
+real rollback, with synthetic test users of a synthetic tenant, must also show sessions and sign-ins in progress
+continuing.
 Application evidence must also show that a release presented with unrecognized state, including a record it cannot
 parse, answers a protected request in that session as unauthenticated, ends that session on a logout or on a callback
 that establishes a new session, after which no release honors it, denies a callback whose sign-in transaction it does
-not recognize with a Login action, and otherwise leaves that state unchanged. Limits: the local check covers only the
-two releases, the one environment's pair and the unrecognized forms of state it runs; the release before the first
-release built to AC6 to AC8 is a known AC8 non-conformance, so AC8 evidence on a rollback to it cannot pass.
+not recognize with a Login action, and otherwise leaves that state unchanged. Limits: the two-release check covers
+only the two releases it runs, in one environment, and the unrecognized forms of state it presents; AC8 evidence on a
+rollback to the release before the first release built to AC6 to AC8 may fail, an accepted gap (decision 2026-12-13).
 Same-process or test-owned maps do not establish cross-instance consistency. Additional application-value
 contents require their own requirements and evidence; no general-purpose serialization or capacity claim
 is established here.
