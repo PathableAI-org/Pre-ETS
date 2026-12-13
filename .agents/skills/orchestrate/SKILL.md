@@ -153,14 +153,14 @@ yet answered.
 4. **Push.** Only when the loop is clean: bring the [pull request body](pull-request.md#pull-request-body) current,
    push, and open or update one pull request ready for review, not draft. A verifier still running goes on while CI
    runs on the pushed head.
-5. **CI and verifier.** Fix a CI failure, and a claim the verifier reports violated, not established or blocked
-   beyond an approved limitation, or a telemetry row it reports `missing` or `violated`, through steps 1 to 3 before
-   pushing again; the verifier then runs again on the new head, as step 3 sets. A verifier still running on an older
-   head finishes first; then start it on the new head with that reply as `previous` and its head as `since`. Bring
-   the Evidence section's claims, telemetry rows and `Verified SHA:` current each time it reports. Before a series of fix pushes, mark the pull
+5. **CI and verifier.** Fix a CI failure, and a verifier reply that does not pass as [Clean loop](review.md#clean-loop)
+   sets, through steps 1 to 3 before pushing again; the verifier then runs again on the new head, as step 3 sets. A
+   verifier still running on an older head finishes first, so the head instance stays its own; then start it on the
+   new head with that reply as `previous` and its head as `since`, alongside any other observer step 3 requires there.
+   Bring the Evidence section's claims, telemetry rows and `Verified SHA:` current each time it reports. Before a series of fix pushes, mark the pull
    request draft and ready again once, per [Git workflow's Review](../../../docs/engineering/git-workflow.md#review).
-6. **Hand off.** When the verifier is required, hand off only once its latest reply passes on the pull request's head,
-   as [Clean loop](review.md#clean-loop) sets for the verifier, and CI has passed on that head: the verifier gates
+6. **Hand off.** When the verifier is required, hand off only once its latest reply passes as
+   [Clean loop](review.md#clean-loop) sets for the verifier, and CI has passed on the pull request's head: the verifier gates
    this request for the person's approval, not the push. Notify the person. They review and merge, or ask you to merge once they approved the current head.
    Keep the branch current with `main` meanwhile. Answer each Copilot finding as
    [Git workflow's Review](../../../docs/engineering/git-workflow.md#review) says, and never pass Copilot's comments to a

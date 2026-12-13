@@ -1,8 +1,7 @@
 # Verification harness
 
 This guide describes how a task's claims decide what runtime telemetry the product emits. It also describes how the
-`verifier` subagent uses that telemetry to check the head before the person's approval is requested, citing the lead's
-check report for claims a passed check already shows. The rules the agents
+`verifier` subagent uses that telemetry to check a task's head. The rules the agents
 follow while observing a head, from the evidence channels to the verifier's reply, are in the agent-only
 [`.agents/verification-harness.md`](../../.agents/verification-harness.md); this guide explains them for people. [Orchestration](orchestration.md) owns when the verifier runs and
 the round. [Git and pull request workflow](git-workflow.md#risk) owns risk and [branches](git-workflow.md#branches). [Testing as evidence](testing/README.md)
@@ -46,10 +45,10 @@ the behavior. Durable tests still do not assert spans, logs, or attributes. The 
 The [risk matrix](git-workflow.md#risk) scales what verification needs, and
 [Required reviewers](git-workflow.md#required-reviewers) says when the verifier runs. The row sets the minimum.
 
-| Risk                                 | Claims                                                                                                                                                                                                                                | Verifier                                                                                                                                                                                                                                                                                                  |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Loop task that requires the verifier | The task's [approved claims](#claims): numbered claims, each with its observation and channel, one per irreversible change, and the manual procedure for a feature or for tooling that adds or changes what a command or script does. | One reply on the pull request's head before the person's approval is requested, through [the verification loop](#the-verification-loop). Every claim must be `established` (or covered by an approved limitation: see below) and every approved telemetry row `present`, with no forbidden data observed. |
-| No behavior                          | None                                                                                                                                                                                                                                  | None. Normal CI and the checks the pull request names.                                                                                                                                                                                                                                                    |
+| Risk                                 | Claims                                                                                                                                                                                                                                | Verifier                                                                                                                                                                                                                                                                                                            |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Loop task that requires the verifier | The task's [approved claims](#claims): numbered claims, each with its observation and channel, one per irreversible change, and the manual procedure for a feature or for tooling that adds or changes what a command or script does. | One reply on the verified head, through [the verification loop](#the-verification-loop), at the time [One round](orchestration.md#one-round) sets. Every claim must be `established` (or covered by an approved limitation: see below) and every approved telemetry row `present`, with no forbidden data observed. |
+| No behavior                          | None                                                                                                                                                                                                                                  | None. Normal CI and the checks the pull request names.                                                                                                                                                                                                                                                              |
 
 Loop tasks that do not require the verifier use the check step and the other reviewers only, and need no claims beyond the
 manual procedure for a feature. Tooling that adds or changes what a command or script does is behavior and needs that
@@ -83,9 +82,8 @@ body carries after push. [The orchestrate skill's Claims](../../.agents/skills/o
 The lead runs one instance of the committed head, on the shared local observability stack and in host mode, so the
 verifier and the UX reviewer each observe it as their own synthetic tenant and user. The verifier drives each claim's
 steps with its own trace context, so it can tell its evidence from other traffic, queries the telemetry, and replies
-with one result per claim. A claim that a check in the lead's check report already shows passed is cited from that
-report instead of observed again. The verifier may still be observing after the pull request opens, while CI runs; its
-reply gates the request for the person's approval, not the push. Each result is `established`, `violated`,
+with one result per claim; a claim that a passed check in its check report already shows is cited from that report
+instead. [One round](orchestration.md#one-round) says when it runs and what its reply gates. Each result is `established`, `violated`,
 `not established` or `blocked`. A visual claim also gets a private screenshots page, checked for forbidden data first.
 The settings and rules are in the agent harness:
 

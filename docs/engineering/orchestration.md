@@ -129,8 +129,8 @@ approves what "done" means before anything is built. The skill's
 4. **Answer.** The lead answers every finding with a fix, which goes through step 1, or a written justification.
 5. **Push.** When the loop is clean, the lead pushes, opens the pull request ready for review, and watches CI. The
    verifier may still be running; a claim it reports violated goes back through the loop and pushes a fix.
-6. **Hand off.** Once CI and the verifier's latest reply pass on the pull request's head, the lead notifies the
-   person, who reviews and merges, or asks the lead to merge after approving the current head.
+6. **Hand off.** When the verifier runs, the lead first waits for CI and the verifier's latest reply to pass on the
+   pull request's head. The lead notifies the person, who reviews and merges, or asks the lead to merge after approving the current head.
 
 The skill's [Round](../../.agents/skills/orchestrate/SKILL.md#round) owns each step's procedure.
 
