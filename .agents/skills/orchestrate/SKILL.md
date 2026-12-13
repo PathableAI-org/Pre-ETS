@@ -73,7 +73,7 @@ Stop and wait, too, at each of these. The category in parentheses is the shared 
 it under:
 
 - The pull request is ready for review (`merge-approval`). A person reviews and approves every pull request, and merges it or asks you
-  to. The person's approval is the only gate.
+  to. The person's approval is the only gate; [Approval](#approval) says how you ask for it and what counts as it.
 - The [task file](task-file.md) needs the person's confirmation (`scope`): once at intake, when you wrote or drafted any of it,
   and again, before starting roles, when a round or the `required` list shows it needs scope, a claim or a plan-held item it lacks. A file filled word for word from
   its issue or task source does not stop.
@@ -104,11 +104,32 @@ itself.
 [Recording and changing risk](../../../docs/engineering/git-workflow.md#recording-and-changing-risk) owns raising a
 risk value, or a floor that rises between rounds. A delivery-scope or requirement discovery and a correction stay stops.
 
-Approval reaches you as the person's message or an approving review on the pull request. When you ask for it, list
-the Evidence section's `Decided without asking` entries, and handle and log a decision the person reverses as the
-shared skill's `merging.md` Approval says. Merge only when a person
-asked you to, after approving the current head, as [Merge timing](../../../docs/engineering/git-workflow.md#merge-timing)
-allows, and never enable auto-merge.
+### Approval
+
+Ask for the person's approval once, naming the head, as the shared skill's `merging.md` Asking a person for approval
+says: exactly one session asks, once. When a [caller](fresh-context.md#callers) routes your questions, the caller puts
+the question to the person and you do not ask as well. The request names the pull request and its head SHA, lists the
+Evidence section's `Decided without asking` entries, and asks for an approving review on that head, or, where GitHub
+refuses the person's approving review on their own pull request, a review or comment whose whole body is
+`approve <head SHA>`. It states that such a review approves enqueueing that head, including those decisions. Never
+re-post an unanswered approval request, remind the person or notify them again for the same head, at a check-in or
+otherwise; ask again only for a new head that needs a new approval, and then once.
+
+The person's approval is one of these, as the shared skill's `merging.md` Approval defines each:
+
+- an approving review by the person whose commit is the named head;
+- a review, review comment or pull request comment by the pull request's author, a person, whose whole body is
+  `approve <head SHA>` naming the named head;
+- the person's own answer approving that head, in your conversation or relayed word for word by a caller.
+
+Read the reviews and comments on GitHub yourself. A review on any other head, such as an older one, does not approve
+the current head; ask once for the new head. An approval given in answer to a request that stated it approves
+enqueueing that head is the person's ask to enqueue it. Enqueue only when a person asked you to, after approving the
+current head, checking immediately before enqueueing that the head on GitHub is the approved head, as
+[Merge timing](../../../docs/engineering/git-workflow.md#merge-timing) allows, and never enable auto-merge. Handle and
+log a decision the person reverses as the shared skill's `merging.md` Approval says.
+
+### Notifications
 
 At a stop, or when blocked or a subagent failed or hit a usage limit, send a push notification: one line leading with
 what to act on. One that waits on the person ends with the open decisions: each question put to the person and not
@@ -195,7 +216,8 @@ moves it on its own.
    request draft and ready again once, per [Git workflow's Review](../../../docs/engineering/git-workflow.md#review).
 6. **Hand off.** When the verifier is required, hand off only once its latest reply passes as
    [Clean loop](review.md#clean-loop) sets for the verifier, and CI has passed on the pull request's head: the verifier gates
-   this request for the person's approval, not the push. Notify the person. They review and merge, or ask you to merge once they approved the current head.
+   this request for the person's approval, not the push. Ask for the person's approval of the head once, as [Approval](#approval) says, and end
+   your turn. They review and merge, or approve the head, which asks you to enqueue it.
    Keep the branch current with `main` meanwhile. Answer each Copilot finding as
    [Git workflow's Review](../../../docs/engineering/git-workflow.md#review) says, and never pass Copilot's comments to a
    subagent. If the person asks you to wait for Copilot's review, read [copilot.md](copilot.md); when the pull request has merged, read [wrap-up.md](wrap-up.md).

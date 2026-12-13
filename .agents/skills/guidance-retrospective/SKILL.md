@@ -85,7 +85,8 @@ For each pull request, collect into a working file in a temporary directory outs
    - From the classifier block, keep the floors and required reviewers. Take the final risk values from the pull request's Risk section.
    - From the claims and telemetry rows, keep each claim whose result is not `established` and each telemetry row not
      `present`.
-   - From `Reviewer cost:` and `Check passes:`, keep the tokens per role and round and the passes per commit. They
+   - From `Reviewer cost:`, `Check passes:` and `Carried forward:`, keep the tokens per role and round, the passes per
+     commit, and the checks each fix-round commit carried forward and the full pass it carried them from. They
      are not occurrences and never produce a proposal on their own. A section without these lines still parses: total
      only the pull requests that carry them, and give that count and the number of `unknown` entries.
      Keep `unknown` entries as missing, never as zero.
