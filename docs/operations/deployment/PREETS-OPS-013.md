@@ -9,7 +9,7 @@ serves:
 
 ## Description
 
-A team shipping a change relies on deploying the next release, or rolling back to the previous one, with no migration
+A team shipping a change relies on deploying a newer release forward, or rolling back to the release it replaced, with no migration
 or other operator step for sessions and sign-ins in progress to continue. The deployment or rollback is the whole of
 what the team does: no step before it, between the two releases or after it converts, copies, clears or otherwise
 prepares session state or sign-in transactions. Adjacent release and rollback have the meanings the glossary gives
@@ -41,7 +41,7 @@ adjacent releases needs a step for sessions, and leaves that rule as it is.
 
 ## Acceptance criteria
 
-1. Deploying a release to replace the release it is adjacent to needs no migration or other operator step, before,
+1. Deploying a newer release forward to replace the release it is adjacent to needs no migration or other operator step, before,
    during or after the deployment, for the sessions and sign-ins in progress on the replaced release to continue as
    PREETS-SESSION-006 says.
 2. A rollback needs no migration or other operator step, before, during or after the rollback, for the sessions and
@@ -49,11 +49,13 @@ adjacent releases needs a step for sessions, and leaves that rule as it is.
 
 ## Verification Plan
 
-The two-release check of PREETS-SESSION-006 must show, against one session store, a deployment from a release to the
-next and then a rollback to the first, with sessions established and sign-ins begun before each step continuing after
-it, and no migration or other step run between the releases. It is durable: its consumer is every later change to how
+A running-application check in the local verification mode, shared with the two-release check of PREETS-SESSION-006
+and citing both IDs, must show, against one session store, a deployment from a release to the next and then a rollback
+to the first, with sessions established and sign-ins begun before the deployment and before the rollback continuing
+after each, and no migration or other step run between the releases. It is durable: its consumer is every later change to how
 sessions or sign-in transactions are stored, because a change that needs a step shows only on the next deployment. A
 deployed-environment check of a real deployment and rollback, with synthetic test users of a synthetic tenant, follows
 once a deployment pipeline exists; until then it is a gap. Limits: the local check covers only the two releases it
 runs, and shows no more than that its own run needed no step; the step a deployed environment might add is shown only
-by the deployed check.
+by the deployed check. On a rollback to the release before the first release built to PREETS-SESSION-006 AC6 to AC8,
+the part of the check that rests on AC8 may fail, the gap PREETS-SESSION-006 accepts (decision 2026-12-13).
