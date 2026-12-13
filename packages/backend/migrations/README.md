@@ -16,8 +16,9 @@ it is not an authorized service-log workflow.
 - Use forward migrations to correct an applied schema.
 - Run migrations explicitly; starting Postgres does not apply them automatically.
 
-See [Docker Compose for local development](../../../docs/docker-compose.md) for
-commands and local reset instructions.
+The [README](../../../README.md#local-external-services) gives the commands to start
+Postgres and apply these migrations, and [local services](../../../docker/README.md)
+covers Flyway on Apple Silicon.
 
 The opt-in Postgres create test requires an isolated local database whose name
 ends in `_test`, with these Flyway migrations applied. Set

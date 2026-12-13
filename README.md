@@ -112,8 +112,8 @@ docker compose --profile tools run --rm flyway validate
 ```
 
 The Compose file and migrations are the shared setup; the local database is not
-exposed as a public URL. See [Docker Compose for local development](docs/docker-compose.md)
-for inspection, persistence, and reset commands.
+exposed as a public URL. See [local services](docker/README.md) for what to do when a
+service does not behave as expected.
 
 #### Frontend pages
 
@@ -128,8 +128,9 @@ curl --fail http://127.0.0.1:8080/realms/pre-ets/.well-known/openid-configuratio
 ```
 
 Set `OIDC_CALLBACK_ORIGINS_JSON` and the local-only
-`OIDC_ALLOW_INSECURE_LOOPBACK=true` in the frontend environment as described in
-[authentication](docs/authentication.md). Then run `pnpm dev:frontend` and open
+`OIDC_ALLOW_INSECURE_LOOPBACK=true` in the frontend environment as the comments in
+[`packages/frontend/.env.example`](packages/frontend/.env.example) describe; identity provider
+setup is in [local services](docker/README.md#keycloak). Then run `pnpm dev:frontend` and open
 `http://localhost:3000/`. Login stores a bounded, one-time recovery attempt in Redis
 before redirect and writes only an opaque callback-path correlation cookie. A validated
 callback returns an empty 204 and clears correlation; it still creates no authenticated
@@ -139,7 +140,30 @@ requires Redis. Requirements BDD needs both Redis and the real Keycloak realm; i
 nightly on `main` or manually dispatched on any branch, provisions both dependencies after building.
 
 Optional local OpenTelemetry + Grafana uses Compose profile `observability`
-(service `otel-lgtm`); see [observability](docs/observability.md).
+(service `otel-lgtm`). The telemetry settings and operating modes are in the comments of
+[`packages/frontend/.env.example`](packages/frontend/.env.example); agents query it through
+the [Grafana MCP server](#grafana-mcp-server).
+
+#### Grafana MCP server
+
+Agents read local traces, logs and metrics through the read-only Grafana MCP server. It
+needs `uvx`, the `otel-lgtm` service and a frontend started with telemetry on:
+
+```sh
+docker compose --profile observability up -d --wait otel-lgtm
+```
+
+Grafana is at `http://127.0.0.1:3300`, and the server reaches it there
+(`GRAFANA_URL`) as the anonymous Viewer that Compose configures. If a query tool
+returns 403, create a read-only Grafana service account token and set
+`GRAFANA_SERVICE_ACCOUNT_TOKEN` in your environment; never commit it.
+
+The server is declared three times: [`.mcp.json`](.mcp.json) for Claude Code and GitHub
+Copilot, [`.cursor/mcp.json`](.cursor/mcp.json) for Cursor and
+[`.codex/config.toml`](.codex/config.toml) for Codex. The three configurations stay
+identical: edit the repository-root `.mcp.json` first, then copy the change to the other
+two. No check enforces this. Each client asks you to approve the server once, and Codex
+reads project `.codex/` configuration only once the checkout is trusted.
 
 ### Local tenant resolution
 
@@ -150,8 +174,8 @@ alias of one of those files. Restart the frontend after editing `.env.local`
 or a tenant file.
 
 `GET /_test/tenant-config` returns the selected tenant JSON. Host mode requires
-`BASE_HOSTNAME` and reads `{alias}.${BASE_HOSTNAME}`. See `docs/multi-tenancy.md`
-and `packages/frontend/.env.example`.
+`BASE_HOSTNAME` and reads `{alias}.${BASE_HOSTNAME}`. See
+`packages/frontend/.env.example`.
 
 ```sh
 pnpm dev:frontend
@@ -266,10 +290,10 @@ inherits them.
 
 ## Fallow
 
-Agent workflow, architectural boundaries, and the command reference live in
-[Fallow during development](docs/engineering/fallow.md). Shared configuration
-uses semantic duplication mode. Similar-code review is advisory and is documented
-there.
+Each workspace's agent guidance holds its architectural boundaries and the Fallow
+commands for them, such as the frontend's
+[Fallow boundaries](packages/frontend/AGENTS.md#fallow-boundaries). Shared configuration
+uses semantic duplication mode. Similar-code review is advisory.
 
 Run `pnpm check:unused` for dead-code, dependency, and architecture findings, and
 `pnpm check:health` for function complexity. Each root command runs the matching
@@ -520,7 +544,8 @@ check still runs. Missing nonempty base references are errors. Audit warnings ar
 advisory; failures and runtime errors fail the job.
 
 The `Main CI checks` repository ruleset must require the one check `CI result`
-(see [Checks](docs/engineering/git-workflow.md#checks)) before merging into `main`. The merge queue tests
+before merging into `main`. Before you push, the hooks in [Git hooks](#git-hooks) run
+locally. The merge queue tests
 each pull request on the latest `main`. BDD checks are not required for merging.
 Organization rules continue to require pull requests and squash merges. The
 repository allows GitHub auto-merge so Renovate can enqueue its own pull requests.
@@ -542,9 +567,9 @@ planning does not publish issues or establish verification.
 
 ## Testing practices
 
-See [Testing as evidence](docs/engineering/testing/README.md) for choosing meaningful
-verification and [Property-based testing](docs/engineering/testing/property-based-testing.md)
-for designing properties and using fast-check with project examples.
+Agents choose meaningful verification with the `review-evidence` skill and design
+property-based tests with the `property-testing` skill, both from the `pathable-engineering`
+plugin.
 
 ## End-to-end tests
 
