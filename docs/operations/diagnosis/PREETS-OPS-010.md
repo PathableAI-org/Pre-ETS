@@ -12,8 +12,8 @@ three things happened: telemetry failed to start, the application failed to star
 started but cannot deliver to its collector while the application keeps serving. For either failed start, the output
 names the setting, the service or other part that failed. A missing or malformed telemetry setting is a failure of
 telemetry to start, not of the application's other system configuration. A collector that cannot be reached from the
-moment the process starts is telemetry that started but cannot deliver. No output of a process this expectation covers
-carries a credential.
+moment the process starts is telemetry that started but cannot deliver. The output that tells these outcomes apart or
+names what failed never carries a credential.
 
 ## Rationale
 
@@ -43,8 +43,10 @@ this expectation covers a session store that stops the application from starting
   [#713](https://github.com/PathableAI-org/Pre-ETS/issues/713), in answer to its operations review. The output names
   the setting or the service that failed, rather than one of a fixed list of causes, and the verification plan stages
   two causes other than telemetry. A missing or malformed telemetry setting is a failure of telemetry to start, and a
-  collector unreachable from process start is telemetry that started but cannot deliver. No such output carries a
-  credential, such as a telemetry header value or a session store password.
+  collector unreachable from process start is telemetry that started but cannot deliver. When no setting or service
+  is at fault, the output names which part of telemetry, or of the start, failed. The output that tells these outcomes
+  apart or names what failed carries no credential, such as a telemetry header value or a session store password; the
+  rule covers that diagnostic output only.
 
 ## Acceptance criteria
 
@@ -57,16 +59,16 @@ this expectation covers a session store that stops the application from starting
    or, when no setting is at fault, which part of telemetry failed to start.
 3. When the application failed to start for a cause other than telemetry, an operator can tell from the process's own
    output which setting or service failed or, when neither is at fault, which part of the start failed.
-4. No output of a process this expectation covers carries a credential, such as a telemetry header value or a session
-   store password.
+4. No output that tells these outcomes apart or names what failed carries a credential, such as a telemetry header
+   value or a session store password.
 
 ## Verification Plan
 
-Check in the local verification mode that reads the process's own output alone. Evidence covers a start with a
-malformed telemetry setting, a start with invalid system configuration other than telemetry, a start with the session
-store unreachable, and a running process whose collector is then stopped. It shows that an operator can tell the three
+Check in the local verification mode that reads the process's own output alone. Evidence covers a start with a malformed
+telemetry setting, a start with invalid system configuration other than telemetry, a start with the session store
+unreachable, and a running process whose collector is then stopped. It shows that an operator can tell the three
 outcomes apart from that output alone, that the output names the setting or service that failed for each failed start,
-and that no credential configured for the process appears in it. The check is one-off, with its result recorded in the
-pull request that delivers it. Limits: it does not show what a deployed environment captures from process output; a
-collector unreachable from process start, and a telemetry failure to start other than a malformed setting, are not
-staged; and it is not a durable test suite.
+and that no credential configured for the process appears in that output. The check is one-off, with its result recorded
+in the pull request that delivers it. Limits: it does not show what a deployed environment captures from process output;
+a collector unreachable from process start, a telemetry failure to start other than a malformed setting, and a failed
+start for another cause that is neither a setting nor a service are not staged; and it is not a durable test suite.
