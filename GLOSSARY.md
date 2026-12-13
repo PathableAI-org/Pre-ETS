@@ -194,7 +194,7 @@ _Avoid_: Login, auth session, visit
 
 **Session store**:
 The store, shared by every container of a deployment, and by the deployments of adjacent releases running side by side
-during a deployment or a rollback, that holds each session's record: its user, tenant, deadline and warning lead. A
+while one replaces the other, forward or in a rollback, that holds each session's record: its user, tenant, deadline and warning lead. A
 container keeps no session of its own between requests.
 _Avoid_: Session cache
 

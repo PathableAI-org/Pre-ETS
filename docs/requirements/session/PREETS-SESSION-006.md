@@ -23,8 +23,9 @@ following hold:
 - a session established on one release is honored by an adjacent release;
 - a callback that reaches an adjacent release of the one that began its sign-in transaction ends as it would on
   that release;
-- no release honors a session, or completes a sign-in transaction, from state it does not recognize, and none ends
-  that state.
+- no release honors a session, or completes a sign-in transaction, from state it does not recognize, and none
+  changes that state, except that a logout, or a callback that establishes a new session, ends the session the
+  browser carried.
 
 These rules bind every pair of adjacent releases, including the first release built to this contract and the release
 before it. This contract does not require compatibility between releases further apart than adjacent ones.
@@ -74,7 +75,11 @@ to the previous one, must not sign users out or break a sign-in in progress.
   sign-in transaction's state treats a protected request as unauthenticated and denies the callback with a Login
   action, and leaves the state intact so that a later deployment can still honor it (AC8). The session store is shared
   by the deployments of adjacent releases running side by side. AC6 to AC8 bind the first release built to this
-  contract and the release before it, with no transition exception.
+  contract and the release before it, with no transition exception. A logout, or a callback that establishes a new
+  session, ends the session the browser carried even when the release does not recognize its state, so that a user
+  who signed out is never signed in again by a later release. AC7 ties a cross-release callback to the outcome it
+  would have on the release that began its sign-in transaction, so that it never completes where PREETS-SESSION-013
+  or AC5 denies it. The decisions are recorded in the pull request that delivers this amendment.
 
 ## Acceptance criteria
 
@@ -94,7 +99,9 @@ to the previous one, must not sign users out or break a sign-in in progress.
    the following hold:
    - a request to a protected resource in that session is unauthenticated;
    - the callback is denied and offers a Login action;
-   - the release leaves that state as it found it.
+   - a logout in that session, or a callback that establishes a new session for its browser, ends that session, and no
+     release honors it afterwards;
+   - otherwise, the release leaves that state as it found it.
 
 ## Open questions
 
@@ -110,13 +117,16 @@ must be honored by another, including concurrent renewal/expiration conditions g
 With the session store made unable to answer while an instance keeps running, application evidence must show HTTP 500
 for protected requests and for logout, and that no such request is admitted.
 Two adjacent releases running side by side against one session store must show that a session established on each is
-honored by the other and that a sign-in transaction begun on each completes when its callback reaches the other. This
+honored by the other, with the same renewal, logout and expiration, and that a callback for a sign-in transaction
+begun on each ends on the other with the outcome it would have on the release that began it, whether established,
+denied or unavailable. This
 cross-release check is durable: its consumer is every later change to how sessions or sign-in transactions are stored.
 A deployed-environment check of a real deployment and a real rollback, with synthetic test users of a synthetic
 tenant, must also show sessions and sign-ins in progress
 continuing. Application evidence must also show that a release presented with session or sign-in transaction state it
-does not recognize answers a protected request as unauthenticated, denies the callback with a Login action, and leaves
-that state unchanged. Limit: the local check covers only the two releases and the unrecognized forms of state it runs.
+does not recognize answers a protected request as unauthenticated, denies the callback with a Login action, ends that
+session on a logout or on a callback that establishes a new session, after which no release honors it, and otherwise
+leaves that state unchanged. Limit: the local check covers only the two releases and the unrecognized forms of state it runs.
 Same-process or test-owned maps do not establish cross-instance consistency. Additional application-value
 contents require their own requirements and evidence; no general-purpose serialization or capacity claim
 is established here.
