@@ -28,13 +28,13 @@ following hold:
   state, except that a logout, or a callback that establishes a new session, ends the session the browser carried.
 
 These rules bind every pair of adjacent releases, including the first release built to AC6 to AC8 and the release before
-it. Between containers of adjacent releases, AC6 to AC8 apply in place of the first paragraph and AC1 to AC3.
-A session store that gives no answer, or that returns a reply that is not a store answer at all, cannot
-answer under AC4 and AC5; a record it returns in a form the release does not accept, including one the release cannot
-parse, is unrecognized state under AC8. This contract does not require compatibility between releases further apart
-than adjacent ones. A deployment of a release that is not adjacent to the release it replaces need not keep sessions or
-sign-ins in progress and may sign users out, and a session or sign-in transaction last written on a release that is not
-adjacent to the release reading it need not be honored; every other rule of this contract still holds.
+it. Between containers of adjacent releases, AC6 to AC8 apply in place of the first paragraph and AC1 to AC3. A session
+store that gives no answer, or that returns a reply that is not a store answer at all, cannot answer under AC4 and AC5;
+a record it returns that is unrecognized state falls under AC8. A release that does not accept a form an adjacent
+release writes breaks AC6. This contract does not require compatibility between releases further apart than adjacent
+ones. A deployment of a release that is not adjacent to the release it replaces need not keep sessions or sign-ins in
+progress and may sign users out, and a session or sign-in transaction last written on a release that is not adjacent to
+the release reading it need not be honored; every other rule of this contract still holds.
 
 Other requirements define the session contents needed by their behavior; this contract does not define a
 general-purpose application-value representation or capacity policy.
@@ -98,7 +98,8 @@ to the previous one, must not sign users out or break a sign-in in progress.
     makes the two releases adjacent, so a rollback from it must keep the newer release's sessions.
   - A carried deadline stands unless the adjacent release's own rules end the session sooner.
   - A protected request in a session with unrecognized state is answered as for a missing session record.
-  - A session that a logout ended, or whose deadline passed, on any release is honored by no release afterwards.
+  - An ended session, on any release, is honored by no release afterwards. Unrecognized state is the form a release
+    does not accept, including one it cannot parse; a release must accept every form an adjacent release writes.
   - A logout, or a callback that establishes a new session, ends an unrecognized session even though the release cannot
     read its tenant. The browser presents that session's identifier on one tenant's origin, so the session ended is the
     one presented for that tenant, and no other tenant's session is affected.
@@ -117,8 +118,8 @@ to the previous one, must not sign users out or break a sign-in in progress.
    callback is answered with HTTP 500 and offers to sign in again; it does not report a successful sign-in.
 6. A session last written on one release, when it was established or renewed, is honored by an adjacent release with
    the same user and tenant, deadline and warning lead, under the adjacent release's own rules for renewal, logout and
-   expiration. The carried deadline stands until a renewal moves it, unless those rules end the session sooner. A
-   session that a logout ended, or whose deadline passed, on any release is honored by no release afterwards.
+   expiration. The carried deadline stands until a renewal moves it, unless those rules end the session sooner. An
+   ended session, on any release, is honored by no release afterwards.
 7. A callback that reaches an adjacent release of the one that began its sign-in transaction is judged by the release
    it reaches, from the transaction's state, as if that release had begun the transaction.
 8. When the session store returns unrecognized state for a request's session, all of the following hold:
@@ -155,8 +156,8 @@ Two adjacent releases, the release deployed in an environment and the release to
 one session store, must show that a session established or last renewed on each is honored by the other with the same
 user, tenant, deadline and warning lead, and that a callback for a sign-in transaction begun on each is judged on the
 other as if the other had begun it. It must also show that renewal, logout and expiration of a carried session
-follow the rules of the release that honors it, and that a session that a logout ended, or whose deadline passed, on
-either release is honored by neither afterwards. This two-release check is durable: its consumer is every later
+follow the rules of the release that honors it, and that a session ended on either release is honored by neither
+afterwards. This two-release check is durable: its consumer is every later
 change to how sessions or sign-in transactions are stored. A deployed-environment check of a real deployment and a
 real rollback, with synthetic test users of a synthetic tenant, must also show sessions and sign-ins in progress
 continuing.

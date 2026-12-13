@@ -131,8 +131,8 @@ Two releases are adjacent in an environment when the newer one was deployed ther
 A deployment that replaces a release with the release it had itself replaced.
 
 **Unrecognized state**:
-A session or sign-in transaction record that the session store returned in a form that neither the release reading it
-nor an adjacent release writes, or one the release reading it cannot parse.
+A session or sign-in transaction record that the session store returned in a form that the release reading it does not
+accept, including one it cannot parse.
 
 **User**:
 A person who signs in to Pre-ETS through their tenant's identity provider. Every user belongs to exactly one tenant.
@@ -195,8 +195,9 @@ The public page a logout ends on, whether it ended a valid session or found none
 
 **Session**:
 The application session one user holds after sign-in, bound to that user and to the tenant they signed in through. A
-session is valid while the session store holds its record, that is not unrecognized state, with a
-deadline still ahead on the shared clock; an ended, missing or unrecognized session is not one admission accepts.
+session is valid while the session store holds a record of it that is not unrecognized state and whose deadline is
+still ahead on the shared clock; an ended or missing session, or one whose record is unrecognized state, is not one
+admission accepts.
 _Avoid_: Login, auth session, visit
 
 **Session store**:
