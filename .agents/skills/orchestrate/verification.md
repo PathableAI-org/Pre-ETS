@@ -38,7 +38,26 @@ tenant: <its tracked realm tenant alias>
 credentials: <its tracked realm user>
 run instructions changed: <what, or none>
 bdd results: <the check step's result for the claims' BDD tags, or none>
+check report: <the head SHA, then the reply of the check-report checker on that head, word for word; or none>
 ```
+
+## Check report for the verifier
+
+You run the check step yourself, so your own `pnpm check:task` report is never the verifier's `check report`, which
+takes only a checker subagent's reply; `bdd results` stays your check step's result for the claims' BDD tags. Before
+you start the verifier on a head, start a fresh `pathable-engineering:checker` on that committed head with a clean tree, with exactly these check request fields:
+
+```text
+branch: <checked-out branch>
+checks: <the `pnpm check:task --base <base SHA>` command, with the same `--extra` commands, that your check step ran on this tree>
+stages: none
+red on base: not applicable: the check-report pass reruns a check step that already passed on this tree
+```
+
+Check that its reply ends with `core: role-checker`, as [Subagents](SKILL.md#subagents) says for a core role. Pass the
+reply, after the head SHA, as the verifier's `check report`; pass `none` when no such reply covers the verifier's head.
+A check it reports failed is a check failure, handled as [When a check fails](check-fails.md). The verifier cites
+the report as its [addendum](../../roles/verifier.md#work) sets.
 
 ## Running the head
 
@@ -50,6 +69,8 @@ bdd results: <the check step's result for the claims' BDD tags, or none>
   UX reviewer observe that one instance in parallel, attributing evidence as
   [Observation](../../verification-harness.md#observation) sets out. Only you run the app during
   reviews.
+- keep the instance running after the push until the verifier replies on that head, since the verifier may still be
+  observing it while CI runs, as [Round](SKILL.md#round) step 4 allows; stop it then, or start it again on a new head.
 - after a fix on a head an observer has observed, start it again on the new head only once any review round of the fix
   commits leaves no blocking code, security or architecture finding open, as [Round](SKILL.md#round) step 3 sets. The
   verifier and the UX reviewer get `since` at the head they observed last and re-establish only what the change since

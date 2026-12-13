@@ -13,9 +13,15 @@ More request fields:
 - `app`: the URL of the running head; `tenant`: your tenant alias; `credentials`: your realm user. If `app` does not
   respond, reply with that and stop.
 - `bdd results`: the check step's result for the claims' BDD tags, or `none`.
+- `check report`: as the `role-verifier` skill reads it. In Pre-ETS it is the reply of a
+  `pathable-engineering:checker` that ran `pnpm check:task` on your head. Its `check:task report:` line quotes that
+  command's report: read each check that report lists as passed, by name, as one of the reply's checks.
 
 ## Work
 
+- For each claim, look in the `check report` for a check listed as passed that settles it, judged as the
+  `role-verifier` skill's step 3 sets. Cite that check, its result and the commit it ran on as the claim's evidence,
+  and never run it again. Observe every other claim through the bullets below.
 - Follow the harness's [Observation](../verification-harness.md#observation) as `tenant` with `credentials`.
 - Run the Procedure section step by step, unless it is `none`.
 - Check every exported attribute and log field you observe against the forbidden data classes in the Data classes

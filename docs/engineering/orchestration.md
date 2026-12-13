@@ -14,7 +14,7 @@ This document is a note for people: what the loop is, who does what, and why it 
 its decisions. The rules the lead works by live in the
 [`orchestrate` skill](../../.agents/skills/orchestrate/SKILL.md), each in the file the lead reads at the step that needs
 it, and a lead reads nothing from this document to run a task. The core roles (implementer, code reviewer, scope
-reviewer, verifier) work by the plugin's role skills plus a Pre-ETS addendum in [`.agents/roles/`](../../.agents/roles/);
+reviewer, verifier, and the checker of the verifier's check report) work by the plugin's role skills plus a Pre-ETS addendum in [`.agents/roles/`](../../.agents/roles/);
 each other agent definition owns the rules its role works by; and [Agent rules](../../.agents/agent-rules.md) holds the
 rules Pre-ETS reviewers share.
 
@@ -78,24 +78,26 @@ The skill's [Subagents](../../.agents/skills/orchestrate/SKILL.md#subagents) sta
 
 One lead, one writer. Exploration and verification may run in parallel.
 
-| Role                   | Runs as                                                                           | Writes                                                                  |
-| ---------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Lead                   | The one session for the task                                                      | Branches, commits, briefs, lead-written code, push, pull request body   |
-| Implementer            | `pathable-engineering:implementer` subagent                                       | Uncommitted edits in the lead's working tree, for one delegated task    |
-| Checker                | [`checker`](../../.claude/agents/checker.md) subagent                             | Runs only an approved manual procedure; build output and its reply only |
-| Code reviewer          | `pathable-engineering:code-reviewer` subagent                                     | Its reply only                                                          |
-| Scope reviewer         | `pathable-engineering:scope-reviewer` subagent                                    | Its reply only                                                          |
-| Security reviewer      | [`security-reviewer`](../../.claude/agents/security-reviewer.md) subagent         | Its reply only                                                          |
-| Architecture reviewer  | [`architecture-reviewer`](../../.claude/agents/architecture-reviewer.md) subagent | Its reply only                                                          |
-| UX reviewer            | [`ux-reviewer`](../../.claude/agents/ux-reviewer.md) subagent                     | Its reply, and a private screenshots page                               |
-| Verifier               | [`verifier`](../../.claude/agents/verifier.md) subagent                           | Its reply, and a private screenshots page for visual claims             |
-| Lookups                | A read-only subagent, or the built-in Explore agent                               | Its reply only                                                          |
-| Drift review           | Its own scheduled or person-started session, outside any task                     | Drift issues                                                            |
-| Guidance retrospective | Its own scheduled or person-started session, outside any task                     | Guidance issues                                                         |
+| Role                   | Runs as                                                                                                         | Writes                                                                                    |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Lead                   | The one session for the task                                                                                    | Branches, commits, briefs, lead-written code, push, pull request body                     |
+| Implementer            | `pathable-engineering:implementer` subagent                                                                     | Uncommitted edits in the lead's working tree, for one delegated task                      |
+| Checker                | [`checker`](../../.claude/agents/checker.md) subagent                                                           | Runs only an approved manual procedure; build output and its reply only                   |
+| Check-report checker   | `pathable-engineering:checker` subagent, with the [`check-pass.md`](../../.agents/roles/check-pass.md) addendum | Reruns the check step on the head handed to the verifier; build output and its reply only |
+| Code reviewer          | `pathable-engineering:code-reviewer` subagent                                                                   | Its reply only                                                                            |
+| Scope reviewer         | `pathable-engineering:scope-reviewer` subagent                                                                  | Its reply only                                                                            |
+| Security reviewer      | [`security-reviewer`](../../.claude/agents/security-reviewer.md) subagent                                       | Its reply only                                                                            |
+| Architecture reviewer  | [`architecture-reviewer`](../../.claude/agents/architecture-reviewer.md) subagent                               | Its reply only                                                                            |
+| UX reviewer            | [`ux-reviewer`](../../.claude/agents/ux-reviewer.md) subagent                                                   | Its reply, and a private screenshots page                                                 |
+| Verifier               | [`verifier`](../../.claude/agents/verifier.md) subagent                                                         | Its reply, and a private screenshots page for visual claims                               |
+| Lookups                | A read-only subagent, or the built-in Explore agent                                                             | Its reply only                                                                            |
+| Drift review           | Its own scheduled or person-started session, outside any task                                                   | Drift issues                                                                              |
+| Guidance retrospective | Its own scheduled or person-started session, outside any task                                                   | Guidance issues                                                                           |
 
 The reviewers and the verifier are read-only on every branch. Each works in its own detached worktree of the lead
 session's clone, at the local SHAs it was given. The implementer is the one subagent that edits files, and only as
-[What you keep](../../.agents/skills/orchestrate/build.md#what-you-keep) allows. The checker, which runs only an approved manual procedure, writes only build output and its own scratchpad.
+[What you keep](../../.agents/skills/orchestrate/build.md#what-you-keep) allows. The checker, which runs only an approved manual procedure, and the check-report checker, which reruns the check step
+for the verifier, write only build output and their own scratchpad.
 
 Which reviewers run is the list `pnpm classify` prints for the task file and the raised values, as
 [Required reviewers](git-workflow.md#required-reviewers) describes.
@@ -124,10 +126,14 @@ approves what "done" means before anything is built. The skill's
    reviewer or a procedure checker is required, the lead starts them in the first round whose code, security and
    architecture findings leave none open as blocking, so they observe a settled head, and runs the head for those that
    observe the app. After a fix they observe the new head again, once any static review of the fix commits is through.
+   Before the verifier starts, a `pathable-engineering:checker` subagent reruns the lead's check step on that head; its
+   reply is the verifier's check report, which the verifier cites for claims a passed check already shows.
 4. **Answer.** The lead answers every finding with a fix, which goes through step 1, or a written justification.
-5. **Push.** When the loop is clean, the lead pushes, opens the pull request ready for review, and watches CI.
-6. **Hand off.** The lead notifies the person, who reviews and merges, or asks the lead to merge after approving the
-   current head.
+5. **Push.** When the loop is clean, the lead pushes, opens the pull request ready for review, and watches CI. The
+   verifier may still be running; a claim it reports violated goes back through the loop and pushes a fix.
+6. **Hand off.** When the verifier runs, the lead first waits for CI to pass on the pull request's head and for the
+   verifier's latest reply to pass as the skill's [Clean loop](../../.agents/skills/orchestrate/review.md#clean-loop)
+   sets. The lead notifies the person, who reviews and merges, or asks the lead to merge after approving the current head.
 
 The skill's [Round](../../.agents/skills/orchestrate/SKILL.md#round) owns each step's procedure.
 
@@ -257,3 +263,4 @@ request.
 | Guardrail architecture review            | Decided 2026-12-02. A change to the loop's own guardrails (agent definitions, the orchestrate skill, agent rules, the classifier and task checks, Claude Code settings, the pre-commit hook, CI workflows) adds the architecture reviewer by path and leaves the floors as the other lists set them ([Required reviewers](git-workflow.md#required-reviewers))                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | Scenario procedure for guidance          | Decided 2026-12-02. A change to the orchestrate skill, `.agents/agent-rules.md` or an agent definition runs the standing scenario procedure: fixed questions with expected answers that a fresh checker answers from those files alone, quoting the deciding sentences; the classifier lists the checker; a failed scenario is a failed procedure step; a deliberate rule change updates the expected answer in the same pull request. Scenario questions rather than a rule inventory, which would need an ID on every rule. See [Orchestration scenarios](orchestration-scenarios.md) and the skill's [Clean loop](../../.agents/skills/orchestrate/review.md#clean-loop)                                                                                                                                                                                                                                                             |
 | Spec Kit and constitution removed        | Decided 2026-12-10. Spec Kit, its `specs/` history, its pull request templates and the constitution are removed; rows above that cite the constitution are history. No task source is in use.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Verifier beside CI                       | Decided 2026-12-13 for #760, adopting the plugin rule of PathableAI-org/agent-plugins#33. The lead still runs the check step; on a task with the verifier, a `pathable-engineering:checker` subagent reruns it on the head handed to the verifier, and that reply, with a `check:task report:` line the `check-pass.md` addendum adds to quote each check by name, is the verifier's check report, since the plugin's check report takes only a checker subagent's reply; `bdd results` still comes from the lead's check step. The verifier cites a check it shows passed instead of observing that claim again, and observes the running head for the rest. It may report after the push while CI runs, and its result gates the request for the person's approval instead of the push. See the skill's [Round](../../.agents/skills/orchestrate/SKILL.md#round) steps 2 and 4 to 6                                                   |

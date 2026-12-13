@@ -24,6 +24,8 @@ select:
 roles:
   implementer:
     addendum: .agents/roles/implementer.md
+  checker:
+    addendum: .agents/roles/check-pass.md
   code-reviewer:
     addendum: .agents/roles/code-reviewer.md
   scope-reviewer:

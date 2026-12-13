@@ -28,7 +28,8 @@ owning documents whole; follow every other link when its step comes up.
 
 ## Subagents
 
-Start each core role (implementer, code reviewer, scope reviewer, verifier) from the agent the profile's `roles` entry
+Start each core role (implementer, code reviewer, scope reviewer, verifier, and the checker of the
+[check-report pass](verification.md#check-report-for-the-verifier)) from the agent the profile's `roles` entry
 names: the plugin's `pathable-engineering:<role>` agent, or the Pre-ETS agent under `roles.<role>.agent` (the
 `verifier`). Either way it preloads the plugin's role skills and reads its addendum in `.agents/roles/`. Check that each
 core role's reply ends with its `core:` line, as the shared skill's Roles section says, and do not use a reply without
@@ -41,7 +42,8 @@ writes a git note or posts a record, note or finding on GitHub. You answer each 
 
 - One lead session per task, and one task per lead session. Never set `CLAUDE_CODE_EFFORT_LEVEL` in your shell: it
   overrides session, skill and subagent effort. Only you commit and push. The implementer works in your tree only while
-  you wait on it (and the checker, running a procedure, only reads it); other subagents write only private pages and files in their own scratchpad.
+  you wait on it (and the checker, running a procedure, only reads it). The check-report checker runs in your tree, writing only
+  build output, while you leave the tree alone; other subagents write only private pages and files in their own scratchpad.
 - Do not poll. Run long commands and subagents in the background and end your turn. While
   waiting on CI or a person, schedule at most one check-in about two hours out (`send_later` in the cloud), never as a loop.
 - Run a short lookup yourself (a git or `gh` command, a quick read of a check's output); use a lookup subagent only to
@@ -158,7 +160,9 @@ moves it on its own.
      first round, whichever it is, in which every code, security and architecture reviewer that the latest classifier
      run requires has reviewed and none of their blocking findings is open once step 3 has answered that round's
      replies. Start them on the head step 3 leaves, as [verification.md](verification.md)
-     sets, with that round's number; step 3 answers their replies.
+     sets, with that round's number; step 3 answers their replies. Pass the verifier the
+     [check report](verification.md#check-report-for-the-verifier) for that head. The verifier may still be running when you push in step 4; the UX reviewer and a procedure's checker
+     report before the push.
 3. **Answer.** Read every reply. Answer every finding with a fix, which goes through step 1, or a written
    justification, and record each in the Evidence table. Put accepted fixes in one batch. Then:
    - An advisory fix goes through step 1 (the implementer or your edit, then the check step) and is committed without
@@ -180,10 +184,17 @@ moves it on its own.
    findings, your options and your recommendation.
 
 4. **Push.** Only when the loop is clean: bring the [pull request body](pull-request.md#pull-request-body) current,
-   push, and open or update one pull request ready for review, not draft.
-5. **CI.** Fix a CI failure through steps 1 to 3 before pushing again. Before a series of fix pushes, mark the pull
+   push, and open or update one pull request ready for review, not draft. A verifier still running goes on while CI
+   runs on the pushed head.
+5. **CI and verifier.** Fix a CI failure, and a verifier reply that does not pass as [Clean loop](review.md#clean-loop)
+   sets, through steps 1 to 3 before pushing again; the verifier then runs again on the new head, as step 3 sets. A
+   verifier still running on an older head finishes first, so the head instance stays its own; then start it on the
+   new head with that reply as `previous` and its head as `since`, alongside any other observer step 3 requires there.
+   Bring the Evidence section's claims, telemetry rows and `Verified SHA:` current each time it reports. Before a series of fix pushes, mark the pull
    request draft and ready again once, per [Git workflow's Review](../../../docs/engineering/git-workflow.md#review).
-6. **Hand off.** Notify the person. They review and merge, or ask you to merge once they approved the current head.
+6. **Hand off.** When the verifier is required, hand off only once its latest reply passes as
+   [Clean loop](review.md#clean-loop) sets for the verifier, and CI has passed on the pull request's head: the verifier gates
+   this request for the person's approval, not the push. Notify the person. They review and merge, or ask you to merge once they approved the current head.
    Keep the branch current with `main` meanwhile. Answer each Copilot finding as
    [Git workflow's Review](../../../docs/engineering/git-workflow.md#review) says, and never pass Copilot's comments to a
    subagent. If the person asks you to wait for Copilot's review, read [copilot.md](copilot.md); when the pull request has merged, read [wrap-up.md](wrap-up.md).
