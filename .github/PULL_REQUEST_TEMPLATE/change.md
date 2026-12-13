@@ -70,9 +70,20 @@ Telemetry rows:
 Verified SHA:
 Forbidden data observed:
 
+Test changes: <each deleted, skipped, loosened, moved or stricter check, with the person's answer or "decided without asking"; or none>
+New dependencies: <each package added, why, and the person's answer or "decided without asking"; or none>
 Step-ups:
 Lead edits:
-Stops for the person:
+Stops for the person: <each stop as category: question → answer, changed what shipped: yes or no; or none>
+
+<!-- One row per choice the lead decided without asking, or replace the table with "Decided without asking: none".
+An item a person must also weigh appears under Decisions for the reviewer as well. -->
+
+Decided without asking:
+
+| Category | Decision | Reason | To reverse |
+| -------- | -------- | ------ | ---------- |
+|          |          |        |            |
 
 Use `Closes #<issue>` only when this pull request satisfies the issue. Otherwise use `Contributes to #<issue>`.
 

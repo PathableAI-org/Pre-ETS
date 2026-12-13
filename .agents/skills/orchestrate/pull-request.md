@@ -65,9 +65,18 @@ Telemetry rows: <row: present | missing | violated, one per approved row>
 Verified SHA: <full SHA>
 Forbidden data observed: none
 
+Test changes: moved the session tests to `session.test.ts`, decided without asking
+New dependencies: none
 Step-ups: implementer, round 2, did too little (skipped a file the brief named), sonnet/low → sonnet/medium
 Lead edits: one-line import fix in domain index (brief longer than diff)
-Stops for the person: none
+Stops for the person: no-recommendation: which of two documented cache keys to keep → the tenant key, changed what shipped: no
+
+Decided without asking:
+
+| Category  | Decision                                     | Reason                                 | To reverse                   |
+| --------- | -------------------------------------------- | -------------------------------------- | ---------------------------- |
+| test-move | Moved the session tests to `session.test.ts` | The module split; no assertion changed | Move them back in one commit |
+| wording   | Kept "sign in" over "log in"                 | The glossary uses "sign in"            | Replace the two strings      |
 ````
 
 - The first line gives the final classifier floors and `required` list; the `Classifier:` block holds the final
@@ -90,5 +99,12 @@ Stops for the person: none
   [the verification harness](../../../docs/engineering/verification-harness.md#verification-by-risk) owns what they
   contain.
 - `Step-ups:` has one entry per step-up: role, round, cause, and from → to; `none` when there were none.
-- `Lead edits:` names each small lead edit, or `none`. `Stops for the person:` names each stop and its outcome, or
-  `none`.
+- `Test changes:` names each deleted, skipped, loosened, moved or stricter check and each change to protected
+  evidence, with the person's answer or `decided without asking`, or `none`. `New dependencies:` names each package
+  added, why, and the person's answer or `decided without asking`, or `none`.
+- `Lead edits:` names each small lead edit, or `none`. `Stops for the person:` logs each stop as `category: question →
+  answer, changed what shipped: yes or no`, with the categories [Question log](SKILL.md#question-log) sets, or `none`.
+- The `Decided without asking` table has one row per choice you decided, as
+  [Decided without asking](SKILL.md#decided-without-asking) sets: category, decision, reason and how to reverse it.
+  With none, write `Decided without asking: none` in place of the table. It does not replace **Decisions for the
+  reviewer**: an item that is both appears in both.

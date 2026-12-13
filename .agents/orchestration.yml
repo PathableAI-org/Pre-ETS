@@ -53,8 +53,13 @@ merge: person
 
 size-limit: about 20 counted files (docs/engineering/git-workflow.md#git-and-pull-request-workflow)
 
+# The Pre-ETS stops with no category in the shared skill, each logged as
+# `profile`. Every other stop is in .agents/skills/orchestrate/SKILL.md#stop-points
+# with its shared-skill category.
 stop-points:
-  - Every stop point in .agents/skills/orchestrate/SKILL.md#stop-points
+  - A correction (docs/engineering/git-workflow.md#corrections)
+  - A delivery-scope or requirement discovery (.agents/skills/orchestrate/SKILL.md#stops-that-stay)
+  - A forbidden-data finding (.agents/skills/orchestrate/SKILL.md#stops-that-stay)
 
 evidence-extras:
   - The fixed Evidence format in .agents/skills/orchestrate/pull-request.md#evidence-section
