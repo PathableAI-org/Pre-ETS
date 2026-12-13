@@ -14,7 +14,7 @@ A team applying a change to production infrastructure relies on every production
 application the request host the client sent, port included: with the client's port when the client sent one and with
 no port when the client sent none. This one rule serves both tenant selection and the sign-in callback-origin check.
 Before the change is applied, a policy check of the planned infrastructure rejects any production ingress that would
-rewrite the request host. After the change is applied, the deployment succeeds only when a check against every
+not deliver the client's host, port included. After the change is applied, the deployment succeeds only when a check against every
 deployed production ingress shows the client's host delivered to the application.
 
 ## Rationale
@@ -34,8 +34,8 @@ ingress must keep, the client's host, and leaves that gate as it is.
   [spec #743](https://github.com/PathableAI-org/Pre-ETS/issues/743) by interview. The maintainer accepted that every
   production ingress delivers the host the client sent, port included; that this one rule serves both tenant
   selection under PREETS-TENANT-003 and the sign-in callback-origin check under PREETS-SESSION-002; that the request
-  scheme at ingress and how the application reads the request host are outside it; and this verification plan, with
-  its two checks as durable deployment gates whose consumer is every production deployment, both gaps until a
+  scheme at ingress and how the application reads the request host are outside it; and a verification plan of
+  two checks as durable deployment gates whose consumer is every production deployment, both gaps until a
   deployment pipeline exists.
 - Decision: Maintainer decision on 2026-12-13, in review of this expectation, keeps the rule as the first criterion
   and adds the two deployment gates as criteria beside it, as [PREETS-OPS-004](PREETS-OPS-004.md) states its gates,
@@ -43,9 +43,9 @@ ingress must keep, the client's host, and leaves that gate as it is.
 
 ## Acceptance criteria
 
-1. Every production ingress delivers to the application the request host the client sent, port included: a request
-   whose host names a port reaches the application with that port, and one whose host names no port reaches it with
-   no port.
+1. For each request a production ingress forwards to the application, the application receives the request host the
+   client sent, port included: a request whose host names a port reaches the application with that port, and one
+   whose host names no port reaches it with no port.
 2. A production infrastructure change whose plan has any production ingress break criterion 1 is rejected before it
    is applied.
 3. A production deployment is reported as succeeded only once a check against every deployed production ingress has
@@ -66,4 +66,5 @@ Two checks, each a durable deployment gate whose consumer is every production de
   deployment that fails it must be shown reported as failed.
 
 Both are gaps until a deployment pipeline exists. The deployed check covers the ingresses and hosts it probes; the
-policy check covers the planned infrastructure it reads, not what was deployed.
+policy check covers the planned infrastructure it reads, not what was deployed. The deployment environment, its entry
+points and how the deployed check observes the host the application receives remain verification context to supply.
