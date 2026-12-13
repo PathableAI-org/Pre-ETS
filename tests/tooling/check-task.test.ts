@@ -644,6 +644,7 @@ void describe("staged run", () => {
     for (const alone of ["pnpm format:check", dprintName, linkCheckName]) {
       assert.ok(one.some((chain) => chain.length === 1 && chain[0] === alone))
     }
+    assert.equal(chains(3).length, 1)
   })
 
   void it("starts no later stage after a failed check and reports each later check as not run", async () => {

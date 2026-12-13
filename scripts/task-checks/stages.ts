@@ -19,14 +19,15 @@ export const stageNames: Readonly<Record<StageNumber, string>> = {
 
 export const stageNumbers: readonly StageNumber[] = [1, 2, 3]
 
-/** A check with the stage it belongs to and the outputs it writes. */
+/** A check with the stage it belongs to and the outputs it writes or reads. */
 export interface StagedCheck {
   readonly check: Check
   readonly keys: readonly string[]
   readonly stage: StageNumber
 }
 
-const exclusive = "exclusive"
+/** The output key that every other key shares: a check carrying it runs alone in its stage. */
+export const exclusive = "exclusive"
 
 const shares = (a: StagedCheck, b: StagedCheck): boolean =>
   a.keys.includes(exclusive) || b.keys.includes(exclusive) || a.keys.some((key) => b.keys.includes(key))

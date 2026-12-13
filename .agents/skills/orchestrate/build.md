@@ -82,7 +82,7 @@ written, as the brief's `report`.
 
 The command runs the checks it picks in three fixed stages, from fast to slow, without adding or dropping any:
 formatting, lint and typecheck first; then build and the Fallow checks; then the package tests, the tooling tests and
-the extra commands. [`scripts/task-checks/stages.ts`](../../../scripts/task-checks/stages.ts) places each check. Within
+the extra commands. [`scripts/task-checks/selection.ts`](../../../scripts/task-checks/selection.ts) places each check. Within
 a stage, checks that share no output run at the same time; the rest, and every extra command, run in the order given.
 Every check of a stage runs even after one of them fails, but when any check of a stage fails no later stage starts:
 the report lists each of its checks as not run. A check that did not run has not passed. Fix the failure, then run the

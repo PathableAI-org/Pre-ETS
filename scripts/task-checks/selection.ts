@@ -15,7 +15,7 @@
  * checks into chains; `run.ts` runs the stages. A fix round (`--since`) feeds this same selection the paths changed
  * since a recorded full pass instead of since the merge base.
  */
-import type { StageNumber } from "./stages.ts"
+import { exclusive, type StageNumber } from "./stages.ts"
 
 /** A check to run: a shell command, or the in-process link check when `command` is undefined. */
 export interface CheckSpec {
@@ -62,7 +62,6 @@ export interface StandingCheck {
 
 export const linkCheckName = "links: changed Markdown and the files linking to it"
 
-const exclusive = "exclusive"
 const packageBuild = "package-build"
 const fallowCache = "fallow-cache"
 
