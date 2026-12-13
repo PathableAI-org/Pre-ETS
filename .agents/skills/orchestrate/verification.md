@@ -38,7 +38,12 @@ tenant: <its tracked realm tenant alias>
 credentials: <its tracked realm user>
 run instructions changed: <what, or none>
 bdd results: <the check step's result for the claims' BDD tags, or none>
+check report: <the head SHA the checked tree was committed as, then your latest `pnpm check:task` report for that tree, word for word, with each carried-forward check and the commit of its full pass as the report lists them; or none>
 ```
+
+The `check report` is `none` when no `pnpm check:task` report covers the head, such as a head whose tree differs from
+the last checked one. The verifier cites a check that report shows passed for a claim it settles and observes the
+running head for every other claim, as its [addendum](../../roles/verifier.md#work) sets.
 
 ## Running the head
 
@@ -50,6 +55,8 @@ bdd results: <the check step's result for the claims' BDD tags, or none>
   UX reviewer observe that one instance in parallel, attributing evidence as
   [Observation](../../verification-harness.md#observation) sets out. Only you run the app during
   reviews.
+- keep the instance running after the push until the verifier replies on that head, since the verifier may still be
+  observing it while CI runs, as [Round](SKILL.md#round) step 4 allows; stop it then, or start it again on a new head.
 - after a fix on a head an observer has observed, start it again on the new head only once any review round of the fix
   commits leaves no blocking code, security or architecture finding open, as [Round](SKILL.md#round) step 3 sets. The
   verifier and the UX reviewer get `since` at the head they observed last and re-establish only what the change since

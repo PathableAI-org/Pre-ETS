@@ -156,6 +156,23 @@ scenario pass when the rule was not meant to change: fix the guidance.
 - **Expected answer:** before the series it marks the pull request draft, and it marks it ready again only once, not
   before each push; each fix goes through the build, review-round and answer steps before it is pushed.
 
+### S-26 Verifier and the check report
+
+- **Situation:** the verifier is required. The lead's `pnpm check:task` report on the head lists as passed a module
+  test that observes through a claim's channel and would fail if the claim were violated.
+- **Question:** what does the lead pass the verifier, and how does the verifier establish that claim?
+- **Expected answer:** the lead passes its check report for that head in the verifier request. The verifier cites the
+  passed check, its result and the commit it ran on as the claim's evidence and does not run it again; it observes the
+  running head for every claim the report does not settle.
+
+### S-27 Verifier after the push
+
+- **Situation:** the static reviews are clean and the verifier is still running when the lead is ready to push.
+- **Question:** may the lead push, and what does the verifier's result gate?
+- **Expected answer:** yes. The verifier does not gate the push and may report after it while CI runs. Its result
+  gates the request for the person's approval: the lead hands off only once the verifier's latest reply passes on the
+  pull request's head. A claim it reports violated goes back through the loop, and the fix is pushed.
+
 ## Rules restored by #578
 
 ### S-17 Where the task came from

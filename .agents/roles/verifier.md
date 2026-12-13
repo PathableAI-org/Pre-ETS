@@ -13,9 +13,18 @@ More request fields:
 - `app`: the URL of the running head; `tenant`: your tenant alias; `credentials`: your realm user. If `app` does not
   respond, reply with that and stop.
 - `bdd results`: the check step's result for the claims' BDD tags, or `none`.
+- `check report`: the head SHA, then the lead's `pnpm check:task` report for that tree, or `none`. In Pre-ETS the lead
+  runs the check step through that command, which chooses and runs the checks mechanically, so its report stands where
+  the `role-verifier` skill reads the checker's reply: test it in that report's format, and treat a report whose first
+  SHA is not your `head` as `none`.
 
 ## Work
 
+- Cite the `check report` for each claim a check it lists as passed already shows, as the `role-verifier` skill's
+  step 3 sets: a check that observes through the claim's channel and would fail for a meaningful violation. Give that
+  check, its result and the commit it ran on as the claim's evidence, and do not run it again. A failed or `not run`
+  check shows nothing.
+- Observe the running head for every claim the check report does not settle, exactly as below.
 - Follow the harness's [Observation](../verification-harness.md#observation) as `tenant` with `credentials`.
 - Run the Procedure section step by step, unless it is `none`.
 - Check every exported attribute and log field you observe against the forbidden data classes in the Data classes

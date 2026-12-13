@@ -7,7 +7,8 @@ findings block and closures; these rules add to it and never loosen it.
 
 ## Severity
 
-- `blocking`: a defect that must be fixed before the pull request opens. It would let the change merge with a defect,
+- `blocking`: a defect that must be fixed before the pull request opens, or, when the verifier reports it after the
+  push, before the person's approval is requested. It would let the change merge with a defect,
   an ownership violation, a test that cannot fail, or unapproved contract drift.
 - `advisory`: worth fixing or justifying; never holds the push.
 
