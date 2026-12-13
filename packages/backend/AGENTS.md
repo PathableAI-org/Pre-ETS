@@ -24,9 +24,10 @@ implementation/test paths.
 Pre-ETS keeps two persistences. Every workspace follows this line; the frontend
 and frontend-services guidance link here rather than restate it.
 
-- **Session state** is the frontend's temporary state: in-progress UI, form
-  drafts and the authenticated user id, in Redis, reached only through the
-  session cookie. It is never a source of truth for the business.
+- **Session state** is the frontend's temporary record of a signed-in session,
+  such as the user's identity, the tenant and the idle deadline, in Redis,
+  reached only through the session cookie. It is never a source of truth for
+  the business.
 - **Domain persistence** is the backend's durable store of domain records, in
   Postgres. The backend alone writes domain data; the frontend writes a domain
   record only by calling the backend.
@@ -42,11 +43,6 @@ holds:
 - it needs a durable identity;
 - another request, user or process must load it;
 - authorization or lifecycle rules apply to it.
-
-The session still supplies the context of that write, such as the tenant and the
-authenticated user id; the backend persists the record, never the session. Once
-the write succeeds, the domain record is the authority and any draft in the
-session is leftover UI state.
 
 A frontend cache of a domain record is not persistence. A later request loads the
 record from the backend again, or accepts that it is gone.
