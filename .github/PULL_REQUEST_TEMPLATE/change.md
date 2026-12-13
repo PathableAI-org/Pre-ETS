@@ -41,6 +41,7 @@ Procedure: <verifier, UX reviewer or checker> <result>, or none
 Reviews: <reviewers run>; <n> rounds
 Reviewer cost: <role> R1 <tokens>, R2 <tokens>; <role> R1 <tokens>, or none
 Check passes: <short SHA> <passes>, <short SHA> <passes>
+Carried forward: <full-pass short SHA>: <checks carried forward>, or none
 
 | Reviewer | ID | Severity | Closure | Summary |
 | -------- | -- | -------- | ------- | ------- |
