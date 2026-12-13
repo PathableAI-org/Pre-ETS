@@ -5,7 +5,7 @@ import { join } from "node:path"
 import type { CheckSpec } from "./selection.ts"
 
 import { checkLinks } from "./links.ts"
-import { type Check, shellOutcome } from "./run.ts"
+import { type Check, shellOutcomeAsync } from "./run.ts"
 
 /** The changed paths that still exist in the working tree. */
 export const existingPaths = (cwd: string, paths: readonly string[]): readonly string[] =>
@@ -39,5 +39,5 @@ export const buildChecks = (
 ): readonly Check[] =>
   specs.map(({ command, name }) => ({
     name,
-    run: () => command === undefined ? linkOutcome(cwd, changed, markdown) : shellOutcome(cwd, command)
+    run: () => command === undefined ? linkOutcome(cwd, changed, markdown) : shellOutcomeAsync(cwd, command)
   }))

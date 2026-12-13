@@ -9,6 +9,9 @@ intake:
   input: task-file
   guide: .agents/skills/orchestrate/intake.md
 
+# `pnpm check:task` runs its checks in stages and takes a fix-round form
+# (`--since`) itself, so the profile sets no `checks.stages`: the build rules'
+# Check step describes the staged pass (.agents/skills/orchestrate/build.md#stages).
 checks:
   runner: lead
   command: pnpm check:task --base {base}

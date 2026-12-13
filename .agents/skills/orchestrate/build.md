@@ -1,6 +1,6 @@
 # Build
 
-Read this at [Round](SKILL.md#round) step 1 to write the digest and the implementer brief, decide whether to resume or start fresh, and run the check step.
+Read this at [Round](SKILL.md#round) step 1 to write the digest and the implementer brief, decide whether to resume or start fresh, and run the check step: a full pass or a fix round.
 
 ## What you keep
 
@@ -68,16 +68,44 @@ or after about three resumes.
 
 Run `pnpm check:task --base <base SHA>` yourself, from the repository root, on the tree you will commit, adding
 `--extra '<command>'` for each extra command the task adds, in order. Run it in the background with its output to a file
-in your scratchpad, once per pass: it runs every check even after one fails. Every check pass uses it, including after
-your own edit or code you wrote. The command picks the checks for the changed paths, runs all of them and prints the
-report ([`scripts/task-checks/selection.ts`](../../../scripts/task-checks/selection.ts) says what it picks), so no one
-composes the list by hand. You decide only the extra commands and the services. Put in the extra commands
-`pnpm test:bdd:tags <tags>` for the scenarios the change affects and, when the verifier is required, for the tags of the
-claims whose channel is requirements BDD, all in one command: separate BDD invocations write the same report file and
-bypass the suite's own worker coordination. When the extra commands have BDD tags, or a selected check needs the services
-as its workspace's `AGENTS.md` says, bring up the services (`pre-ets-setup services`) before the run. Pass the result for
-the claims' tags to the verifier as `bdd results`. Pass a failing report to the implementer as written, as the brief's
-`report`.
+in your scratchpad, once per pass. The command picks the checks for the changed paths
+([`scripts/task-checks/selection.ts`](../../../scripts/task-checks/selection.ts) says what it picks), runs them and
+prints one report, so no one composes the list by hand. You decide only the extra commands and the services. Put in the
+extra commands `pnpm test:bdd:tags <tags>` for the scenarios the change affects and, when the verifier is required, for
+the tags of the claims whose channel is requirements BDD, all in one command: separate BDD invocations write the same
+report file and bypass the suite's own worker coordination. When the extra commands have BDD tags, or a selected check
+needs the services as its workspace's `AGENTS.md` says, bring up the services (`pre-ets-setup services`) before the run.
+Pass the result for the claims' tags to the verifier as `bdd results`. Pass a failing report to the implementer as
+written, as the brief's `report`.
+
+### Stages
+
+The command runs the checks it picks in three fixed stages, from fast to slow, without adding or dropping any:
+formatting, lint and typecheck first; then build and the Fallow checks; then the package tests, the tooling tests and
+the extra commands. [`scripts/task-checks/stages.ts`](../../../scripts/task-checks/stages.ts) places each check. Within
+a stage, checks that share no output run at the same time; the rest, and every extra command, run in the order given.
+Every check of a stage runs even after one of them fails, but when any check of a stage fails no later stage starts:
+the report lists each of its checks as not run. A check that did not run has not passed. Fix the failure, then run the
+pass again. The staging lives in the command, not in the profile's `checks.stages`, because the profile's stages cannot
+split a command that runs its checks itself.
+
+### Full pass and fix round
+
+A **full pass** is `pnpm check:task --base <base SHA>`: it runs every check chosen for the whole task diff. When every
+check passed and the checks changed nothing, the command records the pass for the tree it checked. Once a full pass has
+passed on a tree you commit, each later pass on the branch is a **fix round**, such as the pass for an answer to
+findings or for an advisory fix: add `--since <SHA of the full pass's commit>`. The fix round runs, in their stages, only
+the checks chosen for the paths changed since that commit, plus the extra commands you choose for the fix diff, and its
+report lists every other check of the full pass as carried forward from that commit. When a fix round's check fails, fix
+it and run the fix round again from the same full pass.
+
+Run a full pass again, not a fix round, after merging `main` into the branch, when the branch's base changes, and when a
+change on the branch alters the stages or the selection. The command refuses a fix round in each of these cases, and
+when no passing full pass is recorded for the commit, and says to run a full pass.
+
+A commit needs every check chosen for the whole task diff either passed in this pass on the exact tree you commit, or
+carried forward from the last full pass. Record the full pass's commit and the checks carried forward on the Evidence
+section's `Carried forward:` line.
 
 ## Procedure request
 

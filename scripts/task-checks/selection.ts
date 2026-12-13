@@ -6,11 +6,18 @@
  * `scripts/` or `tests/tooling/` changed: `pnpm test:tooling`. For each changed `packages/<dir>/`: its `test`,
  * `test:unit` and `test:integration` scripts, in that order, through `pnpm --filter`. When a `.md` path changed: the
  * link check. Last, each `--extra` command in the order given.
+ *
+ * The selection says only what runs and in what order. How it runs is `stages.ts`: three fixed stages (formatting,
+ * lint and typecheck; build and the Fallow checks; tests and extras), concurrent only where checks share no output,
+ * and no later stage after a failed one. A fix round (`--since`) feeds this same selection the paths changed since a
+ * recorded full pass instead of since the merge base.
  */
 
 /** A check to run: a shell command, or the in-process link check when `command` is undefined. */
 export interface CheckSpec {
   readonly command: string | undefined
+  /** True for an `--extra` command, which the stages treat as unknown and exclusive. */
+  readonly extra?: true
   readonly name: string
 }
 
@@ -114,6 +121,6 @@ export const selectChecks = (input: SelectionInput): Selection => {
       [{ command: undefined, name: linkCheckName }],
       linksNotRun
     ),
-    { checks: input.extras.map(shellCheck), notRun: [] }
+    { checks: input.extras.map((command): CheckSpec => ({ ...shellCheck(command), extra: true })), notRun: [] }
   ])
 }

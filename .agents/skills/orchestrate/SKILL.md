@@ -115,8 +115,9 @@ yet answered.
      replies, run the [check step](build.md#check-step) yourself. Name each check pass in the round summary, and the
      tokens each reviewer, verifier or checker completion in the round reported, in one short clause.
    - If anything fails, see [When a check fails](check-fails.md).
-   - Read and own the diff. Commit locally only when your check report shows every check passed and nothing changed
-     by checks on the tree you commit, and commit all of it: send a change you do not accept back to the implementer
+   - Read and own the diff. Commit locally only when your check report shows every check passed, apart from checks
+     carried forward from the last full pass as [Full pass and fix round](build.md#full-pass-and-fix-round) allows,
+     and nothing changed by checks on the tree you commit, and commit all of it: send a change you do not accept back to the implementer
      as a failure.
 2. **Review round.** Run `pnpm classify --base <base SHA> --head <local head SHA> --task <task file>`, adding `--raise <value>,...` for each
    value you raised above its floor, and paste its output in the round summary. Start exactly the roles in its
