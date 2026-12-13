@@ -12,7 +12,10 @@ export interface BrowserTracingSettings {
   readonly serviceVersion: string
 }
 
-/** When finished trace records and emitted log records leave the process (docs/observability.md). */
+/**
+ * When finished trace records and emitted log records leave the process. `batch` sends them in groups; `immediate`
+ * sends each in its own request as it finishes, for local feedback.
+ */
 export type ExportTiming = "batch" | "immediate"
 
 export interface OtelDisabled {
@@ -49,7 +52,7 @@ const rawConfig = (
   env: Config.Config<"development" | "production" | "test">
 ) =>
   Config.all({
-    /** Local verification only; production configuration never sets it (docs/observability.md). */
+    /** Off by default: browser tracing runs on client devices, and a deployment may turn it on. */
     browserTracing: Config.withDefault(Config.Boolean("BROWSER_TRACING_ENABLED"), false),
     disabled: Config.withDefault(Config.Boolean("OTEL_SDK_DISABLED"), false),
     endpoint: Config.option(withoutEcho("OTEL_EXPORTER_OTLP_ENDPOINT", Schema.URLFromString)),

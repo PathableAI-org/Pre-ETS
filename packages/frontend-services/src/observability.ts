@@ -13,8 +13,8 @@ export class ObservabilityInitializationError extends Schema.TaggedError<Observa
 ) {}
 
 /**
- * Sets the closed-set `preets.outcome` of the current span, as the verification telemetry conventions require
- * (docs/observability.md). Each traced operation documents its values in docs/session-state.md.
+ * Sets the closed-set `preets.outcome` of the current span. A span that names an outcome sets it from a closed set of
+ * values so a verifier can search by it. Each traced operation documents its own values beside the operation.
  */
 export const annotateOutcome = (outcome: string): Effect.Effect<void> =>
   Effect.annotateCurrentSpan("preets.outcome", outcome)

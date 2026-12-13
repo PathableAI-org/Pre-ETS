@@ -120,8 +120,11 @@ const tenantAliasFromServerConfig = (
 }
 
 /**
- * Verification facts for the fixed rejection log (docs/session-state.md#verification-signals): the tenant alias and,
- * for a schema rejection, which policy field was rejected. Never file contents or values.
+ * Facts on the rejection log, whose message `Tenant configuration request failed` stays fixed beside `_tag` and
+ * `reason`. `preets.tenant.alias` is set whenever the alias was resolved, including a rejection from an unavailable
+ * configuration directory. A JSON or schema rejection also carries `preets.tenant.config.rejected_field`:
+ * `idleTimeoutMinutes`, `warningLeadMinutes` or `other`; a warning lead not below the effective timeout reports
+ * `warningLeadMinutes`. Never file contents or values.
  */
 type TenantFailureFacts = Readonly<Record<"preets.tenant.alias" | "preets.tenant.config.rejected_field", string>>
 

@@ -37,6 +37,11 @@ interface ProviderRequest {
 class ProviderUnavailable extends Schema.TaggedError<ProviderUnavailable>()("ProviderUnavailable", {}) {}
 
 /**
+ * Bounds of the process-local discovery cache (this lifetime and `discoveryCapacity`), a fixed product choice rather
+ * than a deployment setting. It removes the per-request discovery round trip. A failed, redirected, mismatched-issuer,
+ * timed-out or interrupted discovery is never cached, so the next request tries again; concurrent requests for one key
+ * share one in-flight discovery. Restart the process to discard cached metadata sooner.
+ *
  * How long successfully discovered provider metadata is reused. Tenant files are still read per request, so a
  * changed issuer, client ID, or client authentication mode is a different key and is discovered immediately. This
  * bounds only how long a provider's own metadata change at an unchanged issuer can go unseen.

@@ -13,7 +13,7 @@ permissions:
 env:
   CI: "true"
   HUSKY: "0"
-  # CI mode (docs/observability.md#operating-modes): telemetry off. No collector runs here and
+  # CI mode: telemetry off. No collector runs here and
   # no job observes telemetry, so every application and test process starts with no OpenTelemetry SDK.
   OTEL_SDK_DISABLED: "true"
 
@@ -285,7 +285,9 @@ jobs:
       - name: Check the specifications
         run: pnpm --filter @pathableai/pre-ets-spec check
 
-  # Every other job in this workflow must be listed in this job's `needs`.
+  # `CI result` is the one required check on `main`; it passes when every job in `needs` passed or was skipped, so a
+  # skipped job still counts as a pass. Do not add another required check: a new pull request CI job goes in this
+  # workflow and in this job's `needs`. Every other job in this workflow must be listed there.
   ci-result:
     name: CI result
     if: always()

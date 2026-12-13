@@ -61,7 +61,8 @@ export const makeNodeSdkConfiguration = (
       const spanProcessor = new QueryFreeSpanProcessor(processors.spanProcessor)
       const { logRecordProcessor } = processors
       // A metric reader binds to exactly one producer, so the global NodeSDK MeterProvider and the Effect metrics
-      // bridge each get their own reader and exporter.
+      // bridge each get their own reader and exporter. Both export to the same `v1/metrics` URL on the same interval,
+      // so each interval sends two metric requests.
       const makeMetricReader = () =>
         new PeriodicExportingMetricReader({ exporter: new OTLPMetricExporter({ url: url("metrics") }) })
       const globalMetricReader = makeMetricReader()

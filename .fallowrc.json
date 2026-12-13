@@ -39,6 +39,9 @@
       }
     ]
   },
+  // CRAP is off for CI and check tooling. That tooling gets no durable tests by default, so CRAP's coverage term
+  // would fail it for having none; a change to it is verified once and recorded in the pull request. The cyclomatic,
+  // cognitive and unit-size ceilings still apply there.
   "overrides": [
     {
       "files": [

@@ -5,6 +5,7 @@ import type { SessionReference } from "../session.js"
 import { isLoopbackHostname, parseRequestHost } from "../request-host.js"
 import { SESSION_COOKIE } from "./session.js"
 
+/** Carries only the opaque correlation value; see `login.ts` for its attributes. */
 export const CORRELATION_COOKIE = "oidc-correlation"
 
 /** Host-only, HttpOnly, SameSite=Lax: the attributes every application cookie shares. */

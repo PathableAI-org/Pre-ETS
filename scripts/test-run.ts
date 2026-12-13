@@ -1,14 +1,14 @@
 /**
  * The environment of a test run with telemetry on, for `pnpm test:telemetry` (scripts/test-telemetry.ts). Requirements
  * BDD's owned application inherits it, and a test process that starts telemetry of its own reads `TEST_TELEMETRY` from
- * it, so the local defaults have this one owner (docs/observability.md).
+ * it, so the local defaults have this one owner.
  */
 
 export type TestRun =
   | { readonly env: NodeJS.ProcessEnv; readonly runId: string; readonly telemetry: "on" }
   | { readonly env: NodeJS.ProcessEnv; readonly telemetry: "off" }
 
-/** The values the application's off switch, `OTEL_SDK_DISABLED`, decodes as true (docs/observability.md). */
+/** The values the application's off switch, `OTEL_SDK_DISABLED`, decodes as true. */
 const trueLiterals: ReadonlySet<string> = new Set(["1", "on", "true", "y", "yes"])
 
 /** The local stack's defaults, used only where a setting is absent or empty. */
@@ -65,7 +65,7 @@ const suppliedRunId = (entries: readonly string[]): string | undefined => {
  * a true literal. Otherwise absent or empty settings get the local defaults and `TEST_TELEMETRY` is `true`. Existing
  * `OTEL_RESOURCE_ATTRIBUTES` entries are kept, and one `service.instance.id` entry is appended only when the list has
  * no usable one; `runId` is that entry's value, supplied or generated. A list with another malformed entry is kept as
- * supplied; the SDK then ignores it (docs/observability.md). The input is not mutated.
+ * supplied; the SDK then ignores the whole list. The input is not mutated.
  */
 export function testRunEnvironment(env: NodeJS.ProcessEnv, generateRunId: () => string): TestRun {
   if (trueLiterals.has(env.OTEL_SDK_DISABLED ?? "")) return { env, telemetry: "off" }

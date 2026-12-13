@@ -262,6 +262,17 @@ const authenticationServiceLayer = (settings: AuthenticationSettings) => {
         return { ...target, correlation, shape: shape.value }
       })
 
+      // Span `AuthenticationService.complete`. `preets.outcome`: `confirmed`, `not_fresh_missing`, `not_fresh_stale`,
+      // `denied` (unqualified, mismatched, replayed and provider-error returns), `unavailable` (provider, credential,
+      // store and invalid-token failures, including a malformed `auth_time`), `tenant_failure`. Attributes:
+      // `preets.tenant.alias` once the tenant resolved; `preets.authentication.transaction_started_ms` and
+      // `preets.authentication.callback_ms` once the attempt was consumed; and, once a provider identity was
+      // validated, `preets.authentication.freshness` (`confirmed`, `missing`, `stale`),
+      // `preets.authentication.freshness_position` (`inside`, `before_window`, `after_window`, `missing`) and
+      // `preets.authentication.freshness_tolerance_ms`. A freshness denial also logs the fixed warning
+      // `Authentication freshness denied` with only the tenant alias and freshness. A confirmed completion is followed
+      // in the same trace by `SessionService.establish`. No signal carries the raw `auth_time`, subject, issuer,
+      // tokens, code, state, nonce or PKCE verifier.
       const complete = Effect.fn("AuthenticationService.complete")(function*(input: CompleteAuthenticationInput) {
         // The instant the provider's return reached the application bounds the freshness window above.
         const callbackAt = yield* Clock.currentTimeMillis

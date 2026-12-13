@@ -1,5 +1,5 @@
 /**
- * Runs a test command with telemetry on (docs/observability.md):
+ * Runs a test command with telemetry on:
  *
  *   pnpm test:telemetry <command> [args…]
  *

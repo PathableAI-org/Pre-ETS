@@ -7,7 +7,8 @@ const configMessage =
 
 /**
  * Decode once, pass values: startup parses StartupConfig and hands plain settings to layer factories.
- * See docs/engineering/effect-guidance.md#configuration-is-decoded-once-at-startup.
+ * A layer that reads `Config` decodes the environment again, puts `ConfigError` in its error channel and needs a
+ * `ConfigProvider` layer in every test, so settings are decoded once and passed as plain values.
  */
 const configReads = {
   paths: [{ importNames: ["Config", "ConfigProvider"], message: configMessage, name: "effect" }],
