@@ -8,12 +8,13 @@ area: Deployment
 ## Description
 
 A team shipping a change, and an operator who stops or replaces a running process, rely on an orderly stop losing
-nothing an operator needs to see the requests the process has already served. An orderly stop is a stop that whatever
-runs the process asks the process to make; a process that is killed or crashes does not make one. When the collector
-can be reached, an orderly stop delivers the telemetry of every request the process served before the stop was asked
-for, within the telemetry delivery limit. Whether or not the collector can be reached, the process finishes the stop
-and reports success within the stop deadline, and only telemetry not yet delivered by then is lost. Requests that
-arrive during the stop are outside this expectation.
+none of the telemetry of the requests the process has already served. An orderly stop is a stop that whatever runs
+the process asks the process to make; a process that is killed or crashes does not make one. Telemetry here means
+every kind the process records for a request. When the collector can be reached, an orderly stop delivers, within the
+telemetry delivery limit, the telemetry the process still holds of every request it finished serving before the stop
+was asked for. Whether or not the collector can be reached, the process finishes the stop and reports success within
+the stop deadline, and only telemetry not yet delivered by then is lost. Requests still being served when the stop is
+asked for, and requests that arrive during the stop, are outside this expectation.
 
 ## Rationale
 
@@ -25,26 +26,33 @@ or whatever runs the process reports the stop as a failure and forces it, which 
 that could not be delivered.
 
 [PREETS-OPS-006](PREETS-OPS-006.md) has a team start a new deployment while the one it replaces still runs; this
-expectation covers the stop of the deployment it replaces.
+expectation covers the stop of the deployment it replaces. [PREETS-OPS-010](../diagnosis/PREETS-OPS-010.md) lets an
+operator tell that telemetry cannot reach its collector while the application keeps serving; telemetry lost during
+such an outage, before the stop is asked for, is not lost by the stop.
 
 ## Sources
 
 - Decision: Maintainer decisions on 2026-12-12, made while planning the operations expectations of the
   [historical documents migration spec](https://github.com/PathableAI-org/Pre-ETS/issues/743) by interview and
   recorded in that spec's In scope and Out of scope. The maintainer accepted that an orderly stop delivers the
-  telemetry of every request served before the stop within a telemetry delivery limit of 3 seconds, that the stop
-  finishes and reports success within a stop deadline of 10 seconds even when the collector cannot be reached and only
-  the telemetry not yet delivered is lost, that this expectation serves no requirement, and this verification plan.
-  The maintainer decided that draining requests that arrive during an orderly stop is out of scope.
+  telemetry of every request served before the stop within the telemetry delivery limit, that the stop finishes and
+  reports success within the stop deadline even when the collector cannot be reached and only the telemetry not yet
+  delivered is lost, the values of both limits, that this expectation serves no requirement, and this verification
+  plan. The maintainer decided that draining requests that arrive during an orderly stop is out of scope.
+- Decision: Maintainer decisions on 2026-12-13, made while delivering this expectation for
+  [#717](https://github.com/PathableAI-org/Pre-ETS/issues/717), in answer to its operations review. The stop delivers
+  the telemetry the process still holds when the stop is asked for, so telemetry already lost during an earlier
+  collector outage is outside this expectation. Requests still being served when the stop is asked for are outside
+  this expectation. Every orderly stop finishes and reports success within the stop deadline, as the spec wrote it.
+  Telemetry means every kind the process records for a request.
 
 ## Acceptance criteria
 
-1. When a process makes an orderly stop and the collector can be reached, the telemetry of every request the process
-   served before the stop was asked for is delivered to the collector within the telemetry delivery limit of the stop
-   being asked for.
+1. When a process makes an orderly stop and the collector can be reached, the telemetry the process still holds,
+   when the stop is asked for, of every request it finished serving before then is delivered to the collector within
+   the telemetry delivery limit of the stop being asked for.
 2. When a process makes an orderly stop, whether or not the collector can be reached, the process finishes the stop
-   and reports success within the stop deadline of the stop being asked for. Telemetry not yet delivered when the stop
-   finishes is the only thing an unreachable collector costs the stop.
+   and reports success within the stop deadline of the stop being asked for.
 
 ## Limits
 
