@@ -105,10 +105,12 @@ to the previous one, must not sign users out or break a sign-in in progress.
 
 ## Acceptance criteria
 
-1. Any container serves a request in a session, not only the container that established the session, and answers it
-   from the same session state as every other container.
-2. A session established on one container is recognized with the same user and tenant state on another container.
-3. An activity update or expiration enforced by one container is honored by another; requests need not return to the previous container.
+1. Any container running the same release serves a request in a session, not only the container that established the
+   session, and answers it from the same session state as every other container running that release.
+2. A session established on one container is recognized with the same user and tenant state on another container
+   running the same release.
+3. An activity update or expiration enforced by one container is honored by another running the same release; requests
+   need not return to the previous container.
 4. While the session store cannot answer for a request's session, a request to a protected resource is
    answered with HTTP 500. It is not admitted, and a logout does not report success.
 5. While the session store or the tenant's identity provider cannot answer for a sign-in callback, the
@@ -132,6 +134,12 @@ to the previous one, must not sign users out or break a sign-in in progress.
 
 - The boundary between a reply that is not a store answer at all (AC4 and AC5) and a record in a form the release does
   not accept (AC8) has no glossary term; whether to name one is open.
+- Which of an adjacent release's rules may end a carried session before its deadline under AC6: only rules that
+  accepted requirements set, or any rule the release adopts.
+- Whether the session store shared by the deployments of adjacent releases is an approved design constraint, or only
+  the background to the glossary definition.
+- Whether a logout, or a callback that establishes a new session, ends an unrecognized record that a browser presents
+  on one tenant's origin but that belongs to another tenant's session (PREETS-SESSION-005 AC2, PREETS-SESSION-010 AC6).
 
 ## Verification Plan
 
@@ -140,7 +148,9 @@ renewal, logout, expiration, and protected access without affinity. Establish a 
 running application instance and use its identity through another; activity and expiration on one instance
 must be honored by another, including concurrent renewal/expiration conditions governed by PREETS-SESSION-008.
 With the session store made unable to answer while an instance keeps running, application evidence must show HTTP 500
-for protected requests and for logout, and that no such request is admitted.
+for protected requests and for logout, and that no such request is admitted. With the session store, and separately the
+tenant's identity provider, made unable to answer for a sign-in callback, it must show HTTP 500 with a way to sign in
+again and no successful sign-in.
 Two adjacent releases, the release deployed in an environment and the release to be deployed after it, running against
 one session store, must show that a session established or last renewed on each is honored by the other with the same
 user, tenant, deadline and warning lead, and that a callback for a sign-in transaction begun on each is judged on the
