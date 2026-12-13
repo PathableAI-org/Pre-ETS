@@ -37,24 +37,33 @@ ingress must keep, the client's host, and leaves that gate as it is.
   scheme at ingress and how the application reads the request host are outside it; and this verification plan, with
   its two checks as durable deployment gates whose consumer is every production deployment, both gaps until a
   deployment pipeline exists.
+- Decision: Maintainer decision on 2026-12-13, in review of this expectation, keeps the rule as the first criterion
+  and adds the two deployment gates as criteria beside it, as [PREETS-OPS-004](PREETS-OPS-004.md) states its gates,
+  with a verification plan that shows each gate working. No requirement is to be written for the rule.
 
 ## Acceptance criteria
 
-1. A production infrastructure change whose plan has any production ingress deliver to the application a request host
-   other than the one the client sent, port included, is rejected before it is applied.
-2. A production deployment is reported as succeeded only once a check against every deployed production ingress has
-   shown the application receiving the request host the client sent, port included; otherwise it is reported as
-   failed.
+1. Every production ingress delivers to the application the request host the client sent, port included: a request
+   whose host names a port reaches the application with that port, and one whose host names no port reaches it with
+   no port.
+2. A production infrastructure change whose plan has any production ingress break criterion 1 is rejected before it
+   is applied.
+3. A production deployment is reported as succeeded only once a check against every deployed production ingress has
+   shown criterion 1 holding, for a request whose host names a port and for one whose host names none; otherwise it
+   is reported as failed.
 
 ## Verification Plan
 
 Two checks, each a durable deployment gate whose consumer is every production deployment, as
 [PREETS-OPS-004](PREETS-OPS-004.md)'s are:
 
-- A deployed-environment check against every production ingress must show that the application receives the host
-  the client sent, port included, for a request that names a port and for one that names none.
-- A policy check of planned infrastructure must reject a plan in which any production ingress rewrites the request
-  host, port included, before the change is applied.
+- A policy check of planned infrastructure. Run against a plan in which a production ingress rewrites the request
+  host, adds or drops its port, or changes its port, it must show the change rejected. A workflow and policy check of
+  the deployment pipeline configuration must show it ordered before infrastructure is applied.
+- A deployed-environment check against every production ingress. It must show that the application receives the host
+  the client sent, port included, for a request whose host names a port and for one whose host names none. A workflow
+  and policy check of the deployment pipeline configuration must show it required for deployment success, and a
+  deployment that fails it must be shown reported as failed.
 
 Both are gaps until a deployment pipeline exists. The deployed check covers the ingresses and hosts it probes; the
 policy check covers the planned infrastructure it reads, not what was deployed.
