@@ -89,6 +89,11 @@ For each pull request, collect into a working file in a temporary directory outs
      are not occurrences and never produce a proposal on their own. A section without these lines still parses: total
      only the pull requests that carry them, and give that count and the number of `unknown` entries.
      Keep `unknown` entries as missing, never as zero.
+   - From `Test changes:`, `New dependencies:`, `Stops for the person:` and the `Decided without asking` table, keep
+     each entry: for a stop, its category and whether its answer changed what shipped; for a decided entry, its
+     category; for a test change or dependency, whether the person answered or it was decided without asking. Like
+     the cost lines, they are not occurrences and never produce a proposal on their own, and a section without them
+     still parses.
 2. **Copilot.** Read `repos/$R/pulls/$n/comments` and keep comments from `copilot-pull-request-reviewer[bot]` or
    `Copilot`. For each, read the replies in its thread (`in_reply_to_id`). It is a late catch only when the reply says
    it was fixed, or a later commit on the pull request changed the cited lines, and its cause falls in a category the
