@@ -544,7 +544,8 @@ check still runs. Missing nonempty base references are errors. Audit warnings ar
 advisory; failures and runtime errors fail the job.
 
 The `Main CI checks` repository ruleset must require the one check `CI result`
-(the local checks are in [Git hooks](#git-hooks)) before merging into `main`. The merge queue tests
+before merging into `main`. Before you push, the hooks in [Git hooks](#git-hooks) run
+locally. The merge queue tests
 each pull request on the latest `main`. BDD checks are not required for merging.
 Organization rules continue to require pull requests and squash merges. The
 repository allows GitHub auto-merge so Renovate can enqueue its own pull requests.
