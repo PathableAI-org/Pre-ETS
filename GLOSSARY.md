@@ -14,10 +14,6 @@ _Avoid_: Organization, customer, client, instance
 One running Pre-ETS, made of one or more containers that share one system configuration, one configuration directory
 and one configuration cache, serving every tenant.
 
-**Adjacent release**:
-The release just before or just after a given release: deploying the next release, or rolling back to the previous
-one. Releases further apart are not adjacent.
-
 **Container**:
 One running copy of the Pre-ETS application in a deployment. A deployment may run several at once, and any of them may
 serve a request for any tenant.
@@ -125,6 +121,12 @@ health checks and framework requests designated public, is **tenant-independent*
 
 ## Sessions
 
+**Release**:
+One built version of Pre-ETS; every container of a deployment runs the same release.
+
+**Adjacent release**:
+A release is adjacent to another when it is the one released immediately before or immediately after it.
+
 **User**:
 A person who signs in to Pre-ETS through their tenant's identity provider. Every user belongs to exactly one tenant.
 _Avoid_: Account
@@ -191,8 +193,9 @@ or missing session is not one admission accepts.
 _Avoid_: Login, auth session, visit
 
 **Session store**:
-The store, shared by every container of a deployment, that holds each session's record: its user, tenant, deadline and
-warning lead. A container keeps no session of its own between requests.
+The store, shared by every container of a deployment, and by the deployments of adjacent releases running side by side
+during a deployment or a rollback, that holds each session's record: its user, tenant, deadline and warning lead. A
+container keeps no session of its own between requests.
 _Avoid_: Session cache
 
 **Shared clock**:

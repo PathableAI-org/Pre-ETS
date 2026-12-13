@@ -23,9 +23,11 @@ following hold:
 - a session established on one release is honored by an adjacent release;
 - a callback that reaches an adjacent release of the one that began its sign-in transaction ends as it would on
   that release;
-- no release honors a session, or completes a sign-in transaction, from state it does not recognize.
+- no release honors a session, or completes a sign-in transaction, from state it does not recognize, and none ends
+  that state.
 
-This contract does not require compatibility between releases further apart than adjacent ones.
+These rules bind every pair of adjacent releases, including the first release built to this contract and the release
+before it. This contract does not require compatibility between releases further apart than adjacent ones.
 
 Other requirements define the session contents needed by their behavior; this contract does not define a
 general-purpose application-value representation or capacity policy.
@@ -67,6 +69,12 @@ to the previous one, must not sign users out or break a sign-in in progress.
   adjacent releases side by side against one session store, and also requires a deployed-environment check of a real
   deployment and rollback. The cross-release check is durable, because a regression signs everyone out on the next
   deployment and shows only then.
+- Decision: Maintainer decisions on 2026-12-13, answering the requirements review of this amendment
+  ([#714](https://github.com/PathableAI-org/Pre-ETS/issues/714)): a release that does not recognize a session's or
+  sign-in transaction's state treats a protected request as unauthenticated and denies the callback with a Login
+  action, and leaves the state intact so that a later deployment can still honor it (AC8). The session store is shared
+  by the deployments of adjacent releases running side by side. AC6 to AC8 bind the first release built to this
+  contract and the release before it, with no transition exception.
 
 ## Acceptance criteria
 
@@ -82,8 +90,11 @@ to the previous one, must not sign users out or break a sign-in in progress.
    renewal, logout and expiration as on the release that established it.
 7. A callback that reaches an adjacent release of the one that began its sign-in transaction ends with the same
    outcome, established, denied or unavailable, as it would end with on that release.
-8. No release honors a session, or completes a sign-in transaction, from session or sign-in transaction state that it
-   does not recognize.
+8. When a release does not recognize the state of a request's session or of a callback's sign-in transaction, all of
+   the following hold:
+   - a request to a protected resource in that session is unauthenticated;
+   - the callback is denied and offers a Login action;
+   - the release leaves that state as it found it.
 
 ## Open questions
 
@@ -103,7 +114,9 @@ honored by the other and that a sign-in transaction begun on each completes when
 cross-release check is durable: its consumer is every later change to how sessions or sign-in transactions are stored.
 A deployed-environment check of a real deployment and a real rollback, with synthetic test users of a synthetic
 tenant, must also show sessions and sign-ins in progress
-continuing. Limit: the local check covers only the two releases it runs.
+continuing. Application evidence must also show that a release presented with session or sign-in transaction state it
+does not recognize answers a protected request as unauthenticated, denies the callback with a Login action, and leaves
+that state unchanged. Limit: the local check covers only the two releases and the unrecognized forms of state it runs.
 Same-process or test-owned maps do not establish cross-instance consistency. Additional application-value
 contents require their own requirements and evidence; no general-purpose serialization or capacity claim
 is established here.
