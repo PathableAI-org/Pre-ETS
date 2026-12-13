@@ -1,6 +1,8 @@
 # Verification harness
 
-The rules the lead, the verifier, the UX reviewer and a procedure checker follow to observe a task's head. The profile
+The rules the lead, the verifier, the UX reviewer and a procedure checker follow to observe a task's head, and the
+telemetry conventions and data classes that every telemetry contract, the instrumentation that implements it and the
+reviewers who judge it follow. The profile
 names this file as `docs.verification-harness` and `docs.evidence-channels`. It holds every rule the observers need;
 where it links a spec, a requirement or a setup file, read that section when the step that needs it comes up.
 
@@ -226,12 +228,13 @@ When the check step includes BDD tags, the lead brings up the services (`pre-ets
 ## Troubleshooting
 
 - Browser telemetry missing while server telemetry arrives: the page exports straight to the collector, so the collector
-  must accept the CORS preflight from the application origin. Check it from a shell; expect `204` with
-  `Access-Control-Allow-Origin: http://127.0.0.1:3000`:
+  must accept the CORS preflight from the observer's tenant origin. The local `otel-lgtm` receiver allows every
+  `http://*` origin. Check it from a shell with the verifier's origin, or the UX reviewer's; expect `204` with
+  `Access-Control-Allow-Origin: http://springfield.localhost:3000`:
 
   ```sh
   curl -si -X OPTIONS http://127.0.0.1:4318/v1/traces \
-    -H 'Origin: http://127.0.0.1:3000' \
+    -H 'Origin: http://springfield.localhost:3000' \
     -H 'Access-Control-Request-Method: POST' \
     -H 'Access-Control-Request-Headers: content-type'
   ```
