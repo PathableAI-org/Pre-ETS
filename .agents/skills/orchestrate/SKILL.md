@@ -55,39 +55,70 @@ writes a git note or posts a record, note or finding on GitHub. You answer each 
 
 ## Stop points
 
-Stop and wait at:
+Stop for the person only when their answer could change what ships and you cannot stand behind one answer: at one of
+the shared skill's reasons to ask, or at a stop that stays, below. Stop as soon as the stop is known, not after the
+reviews finish. At a stop of any kind, send the person the open findings or question, your options and your
+recommendation, and wait. Work that does not depend on the answer may go on meanwhile.
 
-- The pull request is ready for review. A person reviews and approves every pull request, and merges it or asks you
+### Reasons to ask
+
+The shared skill's Reasons to ask (in its `SKILL.md`, under Stop points) are the only reasons to stop for a choice you
+would otherwise make yourself, each logged under its category there. Pre-ETS adds none and removes none.
+
+### Stops that stay
+
+Stop and wait, too, at each of these. The category in parentheses is the shared skill's Question log category you log
+it under:
+
+- The pull request is ready for review (`merge-approval`). A person reviews and approves every pull request, and merges it or asks you
   to. The person's approval is the only gate.
-- The [task file](task-file.md) needs the person's confirmation: once at intake, when you wrote or drafted any of it,
+- The [task file](task-file.md) needs the person's confirmation (`scope`): once at intake, when you wrote or drafted any of it,
   and again, before starting roles, when a round or the `required` list shows it needs scope, a claim or a plan-held item it lacks. A file filled word for word from
   its issue or task source does not stop.
-- The counted files are estimated above about 20. Propose a split.
+- The counted files are estimated above about 20 (`size`). Propose a split.
 - A round ends with a code, security, architecture, UX or verification finding open as blocking in round three or
-  later, whether new or carried. Rounds on the fix of findings Copilot raised after the push are counted apart: the first
+  later, whether new or carried (`review-round-three`). Rounds on the fix of findings Copilot raised after the push are counted apart: the first
   review round on that fix is round one of a new count. A UX or verification finding counts its rounds from the
   first round, in its count, in which the observer that raised it ran, which is its round one. Scope findings are advisory: they never hold the push by severity or trigger this
   stop, but you answer each one. Send the open findings and your options.
-- A blocking finding whose fix needs a design trade-off, or that sets two documented guarantees against each other.
+- A blocking finding whose fix needs a design trade-off, or that sets two documented guarantees against each other
+  (`design-trade-off`).
   Stop when it first appears, with options, instead of trying fixes round by round. This stop, a correction and a
   delivery-scope or requirement discovery apply in every count.
+- The implementer reports a conflict between a test, fixture, claim or protected item and the task, and settling it
+  would change the confirmed definition (`definition-conflict`).
 - A correction under the [corrections table](../../../docs/engineering/git-workflow.md#corrections), or a
-  delivery-scope or requirement discovery.
+  delivery-scope or requirement discovery (`profile`), even when it also leaves a criterion unable to hold.
 - A check that still fails after the implementer worked on it at the ceiling of
-  [the ladder](models-and-effort.md#the-ladder) and you took it back. Send your check report and what you tried.
-- A subagent that failed or hit a usage limit twice running.
-- A forbidden-data finding.
+  [the ladder](models-and-effort.md#the-ladder) and you took it back (`ladder`). Send your check report and what you tried.
+- A subagent that failed or hit a usage limit twice running, or replied twice running without its `core:` line
+  (`subagent`).
+- A forbidden-data finding (`profile`).
+
+A correction, a delivery-scope or requirement discovery and a forbidden-data finding have no category in the shared
+skill, so the profile names them under `stop-points` and you log them as `profile`. A lead never decides one of them
+itself.
 
 [Recording and changing risk](../../../docs/engineering/git-workflow.md#recording-and-changing-risk) owns raising a
 risk value, or a floor that rises between rounds. A delivery-scope or requirement discovery and a correction stay stops.
 
-Approval reaches you as the person's message or an approving review on the pull request. Merge only when a person
+Approval reaches you as the person's message or an approving review on the pull request. When you ask for it, list
+the Evidence section's `Decided without asking` entries, and handle and log a decision the person reverses as the
+shared skill's `merging.md` Approval says. Merge only when a person
 asked you to, after approving the current head, as [Merge timing](../../../docs/engineering/git-workflow.md#merge-timing)
 allows, and never enable auto-merge.
 
 At a stop, or when blocked or a subagent failed or hit a usage limit, send a push notification: one line leading with
 what to act on. One that waits on the person ends with the open decisions: each question put to the person and not
 yet answered.
+
+### Decided without asking
+
+Decide every other choice yourself, as the shared skill's Decided without asking (in its `SKILL.md`, under Stop
+points) says, with its categories, and record each one in the Evidence section as
+[pull-request.md](pull-request.md#evidence-section) sets. Log every stop on that section's `Stops for the person`
+line, as it sets. The line between asking and deciding moves only through a change to the shared skill; a lead never
+moves it on its own.
 
 ## Start
 
@@ -146,7 +177,7 @@ yet answered.
      When its `required` list gains a role, run that role on the whole diff.
 
    Repeat steps 2 and 3 until [the loop is clean](review.md#clean-loop). At a stop point, send the person the open
-   findings and your options.
+   findings, your options and your recommendation.
 
 4. **Push.** Only when the loop is clean: bring the [pull request body](pull-request.md#pull-request-body) current,
    push, and open or update one pull request ready for review, not draft.
