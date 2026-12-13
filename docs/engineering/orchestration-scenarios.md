@@ -14,7 +14,9 @@ memory:
 - `.agents/skills/orchestrate/` (every file);
 - `.agents/agent-rules.md`;
 - `.agents/orchestration.yml`, `.agents/verification-harness.md` and `.agents/roles/` (every addendum);
-- `.claude/agents/` (every definition).
+- `.claude/agents/` (every definition);
+- the `pathable-engineering` plugin's `skills/orchestrate/` files (every file) at the version the session synced, which
+  the Pre-ETS skill links as the shared skill: the highest version under `~/.claude/plugins/cache/*/pathable-engineering/`.
 
 For each scenario, give the answer the files give, and quote the sentence or sentences that decide it, each with its
 file and heading. Then check each whole quote: write it on one line to a file in your scratchpad through a quoted heredoc

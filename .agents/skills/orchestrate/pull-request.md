@@ -103,8 +103,9 @@ Decided without asking:
   evidence, with the person's answer or `decided without asking`, or `none`. `New dependencies:` names each package
   added, why, and the person's answer or `decided without asking`, or `none`.
 - `Lead edits:` names each small lead edit, or `none`. `Stops for the person:` logs each stop as `category: question →
-  answer, changed what shipped: yes or no`, with the categories [Question log](SKILL.md#question-log) sets, or `none`.
+  answer, changed what shipped: yes or no`, with the shared skill's Question log categories and those [Stops that stay](SKILL.md#stops-that-stay) gives, or
+  `none`.
 - The `Decided without asking` table has one row per choice you decided, as
-  [Decided without asking](SKILL.md#decided-without-asking) sets: category, decision, reason and how to reverse it.
+  [Decided without asking](SKILL.md#decided-without-asking) says: category, decision, reason and how to reverse it.
   With none, write `Decided without asking: none` in place of the table. It does not replace **Decisions for the
   reviewer**: an item that is both appears in both.
