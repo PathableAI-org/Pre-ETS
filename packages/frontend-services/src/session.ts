@@ -250,6 +250,9 @@ export class SessionService extends Context.Service<SessionService, {
       Effect.gen(function*() {
         const store = yield* SessionStore
 
+        // Span `SessionService.establish`. `preets.outcome`: `established`, `unavailable`. Attributes: `preets.tenant.alias`,
+        // `preets.session.idle_timeout_minutes`, `preets.session.warning_lead_minutes`, and, once the record is stored,
+        // `preets.session.deadline_ms` and `session.id` (the record's opaque telemetry UUID, never the reference).
         const establish = Effect.fn("SessionService.establish")(function*(input: EstablishSessionInput) {
           yield* annotatePolicy(input.policy)
           yield* Effect.annotateCurrentSpan("preets.tenant.alias", input.tenantAlias)
@@ -301,6 +304,10 @@ export class SessionService extends Context.Service<SessionService, {
           )
         }, annotateFailure)
 
+        // Span `SessionService.invalidate`. `preets.outcome`: `removed`, `missing`, `rejected_late`, `no_reference`,
+        // `unavailable`. `rejected_late` is a cutoff logout that reached the store after `notAfter` and deleted nothing;
+        // `no_reference` means no well-formed reference, so no store call was made. `preets.session.logout_cutoff_ms`
+        // is set when the caller supplied a cutoff.
         const invalidate = Effect.fn("SessionService.invalidate")(function*(
           input: Parameters<SessionService["Service"]["invalidate"]>[0]
         ) {
@@ -319,6 +326,9 @@ export class SessionService extends Context.Service<SessionService, {
           return outcome === "expired" ? invalidationExpired : noUsableSession
         }, annotateFailure)
 
+        // Span `SessionService.read`. `preets.outcome`: `current`, `expired`, `missing`, `no_reference`, `unavailable`.
+        // When a record was decoded it carries `preets.session.deadline_ms`, `preets.session.revision`,
+        // `preets.session.warning_lead_minutes` and `session.id`.
         const read = Effect.fn("SessionService.read")(function*(input: { readonly reference?: string | undefined }) {
           const reference = decodeSessionReference(input.reference)
           if (Option.isNone(reference)) {
@@ -331,6 +341,8 @@ export class SessionService extends Context.Service<SessionService, {
           return yield* exposeOutcome(outcome, "current")
         }, annotateFailure)
 
+        // Span `SessionService.readForTenant`. `preets.outcome`: `current`, `no_session`, `tenant_mismatch`, `unavailable`.
+        // Carries `preets.tenant.alias`; the child `SessionService.read` span carries the record facts.
         const readForTenant = Effect.fn("SessionService.readForTenant")(function*(input: ReadSessionForTenantInput) {
           yield* Effect.annotateCurrentSpan("preets.tenant.alias", input.tenantAlias)
           const session = yield* read({ reference: input.reference })
@@ -343,6 +355,11 @@ export class SessionService extends Context.Service<SessionService, {
           return session
         }, annotateFailure)
 
+        // Span `SessionService.refreshForTenant`. `preets.outcome`: `renewed`, `unchanged`, `expired`, `missing`,
+        // `no_reference`, `tenant_mismatch`, `unavailable`. `renewed` means a qualifying activity wrote a new deadline;
+        // `unchanged` means an excluded activity left the record as stored. Attributes: `preets.session.activity` (the
+        // activity literal), `preets.session.activity_class` (`qualifying` or `excluded`), `preets.tenant.alias`, the
+        // policy minutes a qualifying refresh adopts, and the record facts listed for `read`.
         const refreshForTenant = Effect.fn("SessionService.refreshForTenant")(function*(
           input: RefreshSessionForTenantInput
         ) {

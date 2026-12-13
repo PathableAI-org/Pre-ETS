@@ -125,7 +125,10 @@ const privately = (response: NextResponse): NextResponse => {
 
 const fromHost = (respond: () => Promise<NextResponse>) => Effect.promise(respond).pipe(Effect.map(privately))
 
-/** Records the gate's decision on the `protectRequest` span (docs/session-state.md#verification-signals). */
+/**
+ * Records the gate's decision as `preets.outcome` on the `protectRequest` span: `admitted`, `redirected_login`,
+ * `denied_unauthenticated`, `denied_forbidden`, `unavailable` or `tenant_failure`.
+ */
 const decided = (outcome: string, response: Effect.Effect<NextResponse>) =>
   annotateOutcome(outcome).pipe(Effect.andThen(response))
 
@@ -184,7 +187,16 @@ const respondToSession = (
   return decided("redirected_login", Effect.succeed(privately(login)))
 }
 
-/** One store operation: renewal for a deliberate request, otherwise a read. The request tenant is resolved first. */
+/**
+ * One store operation: renewal for a deliberate request, otherwise a read. The request tenant is resolved first.
+ * Span attributes: `preets.protection.entry` (`document`, `application`), `preets.protection.renewal`
+ * (`deliberate-page-request`, `none`), `preets.protection.server_action` (`fetch` when the request carries
+ * `next-action`, `document` for a Server Action candidate sent as a navigation without it, `none` otherwise),
+ * `preets.protection.denial_cause` (only with `denied_unauthenticated` on a Server Action candidate: `expired` when
+ * the descendant `SessionService.read` returned the record past its deadline, `unknown` otherwise) and
+ * `preets.tenant.alias`. A denied request never reaches its handler, so activity after expiry or logout shows only on
+ * this span and its session-service descendants; an excluded request reports renewal `none`.
+ */
 const protectRequest = Effect.fn("protectRequest")(
   function*(_responses: ProtectionResponses, request: NextRequest, classified: ProtectedRequest) {
     yield* Effect.annotateCurrentSpan({

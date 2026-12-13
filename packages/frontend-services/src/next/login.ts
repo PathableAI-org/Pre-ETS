@@ -24,6 +24,9 @@ const prepareAuthentication = Effect.fn("prepareAuthentication")(
     const now = yield* Clock.currentTimeMillis
     const response = redirect(prepared.destination)
     const redirectUri = new URL(prepared.destination).searchParams.get("redirect_uri")
+    // The correlation cookie is the browser's only handle on the stored attempt: a 32-byte opaque base64url value,
+    // host-only, HttpOnly, SameSite=Lax, scoped to `/auth/callback` and aligned to the attempt lifetime. State, nonce,
+    // the PKCE verifier, credentials, tokens and identity claims never enter it.
     // The cookie returns on the provider's redirect, so the callback URI's scheme decides `Secure`.
     response.cookies.set(
       CORRELATION_COOKIE,

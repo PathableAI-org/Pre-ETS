@@ -12,7 +12,9 @@ const shadowedGlobals =
 
 /**
  * Error messages are human-readable text. Branch on a tag, a reason, or another structured field instead.
- * See docs/engineering/effect-guidance.md#errors-and-identifiers.
+ * Message text changes without notice and a library may reword or wrap it, so classification matches structure:
+ * a `_tag`, a `reason._tag`, or a schema issue's `_tag`. If the needed structure is missing, change the error or its
+ * boundary so it carries it.
  */
 const messageText = "[property.name='message']"
 

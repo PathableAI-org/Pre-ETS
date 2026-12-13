@@ -14,7 +14,7 @@ permissions:
 env:
   CI: "true"
   HUSKY: "0"
-  # CI mode (docs/observability.md#operating-modes): telemetry off. No collector runs here and
+  # CI mode: telemetry off. No collector runs here and
   # no scenario observes telemetry, so every application and test process starts with no OpenTelemetry SDK.
   OTEL_SDK_DISABLED: "true"
 

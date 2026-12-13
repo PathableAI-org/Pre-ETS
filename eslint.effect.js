@@ -2,7 +2,9 @@
  * Effect conventions. The root eslint.config.js spreads `effectConventions` and merges `effectRestrictedSyntax` into
  * its single `no-restricted-syntax` entry, so every workspace inherits them. The selectors only match Effect class
  * factories and error shapes, so non-Effect code is unaffected.
- * See docs/engineering/effect-guidance.md#errors-and-identifiers for the rationale.
+ * Identifiers are the bare class name, so a package rename cannot leave stale prefixes and `catchTag("X")` reads the
+ * same as the class. Errors are discriminated on `_tag`, never `instanceof`, because Next.js/Turbopack can evaluate a
+ * module once per chunk and leave two copies of a class in one process.
  */
 
 /**

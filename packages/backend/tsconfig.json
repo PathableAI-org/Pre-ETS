@@ -6,6 +6,7 @@
       {
         "name": "@effect/language-service",
         "ignoreEffectWarningsInTscExitCode": true,
+        // Same rules as packages/domain/tsconfig.json, whose comment gives the reasons.
         "diagnosticSeverity": {
           "catchAllToMapError": "error",
           "effectFnIife": "error",

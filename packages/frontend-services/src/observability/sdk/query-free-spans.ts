@@ -55,8 +55,8 @@ const queryFreeSpan = (span: ReadableSpan): ReadableSpan => {
 /**
  * Hands each ended span to `delegate` without request query strings, so no instrumentation exports a query value:
  * `url.query` is dropped, and the query is cut from URL attributes and from the span name (Next's fetch spans name
- * the full URL). Paths and route templates stay. Query values are forbidden data under the verification telemetry
- * conventions (docs/observability.md).
+ * the full URL). Paths and route templates stay. Query values may carry tokens or identifiers, so no exported span
+ * carries one.
  */
 export class QueryFreeSpanProcessor implements SpanProcessor {
   constructor(private readonly delegate: SpanProcessor) {}

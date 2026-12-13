@@ -95,7 +95,7 @@ export const startProductionRuntime = (): Promise<void> => {
   /**
    * The first SIGTERM or SIGINT disposes the runtime, which flushes pending telemetry, and then exits with code 0.
    * This handler is the only one when the host leaves signals to the application (`NEXT_MANUAL_SIG_HANDLE=true`, set
-   * by the frontend `start` script); otherwise Next exits first (docs/observability.md).
+   * by the frontend `start` script); otherwise Next exits first, without disposing the runtime or flushing telemetry.
    */
   const onSignal = () => {
     if (fatal || shuttingDown) return

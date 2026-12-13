@@ -56,7 +56,7 @@ const emptyResponse = (status: number) =>
 const snapshotResponse = (snapshot: SessionCoordinationSnapshot) =>
   NextResponse.json(snapshot, { headers: { "cache-control": PRIVATE_NO_STORE } })
 
-/** Records the handler outcome on its span (docs/session-state.md#verification-signals), then responds. */
+/** Records `ok` or `unauthenticated` as `preets.outcome` on the handler's span, then responds. */
 const respond = (outcome: "ok" | "unauthenticated", response: NextResponse) =>
   annotateOutcome(outcome).pipe(Effect.as(response))
 
@@ -143,6 +143,12 @@ const currentSession = Effect.fnUntraced(function*(request: NextRequest) {
   return Option.some({ reference, session })
 })
 
+/*
+ * Spans `sessionActivity`, `sessionStatus` and `logout`. `preets.outcome`: `ok`, `unauthenticated` (through
+ * `respond`), and from `failureResponse`: `tag_mismatch`, `cross_origin`, `unsupported_content_type`, `invalid_body`,
+ * `rejected_late` (logout only), `tenant_mismatch`, `unavailable` and `tenant_failure`. `preets.tenant.alias` is set
+ * once the tenant resolved; the session-service child span carries the session facts.
+ */
 const sessionActivity = Effect.fn("sessionActivity")(function*(request: NextRequest) {
   const body = yield* decodeActivityBody(yield* readJsonBody(request))
   const tenant = yield* requestTenant(request)
@@ -211,6 +217,9 @@ const ACTION_OUTCOME = {
   SessionChanged: "session_changed"
 } as const satisfies Record<AuthorizedSessionAction["_tag"], string>
 
+// Span `authorizeSessionAction`. `preets.outcome`: `authorized`, `session_changed`, `no_session`, `tenant_mismatch`,
+// `unavailable`, `tenant_failure`. Carries `preets.tenant.alias`. A request the gate denied has no such span, because
+// the action never runs.
 const authorizeAction = Effect.fn("authorizeSessionAction")(
   function*(input: AuthorizeSessionActionInput) {
     const tenant = yield* resolveRequestTenant(input.host)
