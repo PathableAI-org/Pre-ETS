@@ -9,25 +9,25 @@ serves:
 
 ## Description
 
-An operator starting or running a container, and whatever routes traffic to it, rely on the container taking traffic
-only while its session store can answer. A container whose session store cannot answer when it starts fails its start
-and never takes traffic, and an operator can tell that the session store is why. While a container runs, whatever
+An operator starting or running a container, and whatever routes traffic to it, rely on a container reporting that it
+cannot serve while its session store cannot answer. A container whose session store cannot answer when it starts fails that start
+and takes no traffic from it, and an operator can tell that the session store is why. While a container runs, whatever
 routes traffic can tell a container that cannot serve because its session store cannot answer from one that is ready.
-Once the session store answers again, a running container that could not reach it is ready again without a restart.
-An answer that cannot be read counts as no answer.
+Once the session store answers again, a running container whose session store could not answer is ready again
+without a restart. An answer that cannot be read counts as no answer.
 
 ## Rationale
 
 Every request in a session depends on the session store, and while it cannot answer, a container answers protected
 requests and logouts with an error under [PREETS-SESSION-006](../../requirements/session/PREETS-SESSION-006.md). A
-container that takes traffic in that state fails every such request it is sent, though another container that can
-reach the store might have served it. Whatever routes traffic can send requests to a container that can still reach
-the store only if it can tell the two apart. A container that stays not ready after the session store recovers turns
+container that takes traffic in that state fails every such request it is sent, though another container whose
+store can answer might have served it. Whatever routes traffic can send requests to a container whose store can still
+answer only if it can tell the two apart. A container that stays not ready after the session store recovers turns
 a short store outage into one that lasts until someone restarts it.
 
-PREETS-OPS-010, proposed in [#772](https://github.com/PathableAI-org/Pre-ETS/pull/772), lets an operator tell from the process's own output which service
-made a start fail; this expectation adds that a start with no session store fails, so that container never takes
-traffic. [PREETS-OPS-008](../diagnosis/PREETS-OPS-008.md) lets an operator tell, for each failed request, that the
+[PREETS-OPS-010](../diagnosis/PREETS-OPS-010.md) lets an operator tell from the process's own output which service
+made a start fail; this expectation adds that a start with no session store fails, so that container takes no
+traffic from it. [PREETS-OPS-008](../diagnosis/PREETS-OPS-008.md) lets an operator tell, for each failed request, that the
 session store did not answer; this expectation adds what a running container reports before requests are sent to it,
 and leaves that diagnostic as it is.
 
@@ -53,12 +53,12 @@ and leaves that diagnostic as it is.
 
 ## Acceptance criteria
 
-1. A container whose session store cannot answer when it starts fails its start and never takes traffic, and an
-   operator can tell that the session store is why.
+1. A container whose session store cannot answer when it starts fails that start and takes no traffic from it, and
+   an operator can tell that the session store is why.
 2. While a container runs, whatever routes traffic can tell a container that cannot serve because its session store
    cannot answer from one that is ready.
-3. Once the session store answers again, a running container that could not reach it is ready again without a
-   restart.
+3. Once the session store answers again, a running container whose session store could not answer is ready
+   again without a restart.
 
 ## Verification Plan
 
