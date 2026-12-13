@@ -154,6 +154,21 @@ scenario pass when the rule was not meant to change: fix the guidance.
   the new head. It logs a `merge-approval` stop whose answer changed what shipped, naming the reversed entry's
   category, such as `merge-approval: reversed wording entry`.
 
+## Pull request text
+
+### S-31 Child issue of a spec
+
+- **Situation:** the lead delivers a child issue of a spec issue in one pull request.
+- **Question:** how does the pull request body refer to the issue?
+- **Expected answer:** it closes the issue with `Closes #<n>`, never `Contributes to`.
+
+### S-32 Delivery issue covered by several pull requests
+
+- **Situation:** the lead's pull request contributes to a delivery issue that is not a child of a spec issue, and
+  whose completion evidence covers more than one pull request.
+- **Question:** how does the pull request body refer to the issue?
+- **Expected answer:** it says `Contributes to #<n>`, and does not close the issue.
+
 ## Round steps
 
 ### S-11 Build and commit
