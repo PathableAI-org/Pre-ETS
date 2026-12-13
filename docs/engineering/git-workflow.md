@@ -205,8 +205,9 @@ Pull request bodies use the templates in `.github/PULL_REQUEST_TEMPLATE/`. A pul
 issue with `Contributes to #N`, and uses `Closes #N` only when its completion evidence satisfies that issue. A child
 issue of a spec issue, a parent issue split into children that are each delivered by one pull request, is satisfied by
 that pull request, so the pull request says `Closes #N`. A delivery issue whose completion evidence covers more than
-one pull request keeps `Contributes to #N` in each of them, and so does an issue whose completion evidence includes a
-release, which closes only once released. No pull request closes an issue merely by existing.
+one pull request keeps `Contributes to #N` in each of them. An issue whose completion evidence includes a release, a
+child issue of a spec issue included, keeps `Contributes to #N` too, since it closes only once released. No pull
+request closes an issue merely by existing.
 
 ### Decisions for the reviewer
 
