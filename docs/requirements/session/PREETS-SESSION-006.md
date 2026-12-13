@@ -21,7 +21,7 @@ A session and a sign-in in progress continue across a deployment or a rollback b
 following hold:
 
 - a session last written on one release, when it was established or renewed, is honored by an adjacent release
-  under the adjacent release's own rules;
+  under the adjacent release's own rules, applied as they would be to a session it wrote itself;
 - a callback that reaches an adjacent release of the one that began its sign-in transaction is judged by the release
   it reaches, as if that release had begun the transaction;
 - no release honors a session, or completes a sign-in transaction, from unrecognized state, and none changes that
@@ -96,7 +96,9 @@ to the previous one, must not sign users out or break a sign-in in progress.
     The release before it may not meet AC8, so AC8 evidence on a rollback to it is an accepted gap.
   - A rollback replaces a release with the release it had itself replaced. A forward deployment that skips releases
     makes the two releases adjacent, so a rollback from it must keep the newer release's sessions.
-  - A carried deadline stands unless the adjacent release's own rules end the session sooner.
+  - A carried deadline stands unless the adjacent release's own rules end the session sooner. Those rules apply to a
+    carried session as they would to a session the adjacent release wrote itself, so a rule that ends sessions only
+    because another release wrote them breaks AC6.
   - A protected request in a session with unrecognized state is answered as for a missing session record.
   - An ended session, on any release, is honored by no release afterwards. Unrecognized state is the form a release
     does not accept, including one it cannot parse; a release must accept every form an adjacent release writes.
@@ -119,8 +121,9 @@ to the previous one, must not sign users out or break a sign-in in progress.
    callback is answered with HTTP 500 and offers to sign in again; it does not report a successful sign-in.
 6. A session last written on one release, when it was established or renewed, is honored by an adjacent release with
    the same user and tenant, deadline and warning lead, under the adjacent release's own rules for renewal, logout and
-   expiration. The carried deadline stands until a renewal moves it, unless those rules end the session sooner. An
-   ended session, on any release, is honored by no release afterwards.
+   expiration, applied as they would be to a session it wrote itself. The carried deadline stands until a renewal moves
+   it, unless those rules end the session sooner. An ended session, on any release, is honored by no release
+   afterwards.
 7. A callback that reaches an adjacent release of the one that began its sign-in transaction is judged by the release
    it reaches, from the transaction's state, as if that release had begun the transaction.
 8. When the session store returns unrecognized state for a request's session, all of the following hold:
@@ -136,8 +139,6 @@ to the previous one, must not sign users out or break a sign-in in progress.
 
 - The boundary between a reply that is not a store answer at all (AC4 and AC5) and a record in a form the release does
   not accept (AC8) has no glossary term; whether to name one is open.
-- Which of an adjacent release's rules may end a carried session before its deadline under AC6: only rules that
-  accepted requirements set, or any rule the release adopts.
 - Whether the session store shared by the deployments of adjacent releases is an approved design constraint, or only
   the background to the glossary definition.
 - Whether a logout, or a callback that establishes a new session, ends an unrecognized record that a browser presents

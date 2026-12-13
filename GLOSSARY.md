@@ -201,9 +201,9 @@ admission accepts.
 _Avoid_: Login, auth session, visit
 
 **Session store**:
-The store, shared by every container of a deployment, and by the deployments of adjacent releases, whether they run side
-by side or one after the other, that holds each session's record, its user, tenant, deadline and warning lead, and
-each sign-in transaction. A container keeps no session of its own between requests.
+The store, shared by every container of a deployment, and by the deployments of adjacent releases in the same
+environment, whether they run side by side or one after the other, that holds each session's record (its user, tenant,
+deadline and warning lead) and each sign-in transaction. A container keeps no session of its own between requests.
 _Avoid_: Session cache
 
 **Shared clock**:
