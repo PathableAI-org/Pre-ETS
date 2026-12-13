@@ -21,8 +21,11 @@ A session and a sign-in in progress continue across a deployment or a rollback b
 following hold:
 
 - a session established on one release is honored by an adjacent release;
-- a sign-in transaction begun on one release completes when its callback reaches an adjacent release;
+- a callback that reaches an adjacent release of the one that began its sign-in transaction ends as it would on
+  that release;
 - no release honors a session, or completes a sign-in transaction, from state it does not recognize.
+
+This contract does not require compatibility between releases further apart than adjacent ones.
 
 Other requirements define the session contents needed by their behavior; this contract does not define a
 general-purpose application-value representation or capacity policy.
@@ -77,7 +80,8 @@ to the previous one, must not sign users out or break a sign-in in progress.
    callback is answered with HTTP 500 and offers to sign in again; it does not report a successful sign-in.
 6. A session established on one release is honored by an adjacent release with the same user and tenant, deadline,
    renewal, logout and expiration as on the release that established it.
-7. A sign-in transaction begun on one release completes when its callback reaches an adjacent release.
+7. A callback that reaches an adjacent release of the one that began its sign-in transaction ends with the same
+   outcome, established, denied or unavailable, as it would end with on that release.
 8. No release honors a session, or completes a sign-in transaction, from session or sign-in transaction state that it
    does not recognize.
 
@@ -97,7 +101,8 @@ for protected requests and for logout, and that no such request is admitted.
 Two adjacent releases running side by side against one session store must show that a session established on each is
 honored by the other and that a sign-in transaction begun on each completes when its callback reaches the other. This
 cross-release check is durable: its consumer is every later change to how sessions or sign-in transactions are stored.
-A deployed-environment check of a real deployment and a real rollback must also show sessions and sign-ins in progress
+A deployed-environment check of a real deployment and a real rollback, with synthetic test users of a synthetic
+tenant, must also show sessions and sign-ins in progress
 continuing. Limit: the local check covers only the two releases it runs.
 Same-process or test-owned maps do not establish cross-instance consistency. Additional application-value
 contents require their own requirements and evidence; no general-purpose serialization or capacity claim
