@@ -121,6 +121,19 @@ health checks and framework requests designated public, is **tenant-independent*
 
 ## Sessions
 
+**Release**:
+One built version of Pre-ETS; every container of a deployment runs the same release.
+
+**Adjacent release**:
+Two releases are adjacent in an environment when the newer one was deployed there to replace the older one.
+
+**Rollback**:
+A deployment that replaces a release with the release it had itself replaced.
+
+**Unrecognized state**:
+A session or sign-in transaction record that the session store returned in a form that the release reading it does not
+accept, including one it cannot parse.
+
 **User**:
 A person who signs in to Pre-ETS through their tenant's identity provider. Every user belongs to exactly one tenant.
 _Avoid_: Account
@@ -182,13 +195,15 @@ The public page a logout ends on, whether it ended a valid session or found none
 
 **Session**:
 The application session one user holds after sign-in, bound to that user and to the tenant they signed in through. A
-session is valid while the session store holds its record with a deadline still ahead on the shared clock; an ended
-or missing session is not one admission accepts.
+session is valid while the session store holds a record of it that is not unrecognized state and whose deadline is
+still ahead on the shared clock; an ended or missing session, or one whose record is unrecognized state, is not one
+admission accepts.
 _Avoid_: Login, auth session, visit
 
 **Session store**:
-The store, shared by every container of a deployment, that holds each session's record: its user, tenant, deadline and
-warning lead. A container keeps no session of its own between requests.
+The store, shared by every container of a deployment, and by the deployments of adjacent releases in the same
+environment, whether they run side by side or one after the other, that holds each session's record (its user, tenant,
+deadline and warning lead) and each sign-in transaction. A container keeps no session of its own between requests.
 _Avoid_: Session cache
 
 **Shared clock**:
