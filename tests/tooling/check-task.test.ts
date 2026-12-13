@@ -6,6 +6,7 @@ import { join } from "node:path"
 import { describe, it } from "node:test"
 
 import {
+  chainsOf,
   changedPaths,
   checkLinks,
   checkTask,
@@ -16,11 +17,10 @@ import {
   passed,
   pathsNeedingApproval,
   readTree,
-  runChecks,
   runStaged,
   selectChecks,
-  shellOutcome,
-  stageChecks,
+  shellOutcomeAsync,
+  type StagedCheck,
   treeChanges
 } from "../../scripts/task-checks.ts"
 import { sampleRepo } from "./support.ts"
@@ -29,6 +29,8 @@ const packages: readonly PackageInfo[] = [
   { dir: "domain", name: "@x/domain", scripts: ["test", "build"] },
   { dir: "frontend", name: "@x/frontend", scripts: ["test:unit", "test:integration", "test:integration:outage"] }
 ]
+
+const trueCheck = { command: "true", keys: [], stage: 3 } as const
 
 const select = (changed: readonly string[], extras: readonly string[] = []) =>
   selectChecks({ changed, existing: changed, extras, packages })
@@ -94,7 +96,11 @@ const withDirectory = async (use: (dir: string) => Promise<void> | void): Promis
   }
 }
 
-const check = (name: string, command: string) => ({ name, run: () => shellOutcome(process.cwd(), command) })
+const check = (name: string, command: string): StagedCheck => ({
+  check: { name, run: () => shellOutcomeAsync(process.cwd(), command) },
+  keys: [],
+  stage: 1
+})
 
 const dprintOutput = [
   "\u001b[0m\u001b[1m\u001b[31mfrom\u001b[0m /repo/scripts/zz.ts:",
@@ -232,9 +238,9 @@ void describe("identifying lines", () => {
 })
 
 void describe("running checks", () => {
-  void it("runs every check after a failure, writes each output file, and fails", async () => {
+  void it("runs every check of the same stage after a failure, writes each output file, and fails", async () => {
     await withDirectory(async (dir) => {
-      const results = await runChecks([check("bad", "echo broken; exit 1"), check("good", "echo fine")], dir)
+      const { results } = await runStaged([check("bad", "echo broken; exit 1"), check("good", "echo fine")], dir)
       assert.deepEqual(results.map((result) => result.code), [1, 0])
       assert.match(readFileSync(results[1]?.file ?? "", "utf8"), /fine/)
       const report = { approval: [], changed: [], notRun: [], results, tree: [] }
@@ -245,18 +251,27 @@ void describe("running checks", () => {
 
   void it("combines stdout and stderr in one output", async () => {
     await withDirectory(async (dir) => {
-      const [result] = await runChecks([check("extra", "echo out; echo err >&2")], dir)
+      const [result] = (await runStaged([check("extra", "echo out; echo err >&2")], dir)).results
       assert.match(result?.output ?? "", /out/)
       assert.match(result?.output ?? "", /err/)
     })
+  })
+
+  void it("shellOutcomeAsync captures stderr in its output", async () => {
+    const outcome = await shellOutcomeAsync(process.cwd(), "echo err-marker >&2")
+    assert.match(outcome.output, /err-marker/)
   })
 
   void it("reports a check that changes a tracked file and fails", async () => {
     const repo = sampleRepo()
     try {
       const before = readTree(repo.dir)
-      const results = await runChecks(
-        [{ name: "edit", run: () => shellOutcome(repo.dir, "echo changed >> src/app.ts") }],
+      const { results } = await runStaged(
+        [{
+          check: { name: "edit", run: () => shellOutcomeAsync(repo.dir, "echo changed >> src/app.ts") },
+          keys: [],
+          stage: 1
+        }],
         mkdtempSync(join(tmpdir(), "check-task-out-"))
       )
       const changed = treeChanges(before, readTree(repo.dir))
@@ -373,7 +388,7 @@ void describe("historic specification links", () => {
       repo.commit("docs", { ...files, ...extra })
       repo.commit("rename", { "docs/a.md": "# Renamed\n" })
       for (const path of changed) writeFileSync(join(repo.dir, path), `${readFileSync(join(repo.dir, path), "utf8")}\n`)
-      return await checkTask({ base: "HEAD~1", cwd: repo.dir, extras: [], out }, ["true"])
+      return await checkTask({ base: "HEAD~1", cwd: repo.dir, extras: [], out }, [trueCheck])
     } finally {
       repo.remove()
       rmSync(out, { force: true, recursive: true })
@@ -467,7 +482,7 @@ void describe("checkTask", () => {
     try {
       const { ok, report } = await checkTask(
         { base: "main", cwd: repo.dir, extras: ["echo extra-marker"], out },
-        ["exit 1", "true"]
+        [{ command: "exit 1", keys: [], stage: 3 }, trueCheck]
       )
       assert.equal(ok, false)
       assert.match(report, /- exit 1: failed \(exit 1\)/)
@@ -533,7 +548,7 @@ void describe("approval notice", () => {
     const out = mkdtempSync(join(tmpdir(), "check-task-out-"))
     try {
       repo.commit("config", { "tsconfig.json": "{}\n" })
-      const { ok, report } = await checkTask({ base: "main", cwd: repo.dir, extras: [], out }, ["true"])
+      const { ok, report } = await checkTask({ base: "main", cwd: repo.dir, extras: [], out }, [trueCheck])
       assert.equal(ok, true)
       assert.match(report, /^Needs a person's approval: tsconfig\.json \(configures a check\)$/m)
     } finally {
@@ -553,6 +568,11 @@ const fake = (name: string, log: string[], code = 0) => ({
   }
 })
 
+const stagedFrom = (
+  specs: ReturnType<typeof specsFor>,
+  make: (name: string) => StagedCheck["check"]
+): readonly StagedCheck[] => specs.map((spec) => ({ check: make(spec.name), keys: spec.keys, stage: spec.stage }))
+
 const specsFor = (changed: readonly string[], extras: readonly string[] = []) =>
   selectChecks({ changed, existing: changed, extras, packages }).checks
 
@@ -569,7 +589,7 @@ void describe("staged run", () => {
     void it(`puts every selected check of a ${title} change in exactly one stage, in stage order`, async () => {
       const specs = specsFor(changed, extras)
       const ran: string[] = []
-      const staged = stageChecks(specs, specs.map((spec) => fake(spec.name, ran)))
+      const staged = stagedFrom(specs, (name) => fake(name, ran))
       assert.equal(staged.length, specs.length)
       const run = await withDirectoryResult((dir) => runStaged(staged, dir))
       assert.deepEqual([...ran].sort(), specs.map((spec) => spec.name).sort())
@@ -583,14 +603,53 @@ void describe("staged run", () => {
 
   void it("puts extras last and in the tests stage even when they look like standing checks", () => {
     const specs = specsFor(["docs/a.md"], ["pnpm lint"])
-    const staged = stageChecks(specs, specs.map((spec) => fake(spec.name, [])))
+    const staged = stagedFrom(specs, (name) => fake(name, []))
     assert.equal(staged.at(-1)?.stage, 3)
+  })
+
+  const mixed = specsFor(
+    ["docs/a.md", "scripts/a.ts", "packages/domain/a.ts", "packages/frontend/a.ts", ".agents/a.md"],
+    ["echo extra"]
+  )
+  const dprintName = mixed.find((spec) => spec.name.startsWith("pnpm exec dprint check"))?.name ?? "missing"
+
+  void it("places every check in its stage", () => {
+    const expected: Readonly<Record<string, number>> = {
+      [dprintName]: 1,
+      "echo extra": 3,
+      [linkCheckName]: 1,
+      "pnpm --filter @x/domain run test": 3,
+      "pnpm --filter @x/frontend run test:integration": 3,
+      "pnpm --filter @x/frontend run test:unit": 3,
+      "pnpm build": 2,
+      "pnpm check:changes": 2,
+      "pnpm check:health": 2,
+      "pnpm check:unused": 2,
+      "pnpm format:check": 1,
+      "pnpm lint": 1,
+      "pnpm test:tooling": 3,
+      "pnpm typecheck": 1
+    }
+    assert.deepEqual(Object.fromEntries(mixed.map((spec) => [spec.name, spec.stage])), expected)
+  })
+
+  void it("chains the checks of each stage by shared output", () => {
+    const staged = stagedFrom(mixed, (name) => fake(name, []))
+    const chains = (stage: number) =>
+      chainsOf(staged.filter((item) => item.stage === stage)).map((chain) => chain.map((item) => item.check.name))
+    assert.deepEqual(chains(2), [["pnpm build", "pnpm check:unused", "pnpm check:health", "pnpm check:changes"]])
+    const one = chains(1)
+    assert.equal(one.length, 4)
+    assert.ok(one.some((chain) => chain.join() === "pnpm typecheck,pnpm lint"))
+    for (const alone of ["pnpm format:check", dprintName, linkCheckName]) {
+      assert.ok(one.some((chain) => chain.length === 1 && chain[0] === alone))
+    }
   })
 
   void it("starts no later stage after a failed check and reports each later check as not run", async () => {
     const specs = specsFor(["scripts/a.ts"], ["echo extra"])
     const ran: string[] = []
-    const staged = stageChecks(specs, specs.map((spec) => fake(spec.name, ran, spec.name === "pnpm lint" ? 1 : 0)))
+    const staged = stagedFrom(specs, (name) => fake(name, ran, name === "pnpm lint" ? 1 : 0))
     const run = await withDirectoryResult((dir) => runStaged(staged, dir))
     assert.deepEqual([...ran].sort(), ["pnpm format:check", "pnpm lint", "pnpm typecheck"])
     assert.deepEqual(run.notRun.map((entry) => entry.name), [
@@ -619,19 +678,19 @@ void describe("staged run", () => {
         resolve("timeout")
       }, 5000).unref()
     )
-    const checks = specs.map((spec) => ({
-      name: spec.name,
+    const checks = stagedFrom(specs, (name) => ({
+      name,
       run: async () => {
-        log.push(`${spec.name} start`)
-        if (spec.name === "pnpm typecheck") {
+        log.push(`${name} start`)
+        if (name === "pnpm typecheck") {
           log.push(`typecheck gate ${await Promise.race([gate.then(() => "open"), timeout])}`)
         }
-        if (spec.name === "pnpm format:check") open()
-        log.push(`${spec.name} end`)
+        if (name === "pnpm format:check") open()
+        log.push(`${name} end`)
         return pass
       }
     }))
-    await withDirectoryResult((dir) => runStaged(stageChecks(specs, checks), dir))
+    await withDirectoryResult((dir) => runStaged(checks, dir))
     const stageOne = log.filter((line) => /typecheck|lint|format/.test(line))
     assert.deepEqual(stageOne, [
       "pnpm typecheck start",
@@ -674,12 +733,12 @@ void describe("fix round", () => {
 
   void it("carries the full pass's tooling test forward on a Markdown-only change", async () => {
     await setup(async (repo, out, full) => {
-      const first = await checkTask(options(repo.dir, out), ["true"])
+      const first = await checkTask(options(repo.dir, out), [trueCheck])
       assert.equal(first.ok, true)
       assert.match(first.report, /^Pass: full$/m)
       assert.match(first.report, /- pnpm test:tooling: passed/)
       repo.commit("fix", { "docs/a.md": "# A\n" })
-      const round = await checkTask(options(repo.dir, out, full), ["true"])
+      const round = await checkTask(options(repo.dir, out, full), [trueCheck])
       assert.equal(round.ok, true)
       assert.match(round.report, new RegExp(`^Pass: fix round since ${full.slice(0, 12)}$`, "m"))
       assert.doesNotMatch(round.report, /- pnpm test:tooling: /)
@@ -690,31 +749,31 @@ void describe("fix round", () => {
 
   void it("is refused with no record", async () => {
     await setup(async (repo, out, full) => {
-      await assert.rejects(checkTask(options(repo.dir, out, full), ["true"]), /run a full pass/)
+      await assert.rejects(checkTask(options(repo.dir, out, full), [trueCheck]), /run a full pass/)
     })
   })
 
   void it("is refused when the full pass failed", async () => {
     await setup(async (repo, out, full) => {
-      assert.equal((await checkTask(options(repo.dir, out), ["exit 1"])).ok, false)
-      await assert.rejects(checkTask(options(repo.dir, out, full), ["true"]), /run a full pass/)
+      assert.equal((await checkTask(options(repo.dir, out), [{ command: "exit 1", keys: [], stage: 3 }])).ok, false)
+      await assert.rejects(checkTask(options(repo.dir, out, full), [trueCheck]), /run a full pass/)
     })
   })
 
   void it("is refused after the merge base changes", async () => {
     await setup(async (repo, out, full) => {
-      await checkTask(options(repo.dir, out), ["true"])
+      await checkTask(options(repo.dir, out), [trueCheck])
       repo.git("checkout", "--quiet", "main")
       repo.commit("main moves", { "other.txt": "x\n" })
       repo.git("checkout", "--quiet", "-")
       repo.git("merge", "--quiet", "--no-edit", "main")
-      await assert.rejects(checkTask(options(repo.dir, out, full), ["true"]), /merge base.*run a full pass/)
+      await assert.rejects(checkTask(options(repo.dir, out, full), [trueCheck]), /merge base.*run a full pass/)
     })
   })
 
   void it("is refused when the stage definition fingerprint differs", async () => {
     await setup(async (repo, out, full) => {
-      await checkTask(options(repo.dir, out), ["true"])
+      await checkTask(options(repo.dir, out), [trueCheck])
       const file = join(
         repo.git("rev-parse", "--absolute-git-dir"),
         "check-task",
@@ -722,7 +781,7 @@ void describe("fix round", () => {
       )
       const record = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>
       writeFileSync(file, JSON.stringify({ ...record, fingerprint: "other" }))
-      await assert.rejects(checkTask(options(repo.dir, out, full), ["true"]), /definition changed.*run a full pass/)
+      await assert.rejects(checkTask(options(repo.dir, out, full), [trueCheck]), /definition changed.*run a full pass/)
     })
   })
 })

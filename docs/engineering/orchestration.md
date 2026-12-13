@@ -144,9 +144,7 @@ The lead runs on a more expensive setting than the implementer starts on, as
 subagents. Smaller models do well on work whose scope is clear and less well on work that is ambiguous, so the lead
 first makes the work clear, then delegates it. The independence that mattered is the checks being chosen and run mechanically, so
 the context that wrote the code never chooses or judges them. `pnpm check:task` does that, so the lead runs it and saves a
-subagent run per pass. It runs the checks in stages from fast to slow and stops after a failed stage, and a fix round
-runs only the checks chosen for the fix diff, carrying the rest forward from the last full pass, as the skill's
-[Check step](../../.agents/skills/orchestrate/build.md#check-step) sets. The implementer is not an independent check, so it gets the full decided task; the checker, which
+subagent run per pass, run as the skill's [Check step](../../.agents/skills/orchestrate/build.md#check-step) sets. The implementer is not an independent check, so it gets the full decided task; the checker, which
 runs a procedure, gets only the procedure request. A task whose changes are prose only has nothing to gain from a
 brief as long as the prose, so the lead writes it. The skill's
 [What you keep](../../.agents/skills/orchestrate/build.md#what-you-keep) states what the lead keeps and when it writes

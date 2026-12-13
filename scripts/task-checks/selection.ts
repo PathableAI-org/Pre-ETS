@@ -7,18 +7,23 @@
  * `test:unit` and `test:integration` scripts, in that order, through `pnpm --filter`. When a `.md` path changed: the
  * link check. Last, each `--extra` command in the order given.
  *
- * The selection says only what runs and in what order. How it runs is `stages.ts`: three fixed stages (formatting,
- * lint and typecheck; build and the Fallow checks; tests and extras), concurrent only where checks share no output,
- * and no later stage after a failed one. A fix round (`--since`) feeds this same selection the paths changed since a
- * recorded full pass instead of since the merge base.
+ * Each check carries its `stage` (1 static: formatting, links, lint, typecheck; 2 build: build and the Fallow checks;
+ * 3 tests: tooling, package tests and each `--extra`) and its output `keys`: the outputs it writes or reads. Checks of
+ * a stage that share a key run one after another in selection order; `exclusive` shares with every key. Typecheck,
+ * lint and the Fallow checks read what `pnpm build` writes (package `dist/*.d.ts`, the frontend's `.next/types`),
+ * so they carry `package-build`; the Fallow checks also share `fallow-cache`. `stages.ts` names the stages and groups
+ * checks into chains; `run.ts` runs the stages. A fix round (`--since`) feeds this same selection the paths changed
+ * since a recorded full pass instead of since the merge base.
  */
+import type { StageNumber } from "./stages.ts"
 
 /** A check to run: a shell command, or the in-process link check when `command` is undefined. */
 export interface CheckSpec {
   readonly command: string | undefined
-  /** True for an `--extra` command, which the stages treat as unknown and exclusive. */
-  readonly extra?: true
+  /** The outputs the check writes or reads; checks of a stage sharing a key do not run together. */
+  readonly keys: readonly string[]
   readonly name: string
+  readonly stage: StageNumber
 }
 
 export interface NotRun {
@@ -45,31 +50,49 @@ export interface SelectionInput {
   readonly extras: readonly string[]
   readonly packages: readonly PackageInfo[]
   /** The commands that always run; defaults to `standingChecks`. */
-  readonly standing?: readonly string[] | undefined
+  readonly standing?: readonly StandingCheck[] | undefined
+}
+
+/** A check that always runs: its command, stage and output keys. */
+export interface StandingCheck {
+  readonly command: string
+  readonly keys: readonly string[]
+  readonly stage: StageNumber
 }
 
 export const linkCheckName = "links: changed Markdown and the files linking to it"
 
-export const standingChecks: readonly string[] = [
-  "pnpm typecheck",
-  "pnpm build",
-  "pnpm lint",
-  "pnpm format:check",
-  "pnpm check:unused",
-  "pnpm check:health",
-  "pnpm check:changes"
+const exclusive = "exclusive"
+const packageBuild = "package-build"
+const fallowCache = "fallow-cache"
+
+export const standingChecks: readonly StandingCheck[] = [
+  { command: "pnpm typecheck", keys: [packageBuild], stage: 1 },
+  { command: "pnpm build", keys: [packageBuild], stage: 2 },
+  { command: "pnpm lint", keys: [packageBuild], stage: 1 },
+  { command: "pnpm format:check", keys: [], stage: 1 },
+  { command: "pnpm check:unused", keys: [packageBuild, fallowCache], stage: 2 },
+  { command: "pnpm check:health", keys: [packageBuild, fallowCache], stage: 2 },
+  { command: "pnpm check:changes", keys: [packageBuild, fallowCache], stage: 2 }
 ]
 
 const underAny = (paths: readonly string[], prefixes: readonly string[]): boolean =>
   paths.some((path) => prefixes.some((prefix) => path.startsWith(prefix)))
 
-const shellCheck = (command: string): CheckSpec => ({ command, name: command })
+const shellCheck = (command: string, stage: StageNumber, keys: readonly string[]): CheckSpec => ({
+  command,
+  keys,
+  name: command,
+  stage
+})
 
 const quote = (path: string): string => `'${path.replaceAll("'", "'\\''")}'`
 
 const formatCheck = (input: SelectionInput): readonly CheckSpec[] => {
   const files = input.existing.filter((path) => underAny([path], [".agents/", ".claude/"]))
-  return files.length === 0 ? [] : [shellCheck(`pnpm exec dprint check --allow-no-files ${files.map(quote).join(" ")}`)]
+  return files.length === 0
+    ? []
+    : [shellCheck(`pnpm exec dprint check --allow-no-files ${files.map(quote).join(" ")}`, 1, [])]
 }
 
 const testScripts = ["test", "test:unit", "test:integration"]
@@ -77,7 +100,7 @@ const testScripts = ["test", "test:unit", "test:integration"]
 const moduleChecks = (input: SelectionInput): readonly CheckSpec[] =>
   input.packages.filter((info) => underAny(input.changed, [`packages/${info.dir}/`])).flatMap((info) =>
     testScripts.filter((script) => info.scripts.includes(script)).map((script) =>
-      shellCheck(`pnpm --filter ${info.name} run ${script}`)
+      shellCheck(`pnpm --filter ${info.name} run ${script}`, 3, [packageBuild])
     )
   )
 
@@ -108,19 +131,22 @@ export const selectChecks = (input: SelectionInput): Selection => {
   const format = formatCheck(input)
   const modules = moduleChecks(input)
   return combine([
-    { checks: (input.standing ?? standingChecks).map(shellCheck), notRun: [] },
+    {
+      checks: (input.standing ?? standingChecks).map(({ command, keys, stage }) => shellCheck(command, stage, keys)),
+      notRun: []
+    },
     conditional(format.length > 0, format, dprintNotRun),
     conditional(
       underAny(input.changed, ["scripts/", "tests/tooling/"]),
-      [shellCheck("pnpm test:tooling")],
+      [shellCheck("pnpm test:tooling", 3, [])],
       toolingNotRun
     ),
     conditional(modules.length > 0, modules, modulesNotRun),
     conditional(
       input.changed.some((path) => path.endsWith(".md")),
-      [{ command: undefined, name: linkCheckName }],
+      [{ command: undefined, keys: [], name: linkCheckName, stage: 1 }],
       linksNotRun
     ),
-    { checks: input.extras.map((command): CheckSpec => ({ ...shellCheck(command), extra: true })), notRun: [] }
+    { checks: input.extras.map((command) => shellCheck(command, 3, [exclusive])), notRun: [] }
   ])
 }

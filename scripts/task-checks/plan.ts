@@ -3,6 +3,7 @@ import { existsSync } from "node:fs"
 import { join } from "node:path"
 
 import type { CheckSpec } from "./selection.ts"
+import type { StagedCheck } from "./stages.ts"
 
 import { checkLinks } from "./links.ts"
 import { type Check, shellOutcomeAsync } from "./run.ts"
@@ -36,8 +37,12 @@ export const buildChecks = (
   specs: readonly CheckSpec[],
   changed: readonly string[],
   markdown: readonly string[]
-): readonly Check[] =>
-  specs.map(({ command, name }) => ({
-    name,
-    run: () => command === undefined ? linkOutcome(cwd, changed, markdown) : shellOutcomeAsync(cwd, command)
+): readonly StagedCheck[] =>
+  specs.map(({ command, keys, name, stage }) => ({
+    check: {
+      name,
+      run: () => command === undefined ? linkOutcome(cwd, changed, markdown) : shellOutcomeAsync(cwd, command)
+    },
+    keys,
+    stage
   }))

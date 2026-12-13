@@ -1,5 +1,5 @@
 /** Runs the selected checks, each into its own output file, and formats the report. */
-import { spawn, spawnSync } from "node:child_process"
+import { spawn } from "node:child_process"
 import { writeFileSync } from "node:fs"
 import { join } from "node:path"
 
@@ -31,12 +31,6 @@ export interface Outcome {
   /** Links in unchanged historic specification files that no longer resolve; they do not fail the check. */
   readonly historicLinks?: readonly string[]
   readonly output: string
-}
-
-/** Runs a command through the shell with stdout and stderr combined. */
-export const shellOutcome = (cwd: string, command: string): Outcome => {
-  const result = spawnSync(`(${command}) 2>&1`, { cwd, encoding: "utf8", maxBuffer: 256 * 1024 * 1024, shell: true })
-  return { code: result.status ?? 1, output: result.stdout }
 }
 
 /** Runs a command through the shell without blocking, with stdout and stderr combined. */
@@ -75,13 +69,6 @@ const execute = async (check: Check, index: number, outDir: string, stage?: Stag
     output: outcome.output,
     stage
   }
-}
-
-/** Runs every check in order, even after a failure, writing each one's full output under `outDir`. */
-export const runChecks = async (checks: readonly Check[], outDir: string): Promise<readonly CheckResult[]> => {
-  const results: CheckResult[] = []
-  for (const [index, check] of checks.entries()) results.push(await execute(check, index, outDir))
-  return results
 }
 
 const earlierStageFailed = "an earlier stage failed"

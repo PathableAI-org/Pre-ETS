@@ -1,7 +1,7 @@
 /**
  * Task checks: chooses the checks a change needs, runs them in three fixed stages and reports. `checkTask` does the
  * work; the `check:task` package script runs it (scripts/check-task.ts). The modules under `scripts/task-checks/` are
- * its parts: `selection.ts` chooses, `stages.ts` places each check in a stage and says which may run together,
+ * its parts: `selection.ts` chooses, `stages.ts` names the stages and says which checks of a stage may run together,
  * `run.ts` runs the stages (every check of a stage runs; a failed stage stops the later ones, which are reported as
  * not run) and `full-pass.ts` records a passing full pass for the fix-round form.
  */
@@ -23,8 +23,7 @@ import {
 } from "./task-checks/full-pass.ts"
 import { buildChecks, existingPaths } from "./task-checks/plan.ts"
 import { formatReport, passed, runStaged } from "./task-checks/run.ts"
-import { selectChecks, standingChecks } from "./task-checks/selection.ts"
-import { stageChecks } from "./task-checks/stages.ts"
+import { selectChecks, type StandingCheck, standingChecks } from "./task-checks/selection.ts"
 
 export interface TaskCheckOptions {
   readonly base: string
@@ -76,7 +75,7 @@ const scopeOf = ({ base, cwd, since }: TaskCheckOptions): Scope => {
  */
 export const checkTask = async (
   options: TaskCheckOptions,
-  standing: readonly string[] = standingChecks
+  standing: readonly StandingCheck[] = standingChecks
 ): Promise<TaskCheckResult> => {
   const { cwd, extras, out } = options
   const { changed, fork, pass, record, since } = scopeOf(options)
@@ -89,8 +88,8 @@ export const checkTask = async (
   })
   const before = readTree(cwd)
   const treeBefore = record === undefined ? workingTree(cwd) : undefined
-  const checks = buildChecks(cwd, selection.checks, changed, markdownFiles(cwd))
-  const run = await runStaged(stageChecks(selection.checks, checks), outputDirectory(out))
+  const staged = buildChecks(cwd, selection.checks, changed, markdownFiles(cwd))
+  const run = await runStaged(staged, outputDirectory(out))
   const ran = selection.checks.map((spec) => spec.name)
   const report = {
     approval: pathsNeedingApproval(changed),
@@ -113,6 +112,6 @@ export const checkTask = async (
 export { pathsNeedingApproval } from "./task-checks/approval.ts"
 export { changedPaths, markdownFiles, readTree, treeChanges } from "./task-checks/changes.ts"
 export { checkLinks } from "./task-checks/links.ts"
-export { formatReport, passed, runChecks, runStaged, shellOutcome } from "./task-checks/run.ts"
-export { linkCheckName, type PackageInfo, selectChecks } from "./task-checks/selection.ts"
-export { stageChecks } from "./task-checks/stages.ts"
+export { formatReport, passed, runStaged, shellOutcomeAsync } from "./task-checks/run.ts"
+export { linkCheckName, type PackageInfo, selectChecks, type StandingCheck } from "./task-checks/selection.ts"
+export { chainsOf, type StagedCheck } from "./task-checks/stages.ts"
