@@ -201,12 +201,12 @@ validation. Keep machine-local configuration and credentials out of commits.
 
 Do not commit generated output, coverage, build directories, tool reports, critique transcripts, or temporary probes.
 
-Pull request bodies use the templates in `.github/PULL_REQUEST_TEMPLATE/`. A pull request for a child issue of a spec
-issue (an issue whose native sub-issues are its children) closes the child with `Closes #N`. Any other pull request
-that contributes to a delivery issue associates it with `Contributes to #N`, and uses `Closes #N` only when its
-completion evidence satisfies that issue. So a delivery issue whose completion evidence covers more than one pull
-request keeps `Contributes to #N` in each of them, and an issue for a consumer need, which closes only once released,
-is never closed by its pull request. No pull request closes an issue merely by existing.
+Pull request bodies use the templates in `.github/PULL_REQUEST_TEMPLATE/`. A pull request associates its delivery
+issue with `Contributes to #N`, and uses `Closes #N` only when its completion evidence satisfies that issue. A child
+issue of a spec issue, a parent issue split into children that are each delivered by one pull request, is satisfied by
+that pull request, so the pull request says `Closes #N`. A delivery issue whose completion evidence covers more than
+one pull request keeps `Contributes to #N` in each of them, and so does an issue whose completion evidence includes a
+release, which closes only once released. No pull request closes an issue merely by existing.
 
 ### Decisions for the reviewer
 
