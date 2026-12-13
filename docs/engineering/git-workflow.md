@@ -168,16 +168,13 @@ the same approval.
 ## Merge timing
 
 An agent merges a pull request only when a person has approved it and explicitly asked for the merge. Passing checks
-and Copilot comments do not approve a pull request. The person approves a head with an approving review on it, or,
-where GitHub refuses an approving review because they opened the pull request under their own account, a review or
-comment whose whole body is `approve <head SHA>`; a review on an older head does not approve the current one. An
-approval given in answer to a request that stated it approves enqueueing that head is the ask to merge. One session
-asks for it once and never re-posts an unanswered request, as the orchestrate skill's
-[Approval](../../.agents/skills/orchestrate/SKILL.md#approval) says. `main` merges through GitHub's merge queue: merging adds the pull
+and Copilot comments do not approve a pull request. The orchestrate skill's
+[Approval](../../.agents/skills/orchestrate/SKILL.md#approval) says what approves a head, how the person is asked, and
+when an approval is also the ask to merge. `main` merges through GitHub's merge queue: merging adds the pull
 request to the queue, which squash-merges it once `CI result` passes on the merge group. An agent enqueues it with exactly
 `gh api -X PUT repos/PathableAI-org/Pre-ETS/pulls/<number>/merge-async -f merge_action=merge_queue`; what the settings
 and hook allow, deny or prompt for is in [Claude Code guardrails](../../README.md#claude-code-guardrails). The request
-takes no head SHA, so check immediately before it that the pull request's head on GitHub is the approved head. See
+takes no head SHA, so check immediately before it that the pull request's head on GitHub is the head the approval covers. See
 [Working without GraphQL](working-without-graphql.md) for the result route. `gh pr merge --squash` also enqueues it
 where GraphQL works.
 

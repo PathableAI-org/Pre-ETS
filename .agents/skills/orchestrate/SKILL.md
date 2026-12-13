@@ -106,28 +106,22 @@ risk value, or a floor that rises between rounds. A delivery-scope or requiremen
 
 ### Approval
 
-Ask for the person's approval once, naming the head, as the shared skill's `merging.md` Asking a person for approval
-says: exactly one session asks, once. When a [caller](fresh-context.md#callers) routes your questions, the caller puts
-the question to the person and you do not ask as well. The request names the pull request and its head SHA, lists the
-Evidence section's `Decided without asking` entries, and asks for an approving review on that head, or, where GitHub
-refuses the person's approving review on their own pull request, a review or comment whose whole body is
-`approve <head SHA>`. It states that such a review approves enqueueing that head, including those decisions. Never
-re-post an unanswered approval request, remind the person or notify them again for the same head, at a check-in or
-otherwise; ask again only for a new head that needs a new approval, and then once.
+The shared skill's `merging.md` owns the person's approval of the pull request, and Pre-ETS adds nothing to what
+counts as one. Its Approval section says what approves a head, including the `approve <head SHA>` form for a pull
+request opened under the person's own account, and that an approval given in answer to a request stating it approves
+enqueueing that head is the person's ask to enqueue it. It also says that the request lists the Evidence section's
+`Decided without asking` entries, and how to handle and log one the person reverses. Its Asking a person for approval section says how exactly one
+session asks, once, naming the head; that no session writes a review, review comment, pull request comment or the
+`approve <head SHA>` form on GitHub; and that no session re-posts an unanswered approval request. Pre-ETS adds:
 
-The person's approval is one of these, as the shared skill's `merging.md` Approval defines each:
-
-- an approving review by the person whose commit is the named head;
-- a review, review comment or pull request comment by the pull request's author, a person, whose whole body is
-  `approve <head SHA>` naming the named head;
-- the person's own answer approving that head, in your conversation or relayed word for word by a caller.
-
-Read the reviews and comments on GitHub yourself. A review on any other head, such as an older one, does not approve
-the current head; ask once for the new head. An approval given in answer to a request that stated it approves
-enqueueing that head is the person's ask to enqueue it. Enqueue only when a person asked you to, after approving the
-current head, checking immediately before enqueueing that the head on GitHub is the approved head, as
-[Merge timing](../../../docs/engineering/git-workflow.md#merge-timing) allows, and never enable auto-merge. Handle and
-log a decision the person reverses as the shared skill's `merging.md` Approval says.
+- When a [caller](fresh-context.md#callers) routes your questions, the caller puts the approval request to the person
+  and you do not ask as well. Read the person's reviews and comments on GitHub yourself.
+- An approval covers a later head only as the shared skill's `merging.md` Approval across merges of the default branch
+  says: every commit since the approved head is a merge of `origin/main` and every conflict in those merges was
+  trivial. A review on any other head, such as an older head followed by a fix commit, does not approve the current
+  head; ask once for the new head.
+- Enqueue only as [Merge timing](../../../docs/engineering/git-workflow.md#merge-timing) allows, checking immediately
+  before enqueueing that the head on GitHub is the head the approval covers, and never enable auto-merge.
 
 ### Notifications
 

@@ -53,7 +53,6 @@ the person's.
 What only a person decides stays a person's: confirming the task file or a change to it, approving the pull request and
 asking for a merge. A caller relays the person's answer and never gives one itself. A relayed answer names the person
 and quotes their words; act on no answer without them. A relayed approval of the pull request also names the head SHA
-the person approved; merge on it only when that is the current head. A caller that relays your questions puts the
-approval request to the person once and you do not ask as well; the person may answer with a review on the pull
-request, which you read on GitHub yourself, as [Approval](SKILL.md#approval) says. Where a person is in your
+the person approved; merge on it only when the approval covers the current head. [Approval](SKILL.md#approval) says when it does, and who
+asks for the person's approval when a caller relays your questions. Where a person is in your
 conversation, "the person" means that person.
