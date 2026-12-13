@@ -32,9 +32,10 @@ it. Between containers of adjacent releases, AC6 to AC8 apply in place of the fi
 store that gives no answer, or that returns a reply that is not a store answer at all, cannot answer under AC4 and AC5;
 a record it returns that is unrecognized state falls under AC8. A release that does not accept a form an adjacent
 release writes breaks AC6 or AC7. This contract does not require compatibility between releases further apart than
-adjacent ones. A deployment of a release that is not adjacent to the release it replaces need not keep sessions or
-sign-ins in progress and may sign users out, and a session or sign-in transaction last written on a release that is not
-adjacent to the release reading it need not be honored; every other rule of this contract still holds.
+adjacent ones. A deployment of a release that is not adjacent to the release it replaces, which can only be an older
+release other than the one it replaced, need not keep sessions or sign-ins in progress and may sign users out, and a
+session or sign-in transaction last written on a release that is not adjacent to the release reading it need not be
+honored; every other rule of this contract still holds.
 
 Other requirements define the session contents needed by their behavior; this contract does not define a
 general-purpose application-value representation or capacity policy.
@@ -94,6 +95,8 @@ to the previous one, must not sign users out or break a sign-in in progress.
     the session store is shared by the deployments of adjacent releases, side by side or one after the other.
   - AC6 to AC8 bind the first release built to them and the release before it, with no transition exception.
     The release before it may not meet AC8, so AC8 evidence on a rollback to it is an accepted gap.
+  - The first paragraph and AC1 to AC3 now cover containers running the same release; between adjacent releases AC6 to
+    AC8 apply instead.
   - A rollback replaces a release with the release it had itself replaced. A forward deployment that skips releases
     makes the two releases adjacent, so a rollback from it must keep the newer release's sessions.
   - A carried deadline stands unless the adjacent release's own rules end the session sooner. Those rules apply to a
@@ -104,8 +107,8 @@ to the previous one, must not sign users out or break a sign-in in progress.
     does not accept, including one it cannot parse; a release must accept every form an adjacent release writes.
   - A logout, or a callback that establishes a new session, ends an unrecognized session even though the release cannot
     read its tenant. The browser presents that session's identifier on one tenant's origin, so the session ended is the
-    one presented for that tenant. The decision assumes it belongs to that tenant; whether it is ended when it
-    belongs to another tenant's session is an open question.
+    one presented for that tenant. The decision assumes the record belongs to that tenant; whether it is ended when
+    it is another tenant's session is an open question.
 
 ## Acceptance criteria
 
@@ -139,6 +142,7 @@ to the previous one, must not sign users out or break a sign-in in progress.
 
 - The boundary between a reply that is not a store answer at all (AC4 and AC5) and a record in a form the release does
   not accept (AC8) has no glossary term; whether to name one is open.
+- What counts as one environment for adjacency, such as whether staging and production are separate environments.
 - Whether the session store shared by the deployments of adjacent releases is an approved design constraint, or only
   the background to the glossary definition.
 - Whether a logout, or a callback that establishes a new session, ends an unrecognized record that a browser presents
