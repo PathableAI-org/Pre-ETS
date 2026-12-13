@@ -31,10 +31,10 @@ These rules bind every pair of adjacent releases, including the first release bu
 it. Between containers of adjacent releases, AC6 to AC8 apply in place of the first paragraph and AC1 to AC3. A session
 store that gives no answer, or that returns a reply that is not a store answer at all, cannot answer under AC4 and AC5;
 a record it returns that is unrecognized state falls under AC8. A release that does not accept a form an adjacent
-release writes breaks AC6. This contract does not require compatibility between releases further apart than adjacent
-ones. A deployment of a release that is not adjacent to the release it replaces need not keep sessions or sign-ins in
-progress and may sign users out, and a session or sign-in transaction last written on a release that is not adjacent to
-the release reading it need not be honored; every other rule of this contract still holds.
+release writes breaks AC6 or AC7. This contract does not require compatibility between releases further apart than
+adjacent ones. A deployment of a release that is not adjacent to the release it replaces need not keep sessions or
+sign-ins in progress and may sign users out, and a session or sign-in transaction last written on a release that is not
+adjacent to the release reading it need not be honored; every other rule of this contract still holds.
 
 Other requirements define the session contents needed by their behavior; this contract does not define a
 general-purpose application-value representation or capacity policy.
@@ -102,7 +102,8 @@ to the previous one, must not sign users out or break a sign-in in progress.
     does not accept, including one it cannot parse; a release must accept every form an adjacent release writes.
   - A logout, or a callback that establishes a new session, ends an unrecognized session even though the release cannot
     read its tenant. The browser presents that session's identifier on one tenant's origin, so the session ended is the
-    one presented for that tenant, and no other tenant's session is affected.
+    one presented for that tenant. The decision assumes it belongs to that tenant; whether it is ended when it
+    belongs to another tenant's session is an open question.
 
 ## Acceptance criteria
 
@@ -141,6 +142,8 @@ to the previous one, must not sign users out or break a sign-in in progress.
   the background to the glossary definition.
 - Whether a logout, or a callback that establishes a new session, ends an unrecognized record that a browser presents
   on one tenant's origin but that belongs to another tenant's session (PREETS-SESSION-005 AC2, PREETS-SESSION-010 AC6).
+- Whether a denied callback for a sign-in transaction whose state is unrecognized must stop that transaction from ever
+  completing, since AC8 leaves it as found and a later release that accepts its form could complete a replay.
 
 ## Verification Plan
 
