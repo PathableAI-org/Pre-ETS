@@ -263,6 +263,18 @@ _Avoid_: Route, open route, unauthenticated route
 An operation an open page submits to the server to run, such as saving a form. The requirements call it a Server
 Action, after the framework feature that implements it.
 
+**Document entry**:
+A request to a protected resource that is the browser navigating to a page, as when a person opens it in a new tab,
+types its address, refreshes it, goes back or forward, or follows a link that loads a whole page. The session
+admission spec sets which requests count. Every fresh entry that reaches the server is a document entry.
+_Avoid_: Page request, navigation request, page load
+
+**Application request**:
+A request to a protected resource that is not a document entry: an action, or a request a page makes on its own, such
+as a prefetch, a data fetch for in-page navigation, a subresource or a session coordination call. Only a document
+entry starts sign-in.
+_Avoid_: Background request, API request, fetch
+
 **Admission**:
 The step that decides, for a request to a protected resource that tenant resolution has resolved, whether its session
 lets it in. It compares the session's tenant with the request's tenant by tenant alias, never by tenant configuration.
