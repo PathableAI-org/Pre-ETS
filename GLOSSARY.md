@@ -125,12 +125,13 @@ health checks and framework requests designated public, is **tenant-independent*
 One built version of Pre-ETS; every container of a deployment runs the same release.
 
 **Adjacent release**:
-A release is adjacent to another when it was deployed to the same environment immediately before or immediately after
-a deployment of it.
+A release is adjacent to the release it replaces in an environment when it is newer than that release, or when it is
+the release that the replaced release itself replaced there. A rollback is a deployment of a release older than the one
+it replaces.
 
 **Unrecognized state**:
-A session or sign-in transaction record that the session store returned in a form that a release does not accept as
-one it or an adjacent release writes, including one it cannot parse.
+A session or sign-in transaction record that the session store returned in a form that the release reading it does not
+accept as one it or an adjacent release writes, including one it cannot parse.
 
 **User**:
 A person who signs in to Pre-ETS through their tenant's identity provider. Every user belongs to exactly one tenant.
@@ -193,14 +194,14 @@ The public page a logout ends on, whether it ended a valid session or found none
 
 **Session**:
 The application session one user holds after sign-in, bound to that user and to the tenant they signed in through. A
-session is valid while the session store holds its record, in a form the release reading it recognizes, with a
+session is valid while the session store holds its record, in a form the release reading it accepts, with a
 deadline still ahead on the shared clock; an ended, missing or unrecognized session is not one admission accepts.
 _Avoid_: Login, auth session, visit
 
 **Session store**:
 The store, shared by every container of a deployment, and by the deployments of adjacent releases, whether they run side
-by side or one after the other, that holds each session's record: its user, tenant, deadline and warning lead. A
-container keeps no session of its own between requests.
+by side or one after the other, that holds each session's record, its user, tenant, deadline and warning lead, and
+each sign-in transaction. A container keeps no session of its own between requests.
 _Avoid_: Session cache
 
 **Shared clock**:
