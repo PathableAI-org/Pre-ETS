@@ -272,7 +272,7 @@ _Avoid_: Page request, navigation request, page load
 **Application request**:
 A request to a protected resource that is not a document entry: an action, or a request a page makes on its own, such
 as a prefetch, a data fetch for in-page navigation, a subresource or a session coordination call. Only a document
-entry starts sign-in.
+entry is answered with sign-in at admission.
 _Avoid_: Background request, API request, fetch
 
 **Admission**:
