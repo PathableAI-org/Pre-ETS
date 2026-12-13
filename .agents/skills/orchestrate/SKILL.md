@@ -112,16 +112,13 @@ request opened under the person's own account, and that an approval given in ans
 enqueueing that head is the person's ask to enqueue it. It also says that the request lists the Evidence section's
 `Decided without asking` entries, and how to handle and log one the person reverses. Its Asking a person for approval section says how exactly one
 session asks, once, naming the head; that no session writes a review, review comment, pull request comment or the
-`approve <head SHA>` form on GitHub; and that no session re-posts an unanswered approval request. Pre-ETS adds:
+`approve <head SHA>` form on GitHub; and that no session re-posts an unanswered approval request. In Pre-ETS terms:
 
-- When a [caller](fresh-context.md#callers) routes your questions, the caller puts the approval request to the person
-  and you do not ask as well. Read the person's reviews and comments on GitHub yourself.
+- A [caller](fresh-context.md#callers) is the plugin's coordinating session: when one routes your questions, it puts
+  the approval request to the person and you do not ask as well.
 - An approval covers a later head only as the shared skill's `merging.md` Approval across merges of the default branch
-  says: every commit since the approved head is a merge of `origin/main` and every conflict in those merges was
-  trivial. A review on any other head, such as an older head followed by a fix commit, does not approve the current
-  head; ask once for the new head.
-- Enqueue only as [Merge timing](../../../docs/engineering/git-workflow.md#merge-timing) allows, checking immediately
-  before enqueueing that the head on GitHub is the head the approval covers, and never enable auto-merge.
+  says; for any other head, such as an older head followed by a fix commit, ask once for the new head.
+- [Merge timing](../../../docs/engineering/git-workflow.md#merge-timing) gives the exact enqueue command.
 
 ### Notifications
 
