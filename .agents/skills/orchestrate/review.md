@@ -31,7 +31,7 @@ every procedure check passed.
 The verifier does not gate the push: it may report after it, while CI runs, as [Round](SKILL.md#round) step 4 allows,
 and its latest reply gates the hand-off at step 6, the request for the person's approval, instead. That reply passes
 when it is on the pull request's head, or on the verified head that an `evidence-only-commit` follows as
-[Task properties](task-file.md#task-properties) sets, and reports every claim established (with `approved-items: source`, every assigned claim part, or a result its approved limitation covers, as [Verification by risk](../../../docs/engineering/verification-harness.md#verification-by-risk) sets) and every approved telemetry row `present`. Any other result is a blocking verification finding, fixed through
+[Task properties](task-file.md#task-properties) sets, and reports every claim established (with `approved-items: source`, every assigned claim part, or a result its approved limitation covers, as [Process by risk](risk.md#process-by-risk) sets) and every approved telemetry row `present`. Any other result is a blocking verification finding, fixed through
 [Round](SKILL.md#round) steps 1 to 3 and pushed as step 5 sets. A procedure
 checker's failure goes through step 1 like any check failure (fix, the check step, a review round on the fix commits,
 then a fresh procedure checker on the new head once that round leaves no blocking code, security or architecture
@@ -40,7 +40,7 @@ finding open). A fix after a verifier or UX reviewer finding takes, in that orde
 it, re-establishing only what the change since it last observed could affect. The loop is clean only when every scenario of the
 [scenario procedure](verification.md#scenario-procedure) passed too, when it ran. A failed scenario is handled like a failed
 procedure step, as above. A task that changes a rule on purpose changes that scenario's expected answer in
-[`orchestration-scenarios.md`](../../../docs/engineering/orchestration-scenarios.md) in the same pull request; never
+[`scenarios.md`](scenarios.md) in the same pull request; never
 change an expected answer to make a scenario pass when the rule was not meant to change. An advisory fix committed under [Round](SKILL.md#round) step 3 counts as fixed without
 a new round. A blocking finding, fixed or justified, goes back to the reviewer that raised it as that
 step sets, and is closed only when that reviewer reports it closed.

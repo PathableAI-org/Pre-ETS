@@ -14,16 +14,16 @@ relays them to its person.
      A maintainer comment that changes the scope overrides the body; applying one is your wording, so the file then
      needs the person's confirmation.
    - **Part of an issue:** as above, with the person's bounded text, quoted, as In scope.
-   - **A task from a [task source](../../../docs/engineering/git-workflow.md#task-sources):** every key and section
+   - **A task from a [task source](SKILL.md#task-sources):** every key and section
      as the source's table says.
    - **A prose goal:** the person's words, quoted, under the sections they answer.
    - `branch`: the branch handed to you, or a new name as
-     [Branches](../../../docs/engineering/git-workflow.md#branches) sets.
+     [Branches](SKILL.md#branches) sets.
    - `expected-paths`: the paths the task will touch, as globs, looked up yourself from the source and the code; a
      task file that already holds the key keeps it. Then run
      `pnpm classify --paths <expected-paths> --task <task file>` (or `--requirements <IDs>` before the file exists)
      for the predicted `required` list, and estimate the counted files by
-     [Git workflow's size rule](../../../docs/engineering/git-workflow.md#git-and-pull-request-workflow). When the
+     the profile's `size-limit` rule. When the
      key is `none`, run the classifier without `--paths` as [Start](SKILL.md#start) step 5 does, and judge the items
      at step 2 from the requirement IDs and the paths the task will touch.
    - Acceptance criteria: start each criterion that only the pull request body can satisfy with
@@ -32,17 +32,17 @@ relays them to its person.
 2. **List what is missing.** Outcome, In scope, Exclusions and Acceptance criteria are always needed, and
    `requirements` when the work implements requirements. A task with behavior also needs what
    [Claims](task-file.md#claims) lists, judged from the predicted output and from any
-   [content signal](../../../docs/engineering/git-workflow.md#floors-and-the-classifier) it lists under `notPredicted`
+   [content signal](risk.md#floors-and-the-classifier) it lists under `notPredicted`
    that is likely (when unsure, draft the item):
    - a Procedure for any feature, or for tooling that adds or changes what a command or script does;
    - Claims when the predicted list includes the
-     [verifier](../../../docs/engineering/git-workflow.md#required-reviewers);
+     [verifier](risk.md#required-reviewers);
    - Plan-held items the task needs: telemetry rows when a reversibility reason names an observability module or
      telemetry, public signatures when one names exported package types or the architecture reviewer is predicted;
    - User flows when it changes UI, which a predicted UX reviewer marks.
 
    With `approved-items: source`, an item the source lacks is a
-   [correction](../../../docs/engineering/git-workflow.md#corrections): stop and report it.
+   [correction](SKILL.md#corrections): stop and report it.
 3. **Nothing missing, nothing in your words:** set `confirmed: source` and go to step 6. There is no interview and no
    stop.
 4. **Grill for the rest.** Run the `grilling` skill at once: its first round is your question to the person. Seed its
@@ -55,8 +55,8 @@ relays them to its person.
    - new or changed behavior that no accepted requirement covers: the `requirements-author` skill;
    - a feature with no delivery issue: the `delivery-plan` skill on the accepted requirement IDs.
 
-   Intake never stands in for the [requirements](../../../docs/requirements/README.md) or
-   [delivery](../../../docs/delivery/README.md) workflow.
+   Intake never stands in for the [requirements](../../../docs/requirements/README.md) workflow or the
+   `delivery-plan` skill.
 
 5. **Confirm once.** Write the file from the answers, show the person the whole file, and ask for one confirmation.
    When the loop will start in a fresh context, ask in the same message which effort the lead runs at, recommending

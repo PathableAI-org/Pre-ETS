@@ -89,7 +89,7 @@ on the committed head with a clean tree, with exactly these procedure request fi
 
 ```text
 branch: <checked-out branch>
-procedure: the scenario procedure in docs/engineering/orchestration-scenarios.md, every scenario
+procedure: the scenario procedure in .agents/skills/orchestrate/scenarios.md, every scenario
 app: none
 tenant: none
 credentials: none
@@ -97,5 +97,5 @@ credentials: none
 
 This checker is separate from any checker that runs the task file's own Procedure. It brings up no services and no app.
 Check each whole quote in its reply yourself at the head, the same way the
-[scenario procedure](../../../docs/engineering/orchestration-scenarios.md#how-a-checker-answers) does, before
+[scenario procedure](scenarios.md#how-a-checker-answers) does, before
 accepting a passed scenario.

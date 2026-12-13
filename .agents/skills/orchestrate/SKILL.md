@@ -15,14 +15,14 @@ Your argument is one of these:
 
 - a path to a [task file](task-file.md) with `confirmed` set: go to [Start](#start);
 - a path to a task file with `confirmed` empty, an issue number (`#123`) or URL, a
-  [task-source reference](../../../docs/engineering/git-workflow.md#task-sources), or quoted prose: run [intake](intake.md) first;
+  [task-source reference](#task-sources), or quoted prose: run [intake](intake.md) first;
 - nothing: ask whoever started you.
 
 Where these files say "the person", a lead started by a caller with no person in its conversation reports to the
 caller, as [Callers](fresh-context.md#callers) defines. In a fresh context, check that this skill's files and the agent
 types are available; if not, read [fresh-context.md](fresh-context.md).
 
-This skill owns every rule you run by. [Git workflow](../../../docs/engineering/git-workflow.md#risk) owns the risk matrix,
+This skill owns every rule you run by. [risk.md](risk.md) owns the risk matrix,
 the classifier and the required reviewers. Before you start, read [task-file.md](task-file.md). Do not read the
 owning documents whole; follow every other link when its step comes up.
 
@@ -89,7 +89,7 @@ it under:
   delivery-scope or requirement discovery apply in every count.
 - The implementer reports a conflict between a test, fixture, claim or protected item and the task, and settling it
   would change the confirmed definition (`definition-conflict`).
-- A correction under the [corrections table](../../../docs/engineering/git-workflow.md#corrections), or a
+- A correction under the [corrections rules](#corrections), or a
   delivery-scope or requirement discovery (`profile`), even when it also leaves a criterion unable to hold.
 - A check that still fails after the implementer worked on it at the ceiling of
   [the ladder](models-and-effort.md#the-ladder) and you took it back (`ladder`). Send your check report and what you tried.
@@ -101,7 +101,7 @@ A correction, a delivery-scope or requirement discovery and a forbidden-data fin
 skill, so the profile names them under `stop-points` and you log them as `profile`. A lead never decides one of them
 itself.
 
-[Recording and changing risk](../../../docs/engineering/git-workflow.md#recording-and-changing-risk) owns raising a
+[Recording and changing risk](risk.md#recording-and-changing-risk) owns raising a
 risk value, or a floor that rises between rounds. A delivery-scope or requirement discovery and a correction stay stops.
 
 ### Approval
@@ -118,7 +118,7 @@ session asks, once, naming the head; that no session writes a review, review com
   the approval request to the person and you do not ask as well.
 - An approval covers a later head only as the shared skill's `merging.md` Approval across merges of the default branch
   says; for any other head, such as an older head followed by a fix commit, ask once for the new head.
-- [Merge timing](../../../docs/engineering/git-workflow.md#merge-timing) gives the exact enqueue command.
+- [Merge timing](#merge-timing) gives the exact enqueue command.
 
 ### Notifications
 
@@ -140,14 +140,14 @@ moves it on its own.
    changes the loop. Never build on a file whose `confirmed` is empty,
    and never add to it or reword it yourself: when a round shows it needs scope, a claim or a plan-held item it does
    not hold, stop, and the person confirms the change in the file (with `approved-items: source` that is a
-   [correction](../../../docs/engineering/git-workflow.md#corrections) instead). When you resume and the file
+   [correction](#corrections) instead). When you resume and the file
    is gone, restore it from the pull request body, or run intake again when nothing was pushed.
 2. Apply each front-matter key as [Task properties](task-file.md#task-properties) sets it.
-3. Estimate the counted files by [Git workflow's size rule](../../../docs/engineering/git-workflow.md#git-and-pull-request-workflow). Use a stack
+3. Estimate the counted files by the profile's `size-limit` rule. Use a stack
    only with the person's approval.
 4. Resume an existing pull request or branch for the task. Otherwise work on `branch`: check it out when
    `arrival-branch` is `yes`, and create it as
-   [Git workflow's Branches](../../../docs/engineering/git-workflow.md#branches) sets when it is `no`.
+   [Branches](#branches) sets when it is `no`.
 5. Run `pnpm classify --paths <expected-paths> --task <task file>`, adding `--raise` as Round step 2 does, and tell
    the person the predicted roles it lists and that the diff may add more at the first review round; the diff-based
    run each round stays the authority. When `expected-paths` is `none`, run the classifier as Round step 2 does, with
@@ -204,11 +204,85 @@ moves it on its own.
    verifier still running on an older head finishes first, so the head instance stays its own; then start it on the
    new head with that reply as `previous` and its head as `since`, alongside any other observer step 3 requires there.
    Bring the Evidence section's claims, telemetry rows and `Verified SHA:` current each time it reports. Before a series of fix pushes, mark the pull
-   request draft and ready again once, per [Git workflow's Review](../../../docs/engineering/git-workflow.md#review).
+   request draft and ready again once, per [Review](#review).
 6. **Hand off.** When the verifier is required, hand off only once its latest reply passes as
    [Clean loop](review.md#clean-loop) sets for the verifier, and CI has passed on the pull request's head: the verifier gates
    this request for the person's approval, not the push. Ask for the person's approval of the head once, as [Approval](#approval) says, and end
    your turn. They review and merge, or approve the head, which asks you to enqueue it.
    Keep the branch current with `main` meanwhile. Answer each Copilot finding as
-   [Git workflow's Review](../../../docs/engineering/git-workflow.md#review) says, and never pass Copilot's comments to a
+   [Review](#review) says, and never pass Copilot's comments to a
    subagent. If the person asks you to wait for Copilot's review, read [copilot.md](copilot.md); when the pull request has merged, read [wrap-up.md](wrap-up.md).
+
+## Git facts
+
+The Pre-ETS git facts the shared skill reads through the profile's `docs.git-workflow` key, which names this file.
+Where the shared skill's `merging.md` gives a default command, the command here wins.
+
+### Branches
+
+A task run through the loop branches from current `origin/main` as `<type>/<short-slug>`, using its Conventional Commit
+type. Do not put the GitHub issue number in the branch name; name the issue in the pull request title and body. A
+[task source](#task-sources) may name its branches differently and hand the lead a branch that already exists.
+
+### Task sources
+
+A task source is a workflow that produces tasks for the loop. The loop knows a task only by its
+[task file](task-file.md). A source's section here, or the document it links to, owns how its tasks fill that file, as
+a table of the values to write, so intake fills it without an interview. No task source is in use.
+
+### Commits and pull request text
+
+Use a Conventional Commit title, such as `feat(session): establish distributed application sessions for #218` or
+`docs(spec): specify distributed application sessions for #218`.
+
+Make explicit commits for coherent steps. Fixup commits are acceptable before the first review, and only while you own
+the branch and no other work is based on the old commits; after review starts, add commits. Keep each new tool setup in
+its own focused commit with its configuration, lockfile updates, documentation and validation. Keep machine-local
+configuration and credentials out of commits, and do not commit generated output, coverage, build directories, tool
+reports, critique transcripts or temporary probes.
+
+Pull request bodies use the templates in `.github/PULL_REQUEST_TEMPLATE/`. A pull request associates its delivery
+issue with `Contributes to #N`, and uses `Closes #N` only when its completion evidence satisfies that issue. A child
+issue of a spec issue is satisfied by its one pull request, which says `Closes #N`. A delivery issue whose completion
+evidence covers more than one pull request, or includes a release, keeps `Contributes to #N` in each. No pull request
+closes an issue merely by existing.
+
+### Stacks
+
+A stack is used only with the person's approval, mainly to isolate generated or vendored churn from the change that
+needs it. Each pull request targets the one below it, so a reviewer sees that layer's diff, and the pull requests are
+linked with GitHub's stacks REST API. Each goes through the loop like any other pull request. Merging a stacked pull
+request also merges every open pull request below it, so those need the same approval.
+
+### Review
+
+Human review is the approval; Copilot advice is input to it. The organization requests a Copilot review on every push
+to a non-draft pull request and skips drafts, so mark the pull request draft before a series of intermediate pushes
+such as CI fixes, then ready again once. Do not request a fresh review for a push that does not change a decision.
+
+Respond to each Copilot finding as accepted, rejected with a reason, or waiting on a human decision. Do not apply
+findings automatically. When a decision's content changes, name the changed decision and ask for review again.
+GitHub's merge rules remain the authority for whether the pull request can merge.
+
+### Merge timing
+
+Merge only as [Approval](#approval) says: passing checks and Copilot comments do not approve a pull request. `main`
+merges through GitHub's merge queue, which squash-merges with the pull request title as the commit subject once
+`CI result` passes on the merge group, so the title is the durable history. Enqueue with exactly
+`gh api -X PUT repos/PathableAI-org/Pre-ETS/pulls/<number>/merge-async -f merge_action=merge_queue`; what the settings
+and hook allow, deny or prompt for is in [Claude Code guardrails](../../../README.md#claude-code-guardrails). The
+request takes no head SHA, so check immediately before it that the pull request's head on GitHub is the head the
+approval covers.
+
+### Corrections
+
+Change the earliest owning decision. A correction to an algorithm or private implementation is an implementation
+change. A public signature, error contract, module boundary, telemetry contract row, or acceptance criterion belongs to
+the task file the person confirmed (its acceptance criteria, claims and plan-held items) for the task that owns it. A
+delivery-slice scope or accepted requirement belongs to the delivery-planning or requirements workflow; stop the
+affected feature work.
+
+When the pull request that owns the decision is still open, fix it through the loop. When it is already on `main`, open
+a corrective pull request and leave the original squash commit in history. Report which decisions changed, which
+downstream assumptions and public contracts are affected, which verification must be repeated, and which earlier
+evidence no longer applies.

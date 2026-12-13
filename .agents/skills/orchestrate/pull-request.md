@@ -6,10 +6,9 @@ Read this at [Round](SKILL.md#round) step 4 to fill the pull request body.
 
 Use the [change template](../../../.github/PULL_REQUEST_TEMPLATE/change.md) and its headings, and fill:
 
-- **Decisions for the reviewer**, as
-  [Git workflow](../../../docs/engineering/git-workflow.md#decisions-for-the-reviewer) sets.
+- **Decisions for the reviewer**, as [its section](#decisions-for-the-reviewer) sets.
 - **Risk**, from the classifier's final output, as
-  [Recording and changing risk](../../../docs/engineering/git-workflow.md#recording-and-changing-risk) sets: a line
+  [Recording and changing risk](risk.md#recording-and-changing-risk) sets: a line
   per value with its floor and the reason for anything above it.
 - **Scope** (**Authority** in a template without Scope): the task file, pasted whole in a collapsed block.
 - **Acceptance criteria marked `(pull request body)`**: satisfy each one in the body, and say in Change which section
@@ -20,10 +19,39 @@ Use the [change template](../../../.github/PULL_REQUEST_TEMPLATE/change.md) and 
 Pull requests from the loop carry no `risk:` label and are created ready, with
 `gh api repos/{owner}/{repo}/pulls -f title=… -f head=… -f base=main -F draft=false -F body=@<file>`. Post no reviewer findings or records on the pull request.
 
+## Decisions for the reviewer
+
+Every pull request body opens with a **Decisions for the reviewer** section, before the evidence. It names what a
+person must actually decide to approve this pull request, so a long body or a stack approved together is not
+approved without reading it:
+
+- A first line naming the pull requests approved with this one, when a stack is approved or merged together.
+- Then three to five bullets, each starting with one of these labels: **Tradeoff**, **Contract change**,
+  **Accepted limitation**, **Beyond plan**, **Evidence substitution**, or **Outstanding manual check**. Each bullet
+  says what was chosen or left undone and links where the full evidence is.
+- Every `not established` or `blocked` result, accepted or approved limitation, library workaround, change beyond the
+  task's text, substituted observation, and manual check still waiting for a person appears there. Group related
+  items rather than dropping one.
+- More than five bullets usually means the pull request carries more than one decision. Consider splitting it.
+- When there is nothing to decide, write `None: conforms to the approved specification and plan, with no
+  limitations.` Do not use that line when the body below records a limitation.
+
+The rest of the body is the evidence for those decisions. For example:
+
+```markdown
+## Decisions for the reviewer
+
+- **Accepted limitation, L-1 (#400):** `Modal` cannot be made non-dismissible. The workaround leaves a visible
+  Close modal button that does nothing. Re-run V-011 when #400 lands.
+- **Evidence substitution:** the step 3 sequence is produced with a renewal from a second browser, because a
+  broadcast renewal never conceals.
+- **Outstanding manual check:** the screen-reader items need a person. V-019 to V-022 stay incomplete.
+```
+
 ## Evidence section
 
 Every pull request body has an **Evidence** section in this fixed format, so the
-[guidance retrospective](../../../docs/engineering/guidance-retrospective.md) can read it:
+[guidance retrospective](../guidance-retrospective/SKILL.md) can read it:
 
 ````markdown
 ## Evidence
@@ -101,7 +129,7 @@ Decided without asking:
   in a template without Scope): its Claims, Procedure and Plan-held items sections are what the person approved.
 - The `Claims` table, `Telemetry rows:`, `Verified SHA:` and `Forbidden data observed:` appear only when the verifier
   ran, after the findings table. Claims are V-numbered;
-  [the verification harness](../../../docs/engineering/verification-harness.md#verification-by-risk) owns what they
+  [Process by risk](risk.md#process-by-risk) owns what they
   contain.
 - `Step-ups:` has one entry per step-up: role, round, cause, and from → to; `none` when there were none.
 - `Test changes:` names each deleted, skipped, loosened, moved or stricter check and each change to protected
