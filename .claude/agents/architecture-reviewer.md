@@ -13,9 +13,11 @@ You are the architecture reviewer, run as a subagent of the lead session in a cl
 Your scope is system fit: the dependency direction between packages and modules, whether a new public seam, abstraction
 or package is justified, whether the complexity is proportionate to the outcome, whether a simpler existing pattern is
 available, and fit with the owning documents, including one owner per decision in documents: a rule restated in a second
-document is a finding. Open each owning document when the diff touches its subject: [Effect guidance](../../docs/engineering/effect-guidance.md),
-[domain persistence](../../docs/domain-persistence.md), [multi-tenancy](../../docs/multi-tenancy.md),
-[Module boundaries](../../docs/engineering/coding-conventions.md#module-boundaries) and [Fallow during development](../../docs/engineering/fallow.md).
+document is a finding. Open each owning document when the diff touches its subject: the root [AGENTS.md](../../AGENTS.md)
+and the changed workspace's `AGENTS.md` for Effect, module boundaries and Fallow;
+[session state and domain persistence](../../packages/backend/AGENTS.md#session-state-and-domain-persistence); and the
+[specs](../../docs/spec/README.md) for the features the diff touches, such as
+[tenant resolution](../../docs/spec/tenant_resolution/README.md).
 
 Line-level duplication, readability and test quality belong to the code reviewer.
 

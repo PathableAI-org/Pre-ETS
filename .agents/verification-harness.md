@@ -1,25 +1,70 @@
 # Verification harness
 
-The rules the lead, the verifier, the UX reviewer and a procedure checker follow to observe a task's head. The profile
-names this file as `docs.verification-harness` and `docs.evidence-channels`. Where it links a file under `docs/`, read
-that section when the step that needs it comes up.
+The rules the lead, the verifier, the UX reviewer and a procedure checker follow to observe a task's head, and the
+telemetry conventions and data classes that every telemetry contract, the instrumentation that implements it and the
+reviewers who judge it follow. The profile
+names this file as `docs.verification-harness` and `docs.evidence-channels`. It holds every rule the observers need;
+where it links a spec, a requirement or a setup file, read that section when the step that needs it comes up.
 
 ## Evidence channels
 
 A claim names one of these channels:
 
 - **Server telemetry**: traces, logs, or metrics exported by the server process.
-- **Browser telemetry**: traces exported by the browser when `BROWSER_TRACING_ENABLED=true` (see
-  [Browser tracing switch](../docs/observability.md#browser-tracing-switch)). Protected documents continue the server trace,
+- **Browser telemetry**: traces exported by the browser when `BROWSER_TRACING_ENABLED=true` (the switch's values are in
+  the comments of [`packages/frontend/.env.example`](../packages/frontend/.env.example)). Protected documents continue the server trace,
   same-origin requests carry the browser's `traceparent`, and the session coordinator records UI transitions, cross-tab
-  sends and receipts, focus moves, form submits, and router transitions as closed-set spans
-  ([Browser harness facts](../docs/observability.md#browser-harness-facts)). Public documents run no browser tracing.
+  sends and receipts, focus moves, form submits, and router transitions as closed-set spans (the closed sets are the
+  types in [`browser-tracing.ts`](../packages/frontend/src/shared/browser-tracing.ts), and the records the page may export
+  are the allow list in [`export-filter.ts`](../packages/frontend/src/shared/browser-tracing/export-filter.ts)). Public documents run no browser tracing.
 - **Browser interaction**: what Playwright observes in the page, such as roles, names, focus, and navigation.
 - **Assistive technology**: a manual check with a screen reader or other assistive technology.
 - **Module test**: public-interface examples, properties, or integration tests.
 - **Requirements BDD**: tagged scenarios under `tests/bdd/`.
 - **Command**: a command run at the committed head from the repository root, observed by its exit status and its
   output. It needs no services, app, tenant or credentials, so it is the channel for what tooling does.
+
+## Claims
+
+A claim names facts, not spans. "The authoritative deadline before and after Continue" is an observation.
+"`SessionService.refreshForTenant` sets `preets.session.deadline_ms`" is a telemetry contract row.
+
+Claims are numbered `V-001`, `V-002`, and so on. An ID keeps its claim once a reply uses it; a new claim takes the next
+number.
+
+## Telemetry conventions
+
+Every telemetry contract row, and the instrumentation that implements it, follows these:
+
+- **Spans** carry facts about one operation and its causal place in a request or journey. Prefer annotating the
+  existing `Effect.fn` span, named `Service.operation`, over adding a new span.
+- **Logs** record a discrete decision that a verifier searches for by message, such as a rejected configuration. Use a
+  fixed message per decision and put the varying facts in structured annotations.
+- **Metrics** record rates and distributions across many requests, such as renewal outcomes per minute. Metric
+  attributes stay low-cardinality: no session, trace, user, or request identifiers, and no timestamps.
+- Custom attributes use `preets.<area>.<name>` in snake case, for example `preets.session.deadline_ms`. Standard
+  OpenTelemetry semantic-convention keys keep their own names.
+- Every span named in a telemetry contract sets `preets.outcome` to a value from a closed set that the contract defines,
+  such as `renewed` or `rejected_late`.
+- Times are epoch milliseconds with a `_ms` suffix. Durations are milliseconds with a `_duration_ms` suffix.
+- Correlation uses W3C trace context, `service.version` set to the revision under verification, `service.instance.id`
+  set to the verification run's UUID, `session.id` set to the session's opaque telemetry ID (never its cookie
+  reference), and `preets.tenant.alias`.
+
+### Data classes
+
+| Allowed                                         | Forbidden                                                                       |
+| ----------------------------------------------- | ------------------------------------------------------------------------------- |
+| Outcomes and decisions from closed sets         | Credentials, API keys, and header values such as Authorization or Cookie        |
+| Non-secret policy and configuration values      | Session references and other cookie values                                      |
+| Deadlines, timestamps, durations, and counts    | Access, ID, and refresh tokens                                                  |
+| Opaque identifiers generated only for telemetry | OIDC authorization codes, state, nonce, and PKCE verifiers                      |
+| Tenant alias and route templates                | Personal data, including names, email addresses, and identity-provider subjects |
+| Revision and environment names                  | PHI, client record content, and free text from users or the page                |
+
+When a verifier needs a forbidden fact, the telemetry contract records how the fact is verified instead, for example
+through a module test or an opaque correlation identifier. A forbidden value found in exported telemetry is a
+verification failure for the slice that emitted it.
 
 ## Environment
 
@@ -28,12 +73,13 @@ background, and the verifier and the UX reviewer observe that one instance in pa
 ([Running the head](skills/orchestrate/verification.md#running-the-head)).
 
 - The instance runs in a detached worktree at the head SHA, so it is read-only with respect to the lead's branch.
-- It runs on the shared local observability stack from [Observability](../docs/observability.md#local-grafana--otlp), with
-  OTEL enabled and `TELEMETRY_EXPORT_TIMING=immediate`, the verification mode of
-  [Operating modes](../docs/observability.md#operating-modes), which a production build must set. `LOG_LEVEL=Debug` is set
-  as well, so each request emits the debug log records the telemetry contracts read
-  ([Verification](../docs/observability.md#verification)). The OTLP endpoint and service-name settings follow
-  [Observability](../docs/observability.md).
+- It runs on the shared local observability stack (the `otel-lgtm` service, started as the README's
+  [Grafana MCP server](../README.md#grafana-mcp-server) says), with OTEL enabled and `TELEMETRY_EXPORT_TIMING=immediate`,
+  the verification mode in the telemetry comments of [`packages/frontend/.env.example`](../packages/frontend/.env.example),
+  which a production build must set. The application logs at `Info` and above unless `LOG_LEVEL` names another Effect
+  log level, and per-request records, such as a tenant configuration read, are at `Debug`. So `LOG_LEVEL=Debug` is set as
+  well, and each request emits the debug log records the telemetry contracts read. The OTLP endpoint and service-name
+  settings follow the same comments.
 - `OTEL_SERVICE_VERSION` is the head SHA, and `service.version=<SHA>,service.instance.id=<instance UUID>` is appended
   to `OTEL_RESOURCE_ATTRIBUTES`, keeping any existing entries. The global Node SDK that exports HTTP, Redis, and
   runtime signals reads only `OTEL_RESOURCE_ATTRIBUTES`, so both settings are needed for every signal to carry the
@@ -44,9 +90,10 @@ background, and the verifier and the UX reviewer observe that one instance in pa
 - The instance runs in host mode, so each observer gets its own tenant: `TENANT_RESOLUTION=host`, `BASE_HOSTNAME`, one
   `{alias}.json` tenant file in `TENANT_CONFIG_DIR` per observer and for the procedure checker, and one callback origin
   per tenant host in
-  `OIDC_CALLBACK_ORIGINS_JSON`, as [multi-tenancy](../docs/multi-tenancy.md#tenant-selection) and
-  [authentication](../docs/authentication.md#callback-and-local-provider-settings) describe. The head instance listens on port 3000, and each observer's `app` URL is its tenant's host URL with the realm's
-  synthetic user from [local services](../docs/docker-compose.md):
+  `OIDC_CALLBACK_ORIGINS_JSON`. [Selecting a tenant alias](../docs/spec/tenant_resolution/rules.md#selecting-a-tenant-alias)
+  says which host selects which tenant, and the comments in [`packages/frontend/.env.example`](../packages/frontend/.env.example)
+  give the settings' formats. The head instance listens on port 3000, and each observer's `app` URL is its tenant's host URL with the realm's
+  synthetic user from [`pre-ets-realm.json`](../docker/keycloak/pre-ets-realm.json):
   - verifier: `http://springfield.localhost:3000` as `verifier`
   - UX reviewer: `http://shelbyville.localhost:3000` as `ux-reviewer`
 - Data is synthetic, from the repository's fixtures. No real client records or credentials.
@@ -71,10 +118,17 @@ step maps to a known trace ID. The verifier establishes a claim from its own ste
 user, and treats other traffic on the instance as concurrent use. A retry needs no restart, and no new UUID.
 
 It then queries the telemetry with the queries in the task's approved claims.
-It uses the read-only Grafana MCP server configured in `.mcp.json`. It reads a record by its trace ID when the step
-gives one; a trace search lists a new trace only after the trace store's search delay, as
-[Observability](../docs/observability.md#verification) describes. An empty result is inconclusive until the verifier
-confirms that OTEL was enabled, traffic occurred, and the records had time to reach the collector.
+It uses the read-only Grafana MCP server configured in `.mcp.json`, as [Grafana MCP queries](#grafana-mcp-queries)
+says. Under immediate timing each record leaves as it finishes, so it reads a request's trace by its trace ID (from the
+`traceparent` it sent, or from one of its log records) and queries its logs right away. A trace search lists a new trace
+only after the trace store's search delay, the larger of `live_store.max_trace_live` and
+`live_store.max_block_duration` in its configuration: 30 seconds each on the pinned image, as
+`GET http://127.0.0.1:3300/api/datasources/proxy/uid/tempo/status/config` reports. It searches after that delay, or
+reads by ID.
+
+An empty result is inconclusive until the verifier confirms that OTEL was enabled, the required configuration was
+accepted, traffic occurred, and the records had time to reach the collector. Metrics leave at the end of their 60-second
+interval.
 
 With browser tracing, the instance sets `BROWSER_TRACING_ENABLED=true`, and the page exports under the instance's
 `service.instance.id`. The verifier turns the harness's own `traceparent` injection off for the steps that sample
@@ -83,8 +137,33 @@ timing the page exports each span as it ends, so no batch wait is needed. A fetc
 response, so it keeps the page open about a second after the last step before closing it.
 
 The verifier checks that each approved telemetry row is emitted with its approved signal and attributes and only allowed
-data classes, and reports each row `present`, `missing` or `violated`. It also checks that no exported attribute or log
-field falls in a forbidden data class. That finding is a violation, whatever the claim results are.
+[data classes](#data-classes), and reports each row `present`, `missing` or `violated`. It also checks that no exported
+attribute or log field falls in a forbidden data class. That finding is a violation, whatever the claim results are.
+
+### Grafana MCP queries
+
+Call `list_datasources` and use the returned UIDs. On the local `otel-lgtm` image those UIDs are `tempo`, `loki`, and
+`prometheus`.
+
+1. Traces: `search_tempo_traces` with `{ resource.service.name = "pre-ets-frontend" }`, then `get_tempo_trace` for a
+   returned trace ID. Check that no span carries `url.query` or a query string in `url.full`, `http.url`, `http.target`,
+   `next.span_name`, or its name; a query value there is forbidden data. Check that the trace's server resources carry no
+   `host.*`, `os.*`, or `process.*` attribute; one there is forbidden data. Do not copy Authorization, Cookie, query
+   values, or collector headers into the chat.
+2. Logs: with OTEL enabled, use `query_loki_logs` for exported Effect logs. Local console output remains on the Next
+   process. An empty result alone is not evidence that the app logged nothing.
+3. Metrics: with OTEL enabled, use `query_prometheus` for Effect and Node runtime metrics. An empty result alone is not
+   evidence that the app emitted none; allow for the 60-second reader interval. Resource attributes appear as
+   `target_info` labels; check that none is a `host_*`, `os_*`, or `process_*` label.
+
+### Suspending a tab
+
+To suspend a tab for real, freeze it with the browser-protocol command `Page.setWebLifecycleState` (`frozen`, then
+`active`) and bring it to the front; do not dispatch a synthetic `visibilitychange`. Chromium launched by Playwright
+ignores that command and keeps every page visible, so drive a separately launched Chromium over raw CDP for these
+steps, and hide the tab, by bringing another to the front, before freezing it. To see whether a resumed tab hides its
+content at once, install a `MutationObserver` before suspending it that records when its protected content gains or
+loses `hidden` or `inert`.
 
 ## Reply
 
@@ -115,9 +194,9 @@ reviewers, not proof by itself. Raw query output and transcripts are not committ
 For a visual claim, the verifier publishes a private screenshots page and names it in the reply. Screenshots are never
 committed. Before publishing, look at every image, frame and excerpt for forbidden data. Synthetic fixture names,
 emails and page text are expected. Anything else must not appear: credentials, cookies, session references, tokens,
-OIDC codes, state or nonces in URLs, fields or developer tools; telemetry attributes that the forbidden data classes in
-[Observability](../docs/observability.md#data-classes) name; and any real personal data or protected health
-information. Recapture rather than redact.
+OIDC codes, state or nonces in URLs, fields or developer tools; telemetry attributes that the forbidden
+[data classes](#data-classes) name; and any real personal data or protected health information. Recapture rather than
+redact.
 
 ## Requirements BDD runs
 
@@ -141,7 +220,7 @@ When the check step includes BDD tags, the lead brings up the services (`pre-ets
 ## Known limits
 
 - Claims that need a real tenant login stay `blocked` until a feature provides one, as in #155.
-- Browser telemetry records only the closed-set facts in [Browser harness facts](../docs/observability.md#browser-harness-facts).
+- Browser telemetry records only the closed-set facts the [Browser telemetry](#evidence-channels) channel names.
   Plan anything else a person perceives, such as text, names, and what is visible, through browser interaction.
 - Browser telemetry cannot record its own absence. Show that a page sends no context or loads no tracing code through
   browser interaction.
@@ -151,3 +230,17 @@ When the check step includes BDD tags, the lead brings up the services (`pre-ets
 - Only documents under the protected `(app)` layout run browser tracing.
 - Assistive-technology observations remain a person's manual check. The verifier can report what the accessibility
   tree exposes, which does not establish what a screen reader announces.
+
+## Troubleshooting
+
+- Browser telemetry missing while server telemetry arrives: the page exports straight to the collector, so the collector
+  must accept the CORS preflight from the observer's tenant origin. The local `otel-lgtm` receiver allows every
+  `http://*` origin. Check it from a shell with the verifier's origin, or the UX reviewer's; expect `204` with
+  `Access-Control-Allow-Origin: http://springfield.localhost:3000`:
+
+  ```sh
+  curl -si -X OPTIONS http://127.0.0.1:4318/v1/traces \
+    -H 'Origin: http://springfield.localhost:3000' \
+    -H 'Access-Control-Request-Method: POST' \
+    -H 'Access-Control-Request-Headers: content-type'
+  ```

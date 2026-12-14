@@ -40,7 +40,7 @@ that and stop. Never start, stop or restart the app: only the lead runs it. When
 5. Use synthetic seeded data only. Before publishing, check every image for forbidden data. Synthetic fixture names, emails and page text are
    expected. Look at every image for credentials, cookies, session references, tokens, OIDC codes, state or nonces in
    URLs, fields or developer tools; telemetry attributes that
-   [Observability's data classes](../../docs/observability.md#data-classes) forbid; and any real personal data or
+   the verification harness's [data classes](../../.agents/verification-harness.md#data-classes) forbid; and any real personal data or
    protected health information. Recapture rather than redact.
 6. Publish one private page of the screenshots as a Claude artifact with the Artifact tool, and name its URL in
    your reply.
