@@ -15,21 +15,22 @@ Every part of the system, in the server or the browser, that emits telemetry or 
 An auditor, or anyone who can read what the system emits, finds none of the following values in it:
 
 - credentials, API keys, and the values of Authorization and Cookie headers;
-- session identifiers and other cookie values. A session identifier is the session reference a browser presents, the
-  value that lets a reader act as the session. An opaque per-session identifier generated only for telemetry, which
-  cannot be used to act as the session, is not a session identifier;
+- session identifiers and other cookie values. A session identifier is the value a browser presents to name its session,
+  as the glossary defines it, which lets a reader act as the session. An opaque per-session identifier generated only
+  for telemetry, which cannot be used to act as the session, is not a session identifier;
 - access, ID and refresh tokens;
 - sign-in values: authorization codes and a sign-in transaction's one-time values, such as state, nonce and PKCE
   verifiers;
 - the query string of any request the system receives or makes;
 - host and process attributes of any machine or process that runs the system, server or browser: host name and
-  identifier, including container, pod, cloud-resource and service-instance identifiers; network addresses; operating
-  system, process owner, process ID, command line and executable path; and the browser's user agent and platform. A
-  network address is an IP address or port, including the client's, the server's own and those of the services the
-  server calls, such as the session store and the identity provider. An IP address is a network address even when it is
-  the request host. The host names of the services the server calls are not host attributes, and neither is a request
-  host that is a name, with its port. An opaque identifier generated only for telemetry, which names no machine or
-  process, is not a host identifier. These are the only host and process attributes this requirement excludes;
+  identifier, including container, pod and cloud-resource identifiers and a service-instance identifier that names a
+  machine or process; network addresses; operating system, process owner, process ID, command line and executable path;
+  and the browser's user agent and platform. A network address is an IP address or port, including the client's, the
+  server's own and those of the services the server calls, such as the session store and the identity provider. An IP
+  address is a network address even when it is the request host. The host names of the services the server calls are not
+  host attributes, and neither is a request host that is a name, with its port. An opaque identifier generated only for
+  telemetry, which names no machine or process, is not a host identifier. These are the only host and process attributes
+  this requirement excludes;
 - the identity claims of any person, whether or not their sign-in succeeded, including subject, name and email address;
 - any part, encoding or digest of a value above.
 
@@ -79,9 +80,10 @@ deployed environment's telemetry.
   request the system receives or makes is excluded, as is any part, encoding or digest of a listed value. The audit,
   access and activity records of PREETS-HIPAA-002, PREETS-HIPAA-004 and PREETS-HIPAA-008 may carry the identity claims
   of their actor and target and the client's network address, and no other listed value. The test runner's own output in
-  an automated test run is not what the system emits, but the output and telemetry of the system's processes that a test
-  run starts are. A session identifier is the session reference a browser presents; an opaque per-session identifier
-  generated only for telemetry is not one. Local development stays in scope for the reason the Rationale gives.
+  an automated test run is not what the system emits, but the output and exported telemetry of the system's processes
+  and pipelines that a test run starts are. A session identifier is the value a browser presents to name its session; an
+  opaque per-session identifier generated only for telemetry is not one. Local development stays in scope for the reason
+  the Rationale gives.
 - Parent spec: [#742](https://github.com/PathableAI-org/Pre-ETS/issues/742), where the 2026-12-13 decisions were made.
 
 ## Acceptance criteria
@@ -102,21 +104,25 @@ Runtime telemetry and log assessment in the local verification mode, with synthe
 exports telemetry. Evidence covers sign-in, a request to a protected resource, a request with a query string, logout and
 session expiry. It reads the exported server and browser traces, metrics and logs and the captured application log
 output of the server and the browser. It shows that none of the following appears in them: the run's own credentials,
-tokens, cookie and session values, sign-in values, query strings and identity claims; any part, encoding or digest of
-any of them; and the host and process attributes, network addresses, user agent and platform of the machines that ran
-it, apart from the exceptions the Description makes. The assessment is one-off, with its result recorded in the pull
-request of each delivery that changes instrumentation, logging, or a dependency or framework that emits telemetry or log
-output; it is not a durable test. Limits: each result holds only for the revision assessed, so a dependency or framework
-upgrade that changes instrumentation is not covered until it is assessed; it covers only the staged flows, so failure
-paths such as a denied or unavailable sign-in callback are not covered; browser evidence covers only what the browser
-exports when it exports telemetry; it finds a digest only for the digest algorithms and encodings it searches; it shows
-the output of a local process, not a deployed environment's telemetry pipeline or log destinations; and it covers local
-development only where local development shares the local verification mode's instrumentation.
+tokens, cookie values and session identifiers, sign-in values, query strings and identity claims; any part, encoding or
+digest of any of them; and the host and process attributes, network addresses, user agent and platform of the machines
+that ran it, apart from the exceptions the Description makes. The assessment is one-off, with its result recorded in the
+pull request of each delivery that changes instrumentation, logging, or a dependency or framework that emits telemetry
+or log output; it is not a durable test. Limits: each result holds only for the revision assessed, so a dependency or
+framework upgrade that changes instrumentation is not covered until it is assessed; it covers only the staged flows, so
+failure paths such as a denied or unavailable sign-in callback are not covered; browser evidence covers only what the
+browser exports when it exports telemetry; it finds a digest only for the digest algorithms and encodings it searches;
+it shows the output of a local process, not a deployed environment's telemetry pipeline or log destinations; and it
+covers local development only where local development shares the local verification mode's instrumentation.
 
 ## Open questions
 
 - "Local verification mode", "local development", "identity claims", "application log output" and "audit, access and
   activity records" have no glossary entry yet. The parent spec leaves glossary terms to another spec in its milestone.
+- Which part of a listed value counts as "any part": any fragment, or only one from which the value, or the person,
+  session or machine it belongs to, can be recovered or matched. The maintainer's wording sets no limit.
+- Whether container-platform and cloud names, such as namespace, deployment, node and container names, a cloud account,
+  region or availability zone, count as host identifiers under the exhaustive list.
 
 ## Related requirements
 
