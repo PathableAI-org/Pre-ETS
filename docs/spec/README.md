@@ -23,6 +23,8 @@ behavior in words. The repository's rules for specs (claim IDs, spelling, tools,
   every container, and what a request gets while the session store cannot answer.
 - [`sign_in/`](sign_in/README.md): how a session comes to exist through fresh authentication at the tenant's identity
   provider, held to the tenant the sign-in began under, and what a logout answers.
+- [`tab_coordination/`](tab_coordination/README.md): how the tabs of one session agree on its state, and when each hides,
+  shows again or ends its view of it.
 
 [`examples/booking/`](examples/booking/README.md) is one small example of each part, with its own toy domain:
 

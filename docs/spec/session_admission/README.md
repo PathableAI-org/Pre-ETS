@@ -45,7 +45,7 @@ pipeline classes their handlers tenant-dependent, so SPEC-TENANT-007 in
 - **Not modeled:** session lifetime, expiry and renewal, which [session_lifetime](../session_lifetime/README.md)
   specifies; a session that expires between admission and the action
   reading it, which the requirements accept may answer an action with sign-in instead of 401 (PREETS-SESSION-007);
-  sign-in and fresh authentication, in [sign-in](../sign_in/README.md); coordination between tabs; and other access checks after
+  sign-in and fresh authentication, in [sign-in](../sign_in/README.md); coordination between tabs, in [tab coordination](../tab_coordination/README.md); and other access checks after
   admission.
 - **Not covered:** that a request to a public resource never creates a session (PREETS-SESSION-001 AC2); what recovery
   content says and how it is presented (PREETS-SESSION-007 AC2, AC4); the forbidden page's content; and what a refused
