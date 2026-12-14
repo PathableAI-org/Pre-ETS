@@ -15,8 +15,8 @@ following:
 - deny the protected operation;
 - display dedicated unauthenticated recovery content with an explanation and an explicit Login action;
 - say in that explanation that the session expired only when it did;
-- tell the person that a submission the page knows was denied was not performed, and make no claim about one whose
-  outcome the page does not know.
+- tell the person that the operation of a known denial was not performed, and make no claim about a submission
+  whose outcome the page does not know.
 
 This outcome need not use an HTTP redirect or a particular rendering mechanism. A fresh entry to a protected page must
 follow PREETS-SESSION-004's fresh-entry flow instead.
@@ -85,6 +85,10 @@ recovery to tell them truthfully why their session ended and whether the work th
   count as known is engineering's choice; AC2's duty and AC5's fallback therefore set no minimum, while AC5's limit
   on saying "expired" stays checkable. Recovery may say it could not tell whether a submitted operation was
   performed. PREETS-SESSION-012's expiration modal is not changed here.
+- Decision: Maintainer answers on 2026-12-14 to the sixth round of review questions for
+  [#712](https://github.com/PathableAI-org/Pre-ETS/issues/712), recorded in [a comment on #712](https://github.com/PathableAI-org/Pre-ETS/issues/712#issuecomment-7712072326).
+  AC5 and AC6 use the glossary terms Known expiry and Known denial, added for them. AC6 applies to each submission
+  on its own.
 - Source: [#742](https://github.com/PathableAI-org/Pre-ETS/issues/742), "Telemetry exclusions, session recovery
   and backend denial after session end become requirements", Session recovery.
 
@@ -101,12 +105,12 @@ recovery to tell them truthfully why their session ended and whether the work th
    arrived. A session that a logout or a new session established for the same browser ended before its deadline, or
    whose record was removed before its deadline, did not expire, even after its former deadline passes; for it, the
    recovery content says the session is no longer available. Saying the session is no longer available when it
-   reached its idle deadline is acceptable when that cause is not known to the system.
-6. When the recovery content follows a protected submission the page knows was denied, it tells the person that
-   the operation was not performed. It never says this about an operation that ran. When the page does not know
-   the submission's outcome, it makes no claim about it. A submission's own denial response reaching the page
-   counts as knowing it was denied, including the recovery page that answers a submission made without page
-   scripts. Saying that the page could not tell whether the operation was performed is not a claim about it.
+   reached its idle deadline is acceptable when that expiry is not a known expiry.
+6. When the recovery content follows a known denial, it tells the person that the operation was not performed. It
+   never says this about an operation that ran. When the page does not know a submission's outcome, the recovery
+   content makes no claim about it; saying that the page could not tell whether the operation was performed is not
+   a claim about it. Each statement applies to one submission; the recovery content says nothing about one
+   submission from the outcome of another.
 7. Criteria 5 and 6 hold on every path that shows the recovery content, including the recovery page returned to
    a submission made without page scripts.
 
@@ -139,22 +143,22 @@ Browser Gherkin establishes AC5 with and without page scripts: recovery says the
 idle deadline passed with no logout, and says the session is no longer available after a logout in this tab or
 another, including one followed by the former deadline passing, after a new sign-in in the same browser replaced
 the session, and after a record removed before its deadline, including one followed by the former deadline passing.
-A scenario that finds "no longer available" after a real expiry passes only when that cause was not known to the
-system, and the evidence names what the implementation counts as known. Which expiries count as known is
+A scenario that finds "no longer available" after a real expiry passes only when that expiry was not a known
+expiry, and the evidence names what the implementation counts as a known expiry. Which expiries count as known is
 engineering's choice, so evidence cannot require a minimum set of known expiries; it checks AC2 and AC5's fallback
-against the expiries the implementation counts as known, and AC5's limit on saying "expired" in every case.
-Recovery content observed alone does not establish the session's cause: each scenario fixes the cause through the
-session's own history. Showing the expiration explanation after the deadline passed does not, by itself, establish
-that the session was still valid at its deadline.
+against the implementation's known expiries, and AC5's limit on saying "expired" in every case. Recovery content
+observed alone does not establish the session's cause: each scenario fixes the cause through the session's own
+history. Showing the expiration explanation after the deadline passed does not, by itself, establish that the
+session was still valid at its deadline.
 
-Application/HTTP evidence paired with browser Gherkin establishes AC6 with and without page scripts: after a
-protected submission the page knows was denied, recovery tells the person the operation was not performed, and the
-same scenario shows the operation left no effect. The case it exercises includes the submission's own denial
-response reaching the page, with and without page scripts. A scenario in which the operation ran before recovery
-appears shows that recovery does not say it was not performed. Where the page does not know a submission's outcome,
-evidence shows that recovery makes no claim about the operation. Which situations leave an outcome unknown is
-engineering's mechanism; the evidence names the one it exercises, and exercises at least a submission whose
-response the page never received.
+Application/HTTP evidence paired with browser Gherkin establishes AC6 with and without page scripts: after a known
+denial, recovery tells the person the operation was not performed, and the same scenario shows the operation left
+no effect. The case it exercises includes the submission's own denial response reaching the page, with and without
+page scripts. A scenario in which the operation ran before recovery appears shows that recovery does not say it was
+not performed. Where the page does not know a submission's outcome, evidence shows that recovery makes no claim
+about the operation. Which situations leave an outcome unknown is engineering's mechanism; the evidence names the
+one it exercises, and exercises at least a submission whose response the page never received. With several
+submissions in flight from one page, evidence shows that each statement concerns its own submission.
 
 Framework-specific rendering and transport behavior must be exercised at the actual
 application boundary; no rendering mechanism is prescribed by this contract.

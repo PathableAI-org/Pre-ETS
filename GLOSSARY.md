@@ -269,6 +269,16 @@ _Avoid_: Sign-out
 A session that has expired, because the shared clock reached its deadline, or that has been logged out, or that a
 callback ended when it established a new session for the same browser.
 
+**Known expiry**:
+An expiry the system counts as the cause of a session's end. Engineering chooses which expiries count; a session
+that ended before its deadline, or whose record was removed before it, never has a known expiry. PREETS-SESSION-007
+sets what recovery says for one.
+
+**Known denial**:
+A protected submission the page knows the server denied. It includes the submission's own denial response reaching
+the page, including the recovery page that answers a submission made without page scripts. PREETS-SESSION-007 sets
+what recovery says for one.
+
 **Resource**:
 Anything a request can ask Pre-ETS for: a page, an action or another endpoint. Every resource is **protected** unless
 it is designated **public**: a public resource is on an explicit list and answers without a session, such as the
