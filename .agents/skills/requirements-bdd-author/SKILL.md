@@ -13,7 +13,7 @@ Resolve the supplied requirement IDs and slice context against current `origin/m
 says. Inspect existing scenarios and steps before adding evidence. If an ID or slice outcome is missing,
 ask for the necessary scope; if current baseline access is unavailable, report the limitation and defer dependent
 assertions. Do not substitute PR-only promises, code behavior, or issue text for requirements.
-Read explicitly linked delivery issues when accessible; report unavailable context without inventing it.
+Read explicitly linked spec or child issues when accessible; report unavailable context without inventing it.
 
 Write or update only the requested scenarios under `tests/bdd/requirements/`. Use requirement-ID tags inherited
 from the feature when every scenario supports the same requirements, otherwise tag scenarios individually.

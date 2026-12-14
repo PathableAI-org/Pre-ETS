@@ -30,7 +30,7 @@ Review the implementation against the task's approved scope and claims. Use the
   data class from the verification harness's
   [data classes](../../.agents/verification-harness.md#data-classes), and durable
   tests that assert telemetry output.
-- For a delivery-issue implementation pull request, check the Evidence section against
+- For a spec or child-issue implementation pull request, check the Evidence section against
   [Evidence section](../../.agents/skills/orchestrate/pull-request.md#evidence-section): it carries the findings table and the
   classifier block, and a Claims table when the verifier ran. Flag every claim that is not `established` (unless that limitation was approved for the task), every
   approved telemetry row that is not `present`, any limitation the pull request introduces, and a pull request above

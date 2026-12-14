@@ -45,7 +45,7 @@ evidence-only-commit: no
   judges the diff against it. A file without the key, such as one a task source writes, reads as `none`.
 - **`confirmed`.** `source` only when every section is copied word for word from text a person wrote or approved (an
   issue body, merged artifacts), apart from the Claims, Procedure, Plan-held items, User flows and
-  `(pull request body)` markers drafted from a delivery issue's acceptance criteria as [Intake](intake.md) step 3
+  `(pull request body)` markers drafted from a spec or child issue's acceptance criteria as [Intake](intake.md) step 3
   says. Otherwise the person who confirmed the whole file and the date. When a person
   confirms through a [caller](fresh-context.md#callers) (a file it hands over, or one intake wrote and it relayed),
   write the person, the date and `by delegation` with, in parentheses, how the person approved and who wrote the file;
