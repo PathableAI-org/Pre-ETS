@@ -19,8 +19,10 @@ The `SessionService`, its Redis record, and the opaque reference.
   [session requirements](../docs/requirements/session/),
   [session state and domain persistence](../packages/backend/AGENTS.md#session-state-and-domain-persistence),
   [session store outage diagnosis](../docs/operations/diagnosis/PREETS-OPS-008.md),
-  [session store readiness](../docs/operations/health/PREETS-OPS-011.md)
+  [session store readiness](../docs/operations/health/PREETS-OPS-011.md),
+  [existing verification signals](verification-harness.md#existing-verification-signals)
 - Paths:
+  - `.agents/verification-harness.md`
   - `docs/spec/session_lifetime`
   - `docs/requirements/session`
   - `docs/operations/diagnosis/PREETS-OPS-008.md`
@@ -39,8 +41,10 @@ The `SessionService`, its Redis record, and the opaque reference.
 The default protection gate, protected Server Actions, and the access-denial responses.
 
 - Owners: [session admission](../docs/spec/session_admission/README.md),
-  [session requirements](../docs/requirements/session/)
+  [session requirements](../docs/requirements/session/),
+  [existing verification signals](verification-harness.md#existing-verification-signals)
 - Paths:
+  - `.agents/verification-harness.md`
   - `docs/spec/session_admission`
   - `docs/requirements/session`
   - `packages/frontend-services/src/next/protection.ts`
@@ -74,8 +78,10 @@ The default protection gate, protected Server Actions, and the access-denial res
 OIDC login, callback, freshness, and the authentication transaction.
 
 - Owners: [sign-in](../docs/spec/sign_in/README.md), [session requirements](../docs/requirements/session/),
-  [authentication-time evidence diagnosis](../docs/operations/diagnosis/PREETS-OPS-002.md)
+  [authentication-time evidence diagnosis](../docs/operations/diagnosis/PREETS-OPS-002.md),
+  [existing verification signals](verification-harness.md#existing-verification-signals)
 - Paths:
+  - `.agents/verification-harness.md`
   - `docs/spec/sign_in`
   - `docs/requirements/session`
   - `docs/operations/diagnosis/PREETS-OPS-002.md`
@@ -102,8 +108,10 @@ OIDC login, callback, freshness, and the authentication transaction.
 Cross-tab activity, expiration, logout, and recovery in the browser, and the coordination Route Handlers.
 
 - Owners: [session lifetime](../docs/spec/session_lifetime/README.md),
-  [session requirements](../docs/requirements/session/)
+  [session requirements](../docs/requirements/session/),
+  [existing verification signals](verification-harness.md#existing-verification-signals)
 - Paths:
+  - `.agents/verification-harness.md`
   - `docs/spec/session_lifetime`
   - `docs/requirements/session`
   - `packages/frontend/src/features/session-coordination.ts`
@@ -134,8 +142,10 @@ Tenant selection, configuration files, effective session policy, and tenant fail
   [tenant requirements](../docs/requirements/tenant/),
   [tenant configuration source diagnosis](../docs/operations/diagnosis/PREETS-OPS-001.md),
   [unknown tenant diagnosis](../docs/operations/diagnosis/PREETS-OPS-007.md),
-  [tenant configuration change](../docs/operations/deployment/PREETS-OPS-005.md)
+  [tenant configuration change](../docs/operations/deployment/PREETS-OPS-005.md),
+  [existing verification signals](verification-harness.md#existing-verification-signals)
 - Paths:
+  - `.agents/verification-harness.md`
   - `docs/spec/tenant_resolution`
   - `docs/requirements/tenant`
   - `docs/operations/diagnosis/PREETS-OPS-001.md`
