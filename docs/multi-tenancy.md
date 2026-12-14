@@ -155,4 +155,4 @@ validation, effective defaults, isolation, and public failure outcomes. Observab
 is checked manually through application logs and exported OTel data. Neither form
 of evidence establishes ingress protection or every external producer's content
 controls. The scoped implementation and evidence are recorded in the
-[#215 delivery plan](./delivery/tenant-auth-session-config.md).
+[#215 delivery plan](https://github.com/PathableAI-org/Pre-ETS/issues/215).

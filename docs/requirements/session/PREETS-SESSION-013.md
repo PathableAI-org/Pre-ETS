@@ -40,14 +40,14 @@ Existing SSO alone provides weak evidence that the authorized user returned to a
 - Decision: Maintainer direction on 2026-10-17 selects `max_age=0` and validation of signed-ID-token
   `auth_time` as the delivery protocol baseline, rejecting missing or stale freshness evidence, and
   left the authentication-time comparison, clock tolerance, provider/broker support, and unsupported-provider
-  handling to a later decision. See the [session delivery plan](../../delivery/session-management.md#b6-protocol-baseline-2026-10-17).
+  handling to a later decision. See the [session delivery plan](../context/session-management.md#b6-protocol-baseline-2026-10-17).
 
 - Decision: Maintainer direction on 2026-11-09 resolves the remaining B6 questions. Freshness is confirmed
   only when `auth_time` is no earlier than the consumed login transaction's start and no later than the
   callback time, each with one fixed 30-second tolerance. Missing or stale `auth_time` is an expected
   authentication denial. Providers or brokers that cannot supply that evidence are unsupported and fail
   closed, with no opt-out or `prompt=login` fallback. The configured issuer's `auth_time` is evaluated;
-  broker chains need their own evidence. See the [session delivery plan](../../delivery/session-management.md#b6-freshness-comparison-and-provider-handling-2026-11-09).
+  broker chains need their own evidence. See the [session delivery plan](../context/session-management.md#b6-freshness-comparison-and-provider-handling-2026-11-09).
 - Decision: Maintainer direction on 2026-11-16 ([#444](https://github.com/PathableAI-org/Pre-ETS/issues/444))
   accepts the outstanding Microsoft scenarios as a limitation. Evidence stays provider-neutral, against the local
   Keycloak environment, until a real client is available for discovery of the Microsoft product, tenant, and any
