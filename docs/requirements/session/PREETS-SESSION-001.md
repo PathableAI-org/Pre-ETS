@@ -60,6 +60,10 @@ without the right to them.
   and changes none, through the frontend and for a request sent straight to the backend, with no grace period. The
   rule covers all protected data the backend reads or changes, not only on-site records, and affects only the ended
   session's requests. The deferral of the backend's expiration response stays.
+- Decision: Maintainer answers on 2026-12-14, while drafting this amendment for
+  [#722](https://github.com/PathableAI-org/Pre-ETS/issues/722), extend AC4 to every ended session the glossary names,
+  including one a callback ended when it established a new session for the same browser; state the protected data as
+  PHI; classify this requirement as Security as well; and approve AC4's Verification Plan, with its evidence durable.
 
 ## Acceptance criteria
 
