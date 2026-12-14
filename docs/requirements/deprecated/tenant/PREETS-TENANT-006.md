@@ -92,7 +92,7 @@ Application HTTP evidence must establish complete parsed configuration from norm
 - [S1 — Load and expose the selected non-secret tenant configuration #116](https://github.com/PathableAI-org/Pre-ETS/issues/116): AC 1–3, 5, and success portion of AC 6.
 - [S3 — Complete approved tenant HTTP and browser failure outcomes #118](https://github.com/PathableAI-org/Pre-ETS/issues/118): AC 4 and failed-response portion of AC 6.
 
-Published work is tracked in the [tenant delivery plan](../../../delivery/tenant-resolution.md). These links do not
+Published work is tracked in the tenant delivery plan. These links do not
 establish executed verification evidence.
 
 ## Observability

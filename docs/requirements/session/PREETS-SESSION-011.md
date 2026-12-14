@@ -56,7 +56,7 @@ A person reading without interacting needs an opportunity to keep working.
 - Decision: Maintainer direction on 2026-11-09 resolves B5 for warnings. The warning opens in every running
   sharing tab within 2 seconds of its threshold, and a successful Continue dismisses it in other tabs within
   2 seconds of the renewal response. Resumed tabs apply the same local-check-then-confirm rule as expiration.
-  See the [session delivery plan](../../delivery/session-management.md#b5-browser-timing-and-resume-decision-2026-11-09).
+  See the [session delivery plan](../context/session-management.md#b5-browser-timing-and-resume-decision-2026-11-09).
 
 - Decision: Maintainer direction on 2026-11-17 ([#497](https://github.com/PathableAI-org/Pre-ETS/issues/497),
   confirmed during review of [#511](https://github.com/PathableAI-org/Pre-ETS/pull/511)) removes the requirement for
