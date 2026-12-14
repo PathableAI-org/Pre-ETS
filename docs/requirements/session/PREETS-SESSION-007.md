@@ -56,6 +56,16 @@ prevents interaction, or when browser timers do not run as expected.
   available, and restates the assistive-technology criteria as programmatic contracts: what the markup must
   expose, verified through the accessibility tree, rather than an observed announcement. Keyboard, pointer,
   and accessibility-tree evidence remains required. It changes AC4.
+- Decision: Maintainer decisions on 2026-12-13, made while grilling
+  [#742](https://github.com/PathableAI-org/Pre-ETS/issues/742), add AC5 and AC6 as outcomes, leaving their
+  mechanisms to engineering. Recovery says a session expired only when it reached its idle deadline without a
+  logout, in this tab or another, and otherwise that it is no longer available; "no longer available" for a real
+  expiry stays acceptable. Recovery after a denied protected submission tells the person the operation was not
+  performed, never says so about an operation that ran, and makes no claim when the outcome is unknown. Both hold
+  on every path that shows recovery content, including the page returned to a submission made without page
+  scripts.
+- Source: [#742](https://github.com/PathableAI-org/Pre-ETS/issues/742), "Telemetry exclusions, session recovery
+  and backend denial after session end become requirements", Session recovery.
 
 ## Acceptance criteria
 
@@ -66,6 +76,15 @@ prevents interaction, or when browser timers do not run as expected.
    session is no longer available when its cause is unknown, and provides an explicit Login action.
 3. Protected content is not returned or exposed in the expired- or missing-session recovery response.
 4. The recovery content is exposed programmatically so that assistive technology can present it: its explanation is exposed in the accessibility tree, and the authenticate-again action is exposed as a control with an accessible name. Keyboard users can locate and activate that action with visible focus and appropriate focus movement.
+5. The recovery content says the session expired only when the session reached its idle deadline without a
+   logout, in this tab or another. Otherwise it says the session is no longer available. Saying the session is no
+   longer available when it did reach its idle deadline is acceptable.
+6. When the recovery content follows a protected submission that was denied, it tells the person that the
+   operation was not performed. It never says this about an operation that ran. When the submission's outcome is
+   unknown, it makes no claim about the operation.
+
+Criteria 5 and 6 hold on every path that shows the recovery content, including the recovery page returned to a
+submission made without page scripts.
 
 ## Open questions
 
@@ -90,7 +109,23 @@ keyboard recovery with visible focus and appropriate focus movement, and read th
 establish that the explanation and the named authenticate-again control are exposed. Screen-reader and other assistive-technology observations are not required, by the 2026-11-17 maintainer decision above; the accessibility tree does not establish what a particular screen reader announces, and the contract does not claim it. Compare
 known-expiration recovery content with PREETS-SESSION-012’s modal for equivalent explanation and recovery.
 Fresh entry through a new tab, refresh, or browser back/forward navigation belongs to PREETS-SESSION-004’s
-automatic sign-in evidence. Framework-specific rendering and transport behavior must be exercised at the actual
+automatic sign-in evidence.
+
+Browser Gherkin establishes AC5 with and without page scripts: recovery says the session expired only after its
+idle deadline passed with no logout, and says the session is no longer available after a logout in this tab or another,
+including one followed by the former deadline passing, and after a record removed before its
+deadline. A scenario that finds "no longer available" after a real expiry passes. Recovery content observed alone
+does not establish the session's cause: each scenario fixes the cause through the session's own history.
+
+Application/HTTP evidence paired with browser Gherkin establishes AC6 with and without page scripts: after a
+denied protected submission, recovery tells the person the operation was not performed, and the same scenario
+shows the operation left no effect. A scenario in which the operation ran before recovery appears shows that
+recovery does not say it was not performed. Where a tab cannot learn a submission's outcome, evidence shows that
+recovery makes no claim about the operation. Which situations leave an outcome unknown is engineering's
+mechanism; the evidence names the one it exercises. Existing evidence for AC2 that shows the expiration
+explanation when a tab's held deadline passed does not, by itself, establish that no logout preceded it.
+
+Framework-specific rendering and transport behavior must be exercised at the actual
 application boundary; no rendering mechanism is prescribed by this contract.
 
 Evidence assumptions follow the shared session context.
