@@ -206,9 +206,9 @@ Read the available local Effect v4 checkout's `LLMS.md`, then its task-relevant 
 examples/source. A common local path is `~/.local/share/effect-solutions/effect-v4`.
 Check its revision and verify APIs against the owning workspace's installed Effect
 declarations/source: a local checkout may be ahead of the installed version. Use
-official external documentation only for local gaps. See
-[Effect agent guidance](docs/engineering/effect-guidance.md) for source precedence,
-the topic index, and conventions covering Effect and non-Effect application code.
+official external documentation only for local gaps. The
+[coding rules](AGENTS.md#coding-rules) in the root agent guidance and each Effect
+workspace's `AGENTS.md` hold the conventions for application code.
 
 If no suitable checkout is available, optionally clone source at the tag matching
 the installed frontend Effect version:

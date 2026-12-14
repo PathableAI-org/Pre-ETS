@@ -1,26 +1,70 @@
 # Repository guidance
 
 Before a task, read its owner below. Each decision has one owning document; others link to it rather than restate
-it. Cursor reads this file too, so the repository keeps no separate Cursor rules. Each workspace's `AGENTS.md` applies when changing it.
+it. Cursor reads this file too, so the repository keeps no separate Cursor rules. Each workspace's `AGENTS.md` applies
+when changing it. Engineering guides under `docs/engineering/` are written for people; agents do not read them by
+default.
 
 ## Where guidance lives
 
-- Writing or changing code: [Coding conventions](docs/engineering/coding-conventions.md)
+- Writing or changing code: [Coding rules](#coding-rules) below and the workspace's `AGENTS.md`
 - Setup, commands, tool configuration: [README](README.md); Claude Code permissions: [guardrails](README.md#claude-code-guardrails)
-- Branches, commits, pull requests, risk: [Git workflow](docs/engineering/git-workflow.md)
-- Implementing a delivery-issue task; role models and effort: [Orchestration](docs/engineering/orchestration.md); the loop's profile for the shared `pathable-engineering` `orchestrate` skill: [`.agents/orchestration.yml`](.agents/orchestration.yml)
-- Planning, implementing, or verifying a feature: the `plan-verification` skill and [Verification harness](docs/engineering/verification-harness.md), and for observing a running head the agent harness [`.agents/verification-harness.md`](.agents/verification-harness.md); writing or reviewing tests and evidence: the `review-evidence` skill; why: the `verification-principles` skill. These skills come from the `pathable-engineering` plugin; [Verification principles](docs/engineering/verification-principles.md) links to them for agents without the plugin and records how Pre-ETS applies them
-- Code review; drift review; guidance retrospective: [Code review](docs/engineering/code-review.md); the `pathable-engineering` `drift-review` skill and [`.agents/drift-review.md`](.agents/drift-review.md); [retrospective](docs/engineering/guidance-retrospective.md)
-- Tests; requirements BDD: [Testing as evidence](docs/engineering/testing/README.md); [requirements BDD](docs/engineering/testing/requirements-bdd.md)
-- Specs (literate Alloy and Quint); the example and its checks: [docs/spec](docs/spec/README.md); the `formal-specs` plugin skills (`spec-writing`, `spec-check`); [`.agents/planning.md`](.agents/planning.md#specs)
-- Requirements; delivery planning and issues: [Durable requirements](docs/requirements/README.md); [delivery planning](docs/delivery/README.md)
+- Branches, commits, pull requests: the orchestrate extension's [Git facts](.agents/skills/orchestrate/SKILL.md#git-facts); risk: its [risk reference](.agents/skills/orchestrate/risk.md)
+- Implementing a delivery-issue task: the repository's `orchestrate` skill, [`.agents/skills/orchestrate/`](.agents/skills/orchestrate/SKILL.md), which extends the shared `pathable-engineering` `orchestrate` skill through its profile [`.agents/orchestration.yml`](.agents/orchestration.yml); role models and effort: [models and effort](.agents/skills/orchestrate/models-and-effort.md)
+- Planning, implementing, or verifying a feature: the `plan-verification` skill, and for observing a running head the agent harness [`.agents/verification-harness.md`](.agents/verification-harness.md); writing or reviewing tests and evidence: the `review-evidence` and `property-testing` skills; why: the `verification-principles` skill. These skills come from the `pathable-engineering` plugin
+- Code review: the code reviewer's [Pre-ETS addendum](.agents/roles/code-reviewer.md) and the shared reviewer [agent rules](.agents/agent-rules.md); drift review: the `pathable-engineering` `drift-review` skill and [`.agents/drift-review.md`](.agents/drift-review.md); guidance retrospective: the `guidance-retrospective` skill
+- Requirements BDD: the `requirements-bdd-author`, `requirements-bdd-review` and `requirements-bdd-scaffold` skills
+- Specs (literate Alloy and Quint); the example and its checks: [docs/spec](docs/spec/AGENTS.md); the `formal-specs` plugin skills (`spec-writing`, `spec-check`); [`.agents/planning.md`](.agents/planning.md#specs)
+- Requirements: [Durable requirements](docs/requirements/README.md); delivery planning and issues: the `delivery-plan`, `delivery-review` and `delivery-issues` skills
 - Operations expectations (what operators, on-call and developers running the system rely on): the `formal-specs` plugin's `operations-writing` and `write-operations-expectation` skills and its `operations-reviewer` agent; [Operations expectations](docs/operations/README.md)
 - Domain terms: the root `GLOSSARY.md`; the `pathable-engineering` `domain-modeling` skill
 - Planning by interview: the `pathable-engineering` `grill-me`, `grill-with-docs` and `grilling` skills; this repository's design trees, next steps, vocabulary and decision owners: [`.agents/planning.md`](.agents/planning.md)
-- Effect code: [Effect guidance](docs/engineering/effect-guidance.md)
-- Modules, imports, source layout; Fallow findings: [Fallow](docs/engineering/fallow.md); [module boundaries](docs/engineering/coding-conventions.md#module-boundaries)
-- Telemetry, local Grafana, Grafana MCP: [Observability](docs/observability.md)
-- Tenancy, authentication, sessions, domain persistence, local services: [Multi-tenancy](docs/multi-tenancy.md); [authentication](docs/authentication.md); [session state](docs/session-state.md); [domain persistence](docs/domain-persistence.md); [local services](docs/docker-compose.md)
+- Effect code: the local Effect source in [Effect developer setup](README.md#effect-developer-setup), the [Coding rules](#coding-rules) and the Effect workspace's `AGENTS.md`
+- Modules, imports, source layout; Fallow findings: [Module boundaries](#module-boundaries); [Complexity and Fallow](#complexity-and-fallow)
+- Telemetry, local Grafana, Grafana MCP: the [verification harness](.agents/verification-harness.md#telemetry-conventions); [Grafana MCP server](README.md#grafana-mcp-server)
+- Tenancy, authentication, sessions: the [specs](docs/spec/README.md) and the requirements they serve; session state and domain persistence: [the backend guidance](packages/backend/AGENTS.md#session-state-and-domain-persistence); local services: [Local external services](README.md#local-external-services)
+
+## Coding rules
+
+These hold in every TypeScript workspace under `packages/`. Each workspace's `AGENTS.md` adds its own.
+
+- `exactOptionalPropertyTypes` is on. Type an optional property you own as `readonly x?: T | undefined` and pass a
+  possibly-undefined value directly. Do not spread `x === undefined ? {} : { x }` or branch to build two object
+  shapes; lint rejects the spread. Use those forms only where a third-party type rejects `undefined`, and say why in a
+  comment.
+- Let TypeScript infer local types. Annotate exported signatures, and values whose inferred type would be wrong, not
+  every intermediate `const`.
+- Where a shared plugin skill and the repository document that owns a topic differ, follow the owning document, and
+  ask a person to decide the difference.
+
+### Module boundaries
+
+- Modules isolate logic recursively. A public entry such as `src/tenant.ts` owns private child modules under
+  `src/tenant/`. Only the owning parent imports its children. Sibling modules and external tests use the parent's
+  public entry; they never import a sibling's children. Re-export a child's capability through the parent only when a
+  current consumer needs it.
+- Before adding a helper, constant or type, search the owning workspace and the package that shares it (frontend-services
+  and the Next app share cookies, cache headers and host handling) for an existing one. Reuse it through its owner's
+  public entry, or move it to the one module that should own it. Do not copy it.
+- Build modules and capabilities for actual behavior, not speculative future consumers. A future integration or a
+  synthetic test does not justify an unused provider or service contract; defer a secrets module or provider until
+  there is a real secret to read.
+- Fallow zones do not enforce this rule: an import can pass Fallow and still break it. When a Fallow finding or preset
+  zone disagrees with an established module boundary, keep the layout, explain the conflict and ask a person before
+  changing `.fallowrc.json` or moving files.
+
+### Complexity and Fallow
+
+- Fix a complexity finding by changing the representation, not by moving branches into single-use helpers. Describe
+  untrusted input as a Schema decoded once, a fixed mapping as a lookup object or a `switch` on a literal union, and
+  several equal comparisons as one boolean expression. Extract a helper only when it names a reusable concept or has a
+  second caller.
+- Agents do not run `fallow similar-code setup`. When `fallow similar-code` reports its local model missing, ask a
+  person to run the setup.
+- On a Fallow finding: fix a violation the change introduced; leave a pre-existing finding in place and report it as
+  pre-existing, using `pnpm check:changes` to tell the two apart; when a finding looks like a false positive or a
+  legitimate exception, explain the conflict and ask a person. Do not restructure code only to move a metric.
+- Do not install or rewrite Fallow hooks.
 
 ## No check suppressions
 
@@ -29,7 +73,7 @@ it. Cursor reads this file too, so the repository keeps no separate Cursor rules
 comments, and `pnpm check:task` names every changed file that configures a check.
 No tool refuses the rest, so agents MUST NOT lower an Effect rule in
 `diagnosticSeverity` or add Fallow ignore patterns, baselines, `allowUnmatched`
-entries, or weaker severities or complexity thresholds. Fix the underlying error or
+entries, `@expected-unused` tags, or weaker severities or complexity thresholds. Fix the underlying error or
 warning. Only a person may disable a check, by changing its configuration in the same
 pull request; an agent that believes a finding needs that stops and asks.
 
@@ -60,5 +104,4 @@ findings:
    `pnpm check:changes` for findings introduced since the base. The pre-commit hook
    also runs `check:changes`, but the two whole-scope checks remain required before
    completing work. Report and resolve findings as
-   [Fallow during development](docs/engineering/fallow.md#responding-to-a-finding)
-   describes.
+   [Complexity and Fallow](#complexity-and-fallow) says.

@@ -1,8 +1,8 @@
 # Backend workspace guidance
 
-Follow the [coding conventions](../../docs/engineering/coding-conventions.md). Read the root [AGENTS.md](../../AGENTS.md) and
-[Effect agent guidance](../../docs/engineering/effect-guidance.md) before Effect
-work. Keep runtime execution and shutdown at the backend process host.
+Follow the root [coding rules](../../AGENTS.md#coding-rules), and read the root
+[AGENTS.md](../../AGENTS.md) before Effect work. Keep runtime execution and shutdown
+at the backend process host.
 
 Own the planned stateless RESTful Effect v4 domain service: business rules,
 domain authorization, durable domain persistence, Effect services, workflows, and
@@ -47,11 +47,24 @@ holds:
 A frontend cache of a domain record is not persistence. A later request loads the
 record from the backend again, or accepts that it is gone.
 
+## Domain errors
+
+The frontend-services guidance links here rather than restate these rules, which
+lint cannot check.
+
+- A domain error carries domain facts, not transport. Do not put an HTTP status, a
+  redirect or a response shape on a service error. The host adapter maps the tag to
+  its outcome in one place, as frontend-services does with `tenantFailureStatus`.
+- When callers need one outer error with several distinguishable causes, model the
+  cause as a `reason: Schema.Union([...])` of tagged errors, following the local
+  Effect example `01_effect/04_errors/20_reason-errors.ts`. Do not use an untagged
+  `Data.Error` wrapper.
+
 ## Checks
 
 This workspace configures no Fallow boundary zones, so Fallow will not report an
-import that breaks the ownership rules above; see
-[Fallow during development](../../docs/engineering/fallow.md).
+import that breaks the ownership rules above or the root
+[module boundaries](../../AGENTS.md#module-boundaries).
 
 From the repository root, run:
 

@@ -1,8 +1,8 @@
 # Domain workspace guidance
 
-Follow the [coding conventions](../../docs/engineering/coding-conventions.md). Read the root [AGENTS.md](../../AGENTS.md),
-[Effect guidance](../../docs/engineering/effect-guidance.md), and
-[testing guidance](../../docs/engineering/testing/README.md) before changing schemas.
+Follow the root [coding rules](../../AGENTS.md#coding-rules). Read the root [AGENTS.md](../../AGENTS.md),
+the local Effect source in [Effect developer setup](../../README.md#effect-developer-setup), and the
+`review-evidence` skill before changing schemas.
 Verify Effect APIs against this workspace's installed declarations.
 
 Own reusable, host-independent domain schemas for frontend and backend consumers.
@@ -14,8 +14,8 @@ Use Vitest with `TestSchema` from `effect/testing` for meaningful schema
 behavior. These plain async tests do not need `@effect/vitest` or test Layers.
 
 This workspace configures no Fallow boundary zones, so Fallow will not report an
-import of an application workspace; see
-[Fallow during development](../../docs/engineering/fallow.md).
+import of an application workspace or a break of the root
+[module boundaries](../../AGENTS.md#module-boundaries).
 
 From the repository root, run:
 

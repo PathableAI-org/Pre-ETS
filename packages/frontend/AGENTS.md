@@ -10,7 +10,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # Frontend workspace guidance
 
-Read the root [AGENTS.md](../../AGENTS.md) and the [coding conventions](../../docs/engineering/coding-conventions.md) before changing this workspace.
+Read the root [AGENTS.md](../../AGENTS.md) and its [coding rules](../../AGENTS.md#coding-rules) before changing this workspace.
 
 ## Effect
 
@@ -44,20 +44,18 @@ Before creating or editing UI that uses `@pathableai/react`, read the installed 
 
 ## Fallow boundaries
 
-This workspace uses Fallow's Bulletproof preset. Read
-[Fallow during development](../../docs/engineering/fallow.md) before adding
-modules, imports, or source layout. Inspect the files you will change:
+This workspace uses Fallow's Bulletproof preset. Before adding modules, imports,
+or source layout, inspect the files you will change:
 
 ```sh
 pnpm --filter @pathableai/pre-ets-frontend exec fallow guard src/features/onsite/visit-state.ts
 ```
 
-Follow the zone and allowed directions that command reports. The zone table and
-unmatched exemptions are in
-[Frontend Bulletproof zones](../../docs/engineering/fallow.md#frontend-bulletproof-zones).
-The [module boundaries](../../docs/engineering/coding-conventions.md#module-boundaries) still apply where
-Bulletproof allows an import; handle a preset mismatch as
-[Recursive modules](../../docs/engineering/fallow.md#recursive-modules) describes.
+Follow the zone and allowed directions that command reports. List the zone map
+with `pnpm --filter @pathableai/pre-ets-frontend exec fallow list --boundaries`.
+The root [module boundaries](../../AGENTS.md#module-boundaries) still apply where
+Bulletproof allows an import, and say what to do when the preset disagrees with
+them.
 
 From the repository root, run:
 
