@@ -90,20 +90,25 @@ deployed environment's telemetry.
 
 ## Verification Plan
 
-Runtime telemetry and log assessment in the local verification mode, with synthetic users and browser tracing on.
-Evidence covers sign-in, a request to a protected resource, a request with a query string, logout and session expiry. It
-reads the exported server and browser traces, metrics and logs and the captured application log output of the server and
-the browser. It shows that none of the following appears in them: the run's own credentials, tokens, cookie and session
-values, sign-in values, query strings and identity claims; any part, encoding or digest of any of them; and the host and
-process attributes, network addresses, user agent and platform of the machines that ran it. The assessment is one-off,
-with its result recorded in the pull request of each delivery that changes what the system emits; it is not a durable
-test. Limits: each result holds only for the revision assessed, so a dependency or framework upgrade that changes
-instrumentation is not covered until it is assessed; it covers only the staged flows, so failure paths such as a denied
-or unavailable sign-in callback are not covered; browser evidence comes only from browser tracing, a local-verification
-facility, so it shows what the browser exports with that facility on; it finds a digest only for the digest algorithms
-and encodings it searches; it shows the output of a local process, not a deployed environment's telemetry pipeline or
-log destinations; and it covers local development only where local development shares the local verification mode's
-instrumentation.
+Runtime telemetry and log assessment in the local verification mode, with synthetic users and browser telemetry export
+enabled. Evidence covers sign-in, a request to a protected resource, a request with a query string, logout and session
+expiry. It reads the exported server and browser traces, metrics and logs and the captured application log output of the
+server and the browser. It shows that none of the following appears in them: the run's own credentials, tokens, cookie
+and session values, sign-in values, query strings and identity claims; any part, encoding or digest of any of them; and
+the host and process attributes, network addresses, user agent and platform of the machines that ran it. The assessment
+is one-off, with its result recorded in the pull request of each delivery that changes instrumentation, logging, or a
+dependency or framework that emits telemetry or log output; it is not a durable test. Limits: each result holds only for
+the revision assessed, so a dependency or framework upgrade that changes instrumentation is not covered until it is
+assessed; it covers only the staged flows, so failure paths such as a denied or unavailable sign-in callback are not
+covered; browser evidence comes only from a run with browser telemetry export enabled, so it shows what the browser
+exports when export is enabled; it finds a digest only for the digest algorithms and encodings it searches; it shows the
+output of a local process, not a deployed environment's telemetry pipeline or log destinations; and it covers local
+development only where local development shares the local verification mode's instrumentation.
+
+## Open questions
+
+- "Local verification mode", "local development", "identity claims", "application log output" and "audit, access and
+  activity records" have no glossary entry yet. The parent spec leaves glossary terms to another spec in its milestone.
 
 ## Related requirements
 
