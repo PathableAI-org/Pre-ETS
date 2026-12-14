@@ -88,8 +88,8 @@ What Pre-ETS adds to the shared issue rules of `to-spec`, `to-tickets`, `to-mile
 - **Risk-tier document:** the [risk reference](skills/orchestrate/risk.md).
 - **Risk wording:** an issue's Risk tier section holds the four risk-matrix lines (Reversibility, Blast radius, Data
   and the Regulatory attribute), each with its reason, not one tier word.
-- **Numbered claims:** exactly when the work is [verifier-required](skills/orchestrate/risk.md#process-by-risk):
-  behavior with R3, B3, D2 or D3, or a regulatory attribute other than `none`. Otherwise acceptance bullets.
+- **Numbered claims:** exactly when the work is [verifier-required](skills/orchestrate/risk.md#process-by-risk), as
+  the risk reference defines it. Otherwise acceptance bullets.
 - **Labels:** none. The flows apply no labels; risk is recorded in the issue's Risk tier section, never as a label.
 - **Template additions:** a `## Requirements` section, in the spec template after `## Consumer` and in the child issue
   template after `## Parent` (it has no Consumer). Its guidance comment, in both: "Accepted requirement IDs with

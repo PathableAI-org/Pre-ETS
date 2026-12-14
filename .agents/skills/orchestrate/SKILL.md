@@ -253,7 +253,7 @@ reports, critique transcripts or temporary probes.
 
 Pull request bodies use the templates in `.github/PULL_REQUEST_TEMPLATE/`. A pull request associates its spec or child
 issue with `Contributes to #N`, and uses `Closes #N` only when its completion evidence satisfies that issue. A child
-issue of a spec issue is satisfied by its one pull request, which says `Closes #N`. A delivery issue whose completion
+issue of a spec issue is satisfied by its one pull request, which says `Closes #N`. A spec issue whose completion
 evidence covers more than one pull request, or includes a release, keeps `Contributes to #N` in each. No pull request
 closes an issue merely by existing.
 
