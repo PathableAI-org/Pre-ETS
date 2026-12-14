@@ -22,7 +22,7 @@ with a shorter lifetime; retain completed plans as historical context, not new o
 6. Account for every selected AC in the coverage review: planned work, existing executed evidence with limitations,
    explicit blocker, or justified deferral. Partial coverage must name the uncovered conditions. This table is a
    planning completeness check, not an RTM or a verification-status register.
-7. Draft issue bodies using the [delivery issue template](../../.github/ISSUE_TEMPLATE/delivery.md). For issue-ready
+7. Draft issue bodies using the sections of the former delivery issue template, now removed. For issue-ready
    links use full repository URLs pinned to the recorded source revision; local relative links do not resolve in
    GitHub issue bodies. Propose each issue's
    [risk](../engineering/git-workflow.md#risk) values with their reasons; the maintainer sets them at

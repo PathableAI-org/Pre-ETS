@@ -8,9 +8,12 @@ relays them to its person.
 1. **Fill from the source.** Copy text word for word, or name the document that holds it. Never summarize or reword.
    - **A task file whose `confirmed` is empty:** keep its sections and front matter as the draft, fill only what is
      missing from its `source`, and confirm the whole file at step 5.
-   - **A delivery issue**, or a child of one: read it with `gh api repos/{owner}/{repo}/issues/<n>`, and its parent
-     for what a child leaves open. Outcome, In scope and Out of scope fill the sections of the same name
-     (Exclusions); Requirements fills `requirements`; Requirements and Completion evidence fill Acceptance criteria.
+   - **A spec or child issue**: read it with `gh api repos/{owner}/{repo}/issues/<n>`, and for a child its parent
+     spec for what the child leaves open. Outcome and In scope fill the sections of the same name; Out of scope fills
+     Exclusions; Requirements fills `requirements`; Requirements, the Verification acceptance bullets and Completion
+     evidence fill Acceptance criteria; Verification's numbered claims, when present, fill Claims. A child issue's
+     What to build supplies Outcome and In scope, its Acceptance criteria fill Acceptance criteria, and its parent's
+     Out of scope fills Exclusions.
      A maintainer comment that changes the scope overrides the body; it is part of the issue, so applying it needs no
      confirmation.
    - **Part of an issue:** as above, with the person's bounded text, quoted, as In scope.
@@ -44,7 +47,7 @@ relays them to its person.
    With `approved-items: source`, an item the source lacks is a
    [correction](SKILL.md#corrections): stop and report it.
 3. **Nothing missing, nothing in your words:** set `confirmed: source` and go to step 6. There is no interview and no
-   stop. A filed issue is confirmed scope: when the source is a delivery issue, or a child of one, and it states
+   stop. A filed issue is confirmed scope: when the source is a spec or child issue and it states
    Outcome, In scope, Exclusions and Acceptance criteria (and `requirements` when the work implements requirements),
    draft every other missing item (Claims, Procedure, Plan-held items, User flows and `(pull request body)` markers)
    yourself from its acceptance criteria with the `plan-verification` skill, set `confirmed: source`, and go to step
@@ -58,10 +61,10 @@ relays them to its person.
 
    Stop, write nothing and point the person on when the answers show the goal needs:
    - new or changed behavior that no accepted requirement covers: the `requirements-author` skill;
-   - a feature with no delivery issue: the `delivery-plan` skill on the accepted requirement IDs.
+   - a feature with no spec: `/pathable-engineering:grill-me`, then `/pathable-engineering:to-spec`.
 
    Intake never stands in for the [requirements](../../../docs/requirements/README.md) workflow or the
-   `delivery-plan` skill.
+   plugin planning flows (`grill-me`, `to-spec`, `to-tickets`).
 
 5. **Confirm once.** Write the file from the answers, show the person the whole file, and ask for one confirmation.
    When the loop will start in a fresh context, ask in the same message which effort the lead runs at, recommending

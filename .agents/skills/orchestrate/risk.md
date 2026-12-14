@@ -4,10 +4,10 @@ Read this when a step needs the risk matrix: at [intake](intake.md), when you ru
 you fill the pull request's Risk section. It owns the risk matrix, the classifier's floors, the required reviewers,
 process by risk, and recording and changing risk.
 
-Process weight follows risk. Each delivery issue, and each pull request outside the requirements and delivery-plan
-workflows, is placed on a **risk matrix** of three axes and one attribute. Together they decide which reviewers and
-evidence the work needs. Whether the work adds behavior or fixes it inside an approved contract decides how many pull
-requests it uses.
+Process weight follows risk. Each spec or child issue, and each pull request outside the requirements workflow and
+the plugin planning flows, is placed on a **risk matrix** of three axes and one attribute. Together they decide which
+reviewers and evidence the work needs. Whether the work adds behavior or fixes it inside an approved contract decides
+how many pull requests it uses.
 
 ## The risk matrix
 
@@ -100,7 +100,7 @@ with no behavior, such as refactors, documentation, and dependency updates, uses
 Tooling that adds or changes what a command or script does is behavior and carries a Procedure of commands, observed
 through the Command channel in the [verification harness](../../verification-harness.md#evidence-channels); a checker
 runs it and no verifier is needed. A refactor of tooling that changes no command's behavior has no behavior.
-Requirements and delivery-plan changes are not classified. They use their own workflows and land on `main` directly.
+Requirements changes are not classified. They use their own workflow and land on `main` directly.
 
 What each case needs, at the minimum:
 
@@ -119,7 +119,8 @@ Pull requests and issues opened before the matrix use tiers. Read **High** as ve
 
 ## Recording and changing risk
 
-- The delivery issue's **Risk** section records each value, as the pull request body does. An agent drafting the
+- A spec or child issue's **Risk tier** section records each value, as the planning file's
+  [`## Issues`](../../planning.md#issues) section sets, and as the pull request body does. An agent drafting the
   issue proposes the values from the classifier's lists. The maintainer sets them when the issue is published.
 - Every pull request body has a **Risk** section with one line per value: the final value, the classifier's floor,
   and a reason for anything above the floor. An R3 line names the irreversible change. For example:

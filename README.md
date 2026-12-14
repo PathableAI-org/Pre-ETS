@@ -565,9 +565,7 @@ The [requirements register](docs/requirements/README.md) provides a single-requi
 Git/PR approval and external-evidence conventions, and the repository-local `requirements-author` and `requirements-review`
 skills.
 
-The [delivery planning workflow](docs/delivery/README.md) turns accepted criteria into reviewed issue proposals
-using `delivery-plan`, `delivery-review`, and a delivery issue template. The tenant pilot remains a draft;
-planning does not publish issues or establish verification.
+Plans are made with the `pathable-engineering` plugin's planning flows, which read the [planning file](.agents/planning.md).
 
 ## Testing practices
 

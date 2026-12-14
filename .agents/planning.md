@@ -1,37 +1,54 @@
 # Planning
 
-This is the planning file the `pathable-engineering` planning skills read (`grilling`, `grill-me`, `grill-with-docs`
-and `domain-modeling`). The skills hold the method; this file holds what is specific to Pre-ETS. Links are relative to
-`.agents/`.
+This is the planning file the `pathable-engineering` planning skills read (`grilling`, `grill-me`, `grill-with-docs`,
+`domain-modeling`, `to-spec`, `to-tickets`, `to-milestone` and `spec-milestone`). The skills hold the method; this
+file holds what is specific to Pre-ETS. Links are relative to `.agents/`.
 
 ## Plans
 
 ### Delivery
 
-Seed the design tree from the sections of the [delivery issue template](../.github/ISSUE_TEMPLATE/delivery.md), in
-this order. Link the owning documents; do not restate their rules. They win on any conflict.
+Seed the design tree from the `pathable-engineering` `to-spec` skill's spec template plus the Requirements addition
+that [Issues](#issues) sets, in this order. Link the owning documents; do not restate their rules. They win on any
+conflict.
 
 1. **Outcome** first: the capability or enabling result the delivery gives. Everything else depends on it.
-2. **Requirements**: the accepted requirement IDs and the exact AC numbers the outcome covers, and any partial
+2. **Consumer**: who needs it and why, or internal.
+3. **Requirements**: the accepted requirement IDs and the exact AC numbers the outcome covers, and any partial
    coverage. Only requirements merged into `main` are accepted; a proposed one is a dependency, not scope, and new or
    changed behavior needs a requirement first. Read the [requirements guide](../docs/requirements/README.md) and look
    up the entries.
-3. **In scope** and **Out of scope**: included behavior and conditions, enabling work tied to the criteria it supports,
-   and adjacent work or undecided policy left out. Read the [delivery guide](../docs/delivery/README.md), the strategy
-   documents and workspace guides that [AGENTS.md](../AGENTS.md) routes the change to. Do not invent policy to settle
-   a question; an unresolved product decision becomes a dependency.
-4. **Dependencies**: prerequisites and unresolved decisions, with start dependencies kept apart from shipping gates.
-5. **Risk**. Recommend a value on each axis of the [risk matrix](../docs/engineering/git-workflow.md#risk),
-   reversibility, blast radius, and data, with its reason, from the floors the classifier's path lists would set. Name
-   the regulatory attribute from the linked requirement IDs, and name the irreversible change for R3. When it is
-   unclear which value applies, recommend the higher one. The maintainer sets the values. Say so when the regulatory
-   attribute comes from a requirement classified `Regulatory` or `Security`: the maintainer cannot set it aside
-   ([Recording and changing risk](../docs/engineering/git-workflow.md#recording-and-changing-risk)).
-6. **Verification**: the evidence each claim needs, from what the risk requires in
-   [Verification by risk](../docs/engineering/verification-harness.md#verification-by-risk) and
-   [Testing as evidence](../docs/engineering/testing/README.md), then whether each check is durable or one-off.
+4. **In scope** and **Out of scope**: included behavior and conditions, enabling work tied to the criteria it supports,
+   and adjacent work or undecided policy left out. Read the specs and workspace guidance that [AGENTS.md](../AGENTS.md)
+   routes the change to. Do not invent policy to settle a question; an unresolved product decision becomes a
+   dependency.
+5. **Dependencies**: prerequisites and unresolved decisions, with start dependencies kept apart from shipping gates.
+6. **Risk**: recommend each of the four values of the [risk matrix](skills/orchestrate/risk.md#the-risk-matrix)
+   (reversibility, blast radius, data and the regulatory attribute), each with its reason, from the floors the
+   [classifier](skills/orchestrate/risk.md#floors-and-the-classifier) would set. Name the regulatory attribute from the
+   linked requirement IDs, and name the irreversible change for R3. When it is unclear which value applies, recommend
+   the higher one. The maintainer sets the values. Say so when the regulatory attribute comes from a requirement
+   classified `Regulatory` or `Security`: the maintainer cannot set it aside
+   ([Recording and changing risk](skills/orchestrate/risk.md#recording-and-changing-risk)).
+7. **Verification**: the seams that show the outcome and what each shows; numbered claims when the work is
+   [verifier-required](skills/orchestrate/risk.md#process-by-risk); then whether each check is durable or one-off, as
+   the `plan-verification` skill says, with the [evidence channels](verification-harness.md#evidence-channels) of the
+   verification harness.
+8. **Implementation approach**: one pull request, or child issues through `to-tickets`.
 
 **Completion evidence** follows from the earlier answers; confirm it last.
+
+### Milestone
+
+Seed the design tree from the `pathable-engineering` `to-milestone` skill's description template, in this order:
+
+1. **Goal** first: what the milestone gives. Everything else depends on it. A goal that needs new product behavior
+   becomes a requirement issue, not a spec.
+2. **Outcomes**: what a consumer or contributor can do once the milestone is done.
+3. **Guarantees**: testable statements every spec in the milestone must keep true.
+4. **Completion boundary**: what must be true for the milestone to be done, and what may follow later.
+5. **Out of scope**: adjacent work and undecided policy left out.
+6. **Draft specs** and their blocked-by order.
 
 ### Operations expectation
 
@@ -57,14 +74,34 @@ The **Verification Plan** follows from the earlier answers; confirm it last.
 - Delivery:
   1. If the delivery needs new or changed behavior that no accepted requirement covers, run `requirements-author` to
      propose it in a requirements pull request. Delivery scope waits until that pull request merges.
-  2. Then run `delivery-plan` on the accepted requirement IDs to draft the plan and its proposed delivery issues, as
-     the [delivery guide](../docs/delivery/README.md) describes.
+  2. Then run `/pathable-engineering:to-spec` to draft the spec issue.
+  3. When the spec needs more than one pull request, run `/pathable-engineering:to-tickets`.
+- Milestone: run `/pathable-engineering:to-milestone`, then `/pathable-engineering:spec-milestone`.
 - Operations expectation: run the `formal-specs` plugin's `write-operations-expectation` skill to propose it in its own
   pull request. When it serves a requirement that is not yet accepted, it waits until that requirement's pull request
   merges.
 
+## Issues
+
+What Pre-ETS adds to the shared issue rules of `to-spec`, `to-tickets`, `to-milestone` and `spec-milestone`:
+
+- **Risk-tier document:** the [risk reference](skills/orchestrate/risk.md).
+- **Risk wording:** an issue's Risk tier section holds the four risk-matrix lines (Reversibility, Blast radius, Data
+  and the Regulatory attribute), each with its reason, not one tier word.
+- **Numbered claims:** exactly when the work is [verifier-required](skills/orchestrate/risk.md#process-by-risk), as
+  the risk reference defines it. Otherwise acceptance bullets.
+- **Labels:** none. The flows apply no labels; risk is recorded in the issue's Risk tier section, never as a label.
+- **Template additions:** a `## Requirements` section, in the spec template after `## Consumer` and in the child issue
+  template after `## Parent` (it has no Consumer). Its guidance comment, in both: "Accepted requirement IDs with
+  exact AC numbers and any partial coverage, or none. Only requirements merged to the default branch are accepted; a
+  proposed requirement is a dependency, not scope." Drafts and the milestone description get no additions.
+- **Layers and evidence channels:** none named here, so the workspace guidance's layers and the orchestration
+  profile's `docs.evidence-channels` apply.
+
 ## Vocabulary
 
+- A "spec issue" is the plugin's GitHub issue; a "formal spec" is a literate Alloy or Quint spec under `docs/spec/`,
+  see [Specs](#specs).
 - The requirement area tokens (`TENANT`, `SESSION`, `SECURITY`, `HIPAA`, `INFRA`, `ONSITE`, and any other token
   already allocated) and the wording of accepted requirements under `docs/requirements/`, including the shared source
   context in `docs/requirements/context/`. Read the [requirements guide](../docs/requirements/README.md) for how they
@@ -205,7 +242,7 @@ blocks every test seam, listed or not, and every path under the test seam path p
 - **Path prefix:** the test seam path prefix is `/_test`. Every test seam is a frontend route under it, and
   PREETS-INFRA-001 blocks the whole prefix at production ingress. A test seam outside the prefix, or a change to the
   prefix, would change what PREETS-INFRA-001 covers, so it needs the person's decision first.
-- **Adding and removing:** the delivery issue that adds a test seam adds its row below with the removal condition it
+- **Adding and removing:** the spec or child issue that adds a test seam adds its row below with the removal condition it
   states. A removal condition is a development decision, not a requirement. The change that removes a seam removes its row and moves the evidence that used it to the production path.
   PREETS-SESSION-001 exempts every route under the prefix from authentication and relies on PREETS-INFRA-001 to block
   it, so when the last row goes, raise retiring PREETS-INFRA-001 with the person together with that exemption.
