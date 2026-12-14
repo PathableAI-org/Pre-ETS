@@ -15,7 +15,9 @@ Every part of the system, in the server or the browser, that emits telemetry or 
 An auditor, or anyone who can read what the system emits, finds none of the following values in it:
 
 - credentials, API keys, and the values of Authorization and Cookie headers;
-- session identifiers and other cookie values;
+- session identifiers and other cookie values. A session identifier is the session reference a browser presents, the
+  value that lets a reader act as the session. An opaque per-session identifier generated only for telemetry, which
+  cannot be used to act as the session, is not a session identifier;
 - access, ID and refresh tokens;
 - sign-in values: authorization codes and a sign-in transaction's one-time values, such as state, nonce and PKCE
   verifiers;
@@ -24,12 +26,11 @@ An auditor, or anyone who can read what the system emits, finds none of the foll
   identifier, including container, pod, cloud-resource and service-instance identifiers; network addresses; operating
   system, process owner, process ID, command line and executable path; and the browser's user agent and platform. A
   network address is an IP address or port, including the client's, the server's own and those of the services the
-  server calls, such as the session store and the identity provider. An IP address is a network address even when it
-  is the request host. The host names of the services the server calls are not host attributes, and neither is a
-  request host that is a name, with its port. An opaque identifier generated only for telemetry, which names no machine
-  or process, is not a host identifier. These are the only host and process attributes this requirement excludes;
-- the identity claims of any person, whether or not their sign-in succeeded, including subject, name and email
-  address;
+  server calls, such as the session store and the identity provider. An IP address is a network address even when it is
+  the request host. The host names of the services the server calls are not host attributes, and neither is a request
+  host that is a name, with its port. An opaque identifier generated only for telemetry, which names no machine or
+  process, is not a host identifier. These are the only host and process attributes this requirement excludes;
+- the identity claims of any person, whether or not their sign-in succeeded, including subject, name and email address;
 - any part, encoding or digest of a value above.
 
 What the system emits is all of the following:
@@ -43,8 +44,9 @@ holds whatever produced the signal, including framework and library instrumentat
 even where they are also PHI. Other PHI and free text in these outputs are governed by PREETS-HIPAA-003. The audit,
 access and activity records that PREETS-HIPAA-002, PREETS-HIPAA-004 and PREETS-HIPAA-008 require may carry the identity
 claims of their actor and their target and the client's network address; every other listed value stays excluded from
-them. Output that a test runner captures from an automated test run is not what the system emits; the local verification
-mode stays covered.
+them. The test runner's own output in an automated test run, such as assertion messages and test code output, is not
+what the system emits. The output and exported telemetry of the system's processes and pipelines that a test run starts
+stay covered, as does the local verification mode.
 
 ## Rationale
 
@@ -66,19 +68,20 @@ deployed environment's telemetry.
   including local development and the local verification mode, every producer of a signal including framework and
   library instrumentation, the Security classification, and that this requirement extends PREETS-HIPAA-003 and
   PREETS-OPS-008 and restates neither.
-- Decision: Maintainer decisions on 2026-12-14, made while drafting this requirement and in answer to four rounds of
-  its requirements review, settle this Verification Plan and the following, which replace any narrower reading of the
+- Decision: Maintainer decisions on 2026-12-14, made while drafting this requirement and in answer to five rounds of its
+  requirements review, settle this Verification Plan and the following, which replace any narrower reading of the
   2026-12-13 decisions. The listed values are excluded even where they are also PHI. Identity claims are those of any
   person, whether or not their sign-in succeeded. Host and process attributes are those of any machine or process that
-  runs the system, server or browser; they include network addresses (IP addresses and ports, an IP address even when
-  it is the request host), the browser's user agent and platform, and container, pod, cloud-resource and
-  service-instance identifiers; they exclude the host names of the services the server calls, a request host that is
-  a name with its port, and an opaque identifier generated only for telemetry; and the list is exhaustive. The query
-  string of any request the system receives or makes is excluded, as is any part, encoding or digest of a listed
-  value. The audit, access and activity records of PREETS-HIPAA-002, PREETS-HIPAA-004 and PREETS-HIPAA-008 may carry
-  the identity claims of their actor and target and the client's network address, and no other listed value. Output
-  a test runner captures from an automated test run is not what the system emits. Local development stays in scope
-  for the reason the Rationale gives.
+  runs the system, server or browser; they include network addresses (IP addresses and ports, an IP address even when it
+  is the request host), the browser's user agent and platform, and container, pod, cloud-resource and service-instance
+  identifiers; they exclude the host names of the services the server calls, a request host that is a name with its
+  port, and an opaque identifier generated only for telemetry; and the list is exhaustive. The query string of any
+  request the system receives or makes is excluded, as is any part, encoding or digest of a listed value. The audit,
+  access and activity records of PREETS-HIPAA-002, PREETS-HIPAA-004 and PREETS-HIPAA-008 may carry the identity claims
+  of their actor and target and the client's network address, and no other listed value. The test runner's own output in
+  an automated test run is not what the system emits, but the output and telemetry of the system's processes that a test
+  run starts are. A session identifier is the session reference a browser presents; an opaque per-session identifier
+  generated only for telemetry is not one. Local development stays in scope for the reason the Rationale gives.
 - Parent spec: [#742](https://github.com/PathableAI-org/Pre-ETS/issues/742), where the 2026-12-13 decisions were made.
 
 ## Acceptance criteria
