@@ -14,8 +14,9 @@ is the one that can be suspended. So every claim has a tab that learns of a chan
 suspended, and the model stays small enough to check every interleaving. An idle timeout of 2 is the smallest that has
 a warning period strictly between the start of a snapshot and its deadline. One renewal is enough for a tab to hold an
 older snapshot than the server's, and to receive an answer older than one it has adopted; it comes after the first
-tick, since a renewal in the tick the session began would not move its deadline. A clock that stops at 4 leaves two
-ticks after the renewed session's earliest expiry, so a tab that never ends its view at expiry breaks the bound below.
+tick, since a renewal in the tick the session began would not move its deadline. A clock that stops at 4 leaves the
+tick at which the renewed session expires at the earliest, 3, and one more, so a tab that never ends its view at
+expiry, of the first snapshot or the renewed one, breaks the bound below.
 The later session comes from a new sign-in in the same browser, and its snapshot carries a higher revision than any
 the shared session reaches, so only its coordination tag tells it apart.
 
@@ -34,8 +35,8 @@ module tabs {
 
 SPEC-SESSION-048 is a bound on ticks of the shared clock. A tick moves the clock only once every running tab has
 handled each message and answer it has, and has sent the one confirmation it owes in that tick: the model's assumption
-that a running tab acts on what it learns well within one tick. A session that expires ends at a tick, and every tab reaches its
-held deadline then and confirms before the next. A tab watching another tab's logout, or holding an answer to a confirmation it started before it hid its content,
+that a running tab acts on what it learns well within one tick. A session that expires ends at a tick, which counts as the first
+tick after its end; every tab reaches its held deadline then and confirms before the next. A tab watching another tab's logout, or holding an answer to a confirmation it started before it hid its content,
 confirms again only in the next tick, so a
 logout that ends the session just after that tab's last confirmation is seen one tick later: the bound is 1 tick of
 reachable server.
@@ -58,7 +59,10 @@ type Cause = NotEnded | Expired | LoggedOut | Replaced
 A tab holds a snapshot; whether it is running; whether it has hidden its content, opened the expiration warning, or
 ended its view; the confirmation it has had answered and not yet handled; the answer to its last activity report or
 logout; whether a logout it started is unresolved; and the messages other tabs have sent it. `afterHide` records
-whether the confirmation started while the tab's content was hidden, and is cleared whenever the tab hides it again.
+whether the confirmation started while the tab's content was hidden, and the tab clears it whenever it hides its
+content again. `sentWhileHidden` records the same from outside the tab: it is set when the confirmation is sent and
+cleared by `update` on every step that hides the tab's content, and only the SPEC-SESSION-046 check reads it, so that
+check does not rest on the tab's own bookkeeping.
 `ticksSinceEnd` counts the ticks of reachable server a running tab has spent with its view open after its session
 ended; the tab never reads it.
 
@@ -527,7 +531,7 @@ reaches its deadline. The server becomes reachable or unreachable for the next t
       cause' = if (expires) Expired else cause,
       update(tabs.keys().mapBy(t => {
         val w = tabs.get(t)
-        val counts = (cause == Expired or cause == LoggedOut) and reachable and w.awake and w.ending == Live
+        val counts = (expires or cause == Expired or cause == LoggedOut) and reachable and w.awake and w.ending == Live
         { ...w, readThisTick: false, ticksSinceEnd: if (counts and w.ticksSinceEnd <= EndBound) w.ticksSinceEnd + 1 else w.ticksSinceEnd }
       })),
     },
