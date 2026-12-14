@@ -36,7 +36,8 @@ module tabs {
 SPEC-SESSION-048 is a bound on ticks of the shared clock. A tick moves the clock only once every running tab has
 handled each message and answer it has, and has sent the one confirmation it owes in that tick: the model's assumption
 that a running tab acts on what it learns well within one tick. A session that expires ends at a tick, which counts as the first
-tick after its end; every tab reaches its held deadline then and confirms before the next. A tab watching another tab's logout, or holding an answer to a confirmation it started before it hid its content,
+tick after its end whether or not the server was reachable before it; every tab reaches its held deadline then and
+confirms before the next. A tab watching another tab's logout, or holding an answer to a confirmation it started before it hid its content,
 confirms again only in the next tick, so a
 logout that ends the session just after that tab's last confirmation is seen one tick later: the bound is 1 tick of
 reachable server.
@@ -531,7 +532,7 @@ reaches its deadline. The server becomes reachable or unreachable for the next t
       cause' = if (expires) Expired else cause,
       update(tabs.keys().mapBy(t => {
         val w = tabs.get(t)
-        val counts = (expires or cause == Expired or cause == LoggedOut) and reachable and w.awake and w.ending == Live
+        val counts = w.awake and w.ending == Live and (expires or ((cause == Expired or cause == LoggedOut) and reachable))
         { ...w, readThisTick: false, ticksSinceEnd: if (counts and w.ticksSinceEnd <= EndBound) w.ticksSinceEnd + 1 else w.ticksSinceEnd }
       })),
     },
