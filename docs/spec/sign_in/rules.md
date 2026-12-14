@@ -36,37 +36,47 @@ the races between callbacks; these hold for one request at a time. Each claim's 
 
 ## A sign-in start that is not a navigation
 
-A sign-in start is a request that asks Pre-ETS to begin a sign-in, such as the one a Login action sends.
-SPEC-SESSION-043 keeps a background fetch, a prefetch or a resource a page loads from ever replacing a sign-in already in
-progress in that browser.
+SPEC-SESSION-043 holds for each sign-in start by itself: a request that a page makes on its own and that Fetch
+Metadata marks as not a navigation, such as a background fetch, a link prefetch or an image, never starts a sign-in
+transaction that could take the place of one already in progress in that browser.
 
 ### Properties
 
-- SPEC-SESSION-043: a sign-in start that Fetch Metadata marks as not a navigation starts no sign-in transaction and
-  sets no cookie. Once its tenant resolves, it gets HTTP 401.
+- SPEC-SESSION-043: Fetch Metadata decides whether a sign-in start is a navigation. The HTTP 401 a sign-in start that
+  is not a navigation gets is the plain unauthorized response, with no recovery content and no Login action, since no
+  person is looking at it.
 - SPEC-SESSION-043: a tenant failure keeps its own answer. A sign-in start that is not a navigation and ends as tenant
   not found or configuration failure gets what that outcome gets for any request, never HTTP 401.
 - SPEC-SESSION-043 and 035: the session the request carries changes nothing. A sign-in start that is not a navigation
   gets HTTP 401 even when it carries a valid session of its resolved tenant; SPEC-SESSION-035's return at once is for a
   navigation.
-- SPEC-SESSION-043: a sign-in start that carries no Fetch Metadata counts as a navigation, and the properties above
-  under Starting a sign-in transaction apply to it. At sign-in start, the person or client asked to sign in, and
-  refusing would break browsers that send no Fetch Metadata. Session admission counts a GET or HEAD without Fetch
-  Metadata as a navigation too, except a session coordination call, which is an application request
-  ([session_admission/rules.md](../session_admission/rules.md#document-entries-and-application-requests)); a sign-in
-  start is never a session coordination call.
+- SPEC-SESSION-043: every sign-in a person asks for is a navigation. A Login action sends the browser to the sign-in
+  start as a navigation, and so does session admission's answer to a document entry that starts sign-in, so no sign-in
+  a person asks for, explicit recovery included, is refused.
+- SPEC-SESSION-043: a sign-in start that carries no Fetch Metadata counts as a navigation, and the properties under
+  [Starting a sign-in transaction](#starting-a-sign-in-transaction) apply to it. At sign-in start, the person or client
+  asked to sign in, and refusing would break browsers that send no Fetch Metadata. Session admission classifies a
+  request without Fetch Metadata by
+  [its own rule](../session_admission/rules.md#document-entries-and-application-requests).
+- SPEC-SESSION-043: the accepted cost is that a background request the browser marks as a navigation, or sends with
+  no Fetch Metadata, still starts a sign-in transaction. Such requests are a background GET in a browser that sends no
+  Fetch Metadata, a speculative prefetch or pre-rendering, which browsers mark as a navigation, and a page loaded into a
+  frame.
 
 ### Named examples
 
-| Sign-in start on `springfield`                     | Fetch Metadata   | Session it carries                | Starts a transaction? | Sets a cookie? | Gets                                      |
-| -------------------------------------------------- | ---------------- | --------------------------------- | --------------------- | -------------- | ----------------------------------------- |
-| From a Login action the person follows             | Navigation       | None                              | Yes                   | —              | Sent to `springfield`'s identity provider |
-| From a Login action, in a browser sending none     | None             | None                              | Yes                   | —              | Sent to `springfield`'s identity provider |
-| Prefetch                                           | Not a navigation | None                              | No                    | No             | HTTP 401                                  |
-| Fetch by a page script                             | Not a navigation | None                              | No                    | No             | HTTP 401                                  |
-| Image whose address is the sign-in start           | Not a navigation | None                              | No                    | No             | HTTP 401                                  |
-| Prefetch                                           | Not a navigation | `s1`, valid, tenant `springfield` | No                    | No             | HTTP 401                                  |
-| Prefetch, on a host whose alias has no tenant file | Not a navigation | None                              | No                    | No             | What tenant not found gets                |
+| Sign-in start on `springfield`                               | Fetch Metadata   | Session it carries                | Starts a transaction? | Sets anything the browser keeps? | Gets                                      |
+| ------------------------------------------------------------ | ---------------- | --------------------------------- | --------------------- | -------------------------------- | ----------------------------------------- |
+| From a Login action the person follows                       | Navigation       | None                              | Yes                   | Yes                              | Sent to `springfield`'s identity provider |
+| From a Login action, in a browser sending none               | None             | None                              | Yes                   | Yes                              | Sent to `springfield`'s identity provider |
+| From session admission's answer to a document entry          | Navigation       | `s1`, ended, tenant `springfield` | Yes                   | Yes                              | Sent to `springfield`'s identity provider |
+| Link prefetch                                                | Not a navigation | None                              | No                    | No                               | HTTP 401                                  |
+| Fetch by a page script                                       | Not a navigation | None                              | No                    | No                               | HTTP 401                                  |
+| Image whose address is the sign-in start                     | Not a navigation | None                              | No                    | No                               | HTTP 401                                  |
+| Link prefetch                                                | Not a navigation | `s1`, valid, tenant `springfield` | No                    | No                               | HTTP 401                                  |
+| Speculative prefetch                                         | Navigation       | None                              | Yes                   | Yes                              | Sent to `springfield`'s identity provider |
+| Link prefetch, on a host whose alias has no tenant file      | Not a navigation | None                              | No                    | No                               | What tenant not found gets                |
+| Link prefetch, while the configuration directory is unusable | Not a navigation | None                              | No                    | No                               | What configuration failure gets           |
 
 ## Confirming fresh authentication
 

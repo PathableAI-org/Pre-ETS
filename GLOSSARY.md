@@ -187,6 +187,10 @@ _Avoid_: Session ID, session cookie
 The control on a page that explains a failed or ended sign-in, such as recovery content or the callback's denial
 page, which starts a new sign-in.
 
+**Sign-in start**:
+The request that asks Pre-ETS to begin a sign-in, which a Login action, or session admission's answer to a document
+entry, sends the browser to.
+
 **Origin**:
 The scheme, host and port a tenant's pages are served from. A path on the tenant's own origin never leads the browser
 to another site.
