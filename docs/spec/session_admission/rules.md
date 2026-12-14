@@ -1,6 +1,7 @@
 # Session admission rules
 
-What an admitted request's handler runs with, and which resources are designated public. The
+What an admitted request's handler runs with, which resources are designated public, and which requests are document
+entries. The
 [pipeline](../pipeline.md) checks that every handler outside the designated list needs an admitted session
 (SPEC-SESSION-001); this file names what each public handler stands for, so code and its tests can derive the list. Each claim's sentence is in the [claim map](README.md#claim-map).
 
@@ -27,7 +28,7 @@ its handler then gets.
 - SPEC-SESSION-001: a resource is public only when the first table below lists it. Adding a resource does not add it
   to that table, so it is protected until a change designates it.
 - SPEC-SESSION-010: no public resource, and no response admission gives a request that ends forbidden or
-  unauthenticated (the forbidden page, recovery content, the start of sign-in, the 401 for an endpoint), holds
+  unauthenticated (the forbidden page, recovery content, the start of sign-in, the 401 for an application request), holds
   protected information.
 - SPEC-TENANT-007: every public resource except assets and health checks takes a resolved tenant, so a request for one
   whose host names no tenant still ends as tenant not found.
@@ -54,3 +55,46 @@ Not designated, so protected:
 | Any other framework request                      | Protected endpoints                           | Protected until designated individually |
 | Browser and metadata assets, the image optimizer | Protected endpoints                           | Protected until a public page needs one |
 | A new page, action or endpoint                   | Protected pages, actions, protected endpoints | Protected by default                    |
+
+## Document entries and application requests
+
+SPEC-SESSION-041 and 042: [responses.md](responses.md) checks what each kind of request gets back; these properties
+say which kind a request to a protected resource is. The [glossary](../../../GLOSSARY.md#sessions) defines a
+document entry, an action and an application request.
+
+### Properties
+
+- A request to a protected resource is a document entry when every one of these holds:
+  - its method is GET or HEAD;
+  - it is not an action;
+  - it is not a request to the session status read (where an open page asks for its session's state), the activity
+    report (where an open page communicates qualifying activity) or logout;
+  - Fetch Metadata marks it as a navigation, or it carries no Fetch Metadata.
+- Every other request to a protected resource is an application request: an action when it is one, and otherwise
+  another application request.
+- Every request to a protected resource is exactly one of a document entry, an action or another application request.
+- A request to the session status read, the activity report or logout is never a document entry, whatever its method
+  or Fetch Metadata, because the session status read and the activity report are session coordination calls an open
+  page makes, and logout ends the session rather than entering a page; none of them is a page a person enters.
+- A GET or HEAD that is not an action and carries no Fetch Metadata counts as a navigation, because every fresh entry
+  that reaches the server is a document entry, and a browser that sends no Fetch Metadata still makes fresh entries.
+  The accepted cost is that in such a browser a background GET, such as a prefetch, can start a sign-in.
+- The kind depends only on the request itself, never on its session or its tenant, so admission's outcome and the
+  request's kind are decided apart.
+
+### Named examples
+
+| Request                                                          | Fetch Metadata   | Kind                      |
+| ---------------------------------------------------------------- | ---------------- | ------------------------- |
+| GET of a protected page opened in a new tab                      | Navigation       | Document entry            |
+| HEAD of a protected page                                         | Navigation       | Document entry            |
+| GET of a protected page on refresh, in a browser that sends none | None             | Document entry            |
+| GET prefetch of a protected page, in a browser that sends none   | None             | Document entry            |
+| GET prefetch of a protected page                                 | Not a navigation | Other application request |
+| GET of a protected image the page loads                          | Not a navigation | Other application request |
+| GET of the session status read, opened in a new tab              | Navigation       | Other application request |
+| GET of the session status read, in a browser that sends none     | None             | Other application request |
+| Activity report                                                  | Not a navigation | Other application request |
+| Form submitted to an action without page scripts                 | Navigation       | Action                    |
+| Action a page script submits                                     | Not a navigation | Action                    |
+| POST of a protected page that is not an action                   | Navigation       | Other application request |
