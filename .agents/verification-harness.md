@@ -36,6 +36,12 @@ number.
 
 Every telemetry contract row, and the instrumentation that implements it, follows these:
 
+- **Spans** carry facts about one operation and its causal place in a request or journey. Prefer annotating the
+  existing `Effect.fn` span, named `Service.operation`, over adding a new span.
+- **Logs** record a discrete decision that a verifier searches for by message, such as a rejected configuration. Use a
+  fixed message per decision and put the varying facts in structured annotations.
+- **Metrics** record rates and distributions across many requests, such as renewal outcomes per minute. Metric
+  attributes stay low-cardinality: no session, trace, user, or request identifiers, and no timestamps.
 - Custom attributes use `preets.<area>.<name>` in snake case, for example `preets.session.deadline_ms`. Standard
   OpenTelemetry semantic-convention keys keep their own names.
 - Every span named in a telemetry contract sets `preets.outcome` to a value from a closed set that the contract defines,
