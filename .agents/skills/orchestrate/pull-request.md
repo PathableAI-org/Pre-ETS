@@ -112,11 +112,8 @@ Decided without asking:
   `pnpm classify` JSON, collapsed.
 - The next lines give the final check pass, who ran the procedure and its result or `none`, and the
   reviewers run with the round count.
-- `Plan approval:` is the shared skill's line, as its `pull-request.md` and `merging.md` Modes say: `would self-merge
-  yes`, or `would self-merge no (<n>: <reason>)` naming the first failing item of its Plan approval list, either
-  followed by `; person changed: yes` or `; person changed: no` once the person answers. The profile is in `shadow`
-  mode, so it is never `merged by plan approval`. The line is how the agreement between the lead and the person is
-  counted before `mode` changes, so every pull request carries it.
+- `Plan approval:` is the shared skill's line; its `pull-request.md` Evidence section and `merging.md` Modes give its
+  forms. Every pull request carries it, because it is how the agreement between the lead and the person is counted.
 - `Reviewer cost:` gives the tokens each reviewer, verifier or checker subagent's completion reported, by role and
   round (R1, R2, ...). A role run again in the same round is listed again under that round
   (`verifier R1 30k, R1 12k`). Review rounds on a Copilot fix count apart and use `C1`, `C2` (`code C1 9k`). It says
