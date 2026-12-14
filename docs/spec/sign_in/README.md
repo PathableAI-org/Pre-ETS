@@ -40,6 +40,7 @@ session comes to exist, and what a logout answers when there is no valid session
 | SPEC-SESSION-038 | No session is ever established from a sign-in transaction whose lifetime passed before a callback consumed it                                                                                                                        | Actors      | PREETS-SESSION-013 AC5; design            | transactions.md                                                     |
 | SPEC-SESSION-039 | Fresh authentication is never confirmed from an ID token that its sign-in transaction's identity provider did not sign, that names another tenant's registration, or whose one-time value is not its sign-in transaction's           | Computation | PREETS-SESSION-003 AC2; 013 AC3           | callback.md; rules.md for the checks                                |
 | SPEC-SESSION-040 | No callback ever consumes a sign-in transaction before it is matched to the browser and tenant the transaction began under                                                                                                           | Order       | PREETS-SESSION-013 AC7                    | [pipeline.md](../pipeline.md)                                       |
+| SPEC-SESSION-043 | A sign-in start that is not a navigation never starts a sign-in transaction and never sets a cookie, and once its tenant resolves it gets HTTP 401                                                                                   | Computation | PREETS-SESSION-013; design                | rules.md                                                            |
 
 A logout is a designated public resource, and what it answers is in [rules.md](rules.md#logout). SPEC-SESSION-037 is
 checked in the session lifetime model, where logouts race with renewals and the shared clock.
@@ -50,7 +51,7 @@ checked in the session lifetime model, where logouts race with renewals and the 
   table. transactions.md is checked exhaustively by TLC within its bounds: two containers, one sign-in transaction and
   lifetimes of 1 or 2 ticks; its header says why those bounds tell apart every race its claims name. The simulation and
   the witnesses are sampled.
-- **Rules, not models.** SPEC-SESSION-022 to 024, 026 and 032 to 036 hold for one request at a time; they are
+- **Rules, not models.** SPEC-SESSION-022 to 024, 026, 032 to 036 and 043 hold for one request at a time; they are
   properties with named examples in rules.md, reviewed and not tool-checked. Which ID token checks SPEC-SESSION-039
   names is listed in rules.md; callback.md checks that a failed one is denied.
 - **Accepted:** a session write the store applied but whose answer was lost leaves an established session whose session
