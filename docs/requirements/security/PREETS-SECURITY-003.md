@@ -17,7 +17,8 @@ An auditor, or anyone who can read what the system emits, finds none of the foll
 - credentials, API keys, and the values of Authorization and Cookie headers;
 - session identifiers and other cookie values;
 - access, ID and refresh tokens;
-- sign-in values: authorization codes, state, nonce and PKCE verifiers;
+- sign-in values: authorization codes and a sign-in transaction's one-time values, such as state, nonce and PKCE
+  verifiers;
 - the query string of any request;
 - host and process attributes of any machine or process that runs the system, server or browser: host name and
   identifier, network addresses, operating system, process owner, process ID, command line and executable path, and
@@ -34,11 +35,11 @@ What the system emits is all of the following:
 - traces, metrics and logs exported from the browser;
 - application log output, such as the console, whatever its destination.
 
-The rule holds in every environment the system runs in, including local development and the local verification mode.
-It holds whatever produced the signal, including framework and library instrumentation. The values listed here are
-excluded even where they are also PHI. Other PHI and free text in these outputs are governed by PREETS-HIPAA-003.
-Audit and access records that PREETS-HIPAA-002, PREETS-HIPAA-004 and PREETS-HIPAA-008 require are not part of what
-this requirement covers.
+The rule holds in every environment the system runs in, including local development and the local verification mode. It
+holds whatever produced the signal, including framework and library instrumentation. The values listed here are excluded
+even where they are also PHI. Other PHI and free text in these outputs are governed by PREETS-HIPAA-003. Audit, access
+and activity records that PREETS-HIPAA-002, PREETS-HIPAA-004 and PREETS-HIPAA-008 require are not part of what this
+requirement covers.
 
 ## Rationale
 
@@ -62,24 +63,23 @@ deployed environment's telemetry.
   PREETS-OPS-008 and restates neither.
 - Decision: Maintainer decisions on 2026-12-14, while drafting this requirement, settle this Verification Plan. In
   answer to the requirements review they also exclude the listed values even where they are also PHI, cover every
-  identity claim, leave the audit and access records of PREETS-HIPAA-002, PREETS-HIPAA-004 and PREETS-HIPAA-008
-  outside this requirement, and cover the host and process attributes of the browser as well as the server. In
-  answer to the second round of review they cover the identity claims of any person whether or not their sign-in
-  succeeded, network addresses and the browser's user agent and platform but not the host a request was addressed
-  to, and any part, encoding or digest of a listed value.
-- Delivery: the parent spec [#742](https://github.com/PathableAI-org/Pre-ETS/issues/742) and its child issue
-  [#711](https://github.com/PathableAI-org/Pre-ETS/issues/711).
+  identity claim, leave the audit, access and activity records of PREETS-HIPAA-002, PREETS-HIPAA-004 and
+  PREETS-HIPAA-008 outside this requirement, and cover the host and process attributes of the browser as well as the
+  server. In answer to the second round of review they cover the identity claims of any person whether or not their
+  sign-in succeeded, network addresses and the browser's user agent and platform but not the host a request was
+  addressed to, and any part, encoding or digest of a listed value.
+- Parent spec: [#742](https://github.com/PathableAI-org/Pre-ETS/issues/742), where the 2026-12-13 decisions were made.
 
 ## Acceptance criteria
 
 1. Exported traces, metrics and logs from the server and from the browser contain none of the values the Description
-   lists, other than in the audit and access records that PREETS-HIPAA-002, PREETS-HIPAA-004 and PREETS-HIPAA-008
-   require.
-2. Application log output, such as the console, contains none of the values the Description lists, whatever its
-   destination, other than in the audit and access records that PREETS-HIPAA-002, PREETS-HIPAA-004 and
+   lists, other than in the audit, access and activity records that PREETS-HIPAA-002, PREETS-HIPAA-004 and
    PREETS-HIPAA-008 require.
-3. Criteria 1 and 2 hold in every environment the system runs in, including local development and the local
-   verification mode.
+2. Application log output, such as the console, contains none of the values the Description lists, whatever its
+   destination, other than in the audit, access and activity records that PREETS-HIPAA-002, PREETS-HIPAA-004 and
+   PREETS-HIPAA-008 require.
+3. Criteria 1 and 2 hold in every environment the system runs in, including local development and the local verification
+   mode.
 4. Criteria 1 and 2 hold whatever produced the signal, including framework and library instrumentation.
 
 ## Verification Plan
@@ -104,7 +104,7 @@ instrumentation.
 - [PREETS-HIPAA-003](PREETS-HIPAA-003.md) governs other PHI and free text in the same outputs; this requirement does
   not restate it.
 - [PREETS-HIPAA-002](PREETS-HIPAA-002.md), [PREETS-HIPAA-004](PREETS-HIPAA-004.md) and
-  [PREETS-HIPAA-008](PREETS-HIPAA-008.md) govern the audit and access records this requirement leaves out.
+  [PREETS-HIPAA-008](PREETS-HIPAA-008.md) govern the audit, access and activity records this requirement leaves out.
 - [PREETS-OPS-008](../../operations/diagnosis/PREETS-OPS-008.md), an operations expectation, keeps session and sign-in
   values out of its diagnostic records; this requirement extends that to every emitted output and does not restate it.
 - [PREETS-OPS-002](../../operations/diagnosis/PREETS-OPS-002.md) and
