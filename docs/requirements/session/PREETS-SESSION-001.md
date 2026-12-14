@@ -15,8 +15,8 @@ A protected frontend application page, route handler or Server Action, including
 authenticated user. A frontend application page, route handler or Server Action must be considered protected if it is
 not explicitly designated public. A new application resource must be considered a protected resource if it is not
 explicitly designated public. From the moment a session ends, a request made on that session's behalf reveals no PHI
-and changes none, whether it reaches the backend through the frontend or is sent straight to the backend. The backend's
-response to such a request remains outside this contract.
+and changes none, whether it reaches the backend through the frontend or is sent straight to the backend. The status and
+form of the backend's response to such a request remain outside this contract.
 
 ## Rationale
 
@@ -128,6 +128,9 @@ Evidence assumptions follow the shared session context. Unresolved verification 
   reads or changes ePHI; AC4 states when an ended session stops counting as one.
 - [PREETS-ONSITE-005](../on-site-job-coaching/PREETS-ONSITE-005.md) limits on-site records to their owner; AC4 also
   denies the owner once the owner's session has ended.
+- [PREETS-SESSION-008](PREETS-SESSION-008.md) AC4, [PREETS-SESSION-010](PREETS-SESSION-010.md) AC5 and AC6, and
+  [PREETS-SESSION-006](PREETS-SESSION-006.md) AC6 deny protected access once a session has expired, been logged out or
+  ended; AC4 extends that denial to every path to PHI and to changes.
 
 ## Shared context
 
