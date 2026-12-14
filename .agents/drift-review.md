@@ -2,8 +2,7 @@
 
 This is the drift file the `pathable-engineering` `drift-review` skill reads. The skill holds the procedure, the core
 categories, the finding fields and the issue format; this file holds what is specific to Pre-ETS. Links are relative
-to `.agents/`. [Drift review](../docs/engineering/drift-review.md) explains the review for people. A weekly cloud
-scheduled task runs the skill against the default branch.
+to `.agents/`. A weekly cloud scheduled task runs the skill against the default branch.
 
 ## Areas
 
@@ -16,9 +15,17 @@ request.
 
 The `SessionService`, its Redis record, and the opaque reference.
 
-- Owners: [session state](../docs/session-state.md) (opening sections), [domain persistence](../docs/domain-persistence.md)
+- Owners: [session lifetime](../docs/spec/session_lifetime/README.md),
+  [session requirements](../docs/requirements/session/),
+  [session state and domain persistence](../packages/backend/AGENTS.md#session-state-and-domain-persistence),
+  [session store outage diagnosis](../docs/operations/diagnosis/PREETS-OPS-008.md),
+  [session store readiness](../docs/operations/health/PREETS-OPS-011.md)
 - Paths:
-  - `docs/session-state.md`
+  - `docs/spec/session_lifetime`
+  - `docs/requirements/session`
+  - `docs/operations/diagnosis/PREETS-OPS-008.md`
+  - `docs/operations/health/PREETS-OPS-011.md`
+  - `packages/backend/AGENTS.md`
   - `packages/frontend-services/src/session.ts`
   - `packages/frontend-services/src/session`
   - `packages/frontend-services/src/opaque-token.ts`
@@ -31,9 +38,11 @@ The `SessionService`, its Redis record, and the opaque reference.
 
 The default protection gate, protected Server Actions, and the access-denial responses.
 
-- Owners: [default entry-point protection](../docs/session-state.md#default-entry-point-protection)
+- Owners: [session admission](../docs/spec/session_admission/README.md),
+  [session requirements](../docs/requirements/session/)
 - Paths:
-  - `docs/session-state.md`
+  - `docs/spec/session_admission`
+  - `docs/requirements/session`
   - `packages/frontend-services/src/next/protection.ts`
   - `packages/frontend-services/src/next/session.ts`
   - `packages/frontend-services/src/next/handler.ts`
@@ -64,9 +73,12 @@ The default protection gate, protected Server Actions, and the access-denial res
 
 OIDC login, callback, freshness, and the authentication transaction.
 
-- Owners: [authentication](../docs/authentication.md)
+- Owners: [sign-in](../docs/spec/sign_in/README.md), [session requirements](../docs/requirements/session/),
+  [authentication-time evidence diagnosis](../docs/operations/diagnosis/PREETS-OPS-002.md)
 - Paths:
-  - `docs/authentication.md`
+  - `docs/spec/sign_in`
+  - `docs/requirements/session`
+  - `docs/operations/diagnosis/PREETS-OPS-002.md`
   - `packages/frontend-services/src/authentication.ts`
   - `packages/frontend-services/src/authentication`
   - `packages/frontend-services/src/config/authentication.ts`
@@ -89,9 +101,11 @@ OIDC login, callback, freshness, and the authentication transaction.
 
 Cross-tab activity, expiration, logout, and recovery in the browser, and the coordination Route Handlers.
 
-- Owners: [cross-tab activity and logout coordination](../docs/session-state.md#cross-tab-activity-and-logout-coordination)
+- Owners: [session lifetime](../docs/spec/session_lifetime/README.md),
+  [session requirements](../docs/requirements/session/)
 - Paths:
-  - `docs/session-state.md`
+  - `docs/spec/session_lifetime`
+  - `docs/requirements/session`
   - `packages/frontend/src/features/session-coordination.ts`
   - `packages/frontend/src/features/session-coordination`
   - `packages/frontend/src/features/coordination-fixtures.ts`
@@ -116,9 +130,17 @@ Cross-tab activity, expiration, logout, and recovery in the browser, and the coo
 
 Tenant selection, configuration files, effective session policy, and tenant failure mapping.
 
-- Owners: [multi-tenancy](../docs/multi-tenancy.md)
+- Owners: [tenant resolution](../docs/spec/tenant_resolution/README.md),
+  [tenant requirements](../docs/requirements/tenant/),
+  [tenant configuration source diagnosis](../docs/operations/diagnosis/PREETS-OPS-001.md),
+  [unknown tenant diagnosis](../docs/operations/diagnosis/PREETS-OPS-007.md),
+  [tenant configuration change](../docs/operations/deployment/PREETS-OPS-005.md)
 - Paths:
-  - `docs/multi-tenancy.md`
+  - `docs/spec/tenant_resolution`
+  - `docs/requirements/tenant`
+  - `docs/operations/diagnosis/PREETS-OPS-001.md`
+  - `docs/operations/diagnosis/PREETS-OPS-007.md`
+  - `docs/operations/deployment/PREETS-OPS-005.md`
   - `packages/frontend-services/src/tenant.ts`
   - `packages/frontend-services/src/tenant`
   - `packages/frontend-services/src/config/tenant-resolution.ts`
@@ -139,9 +161,15 @@ Tenant selection, configuration files, effective session policy, and tenant fail
 
 Server OpenTelemetry startup and export, browser tracing, and redaction.
 
-- Owners: [observability](../docs/observability.md)
+- Owners: [telemetry conventions](verification-harness.md#telemetry-conventions),
+  [start and telemetry failure diagnosis](../docs/operations/diagnosis/PREETS-OPS-010.md),
+  [telemetry delivery on an orderly stop](../docs/operations/deployment/PREETS-OPS-012.md),
+  [frontend-services guidance](../packages/frontend-services/AGENTS.md)
 - Paths:
-  - `docs/observability.md`
+  - `.agents/verification-harness.md`
+  - `docs/operations/diagnosis/PREETS-OPS-010.md`
+  - `docs/operations/deployment/PREETS-OPS-012.md`
+  - `packages/frontend-services/AGENTS.md`
   - `packages/frontend-services/src/observability.ts`
   - `packages/frontend-services/src/observability`
   - `packages/frontend-services/src/config/otel.ts`
@@ -155,10 +183,9 @@ Server OpenTelemetry startup and export, browser tracing, and redaction.
 
 The frontend-services runtime, startup configuration, and its public entries.
 
-- Owners: [configuration is decoded once at startup](../docs/engineering/effect-guidance.md#configuration-is-decoded-once-at-startup),
+- Owners: [frontend-services configuration](../packages/frontend-services/AGENTS.md#configuration),
   [frontend-services guidance](../packages/frontend-services/AGENTS.md)
 - Paths:
-  - `docs/engineering/effect-guidance.md`
   - `packages/frontend-services/AGENTS.md`
   - `packages/frontend-services/src/runtime.ts`
   - `packages/frontend-services/src/production-runtime.ts`
@@ -171,10 +198,15 @@ The frontend-services runtime, startup configuration, and its public entries.
 
 The backend service, shared domain schemas, migrations, and the onsite feature that consumes them.
 
-- Owners: [domain persistence](../docs/domain-persistence.md), [backend guidance](../packages/backend/AGENTS.md),
-  [domain guidance](../packages/domain/AGENTS.md)
+- Owners: [session state and domain persistence](../packages/backend/AGENTS.md#session-state-and-domain-persistence),
+  [backend guidance](../packages/backend/AGENTS.md), [domain guidance](../packages/domain/AGENTS.md),
+  [on-site job coaching requirements](../docs/requirements/on-site-job-coaching/),
+  [data input requirements](../docs/requirements/data-input/),
+  [local backend data store](../docs/operations/environments/PREETS-OPS-003.md)
 - Paths:
-  - `docs/domain-persistence.md`
+  - `docs/requirements/on-site-job-coaching`
+  - `docs/requirements/data-input`
+  - `docs/operations/environments/PREETS-OPS-003.md`
   - `packages/backend`
   - `packages/domain`
   - `packages/frontend/src/features/onsite.ts`
@@ -188,9 +220,13 @@ The backend service, shared domain schemas, migrations, and the onsite feature t
 
 The shared BDD harness and steps, and the traceability between scenarios and requirements.
 
-- Owners: [requirements-backed BDD](../docs/engineering/testing/requirements-bdd.md), [BDD commands](../features/README.md)
+- Owners: [authoring requirements BDD](skills/requirements-bdd-author/SKILL.md),
+  [reviewing requirements BDD](skills/requirements-bdd-review/SKILL.md),
+  [scaffolding requirements BDD](skills/requirements-bdd-scaffold/SKILL.md), [BDD commands](../features/README.md)
 - Paths:
-  - `docs/engineering/testing/requirements-bdd.md`
+  - `.agents/skills/requirements-bdd-author`
+  - `.agents/skills/requirements-bdd-review`
+  - `.agents/skills/requirements-bdd-scaffold`
   - `features`
   - `cucumber.mjs`
   - `cucumber.smoke.mjs`
@@ -203,13 +239,12 @@ The shared BDD harness and steps, and the traceability between scenarios and req
 
 Pre-ETS adds no categories. It sets the rules two core categories use:
 
-- **module-ownership**: the [module boundaries](../docs/engineering/coding-conventions.md#module-boundaries) rule that
+- **module-ownership**: the [module boundaries](../AGENTS.md#module-boundaries) rule that
   Fallow does not enforce. The packages that share behavior are frontend-services and the Next app (cookies, cache
   headers and host handling).
 - **complexity**: judged by
-  [module boundaries](../docs/engineering/coding-conventions.md#module-boundaries): no abstraction without a current
-  consumer.
-- **test-meaningfulness**: judged by [Testing as evidence](../docs/engineering/testing/README.md).
+  [module boundaries](../AGENTS.md#module-boundaries): no abstraction without a current consumer.
+- **test-meaningfulness**: judged by the `pathable-engineering` `review-evidence` skill.
 
 ## Context-only tools
 
