@@ -269,6 +269,10 @@ _Avoid_: Sign-out
 A session that has expired, because the shared clock reached its deadline, or that has been logged out, or that a
 callback ended when it established a new session for the same browser.
 
+**Request on behalf of a session**:
+A request that presents the session's session identifier, or a credential or token issued to the session or to the
+sign-in transaction that established it, wherever the request is sent.
+
 **Resource**:
 Anything a request can ask Pre-ETS for: a page, an action or another endpoint. Every resource is **protected** unless
 it is designated **public**: a public resource is on an explicit list and answers without a session, such as the
