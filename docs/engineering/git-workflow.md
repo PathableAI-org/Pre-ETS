@@ -160,7 +160,7 @@ table of the values to write, so intake fills it without an interview. No task s
 
 A stack is used only with the person's approval, mainly to isolate generated or vendored churn from the change that
 needs it. Each pull request targets the one below it, so a reviewer sees that layer's diff, and the pull requests are
-linked with the stacks REST API (see [Working without GraphQL](working-without-graphql.md)). Each goes
+linked with the stacks REST API (see [Cloud sessions](../../.agents/skills/orchestrate/cloud-sessions.md)). Each goes
 through the [orchestration loop](orchestration.md) like any other pull request. Merge only after the person approves
 and explicitly asks for it. Merging a stacked pull request also merges every open pull request below it, so those need
 the same approval.
@@ -174,8 +174,8 @@ when an approval is also the ask to merge. `main` merges through GitHub's merge 
 request to the queue, which squash-merges it once `CI result` passes on the merge group. An agent enqueues it with exactly
 `gh api -X PUT repos/PathableAI-org/Pre-ETS/pulls/<number>/merge-async -f merge_action=merge_queue`; what the settings
 and hook allow, deny or prompt for is in [Claude Code guardrails](../../README.md#claude-code-guardrails). The request
-takes no head SHA, so check immediately before it that the pull request's head on GitHub is the head the approval covers. See
-[Working without GraphQL](working-without-graphql.md) for the result route. `gh pr merge --squash` also enqueues it
+takes no head SHA, so check immediately before it that the pull request's head on GitHub is the head the approval covers. The shared orchestrate skill's `merging.md` gives the
+result route. `gh pr merge --squash` also enqueues it
 where GraphQL works.
 
 The repository squash-merges with the pull request title as the commit subject and a blank body. The title is the
@@ -364,5 +364,5 @@ conditions and limits.
 
 ## Working without GraphQL (cloud sessions)
 
-Claude Code cloud sessions reach GitHub's REST API but not GraphQL. The REST and GitHub MCP tool replacements for
-each step that needs GraphQL are in [Working without GraphQL](working-without-graphql.md).
+Claude Code cloud sessions reach GitHub's REST API but not GraphQL. The REST routes for
+each step that needs GraphQL are in the orchestrate skill's [Cloud sessions](../../.agents/skills/orchestrate/cloud-sessions.md) reference.
