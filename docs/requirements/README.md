@@ -89,8 +89,8 @@ A requirement may add only these optional sections:
   requirement this one replaces.
 - **Shared context:** a link to the [`context/`](context/) file whose source and scope qualifications apply.
 
-A requirement has no Delivery references or Implementation dependencies section: delivery plans and issues own their
-links to requirements, and implementation sequencing belongs to delivery planning (the `delivery-plan` skill). It has no
+A requirement has no Delivery references or Implementation dependencies section: spec and child issues own their
+links to requirements, and sequencing belongs to the `pathable-engineering` plugin's planning flows. It has no
 Observability section either, as [Operator needs](#operator-needs) says. A retired requirement in `deprecated/` adds
 its deprecation reason and replacements, and keeps its historical content, as [Authority and history](#authority-and-history)
 says.
@@ -220,4 +220,4 @@ they held moved into operations expectations, as [Operator needs](#operator-need
 
 Assess structure, IDs, dependencies, and organization through human review assisted by agents. Do not introduce
 structural CI validators, lint scripts, schemas, indexes, RTMs, evidence adapters, result aggregation, verification
-dashboards, or review triggers. This governance does not change delivery planning or issue workflows.
+dashboards, or review triggers. This governance does not change the plugin planning flows or issue workflows.

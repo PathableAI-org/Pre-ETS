@@ -69,8 +69,9 @@ checked in the session lifetime model, where logouts race with renewals and the 
   one does not (PREETS-SESSION-002, 013 provider compatibility); the operator diagnostics that tell missing from stale
   authentication time apart (PREETS-OPS-002); ending the identity provider's single sign-on session at
   logout; a sign-in start that the browser marks as a navigation or sends with no Fetch Metadata racing a sign-in
-  transaction in progress in the same browser; the browser side of sign-in, including tabs, history and the expiration modal (PREETS-SESSION-004 AC2, 010,
-  012); and recovery content for an unauthenticated action, which [session_admission](../session_admission/README.md)
+  transaction in progress in the same browser; the browser side of sign-in, including history (PREETS-SESSION-004 AC2);
+  the tabs of a session and the expiration modal (PREETS-SESSION-010, 012), which
+  [tab coordination](../tab_coordination/README.md) specifies; and recovery content for an unauthenticated action, which [session_admission](../session_admission/README.md)
   specifies.
 - **Not covered:** that Pre-ETS never collects a username or password and lets the identity provider choose how the user
   authenticates (PREETS-SESSION-002 AC3, 013 AC4): no resource here takes credentials, and the designated list in

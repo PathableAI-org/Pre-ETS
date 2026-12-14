@@ -280,6 +280,10 @@ A protected submission the page knows the server denied because the submission h
 whose own denial response reached the page is a known denial, also when that response is the recovery page that
 answers a submission made without page scripts. PREETS-SESSION-007 sets what recovery says for one.
 
+**Request on behalf of a session**:
+A request that presents the session's session identifier, or a credential or token issued to the session or to the
+sign-in transaction that established it, wherever the request is sent.
+
 **Resource**:
 Anything a request can ask Pre-ETS for: a page, an action or another endpoint. Every resource is **protected** unless
 it is designated **public**: a public resource is on an explicit list and answers without a session, such as the

@@ -81,7 +81,7 @@ it under:
   acceptance criterion its source does not state, and again, before starting roles, when a round or the `required`
   list shows it needs scope its source does not state, or a claim or plan-held item that neither its source states nor
   its issue's acceptance criteria let you draft. A file filled from its issue or task source does not stop, including
-  the claims, procedure, user flows and plan-held items you draft from a delivery issue's acceptance criteria as
+  the claims, procedure, user flows and plan-held items you draft from a spec or child issue's acceptance criteria as
   [Intake](intake.md) step 3 says.
 - The counted files are estimated above the profile's `size-limit` (`size`). Propose a split.
 - A round ends with a code, security, architecture, UX or verification finding open as blocking in round three or
@@ -251,9 +251,9 @@ its own focused commit with its configuration, lockfile updates, documentation a
 configuration and credentials out of commits, and do not commit generated output, coverage, build directories, tool
 reports, critique transcripts or temporary probes.
 
-Pull request bodies use the templates in `.github/PULL_REQUEST_TEMPLATE/`. A pull request associates its delivery
+Pull request bodies use the templates in `.github/PULL_REQUEST_TEMPLATE/`. A pull request associates its spec or child
 issue with `Contributes to #N`, and uses `Closes #N` only when its completion evidence satisfies that issue. A child
-issue of a spec issue is satisfied by its one pull request, which says `Closes #N`. A delivery issue whose completion
+issue of a spec issue is satisfied by its one pull request, which says `Closes #N`. A spec issue whose completion
 evidence covers more than one pull request, or includes a release, keeps `Contributes to #N` in each. No pull request
 closes an issue merely by existing.
 
@@ -289,7 +289,7 @@ approval covers.
 Change the earliest owning decision. A correction to an algorithm or private implementation is an implementation
 change. A public signature, error contract, module boundary, telemetry contract row, or acceptance criterion belongs to
 the task file the person confirmed (its acceptance criteria, claims and plan-held items) for the task that owns it. A
-delivery-slice scope or accepted requirement belongs to the delivery-planning or requirements workflow; stop the
+delivery-slice scope or accepted requirement belongs to the plugin planning flows or the requirements workflow; stop the
 affected feature work.
 
 When the pull request that owns the decision is still open, fix it through the loop. When it is already on `main`, open
