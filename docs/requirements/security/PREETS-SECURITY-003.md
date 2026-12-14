@@ -12,7 +12,7 @@ Every part of the system, in the server or the browser, that emits telemetry or 
 
 ## Description
 
-An auditor must not find any of the following values in what the system emits:
+What the system emits must contain none of the following values:
 
 - credentials, API keys, and the values of Authorization and Cookie headers;
 - session identifiers and other cookie values;
@@ -39,10 +39,13 @@ outputs are governed by PREETS-HIPAA-003, not by this requirement.
 Telemetry and log output leave the application's access controls: they reach observability backends, consoles and the
 people and tools that read them. A credential, token, session identifier or sign-in value found there lets its reader
 act as a person or session. An identity claim, or a digest of any listed value, links records to a person or a
-session. A query string can carry any of these values. Host and process attributes describe the machines and processes
-the system runs on. A violation discloses one of these values to everyone who can read the output, and an auditor
-finds it there. The rule holds in every environment and for every producer of a signal, so that a value emitted in one
-environment, or by instrumentation the team did not write, is still a violation.
+session. A query string can carry any of these values. Host and process attributes identify and fingerprint the machines
+and processes the system runs on, which tells a reader where and on what the system runs and helps them target it. A
+violation discloses one of these values to everyone who can read the output, and an auditor
+finds it there. The rule holds in every environment and for every producer of a signal. Output from local development and the
+local verification mode is read by developers and agents and copied into issues, pull requests and other shared
+records. A value emitted there, or by instrumentation the team did not write, reaches those records as surely as it
+reaches a deployed environment's telemetry.
 
 ## Sources
 
@@ -73,7 +76,11 @@ It reads the exported server and browser traces, metrics and logs and the captur
 server and the browser. It shows that none of the following appears in them: the run's own credentials, tokens, cookie
 and session values, sign-in values, query strings and identity claims; a digest of any of them; and the host and process
 attributes of the machine that ran it. The assessment is one-off, with its result recorded in the pull request of each
-delivery that changes what the system emits; it is not a durable test. Limits: it covers only the staged flows; it
+delivery that changes what the system emits; it is not a durable test. Limits: each result holds only for the
+revision assessed, so a dependency or framework upgrade that changes instrumentation is not covered until it is
+assessed; it covers only the staged flows, so failure paths such as a denied or unavailable sign-in callback are not
+covered; browser evidence comes only from browser tracing, a local-verification facility, so it shows what the browser
+exports with that facility on; it
 finds a digest only for the digest algorithms and encodings it searches; it shows the output of a local process, not
 a deployed environment's telemetry pipeline or log destinations; and it covers local development only where local
 development shares the local verification mode's instrumentation.
@@ -84,3 +91,6 @@ development shares the local verification mode's instrumentation.
   restate it.
 - [PREETS-OPS-008](../../operations/diagnosis/PREETS-OPS-008.md), an operations expectation, keeps session and sign-in
   values out of its diagnostic records; this requirement extends that to every emitted output and does not restate it.
+- [PREETS-OPS-002](../../operations/diagnosis/PREETS-OPS-002.md) and
+  [PREETS-OPS-010](../../operations/diagnosis/PREETS-OPS-010.md), operations expectations, each keep some of these
+  values out of their own diagnostics; this requirement does not restate them.
