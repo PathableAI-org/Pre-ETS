@@ -1,8 +1,7 @@
 # Frontend services workspace guidance
 
-Follow the [coding conventions](../../docs/engineering/coding-conventions.md). Read the root [AGENTS.md](../../AGENTS.md) and
-[Effect agent guidance](../../docs/engineering/effect-guidance.md) before Effect
-work.
+Follow the root [coding rules](../../AGENTS.md#coding-rules), and read the root
+[AGENTS.md](../../AGENTS.md) before Effect work.
 
 Own the frontend process's Effect workflows: tenant configuration, OIDC orchestration,
 temporary session state, process configuration, observability selection, and the shared
@@ -22,12 +21,32 @@ durable domain persistence or business authorization; see
 this package. Importing a module must not start the runtime; only
 `startProductionRuntime` does, and only when the Next host calls it.
 
-Process settings follow
-[Configuration is decoded once at startup](../../docs/engineering/effect-guidance.md#configuration-is-decoded-once-at-startup):
-`src/runtime.ts` parses `StartupConfig` from `src/config/`, and lint rejects a
-`Config` or `ConfigProvider` read anywhere else.
+## Configuration
 
-The [module boundaries](../../docs/engineering/coding-conventions.md#module-boundaries) apply; for example,
+- Configuration is decoded once at startup. One `Config` recipe, `StartupConfig` in
+  `src/config/`, describes every process setting, and `src/runtime.ts` parses it once;
+  a failure stops the process before any infrastructure starts. Layer factories take
+  the decoded values they need as plain arguments, such as
+  `SessionService.layer(startup.session)`. No other module reads `Config` or
+  `ConfigProvider`, and lint rejects such a read. Tests build services from plain
+  settings objects; only the config tests decode the environment.
+- A file, request body or stored record is input, not configuration. Read it with the
+  owning capability, such as `FileSystem.readFileString`, and decode it with Schema,
+  such as `Schema.fromJsonString`. Do not wrap it in a `ConfigProvider` to reuse
+  `Config` parsing.
+- A configuration fallback never defaults a bad value. An absent setting may have a
+  default; an unsupported value fails startup. Never use `Config.orElse` to turn a bad
+  value into a default.
+
+## Domain errors
+
+This workspace defines domain errors, so the backend's
+[domain-error rules](../backend/AGENTS.md#domain-errors) apply here: no transport
+detail in a domain error, and sub-causes as a reason union.
+
+## Modules
+
+The root [module boundaries](../../AGENTS.md#module-boundaries) apply; for example,
 `src/tenant.ts` owns `src/tenant/`.
 
 Next host adapters live in `src/next.ts`, which owns `src/next/` (login, callback,
@@ -36,8 +55,8 @@ module imports `next/server` or `next/navigation`; services stay framework-free,
 lint enforces it. Process settings live in `src/config.ts`, which owns `src/config/`.
 
 This workspace configures custom Fallow boundary zones (`entry`, `next`, `runtime`,
-`services`, `config`, `shared`, `tests`, `tooling`) with `requireAllFiles`; see
-[frontend-services zones](../../docs/engineering/fallow.md#frontend-services-zones).
+`services`, `config`, `shared`, `tests`, `tooling`) with `requireAllFiles`; list
+them with `pnpm --filter @pathableai/pre-ets-frontend-services exec fallow list --boundaries`.
 Run `pnpm --filter @pathableai/pre-ets-frontend-services exec fallow architecture --boundaries`
 when adding a module. A new file must join a zone. Do not add a Bulletproof preset
 here; the Next app owns Bulletproof feature folders.
