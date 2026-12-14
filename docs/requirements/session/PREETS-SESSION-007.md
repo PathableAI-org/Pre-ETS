@@ -73,8 +73,7 @@ recovery to tell them truthfully why their session ended and whether the work th
   acceptable only when that cause is not known to the system, so AC2 and PREETS-SESSION-012 AC4 stand unchanged and
   AC5 narrows what AC2 counts as known. A denied submission in AC6 is one the page knows was denied; a submission
   whose outcome the page does not know falls under AC6's rule that recovery makes no claim about it, even when the
-  server denied it. The answers are recorded in [a comment on #712](https://github.com/PathableAI-org/Pre-
-  ETS/issues/712#issuecomment-7712072326).
+  server denied it. The answers are recorded in [a comment on #712](https://github.com/PathableAI-org/Pre-ETS/issues/712#issuecomment-7712072326).
 - Decision: Maintainer answers on 2026-12-14 to the second round of drafting questions for
   [#712](https://github.com/PathableAI-org/Pre-ETS/issues/712), recorded in [a comment on #712](https://github.com/PathableAI-org/Pre-ETS/issues/712#issuecomment-7712072326). Recovery says
   "expired" only for a session that was still valid when its idle deadline arrived; a session that a logout, a new
@@ -98,11 +97,11 @@ recovery to tell them truthfully why their session ended and whether the work th
    session is no longer available when its cause is unknown, and provides an explicit Login action.
 3. Protected content is not returned or exposed in the expired- or missing-session recovery response.
 4. The recovery content is exposed programmatically so that assistive technology can present it: its explanation is exposed in the accessibility tree, and the authenticate-again action is exposed as a control with an accessible name. Keyboard users can locate and activate that action with visible focus and appropriate focus movement.
-5. The recovery content says the session expired only when the session was still valid when its idle deadline
-   arrived. A session that ended before its deadline, through a logout, a new session established for the same
-   browser or removal of its record, did not expire, even after its former deadline passes; for it, the recovery
-   content says the session is no longer available. Saying the session is no longer available when it reached its
-   idle deadline is acceptable when that cause is not known to the system.
+5. The recovery content says the session expired only when the session remained valid until its idle deadline
+   arrived. A session that a logout or a new session established for the same browser ended before its deadline, or
+   whose record was removed before its deadline, did not expire, even after its former deadline passes; for it, the
+   recovery content says the session is no longer available. Saying the session is no longer available when it
+   reached its idle deadline is acceptable when that cause is not known to the system.
 6. When the recovery content follows a protected submission the page knows was denied, it tells the person that
    the operation was not performed. It never says this about an operation that ran. When the page does not know
    the submission's outcome, it makes no claim about it. A submission's own denial response reaching the page
