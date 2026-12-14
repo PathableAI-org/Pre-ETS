@@ -1,0 +1,86 @@
+---
+id: PREETS-SECURITY-003
+classifications:
+  - Security
+---
+
+# Keep credentials, session and sign-in values, and host identifiers out of telemetry and logs
+
+## Owner / responsible boundary
+
+Every part of the system, in the server or the browser, that emits telemetry or application log output
+
+## Description
+
+An auditor must not find any of the following values in what the system emits:
+
+- credentials, API keys, and the values of Authorization and Cookie headers;
+- session identifiers and other cookie values;
+- access, ID and refresh tokens;
+- sign-in values: authorization codes, state, nonce and PKCE verifiers;
+- the query string of any request;
+- host and process attributes: host name and identifier, operating system, process owner, process ID, command line
+  and executable path;
+- a signed-in person's identity claims: subject, name and email address;
+- a digest derived from any value above.
+
+What the system emits is all of the following:
+
+- traces, metrics and logs exported from the server;
+- traces, metrics and logs exported from the browser;
+- application log output, such as the console, whatever its destination.
+
+The rule holds in every environment the system runs in, including local development and the local verification mode.
+It holds whatever produced the signal, including framework and library instrumentation. PHI and free text in these
+outputs are governed by PREETS-HIPAA-003, not by this requirement.
+
+## Rationale
+
+Telemetry and log output leave the application's access controls: they reach observability backends, consoles and the
+people and tools that read them. A credential, token, session identifier or sign-in value found there lets its reader
+act as a person or session. An identity claim, or a digest of any listed value, links records to a person or a
+session. A query string can carry any of these values. Host and process attributes describe the machines and processes
+the system runs on. A violation discloses one of these values to everyone who can read the output, and an auditor
+finds it there. The rule holds in every environment and for every producer of a signal, so that a value emitted in one
+environment, or by instrumentation the team did not write, is still a violation.
+
+## Sources
+
+- Decision: Maintainer decisions on 2026-12-13, made while grilling the parent spec
+  [#742](https://github.com/PathableAI-org/Pre-ETS/issues/742). They set the values, the outputs, every environment
+  including local development and the local verification mode, every producer of a signal including framework and
+  library instrumentation, the Security classification, and that this requirement extends PREETS-HIPAA-003 and
+  PREETS-OPS-008 and restates neither.
+- Decision: Maintainer decision on 2026-12-14, while drafting this requirement, settles this Verification Plan.
+- Delivery: the parent spec [#742](https://github.com/PathableAI-org/Pre-ETS/issues/742) and its child issue
+  [#711](https://github.com/PathableAI-org/Pre-ETS/issues/711).
+
+## Acceptance criteria
+
+1. Exported traces, metrics and logs from the server and from the browser contain none of the values the Description
+   lists.
+2. Application log output, such as the console, contains none of the values the Description lists, whatever its
+   destination.
+3. Criteria 1 and 2 hold in every environment the system runs in, including local development and the local
+   verification mode.
+4. Criteria 1 and 2 hold whatever produced the signal, including framework and library instrumentation.
+
+## Verification Plan
+
+Runtime telemetry and log assessment in the local verification mode, with synthetic users and browser tracing on.
+Evidence covers sign-in, a request to a protected resource, a request with a query string, logout and session expiry.
+It reads the exported server and browser traces, metrics and logs and the captured application log output of the
+server and the browser. It shows that none of the following appears in them: the run's own credentials, tokens, cookie
+and session values, sign-in values, query strings and identity claims; a digest of any of them; and the host and process
+attributes of the machine that ran it. The assessment is one-off, with its result recorded in the pull request of each
+delivery that changes what the system emits; it is not a durable test. Limits: it covers only the staged flows; it
+finds a digest only for the digest algorithms and encodings it searches; it shows the output of a local process, not
+a deployed environment's telemetry pipeline or log destinations; and it covers local development only where local
+development shares the local verification mode's instrumentation.
+
+## Related requirements
+
+- [PREETS-HIPAA-003](PREETS-HIPAA-003.md) governs PHI and free text in the same outputs; this requirement does not
+  restate it.
+- [PREETS-OPS-008](../../operations/diagnosis/PREETS-OPS-008.md), an operations expectation, keeps session and sign-in
+  values out of its diagnostic records; this requirement extends that to every emitted output and does not restate it.
