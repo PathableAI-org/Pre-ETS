@@ -46,7 +46,7 @@ use of a particular messaging API does not establish that outcome.
 ## Choose a boundary for the claim
 
 These are examples of evidence to select, not a mandatory suite for every change or a claim that every obligation
-is already covered. Read the [session contract](../../session-state.md), [tenant contract](../../multi-tenancy.md),
+is already covered. Read the [session contract](../../spec/session_lifetime/README.md), [tenant contract](../../spec/tenant_resolution/README.md),
 and current tests before deciding what is missing.
 
 | Consumer and claim                                                | Meaningful violation                                              | Suitable evidence                                                           | What it does not establish                                        |
@@ -58,7 +58,7 @@ and current tests before deciding what is missing.
 | User: inactivity ends protected access and offers usable recovery | Protected content remains usable, or keyboard recovery fails      | Focused browser outcomes; requirements BDD for real-provider user journeys  | General draft persistence or every identity-provider failure      |
 
 Session Redis
-tests are not evidence of durable business-record storage; see [domain persistence](../../domain-persistence.md).
+tests are not evidence of durable business-record storage; see [session state and domain persistence](../../../packages/backend/AGENTS.md#session-state-and-domain-persistence).
 
 Property testing describes how cases are generated and checked. Unit, integration, and end-to-end describe
 execution boundaries: a property can run against a pure function or a real adapter. BDD is a way to discover and
@@ -156,14 +156,14 @@ exporter wiring, including tests using in-memory loggers/tracers. The probes,
 verification reports, and their transcripts do not become a permanent test suite.
 
 To see what the code did during a test run, run the test command through
-`pnpm test:telemetry` and query that run's records in the local stack, as
-[Telemetry for a test run](../../observability.md#telemetry-for-a-test-run)
+`pnpm test:telemetry` and query that run's records in the local stack, as the
+[Grafana MCP server](../../../README.md#grafana-mcp-server) section
 describes. That is observation; it adds no assertion. Without the command, a
 frontend-services unit or integration test exports nothing, while a requirements
 BDD run's owned application still follows the telemetry settings of the shell
 and `packages/frontend/.env.local` ([BDD commands](../../../features/README.md)).
 In CI, telemetry is off for every run
-([Operating modes](../../observability.md#operating-modes)). Through the
+(the telemetry comments in [`packages/frontend/.env.example`](../../../packages/frontend/.env.example)). Through the
 command, a requirements BDD run exports its owned application's records. A frontend-services unit or
 integration test exports only the programs it runs through a point that provides
 the test layer (`testTelemetry` in `tests/helpers/telemetry.ts`): the shared

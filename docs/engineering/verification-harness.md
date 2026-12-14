@@ -5,7 +5,7 @@ This guide describes how a task's claims decide what runtime telemetry the produ
 follow while observing a head, from the evidence channels to the verifier's reply, are in the agent-only
 [`.agents/verification-harness.md`](../../.agents/verification-harness.md); this guide explains them for people. [Orchestration](orchestration.md) owns when the verifier runs and
 the round. [Git and pull request workflow](git-workflow.md#risk) owns risk and [branches](git-workflow.md#branches). [Testing as evidence](testing/README.md)
-owns how evidence is chosen and judged. [Observability](../observability.md) owns the telemetry runtime and conventions.
+owns how evidence is chosen and judged. The [agent harness](../../.agents/verification-harness.md#telemetry-conventions) owns the telemetry conventions.
 
 A harness here means the instrumentation, fixtures, and procedures that let an agent see what the running
 application did. Telemetry is designed in for verification rather than added afterwards.
@@ -34,7 +34,7 @@ technology, module tests, or requirements BDD need no committed telemetry. Typic
 the decision a policy made, a deadline or policy value, which tenant alias was bound, and the causal order of
 operations in one journey.
 
-A fact that falls in a forbidden data class in [Observability](../observability.md#verification-telemetry-conventions)
+A fact that falls in a forbidden data class in the [agent harness](../../.agents/verification-harness.md#data-classes)
 is never emitted. The telemetry contract says how that fact is verified instead.
 
 Instrumentation named in an approved telemetry contract is product code. Commit it with the slice that implements

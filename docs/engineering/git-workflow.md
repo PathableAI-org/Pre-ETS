@@ -292,7 +292,7 @@ if a later commit changes what users see.
 **Check for forbidden data** before publishing. Synthetic fixture names, emails, and page text are expected and
 fine. Look at every image, frame, and excerpt for anything else: credentials, cookies, session references, tokens,
 OIDC codes, state or nonces in URLs, fields, or developer tools; telemetry attributes that
-[Observability's data classes](../observability.md#data-classes) forbid; and any real personal data or protected
+the [verification harness's data classes](../../.agents/verification-harness.md#data-classes) forbid; and any real personal data or protected
 health information, which must never appear. Recapture rather than redact.
 
 **Publish.** A Claude Code session publishes the page as a private Claude artifact, one per pull request,

@@ -140,6 +140,6 @@ user/tenant identity, and tenant binding.
 Record access must respect those boundaries without treating a matching tenant as permission to access another
 coach's records. Participant association and record ownership need application authorization decisions before delivery.
 
-[Session state and domain persistence](../../domain-persistence.md), “When the line is crossed,” provides current
+Session state and domain persistence, “When the line is crossed,” provides current
 engineering context for durable domain instances. These requirements require durability from creation even while
 narratives or end time are incomplete. It introduces no final-submit transition or persistence technology.

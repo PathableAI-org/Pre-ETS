@@ -167,24 +167,24 @@ The following comparisons use implementation notes at the accepted session requi
 `6058d1010dfc7a6f6800ac3d30cd6b6b1c61485e` (PR #114). They explain the historical differences that motivated delivery;
 they do not describe current implementation or establish executed evidence. The contracts remain authoritative:
 
-- [Session state — Loading session state](https://github.com/PathableAI-org/Pre-ETS/blob/6058d1010dfc7a6f6800ac3d30cd6b6b1c61485e/docs/session-state.md#loading-session-state) treats a tenant mismatch
+- Session state, “Loading session state,” treats a tenant mismatch
   as an empty session; PREETS-SESSION-005 instead forbids authenticated cross-tenant access.
-- [Session state — Idle clearance and recovery paths](https://github.com/PathableAI-org/Pre-ETS/blob/6058d1010dfc7a6f6800ac3d30cd6b6b1c61485e/docs/session-state.md#idle-clearance-and-recovery-paths)
+- Session state, “Idle clearance and recovery paths,”
   starts generic OIDC on fresh document entry after inactivity; PREETS-SESSION-007 requires an explicit
   session-expired page before reauthentication in its originally accepted form. The later 2026-10-12
   working refinement replaces this with HTTP 401 and dedicated recovery content for expired or missing-record
   Server Actions, and direct tenant OIDC on fresh entry without a valid session.
-- [Authentication — Login again after inactivity](https://github.com/PathableAI-org/Pre-ETS/blob/6058d1010dfc7a6f6800ac3d30cd6b6b1c61485e/docs/authentication.md#login-again-after-inactivity)
+- Authentication, “Login again after inactivity,”
   permits existing IdP SSO without a fresh challenge; PREETS-SESSION-013 requires fresh authentication.
   Maintainer clarification on 2026-10-12 explicitly applies that obligation to automatic fresh entry after
   expiration as well as explicit recovery. Recognition after old-record removal and protocol/provider
   semantics remain B6 decisions; automatic entry is not a freshness exemption.
-- [Multi-tenancy — Idle timeout policy](https://github.com/PathableAI-org/Pre-ETS/blob/6058d1010dfc7a6f6800ac3d30cd6b6b1c61485e/docs/multi-tenancy.md#idle-timeout-policy) records a default and policy
+- Multi-tenancy, “Idle timeout policy,” records a default and policy
   snapshot at authentication. The 2026-10-12 working refinements select a 30-minute omitted timeout,
   a default warning five minutes before expiration (disabled by default at a five-minute timeout), and
   gradual adoption of current timeout/warning configuration on server timer refresh. These refinements
   supersede the snapshot policy; temporary differences between sessions are accepted.
-- [Session state](https://github.com/PathableAI-org/Pre-ETS/blob/6058d1010dfc7a6f6800ac3d30cd6b6b1c61485e/docs/session-state.md) describes an existing absolute lifetime. These contracts do not adopt
+- Session state describes an existing absolute lifetime. These contracts do not adopt
   that lifetime as a product requirement or require removal of absolute-lifetime enforcement.
 
 ## Verification context

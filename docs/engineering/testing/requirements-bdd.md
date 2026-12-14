@@ -92,7 +92,7 @@ Feature: Tenant-selected authentication initiation
 The redirect to the selected tenant's own provider and client is evidence that this flow selects and uses that
 tenant. It does not demonstrate tenant binding in authenticated requests or every other tenant-dependent
 consumer, which is why the feature keeps `@partial` and names the gap. A successful response alone would not
-be evidence either: under [default entry-point protection](../../session-state.md#default-entry-point-protection)
+be evidence either: under the default protection boundary of [PREETS-SESSION-001](../../requirements/session/PREETS-SESSION-001.md)
 an unauthenticated request for the root document delegates to login whichever tenant was selected, so the
 description excludes it. Adding “the login page displays the tenant name” would impose a presentation obligation
 absent from this requirement. Hiding that assertion inside the initiation step would impose the same unsupported

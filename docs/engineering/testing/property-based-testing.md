@@ -43,7 +43,7 @@ just as much when testing an effectful operation.
 
 Follow [Effect guidance](../effect-guidance.md) and the owning workspace's instructions for Effect examples. This
 guide does not introduce `@effect/vitest` or another runner. Frontend session logic stays in the frontend; backend
-domain rules and durable storage stay in the backend, as described in [domain persistence](../../domain-persistence.md).
+domain rules and durable storage stay in the backend, as the [session state and domain persistence line](../../../packages/backend/AGENTS.md#session-state-and-domain-persistence) says.
 
 ## Properties at the public-service boundary
 
@@ -78,7 +78,7 @@ Keep reserved labels in explicit rejection examples rather than silently omittin
 The current service exposes `getAlias`, `getConfigFromAlias`, and `getConfigFromHost`; `getAlias` returns a `Result`,
 while the configuration operations return Effects. Its Layer takes the decoded tenant-resolution settings as a plain
 argument; see [Configuration is decoded once at startup](../effect-guidance.md#configuration-is-decoded-once-at-startup).
-Adapt tests to the actual interface and [tenant contract](../../multi-tenancy.md); the conceptual examples do not
+Adapt tests to the actual interface and [tenant contract](../../spec/tenant_resolution/README.md); the conceptual examples do not
 claim these properties have been implemented or verified.
 
 When implementing an asynchronous service property, await the Effect's execution and the property runner. Supply
@@ -123,8 +123,8 @@ claims, put it in `packages/frontend/tests/unit/` and run it through the same co
 
 ## Walkthrough: session invariants
 
-The [session contract](../../session-state.md) distinguishes absolute expiry from the renewable idle deadline.
-The [helpers](../../../packages/frontend/src/lib/session/idle.ts) expose three useful claims:
+The session contract distinguishes absolute expiry from the renewable idle deadline.
+The helpers expose three useful claims:
 
 1. Qualifying activity preserves absolute expiry, tenant identity, and the configured idle duration.
 2. Ending authentication for inactivity removes authentication/idle fields and preserves tenant identity and absolute expiry.
@@ -215,7 +215,7 @@ than left to the chance that two independently generated timestamps coincide.
 These are focused claims. The first property would still pass if activity never refreshed the idle deadline;
 that requires distinct renewal evidence. The second does not cover generation-latch advancement. The third does
 not cover missing records, legacy authenticated records, or unequal deadlines. Existing
-[session helper examples](../../../packages/frontend/tests/unit/session-idle.test.ts) cover additional cases;
+session helper examples cover additional cases;
 retain useful examples rather than automatically replacing them with these properties.
 
 ### Put stronger claims at the responsible boundary
@@ -224,10 +224,10 @@ retain useful examples rather than automatically replacing them with these prope
 verify a cookie, or atomically update Redis. Calling it on an expired record is not a test of the system's prohibition
 on reviving expired access.
 
-For that claim, exercise [recordQualifyingActivity](../../../packages/frontend/src/lib/session/activity.ts) and the
+For that claim, exercise `recordQualifyingActivity` and the
 store's `renewIdleActivity` contract at the relevant boundary. Generate states before, at, and after deadlines;
 assert both the returned outcome and stored authentication state after activity. Test real adapter ordering when
-concurrency matters. The existing [activity/store regression tests](../../../packages/frontend/tests/unit/session-activity-cas.test.ts)
+concurrency matters. The existing activity/store regression tests
 provide concrete starting points. Passing pure helper properties cannot establish atomicity or persistence.
 
 ## Build generators that explore the right domain
