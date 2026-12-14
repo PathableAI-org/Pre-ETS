@@ -6,9 +6,8 @@ real-provider delegation, renewal by qualifying activity, shared logout across t
 recovery journeys.
 Tests never connect to Redis or other backing services directly; Compose (or CI services) may still run for the app process.
 
-Before authoring or reviewing scenarios and their steps, read the Conventions of the requirements BDD
-[author](../.agents/skills/requirements-bdd-author/SKILL.md#conventions) or
-[review](../.agents/skills/requirements-bdd-review/SKILL.md#conventions) skill. Reference requirements in current
+Before authoring or reviewing scenarios and their steps, read the
+[requirements BDD conventions](../.agents/skills/requirements-bdd-author/SKILL.md#conventions). Reference requirements in current
 `origin/main` using requirement-ID tags. Feature-level `@partial` describes intermediate evidence; those
 scenarios still run and must pass. Review both scenario prose and step assertions within the approved promise.
 

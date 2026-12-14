@@ -32,7 +32,8 @@ do not generate a separate matrix, promote verification, commit implicitly, or w
 
 ## Conventions
 
-These conventions are the same in the requirements BDD author, review and scaffold skills.
+This section owns the requirements BDD conventions. The review and scaffold skills, their Copilot instructions and the
+BDD READMEs link here rather than restate them.
 
 ### Main-branch baseline
 

@@ -90,7 +90,7 @@ A requirement may add only these optional sections:
 - **Shared context:** a link to the [`context/`](context/) file whose source and scope qualifications apply.
 
 A requirement has no Delivery references or Implementation dependencies section: delivery plans and issues own their
-links to requirements, and implementation sequencing belongs to [delivery planning](../delivery/README.md). It has no
+links to requirements, and implementation sequencing belongs to delivery planning (the `delivery-plan` skill). It has no
 Observability section either, as [Operator needs](#operator-needs) says. A retired requirement in `deprecated/` adds
 its deprecation reason and replacements, and keeps its historical content, as [Authority and history](#authority-and-history)
 says.
@@ -191,8 +191,8 @@ block's tests collectively support. The reference records which requirement the 
 the block establishes that whole requirement, and the evidence remains bounded by its boundary and doubles. Tests
 that protect internal or tooling expectations need no reference.
 
-For BDD evidence, including its main-branch source rule, requirement-ID tags, and `@partial`, follow the Conventions
-in the [requirements BDD author skill](../../.agents/skills/requirements-bdd-author/SKILL.md#conventions).
+For BDD evidence, including its main-branch source rule, requirement-ID tags, and `@partial`, follow the
+[requirements BDD conventions](../../.agents/skills/requirements-bdd-author/SKILL.md#conventions).
 
 ## Authoring and review
 
