@@ -19,14 +19,15 @@ An auditor, or anyone who can read what the system emits, finds none of the foll
 - access, ID and refresh tokens;
 - sign-in values: authorization codes and a sign-in transaction's one-time values, such as state, nonce and PKCE
   verifiers;
-- the query string of any request;
+- the query string of any request the system receives or makes;
 - host and process attributes of any machine or process that runs the system, server or browser: host name and
   identifier, including container, pod, cloud-resource and service-instance identifiers; network addresses; operating
   system, process owner, process ID, command line and executable path; and the browser's user agent and platform. A
   network address is an IP address or port, including the client's, the server's own and those of the services the
   server calls, such as the session store and the identity provider. An IP address is a network address even when it
   is the request host. The host names of the services the server calls are not host attributes, and neither is a
-  request host that is a name;
+  request host that is a name, with its port. An opaque identifier generated only for telemetry, which names no machine
+  or process, is not a host identifier. These are the only host and process attributes this requirement excludes;
 - the identity claims of any person, whether or not their sign-in succeeded, including subject, name and email
   address;
 - any part, encoding or digest of a value above.
@@ -40,9 +41,10 @@ What the system emits is all of the following:
 The rule holds in every environment the system runs in, including local development and the local verification mode. It
 holds whatever produced the signal, including framework and library instrumentation. The values listed here are excluded
 even where they are also PHI. Other PHI and free text in these outputs are governed by PREETS-HIPAA-003. The audit,
-access and activity records that PREETS-HIPAA-002, PREETS-HIPAA-004 and PREETS-HIPAA-008 require may carry the actor's
-identity claims and the client's network address; every other listed value stays excluded from them. Output that a test
-runner captures from an automated test run is not what the system emits; the local verification mode stays covered.
+access and activity records that PREETS-HIPAA-002, PREETS-HIPAA-004 and PREETS-HIPAA-008 require may carry the identity
+claims of their actor and their target and the client's network address; every other listed value stays excluded from
+them. Output that a test runner captures from an automated test run is not what the system emits; the local verification
+mode stays covered.
 
 ## Rationale
 
@@ -64,26 +66,29 @@ deployed environment's telemetry.
   including local development and the local verification mode, every producer of a signal including framework and
   library instrumentation, the Security classification, and that this requirement extends PREETS-HIPAA-003 and
   PREETS-OPS-008 and restates neither.
-- Decision: Maintainer decisions on 2026-12-14, while drafting this requirement, settle this Verification Plan. In
-  answer to the requirements review they also exclude the listed values even where they are also PHI, cover every
-  identity claim, leave the audit, access and activity records of PREETS-HIPAA-002, PREETS-HIPAA-004 and
-  PREETS-HIPAA-008 outside this requirement, and cover the host and process attributes of the browser as well as the
-  server. In answer to the second round of review they cover the identity claims of any person whether or not their
-  sign-in succeeded, network addresses and the browser's user agent and platform but not the host a request was
-  addressed to, and any part, encoding or digest of a listed value. In answer to the third round of review they define
-  a network address as an IP address or port, leave the host names of called services out, let the audit, access and
-  activity records carry only the actor's identity claims and the client's network address, leave output a test
-  runner captures out, and count container, pod, cloud-resource and service-instance identifiers as host identifiers.
+- Decision: Maintainer decisions on 2026-12-14, made while drafting this requirement and in answer to four rounds of
+  its requirements review, settle this Verification Plan and the following, which replace any narrower reading of the
+  2026-12-13 decisions. The listed values are excluded even where they are also PHI. Identity claims are those of any
+  person, whether or not their sign-in succeeded. Host and process attributes are those of any machine or process that
+  runs the system, server or browser; they include network addresses (IP addresses and ports, an IP address even when
+  it is the request host), the browser's user agent and platform, and container, pod, cloud-resource and
+  service-instance identifiers; they exclude the host names of the services the server calls, a request host that is
+  a name with its port, and an opaque identifier generated only for telemetry; and the list is exhaustive. The query
+  string of any request the system receives or makes is excluded, as is any part, encoding or digest of a listed
+  value. The audit, access and activity records of PREETS-HIPAA-002, PREETS-HIPAA-004 and PREETS-HIPAA-008 may carry
+  the identity claims of their actor and target and the client's network address, and no other listed value. Output
+  a test runner captures from an automated test run is not what the system emits. Local development stays in scope
+  for the reason the Rationale gives.
 - Parent spec: [#742](https://github.com/PathableAI-org/Pre-ETS/issues/742), where the 2026-12-13 decisions were made.
 
 ## Acceptance criteria
 
 1. Exported traces, metrics and logs from the server and from the browser contain none of the values the Description
-   lists, other than the actor's identity claims and the client's network address in the audit, access and activity
-   records that PREETS-HIPAA-002, PREETS-HIPAA-004 and PREETS-HIPAA-008 require.
+   lists, other than the exceptions the Description makes for the audit, access and activity records that
+   PREETS-HIPAA-002, PREETS-HIPAA-004 and PREETS-HIPAA-008 require.
 2. Application log output, such as the console, contains none of the values the Description lists, whatever its
-   destination, other than the actor's identity claims and the client's network address in the audit, access and
-   activity records that PREETS-HIPAA-002, PREETS-HIPAA-004 and PREETS-HIPAA-008 require.
+   destination, other than the exceptions the Description makes for the audit, access and activity records that
+   PREETS-HIPAA-002, PREETS-HIPAA-004 and PREETS-HIPAA-008 require.
 3. Criteria 1 and 2 hold in every environment the system runs in, including local development and the local verification
    mode.
 4. Criteria 1 and 2 hold whatever produced the signal, including framework and library instrumentation.
@@ -115,8 +120,8 @@ development only where local development shares the local verification mode's in
 - [PREETS-HIPAA-003](PREETS-HIPAA-003.md) governs other PHI and free text in the same outputs; this requirement does not
   restate it.
 - [PREETS-HIPAA-002](PREETS-HIPAA-002.md), [PREETS-HIPAA-004](PREETS-HIPAA-004.md) and
-  [PREETS-HIPAA-008](PREETS-HIPAA-008.md) govern the audit, access and activity records, which may carry the actor's
-  identity claims and the client's network address.
+  [PREETS-HIPAA-008](PREETS-HIPAA-008.md) govern the audit, access and activity records, which may carry the identity
+  claims of their actor and target and the client's network address.
 - [PREETS-OPS-008](../../operations/diagnosis/PREETS-OPS-008.md), an operations expectation, keeps session and sign-in
   values out of its diagnostic records; this requirement extends that to every emitted output and does not restate it.
 - [PREETS-OPS-002](../../operations/diagnosis/PREETS-OPS-002.md) and
