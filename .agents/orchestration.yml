@@ -62,7 +62,8 @@ request-extras:
 # would self-merge (the shared skill's merging.md#plan-approval) and still asks the
 # person. Setting `mode: on` is a separate change, after about 20 agreeing pull
 # requests with no reversal. The Pre-ETS classes a person must always approve are
-# under `person-only`, and .agents/skills/orchestrate/SKILL.md#approval states them.
+# under `person-only`, the one list of them; .agents/skills/orchestrate/SKILL.md#approval names
+# them in prose without a second authority.
 merge: plan-approved
 plan-approval:
   mode: shadow

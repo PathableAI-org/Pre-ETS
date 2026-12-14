@@ -75,6 +75,7 @@ New dependencies: <each package added, why, and the person's answer or "decided 
 Step-ups:
 Lead edits:
 Stops for the person: <each stop as category: question → answer, changed what shipped: yes or no; or none>
+Plan approval: <would self-merge yes, or would self-merge no (<n>: <reason>), then `; person changed: yes` or `; person changed: no` once the person answers>
 
 <!-- One row per choice the lead decided without asking, or replace the table with "Decided without asking: none".
 An item a person must also weigh appears under Decisions for the reviewer as well. -->
