@@ -269,6 +269,17 @@ _Avoid_: Sign-out
 A session that has expired, because the shared clock reached its deadline, or that has been logged out, or that a
 callback ended when it established a new session for the same browser.
 
+**Known expiry**:
+An expiry the system counts as the cause of a session's end. Engineering chooses which expiries count; a session
+that ended before its deadline, or whose record was removed before it, never has a known expiry. PREETS-SESSION-007
+sets what recovery says for one.
+_Avoid_: Known expiration
+
+**Known denial**:
+A protected submission the page knows the server denied because the submission had no valid session. A submission
+whose own denial response reached the page is a known denial, also when that response is the recovery page that
+answers a submission made without page scripts. PREETS-SESSION-007 sets what recovery says for one.
+
 **Request on behalf of a session**:
 A request that presents the session's session identifier, or a credential or token issued to the session or to the
 sign-in transaction that established it, wherever the request is sent.
