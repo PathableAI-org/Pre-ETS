@@ -4,8 +4,8 @@ applyTo: "tests/bdd/**,**/*.feature"
 
 # Requirements BDD review
 
-Use [Requirements-backed BDD](../../docs/engineering/testing/requirements-bdd.md) as the semantic and traceability
-authority, [Testing as evidence](../../docs/engineering/testing/README.md) for observations, and
+Use the [requirements BDD review skill](../../.agents/skills/requirements-bdd-review/SKILL.md), including its
+Conventions section, as the semantic and traceability authority, and
 [step guidance](../../tests/bdd/steps/README.md) for the owned application boundary.
 
 - Read each changed scenario and its step implementations, following relevant shared helpers and callers.

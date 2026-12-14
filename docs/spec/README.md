@@ -72,5 +72,5 @@ feature files pass.
 - `pnpm spell:spec` spell checks the Markdown here; add a project word to [`cspell.json`](../../cspell.json). The
   pre-commit hook and CI run it.
 
-CI runs both in the `CI / Spec` job, which the required `CI result` check depends on, so a failing spec check blocks merging (see
-[Checks](../engineering/git-workflow.md#checks)).
+CI runs both in the `CI / Spec` job, which the required `CI result` check depends on, so a failing spec check blocks
+merging.

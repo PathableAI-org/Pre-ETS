@@ -28,7 +28,7 @@ attribution safeguards to prose, examples, filenames, quotations, link labels, a
 5. Assess sources and multiple classifications separately, hard dependencies, cross-domain implications,
    and high-level external verification expectations. Route an operator need to an operations expectation, as the
    guide's [Operator needs](../../../docs/requirements/README.md#operator-needs) says; never add an Observability
-   section. Read [Testing as evidence](../../../docs/engineering/testing/README.md) to assess claims; leave internal
+   section. Use the `review-evidence` skill to assess claims; leave internal
    testing strategies to engineering. Honor documented human verification-plan exceptions without inventing reasons.
 6. Recognize sufficient clarity. Proactively recommend finalizing and identify non-blocking uncertainties;
    do not keep asking speculative questions. Present the completed draft for human review.

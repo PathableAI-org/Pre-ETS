@@ -5,7 +5,8 @@ applyTo: "**"
 # Requirements and evidence review
 
 Use `docs/requirements/README.md` as the shared governance authority and
-`docs/requirements/templates/area.md` for format. Use `docs/engineering/testing/README.md` for evidence assessment.
+`docs/requirements/templates/area.md` for format. Use its Evidence ownership and traceability section for evidence
+assessment.
 Apply the following analyses when a change affects requirements or associated evidence; unrelated files do not
 acquire requirement references merely because this instruction applies. Use existing Copilot review configuration;
 do not create another trigger or automation. Findings are advisory; human PR review and merge are authoritative.
@@ -30,7 +31,7 @@ do not create another trigger or automation. Findings are advisory; human PR rev
 - Protect confidential partner/client identities under the guide's public-source rule, including identifying URLs,
   filenames, quotations, and abbreviations. Do not demand private source links or invent attribution.
 
-For BDD references, check against `docs/engineering/testing/requirements-bdd.md`: assertions from current
+For BDD references, check against the Conventions section of `.agents/skills/requirements-bdd-review/SKILL.md`: assertions from current
 `origin/main` requirements only, tags as evidence, and `@partial` as scope rather than verification status. Do not
 demand complete BDD coverage or equate tag removal with runtime verification.
 

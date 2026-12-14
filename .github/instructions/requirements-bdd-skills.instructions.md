@@ -4,8 +4,8 @@ applyTo: ".agents/skills/requirements-bdd-*/**"
 
 # Requirements BDD skill review
 
-Review against [Requirements-backed BDD](../../docs/engineering/testing/requirements-bdd.md), keeping shared policy
-in that guide. Check concise skill descriptions, frontmatter names, and relative links.
+Review against each skill's Conventions section (main-branch baseline, requirement tags and partial coverage), which
+the three skills hold word for word alike. Check concise skill descriptions, frontmatter names, and relative links.
 
 Preserve distinct workflows: author writes bounded requirement-tagged scenarios; scaffold reuses existing TypeScript
 steps and adds missing bindings in the active suite; review reports findings without editing by default. All inspect
