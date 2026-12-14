@@ -168,7 +168,8 @@ the same approval.
 ## Merge timing
 
 An agent merges a pull request only when a person has approved it and explicitly asked for the merge. Passing checks
-and Copilot comments do not approve a pull request. The orchestrate skill's
+and Copilot comments do not approve a pull request. The profile's `merge: plan-approved` and `plan-approval` block say which pull requests a person must approve, and in
+which mode; the shared skill's `merging.md` Plan approval defines them. The orchestrate skill's
 [Approval](../../.agents/skills/orchestrate/SKILL.md#approval) says what approves a head, how the person is asked, and
 when an approval is also the ask to merge. `main` merges through GitHub's merge queue: merging adds the pull
 request to the queue, which squash-merges it once `CI result` passes on the merge group. An agent enqueues it with exactly

@@ -74,8 +74,9 @@ would otherwise make yourself, each logged under its category there. Pre-ETS add
 Stop and wait, too, at each of these. The category in parentheses is the shared skill's Question log category you log
 it under:
 
-- The pull request is ready for review (`merge-approval`). A person reviews and approves every pull request, and merges it or asks you
-  to. The person's approval is the only gate; [Approval](#approval) says how you ask for it and what counts as it.
+- The pull request is ready for review (`merge-approval`). Unless the profile's `plan-approval.mode` is `on`, a person
+  reviews and approves every pull request, and merges it or asks you to; their approval is the only gate.
+  [Approval](#approval) says how you ask for it and what counts as it.
 - The [task file](task-file.md) needs the person's confirmation (`scope`): once at intake, when you wrote scope or an
   acceptance criterion its source does not state, and again, before starting roles, when a round or the `required`
   list shows it needs scope its source does not state, or a claim or plan-held item that neither its source states nor
@@ -124,6 +125,10 @@ session asks, once, naming the head; that no session writes a review, review com
 - An approval covers a later head only as the shared skill's `merging.md` Approval across merges of the default branch
   says; for any other head, such as an older head followed by a fix commit, ask once for the new head.
 - [Merge timing](#merge-timing) gives the exact enqueue command.
+- **Plan approval.** The profile's `merge: plan-approved` and `plan-approval` block set the mode, the marker and the
+  Pre-ETS person-only classes (`plan-approval.person-only` in `.agents/orchestration.yml` is their one list); the
+  shared skill's `merging.md` Plan approval says what you do in each mode. Record the result on the Evidence section's
+  `Plan approval:` line, naming a person-only class as the failing item when one covers the pull request.
 
 ### Notifications
 

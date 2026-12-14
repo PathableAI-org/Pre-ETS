@@ -58,7 +58,21 @@ request-extras:
   code-reviewer: [task]
   verifier: [app, tenant, credentials, bdd results]
 
-merge: person
+# Plan-approved merging in shadow mode: the lead records whether the pull request
+# would self-merge (the shared skill's merging.md#plan-approval) and still asks the
+# person. Setting `mode: on` is a separate change, after about 20 agreeing pull
+# requests with no reversal. The Pre-ETS classes a person must always approve are
+# under `person-only`, the one list of them; .agents/skills/orchestrate/SKILL.md#approval links
+# here and does not list them again.
+merge: plan-approved
+plan-approval:
+  mode: shadow
+  marker: merge:agent
+  person-only:
+    - Reversibility R3 in the recorded risk
+    - Data D2 or higher, or any path the security reviewer reads (authentication, tenancy, sessions)
+    - Anything under `.claude/`, `scripts/claude/`, `.husky/` or `.github/workflows/`, and check configuration
+    - A new runtime dependency
 merge-route: queue
 
 size-limit: about 20 counted files; hand-written files count, mechanical edits such as renames and import-line updates do not
