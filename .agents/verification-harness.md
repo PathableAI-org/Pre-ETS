@@ -72,12 +72,11 @@ Signals already emitted by the session, coordination, and protection flows are l
 from a feature's telemetry contract instead of redefining them.
 
 These spans and logs let a verifier observe session, coordination, and protection outcomes from exported telemetry.
-They follow the [telemetry conventions](#telemetry-conventions). Every row is on an existing `Effect.fn` span. Each
-span sets `preets.outcome` from the closed set listed. Durable tests do not assert any of them.
+Every row is on an existing `Effect.fn` span. Each span sets `preets.outcome` from the closed set listed. Durable tests
+do not assert any of them.
 
-Correlate through W3C trace context, `service.version`, `service.instance.id`, `preets.tenant.alias`, and
-`session.id`. `session.id` is the record's opaque telemetry UUID, present wherever a stored record was decoded or
-created. No signal carries the session reference, cookie, coordination tag, issuer, subject, or any token.
+`session.id` is present wherever a stored record was decoded or created. Beyond the [data classes](#data-classes), no
+signal carries the coordination tag or the issuer.
 
 #### Session service spans
 
@@ -151,23 +150,23 @@ timeout reports `warningLeadMinutes`.
 
 #### Example verifier queries
 
-Filter every query by the run's `service.version` and `service.instance.id`:
+These select each signal's span or log and its attributes. They do not attribute a match to a step: other observers
+share the instance, so the verifier keeps only the matches in its own step traces, as [Observation](#observation) says.
 
 ```text
-{ resource.service.instance.id = "<run-uuid>" && name = "SessionService.refreshForTenant" && span.preets.outcome = "renewed" }
-{ resource.service.instance.id = "<run-uuid>" && name = "protectRequest" } | select(span.preets.outcome, span.preets.protection.entry)
-{ resource.service.instance.id = "<run-uuid>" && name = "protectRequest" && span.preets.protection.server_action != "none" } | select(span.preets.outcome, span.preets.protection.server_action, span.preets.protection.denial_cause)
-{ resource.service.instance.id = "<run-uuid>" && name = "SessionService.invalidate" && span.preets.outcome = "rejected_late" }
-{ resource.service.instance.id = "<run-uuid>" && name = "AuthenticationService.complete" } | select(span.preets.outcome, span.preets.authentication.freshness_position)
+{ name = "SessionService.refreshForTenant" && span.preets.outcome = "renewed" }
+{ name = "protectRequest" } | select(span.preets.outcome, span.preets.protection.entry)
+{ name = "protectRequest" && span.preets.protection.server_action != "none" } | select(span.preets.outcome, span.preets.protection.server_action, span.preets.protection.denial_cause)
+{ name = "SessionService.invalidate" && span.preets.outcome = "rejected_late" }
+{ name = "AuthenticationService.complete" } | select(span.preets.outcome, span.preets.authentication.freshness_position)
 ```
 
 ```text
-{service_name="pre-ets-frontend", service_instance_id="<run-uuid>"} |= "Tenant configuration request failed" | service_version="<sha>"
-{service_name="pre-ets-frontend", service_instance_id="<run-uuid>"} |= "Authentication freshness denied" | service_version="<sha>"
+{service_name="pre-ets-frontend"} |= "Tenant configuration request failed" | service_version="<head SHA>"
+{service_name="pre-ets-frontend"} |= "Authentication freshness denied" | service_version="<head SHA>"
 ```
 
-In Loki, `service_instance_id` is an index label, but `service_version` is structured metadata, so it filters after
-the line selector.
+In Loki, `service_version` is structured metadata, so it filters after the line selector.
 
 #### Not emitted
 
