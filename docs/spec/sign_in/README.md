@@ -40,7 +40,7 @@ session comes to exist, and what a logout answers when there is no valid session
 | SPEC-SESSION-038 | No session is ever established from a sign-in transaction whose lifetime passed before a callback consumed it                                                                                                                        | Actors      | PREETS-SESSION-013 AC5; design            | transactions.md                                                     |
 | SPEC-SESSION-039 | Fresh authentication is never confirmed from an ID token that its sign-in transaction's identity provider did not sign, that names another tenant's registration, or whose one-time value is not its sign-in transaction's           | Computation | PREETS-SESSION-003 AC2; 013 AC3           | callback.md; rules.md for the checks                                |
 | SPEC-SESSION-040 | No callback ever consumes a sign-in transaction before it is matched to the browser and tenant the transaction began under                                                                                                           | Order       | PREETS-SESSION-013 AC7                    | [pipeline.md](../pipeline.md)                                       |
-| SPEC-SESSION-043 | A sign-in start that is not a navigation never starts a sign-in transaction and never sets anything the browser keeps, and once its tenant resolves it gets HTTP 401                                                                 | Computation | PREETS-SESSION-013 AC7; design            | rules.md                                                            |
+| SPEC-SESSION-043 | A sign-in start that is not a navigation never starts a sign-in transaction and never changes what the browser holds for sign-in or its session, and once its tenant resolves it gets HTTP 401                                       | Computation | PREETS-SESSION-013 AC7; design            | rules.md                                                            |
 
 A logout is a designated public resource, and what it answers is in [rules.md](rules.md#logout). SPEC-SESSION-037 is
 checked in the session lifetime model, where logouts race with renewals and the shared clock.
@@ -58,6 +58,8 @@ checked in the session lifetime model, where logouts race with renewals and the 
   identifier no browser holds, and ends the valid session the request carried, while the callback gets HTTP 500 and
   the user signs in again. The new session ends at its deadline. Every write between a server and a store can lose its
   answer, so this case can be made harmless but not removed.
+- **Accepted:** a background request that the browser marks as a navigation, or sends with no Fetch Metadata, still
+  starts a sign-in transaction ([rules.md](rules.md#a-sign-in-start-that-is-not-a-navigation)).
 - **Assumed, not modeled:** the identity provider's own clock may differ from the shared clock by no more than the
   30-second tolerance; a sign-in transaction's lifetime is one value set in system configuration.
 - **Known gap, not designed:** an operator who changes a tenant's identity provider settings while a sign-in
@@ -66,8 +68,8 @@ checked in the session lifetime model, where logouts race with renewals and the 
 - **Not modeled:** which identity providers and brokers give fresh authentication evidence, beyond failing closed when
   one does not (PREETS-SESSION-002, 013 provider compatibility); the operator diagnostics that tell missing from stale
   authentication time apart (PREETS-OPS-002); ending the identity provider's single sign-on session at
-  logout; a sign-in start a page sends on its own racing a sign-in transaction in progress in the same browser, which
-  SPEC-SESSION-043 keeps apart one request at a time; the browser side of sign-in, including tabs, history and the expiration modal (PREETS-SESSION-004 AC2, 010,
+  logout; a sign-in start that the browser marks as a navigation or sends with no Fetch Metadata racing a sign-in
+  transaction in progress in the same browser; the browser side of sign-in, including tabs, history and the expiration modal (PREETS-SESSION-004 AC2, 010,
   012); and recovery content for an unauthenticated action, which [session_admission](../session_admission/README.md)
   specifies.
 - **Not covered:** that Pre-ETS never collects a username or password and lets the identity provider choose how the user
