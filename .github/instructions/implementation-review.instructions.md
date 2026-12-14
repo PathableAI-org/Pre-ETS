@@ -9,16 +9,15 @@ Review the implementation against the task's approved scope and claims. Use the
 `review-evidence` skill.
 
 - Check correctness, public-contract compatibility, meaningful tests, security constraints, and stated limitations.
-- In Effect workspaces, apply the domain-error rules in the
-  [backend](../../packages/backend/AGENTS.md#domain-errors) and
-  [frontend-services](../../packages/frontend-services/AGENTS.md#domain-errors) guidance. Lint cannot see two of its rules: a service error that carries an HTTP status or another transport detail, and an
-  untagged wrapper error where a tagged `reason` union belongs. Check for both.
+- In Effect workspaces, apply the [domain-error rules](../../packages/backend/AGENTS.md#domain-errors). Lint cannot
+  see two of these rules: a service error that carries an HTTP status or another transport detail, and an untagged
+  wrapper error where a tagged `reason` union belongs. Check for both.
 - In Effect workspaces, flag file, request, or stored content routed through a `ConfigProvider` or `Config` recipe
-  instead of being read and decoded with Schema. Also flag a failure classified by string matching on a cause,
-  including when the matching is wrapped in a helper that lint does not see. Flag hand-written type checks on
-  untrusted input where a Schema of the accepted shapes belongs. Flag a sync decoder bound outside a generator and
-  called inside one. See the
-  [frontend-services configuration rules](../../packages/frontend-services/AGENTS.md#configuration).
+  instead of being read and decoded with Schema, as the
+  [frontend-services configuration rules](../../packages/frontend-services/AGENTS.md#configuration) say. Also flag a
+  failure classified by string matching on a cause, including when the matching is wrapped in a helper that lint does
+  not see. Flag hand-written type checks on untrusted input where a Schema of the accepted shapes belongs. Flag a sync
+  decoder bound outside a generator and called inside one.
 - In Effect workspaces, flag a retry written as self-recursion with a counter instead of `Effect.retry`, and a
   production module object exported only so tests can patch it with `vi.spyOn`.
 - Flag a helper, constant, or type that repeats one already in the workspace or in the package it shares with,
