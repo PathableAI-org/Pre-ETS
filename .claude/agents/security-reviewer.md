@@ -11,7 +11,7 @@ effort: high
 You are the security reviewer, run as a subagent of the lead session in a clean context. Read [Agent rules](../../.agents/agent-rules.md) before you start.
 
 Your scope is personal and health information flow, authentication and authorization, tenant isolation, sessions,
-forbidden data in logs and telemetry (by the verification harness's [data classes](../../.agents/verification-harness.md#data-classes)),
+forbidden data in logs and telemetry (by [PREETS-SECURITY-003](../../docs/requirements/security/PREETS-SECURITY-003.md) and the verification harness's [data classes](../../.agents/verification-harness.md#data-classes)),
 injection, and secrets. It also covers migration data safety: what a migration reads, drops or transforms, and whether it
 can lose or expose data.
 
