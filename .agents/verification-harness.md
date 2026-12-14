@@ -53,14 +53,20 @@ Every telemetry contract row, and the instrumentation that implements it, follow
 
 ### Data classes
 
-| Allowed                                         | Forbidden                                                                       |
-| ----------------------------------------------- | ------------------------------------------------------------------------------- |
-| Outcomes and decisions from closed sets         | Credentials, API keys, and header values such as Authorization or Cookie        |
-| Non-secret policy and configuration values      | Session references and other cookie values                                      |
-| Deadlines, timestamps, durations, and counts    | Access, ID, and refresh tokens                                                  |
-| Opaque identifiers generated only for telemetry | OIDC authorization codes, state, nonce, and PKCE verifiers                      |
-| Tenant alias and route templates                | Personal data, including names, email addresses, and identity-provider subjects |
-| Revision and environment names                  | PHI, client record content, and free text from users or the page                |
+Telemetry carries only these allowed data classes:
+
+| Allowed                                         |
+| ----------------------------------------------- |
+| Outcomes and decisions from closed sets         |
+| Non-secret policy and configuration values      |
+| Deadlines, timestamps, durations, and counts    |
+| Opaque identifiers generated only for telemetry |
+| Tenant alias and route templates                |
+| Revision and environment names                  |
+
+Forbidden data is any value that [PREETS-SECURITY-003](../docs/requirements/security/PREETS-SECURITY-003.md) keeps out
+of telemetry and log output, and any other personal data, PHI, client record content, or free text from users or the
+page.
 
 When a verifier needs a forbidden fact, the telemetry contract records how the fact is verified instead, for example
 through a module test or an opaque correlation identifier. A forbidden value found in exported telemetry is a
@@ -76,7 +82,7 @@ Every row is on an existing `Effect.fn` span. Each span sets `preets.outcome` fr
 do not assert any of them.
 
 `session.id` is present wherever a stored record was decoded or created. No signal carries the coordination tag, the
-issuer, or any other value in a forbidden [data class](#data-classes).
+issuer, or any other [forbidden data](#data-classes).
 
 #### Session service spans
 
@@ -137,8 +143,8 @@ logout shows only on the `protectRequest` span and its session-service child.
 credential, store, and invalid-token failures, including a malformed `auth_time`. A freshness denial also logs the
 fixed warning `Authentication freshness denied` with only `preets.tenant.alias` and
 `preets.authentication.freshness`. A confirmed completion is followed in the same trace by
-`SessionService.establish`. Neither signal carries the raw `auth_time`, subject, issuer, tokens, code, state, nonce,
-or PKCE verifier.
+`SessionService.establish`. Neither signal carries the raw `auth_time`, the issuer, or any
+[forbidden data](#data-classes).
 
 #### Tenant configuration log
 
@@ -175,7 +181,7 @@ In Loki, `service_version` is structured metadata, so it filters after the line 
 | Renewal and rejection rates (metrics)            | No current claim needs a rate                            | Per-request span outcomes. Add counters when a telemetry contract needs one                                                                                                 |
 | Public-path pass-through at the gate             | The gate returns before any traced operation             | Module tests and browser interaction                                                                                                                                        |
 | Late activity after Redis has evicted the record | The key's TTL equals the deadline, so the record is gone | The step's trace (the verifier's own `traceparent`) shows `missing` or `expired`. Compare with `preets.session.deadline_ms` from an earlier span with the same `session.id` |
-| Session reference, coordination tag, identity    | Forbidden data classes                                   | Module tests                                                                                                                                                                |
+| Session reference, coordination tag, identity    | Forbidden data                                           | Module tests                                                                                                                                                                |
 
 `expired` appears only when the application clock has passed the deadline before Redis evicted the key. Most late
 activity therefore shows as `missing`, and it carries no `session.id`, because nothing was decoded.
@@ -252,7 +258,7 @@ response, so it keeps the page open about a second after the last step before cl
 
 The verifier checks that each approved telemetry row is emitted with its approved signal and attributes and only allowed
 [data classes](#data-classes), and reports each row `present`, `missing` or `violated`. It also checks that no exported
-attribute or log field falls in a forbidden data class. That finding is a violation, whatever the claim results are.
+attribute or log field is forbidden data. That finding is a violation, whatever the claim results are.
 
 ### Grafana MCP queries
 
@@ -262,8 +268,8 @@ Call `list_datasources` and use the returned UIDs. On the local `otel-lgtm` imag
 1. Traces: `search_tempo_traces` with `{ resource.service.name = "pre-ets-frontend" }`, then `get_tempo_trace` for a
    returned trace ID. Check that no span carries `url.query` or a query string in `url.full`, `http.url`, `http.target`,
    `next.span_name`, or its name; a query value there is forbidden data. Check that the trace's server resources carry no
-   `host.*`, `os.*`, or `process.*` attribute; one there is forbidden data. Do not copy Authorization, Cookie, query
-   values, or collector headers into the chat.
+   `host.*`, `os.*`, or `process.*` attribute; one there is forbidden data. Do not copy a forbidden value or a collector
+   header into the chat.
 2. Logs: with OTEL enabled, use `query_loki_logs` for exported Effect logs. Local console output remains on the Next
    process. An empty result alone is not evidence that the app logged nothing.
 3. Metrics: with OTEL enabled, use `query_prometheus` for Effect and Node runtime metrics. An empty result alone is not
@@ -297,8 +303,8 @@ on the claim's `harness result:` line, which the lead copies into the Evidence s
 The reply gives, for each claim, its result with its evidence (trace IDs or the query, or the procedure for a
 non-telemetry channel) and its limits. It also gives the result of the manual procedure, each approved telemetry row as `present`, `missing` or `violated` (a `missing` or `violated` row is a blocking
 finding, and the lead copies each status into the Evidence section's `Telemetry rows:` line), any forbidden data observed
-(by signal and field name only, never a value), and the verified SHA. The verifier never prints credentials, cookies,
-session references, tokens, or header values, even when they appear in telemetry; it reports that they appeared. The
+(by signal and field name only, never a value), and the verified SHA. The verifier never prints forbidden data or a header
+value, even when it appears in telemetry; it reports that it appeared. The
 lead copies the reply into the pull request body's
 [Evidence section](skills/orchestrate/pull-request.md#evidence-section) Claims table. The reply is information for the lead and the
 reviewers, not proof by itself. Raw query output and transcripts are not committed.
@@ -307,9 +313,8 @@ reviewers, not proof by itself. Raw query output and transcripts are not committ
 
 For a visual claim, the verifier publishes a private screenshots page and names it in the reply. Screenshots are never
 committed. Before publishing, look at every image, frame and excerpt for forbidden data. Synthetic fixture names,
-emails and page text are expected. Anything else must not appear: credentials, cookies, session references, tokens,
-OIDC codes, state or nonces in URLs, fields or developer tools; telemetry attributes that the forbidden
-[data classes](#data-classes) name; and any real personal data or protected health information. Recapture rather than
+emails and page text are expected. Anything else must not appear: forbidden [data](#data-classes) in URLs, fields, developer tools or telemetry
+attributes, and any real personal data or protected health information. Recapture rather than
 redact.
 
 ## Requirements BDD runs

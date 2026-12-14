@@ -38,10 +38,11 @@ that and stop. Never start, stop or restart the app: only the lead runs it. When
    Locate controls by role and accessible name. Take screenshots at `deviceScaleFactor` 1 for your own judgement. Reach
    every state through user interaction; never edit the page or inject state. Keep Playwright traces transient: never upload them.
 5. Use synthetic seeded data only. Before publishing, check every image for forbidden data. Synthetic fixture names, emails and page text are
-   expected. Look at every image for credentials, cookies, session references, tokens, OIDC codes, state or nonces in
-   URLs, fields or developer tools; telemetry attributes that
-   the verification harness's [data classes](../../.agents/verification-harness.md#data-classes) forbid; and any real personal data or
-   protected health information. Recapture rather than redact.
+   expected. Look at every image, in URLs, fields, developer tools and telemetry attributes,
+   for the values that [PREETS-SECURITY-003](../../docs/requirements/security/PREETS-SECURITY-003.md) keeps out of
+   telemetry and log output and the other forbidden data in the verification harness's
+   [data classes](../../.agents/verification-harness.md#data-classes), and for any real personal data or protected
+   health information. Recapture rather than redact.
 6. Publish one private page of the screenshots as a Claude artifact with the Artifact tool, and name its URL in
    your reply.
 

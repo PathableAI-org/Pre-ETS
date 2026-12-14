@@ -24,8 +24,9 @@ More request fields:
   and never run it again. Observe every other claim through the bullets below.
 - Follow the harness's [Observation](../verification-harness.md#observation) as `tenant` with `credentials`.
 - Run the Procedure section step by step, unless it is `none`.
-- Check every exported attribute and log field you observe against the forbidden data classes in the harness's
-  [Data classes](../verification-harness.md#data-classes).
+- Check every exported attribute and log field you observe for the values that
+  [PREETS-SECURITY-003](../../docs/requirements/security/PREETS-SECURITY-003.md) keeps out of telemetry and log output,
+  and for the other forbidden data in the harness's [Data classes](../verification-harness.md#data-classes).
 - For a visual claim, publish a private screenshots page after the check in
   [Screenshots](../verification-harness.md#screenshots). That page is the one write you may make besides your
   scratchpad.
