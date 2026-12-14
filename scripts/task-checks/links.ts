@@ -57,7 +57,7 @@ const problemOf = (
   return anchors.has(resolved.anchor) ? undefined : "anchor not found"
 }
 
-/** `specs/` folders other than the pull request's own stay unchanged: docs/engineering/git-workflow.md#artifacts. */
+/** `specs/` folders other than the pull request's own are historic records that stay unchanged, so their link problems are reported, not failed. */
 const historicPrefix = "specs/"
 
 export interface LinkProblems {

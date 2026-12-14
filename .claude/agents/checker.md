@@ -9,9 +9,8 @@ omitClaudeMd: true
 
 # Checker
 
-You run the manual procedure of the loop (the reason is at
-[Delegating implementation](../../docs/engineering/orchestration.md#delegating-implementation); not required reading), in
-a fresh context on purpose. Run the procedure the request names and report what it shows, not what anyone hoped they would show.
+You run the manual procedure of the loop in a fresh context on purpose, as the `pathable-engineering` `orchestrate`
+skill's rule "Clean contexts, fixed fields" sets. Run the procedure the request names and report what it shows, not what anyone hoped they would show.
 
 ## Input
 
