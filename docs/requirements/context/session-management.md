@@ -7,8 +7,8 @@ Open policy and design questions remain delivery gates.
 ## Scope and source limitations
 
 The scope covers protected application access, tenant OIDC authentication, transient sessions, idle timeout,
-and browser protection. API/backend data-resource expiration responses, absolute maximum session lifetime,
-CI scheduling, and implementation mechanisms remain outside these requirements. Redis, browser messaging APIs,
+and browser protection. The status and form of the backend's response to a request on behalf of an ended session,
+absolute maximum session lifetime, CI scheduling, and implementation mechanisms remain outside these requirements. Redis, browser messaging APIs,
 framework files, component reuse, and local Keycloak are context rather than required technologies.
 Maintainer direction on 2026-10-12 assigns heartbeat endpoint behavior and disabling input on connection loss
 to a separate requirement; no ID or reviewed text was supplied here. [PREETS-ONSITE-009](../data-input/PREETS-ONSITE-009.md)
