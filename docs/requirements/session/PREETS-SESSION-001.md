@@ -70,7 +70,7 @@ without the right to them.
   effect on the user's other sessions to PREETS-SESSION-010 AC6; and word AC4's paths as PREETS-HIPAA-002 AC2 does.
   Their further answers that day limit the term to the session identifier and the credentials or tokens issued to the
   session, and deny PHI to a request that presents them even when it also presents a valid session's identifier.
-  Their answers to the third review round extend the term to credentials or tokens issued to the sign-in transaction
+  Their later answers that day extend the term to credentials or tokens issued to the sign-in transaction
   that established the session, and limit AC4's change clause to the changes the request asks for, leaving records
   Pre-ETS keeps about the request itself, such as an audit record, outside AC4.
 
@@ -125,9 +125,9 @@ Application-boundary HTTP evidence, with synthetic data only, must establish AC4
 glossary's ended session names: by logout, by expiry at its deadline, and by a callback that established a new session
 for the same browser. At and after the moment the session ended, it sends reads and mutations of PHI as requests on
 behalf of the ended session, through frontend pages, route handlers and Server Actions, and straight to the backend with
-the ended session's identifier and every credential or token issued to it or to the sign-in transaction that established it. No response reveals PHI, and an authorized observation afterwards
-shows the targeted data unchanged. The evidence also sends reads and mutations that present both the ended session's
-values and a valid session's identifier. A finite timing observation cannot establish the moment itself for every request,
+the ended session's identifier and every credential or token issued to it or to the sign-in transaction that established it. The evidence also sends reads and mutations that present both
+the ended session's values and a valid session's identifier. For every one of these requests, no response reveals PHI,
+and an authorized observation afterwards shows the targeted data unchanged. A finite timing observation cannot establish the moment itself for every request,
 and a request received before it is outside AC4. A sample of resources cannot establish all PHI Pre-ETS reads or
 changes, so resource-policy inspection must also show that every resource that reads or changes PHI reveals no PHI to,
 and makes none of the requested changes to PHI for, a request on behalf of an ended session. No specific response status
@@ -139,9 +139,9 @@ Evidence assumptions follow the shared session context. Unresolved verification 
 ## Related requirements
 
 - [PREETS-HIPAA-002](../security/PREETS-HIPAA-002.md) requires that only an authenticated, authorized person or program
-  reads or changes ePHI; AC4 states when an ended session stops counting as one. Presenting an ended session's
-  identifier, credential or token fails the authentication PREETS-HIPAA-002 AC1 requires, even alongside a valid
-  session's identifier.
+  reads or changes ePHI; AC4 states when an ended session stops counting as one. A request on behalf of an ended
+  session fails the authentication PREETS-HIPAA-002 AC1 requires, even when it also presents a valid session's
+  identifier.
 - [PREETS-ONSITE-005](../on-site-job-coaching/PREETS-ONSITE-005.md) limits on-site records to their owner; AC4 also
   denies the owner once the owner's session has ended.
 - [PREETS-SESSION-008](PREETS-SESSION-008.md) AC4, [PREETS-SESSION-010](PREETS-SESSION-010.md) AC5 and AC6, and
