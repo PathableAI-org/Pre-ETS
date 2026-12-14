@@ -49,8 +49,8 @@ record from the backend again, or accepts that it is gone.
 
 ## Domain errors
 
-The frontend-services guidance links here rather than restate these rules. Lint
-checks the rest of the error conventions; it cannot check these.
+The frontend-services guidance links here rather than restate these rules, which
+lint cannot check.
 
 - A domain error carries domain facts, not transport. Do not put an HTTP status, a
   redirect or a response shape on a service error. The host adapter maps the tag to

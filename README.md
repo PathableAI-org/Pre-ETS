@@ -207,8 +207,8 @@ examples/source. A common local path is `~/.local/share/effect-solutions/effect-
 Check its revision and verify APIs against the owning workspace's installed Effect
 declarations/source: a local checkout may be ahead of the installed version. Use
 official external documentation only for local gaps. The
-[coding rules](AGENTS.md#coding-rules) in the root agent guidance hold the conventions
-for Effect and non-Effect application code.
+[coding rules](AGENTS.md#coding-rules) in the root agent guidance and each Effect
+workspace's `AGENTS.md` hold the conventions for application code.
 
 If no suitable checkout is available, optionally clone source at the tag matching
 the installed frontend Effect version:

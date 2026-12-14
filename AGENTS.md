@@ -64,6 +64,7 @@ These hold in every TypeScript workspace under `packages/`. Each workspace's `AG
 - On a Fallow finding: fix a violation the change introduced; leave a pre-existing finding in place and report it as
   pre-existing, using `pnpm check:changes` to tell the two apart; when a finding looks like a false positive or a
   legitimate exception, explain the conflict and ask a person. Do not restructure code only to move a metric.
+- Do not install or rewrite Fallow hooks.
 
 ## No check suppressions
 
@@ -72,7 +73,7 @@ These hold in every TypeScript workspace under `packages/`. Each workspace's `AG
 comments, and `pnpm check:task` names every changed file that configures a check.
 No tool refuses the rest, so agents MUST NOT lower an Effect rule in
 `diagnosticSeverity` or add Fallow ignore patterns, baselines, `allowUnmatched`
-entries, or weaker severities or complexity thresholds. Fix the underlying error or
+entries, `@expected-unused` tags, or weaker severities or complexity thresholds. Fix the underlying error or
 warning. Only a person may disable a check, by changing its configuration in the same
 pull request; an agent that believes a finding needs that stops and asks.
 
