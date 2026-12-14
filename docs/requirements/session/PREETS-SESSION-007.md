@@ -13,10 +13,10 @@ following:
 
 - return HTTP 401;
 - deny the protected operation;
-- display dedicated unauthenticated recovery content with an explanation and an explicit Login action;
-- say in that explanation that the session expired only when it did;
-- tell the person that the operation of a known denial was not performed, and make no claim about a submission
-  whose outcome the page does not know.
+- display dedicated unauthenticated recovery content with an explanation and an explicit Login action.
+
+The recovery content must also say that the session expired only when it did, tell the person that the operation of
+a known denial was not performed, and make no claim about a submission whose outcome the page does not know.
 
 This outcome need not use an HTTP redirect or a particular rendering mechanism. A fresh entry to a protected page must
 follow PREETS-SESSION-004's fresh-entry flow instead.
@@ -102,15 +102,19 @@ recovery to tell them truthfully why their session ended and whether the work th
 3. Protected content is not returned or exposed in the expired- or missing-session recovery response.
 4. The recovery content is exposed programmatically so that assistive technology can present it: its explanation is exposed in the accessibility tree, and the authenticate-again action is exposed as a control with an accessible name. Keyboard users can locate and activate that action with visible focus and appropriate focus movement.
 5. The recovery content says the session expired only when the session remained valid until its idle deadline
-   arrived. A session that a logout or a new session established for the same browser ended before its deadline, or
-   whose record was removed before its deadline, did not expire, even after its former deadline passes; for it, the
-   recovery content says the session is no longer available. Saying the session is no longer available when it
-   reached its idle deadline is acceptable when that expiry is not a known expiry.
-6. When the recovery content follows a known denial, it tells the person that the operation was not performed. It
-   never says this about an operation that ran. When the page does not know a submission's outcome, the recovery
-   content makes no claim about it; saying that the page could not tell whether the operation was performed is not
-   a claim about it. Each statement applies to one submission; the recovery content says nothing about one
-   submission from the outcome of another.
+   arrived. A session that any of the following ended before its deadline did not expire, even after its former
+   deadline passes, and for it the recovery content says the session is no longer available:
+   - a logout;
+   - a new session established for the same browser;
+   - removal of its record.
+
+   Saying the session is no longer available when it reached its idle deadline is acceptable when that expiry is
+   not a known expiry.
+6. When the recovery content follows a known denial, it tells the person that the operation was not performed.
+   It never says this about an operation that was performed. When the page does not know a submission's outcome,
+   the recovery content makes no claim about it; saying that the page could not tell whether the operation was
+   performed is not a claim about it. Each statement applies to one submission; the recovery content says nothing
+   about one submission from the outcome of another.
 7. Criteria 5 and 6 hold on every path that shows the recovery content, including the recovery page returned to
    a submission made without page scripts.
 
@@ -135,7 +139,7 @@ expiration or an unavailable session without inventing its cause, and offers exp
 OIDC, and that no earlier protected text remains in the document, inline script content included. Complete
 keyboard recovery with visible focus and appropriate focus movement, and read the rendered accessibility tree to
 establish that the explanation and the named authenticate-again control are exposed. Screen-reader and other assistive-technology observations are not required, by the 2026-11-17 maintainer decision above; the accessibility tree does not establish what a particular screen reader announces, and the contract does not claim it. Compare
-known-expiration recovery content with PREETS-SESSION-012’s modal for equivalent explanation and recovery.
+recovery content for a known expiry with PREETS-SESSION-012’s modal for equivalent explanation and recovery.
 Fresh entry through a new tab, refresh, or browser back/forward navigation belongs to PREETS-SESSION-004’s
 automatic sign-in evidence.
 
@@ -154,11 +158,11 @@ session was still valid at its deadline.
 Application/HTTP evidence paired with browser Gherkin establishes AC6 with and without page scripts: after a known
 denial, recovery tells the person the operation was not performed, and the same scenario shows the operation left
 no effect. The case it exercises includes the submission's own denial response reaching the page, with and without
-page scripts. A scenario in which the operation ran before recovery appears shows that recovery does not say it was
-not performed. Where the page does not know a submission's outcome, evidence shows that recovery makes no claim
-about the operation. Which situations leave an outcome unknown is engineering's mechanism; the evidence names the
-one it exercises, and exercises at least a submission whose response the page never received. With several
-submissions in flight from one page, evidence shows that each statement concerns its own submission.
+page scripts. A scenario in which the operation was performed before recovery appears shows that recovery does not
+say it was not performed. Where the page does not know a submission's outcome, evidence shows that recovery makes
+no claim about the operation. Which situations leave an outcome unknown is engineering's mechanism; the evidence
+names the one it exercises, and exercises at least a submission whose response the page never received. With
+several submissions in flight from one page, evidence shows that each statement concerns its own submission.
 
 Framework-specific rendering and transport behavior must be exercised at the actual
 application boundary; no rendering mechanism is prescribed by this contract.

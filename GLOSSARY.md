@@ -273,11 +273,12 @@ callback ended when it established a new session for the same browser.
 An expiry the system counts as the cause of a session's end. Engineering chooses which expiries count; a session
 that ended before its deadline, or whose record was removed before it, never has a known expiry. PREETS-SESSION-007
 sets what recovery says for one.
+_Avoid_: Known expiration
 
 **Known denial**:
-A protected submission the page knows the server denied. It includes the submission's own denial response reaching
-the page, including the recovery page that answers a submission made without page scripts. PREETS-SESSION-007 sets
-what recovery says for one.
+A protected submission the page knows the server denied because the submission had no valid session. A submission
+whose own denial response reached the page is a known denial, also when that response is the recovery page that
+answers a submission made without page scripts. PREETS-SESSION-007 sets what recovery says for one.
 
 **Resource**:
 Anything a request can ask Pre-ETS for: a page, an action or another endpoint. Every resource is **protected** unless
