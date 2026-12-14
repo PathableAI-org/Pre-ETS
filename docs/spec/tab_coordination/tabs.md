@@ -18,7 +18,9 @@ tick, since a renewal in the tick the session began would not move its deadline.
 tick at which the renewed session expires at the earliest, 3, and one more, so a tab that never ends its view at
 expiry, of the first snapshot or the renewed one, breaks the bound below.
 The later session comes from a new sign-in in the same browser, and its snapshot carries a higher revision than any
-the shared session reaches, so only its coordination tag tells it apart.
+the shared session reaches, so only its coordination tag tells it apart. It can replace the shared session while that
+is still valid only once the session has been renewed, the one case in which a tab can hold an older deadline than
+the server's when it learns of the new session.
 
 ```quint tab_coordination/tabs.qnt +=
 module tabs {
@@ -369,7 +371,8 @@ A tab whose view has ended drops every answer. Otherwise:
 
 ## Messages
 
-A message to a tab whose view has ended changes nothing. A renewal is adopted as an answer's snapshot is. An ended
+A message to a tab whose view has ended changes nothing. A renewal is adopted as an answer's snapshot is; a renewal of
+another session makes the tab confirm, since the browser may no longer hold its session. An ended
 message ends the view, as expired only when its sender judged expiry and this tab observed no logout. No message shows
 content again or opens the warning.
 
@@ -382,7 +385,7 @@ action deliver(t: int, m: Message): bool = all {
     update(tabs.set(t,
       if (w0.ending != Live) w
       else match m {
-        | Renewed(s) => adopt(w, s)
+        | Renewed(s) => if (s.tag != w.held.tag) { ...w, check: true } else adopt(w, s)
         | EndedMessage(expired) => {
             ...w, ending: if (observedLogout(w)) SignedOutNotice else if (expired) ExpiredState else SignedOutNotice,
             warning: false, hidden: true, report: NoReport, inbox: Set(),
@@ -632,6 +635,12 @@ Each observation is a state some trace must reach, so the invariants are not pas
 
   // SPEC-SESSION-047, SPEC-SESSION-048: a tab shows the signed-out notice after a logout.
   observation signedOut = Tabs.exists(t => tabs.get(t).ending == SignedOutNotice) and cause == LoggedOut
+
+  // SPEC-SESSION-048: the clock reached its last tick after a logout ended the session.
+  observation clockPastLogout = cause == LoggedOut and clock == LastTick
+
+  // SPEC-SESSION-048: the clock reached its last tick after the session expired.
+  observation clockPastExpiry = cause == Expired and clock == LastTick
 
   // SPEC-SESSION-048: the session ended while a tab of it was suspended.
   observation endedWhileSuspended = not(valid) and Tabs.exists(t => not(tabs.get(t).awake) and tabs.get(t).ending == Live)

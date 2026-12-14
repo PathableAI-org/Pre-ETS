@@ -13,7 +13,9 @@ SPEC-SESSION-051 holds for one activity report or logout at a time.
 - A tab's activity report and logout each carry the coordination tag of the snapshot the tab holds. The server
   compares it with the coordination tag of the session the request's session identifier names.
 - When the two differ, the request changes no session: it renews nothing and ends nothing, and the session its session
-  identifier names keeps its deadline, warning lead and revision. The answer tells the tab that the session it holds
+  identifier names keeps its deadline, warning lead and revision. This holds whatever session the request carries, and
+  the tags are compared before the session store is asked, so an activity report gets the answer for another session
+  and a logout gets the signed-out page. The answer tells the tab that the session it holds
   is no longer the browser's session, so the tab ends its view as [tabs.md](tabs.md) says, and never takes the answer
   for a renewal.
 - The comparison uses only the two tags. It never depends on the request's tenant or on which tab sent it.
@@ -29,7 +31,7 @@ The browser holds session `s2` after a new sign-in. `tag(s)` is the coordination
 | Activity report, tab of `s2`      | `s2`, valid        | `tag(s2)`      | Renews `s2`                           |
 | Activity report, tab left on `s1` | `s2`, valid        | `tag(s1)`      | Nothing                               |
 | Continue, tab left on `s1`        | `s2`, valid        | `tag(s1)`      | Nothing                               |
-| Logout, tab left on `s1`          | `s2`, valid        | `tag(s1)`      | Nothing; `s2` stays valid             |
+| Logout, tab left on `s1`          | `s2`, valid        | `tag(s1)`      | Nothing; signed-out page              |
 | Logout, tab of `s2`               | `s2`, valid        | `tag(s2)`      | Ends `s2`                             |
 | Activity report, tab of `s1`      | `s1`, ended        | `tag(s1)`      | Nothing; unauthenticated at admission |
 

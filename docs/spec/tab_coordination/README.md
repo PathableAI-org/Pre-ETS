@@ -52,15 +52,16 @@ one session agree on its state.
   shown again after hiding, is a named example instead.
 - **Bounded response in steps of the clock.** SPEC-SESSION-048 is checked as a bound on ticks of the shared clock, under
   the model's assumption that a running tab handles each message and answer it has before the clock moves on. A tab
-  that owes a step forever stops the clock instead of breaking the bound; the witnesses of an expired state and a
-  signed-out notice show the clock moving past an end. The synchronization bound in seconds is not modeled; browser
+  that owes a step forever stops the clock instead of breaking the bound; two witnesses show that some trace moves the
+  clock past a logout and past an expiry, not that no trace stops it, and a tab sends at most one confirmation in each
+  tick, so asking again cannot stop it. The synchronization bound in seconds is not modeled; browser
   scenarios show it.
 - **Rules, not models.** SPEC-SESSION-051 and 052 hold for one request or message at a time; they are properties with
   named examples in rules.md, reviewed and not tool-checked.
 - **Assumed, not modeled:** an ended session is never valid again (SPEC-SESSION-011 in
   [session_lifetime](../session_lifetime/README.md)); every renewal raises the session's revision and moves its deadline
   later; a tab's estimate of the shared clock stays within a bounded error, which the model takes as none; the later
-  session a new sign-in creates stays valid; the tab that logs out is never suspended, while the tab that learns of a
+  session a new sign-in creates stays valid; the tab that renews and logs out is never suspended, so neither is one with its own renewal or logout answer pending, while the tab that learns of a
   logout may be; cross-tab messages between running tabs are delivered, in any order, and wait while a tab is
   suspended.
 - **Not modeled:** a tab before its page has loaded its scripts, which can show protected content while another tab
