@@ -229,6 +229,7 @@ of these rules; the [spec README](../docs/spec/README.md) and [spec AGENTS.md](.
     `--invariants` replace the declared invariants instead of adding to them. When a skill and the CLI disagree, the CLI
     wins.
   - Report a simulation as "no counterexample in N traces, max-steps M, seed S", never "proved".
+  - Choreo is not used for single-service lifecycles. The shared Quint skills default to Choreo.
 - **Gaps:** a spec describes the desired state, not the current code. A failing check is a planning gap: never weaken a
   model, invariant or assertion to make it pass.
 

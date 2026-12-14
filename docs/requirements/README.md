@@ -210,12 +210,9 @@ a clear contract.
 
 ## Transition and scope
 
-Existing contracts have been migrated to ID-named files. The former area containers retain historical Git
-pointers only and define no active contracts. `context/` holds shared source/scope qualifications, not independent
-requirements; exclude it alongside templates and governance documents from active-contract discovery.
-The [migration record](migration-plan.md) is a historical record of that completed migration: its preserved IDs,
-verification-plan changes, and the product decisions that remained open then. It is not maintained. New operational observability obligations were deliberately excluded from this migration
-by maintainer direction. The Observability sections it kept have since been removed, and the operator obligations
+Existing contracts have been migrated to ID-named files. `context/` holds shared source/scope qualifications, not
+independent requirements; exclude it alongside templates and governance documents from active-contract discovery.
+New operational observability obligations were deliberately excluded from this migration by maintainer direction. The Observability sections it kept have since been removed, and the operator obligations
 they held moved into operations expectations, as [Operator needs](#operator-needs) describes.
 
 Assess structure, IDs, dependencies, and organization through human review assisted by agents. Do not introduce
