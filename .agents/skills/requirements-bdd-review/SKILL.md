@@ -5,8 +5,7 @@ description: Review requirements BDD scenarios, step implementations, and slice 
 
 # Review requirements BDD
 
-Read [Requirements-backed BDD](../../../docs/engineering/testing/requirements-bdd.md),
-[Testing as evidence](../../../docs/engineering/testing/README.md), and
+Read the [Conventions](../requirements-bdd-author/SKILL.md#conventions) of the requirements BDD author skill, the `review-evidence` skill, and
 [step guidance](../../../tests/bdd/steps/README.md). Follow the requirements register's
 [public-source attribution rule](../../../docs/requirements/README.md#public-source-attribution).
 

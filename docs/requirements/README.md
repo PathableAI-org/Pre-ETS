@@ -90,7 +90,7 @@ A requirement may add only these optional sections:
 - **Shared context:** a link to the [`context/`](context/) file whose source and scope qualifications apply.
 
 A requirement has no Delivery references or Implementation dependencies section: delivery plans and issues own their
-links to requirements, and implementation sequencing belongs to [delivery planning](../delivery/README.md). It has no
+links to requirements, and implementation sequencing belongs to delivery planning (the `delivery-plan` skill). It has no
 Observability section either, as [Operator needs](#operator-needs) says. A retired requirement in `deprecated/` adds
 its deprecation reason and replacements, and keeps its historical content, as [Authority and history](#authority-and-history)
 says.
@@ -182,11 +182,17 @@ Respect native conventions: Cucumber tags, readable Vitest descriptions or adjac
 claims and limits, and policy-system conventions may differ. Readability takes priority over uniform annotations.
 An ID reference alone does not establish an entire requirement. Assess supported claims, execution boundaries,
 conditions, results where applicable, limitations, and remaining unsupported outcomes. Distinguish planned from
-executed evidence, and installed monitoring from evidence that it functions correctly. Read
-[Testing as evidence](../engineering/testing/README.md) when assessing claims. Do not invent results.
+executed evidence, and installed monitoring from evidence that it functions correctly. Use the shared
+`review-evidence` skill when assessing claims. Do not invent results.
 
-For BDD evidence, including its main-branch source rule, requirement-ID tags, and `@partial`, follow
-[Requirements-backed BDD](../engineering/testing/requirements-bdd.md).
+Module and integration tests written as evidence for a requirement name its ID in the enclosing `describe` title,
+after the readable name: `describe("SessionService tenant admission [PREETS-SESSION-005]", ...)`. List every ID the
+block's tests collectively support. The reference records which requirement the evidence serves; it does not claim
+the block establishes that whole requirement, and the evidence remains bounded by its boundary and doubles. Tests
+that protect internal or tooling expectations need no reference.
+
+For BDD evidence, including its main-branch source rule, requirement-ID tags, and `@partial`, follow the
+[requirements BDD conventions](../../.agents/skills/requirements-bdd-author/SKILL.md#conventions).
 
 ## Authoring and review
 

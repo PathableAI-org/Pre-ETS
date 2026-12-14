@@ -1,6 +1,6 @@
 # Requirements BDD step definitions
 
-Follow [Requirements-backed BDD](../../../docs/engineering/testing/requirements-bdd.md) before authoring or
+Follow the [requirements BDD conventions](../../../.agents/skills/requirements-bdd-author/SKILL.md#conventions) before authoring or
 reviewing steps and support. Inspect the referenced main-branch requirements and the scenario's evidence slice.
 Step implementations and shared helpers must establish that outcome without adding incidental product assertions.
 Feature-level `@partial` limits evidence scope; it does not permit pending or failing steps.

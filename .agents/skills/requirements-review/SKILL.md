@@ -30,8 +30,8 @@ Independently assess:
   do not enforce a formal triviality threshold or repeatedly flag authorized exceptions.
 - ID continuity, ID-only filenames, frontmatter, domain ownership, historical content, deprecation reasons,
   replacements, and links. Check Git/PR history for authority; status fields and implementation are not authority.
-- Existing evidence potentially affected by changed contracts. Read
-  [Testing as evidence](../../../docs/engineering/testing/README.md) and inspect meaningful assertions,
+- Existing evidence potentially affected by changed contracts. Use the `review-evidence` skill and
+  inspect meaningful assertions,
   evaluation conditions, execution boundaries, supported claims, results where available, and limits.
   A reference alone does not prove full support. Distinguish planned from executed evidence and monitoring
   implementation from validated operation. Identify weakened claims, removed references, and newly unsupported

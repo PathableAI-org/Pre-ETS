@@ -6,8 +6,8 @@ real-provider delegation, renewal by qualifying activity, shared logout across t
 recovery journeys.
 Tests never connect to Redis or other backing services directly; Compose (or CI services) may still run for the app process.
 
-Before authoring or reviewing scenarios and their steps, read
-[Requirements-backed BDD](../docs/engineering/testing/requirements-bdd.md). Reference requirements in current
+Before authoring or reviewing scenarios and their steps, read the
+[requirements BDD conventions](../.agents/skills/requirements-bdd-author/SKILL.md#conventions). Reference requirements in current
 `origin/main` using requirement-ID tags. Feature-level `@partial` describes intermediate evidence; those
 scenarios still run and must pass. Review both scenario prose and step assertions within the approved promise.
 
@@ -38,11 +38,9 @@ pnpm test:bdd
 
 `REDIS_URL` defaults to `redis://127.0.0.1:6379` for the owned Next process. That process otherwise takes its
 server configuration from the shell and `packages/frontend/.env.local`, so OTEL needs either `OTEL_SDK_DISABLED=true`,
-which CI sets ([Operating modes](../docs/observability.md#operating-modes)), or both `OTEL_EXPORTER_OTLP_ENDPOINT` and
-`OTEL_SERVICE_NAME`
-([Observability](../docs/observability.md#environment-variables)). To export a run's traces and logs to the local
-stack, run the scenarios through `pnpm test:telemetry`, which supplies both
-([Telemetry for a test run](../docs/observability.md#telemetry-for-a-test-run)). Each scenario owns a
+which CI sets, or both `OTEL_EXPORTER_OTLP_ENDPOINT` and `OTEL_SERVICE_NAME`; the telemetry comments in
+[`packages/frontend/.env.example`](../packages/frontend/.env.example) describe these settings. To export a run's
+traces and logs to the local stack, run the scenarios through `pnpm test:telemetry`, which supplies both. Each scenario owns a
 temporary tenant directory and explicit callback origins/loopback permission. Cleanup removes only that
 scenario's resources. The registered `http://springfield.localhost:3000` and
 `http://shelbyville.localhost:3000` callback origins do not follow Next's random transport port or logical
@@ -78,7 +76,7 @@ command-line paths are added to it, so passing a `.feature` file runs the whole 
 
 A change to `tests/bdd/support/`, `cucumber.mjs`, or the world and hooks affects every scenario. Run a representative
 tag for each feature it touches; the nightly run covers the rest, as
-[Requirements BDD runs](../docs/engineering/verification-harness.md#requirements-bdd-runs) describes.
+[Requirements BDD runs](../.agents/verification-harness.md#requirements-bdd-runs) describes.
 
 After a frontend build, `pnpm test:bdd:smoke` runs the separate application-level
 [on-site production safeguard](../tests/bdd/smoke/onsite-production.feature).

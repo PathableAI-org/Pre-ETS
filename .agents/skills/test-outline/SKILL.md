@@ -18,8 +18,7 @@ accompanied by module names or test paths. For example:
 - `$test-outline Add the configuration behavior described in docs/example-spec.md`
 - `$test-outline Outline the new expiration rule for SessionStore in its existing tests`
 
-Read applicable repository and workspace guidance, including
-[Testing as evidence](../../../docs/engineering/testing/README.md). Inspect relevant
+Read applicable repository and workspace guidance, and use the `review-evidence` skill. Inspect relevant
 contracts, public interfaces, callers, and existing tests, including their assertions
 and parameterized cases. Follow workspace-specific guidance when the target requires it.
 Use [config.test.ts](../../../packages/frontend-services/tests/lib/config.test.ts) as an example
