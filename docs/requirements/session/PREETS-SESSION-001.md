@@ -2,6 +2,7 @@
 id: PREETS-SESSION-001
 classifications:
   - Functional
+  - Security
 dependencies:
   - PREETS-INFRA-001
 ---
@@ -13,12 +14,17 @@ dependencies:
 A protected frontend application page, route handler or Server Action, including `/`, may be accessed only by an
 authenticated user. A frontend application page, route handler or Server Action must be considered protected if it is
 not explicitly designated public. A new application resource must be considered a protected resource if it is not
-explicitly designated public. Backend/API expiration-response policy remains outside this contract.
+explicitly designated public. From the moment a session ends, a request made on that session's behalf reveals no PHI
+and changes none, whether it reaches the backend through the frontend or is sent straight to the backend. The backend's
+response to such a request remains outside this contract.
 
 ## Rationale
 
 A default protection boundary prevents accidental public exposure. The sign-in callback must be reachable before a
-session exists, and sign-in failures must be explainable without authenticated access.
+session exists, and sign-in failures must be explainable without authenticated access. A session's end must take
+effect wherever its requests can reach protected data: if the backend still served a session after the user logged
+out or the session expired, anyone holding what that session carried could read or change a participant's records
+without the right to them.
 
 ## Sources
 
@@ -47,6 +53,13 @@ session exists, and sign-in failures must be explainable without authenticated a
 - Decision: Maintainer direction on 2026-12-12, answering the open questions of [#702](https://github.com/PathableAI-org/Pre-ETS/pull/702),
   keeps the exemption of every route under the test seam path prefix in this requirement rather than in engineering
   guidance, so that AC2 and AC3's default protection are stated together.
+- Source: [Telemetry exclusions, session recovery and backend denial after session end become requirements (#742)](https://github.com/PathableAI-org/Pre-ETS/issues/742),
+  "Session end at the backend".
+- Decision: Maintainer decisions on 2026-12-13, made while grilling #742, require that from the moment a session
+  ends by logout or expiry, and at all times after, a request made on that session's behalf reveals no protected data
+  and changes none, through the frontend and for a request sent straight to the backend, with no grace period. The
+  rule covers all protected data the backend reads or changes, not only on-site records, and affects only the ended
+  session's requests. The deferral of the backend's expiration response stays.
 
 ## Acceptance criteria
 
@@ -65,10 +78,17 @@ session exists, and sign-in failures must be explainable without authenticated a
    application session. These exceptions do not bypass tenant resolution, the non-secret configuration requirement, or production
    ingress blocking under PREETS-TENANT-003, PREETS-SECURITY-001, and PREETS-INFRA-001.
 3. Adding an application resource leaves it protected unless it is explicitly designated public.
+4. A request made on behalf of an ended session reveals no PHI and changes no PHI. This holds for all of the following:
+   - a request through the frontend, and a request sent straight to the backend that bypasses the frontend;
+   - every request after the moment the session ended, with no grace period;
+   - all PHI the backend reads or changes, not only on-site records.
+
+   It applies only to the ended session's requests; what a logout does to the user's other sessions is as the other
+   session requirements decide.
 
 ## Open questions
 
-None for the current public-resource policy and frontend scope. Engineering must choose an enforcement
+None for the current public-resource policy, frontend scope and denial after a session ends. Engineering must choose an enforcement
 mechanism that protects every in-scope entry point by default; this contract does not prescribe that mechanism.
 
 ## Verification Plan
@@ -85,7 +105,25 @@ resources is established here.
 Diagnostic configuration safety and production ingress protection require their
 own evidence; unauthenticated application access does not establish either.
 
+Application-boundary HTTP evidence, with synthetic data only, must establish AC4 for a session ended in each way the
+glossary's ended session names: by logout, by expiry at its deadline, and by a callback that established a new session
+for the same browser. From the first moment after the end, it sends reads and mutations of PHI on the ended session's
+behalf through frontend pages, route handlers and Server Actions, and straight to the backend with everything the ended
+session carried. No response reveals PHI, and an authorized observation afterwards shows the targeted data unchanged.
+A second session of the same user, established in another browser, keeps its access after the first ends by logout. A
+sample of backend resources cannot establish all PHI the backend reads or changes, so resource-policy inspection must
+also show that every backend resource that reads or changes PHI denies an ended session. No specific response status
+or body is established for the denied request. This evidence is durable; its consumer is every later change to how
+the backend admits requests or how a session ends.
+
 Evidence assumptions follow the shared session context. Unresolved verification conditions follow the Open questions above.
+
+## Related requirements
+
+- [PREETS-HIPAA-002](../security/PREETS-HIPAA-002.md) requires that only an authenticated, authorized person or program
+  reads or changes ePHI; AC4 states when an ended session stops counting as one.
+- [PREETS-ONSITE-005](../on-site-job-coaching/PREETS-ONSITE-005.md) limits on-site records to their owner; AC4 also
+  denies the owner once the owner's session has ended.
 
 ## Shared context
 
