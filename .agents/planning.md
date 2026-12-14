@@ -206,6 +206,7 @@ of these rules; the [spec README](../docs/spec/README.md) and [spec AGENTS.md](.
   `Serves` column holds a requirement ID, an operations expectation ID (`PREETS-OPS-NNN`, [Operations](#operations)),
   `design`, or `example`.
 - **Glossary:** the root `GLOSSARY.md`.
+- **Choreo:** Choreo is not used for single-service lifecycles. The shared Quint skills default to Choreo.
 - **Spelling:** specs use US spelling ("behavior", "modeled"); `cspell` enforces `en-US`. The plugin's own prose uses
   British spelling, and ours does not.
 - **Claim IDs:** `SPEC-<AREA>-NNN`, such as `SPEC-BOOK-001`. Cite the ID on the line before the Alloy fact, assertion or
