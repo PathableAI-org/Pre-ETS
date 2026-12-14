@@ -121,8 +121,8 @@ behalf of the ended session, through frontend pages, route handlers and Server A
 everything the ended session carried or obtained. No response reveals PHI, and an authorized observation afterwards
 shows the targeted data unchanged. A finite timing observation cannot establish the moment itself for every request,
 and a request received before it is outside AC4. A sample of resources cannot establish all PHI Pre-ETS reads or
-changes, so resource-policy inspection must also show that every resource that reads or changes PHI denies a request on
-behalf of an ended session. No specific response status
+changes, so resource-policy inspection must also show that every resource that reads or changes PHI reveals no PHI to,
+and changes no PHI for, a request on behalf of an ended session. No specific response status
 or body is established for the denied request. This evidence is durable; its consumer is every later change to how
 the backend admits requests or how a session ends.
 
