@@ -12,7 +12,7 @@ Every part of the system, in the server or the browser, that emits telemetry or 
 
 ## Description
 
-What the system emits must contain none of the following values:
+An auditor, or anyone who can read what the system emits, finds none of the following values in it:
 
 - credentials, API keys, and the values of Authorization and Cookie headers;
 - session identifiers and other cookie values;
@@ -41,10 +41,10 @@ this requirement covers.
 Telemetry and log output leave the application's access controls: they reach observability backends, consoles and the
 people and tools that read them. A credential, token, session identifier or sign-in value found there lets its reader
 act as a person or session. An identity claim, or a digest of any listed value, links records to a person or a
-session. A query string can carry any of these values. Host and process attributes identify and fingerprint the machines
-and processes the system runs on, which tells a reader where and on what the system runs and helps them target it. A
-violation discloses one of these values to everyone who can read the output, and an auditor
-finds it there. The rule holds in every environment and for every producer of a signal. Output from local development and the
+session. A query string can carry any of these values. Host and process attributes identify and fingerprint the
+machines and processes the system runs on, which tells a reader where and on what the system runs and helps them
+target it. A violation discloses one of these values to everyone who can read the output, and an auditor finds it
+there. The rule holds in every environment and for every producer of a signal. Output from local development and the
 local verification mode is read by developers and agents and copied into issues, pull requests and other shared
 records. A value emitted there, or by instrumentation the team did not write, reaches those records as surely as it
 reaches a deployed environment's telemetry.
@@ -66,9 +66,11 @@ reaches a deployed environment's telemetry.
 ## Acceptance criteria
 
 1. Exported traces, metrics and logs from the server and from the browser contain none of the values the Description
-   lists.
+   lists, other than in the audit and access records that PREETS-HIPAA-002, PREETS-HIPAA-004 and PREETS-HIPAA-008
+   require.
 2. Application log output, such as the console, contains none of the values the Description lists, whatever its
-   destination.
+   destination, other than in the audit and access records that PREETS-HIPAA-002, PREETS-HIPAA-004 and
+   PREETS-HIPAA-008 require.
 3. Criteria 1 and 2 hold in every environment the system runs in, including local development and the local
    verification mode.
 4. Criteria 1 and 2 hold whatever produced the signal, including framework and library instrumentation.
@@ -85,10 +87,9 @@ delivery that changes what the system emits; it is not a durable test. Limits: e
 revision assessed, so a dependency or framework upgrade that changes instrumentation is not covered until it is
 assessed; it covers only the staged flows, so failure paths such as a denied or unavailable sign-in callback are not
 covered; browser evidence comes only from browser tracing, a local-verification facility, so it shows what the browser
-exports with that facility on; it
-finds a digest only for the digest algorithms and encodings it searches; it shows the output of a local process, not
-a deployed environment's telemetry pipeline or log destinations; and it covers local development only where local
-development shares the local verification mode's instrumentation.
+exports with that facility on; it finds a digest only for the digest algorithms and encodings it searches; it shows
+the output of a local process, not a deployed environment's telemetry pipeline or log destinations; and it covers
+local development only where local development shares the local verification mode's instrumentation.
 
 ## Related requirements
 
