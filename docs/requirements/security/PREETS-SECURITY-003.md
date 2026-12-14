@@ -19,9 +19,9 @@ What the system emits must contain none of the following values:
 - access, ID and refresh tokens;
 - sign-in values: authorization codes, state, nonce and PKCE verifiers;
 - the query string of any request;
-- host and process attributes: host name and identifier, operating system, process owner, process ID, command line
-  and executable path;
-- a signed-in person's identity claims: subject, name and email address;
+- host and process attributes of any machine or process that runs the system, server or browser: host name and
+  identifier, operating system, process owner, process ID, command line and executable path;
+- a signed-in person's identity claims, including subject, name and email address;
 - a digest derived from any value above.
 
 What the system emits is all of the following:
@@ -31,8 +31,10 @@ What the system emits is all of the following:
 - application log output, such as the console, whatever its destination.
 
 The rule holds in every environment the system runs in, including local development and the local verification mode.
-It holds whatever produced the signal, including framework and library instrumentation. PHI and free text in these
-outputs are governed by PREETS-HIPAA-003, not by this requirement.
+It holds whatever produced the signal, including framework and library instrumentation. The values listed here are
+excluded even where they are also PHI. Other PHI and free text in these outputs are governed by PREETS-HIPAA-003.
+Audit and access records that PREETS-HIPAA-002, PREETS-HIPAA-004 and PREETS-HIPAA-008 require are not part of what
+this requirement covers.
 
 ## Rationale
 
@@ -54,7 +56,10 @@ reaches a deployed environment's telemetry.
   including local development and the local verification mode, every producer of a signal including framework and
   library instrumentation, the Security classification, and that this requirement extends PREETS-HIPAA-003 and
   PREETS-OPS-008 and restates neither.
-- Decision: Maintainer decision on 2026-12-14, while drafting this requirement, settles this Verification Plan.
+- Decision: Maintainer decisions on 2026-12-14, while drafting this requirement, settle this Verification Plan. In
+  answer to the requirements review they also exclude the listed values even where they are also PHI, cover every
+  identity claim, leave the audit and access records of PREETS-HIPAA-002, PREETS-HIPAA-004 and PREETS-HIPAA-008
+  outside this requirement, and cover the host and process attributes of the browser as well as the server.
 - Delivery: the parent spec [#742](https://github.com/PathableAI-org/Pre-ETS/issues/742) and its child issue
   [#711](https://github.com/PathableAI-org/Pre-ETS/issues/711).
 
@@ -87,8 +92,10 @@ development shares the local verification mode's instrumentation.
 
 ## Related requirements
 
-- [PREETS-HIPAA-003](PREETS-HIPAA-003.md) governs PHI and free text in the same outputs; this requirement does not
-  restate it.
+- [PREETS-HIPAA-003](PREETS-HIPAA-003.md) governs other PHI and free text in the same outputs; this requirement does
+  not restate it.
+- [PREETS-HIPAA-002](PREETS-HIPAA-002.md), [PREETS-HIPAA-004](PREETS-HIPAA-004.md) and
+  [PREETS-HIPAA-008](PREETS-HIPAA-008.md) govern the audit and access records this requirement leaves out.
 - [PREETS-OPS-008](../../operations/diagnosis/PREETS-OPS-008.md), an operations expectation, keeps session and sign-in
   values out of its diagnostic records; this requirement extends that to every emitted output and does not restate it.
 - [PREETS-OPS-002](../../operations/diagnosis/PREETS-OPS-002.md) and
