@@ -8,7 +8,8 @@ Planning is out of scope: the lead does not specify or plan.
 The lead hands the code to an **implementer** subagent and runs the checks on what the implementer built
 with `pnpm check:task`. The lead then runs each independent review as a **subagent** with a clean context. All of
 this happens on local commits. The lead pushes and opens the pull request ready for review only when every review is
-clean, and a person approves every pull request before it merges.
+clean, and a person approves every pull request before it merges (plan-approved merging runs in shadow mode, so it
+records whether a pull request would self-merge and still asks the person).
 
 This document is a note for people: what the loop is, who does what, and why it is built this way, with the record of
 its decisions. The rules the lead works by live in the

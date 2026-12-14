@@ -168,7 +168,11 @@ the same approval.
 ## Merge timing
 
 An agent merges a pull request only when a person has approved it and explicitly asked for the merge. Passing checks
-and Copilot comments do not approve a pull request. The orchestrate skill's
+and Copilot comments do not approve a pull request. The profile opts in to plan-approved merging in `shadow` mode: the
+lead records whether the pull request would have self-merged and still asks the person, so the person's approval stays
+the only gate until `mode` is set to `on` in a separate change. The orchestrate skill's
+[Approval](../../.agents/skills/orchestrate/SKILL.md#approval) names the Pre-ETS person-only classes, and the shared
+skill's `merging.md` Plan approval defines the rest. The orchestrate skill's
 [Approval](../../.agents/skills/orchestrate/SKILL.md#approval) says what approves a head, how the person is asked, and
 when an approval is also the ask to merge. `main` merges through GitHub's merge queue: merging adds the pull
 request to the queue, which squash-merges it once `CI result` passes on the merge group. An agent enqueues it with exactly

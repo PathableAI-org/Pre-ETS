@@ -74,8 +74,10 @@ would otherwise make yourself, each logged under its category there. Pre-ETS add
 Stop and wait, too, at each of these. The category in parentheses is the shared skill's Question log category you log
 it under:
 
-- The pull request is ready for review (`merge-approval`). A person reviews and approves every pull request, and merges it or asks you
-  to. The person's approval is the only gate; [Approval](#approval) says how you ask for it and what counts as it.
+- The pull request is ready for review (`merge-approval`). The profile's `merge` is `plan-approved` in `shadow` mode, so
+  a person still reviews and approves every pull request, and merges it or asks you to; their approval is the only gate.
+  You record on the Evidence section's `Plan approval:` line whether it would have self-merged, as the shared skill's `merging.md`
+  Plan approval says. [Approval](#approval) says how you ask for the person's approval and what counts as it.
 - The [task file](task-file.md) needs the person's confirmation (`scope`): once at intake, when you wrote scope or an
   acceptance criterion its source does not state, and again, before starting roles, when a round or the `required`
   list shows it needs scope its source does not state, or a claim or plan-held item that neither its source states nor
@@ -124,6 +126,13 @@ session asks, once, naming the head; that no session writes a review, review com
 - An approval covers a later head only as the shared skill's `merging.md` Approval across merges of the default branch
   says; for any other head, such as an older head followed by a fix commit, ask once for the new head.
 - [Merge timing](#merge-timing) gives the exact enqueue command.
+- **Plan approval.** Pre-ETS runs `plan-approval.mode: shadow` with the `merge:agent` label as the marker. In shadow
+  mode no agent approves or merges on its own: you work out the result by the shared skill's six items, record it, then
+  ask the person as above. In addition to the shared skill's person-only classes, a pull request is never
+  plan-approved when it has Reversibility R3; Data D2 or higher; a change to a path the security reviewer reads
+  (authentication, tenancy, sessions); a change under `.claude/`, `scripts/claude/`, `.husky/` or `.github/workflows/`
+  or to check configuration; or a new runtime dependency. Then the line reads `would self-merge no` and names that
+  class. Changing `mode` to `on` is a separate change the person confirms.
 
 ### Notifications
 
