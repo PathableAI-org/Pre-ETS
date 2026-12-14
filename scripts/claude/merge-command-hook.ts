@@ -23,7 +23,7 @@
 // as a pull request body written through a heredoc, a `grep` or a commit message in a command that runs no HTTP
 // client, gets no decision, so it never stops a session for a person. A compound command whose only merge-async call
 // is the exact form is not asked about: it gets no decision, as above.
-// See docs/engineering/git-workflow.md#merge-timing.
+// See .agents/skills/orchestrate/SKILL.md#merge-timing.
 
 import { readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
@@ -63,7 +63,7 @@ const QUEUE_DENIAL = [
 
 /** The reason the hook gives with its allow decision. */
 export const QUEUE_ALLOW_REASON =
-  `The command is exactly ${QUEUE_COMMAND} and nothing else, which ${QUEUE_ALLOW_RULE} in .claude/settings.json allows. This request cannot pin the head SHA, so the agent must first check that the pull request's head on GitHub equals the SHA the approval covers, and enqueues only a pull request that docs/engineering/git-workflow.md#merge-timing lets it merge.`
+  `The command is exactly ${QUEUE_COMMAND} and nothing else, which ${QUEUE_ALLOW_RULE} in .claude/settings.json allows. This request cannot pin the head SHA, so the agent must first check that the pull request's head on GitHub equals the SHA the approval covers, and enqueues only a pull request that .agents/skills/orchestrate/SKILL.md#merge-timing lets it merge.`
 
 export interface Payload {
   readonly tool_input?: { readonly command?: unknown }

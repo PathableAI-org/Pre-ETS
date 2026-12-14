@@ -358,7 +358,9 @@ read-only and check commands run without a prompt. Rules match command text,
 so they stop the usual form of a command and are not a security boundary; the
 written guidance still governs. It also enables the `pathable-engineering` plugin from the
 [PathAble plugin marketplace](https://github.com/PathableAI-org/agent-plugins), whose skills hold the shared
-verification practice. Codex and Cursor do not read the settings file. Put personal
+verification practice. Codex and Cursor do not read the settings file, so the orchestrate loop runs only in Claude
+Code. Codex and Cursor stay available to a person outside the loop; their work enters it only as local commits that a
+Claude Code lead session sends through the reviewers before it pushes. Put personal
 overrides in the gitignored `.claude/settings.local.json`.
 
 ## Renovate

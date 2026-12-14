@@ -163,5 +163,5 @@ blob-report/
 .claude/settings.local.json
 .claude/worktrees/
 
-# Orchestration loop task files (docs/engineering/orchestration.md#task-file)
+# Orchestration loop task files (.agents/skills/orchestrate/task-file.md)
 .orchestrate/
