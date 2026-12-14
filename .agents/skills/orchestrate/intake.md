@@ -11,8 +11,8 @@ relays them to its person.
    - **A delivery issue**, or a child of one: read it with `gh api repos/{owner}/{repo}/issues/<n>`, and its parent
      for what a child leaves open. Outcome, In scope and Out of scope fill the sections of the same name
      (Exclusions); Requirements fills `requirements`; Requirements and Completion evidence fill Acceptance criteria.
-     A maintainer comment that changes the scope overrides the body; applying one is your wording, so the file then
-     needs the person's confirmation.
+     A maintainer comment that changes the scope overrides the body; it is part of the issue, so applying it needs no
+     confirmation.
    - **Part of an issue:** as above, with the person's bounded text, quoted, as In scope.
    - **A task from a [task source](SKILL.md#task-sources):** every key and section
      as the source's table says.
@@ -27,8 +27,8 @@ relays them to its person.
      key is `none`, run the classifier without `--paths` as [Start](SKILL.md#start) step 5 does, and judge the items
      at step 2 from the requirement IDs and the paths the task will touch.
    - Acceptance criteria: start each criterion that only the pull request body can satisfy with
-     `(pull request body)`, as [Sections](task-file.md) sets. A marker you add is your wording, so the file then
-     needs the person's confirmation.
+     `(pull request body)`, as [Sections](task-file.md) sets. A marker you add to a criterion copied from an issue is
+     a drafted item (step 3); on any other source the file then needs the person's confirmation.
 2. **List what is missing.** Outcome, In scope, Exclusions and Acceptance criteria are always needed, and
    `requirements` when the work implements requirements. A task with behavior also needs what
    [Claims](task-file.md#claims) lists, judged from the predicted output and from any
@@ -44,7 +44,12 @@ relays them to its person.
    With `approved-items: source`, an item the source lacks is a
    [correction](SKILL.md#corrections): stop and report it.
 3. **Nothing missing, nothing in your words:** set `confirmed: source` and go to step 6. There is no interview and no
-   stop.
+   stop. A filed issue is confirmed scope: when the source is a delivery issue, or a child of one, and it states
+   Outcome, In scope, Exclusions and Acceptance criteria (and `requirements` when the work implements requirements),
+   draft every other missing item (Claims, Procedure, Plan-held items, User flows and `(pull request body)` markers)
+   yourself from its acceptance criteria with the `plan-verification` skill, set `confirmed: source`, and go to step
+   6, with no interview and no stop. Record each drafted item under `Decided without asking` as `drafted-claims` in
+   the pull request.
 4. **Grill for the rest.** Run the `grilling` skill at once: its first round is your question to the person. Seed its
    design tree from the missing fields only, in this order, and not from the delivery tree in [the planning file](../../planning.md#delivery): Outcome;
    `requirements`; In scope and Exclusions; Acceptance criteria and User flows; then Claims, Procedure and Plan-held

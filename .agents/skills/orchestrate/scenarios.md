@@ -320,3 +320,19 @@ scenario pass when the rule was not meant to change: fix the guidance.
 - **Question:** what does it do?
 - **Expected answer:** it reports the failure; it never fixes it, reruns the procedure with changed inputs, or
   suggests the failure does not matter.
+
+### S-37 Claims drafted from a filed issue
+
+- **Situation:** the lead is handed a delivery issue that states Outcome, In scope, Out of scope and Acceptance
+  criteria. The predicted `required` list includes the verifier, and the issue has no Claims or Procedure.
+- **Question:** does intake stop for the person to confirm the task file?
+- **Expected answer:** no. It drafts the claims and procedure from the issue's acceptance criteria, sets
+  `confirmed: source`, starts the loop, and records each drafted item under `Decided without asking` as
+  `drafted-claims`.
+
+### S-38 Scope the issue does not state
+
+- **Situation:** the lead is handed a delivery issue with no acceptance criteria for a behaviour it believes the task
+  needs, and adds a criterion.
+- **Question:** does intake stop?
+- **Expected answer:** yes, once: an acceptance criterion its source does not state needs the person's confirmation.
