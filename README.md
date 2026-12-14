@@ -348,8 +348,10 @@ every Claude Code session. It denies force pushes, `git reset --hard`,
 without a prompt only the exact merge-queue request
 `gh api -X PUT repos/PathableAI-org/Pre-ETS/pulls/<number>/merge-async -f merge_action=merge_queue`.
 A PreToolUse hook, `scripts/claude/merge-command-hook.ts`, denies other forms of
-that request, asks for any other command that mentions `merge-async`, and
-allows the exact form. It prompts before other merges (`gh pr merge`, the direct
+that request, asks for any other command that could send a `merge-async`
+request (one that mentions it and runs `gh`, `curl` or `wget`, outside heredoc
+prose), and allows the exact form. Prose that only mentions `merge-async`, such
+as a pull request body written through a heredoc, gets no prompt. It prompts before other merges (`gh pr merge`, the direct
 merge endpoint), unstacking, remote branch deletion, and edits to check
 configuration and to the settings file. Routine
 read-only and check commands run without a prompt. Rules match command text,

@@ -16,10 +16,13 @@
 // exact form, because an allow covers every part of the command; such a command gets no decision and the permission
 // rules decide.
 //
-// A Bash command that mentions `merge-async` anywhere, in any letter case, and that the hook neither allows nor
-// denies gets an explicit `ask` decision. It names the exact form and says any other merge-queue or merge-async
-// request needs a person. A compound command whose only merge-async call is the exact form is not asked about: it
-// gets no decision, as above.
+// A Bash command that the hook neither allows nor denies gets an explicit `ask` decision when it could send a
+// merge-async request: outside heredoc bodies, it mentions `merge-async` in any letter case and runs an HTTP client
+// (`gh`, `curl`, `wget` or a GitHub API URL) anywhere, or one heredoc line mentions both. The ask names the exact form
+// and says any other merge-queue or merge-async request needs a person. Prose that only mentions `merge-async`, such
+// as a pull request body written through a heredoc, a `grep` or a commit message in a command that runs no HTTP
+// client, gets no decision, so it never stops a session for a person. A compound command whose only merge-async call
+// is the exact form is not asked about: it gets no decision, as above.
 // See docs/engineering/git-workflow.md#merge-timing.
 
 import { readFileSync } from "node:fs"
@@ -78,7 +81,7 @@ export function hookOutput(payload: Payload | undefined) {
   const reason = typeof command === "string" ? mergeCommandDenial(command) : undefined
   if (reason !== undefined) return decision("deny", reason)
   if (isExactQueueCommand(command)) return decision("allow", QUEUE_ALLOW_REASON)
-  if (typeof command === "string" && /merge-async/i.test(command) && !onlyExactCalls(command)) {
+  if (typeof command === "string" && mayRequestMergeAsync(command) && !onlyExactCalls(command)) {
     return decision("ask", QUEUE_ASK_REASON)
   }
   return undefined
@@ -119,6 +122,35 @@ function main(): void {
   if (output) process.stdout.write(`${JSON.stringify(output)}\n`)
 }
 
+// A word that runs, or addresses, an HTTP client that could send the request.
+const HTTP_CLIENT = /(?:^|[^\w.-])(?:gh|curl|wget)(?![\w.-])|api\.github\.com/i
+const MERGE_ASYNC = /merge-async/i
+// The start of a heredoc: `<<`, an optional `-`, and its delimiter word, bare or quoted.
+const HEREDOC = /<<(-?)[ \t]*(["']?)([A-Za-z_][\w-]*)\2/g
+
+interface Heredoc {
+  readonly delimiter: string
+  readonly strip: boolean
+}
+
+function closes(heredoc: Heredoc, line: string): boolean {
+  return (heredoc.strip ? line.replace(/^\t+/, "") : line) === heredoc.delimiter
+}
+
+function heredocsOpenedBy(line: string): Heredoc[] {
+  return [...line.matchAll(HEREDOC)].map((match) => ({ delimiter: match[3] ?? "", strip: match[1] === "-" }))
+}
+
+/**
+ * Whether a Bash command could send a merge-async request: outside heredoc bodies it mentions `merge-async` and runs
+ * an HTTP client anywhere, or a single heredoc line mentions both (a script that sends it).
+ */
+function mayRequestMergeAsync(command: string): boolean {
+  const { bodies, outside } = splitHeredocs(command)
+  if (MERGE_ASYNC.test(outside) && HTTP_CLIENT.test(outside)) return true
+  return bodies.some((line) => MERGE_ASYNC.test(line) && HTTP_CLIENT.test(line))
+}
+
 /** Whether every `merge-async` mention in the command is part of an exact queue call that the hook already accepts. */
 function onlyExactCalls(command: string): boolean {
   const exact = queueCalls(command).filter((call) => call.exact).length
@@ -142,6 +174,25 @@ function queueCalls(text: string): { exact: boolean; loose: boolean }[] {
     })
   }
   return calls
+}
+
+/** The command's lines outside heredoc bodies, and the lines inside them. An unterminated heredoc runs to the end. */
+function splitHeredocs(command: string): { bodies: string[]; outside: string } {
+  const outside: string[] = []
+  const bodies: string[] = []
+  const pending: Heredoc[] = []
+  for (const line of command.split("\n")) {
+    const open = pending[0]
+    if (open === undefined) {
+      outside.push(line)
+      pending.push(...heredocsOpenedBy(line))
+    } else if (closes(open, line)) {
+      pending.shift()
+    } else {
+      bodies.push(line)
+    }
+  }
+  return { bodies, outside: outside.join("\n") }
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) main()
