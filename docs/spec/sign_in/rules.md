@@ -150,20 +150,25 @@ The sign-in transaction started at 10:00:00 on the shared clock.
 
 - SPEC-SESSION-036 and 037: a logout is a designated public resource, so admission never refuses it, and it takes a
   resolved tenant like sign-in. It ends the valid session of its resolved tenant that it carries, if any, and gets the
-  signed-out page.
+  signed-out page, unless it is refused under SPEC-SESSION-051 below.
 - SPEC-SESSION-036: a logout that carries a session that has already ended ends nothing and gets the signed-out page,
   as a logout of a valid session does. So does one that carries a valid session of another tenant, which it leaves
   alone (SPEC-SESSION-016), and one that carries no session, which asks the session store nothing.
 - SPEC-SESSION-037: a logout that carries a session gets the signed-out page only once the session store has answered;
   when it cannot answer, the logout gets HTTP 500, since whether the session ended is unknown.
+- SPEC-SESSION-051: a logout sent by a tab carries the coordination tag of the session that tab holds, and when it
+  differs from the coordination tag of the session the logout carries, the logout ends nothing; what the tab then does
+  is in [tab coordination](../tab_coordination/rules.md#another-sessions-coordination-tag). A logout that carries no
+  coordination tag, such as one sent without page scripts, ends the valid session it carries as above.
 
 ### Named examples
 
-| Logout on `springfield` carrying | Session store | Changes   | Gets            |
-| -------------------------------- | ------------- | --------- | --------------- |
-| `s1`, valid, `springfield`       | Answers       | Ends `s1` | Signed-out page |
-| `s1`, ended by its deadline      | Answers       | Nothing   | Signed-out page |
-| `s1`, ended by an earlier logout | Answers       | Nothing   | Signed-out page |
-| `s2`, valid, `north-shore`       | Answers       | Nothing   | Signed-out page |
-| No session                       | Not asked     | Nothing   | Signed-out page |
-| `s1`, valid, `springfield`       | No answer     | Unknown   | HTTP 500        |
+| Logout on `springfield` carrying                    | Session store | Changes   | Gets                                   |
+| --------------------------------------------------- | ------------- | --------- | -------------------------------------- |
+| `s1`, valid, `springfield`                          | Answers       | Ends `s1` | Signed-out page                        |
+| `s1`, ended by its deadline                         | Answers       | Nothing   | Signed-out page                        |
+| `s1`, ended by an earlier logout                    | Answers       | Nothing   | Signed-out page                        |
+| `s2`, valid, `north-shore`                          | Answers       | Nothing   | Signed-out page                        |
+| No session                                          | Not asked     | Nothing   | Signed-out page                        |
+| `s1`, valid, `springfield`                          | No answer     | Unknown   | HTTP 500                               |
+| `s2`, valid, `springfield`, from a tab holding `s1` | Answers       | Nothing   | Refused; the tab ends its view of `s1` |
