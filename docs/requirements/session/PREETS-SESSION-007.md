@@ -73,15 +73,15 @@ recovery to tell them truthfully why their session ended and whether the work th
   acceptable only when that cause is not known to the system, so AC2 and PREETS-SESSION-012 AC4 stand unchanged and
   AC5 narrows what AC2 counts as known. A denied submission in AC6 is one the page knows was denied; a submission
   whose outcome the page does not know falls under AC6's last sentence, even when the server denied it. The
-  answers are recorded in the pull request that added AC5 and AC6.
+  answers are recorded in [a comment on #712](https://github.com/PathableAI-org/Pre-ETS/issues/712#issuecomment-7712072326).
 - Decision: Maintainer answers on 2026-12-14 to the second round of drafting questions for
-  [#712](https://github.com/PathableAI-org/Pre-ETS/issues/712), recorded in the same pull request. Recovery says
+  [#712](https://github.com/PathableAI-org/Pre-ETS/issues/712), recorded in [a comment on #712](https://github.com/PathableAI-org/Pre-ETS/issues/712#issuecomment-7712072326). Recovery says
   "expired" only for a session that was still valid when its idle deadline arrived; a session that a logout, a new
   session for the same browser or a removed record ended first is no longer available, even after its former
   deadline passes. A submission's own denial response reaching the page counts as the page knowing it was denied,
   so AC6 cannot be met by never knowing an outcome.
 - Decision: Maintainer answers on 2026-12-14 to the third round of drafting questions for
-  [#712](https://github.com/PathableAI-org/Pre-ETS/issues/712), recorded in the same pull request. Which expiries
+  [#712](https://github.com/PathableAI-org/Pre-ETS/issues/712), recorded in [a comment on #712](https://github.com/PathableAI-org/Pre-ETS/issues/712#issuecomment-7712072326). Which expiries
   count as known is engineering's choice; AC2's duty and AC5's fallback therefore set no minimum, while AC5's limit
   on saying "expired" stays checkable. Recovery may say it could not tell whether a submitted operation was
   performed. PREETS-SESSION-012's expiration modal is not changed here.
