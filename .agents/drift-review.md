@@ -25,6 +25,7 @@ The `SessionService`, its Redis record, and the opaque reference.
   - `docs/requirements/session`
   - `docs/operations/diagnosis/PREETS-OPS-008.md`
   - `docs/operations/health/PREETS-OPS-011.md`
+  - `packages/backend/AGENTS.md`
   - `packages/frontend-services/src/session.ts`
   - `packages/frontend-services/src/session`
   - `packages/frontend-services/src/opaque-token.ts`
