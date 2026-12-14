@@ -140,9 +140,10 @@ another, including one followed by the former deadline passing, after a new sign
 the session, and after a record removed before its deadline, including one followed by the former deadline passing.
 A scenario that finds "no longer available" after a real expiry passes only when that cause was not known to the
 system, and the evidence names what the implementation counts as known. Which expiries count as known is
-engineering's choice, so evidence cannot show a breach of AC5's fallback or AC2's duty to explain expiration; it
-can show a breach of AC5's limit on saying "expired". Recovery content observed alone does not establish the
-session's cause: each scenario fixes the cause through the session's own history.
+engineering's choice, so evidence cannot require a minimum set of known expiries; it checks AC2 and AC5's fallback
+against the expiries the implementation counts as known, and AC5's limit on saying "expired" in every case.
+Recovery content observed alone does not establish the session's cause: each scenario fixes the cause through the
+session's own history.
 
 Application/HTTP evidence paired with browser Gherkin establishes AC6 with and without page scripts: after a
 protected submission the page knows was denied, recovery tells the person the operation was not performed, and the
