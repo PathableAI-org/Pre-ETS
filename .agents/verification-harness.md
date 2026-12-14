@@ -75,8 +75,8 @@ These spans and logs let a verifier observe session, coordination, and protectio
 Every row is on an existing `Effect.fn` span. Each span sets `preets.outcome` from the closed set listed. Durable tests
 do not assert any of them.
 
-`session.id` is present wherever a stored record was decoded or created. Beyond the [data classes](#data-classes), no
-signal carries the coordination tag or the issuer.
+`session.id` is present wherever a stored record was decoded or created. No signal carries the coordination tag, the
+issuer, or any other value in a forbidden [data class](#data-classes).
 
 #### Session service spans
 
