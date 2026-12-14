@@ -82,7 +82,7 @@ Every row is on an existing `Effect.fn` span. Each span sets `preets.outcome` fr
 do not assert any of them.
 
 `session.id` is present wherever a stored record was decoded or created. No signal carries the coordination tag, the
-issuer, or any other value in a forbidden [data class](#data-classes).
+issuer, or any other [forbidden data](#data-classes).
 
 #### Session service spans
 
@@ -143,8 +143,8 @@ logout shows only on the `protectRequest` span and its session-service child.
 credential, store, and invalid-token failures, including a malformed `auth_time`. A freshness denial also logs the
 fixed warning `Authentication freshness denied` with only `preets.tenant.alias` and
 `preets.authentication.freshness`. A confirmed completion is followed in the same trace by
-`SessionService.establish`. Neither signal carries the raw `auth_time`, the issuer, or any value in a forbidden
-[data class](#data-classes).
+`SessionService.establish`. Neither signal carries the raw `auth_time`, the issuer, or any
+[forbidden data](#data-classes).
 
 #### Tenant configuration log
 
@@ -258,7 +258,7 @@ response, so it keeps the page open about a second after the last step before cl
 
 The verifier checks that each approved telemetry row is emitted with its approved signal and attributes and only allowed
 [data classes](#data-classes), and reports each row `present`, `missing` or `violated`. It also checks that no exported
-attribute or log field falls in a forbidden data class. That finding is a violation, whatever the claim results are.
+attribute or log field is forbidden data. That finding is a violation, whatever the claim results are.
 
 ### Grafana MCP queries
 
