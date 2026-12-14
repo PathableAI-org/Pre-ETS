@@ -477,7 +477,7 @@ void describe("the checker for orchestration guidance", () => {
       ".agents/orchestration.yml",
       ".agents/verification-harness.md",
       ".claude/agents/checker.md",
-      "docs/engineering/orchestration-scenarios.md",
+      ".agents/skills/orchestrate/scenarios.md",
       ".claude/skills/orchestrate"
     ]
   ) {

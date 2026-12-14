@@ -59,16 +59,17 @@ request-extras:
   verifier: [app, tenant, credentials, bdd results]
 
 merge: person
+merge-route: queue
 
-size-limit: about 20 counted files (docs/engineering/git-workflow.md#git-and-pull-request-workflow)
+size-limit: about 20 counted files; hand-written files count, mechanical edits such as renames and import-line updates do not
 
 # The Pre-ETS stops with no category in the shared skill, each logged as
 # `profile`. .agents/skills/orchestrate/SKILL.md#stops-that-stay lists every
 # Pre-ETS stop with its category.
 stop-points:
-  - A correction (docs/engineering/git-workflow.md#corrections)
-  - A delivery-scope or requirement discovery (docs/engineering/git-workflow.md#corrections)
-  - A forbidden-data finding (docs/observability.md#data-classes)
+  - A correction (.agents/skills/orchestrate/SKILL.md#corrections)
+  - A delivery-scope or requirement discovery (.agents/skills/orchestrate/SKILL.md#corrections)
+  - A forbidden-data finding (.agents/verification-harness.md#observation)
 
 evidence-extras:
   - The fixed Evidence format in .agents/skills/orchestrate/pull-request.md#evidence-section
@@ -76,8 +77,7 @@ evidence-extras:
 wrap-up: .agents/skills/orchestrate/wrap-up.md
 
 docs:
-  git-workflow: docs/engineering/git-workflow.md
+  git-workflow: .agents/skills/orchestrate/SKILL.md
   pr-template: .github/PULL_REQUEST_TEMPLATE/change.md
-  orchestration: docs/engineering/orchestration.md
   verification-harness: .agents/verification-harness.md
   evidence-channels: .agents/verification-harness.md#evidence-channels

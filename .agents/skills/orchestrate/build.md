@@ -120,7 +120,7 @@ credentials: <verifier, or none>
 ```
 
 Set `app`, `tenant` and `credentials` to `none` when every step of the procedure is a command, as the
-[Command channel](../../../docs/engineering/verification-harness.md#telemetry-follows-verification) describes. Start such a checker
+[Command channel](../../verification-harness.md#evidence-channels) describes. Start such a checker
 only on a committed head with a clean tree, the checked-out branch at that head. A procedure that mixes command and app
 steps gets the running app as usual, and the checker runs its command steps in Bash.
 

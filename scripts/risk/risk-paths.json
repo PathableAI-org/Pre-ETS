@@ -243,7 +243,6 @@
         ".agents/orchestration.yml",
         ".agents/verification-harness.md",
         ".claude/agents/**",
-        "docs/engineering/orchestration-scenarios.md",
         ".claude/skills/orchestrate"
       ]
     }

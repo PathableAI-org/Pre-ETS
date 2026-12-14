@@ -40,7 +40,7 @@ evidence-only-commit: no
 
 - **Front matter.** The last seven keys are the [task properties](#task-properties), shown at their defaults.
 - **`expected-paths`.** The paths the task is expected to touch, as comma-separated globs, or `none`. Intake fills it
-  and runs `pnpm classify --paths` on it, as [Floors and the classifier](../../../docs/engineering/git-workflow.md#floors-and-the-classifier)
+  and runs `pnpm classify --paths` on it, as [Floors and the classifier](risk.md#floors-and-the-classifier)
   describes, to predict the roles before anything is built. It is a prediction for risk only, not scope: no reviewer
   judges the diff against it. A file without the key, such as one a task source writes, reads as `none`.
 - **`confirmed`.** `source` only when every section is copied word for word from text a person wrote or approved (an
@@ -63,7 +63,7 @@ evidence-only-commit: no
 
 ## Task properties
 
-A [task source](../../../docs/engineering/git-workflow.md#task-sources) may set these keys; its section gives the
+A [task source](SKILL.md#task-sources) may set these keys; its section gives the
 values.
 
 - **`arrival-branch`**, default `no`. `yes`: work on the branch you are handed, which may hold
@@ -73,7 +73,7 @@ values.
   mechanical check failures (formatting, links). Findings on the content go to the person, who revises the branch;
   review the new commits in the next round.
 - **`no-behavior`**, default `no`. `yes`: the task adds or changes no behavior, as
-  [Process by risk](../../../docs/engineering/git-workflow.md#process-by-risk) describes. The classifier reads it, and
+  [Process by risk](risk.md#process-by-risk) describes. The classifier reads it, and
   the task needs none of the items under [Claims](#claims). Tooling that adds or changes what a command or script does
   is behavior, so it is not `yes`; a refactor of tooling that changes no command's behavior stays `yes`.
 - **`approved-items`**, default `person`. `source`: the task carries its claims, manual
@@ -81,7 +81,7 @@ values.
   approved limitations on named claims. [Claims](#claims) sets what the file then holds.
 - **`added-reviewers`**, default `none`. `<reviewer names>`: the reviewers
   the source adds; the classifier reads them, as
-  [Required reviewers](../../../docs/engineering/git-workflow.md#required-reviewers) describes.
+  [Required reviewers](risk.md#required-reviewers) describes.
 - **`build-step`**, default `none`. `<command or skill>`: brief the implementer to run
   it as its `build`, do yourself the steps its owner keeps for you, and let the loop run no command its owner says it must not run.
 - **`evidence-only-commit`**, default `no`: any commit after the verified head is a round. `<file>`: add one commit after the verified head that records execution results in that file and nothing else; it
@@ -93,7 +93,7 @@ A task with behavior needs these in its file, confirmed with it before implement
 
 - for a feature, or for tooling that adds or changes what a command or script does, its agent-executable manual
   procedure; for tooling its steps are commands, observed
-  through the [Command channel](../../../docs/engineering/verification-harness.md#telemetry-follows-verification);
+  through the [Command channel](../../verification-harness.md#evidence-channels);
 - when the verifier is required, numbered claims, each with its observation and evidence channel, plus one per
   irreversible change, such as a migration run against seeded data and checked;
 - its plan-held items: any telemetry contract rows (signal, attributes, allowed data classes) and new public signature the task needs.
@@ -102,5 +102,5 @@ A task with none of these, such as a docs change or a refactor of tooling, has n
 the file holds only what is assigned to the task: its claims or claim parts (not whole claim IDs when only a
 part is assigned), the limitations approved for them, the assigned sections of the manual procedure (not a whole
 feature procedure), and its telemetry rows and public signatures, copied or named by the document that holds them.
-An item its source lacks is a [correction](../../../docs/engineering/git-workflow.md#corrections),
+An item its source lacks is a [correction](SKILL.md#corrections),
 not a new approval.
