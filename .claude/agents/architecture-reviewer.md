@@ -15,7 +15,9 @@ or package is justified, whether the complexity is proportionate to the outcome,
 available, and fit with the owning documents, including one owner per decision in documents: a rule restated in a second
 document is a finding. Open each owning document when the diff touches its subject: the root [AGENTS.md](../../AGENTS.md)
 and the changed workspace's `AGENTS.md` for Effect, module boundaries and Fallow;
-[session state and domain persistence](../../packages/backend/AGENTS.md#session-state-and-domain-persistence); and the
+[session state and domain persistence](../../packages/backend/AGENTS.md#session-state-and-domain-persistence); the
+verification harness's [data classes](../../.agents/verification-harness.md#data-classes) when the diff adds a log,
+span or telemetry attribute; and the
 [specs](../../docs/spec/README.md) for the features the diff touches, such as
 [tenant resolution](../../docs/spec/tenant_resolution/README.md).
 

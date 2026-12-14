@@ -247,9 +247,6 @@ output reports both compiler modules patched. In patched `tsc`, errors block
 and warnings stay visible without blocking; `lint:effect` blocks on both.
 Installation continues to prepare Husky only.
 
-For Effect workspace tooling, agent instructions, offline reference commands,
-and editor setup, see [Effect development](docs/engineering/effect-guidance.md).
-
 ## TypeScript
 
 Run `pnpm typecheck` to check the workspaces without emitting application output,
