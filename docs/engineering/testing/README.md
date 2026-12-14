@@ -156,9 +156,8 @@ exporter wiring, including tests using in-memory loggers/tracers. The probes,
 verification reports, and their transcripts do not become a permanent test suite.
 
 To see what the code did during a test run, run the test command through
-`pnpm test:telemetry` and query that run's records in the local stack, as the
-[Grafana MCP server](../../../README.md#grafana-mcp-server) section
-describes. That is observation; it adds no assertion. Without the command, a
+`pnpm test:telemetry` and query that run's records in the local stack by the
+`service.instance.id` the command prints. That is observation; it adds no assertion. Without the command, a
 frontend-services unit or integration test exports nothing, while a requirements
 BDD run's owned application still follows the telemetry settings of the shell
 and `packages/frontend/.env.local` ([BDD commands](../../../features/README.md)).
