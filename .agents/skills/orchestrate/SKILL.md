@@ -76,9 +76,12 @@ it under:
 
 - The pull request is ready for review (`merge-approval`). A person reviews and approves every pull request, and merges it or asks you
   to. The person's approval is the only gate; [Approval](#approval) says how you ask for it and what counts as it.
-- The [task file](task-file.md) needs the person's confirmation (`scope`): once at intake, when you wrote or drafted any of it,
-  and again, before starting roles, when a round or the `required` list shows it needs scope, a claim or a plan-held item it lacks. A file filled word for word from
-  its issue or task source does not stop.
+- The [task file](task-file.md) needs the person's confirmation (`scope`): once at intake, when you wrote scope or an
+  acceptance criterion its source does not state, and again, before starting roles, when a round or the `required`
+  list shows it needs scope its source does not state, or a claim or plan-held item that neither its source states nor
+  its issue's acceptance criteria let you draft. A file filled from its issue or task source does not stop, including
+  the claims, procedure, user flows and plan-held items you draft from a delivery issue's acceptance criteria as
+  [Intake](intake.md) step 3 says.
 - The counted files are estimated above the profile's `size-limit` (`size`). Propose a split.
 - A round ends with a code, security, architecture, UX or verification finding open as blocking in round three or
   later, whether new or carried (`review-round-three`). Rounds on the fix of findings Copilot raised after the push are counted apart: the first

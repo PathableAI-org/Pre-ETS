@@ -44,7 +44,9 @@ evidence-only-commit: no
   describes, to predict the roles before anything is built. It is a prediction for risk only, not scope: no reviewer
   judges the diff against it. A file without the key, such as one a task source writes, reads as `none`.
 - **`confirmed`.** `source` only when every section is copied word for word from text a person wrote or approved (an
-  issue body, merged artifacts). Otherwise the person who confirmed the whole file and the date. When a person
+  issue body, merged artifacts), apart from the Claims, Procedure, Plan-held items, User flows and
+  `(pull request body)` markers drafted from a delivery issue's acceptance criteria as [Intake](intake.md) step 3
+  says. Otherwise the person who confirmed the whole file and the date. When a person
   confirms through a [caller](fresh-context.md#callers) (a file it hands over, or one intake wrote and it relayed),
   write the person, the date and `by delegation` with, in parentheses, how the person approved and who wrote the file;
   a second colon would break the front matter. That counts as the person's confirmation; the person confirms a later
@@ -56,7 +58,7 @@ evidence-only-commit: no
   document that holds them. [Claims](#claims) says when each is needed. An acceptance criterion that only the pull
   request body can satisfy, since that body does not exist at local review, starts with `(pull request body)`; the
   [scope reviewer](../../roles/scope-reviewer.md) skips it.
-- **Person-confirmed content only.** Reviewers read this file, so it never holds the lead's approach, file lists
+- **Person-confirmed or issue-sourced content only.** Reviewers read this file, so it never holds the lead's approach, file lists
   (apart from `expected-paths`), design notes or reasoning; those go in the [digest](build.md#digest). The security reviewer does not read its
   claims, procedure or plan-held items.
 - **Changes.** After confirmation, change the file only with the person's confirmation, and update `confirmed`.

@@ -312,3 +312,44 @@ void describe("merge-queue hook asks about other merge-async commands", () => {
     assert.equal(decide(command), "ask")
   })
 })
+
+void describe("merge-queue hook leaves prose that mentions merge-async to the permission rules", () => {
+  // The body of a pull request written through a heredoc, then sent from a file: no line sends merge-async.
+  const bodyEdit = [
+    "git push -q origin docs/routes; python3 - <<'EOF'",
+    "b = open('body.md').read()",
+    "b = b.replace('X', '| `PUT pulls/N/merge-async -f merge_action=merge_queue` | after approval |')",
+    "open('body.md', 'w').write(b)",
+    "EOF",
+    "gh api -X PATCH repos/PathableAI-org/Pre-ETS/pulls/788 -F body=@body.md --jq '.head.sha'"
+  ].join("\n")
+
+  for (const command of [
+    bodyEdit,
+    "grep -rn merge-async .agents docs | head",
+    "cat docs/engineering/git-workflow.md | grep -i merge-async",
+    "git commit -q -m \"docs: name the merge-async route\" && git push -q origin docs/routes",
+    "cat > body.md <<-EOF\n\tEnqueue with merge-async once approved.\n\tEOF\ngh api -X PATCH repos/PathableAI-org/Pre-ETS/pulls/1 -F body=@body.md"
+  ]) {
+    void it(`gives no decision for ${command.split("\n", 1).join("")}`, () => {
+      assert.equal(denies(command), false)
+      assert.equal(decide(command), undefined)
+    })
+  }
+
+  void it("still asks when a heredoc line sends merge-async", () => {
+    const command =
+      "bash <<'EOF'\ngh api --method PUT repos/PathableAI-org/Pre-ETS/pulls/1/merge-async -f merge_action=merge\nEOF"
+    assert.equal(decide(command), "ask")
+  })
+
+  void it("still asks when the path is built outside a heredoc and an HTTP client runs", () => {
+    for (const command of [
+      "U=repos/PathableAI-org/Pre-ETS/pulls/1/merge-async; gh api -X PUT $U -f merge_action=merge",
+      "curl -X PUT https://api.github.com/repos/PathableAI-org/Pre-ETS/pulls/1/merge-async",
+      "git commit -m \"x merge-async\" && gh pr view 1"
+    ]) {
+      assert.equal(decide(command), "ask", command)
+    }
+  })
+})
