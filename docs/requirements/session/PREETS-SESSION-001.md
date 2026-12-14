@@ -15,7 +15,7 @@ A protected frontend application page, route handler or Server Action, including
 authenticated user. A frontend application page, route handler or Server Action must be considered protected if it is
 not explicitly designated public. A new application resource must be considered a protected resource if it is not
 explicitly designated public. From the moment a session ends, a request on behalf of that session reveals no PHI and
-changes none, whether it reaches the backend through the frontend or is sent straight to the backend. The status and
+makes none of the changes to PHI it asks for, whether it reaches the backend through the frontend or is sent straight to the backend. The status and
 form of the backend's response to such a request remain outside this contract.
 
 ## Rationale
@@ -70,6 +70,9 @@ without the right to them.
   effect on the user's other sessions to PREETS-SESSION-010 AC6; and word AC4's paths as PREETS-HIPAA-002 AC2 does.
   Their further answers that day limit the term to the session identifier and the credentials or tokens issued to the
   session, and deny PHI to a request that presents them even when it also presents a valid session's identifier.
+  Their answers to the third review round extend the term to credentials or tokens issued to the sign-in transaction
+  that established the session, and limit AC4's change clause to the changes the request asks for, leaving records
+  Pre-ETS keeps about the request itself, such as an audit record, outside AC4.
 
 ## Acceptance criteria
 
@@ -88,13 +91,14 @@ without the right to them.
    application session. These exceptions do not bypass tenant resolution, the non-secret configuration requirement, or production
    ingress blocking under PREETS-TENANT-003, PREETS-SECURITY-001, and PREETS-INFRA-001.
 3. Adding an application resource leaves it protected unless it is explicitly designated public.
-4. A request on behalf of an ended session reveals no PHI and changes no PHI. This holds for all of the following:
+4. A request on behalf of an ended session reveals no PHI and makes none of the changes to PHI it asks for. This holds for all of the following:
    - a request through the user interface, and a request that bypasses it;
    - every request Pre-ETS receives at or after the moment the session ended on the shared clock, with no grace
      period; a request received before that moment is outside this criterion;
    - all PHI Pre-ETS reads or changes, not only on-site records.
 
    A request that also presents a valid session's identifier is still a request on behalf of the ended session.
+   Records Pre-ETS keeps about the request itself, such as an audit record, are outside this criterion.
    This criterion applies only to the ended session's requests; what a logout does to the user's other sessions is as
    PREETS-SESSION-010 AC6 decides.
 
@@ -121,12 +125,12 @@ Application-boundary HTTP evidence, with synthetic data only, must establish AC4
 glossary's ended session names: by logout, by expiry at its deadline, and by a callback that established a new session
 for the same browser. At and after the moment the session ended, it sends reads and mutations of PHI as requests on
 behalf of the ended session, through frontend pages, route handlers and Server Actions, and straight to the backend with
-the ended session's identifier and every credential or token issued to it. No response reveals PHI, and an authorized observation afterwards
+the ended session's identifier and every credential or token issued to it or to the sign-in transaction that established it. No response reveals PHI, and an authorized observation afterwards
 shows the targeted data unchanged. The evidence also sends reads and mutations that present both the ended session's
 values and a valid session's identifier. A finite timing observation cannot establish the moment itself for every request,
 and a request received before it is outside AC4. A sample of resources cannot establish all PHI Pre-ETS reads or
 changes, so resource-policy inspection must also show that every resource that reads or changes PHI reveals no PHI to,
-and changes no PHI for, a request on behalf of an ended session. No specific response status
+and makes none of the requested changes to PHI for, a request on behalf of an ended session. No specific response status
 or body is established for the denied request. This evidence is durable; its consumer is every later change to how
 the backend admits requests or how a session ends.
 

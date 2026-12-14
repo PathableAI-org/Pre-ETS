@@ -270,8 +270,8 @@ A session that has expired, because the shared clock reached its deadline, or th
 callback ended when it established a new session for the same browser.
 
 **Request on behalf of a session**:
-A request that presents the session's session identifier, or a credential or token issued to the session, wherever the
-request is sent.
+A request that presents the session's session identifier, or a credential or token issued to the session or to the
+sign-in transaction that established it, wherever the request is sent.
 
 **Resource**:
 Anything a request can ask Pre-ETS for: a page, an action or another endpoint. Every resource is **protected** unless
