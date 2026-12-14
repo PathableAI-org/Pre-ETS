@@ -20,9 +20,13 @@ An auditor, or anyone who can read what the system emits, finds none of the foll
 - sign-in values: authorization codes, state, nonce and PKCE verifiers;
 - the query string of any request;
 - host and process attributes of any machine or process that runs the system, server or browser: host name and
-  identifier, operating system, process owner, process ID, command line and executable path;
-- a signed-in person's identity claims, including subject, name and email address;
-- a digest derived from any value above.
+  identifier, network addresses, operating system, process owner, process ID, command line and executable path, and
+  the browser's user agent and platform. Network addresses include the client's address, the server's own address and
+  the addresses of the services the server calls, such as the session store and the identity provider. The host a
+  request was addressed to is not a host attribute;
+- the identity claims of any person, whether or not their sign-in succeeded, including subject, name and email
+  address;
+- any part, encoding or digest of a value above.
 
 What the system emits is all of the following:
 
@@ -40,14 +44,14 @@ this requirement covers.
 
 Telemetry and log output leave the application's access controls: they reach observability backends, consoles and the
 people and tools that read them. A credential, token, session identifier or sign-in value found there lets its reader
-act as a person or session. An identity claim, or a digest of any listed value, links records to a person or a
-session. A query string can carry any of these values. Host and process attributes identify and fingerprint the
-machines and processes the system runs on, which tells a reader where and on what the system runs and helps them
-target it. A violation discloses one of these values to everyone who can read the output, and an auditor finds it
-there. The rule holds in every environment and for every producer of a signal. Output from local development and the
-local verification mode is read by developers and agents and copied into issues, pull requests and other shared
-records. A value emitted there, or by instrumentation the team did not write, reaches those records as surely as it
-reaches a deployed environment's telemetry.
+act as a person or session. An identity claim, or any part, encoding or digest of a listed value, links records to a
+person or a session. A query string can carry any of these values. Host and process attributes identify and fingerprint
+the machines and processes the system runs on, which tells a reader where and on what the system runs and helps them
+target it. A violation discloses one of these values to everyone who can read the output, and an auditor finds it there.
+The rule holds in every environment and for every producer of a signal. Output from local development and the local
+verification mode is read by developers and agents and copied into issues, pull requests and other shared records. A
+value emitted there, or by instrumentation the team did not write, reaches those records as surely as it reaches a
+deployed environment's telemetry.
 
 ## Sources
 
@@ -59,7 +63,10 @@ reaches a deployed environment's telemetry.
 - Decision: Maintainer decisions on 2026-12-14, while drafting this requirement, settle this Verification Plan. In
   answer to the requirements review they also exclude the listed values even where they are also PHI, cover every
   identity claim, leave the audit and access records of PREETS-HIPAA-002, PREETS-HIPAA-004 and PREETS-HIPAA-008
-  outside this requirement, and cover the host and process attributes of the browser as well as the server.
+  outside this requirement, and cover the host and process attributes of the browser as well as the server. In
+  answer to the second round of review they cover the identity claims of any person whether or not their sign-in
+  succeeded, network addresses and the browser's user agent and platform but not the host a request was addressed
+  to, and any part, encoding or digest of a listed value.
 - Delivery: the parent spec [#742](https://github.com/PathableAI-org/Pre-ETS/issues/742) and its child issue
   [#711](https://github.com/PathableAI-org/Pre-ETS/issues/711).
 
@@ -78,18 +85,19 @@ reaches a deployed environment's telemetry.
 ## Verification Plan
 
 Runtime telemetry and log assessment in the local verification mode, with synthetic users and browser tracing on.
-Evidence covers sign-in, a request to a protected resource, a request with a query string, logout and session expiry.
-It reads the exported server and browser traces, metrics and logs and the captured application log output of the
-server and the browser. It shows that none of the following appears in them: the run's own credentials, tokens, cookie
-and session values, sign-in values, query strings and identity claims; a digest of any of them; and the host and process
-attributes of the machine that ran it. The assessment is one-off, with its result recorded in the pull request of each
-delivery that changes what the system emits; it is not a durable test. Limits: each result holds only for the
-revision assessed, so a dependency or framework upgrade that changes instrumentation is not covered until it is
-assessed; it covers only the staged flows, so failure paths such as a denied or unavailable sign-in callback are not
-covered; browser evidence comes only from browser tracing, a local-verification facility, so it shows what the browser
-exports with that facility on; it finds a digest only for the digest algorithms and encodings it searches; it shows
-the output of a local process, not a deployed environment's telemetry pipeline or log destinations; and it covers
-local development only where local development shares the local verification mode's instrumentation.
+Evidence covers sign-in, a request to a protected resource, a request with a query string, logout and session expiry. It
+reads the exported server and browser traces, metrics and logs and the captured application log output of the server and
+the browser. It shows that none of the following appears in them: the run's own credentials, tokens, cookie and session
+values, sign-in values, query strings and identity claims; any part, encoding or digest of any of them; and the host and
+process attributes, network addresses, user agent and platform of the machines that ran it. The assessment is one-off,
+with its result recorded in the pull request of each delivery that changes what the system emits; it is not a durable
+test. Limits: each result holds only for the revision assessed, so a dependency or framework upgrade that changes
+instrumentation is not covered until it is assessed; it covers only the staged flows, so failure paths such as a denied
+or unavailable sign-in callback are not covered; browser evidence comes only from browser tracing, a local-verification
+facility, so it shows what the browser exports with that facility on; it finds a digest only for the digest algorithms
+and encodings it searches; it shows the output of a local process, not a deployed environment's telemetry pipeline or
+log destinations; and it covers local development only where local development shares the local verification mode's
+instrumentation.
 
 ## Related requirements
 
