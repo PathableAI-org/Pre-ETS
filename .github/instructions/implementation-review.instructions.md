@@ -27,8 +27,8 @@ Review the implementation against the task's approved scope and claims. Use the
   the branches; see [Complexity and Fallow](../../AGENTS.md#complexity-and-fallow).
 - Flag behavior or signatures that drift from the approved claims and plan-held items.
 - Flag instrumentation that drifts from the approved telemetry rows, a telemetry attribute or log field in a forbidden
-  data class from the
-  [verification telemetry conventions](../../docs/observability.md#verification-telemetry-conventions), and durable
+  data class from the verification harness's
+  [data classes](../../.agents/verification-harness.md#data-classes), and durable
   tests that assert telemetry output.
 - For a delivery-issue implementation pull request, check the Evidence section against
   [Evidence section](../../.agents/skills/orchestrate/pull-request.md#evidence-section): it carries the findings table and the
