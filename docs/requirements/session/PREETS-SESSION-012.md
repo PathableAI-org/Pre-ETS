@@ -46,7 +46,7 @@ Server rejection alone cannot protect sensitive information already rendered, in
   renewed in another tab. Otherwise the tab confirms with the server and conceals within 2 seconds if the session
   ended while suspended. A back/forward-cache restoration with no valid session follows
   PREETS-SESSION-004's fresh-entry policy (AC2) instead of the modal. Pixels painted before page scripts run on
-  resume are a recorded limitation. See the session delivery plan.
+  resume are a recorded limitation. See the [session delivery plan](../context/session-management.md#b5-browser-timing-and-resume-decision-2026-11-09).
 - Decision: Maintainer direction on 2026-11-16 ([#444](https://github.com/PathableAI-org/Pre-ETS/issues/444),
   decision 3) clarifies the B5 wording above. What must not begin before the server session ends is the expired
   state, not concealment. A running tab that reaches its locally known deadline may temporarily conceal protected
