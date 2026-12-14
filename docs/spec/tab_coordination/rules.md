@@ -10,17 +10,13 @@ SPEC-SESSION-051 holds for one activity report or logout at a time.
 
 ### Properties
 
-- An activity report and a logout each carry the coordination tag of the session the sending tab holds. The server
-  compares it with the coordination tag of the session the request's session identifier names, after admission's checks
-  and before any write.
-- When the two differ, the request is refused and changes no session: it renews nothing and ends nothing, and the
-  session its session identifier names keeps its deadline, warning lead and revision. The refusal tells the tab that
-  the session it holds is no longer the browser's session, so the tab ends its view as
-  [tabs.md](tabs.md) says, and never takes the refusal for a renewal.
-- An activity report or logout that carries no coordination tag is refused the same way, so a tab that never held a
-  snapshot cannot renew or end a session.
-- The comparison uses only the two tags. It never depends on the request's tenant, which admission has already
-  compared, or on which tab sent it.
+- A tab's activity report and logout each carry the coordination tag of the snapshot the tab holds. The server
+  compares it with the coordination tag of the session the request's session identifier names.
+- When the two differ, the request changes no session: it renews nothing and ends nothing, and the session its session
+  identifier names keeps its deadline, warning lead and revision. The answer tells the tab that the session it holds
+  is no longer the browser's session, so the tab ends its view as [tabs.md](tabs.md) says, and never takes the answer
+  for a renewal.
+- The comparison uses only the two tags. It never depends on the request's tenant or on which tab sent it.
 - A tab keeps the coordination tag of the snapshot it holds for as long as its page lives, so a tab left open across a
   logout and a new sign-in in the same browser carries the earlier session's tag, and its reports change nothing.
 
@@ -28,15 +24,14 @@ SPEC-SESSION-051 holds for one activity report or logout at a time.
 
 The browser holds session `s2` after a new sign-in. `tag(s)` is the coordination tag of session `s`.
 
-| Request                         | Session it carries | Tag it carries | Changes                               |
-| ------------------------------- | ------------------ | -------------- | ------------------------------------- |
-| Activity report, tab of `s2`    | `s2`, valid        | `tag(s2)`      | Renews `s2`                           |
-| Activity report, tab left on s1 | `s2`, valid        | `tag(s1)`      | Nothing; refused                      |
-| Continue, tab left on `s1`      | `s2`, valid        | `tag(s1)`      | Nothing; refused                      |
-| Logout, tab left on `s1`        | `s2`, valid        | `tag(s1)`      | Nothing; refused, `s2` stays valid    |
-| Logout, tab of `s2`             | `s2`, valid        | `tag(s2)`      | Ends `s2`                             |
-| Activity report, no tag         | `s2`, valid        | none           | Nothing; refused                      |
-| Activity report, tab of `s1`    | `s1`, ended        | `tag(s1)`      | Nothing; unauthenticated at admission |
+| Request                           | Session it carries | Tag it carries | Changes                               |
+| --------------------------------- | ------------------ | -------------- | ------------------------------------- |
+| Activity report, tab of `s2`      | `s2`, valid        | `tag(s2)`      | Renews `s2`                           |
+| Activity report, tab left on `s1` | `s2`, valid        | `tag(s1)`      | Nothing                               |
+| Continue, tab left on `s1`        | `s2`, valid        | `tag(s1)`      | Nothing                               |
+| Logout, tab left on `s1`          | `s2`, valid        | `tag(s1)`      | Nothing; `s2` stays valid             |
+| Logout, tab of `s2`               | `s2`, valid        | `tag(s2)`      | Ends `s2`                             |
+| Activity report, tab of `s1`      | `s1`, ended        | `tag(s1)`      | Nothing; unauthenticated at admission |
 
 ## What the coordination tag grants
 
@@ -45,25 +40,24 @@ SPEC-SESSION-052 holds for one request, message or stored record at a time.
 ### Properties
 
 - The coordination tag is computed one way from the session identifier, so knowing a tag gives no way to the session
-  identifier. Two sessions never share a tag, because two sessions never share a session identifier.
-- Admission reads only the session identifier a request presents. A request that presents a tag and no session
-  identifier, or a tag and another session's identifier, is admitted only as that identifier allows: the tag is
-  compared after admission and can only refuse, never admit.
-- A cross-tab message and a record a tab stores for other tabs hold only these: coordination tags, revisions,
-  deadlines and warning leads on the shared clock, server times, kinds of qualifying activity, end causes, logout
-  attempt identifiers with the latest moment each attempt can still end its session, and the kind of message. None holds
-  the session identifier, anything from which it can be computed, or protected content.
+  identifier, and the computation is collision resistant, so two sessions, which never share a session identifier,
+  never share a tag either.
+- Which session a request carries comes only from its session identifier, as
+  [session_admission](../session_admission/README.md) says. A tag never names the session a request carries: it can
+  make a report or logout change nothing, under SPEC-SESSION-051, and never lets a request in.
+- Every cross-tab message, and every record a tab stores for other tabs, holds only these: coordination tags,
+  revisions, deadlines and warning leads, server times, kinds of qualifying activity, end causes, logout attempts with
+  the latest moment each can still end its session, and the kind of message. None holds the session identifier,
+  anything from which it can be computed, or protected content.
 - A page holds its session identifier only where the browser keeps it out of page scripts, so no tab can put it in a
   message or record by mistake.
 
 ### Named examples
 
-| Item                                           | Holds                                                | Grants                              |
-| ---------------------------------------------- | ---------------------------------------------------- | ----------------------------------- |
-| Renewal message                                | Tag, revision, deadline, warning lead                | Nothing; other tabs may adopt it    |
-| Ended message and the stored end record        | Tag, end cause, moment                               | Nothing; other tabs end their view  |
-| Logout started message and stored attempt      | Tag, attempt identifier, latest moment it can end it | Nothing; other tabs confirm         |
-| Activity record shared between tabs            | Tag, kinds of activity, moment of last report        | Nothing                             |
-| Current session hint                           | Tag                                                  | Nothing; other tabs confirm         |
-| Request with a valid tag and no session        | Tag                                                  | Nothing; unauthenticated            |
-| Request with a valid tag and another's session | Tag of `s1`, session identifier of `s2`              | Refused if a report; `s2` unchanged |
+| Item                                        | Holds                                     | Grants                             |
+| ------------------------------------------- | ----------------------------------------- | ---------------------------------- |
+| Renewal message                             | Tag, revision, deadline, warning lead     | Nothing; other tabs may adopt it   |
+| Ended message and the stored end record     | Tag, end cause                            | Nothing; other tabs end their view |
+| Stored record of a logout in progress       | Tag, attempt, latest moment it can end it | Nothing; other tabs confirm        |
+| Request with a tag and no session           | Tag                                       | Nothing; unauthenticated           |
+| Report with `tag(s1)` and `s2`'s identifier | Tag of `s1`, session identifier of `s2`   | Nothing; `s2` unchanged            |

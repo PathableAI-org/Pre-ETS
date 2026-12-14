@@ -56,8 +56,8 @@ since logouts race with renewals and the clock there.
   or background polling, so PREETS-SESSION-008 AC5 and 009 AC3 are not covered, and 008 AC4 and 006 AC4 are covered
   only for renewing requests, through SPEC-SESSION-012 and 018; what the browser counts as activity and
   how it tells the server (the rest of PREETS-SESSION-009); everything in the browser's tabs, including the 2-second
-  bounds, warnings, expiration display and resume (PREETS-SESSION-010 to 012), which
-  [tab coordination](../tab_coordination/README.md) specifies; the session's contents beyond its
+  bounds, warnings, expiration display and resume (PREETS-SESSION-010 to 012), of which
+  [tab coordination](../tab_coordination/README.md) specifies how tabs agree on the session's state; the session's contents beyond its
   deadline and warning lead; recovery once the session store answers again; and a session store that loses records.
 - **Not covered:** which idle timeouts and warning leads a tenant configuration may hold, and their defaults
   (PREETS-SESSION-008 AC1, 011 AC1), left for the tenant configuration's spec.

@@ -24,7 +24,7 @@ one session agree on its state.
   are ordered by revision alone.
 - **Coordination tag**: a value computed one way from a session identifier, which names the session in cross-tab
   messages, stored records and the requests a tab sends, and grants nothing.
-- **Confirmation**: a tab's read of its session's state from the server, which never renews it. A **usable answer** is
+- **Confirmation**: a tab's read of its session's state from the server, which never renews it; the claims also call it the tab's **read**. A **usable answer** is
   an answer to it that carries a snapshot of the tab's own session.
 - **Expired state**: the tab's view of a session that reached its deadline, the expiration modal, with protected content
   gone. The **signed-out notice** is the tab's view of a session that ended otherwise. Either is an **ended view**.
@@ -48,26 +48,36 @@ one session agree on its state.
 ## Limits
 
 - **Sampled and exhaustive.** tabs.md is checked exhaustively by TLC within its bounds, which its header gives with the
-  reason for each. The simulation and the witnesses are sampled.
+  reason for each. The simulation and the witnesses are sampled; one outcome random traces reach too rarely, content
+  shown again after hiding, is a named example instead.
 - **Bounded response in steps of the clock.** SPEC-SESSION-048 is checked as a bound on ticks of the shared clock, under
-  the model's assumption that a running tab handles each message and answer it has before the clock moves on. The
-  synchronization bound in seconds is not modeled; browser scenarios show it.
+  the model's assumption that a running tab handles each message and answer it has before the clock moves on. A tab
+  that owes a step forever stops the clock instead of breaking the bound; the witnesses of an expired state and a
+  signed-out notice show the clock moving past an end. The synchronization bound in seconds is not modeled; browser
+  scenarios show it.
 - **Rules, not models.** SPEC-SESSION-051 and 052 hold for one request or message at a time; they are properties with
   named examples in rules.md, reviewed and not tool-checked.
 - **Assumed, not modeled:** an ended session is never valid again (SPEC-SESSION-011 in
   [session_lifetime](../session_lifetime/README.md)); every renewal raises the session's revision and moves its deadline
-  later; a tab's estimate of the shared clock stays within a bounded error, which the model takes as none; a callback
-  that ends the session its request carried (SPEC-SESSION-034 in [sign-in](../sign_in/README.md)) does so only after
-  that session has ended, so the model's new sign-in in the same browser follows the shared session's end; cross-tab
-  messages between running tabs are delivered, in any order, and wait while a tab is suspended.
-- **Accepted, not modeled:** a tab before its page has loaded its scripts, which can show protected content while
-  another tab logs out (the server still refuses its requests); a renewal made by loading a page, which reaches other
-  tabs only once that page's scripts run; and hiding on resume, which is best effort for a tab that applies a renewal
-  queued while it was suspended before its confirmation answers (PREETS-SESSION-010 AC9).
-- **Not modeled:** the activity communication windows and how tabs share them through storage, locks or messages when
-  one of those is missing (PREETS-SESSION-009 AC5); how a tab estimates the shared clock; the numeric synchronization
-  bounds; how the modals look, how they move focus, and their accessibility (PREETS-SESSION-011 AC5, 012 AC5); removing
-  scripts from a page whose view ended, and the back/forward cache (PREETS-SESSION-010 AC8, 012 AC7); behavior without
-  JavaScript, where admission and the session's deadline still refuse every protected request; the server being
-  unreachable at a local deadline or on resume, which the requirements leave undecided; and which requests renew,
-  which [session_lifetime](../session_lifetime/README.md) and PREETS-SESSION-009 say.
+  later; a tab's estimate of the shared clock stays within a bounded error, which the model takes as none; the later
+  session a new sign-in creates stays valid; the tab that logs out is never suspended, while the tab that learns of a
+  logout may be; cross-tab messages between running tabs are delivered, in any order, and wait while a tab is
+  suspended.
+- **Not modeled:** a tab before its page has loaded its scripts, which can show protected content while another tab
+  logs out (the server still refuses its requests); a renewal made by loading a page, which reaches other tabs only
+  once that page's scripts run; hiding on resume, which is best effort for a tab that applies a renewal queued while it
+  was suspended before its confirmation answers (PREETS-SESSION-010 AC9); the activity communication windows and how
+  tabs share them through storage, locks or messages when one of those is missing (PREETS-SESSION-009 AC5); how a tab
+  estimates the shared clock; the numeric synchronization bounds; how the modals look, how they move focus, and their
+  accessibility (PREETS-SESSION-011 AC5, 012 AC5); removing scripts from a page whose view ended, and the back/forward
+  cache (PREETS-SESSION-010 AC8, 012 AC7); behavior without JavaScript, where admission and the session's deadline still
+  refuse every protected request; what a tab presents while the server stays unreachable beyond hiding its content
+  and trying again, which the requirements leave undecided; and which requests renew, which
+  [session_lifetime](../session_lifetime/README.md) and PREETS-SESSION-009 say.
+- **Not covered:** that every sharing tab reflects a renewal made elsewhere, and opens or closes the warning, within
+  the synchronization bound (PREETS-SESSION-010 AC7, 011 AC2, AC3, AC6); that a resumed tab past its deadline hides its
+  content at once outside the AC9 exception, and that a tab shows its content again once the server confirms the
+  session (PREETS-SESSION-010 AC8, 012 AC6); that a new tab joins the existing session (PREETS-SESSION-010 AC1, AC2);
+  that the expiration modal matches the recovery content (PREETS-SESSION-012 AC4); and that Continue reaches the server
+  at once (PREETS-SESSION-009 AC6). These are timing and presentation duties that browser scenarios show; the claims
+  here say what tabs never do, not how soon they act, apart from SPEC-SESSION-048.
