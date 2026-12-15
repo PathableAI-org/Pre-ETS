@@ -141,8 +141,9 @@ Route each decision to its owner:
   supports. It is never a section of a requirement.
 - **Design**: a design claim goes to the formal specs, and a design note to the owning workspace's `AGENTS.md`, in
   the change that makes the design true.
-- **Process, roles, models or tooling**: the owning document under `docs/engineering/`, as the routing table in
-  [AGENTS.md](../AGENTS.md) assigns it.
+- **Process, roles, models or tooling**: the agent-facing owner that the
+  [Where guidance lives](../AGENTS.md#where-guidance-lives) table names for the topic, such as the orchestrate
+  extension for process and roles or the README for tooling.
 
 There is no ADR directory.
 
