@@ -11,7 +11,7 @@ classifications:
 A protected frontend Server Action that encounters an expired session or a missing session record must do all of the
 following:
 
-- return HTTP 401;
+- return HTTP 401, except as AC1 allows for a submission made without page scripts;
 - deny the protected operation;
 - display dedicated unauthenticated recovery content with an explanation and an explicit Login action.
 
@@ -104,7 +104,7 @@ recovery to tell them truthfully why their session ended and whether the work th
    session is no longer available when its cause is unknown, and provides an explicit Login action.
 3. Protected content is not returned or exposed in the expired- or missing-session recovery response. Once the
    recovery content replaces protected content in a page, no protected text from earlier responses remains in that
-   page's document, including framework render data serialized in inline scripts. Values that remain only in the
+   page's document, inline script content included. Values that remain only in the
    page's script memory, which cannot be cleared without loading a new document, are outside this criterion.
 4. The recovery content is exposed programmatically so that assistive technology can present it: its explanation is exposed in the accessibility tree, and the authenticate-again action is exposed as a control with an accessible name. Keyboard users can locate and activate that action with visible focus and appropriate focus movement.
 5. The recovery content says the session expired only when the session remained valid until its idle deadline

@@ -22,7 +22,7 @@ form of the backend's response to such a request remain outside this contract.
 
 A default protection boundary prevents accidental public exposure. The sign-in callback must be reachable before a
 session exists, and sign-in failures must be explainable without authenticated access. Health checks hold no
-protected information, and operators probe a deployment without a session. The content-hashed build output can be
+protected information. The content-hashed build output can be
 public because protected information is only ever rendered on the server, never placed in client bundles. A session's end must take
 effect wherever its requests can reach protected data: if the backend still served a session after the user logged
 out or the session expired, anyone holding what that session carried could read or change a participant's records
@@ -83,16 +83,16 @@ without the right to them.
    to navigation through another page.
 2. Explicitly designated public resources include the OIDC callback, sign-in error page, health checks, logout and the signed-out page, and the dedicated expired/missing-session recovery
    content required by PREETS-SESSION-007. A logout whose session has already ended, or that carries none, ends
-   nothing and shows the signed-out page.
+   nothing and shows the signed-out page. While the session store cannot answer, a logout is answered as
+   PREETS-SESSION-006 AC4 sets.
    These resources and recovery content are available without authentication; this does not require a
    separate recovery page or a particular rendering mechanism. The callback must still validate
    authentication before establishing an authenticated session under PREETS-SESSION-003.
    Static assets needed to display unauthenticated pages may load without a session only if they contain
    no protected information. The framework's content-hashed build output is a public asset class, and protected
    information is never placed in it. Browser and metadata assets (the favicon, icons, the manifest, and the robots and
-   sitemap routes), the image optimizer and every other framework request stay protected until a public page needs
-   one; each is then designated individually, with its own assessment of its content. While the session store cannot
-   answer, a logout is answered as PREETS-SESSION-006 AC4 sets. Every route under the test seam path prefix that PREETS-INFRA-001 blocks at every
+   sitemap routes) and the image optimizer stay protected until a public page needs one; each is then designated
+   individually, with its own assessment of its content. Every route under the test seam path prefix that PREETS-INFRA-001 blocks at every
    production ingress is available without authentication, and a request to such a route does not create an
    application session. These exceptions do not bypass tenant resolution, the non-secret configuration requirement, or production
    ingress blocking under PREETS-TENANT-003, PREETS-SECURITY-001, and PREETS-INFRA-001.
@@ -122,7 +122,9 @@ must demonstrate that routes under the test seam path prefix do not require auth
 without a session does not create one. HTTP/application evidence must also establish unauthenticated callback reachability
 and sign-in error presentation, while failed or rejected callbacks do not establish authenticated access.
 Application/resource-content assessment must demonstrate that publicly accessible assets needed for these
-pages contain no protected information, including the public build output designated on 2026-11-16. No specific authentication-failure response for deferred backend
+pages contain no protected information, including the public build output designated on 2026-11-16; an assessment
+of one build cannot establish this for later builds. HTTP/application evidence must also show that browser and
+metadata assets and the image optimizer that no public page needs are refused without a session. No specific authentication-failure response for deferred backend
 resources is established here.
 Diagnostic configuration safety and production ingress protection require their
 own evidence; unauthenticated application access does not establish either.
