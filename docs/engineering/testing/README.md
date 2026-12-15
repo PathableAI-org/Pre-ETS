@@ -102,8 +102,8 @@ the generated tests mean something. Today property tests cover these modules, th
 
 - in frontend-services: authentication entry (login and callback), tenant alias resolution, the protection proxy and
   session coordination;
-- in the Next app: the browser's session coordination feature (activity classification, the activity window, blocking
-  and clock offset).
+- in the Next app: the browser's session coordination feature (the activity window and how activity is communicated
+  between tabs, known expiration and the warning period).
 
 ## Why tests name the requirement they serve
 
