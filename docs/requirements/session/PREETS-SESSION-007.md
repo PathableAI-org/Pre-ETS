@@ -9,9 +9,9 @@ classifications:
 ## Description
 
 A protected frontend Server Action that encounters an expired session or a missing session record must do all of the
-following:
+following, except as AC1 allows for a submission made without page scripts:
 
-- return HTTP 401, except as AC1 allows for a submission made without page scripts;
+- return HTTP 401;
 - deny the protected operation;
 - display dedicated unauthenticated recovery content with an explanation and an explicit Login action.
 
@@ -97,7 +97,8 @@ recovery to tell them truthfully why their session ended and whether the work th
 1. A protected Server Action encountering an expired session or missing session record returns actual HTTP
    401, does not execute its protected operation, and displays dedicated unauthenticated recovery content
    without automatically initiating OIDC. An HTTP redirect is not required. A submission made without page scripts
-   that is admitted while its session is valid, and whose session expires before the action reads it, may instead
+   that is admitted while its session is valid, with its session's deadline passing before its protected operation
+   would run, may instead
    receive PREETS-SESSION-004's fresh-entry sign-in redirect. Its protected operation still does not run, no protected
    content is returned, and the sign-in it starts requires fresh authentication under PREETS-SESSION-013.
 2. The recovery content is available without authentication, explains expiration when known or that the

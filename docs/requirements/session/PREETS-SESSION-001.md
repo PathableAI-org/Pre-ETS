@@ -91,8 +91,8 @@ without the right to them.
    Static assets needed to display unauthenticated pages may load without a session only if they contain
    no protected information. The framework's content-hashed build output is a public asset class, and protected
    information is never placed in it. Browser and metadata assets (the favicon, icons, the manifest, and the robots and
-   sitemap routes) and the image optimizer stay protected until a public page needs one; each is then designated
-   individually, with its own assessment of its content. Every route under the test seam path prefix that PREETS-INFRA-001 blocks at every
+   sitemap routes) and the image optimizer stay protected unless designated public individually, with its own
+   assessment of its content, when a public page needs one. Every route under the test seam path prefix that PREETS-INFRA-001 blocks at every
    production ingress is available without authentication, and a request to such a route does not create an
    application session. These exceptions do not bypass tenant resolution, the non-secret configuration requirement, or production
    ingress blocking under PREETS-TENANT-003, PREETS-SECURITY-001, and PREETS-INFRA-001.
