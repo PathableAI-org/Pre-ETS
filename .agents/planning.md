@@ -108,12 +108,11 @@ What Pre-ETS adds to the shared issue rules of `to-spec`, `to-tickets`, `to-mile
   are organized.
 - The wording of accepted operations expectations under `docs/operations/`, as [Operations](#operations) organizes
   them.
-- The strategy documents: [multi-tenancy](../docs/multi-tenancy.md), [authentication](../docs/authentication.md),
-  [session state](../docs/session-state.md) and [domain persistence](../docs/domain-persistence.md).
 - The code: module, service, schema and type names in the workspace that owns the concept, found through that
   workspace's `AGENTS.md`.
 
-Requirements own behavior and the strategy documents own design.
+Requirements own behavior. The [formal specs](#specs) own design claims, and each workspace's `AGENTS.md` owns its
+design notes.
 
 Example: "The session requirements use 'session' for the authenticated application session that idles out, but you
 seem to mean one coaching visit with a participant. The on-site requirements call that a service record. Which do you
@@ -121,7 +120,7 @@ mean?"
 
 ## Cross-checks
 
-Check that the requirements, the strategy documents and the code agree. A contradiction with an accepted requirement
+Check that the requirements, the formal specs, the workspace guidance and the code agree. A contradiction with an accepted requirement
 goes to the person as a requirements decision, and code that departs from an accepted contract is a defect for a
 delivery to fix.
 
@@ -140,7 +139,8 @@ Route each decision to its owner:
 - **What operators, on-call or a developer running the system rely on**: a new or changed operations expectation,
   proposed through the `formal-specs` plugin's `write-operations-expectation` skill, which serves the requirements it
   supports. It is never a section of a requirement.
-- **Design of an existing strategy**: that strategy document, in the change that makes the design true.
+- **Design**: a design claim goes to the formal specs, and a design note to the owning workspace's `AGENTS.md`, in
+  the change that makes the design true.
 - **Process, roles, models or tooling**: the owning document under `docs/engineering/`, as the routing table in
   [AGENTS.md](../AGENTS.md) assigns it.
 
@@ -192,8 +192,9 @@ links here.
   - The [requirements guide](../docs/requirements/README.md) applies to expectations as to requirements for
     authority by merge, public-source attribution, verification plans, evidence ownership, and its ban on structural
     validators.
-  - Engineering design says which signal meets an expectation: [Observability](../docs/observability.md) owns the
-    signals and the data classes they may carry.
+  - Engineering design says which signal meets an expectation: the
+    [verification harness](verification-harness.md#telemetry-conventions) owns the telemetry conventions and the
+    data classes a signal may carry, and each signal's own values are in the code comment beside it.
 
 ## Specs
 

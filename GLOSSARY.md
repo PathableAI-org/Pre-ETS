@@ -1,7 +1,7 @@
 # Pre-ETS
 
 Pre-ETS: a multi-tenant application in which job coaches document the services they deliver to participants. This
-glossary defines what the project's domain terms mean; requirements own behavior and the strategy documents own design.
+glossary defines what the project's domain terms mean; requirements own behavior, and the formal specs and workspace guidance own design.
 
 ## Tenants
 

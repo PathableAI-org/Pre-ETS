@@ -35,9 +35,9 @@ fit an example.
 
 ## Coding boundaries
 
-- Follow process ownership in the workspace guides and the strategies in [domain persistence](../domain-persistence.md),
-  [session state](../session-state.md), [authentication](../authentication.md), and
-  [multi-tenancy](../multi-tenancy.md).
+- Follow process ownership in the workspace guides, the
+  [session state and domain persistence line](../../packages/backend/AGENTS.md#session-state-and-domain-persistence), and the
+  [specs](../spec/README.md).
 - Express effectful business operations as Effects with explicit success, typed error, and
   service requirements. Model expected failures with tagged errors; keep defects
   distinct from recoverable failures.
@@ -203,7 +203,7 @@ then verify the API in the installed package. The list is a lookup aid, not adop
 | PubSub, streams, schedules, batching  | `ai-docs/src/01_effect/07_pubsub/`; `ai-docs/src/{03_stream,05_batching,06_schedule}/` | Introduce only for required behavior, not speculative architecture                                               |
 | HTTP clients, REST servers, SQL       | `ai-docs/src/{50_http-client,51_http-server,40_sql}/`                                  | Frontend keeps Next handlers; backend owns REST/domain persistence; follow accepted database/migration choices   |
 
-Do not copy library setup wholesale. The existing [observability setup](../observability.md)
+Do not copy library setup wholesale. The existing observability setup
 starts `@opentelemetry/sdk-node` for global providers and automatic HTTP, Redis,
 and Node runtime instrumentation, then passes the same processors and reader to
 `@effect/opentelemetry/NodeSdk` for the scoped Effect tracer, logger, and metrics
@@ -294,7 +294,7 @@ base hostname alone having no tenant. Production and development can have differ
 known bases without maintaining lists of global suffixes.
 
 That example illustrates bounded design; it does not introduce a base-hostname setting
-or replace the current [tenant contract](../multi-tenancy.md). Keep assumptions explicit
+or replace the current [tenant contract](../spec/tenant_resolution/README.md). Keep assumptions explicit
 and resist speculative validation, abstractions, and edge cases beyond the agreed
 contract, including when reviewing generated code.
 
