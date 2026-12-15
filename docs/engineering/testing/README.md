@@ -145,7 +145,7 @@ persistence; do not imply a frontend test validates backend behavior.
 
 ### Observe telemetry, do not test it
 
-Runtime telemetry is evidence of application behavior. [The verification harness](../verification-harness.md#what-goes-in-telemetry)
+Runtime telemetry is evidence of application behavior. [The verification harness](../verification-harness.md#why-telemetry-follows-verification)
 says which claims need committed telemetry and how a verification agent inspects it for each implementation slice.
 
 Telemetry is observed through that verification agent, manual checks, or temporary
