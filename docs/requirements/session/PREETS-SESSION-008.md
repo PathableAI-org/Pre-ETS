@@ -21,6 +21,9 @@ timeout inclusive. The expiration of a session must be enforced by the server in
 
 A browser cannot grant access after the authoritative deadline.
 
+A session adopts a changed idle timeout when it is next renewed, not when the tenant configuration changes. Tenant
+configuration changes rarely, so the temporary difference between sessions is accepted.
+
 ## Sources
 
 - Source: Maintainer-supplied discovery summary (2026-10-05), “Server-authoritative idle timeout.”

@@ -96,10 +96,16 @@ recovery to tell them truthfully why their session ended and whether the work th
 
 1. A protected Server Action encountering an expired session or missing session record returns actual HTTP
    401, does not execute its protected operation, and displays dedicated unauthenticated recovery content
-   without automatically initiating OIDC. An HTTP redirect is not required.
+   without automatically initiating OIDC. An HTTP redirect is not required. A submission made without page scripts
+   that is admitted while its session is valid, and whose session expires before the action reads it, may instead
+   receive PREETS-SESSION-004's fresh-entry sign-in redirect. Its protected operation still does not run, no protected
+   content is returned, and the sign-in it starts requires fresh authentication under PREETS-SESSION-013.
 2. The recovery content is available without authentication, explains expiration when known or that the
    session is no longer available when its cause is unknown, and provides an explicit Login action.
-3. Protected content is not returned or exposed in the expired- or missing-session recovery response.
+3. Protected content is not returned or exposed in the expired- or missing-session recovery response. Once the
+   recovery content replaces protected content in a page, no protected text from earlier responses remains in that
+   page's document, including framework render data serialized in inline scripts. Values that remain only in the
+   page's script memory, which cannot be cleared without loading a new document, are outside this criterion.
 4. The recovery content is exposed programmatically so that assistive technology can present it: its explanation is exposed in the accessibility tree, and the authenticate-again action is exposed as a control with an accessible name. Keyboard users can locate and activate that action with visible focus and appropriate focus movement.
 5. The recovery content says the session expired only when the session remained valid until its idle deadline
    arrived. A session that any of the following ended before its deadline did not expire, even after its former

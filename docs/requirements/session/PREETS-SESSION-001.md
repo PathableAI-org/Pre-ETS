@@ -21,7 +21,9 @@ form of the backend's response to such a request remain outside this contract.
 ## Rationale
 
 A default protection boundary prevents accidental public exposure. The sign-in callback must be reachable before a
-session exists, and sign-in failures must be explainable without authenticated access. A session's end must take
+session exists, and sign-in failures must be explainable without authenticated access. Health checks hold no
+protected information, and operators probe a deployment without a session. The content-hashed build output can be
+public because protected information is only ever rendered on the server, never placed in client bundles. A session's end must take
 effect wherever its requests can reach protected data: if the backend still served a session after the user logged
 out or the session expired, anyone holding what that session carried could read or change a participant's records
 without the right to them.
@@ -86,7 +88,11 @@ without the right to them.
    separate recovery page or a particular rendering mechanism. The callback must still validate
    authentication before establishing an authenticated session under PREETS-SESSION-003.
    Static assets needed to display unauthenticated pages may load without a session only if they contain
-   no protected information. Every route under the test seam path prefix that PREETS-INFRA-001 blocks at every
+   no protected information. The framework's content-hashed build output is a public asset class, and protected
+   information is never placed in it. Browser and metadata assets (the favicon, icons, the manifest, and the robots and
+   sitemap routes), the image optimizer and every other framework request stay protected until a public page needs
+   one; each is then designated individually, with its own assessment of its content. While the session store cannot
+   answer, a logout is answered as PREETS-SESSION-006 AC4 sets. Every route under the test seam path prefix that PREETS-INFRA-001 blocks at every
    production ingress is available without authentication, and a request to such a route does not create an
    application session. These exceptions do not bypass tenant resolution, the non-secret configuration requirement, or production
    ingress blocking under PREETS-TENANT-003, PREETS-SECURITY-001, and PREETS-INFRA-001.

@@ -23,6 +23,13 @@ unsupported tenant must fail closed.
 
 Existing SSO alone provides weak evidence that the authorized user returned to an unattended workstation.
 
+A `prompt=login` request, a redirect or a new session identifier is not evidence that fresh authentication occurred,
+so none of them can stand in for it, and a provider that cannot supply the evidence is unsupported rather than
+trusted. Freshness does not depend on recognizing a previous expiration, so no record of past expirations needs to be
+kept for it. Sign-in returns only to the tenant's own site so that it cannot be used to send a user to another site.
+A callback from another browser or tenant leaves its sign-in transaction unconsumed so that a replayed or misdirected
+callback never cancels or blocks the user's own sign-in.
+
 ## Sources
 
 - Source: Maintainer-supplied discovery summary (2026-10-05), “Reauthentication after expiration.”

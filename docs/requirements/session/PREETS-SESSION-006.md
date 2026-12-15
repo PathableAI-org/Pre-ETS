@@ -119,9 +119,13 @@ to the previous one, must not sign users out or break a sign-in in progress.
 3. An activity update or expiration enforced by one container is honored by another running the same release; requests
    need not return to the previous container.
 4. While the session store cannot answer for a request's session, a request to a protected resource is
-   answered with HTTP 500. It is not admitted, and a logout does not report success.
+   answered with HTTP 500. It is not admitted, and a logout does not report success. A renewal the session store
+   applied but whose answer was lost may still have renewed the session.
 5. While the session store or the tenant's identity provider cannot answer for a sign-in callback, the
-   callback is answered with HTTP 500 and offers to sign in again; it does not report a successful sign-in.
+   callback is answered with HTTP 500 and offers to sign in again; it does not report a successful sign-in. When the
+   session store applied the new session's write but its answer was lost, that new session is unreachable, because no
+   browser holds its identifier, and it expires at its idle deadline; the valid session the browser carried for that
+   tenant has ended, so the user signs in again.
 6. A session last written on one release, when it was established or renewed, is honored by an adjacent release with
    the same user and tenant, deadline and warning lead, under the adjacent release's own rules for renewal, logout and
    expiration, applied as they would be to a session it wrote itself. The carried deadline stands until a renewal moves
