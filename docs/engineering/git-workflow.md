@@ -59,6 +59,13 @@ keep recurring.
 A merged pull request's claims and evidence are a record of that decision, not a living description of the system. What
 the system does now is the code together with the requirements, specs and operations expectations.
 
+## Why a visual review page
+
+A change that alters what a user sees or how they interact can link a visual review page: screenshots and recordings of
+the changed flow, captured from the head with synthetic data. It lets a person judge whether the change is the product
+they meant without reading code. It is not evidence that the change is correct, so it never gates and never replaces a
+claim or the verifier's report.
+
 ## Why Copilot is advice
 
 Copilot reviews every push to a pull request that is ready for review. Its comments are input to the person's review,
