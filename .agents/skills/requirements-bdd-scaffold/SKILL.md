@@ -28,4 +28,4 @@ feature is complete, including features tagged `@partial`.
 Run discovery and applicable static checks; run runtime BDD only with its documented prerequisites when within
 the requested scope. Report requirement IDs, baseline revision, reused/new bindings, remaining work, and actual
 results. A dry run is discovery evidence only. Do not expand scenarios, implement product behavior, alter
-requirements or runner semantics, regenerate the historical ledger, commit implicitly, or write to GitHub.
+requirements or runner semantics, commit implicitly, or write to GitHub.

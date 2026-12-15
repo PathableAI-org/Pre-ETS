@@ -14,5 +14,5 @@ Check semantic assertions, feature-level `@partial`, continued execution, and se
 verification. Steps and relevant helpers need review, not only Gherkin prose.
 
 The skills may not write features into the retired directory,
-invent requirement IDs, require comprehensive matrices or coverage percentages, or overwrite the historical ledger.
+invent requirement IDs, or require comprehensive matrices or coverage percentages.
 Do not add implicit commits, GitHub writes, product changes, approval promotion, or generated traceability matrices.

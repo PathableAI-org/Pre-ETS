@@ -27,7 +27,7 @@ formatting, and discovery checks; report what they establish and any missing exe
 must ultimately execute and pass; `@partial` is not permission to skip them or leave pending steps.
 
 Summarize requirement IDs, baseline revision, evidence slice, remaining gaps, and actual validation results.
-Do not change requirements, product code, runner behavior, historical specifications, or the migration ledger;
+Do not change requirements, product code or runner behavior;
 do not generate a separate matrix, promote verification, commit implicitly, or write to GitHub.
 
 ## Conventions

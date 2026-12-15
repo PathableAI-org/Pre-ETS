@@ -32,4 +32,4 @@ traceability authority, and
   partial scenarios do not establish feature completeness. Removal does not set register verification or prove execution.
 
 Report actionable defects with requirement IDs, locations, consequences, and bounded corrections. Separate requirement
-gaps and evidence/access limitations. Preserve historical specifications and `features/TRACEABILITY.md`.
+gaps and evidence/access limitations.
