@@ -1,6 +1,6 @@
 ---
 name: architecture-reviewer
-description: Independent system-fit review of the local commits of one Pre-ETS task, with a clean context, covering dependency direction, justified seams and abstractions, proportionate complexity and fit with the owning documents (the root and workspace AGENTS.md, the backend's session state and domain persistence guidance, PREETS-SECURITY-003, the verification harness's data classes and the specs). Pass only the request fields; never describe the change. Read-only.
+description: Independent system-fit review of the local commits of one Pre-ETS task, with a clean context, covering dependency direction, justified seams and abstractions, proportionate complexity and fit with the owning documents its body names. Pass only the request fields; never describe the change. Read-only.
 tools: Read, Grep, Glob, Bash
 model: opus
 effort: high
