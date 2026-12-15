@@ -1,41 +1,56 @@
 # Coding conventions
 
-These rules apply to code in every workspace under `packages/`. Each workspace's `AGENTS.md` adds its own rules, and
-the root [AGENTS.md](../../AGENTS.md) holds the rules every agent follows, including
-[no check suppressions](../../AGENTS.md#no-check-suppressions) and the checks to run
-[before committing](../../AGENTS.md#before-committing).
+This guide is for people. Agents follow the [coding rules](../../AGENTS.md#coding-rules) in the root agent guidance
+and each workspace's `AGENTS.md`. When this guide and those disagree, they win.
 
-## Conventions
+Pre-ETS is written mostly by agents and reviewed by people. The coding conventions exist so that code written in many
+separate sessions still reads as one codebase, and so that the decisions a reader needs are visible in the types and
+the file layout rather than held in someone's head. Most of them are checked by a tool. The few that no tool can check
+are written down in the agent guidance, and the [code reviewer](code-review.md) reads the diff against them.
 
-- Repository layout, separate frontend and backend processes, and shared contracts
-  follow the [README](../../README.md) and the workspace `AGENTS.md` files. Keep implementation in its owning workspace.
-- Strict TypeScript applies to all code, including non-Effect code.
-  `exactOptionalPropertyTypes` is on, so type an optional property you own as
-  `readonly x?: T | undefined` and pass a possibly-undefined value directly. Do not
-  spread `x === undefined ? {} : { x }` or branch to build two object shapes; lint
-  rejects the spread. Use those forms only where a third-party type rejects
-  `undefined`, and say why in a comment.
-- Let TypeScript infer local types. Annotate exported signatures and values whose
-  inferred type would be wrong, not every intermediate `const`.
+## Optional properties
+
+TypeScript's `exactOptionalPropertyTypes` setting makes a property that may be absent different from one that may
+hold `undefined`. With it on, the obvious way to pass a value that might be undefined is rejected, and the usual
+workaround is a conditional spread or a branch that builds two object shapes. Both hide a simple fact, "this value
+might be missing", behind control flow, and both multiply as the value is passed from function to function.
+
+The convention instead types an optional property the repository owns as accepting `undefined`, so a possibly
+undefined value passes straight through. The type then says what the code means, and lint rejects the spread so the
+workaround does not creep back. A third-party type that refuses `undefined` is the one exception, and the code says why
+beside it. The [coding rules](../../AGENTS.md#coding-rules) state the idiom.
+
+## Inferred local types
+
+An annotation on every intermediate value repeats what the compiler already knows, and it can drift: a stale
+annotation widens a type or hides a change that inference would have carried through. Exported signatures are
+different. They are the contract another module relies on, and an annotation there makes a change to that contract a
+visible edit rather than a side effect of changing the body. So local values are inferred, and exports and values
+whose inferred type would be wrong are annotated.
 
 ## Module boundaries
 
-- Modules isolate logic recursively. Use a public entry such as `lib/tenant.ts` with
-  private child modules under `lib/tenant/`, for example `lib/tenant/config.ts`.
-  Only the owning parent imports its children. Sibling modules and external tests
-  use the parent's public interface; they must not import a sibling's children.
-- Re-export child capabilities through the parent only when a current consumer needs
-  them. Follow the same boundary rule when a child decomposes into further modules.
-- Before adding a helper, constant, or type, search the owning workspace and the
-  package that shares it (frontend-services and the Next app share cookies, cache
-  headers, and host handling) for an existing one. Reuse it through its owner's public
-  entry, or move it to the one module that should own it. Do not copy it.
-- Introduce modules and capabilities for actual behavior, not speculative future
-  consumers. A future integration or a synthetic test does not justify an unused
-  provider or service contract. In particular, defer a secrets module/provider
-  contract until there is a real secret to read.
-- Fallow zones do not enforce this ownership rule. The frontend Bulletproof preset
-  allows same-zone imports, and the frontend-services zones do not see a sibling
-  importing another module's child, so such an import can pass Fallow and still
-  violate this rule. Follow this rule, and use the
-  [Fallow workflow](fallow.md) before changing module layout.
+A module is a public entry file that owns a folder of private children. Only the parent imports its children; every
+other module and every external test goes through the parent. The rule applies again inside each child, so the layout
+on disk is the dependency structure.
+
+This gives each module one place where its public surface is decided. A reader learns what a module offers from one
+file, a refactor inside it cannot break a caller that never saw its children, and a test written against the public
+entry keeps passing when the private files are reorganized. A capability is re-exported through the parent only when
+a current consumer needs it, so the public surface grows with real use.
+
+Two further rules keep the module tree small:
+
+- **Search before adding.** Agents working in separate sessions do not see each other's helpers, so the easiest
+  mistake is a second copy of a constant, a cookie name or a host check that already exists. Copies drift apart, and a
+  fix lands in one of them. Searching the owning workspace, and the package that shares code with it, before adding
+  anything keeps one owner for each concept.
+- **No speculative modules.** A provider, service contract or module written for a future integration has no caller
+  to show whether its shape is right, and it costs reading and maintenance until that day, which may never come. A
+  module is built when actual behavior needs it.
+
+Fallow checks import directions between zones, but it does not see this rule: a module that imports a sibling's child
+can pass Fallow. That is why the rule is written in the agent guidance and checked in review rather than left to the
+tool. [Fallow during development](fallow.md#zones-and-the-module-boundary-rule) explains the gap. The
+[module boundaries](../../AGENTS.md#module-boundaries) state the rule, and each workspace's `AGENTS.md` names its own
+public entries and what it must not import.

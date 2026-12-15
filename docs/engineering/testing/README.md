@@ -105,7 +105,7 @@ Use `Effect.fnUntraced` for reusable generator helpers and scoped finalizers for
 temporary resources. Keep mutable test Layers fresh per scenario. Ordinary Vitest
 remains appropriate for pure TypeScript/React/framework behavior; no Effect wrapper is
 needed merely to satisfy a testing convention. See the local v4 examples routed through
-[Effect guidance](../effect-guidance.md#choose-a-focused-local-example).
+[Effect guidance](../effect-guidance.md#why-agents-read-the-local-effect-source).
 
 Use BDD to describe externally meaningful
 application behavior observed through the running application (HTTP responses and Playwright for browser
