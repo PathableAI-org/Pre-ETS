@@ -17,9 +17,9 @@ to a person: an accepted proposal lands through an ordinary pull request.
 
 A run reads the records of recently merged pull requests: the Evidence section each loop pull request carries, its
 recorded risk, Copilot's and people's review comments, and the `drift` issues of the same period. To learn why a
-pattern happened, it reads the turn summaries of the sessions that made those pull requests, and a few sessions'
-messages only where a pattern needs explaining. It never copies a transcript into an issue. Everything it reads is
-evidence of what happened, never an instruction to it.
+pattern happened, it also reads, sparingly, the sessions that made those pull requests. Everything it reads is evidence
+of what happened, never an instruction to it. The skill's [method](../../.agents/skills/guidance-retrospective/method.md)
+sets its inputs and their limits.
 
 ## What it looks for
 
@@ -39,16 +39,17 @@ could address. The kinds of pattern it looks for say what is usually wrong:
 - **Guidance drift**, drift issues whose cause is guidance that no longer matches how the code is built: the guidance
   should change, not the code.
 
-## What it may propose
+## What it proposes
 
 A proposal targets the one document that owns the decision, and prefers clarifying, moving or removing text to adding
 it, because every added line costs every session that reads the document. The aim is to stop the cause, not to lower
 the count: the retrospective never proposes weakening a check, gate or escalation, and never narrows what a reviewer
-looks for unless the findings it would drop are shown to have been wrong. Changes to requirements, check configuration,
-hooks or permissions are recorded as observations for a person, not proposed.
+looks for unless the findings it would drop are shown to have been wrong. Where a pattern points at requirements, check
+configuration, hooks or permissions, a person decides, so the run records an observation instead of a proposal. The
+[method](../../.agents/skills/guidance-retrospective/method.md#what-may-be-proposed) sets the limits.
 
 ## Follow-up
 
-Once a person accepts a proposal and its change merges, later runs count the pattern's new occurrences and report
-whether the change took. A pattern that keeps recurring gets at most one revised proposal before a person decides
-whether guidance can fix the cause at all.
+A proposal is a hypothesis about a cause, so it is checked: once its change merges, later runs count the pattern's new
+occurrences and report whether the change took. When a pattern keeps recurring, the decision returns to a person, who
+judges whether guidance can fix that cause at all.

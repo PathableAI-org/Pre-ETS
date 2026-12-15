@@ -51,13 +51,16 @@ repository agents in [`.claude/agents/`](../../.claude/agents/). [Code review](c
 reviewer, and [the verification harness](verification-harness.md) explains the verifier.
 
 The lead spends its more expensive model on judgment: making a task clear, then delegating it. Smaller models do well
-on work whose scope is clear, so the implementer starts on one at low effort and steps up only when a round shows it
-did too little. Reviewers never step up: a review that does too little passes what it should have flagged, and no failed round ever shows it.
+on work whose scope is clear, so the implementer starts on a cheaper setting and is raised only when a round shows it
+did too little. Reviewers are not raised that way: a review that does too little passes what it should have flagged,
+and no failed round ever shows it, so they start on a strong setting. The skill's
+[models and effort](../../.agents/skills/orchestrate/models-and-effort.md) sets each role's model and effort.
 
 ## Rounds
 
 All of this happens on local commits. A round builds, checks, reviews and answers; the next round reviews only what the
-answers changed. The lead answers every finding, with a fix or a written reason, and the pull request records each one.
+answers changed. The lead answers every finding, with a fix or a written reason, and the pull request records each one,
+as the skill's [Round](../../.agents/skills/orchestrate/SKILL.md#round) sets.
 Only when every review is clean does the lead push, so a person never reviews a head the reviewers have not seen. The
 verifier, which observes a running head, starts only once static review has settled, so it observes a head that is not
 about to change.

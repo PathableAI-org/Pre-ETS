@@ -62,6 +62,6 @@ the system does now is the code together with the requirements, specs and operat
 ## Why Copilot is advice
 
 Copilot reviews every push to a pull request that is ready for review. Its comments are input to the person's review,
-not a gate: each is answered as accepted, rejected with a reason, or waiting on a person's decision, and none is applied
-automatically. Copilot reviews cost credits that free runner minutes do not cover, which is why a pull request is
-marked draft during a series of intermediate pushes and ready again once.
+not a gate, because a person's approval is what says the change is the one they wanted. Each review also costs
+credits that free runner minutes do not cover, so intermediate pushes avoid triggering one. The skill's
+[Review](../../.agents/skills/orchestrate/SKILL.md#review) says how the lead answers Copilot.

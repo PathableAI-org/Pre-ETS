@@ -30,9 +30,10 @@ A finding is verified and concrete, so the lead can answer it without re-derivin
 
 ## Rounds
 
-A repeat round reviews only what changed, and the lead answers every finding. A reviewer never steps up to a stronger
-setting after a round: a review that does too little passes what it should have flagged, so its setting is fixed high
-from the start.
+A repeat round reviews only what changed, and the lead answers every finding, as the skill's
+[Round](../../.agents/skills/orchestrate/SKILL.md#round) sets. A reviewer's setting is not raised after a round: a review
+that does too little passes what it should have flagged and no failed round shows it, so the reviewer starts on a strong
+setting instead ([which roles step up](../../.agents/skills/orchestrate/models-and-effort.md#which-roles-step-up)).
 
 ## Escalation
 
@@ -41,6 +42,7 @@ it up instead of settling it in the round. The cases are in [Agent rules](../../
 
 ## Why a different model
 
-The reviewer runs on a stronger model than the implementer, so its blind spots are less correlated with the code's
+The reviewer runs on a stronger model than the implementer, as
+[models and effort](../../.agents/skills/orchestrate/models-and-effort.md) sets, so its blind spots are less correlated with the code's
 author. Its independence also comes from its clean context and its fixed request fields: it never sees the lead's
 description of the change or another reviewer's findings.
