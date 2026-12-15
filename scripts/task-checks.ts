@@ -113,5 +113,11 @@ export { pathsNeedingApproval } from "./task-checks/approval.ts"
 export { changedPaths, markdownFiles, readTree, treeChanges } from "./task-checks/changes.ts"
 export { checkLinks } from "./task-checks/links.ts"
 export { formatReport, passed, runStaged, shellOutcomeAsync } from "./task-checks/run.ts"
-export { linkCheckName, type PackageInfo, selectChecks, type StandingCheck } from "./task-checks/selection.ts"
+export {
+  guideLinkCheckName,
+  linkCheckName,
+  type PackageInfo,
+  selectChecks,
+  type StandingCheck
+} from "./task-checks/selection.ts"
 export { chainsOf, type StagedCheck } from "./task-checks/stages.ts"

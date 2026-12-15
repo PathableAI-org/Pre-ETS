@@ -25,7 +25,7 @@
     "head": "head",
     "files": [
       {
-        "path": "docs/engineering/x.md",
+        "path": "docs/operations/x.md",
         "status": "M",
         "addedLines": []
       }

@@ -11,6 +11,7 @@ import {
   checkLinks,
   checkTask,
   formatReport,
+  guideLinkCheckName,
   linkCheckName,
   markdownFiles,
   type PackageInfo,
@@ -45,7 +46,8 @@ const always = [
   "pnpm format:check",
   "pnpm check:unused",
   "pnpm check:health",
-  "pnpm check:changes"
+  "pnpm check:changes",
+  guideLinkCheckName
 ]
 
 void describe("check selection", () => {
@@ -617,6 +619,7 @@ void describe("staged run", () => {
     const expected: Readonly<Record<string, number>> = {
       [dprintName]: 1,
       "echo extra": 3,
+      [guideLinkCheckName]: 1,
       [linkCheckName]: 1,
       "pnpm --filter @x/domain run test": 3,
       "pnpm --filter @x/frontend run test:integration": 3,
@@ -639,9 +642,9 @@ void describe("staged run", () => {
       chainsOf(staged.filter((item) => item.stage === stage)).map((chain) => chain.map((item) => item.check.name))
     assert.deepEqual(chains(2), [["pnpm build", "pnpm check:unused", "pnpm check:health", "pnpm check:changes"]])
     const one = chains(1)
-    assert.equal(one.length, 4)
+    assert.equal(one.length, 5)
     assert.ok(one.some((chain) => chain.join() === "pnpm typecheck,pnpm lint"))
-    for (const alone of ["pnpm format:check", dprintName, linkCheckName]) {
+    for (const alone of ["pnpm format:check", dprintName, linkCheckName, guideLinkCheckName]) {
       assert.ok(one.some((chain) => chain.length === 1 && chain[0] === alone))
     }
     assert.equal(chains(3).length, 1)
@@ -652,7 +655,7 @@ void describe("staged run", () => {
     const ran: string[] = []
     const staged = stagedFrom(specs, (name) => fake(name, ran, name === "pnpm lint" ? 1 : 0))
     const run = await withDirectoryResult((dir) => runStaged(staged, dir))
-    assert.deepEqual([...ran].sort(), ["pnpm format:check", "pnpm lint", "pnpm typecheck"])
+    assert.deepEqual([...ran].sort(), [guideLinkCheckName, "pnpm format:check", "pnpm lint", "pnpm typecheck"])
     assert.deepEqual(run.notRun.map((entry) => entry.name), [
       "pnpm build",
       "pnpm check:unused",

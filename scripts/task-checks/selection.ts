@@ -1,7 +1,7 @@
 /**
  * Chooses the checks a change needs from its changed paths. Pure: it reads nothing from disk or Git.
  *
- * Always: `pnpm typecheck`, `build`, `lint`, `format:check`, `check:unused`, `check:health` and `check:changes`. When
+ * Always: `pnpm typecheck`, `build`, `lint`, `format:check`, `check:unused`, `check:health` and `check:changes`, and the in-process guide link check (nothing outside `docs/engineering/` links into it). When
  * a changed file under `.agents/` or `.claude/` still exists: `dprint check` of those files. When a path under
  * `scripts/` or `tests/tooling/` changed: `pnpm test:tooling`. For each changed `packages/<dir>/`: its `test`,
  * `test:unit` and `test:integration` scripts, in that order, through `pnpm --filter`. When a `.md` path changed: the
@@ -17,14 +17,18 @@
  */
 import { exclusive, type StageNumber } from "./stages.ts"
 
-/** A check to run: a shell command, or the in-process link check when `command` is undefined. */
+/** A check to run: a shell command, or an in-process check (`inProcess`) when `command` is undefined. */
 export interface CheckSpec {
   readonly command: string | undefined
+  /** Which in-process check runs when `command` is undefined. */
+  readonly inProcess: InProcessCheck | undefined
   /** The outputs the check writes or reads; checks of a stage sharing a key do not run together. */
   readonly keys: readonly string[]
   readonly name: string
   readonly stage: StageNumber
 }
+
+export type InProcessCheck = "guide-links" | "links"
 
 export interface NotRun {
   readonly name: string
@@ -62,6 +66,8 @@ export interface StandingCheck {
 
 export const linkCheckName = "links: changed Markdown and the files linking to it"
 
+export const guideLinkCheckName = "guide links: nothing outside docs/engineering/ links into it"
+
 const packageBuild = "package-build"
 const fallowCache = "fallow-cache"
 
@@ -80,6 +86,7 @@ const underAny = (paths: readonly string[], prefixes: readonly string[]): boolea
 
 const shellCheck = (command: string, stage: StageNumber, keys: readonly string[]): CheckSpec => ({
   command,
+  inProcess: undefined,
   keys,
   name: command,
   stage
@@ -134,6 +141,10 @@ export const selectChecks = (input: SelectionInput): Selection => {
       checks: (input.standing ?? standingChecks).map(({ command, keys, stage }) => shellCheck(command, stage, keys)),
       notRun: []
     },
+    {
+      checks: [{ command: undefined, inProcess: "guide-links", keys: [], name: guideLinkCheckName, stage: 1 }],
+      notRun: []
+    },
     conditional(format.length > 0, format, dprintNotRun),
     conditional(
       underAny(input.changed, ["scripts/", "tests/tooling/"]),
@@ -143,7 +154,7 @@ export const selectChecks = (input: SelectionInput): Selection => {
     conditional(modules.length > 0, modules, modulesNotRun),
     conditional(
       input.changed.some((path) => path.endsWith(".md")),
-      [{ command: undefined, keys: [], name: linkCheckName, stage: 1 }],
+      [{ command: undefined, inProcess: "links", keys: [], name: linkCheckName, stage: 1 }],
       linksNotRun
     ),
     { checks: input.extras.map((command) => shellCheck(command, 3, [exclusive])), notRun: [] }

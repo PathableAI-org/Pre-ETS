@@ -5,6 +5,7 @@ import { join } from "node:path"
 import type { CheckSpec } from "./selection.ts"
 import type { StagedCheck } from "./stages.ts"
 
+import { checkGuideLinks } from "./guide-links.ts"
 import { checkLinks } from "./links.ts"
 import { type Check, shellOutcomeAsync } from "./run.ts"
 
@@ -31,17 +32,27 @@ const linkOutcome = (
   }
 }
 
-/** Shell checks run their command in `cwd`; the check without a command is the in-process link check. */
+const guideLinkOutcome = (cwd: string): ReturnType<Check["run"]> => {
+  const hits = checkGuideLinks(cwd)
+  return { code: hits.length === 0 ? 0 : 1, output: hits.map((line) => `${line}\n`).join("") }
+}
+
+/** Shell checks run their command in `cwd`; a check without a command is an in-process one. */
 export const buildChecks = (
   cwd: string,
   specs: readonly CheckSpec[],
   changed: readonly string[],
   markdown: readonly string[]
 ): readonly StagedCheck[] =>
-  specs.map(({ command, keys, name, stage }) => ({
+  specs.map(({ command, inProcess, keys, name, stage }) => ({
     check: {
       name,
-      run: () => command === undefined ? linkOutcome(cwd, changed, markdown) : shellOutcomeAsync(cwd, command)
+      run: () =>
+        command !== undefined
+          ? shellOutcomeAsync(cwd, command)
+          : inProcess === "guide-links"
+          ? guideLinkOutcome(cwd)
+          : linkOutcome(cwd, changed, markdown)
     },
     keys,
     stage
