@@ -97,9 +97,8 @@ recovery to tell them truthfully why their session ended and whether the work th
 1. A protected Server Action encountering an expired session or missing session record returns actual HTTP
    401, does not execute its protected operation, and displays dedicated unauthenticated recovery content
    without automatically initiating OIDC. An HTTP redirect is not required. A submission made without page scripts
-   that is admitted while its session is valid, with its session's deadline passing before its protected operation
-   would run, may instead
-   receive PREETS-SESSION-004's fresh-entry sign-in redirect. Its protected operation still does not run, no protected
+   that is admitted while its session is valid, and whose session's deadline passes before the action checks the
+   session, may instead receive PREETS-SESSION-004's fresh-entry sign-in redirect. Its protected operation still does not run, no protected
    content is returned, and the sign-in it starts requires fresh authentication under PREETS-SESSION-013.
 2. The recovery content is available without authentication, explains expiration when known or that the
    session is no longer available when its cause is unknown, and provides an explicit Login action.
@@ -136,10 +135,10 @@ content from being returned or exposed.
 Application/HTTP evidence must establish actual HTTP 401 for protected Server Actions with expired sessions
 or missing records, denial of their protected operations, and absence of protected content. Include expiry
 between browser interaction and server receipt and disabled/delayed browser timers. Observing recovery content
-alone does not establish the action’s status or absence of protected side effects. Accepted limitation (2026-11-16
-decision): for a submission made without page scripts, expiry in the instant between the protection gate and the
-action may yield the fresh-entry redirect instead of HTTP 401; evidence must still show that no protected operation
-runs.
+alone does not establish the action’s status or absence of protected side effects. For a submission made without page scripts
+that is admitted while its session is valid and whose deadline passes before the action checks the session, AC1
+permits the fresh-entry redirect instead of HTTP 401; evidence must still show that no protected operation runs and no
+protected content is returned on that path.
 
 Browser Gherkin establishes that the denied action displays unauthenticated recovery content, explains known
 expiration or an unavailable session without inventing its cause, and offers explicit Login without automatic
