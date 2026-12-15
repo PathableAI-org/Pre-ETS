@@ -61,10 +61,10 @@ the system does now is the code together with the requirements, specs and operat
 
 ## Why a visual review page
 
-A change that alters what a user sees or how they interact can link a visual review page: screenshots and recordings of
-the changed flow, captured from the head with synthetic data. It lets a person judge whether the change is the product
-they meant without reading code. It is not evidence that the change is correct, so it never gates and never replaces a
-claim or the verifier's report.
+A change that alters what a user sees or how they interact links a visual review page from its pull request, as the
+[change template](../../.github/PULL_REQUEST_TEMPLATE/change.md) asks: screenshots and recordings of the changed flow.
+It lets a person judge whether the change is the product they meant without reading code. It is not evidence that the
+change is correct, which is why it never gates a merge and never stands in for a claim or the verifier's report.
 
 ## Why Copilot is advice
 
