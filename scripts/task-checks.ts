@@ -11,7 +11,7 @@ import { join, resolve } from "node:path"
 
 import { mergeBase, resolveSha } from "./git-access.ts"
 import { pathsNeedingApproval } from "./task-checks/approval.ts"
-import { changedPaths, markdownFiles, readPackages, readTree, treeChanges } from "./task-checks/changes.ts"
+import { changedPaths, readPackages, readTree, repositoryFiles, treeChanges } from "./task-checks/changes.ts"
 import {
   commitTree,
   definitionFingerprint,
@@ -88,7 +88,7 @@ export const checkTask = async (
   })
   const before = readTree(cwd)
   const treeBefore = record === undefined ? workingTree(cwd) : undefined
-  const staged = buildChecks(cwd, selection.checks, changed, markdownFiles(cwd))
+  const staged = buildChecks(cwd, selection.checks, changed, repositoryFiles(cwd))
   const run = await runStaged(staged, outputDirectory(out))
   const ran = selection.checks.map((spec) => spec.name)
   const report = {

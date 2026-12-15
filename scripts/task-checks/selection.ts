@@ -17,18 +17,20 @@
  */
 import { exclusive, type StageNumber } from "./stages.ts"
 
-/** A check to run: a shell command, or an in-process check (`inProcess`) when `command` is undefined. */
+/** What a check runs: a shell command, or one of the in-process checks. */
+export type CheckRun =
+  | { readonly command: string; readonly kind: "shell" }
+  | { readonly kind: "guide-links" }
+  | { readonly kind: "links" }
+
+/** A check to run. */
 export interface CheckSpec {
-  readonly command: string | undefined
-  /** Which in-process check runs when `command` is undefined. */
-  readonly inProcess: InProcessCheck | undefined
   /** The outputs the check writes or reads; checks of a stage sharing a key do not run together. */
   readonly keys: readonly string[]
   readonly name: string
+  readonly run: CheckRun
   readonly stage: StageNumber
 }
-
-export type InProcessCheck = "guide-links" | "links"
 
 export interface NotRun {
   readonly name: string
@@ -85,10 +87,9 @@ const underAny = (paths: readonly string[], prefixes: readonly string[]): boolea
   paths.some((path) => prefixes.some((prefix) => path.startsWith(prefix)))
 
 const shellCheck = (command: string, stage: StageNumber, keys: readonly string[]): CheckSpec => ({
-  command,
-  inProcess: undefined,
   keys,
   name: command,
+  run: { command, kind: "shell" },
   stage
 })
 
@@ -142,7 +143,7 @@ export const selectChecks = (input: SelectionInput): Selection => {
       notRun: []
     },
     {
-      checks: [{ command: undefined, inProcess: "guide-links", keys: [], name: guideLinkCheckName, stage: 1 }],
+      checks: [{ keys: [], name: guideLinkCheckName, run: { kind: "guide-links" }, stage: 1 }],
       notRun: []
     },
     conditional(format.length > 0, format, dprintNotRun),
@@ -154,7 +155,7 @@ export const selectChecks = (input: SelectionInput): Selection => {
     conditional(modules.length > 0, modules, modulesNotRun),
     conditional(
       input.changed.some((path) => path.endsWith(".md")),
-      [{ command: undefined, inProcess: "links", keys: [], name: linkCheckName, stage: 1 }],
+      [{ keys: [], name: linkCheckName, run: { kind: "links" }, stage: 1 }],
       linksNotRun
     ),
     { checks: input.extras.map((command) => shellCheck(command, 3, [exclusive])), notRun: [] }

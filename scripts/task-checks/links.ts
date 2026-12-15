@@ -11,12 +11,12 @@ export interface LinkCheckInput {
   readonly markdown: readonly string[]
 }
 
-type AnchorCache = Map<string, ReadonlySet<string>>
-
-interface Resolved {
+export interface Resolved {
   readonly anchor: string | undefined
   readonly path: string
 }
+
+type AnchorCache = Map<string, ReadonlySet<string>>
 
 const external = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i
 
@@ -29,7 +29,7 @@ const decode = (text: string): string => {
 }
 
 /** The repository path and anchor a link points at, or undefined for an external link. */
-const resolveTarget = (file: string, target: string): Resolved | undefined => {
+export const resolveTarget = (file: string, target: string): Resolved | undefined => {
   if (external.test(target)) return undefined
   const [beforeAnchor = "", anchor] = target.split("#", 2)
   const pathPart = decode(beforeAnchor.split("?", 1)[0] ?? "")

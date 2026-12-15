@@ -32,27 +32,31 @@ const linkOutcome = (
   }
 }
 
-const guideLinkOutcome = (cwd: string): ReturnType<Check["run"]> => {
-  const hits = checkGuideLinks(cwd)
+const guideLinkOutcome = (cwd: string, files: readonly string[]): ReturnType<Check["run"]> => {
+  const hits = checkGuideLinks(cwd, files)
   return { code: hits.length === 0 ? 0 : 1, output: hits.map((line) => `${line}\n`).join("") }
 }
 
-/** Shell checks run their command in `cwd`; a check without a command is an in-process one. */
+/** Runs each check as its `run.kind` says: a shell command in `cwd`, or an in-process check. */
 export const buildChecks = (
   cwd: string,
   specs: readonly CheckSpec[],
   changed: readonly string[],
-  markdown: readonly string[]
+  files: readonly string[]
 ): readonly StagedCheck[] =>
-  specs.map(({ command, inProcess, keys, name, stage }) => ({
+  specs.map(({ keys, name, run, stage }) => ({
     check: {
       name,
-      run: () =>
-        command !== undefined
-          ? shellOutcomeAsync(cwd, command)
-          : inProcess === "guide-links"
-          ? guideLinkOutcome(cwd)
-          : linkOutcome(cwd, changed, markdown)
+      run: () => {
+        switch (run.kind) {
+          case "guide-links":
+            return guideLinkOutcome(cwd, files)
+          case "links":
+            return linkOutcome(cwd, changed, files.filter((path) => path.endsWith(".md")))
+          case "shell":
+            return shellOutcomeAsync(cwd, run.command)
+        }
+      }
     },
     keys,
     stage

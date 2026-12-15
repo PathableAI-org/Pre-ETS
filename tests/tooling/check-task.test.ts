@@ -81,7 +81,10 @@ void describe("check selection", () => {
       extras: [],
       packages
     })
-    assert.equal(selection.checks[always.length]?.command, "pnpm exec dprint check --allow-no-files '.agents/a.md'")
+    assert.deepEqual(selection.checks[always.length]?.run, {
+      command: "pnpm exec dprint check --allow-no-files '.agents/a.md'",
+      kind: "shell"
+    })
   })
 
   void it("runs extra commands last, in order", () => {
