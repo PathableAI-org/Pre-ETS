@@ -1,116 +1,44 @@
 # Verification harness
 
-This guide describes how a task's claims decide what runtime telemetry the product emits. It also describes how the
-`verifier` subagent uses that telemetry to check a task's head. The rules the agents
-follow while observing a head, from the evidence channels to the verifier's reply, are in the agent-only
-[`.agents/verification-harness.md`](../../.agents/verification-harness.md); this guide explains them for people. [Orchestration](orchestration.md) owns when the verifier runs and
-the round. [Git and pull request workflow](git-workflow.md#risk) owns risk and [branches](git-workflow.md#branches). [Testing as evidence](testing/README.md)
-owns how evidence is chosen and judged. The [agent harness](../../.agents/verification-harness.md#telemetry-conventions) owns the telemetry conventions.
+This guide is for people. Agents follow the agent harness, [`.agents/verification-harness.md`](../../.agents/verification-harness.md),
+and the verifier's [addendum](../../.agents/roles/verifier.md). When this guide and those disagree, they win.
 
-A harness here means the instrumentation, fixtures, and procedures that let an agent see what the running
-application did. Telemetry is designed in for verification rather than added afterwards.
+A harness here means the instrumentation, fixtures and procedures that let an agent see what the running application
+did. The verifier is a subagent that drives a running instance of a task's head and checks each of the task's claims
+against what it observes. This guide explains two choices behind it: why telemetry follows verification, and why
+verification scales with risk. The evidence channels, the environment, the telemetry conventions, the allowed data
+classes and the verifier's reply are facts of the agent harness.
 
-## Telemetry follows verification
+## Why telemetry follows verification
 
-A task's telemetry contract rows come from its approved [claims](#claims): for each telemetry-channel observation,
-the span, log, or metric, its attributes, and the verifier's query. The code adds the instrumentation itself.
+Telemetry is designed in for verification rather than added afterwards. A task's claims come first: each says what one
+observation of the running application will show, such as the authoritative deadline before and after a session is
+extended. When the only channel that can see that fact is the application's own telemetry, the task's plan names the
+span, log or metric that carries it, and the code adds that instrumentation as product code in the same change.
 
-A claim names facts, not spans. "The authoritative deadline before and after Continue" is an observation.
-"`SessionService.refreshForTenant` sets `preets.session.deadline_ms`" is a telemetry contract row.
+Starting from the claim keeps telemetry honest in three ways:
 
-Evidence channels are server telemetry, browser telemetry, browser interaction, assistive technology, module tests,
-requirements BDD and commands, each defined in the agent harness's
-[Evidence channels](../../.agents/verification-harness.md#evidence-channels). The command channel is the one for what
-tooling does: it needs no services, app, tenant or credentials.
+- **It exists for a reason.** Each signal answers a question someone needed answered, so the product does not collect
+  facts nobody reads.
+- **It names facts, not implementation.** A claim speaks of an outcome or a decision, not of a function or attribute
+  name, so it stays true when the code is refactored.
+- **It stays safe.** Some facts may never be emitted, because of the data they would carry. Deciding the signal while
+  planning the claim means the plan says how such a fact is verified instead, before any code could leak it.
 
-Pick the channel that can actually observe the fact. Telemetry does not replace browser interaction for what a
-person perceives, and it does not replace module tests for durable regressions.
+Telemetry is not the only channel. What a person perceives is observed in the browser, durable regressions are caught
+by module tests, and what tooling does is observed by running its commands. The verifier uses the channel that can
+actually see the fact, and durable tests never assert on telemetry: observing it is the verifier's job.
 
-### What goes in telemetry
+## Why verification scales with risk
 
-When a claim's approved evidence channel is server or browser telemetry, the telemetry contract
-puts the runtime fact it needs in a span, log, or metric. Facts observed through browser interaction, assistive
-technology, module tests, or requirements BDD need no committed telemetry. Typical facts are an operation's outcome,
-the decision a policy made, a deadline or policy value, which tenant alias was bound, and the causal order of
-operations in one journey.
+A verifier that drives a running head is the most expensive evidence the loop produces, and the most convincing.
+Spending it on every change would slow down changes that a revert can undo, while skipping it would let a one-way or
+widely felt mistake merge on static review alone. So the task's risk decides: a change that cannot be reverted, that
+reaches every user or tenant, that touches personal or health data, or that serves a security or regulatory
+requirement carries numbered claims the verifier must establish on the head it approves. A change with behavior but
+lower risk is covered by the checks, the reviewers and, for a feature or a tooling change, a procedure an agent runs.
+A change with no behavior needs only the checks. The orchestrate skill's
+[risk reference](../../.agents/skills/orchestrate/risk.md) sets where each line falls.
 
-A fact that falls in a forbidden data class in the [agent harness](../../.agents/verification-harness.md#data-classes)
-is never emitted. The telemetry contract says how that fact is verified instead.
-
-Instrumentation named in an approved telemetry contract is product code. Commit it with the slice that implements
-the behavior. Durable tests still do not assert spans, logs, or attributes. The verifier observes them.
-
-## Verification by risk
-
-The [risk matrix](git-workflow.md#risk) scales what verification needs, and
-[Required reviewers](git-workflow.md#required-reviewers) says when the verifier runs. The row sets the minimum.
-
-| Risk                                 | Claims                                                                                                                                                                                                                                | Verifier                                                                                                                                                                                                                                                                                                            |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Loop task that requires the verifier | The task's [approved claims](#claims): numbered claims, each with its observation and channel, one per irreversible change, and the manual procedure for a feature or for tooling that adds or changes what a command or script does. | One reply on the verified head, through [the verification loop](#the-verification-loop), at the time [One round](orchestration.md#one-round) sets. Every claim must be `established` (or covered by an approved limitation: see below) and every approved telemetry row `present`, with no forbidden data observed. |
-| No behavior                          | None                                                                                                                                                                                                                                  | None. Normal CI and the checks the pull request names.                                                                                                                                                                                                                                                              |
-
-Loop tasks that do not require the verifier use the check step and the other reviewers only, and need no claims beyond the
-manual procedure for a feature. Tooling that adds or changes what a command or script does is behavior and needs that
-procedure, whose steps are commands observed through the Command channel; a checker runs it and no verifier is needed.
-A refactor of tooling that changes no command's behavior needs none.
-
-For a task that carries [approved items](../../.agents/skills/orchestrate/task-file.md#task-properties), the approved claims and the manual
-procedure are the parts and sections assigned to that task. A `not established` or `blocked` result passes only with a
-limitation already approved for that claim on that task; every other claim must be `established`.
-[Required reviewers](git-workflow.md#required-reviewers) describes when the verifier runs.
-
-## Claims
-
-A claim is a statement about the running application that one observation can establish or violate. Claims are numbered
-`V-001`, `V-002`, and so on. Each has:
-
-- the **observation** that distinguishes the claim from its violation
-- the **evidence channel** from [Telemetry follows verification](#telemetry-follows-verification)
-
-Every irreversible change gets one more claim, for example a migration run against seeded data and checked, or an
-exporter observed sending only allowed attributes. A feature, and tooling that adds or changes what a command or script does, also has a manual procedure: the steps and expected
-observations an agent can execute. An ID keeps its
-claim once a reply uses it; a new claim takes the next number.
-
-The lead drafts the claims from the task's acceptance criteria, and the person approves them once, before
-implementation. The approved claims are recorded in the [task file](../../.agents/skills/orchestrate/task-file.md), which the pull request
-body carries after push. [The orchestrate skill's Claims](../../.agents/skills/orchestrate/task-file.md#claims) owns when a task needs them.
-
-## The verification loop
-
-The lead runs one instance of the committed head, on the shared local observability stack and in host mode, so the
-verifier and the UX reviewer each observe it as their own synthetic tenant and user. The verifier drives each claim's
-steps with its own trace context, so it can tell its evidence from other traffic, queries the telemetry, and replies
-with one result per claim; a claim that a passed check in its check report already shows is cited from that report
-instead. [One round](orchestration.md#one-round) says when it runs and what its reply gates. Each result is `established`, `violated`,
-`not established` or `blocked`. A visual claim also gets a private screenshots page, checked for forbidden data first.
-The settings and rules are in the agent harness:
-
-### Environment
-
-[Environment](../../.agents/verification-harness.md#environment): the instance's settings, tenants, users and ports.
-
-### Observation
-
-[Observation](../../.agents/verification-harness.md#observation): how the verifier attributes and queries evidence.
-
-### Reply
-
-[Reply](../../.agents/verification-harness.md#reply): the results and what the reply carries.
-
-### Screenshots
-
-[Screenshots](../../.agents/verification-harness.md#screenshots): the forbidden-data check before publishing.
-
-## Requirements BDD runs
-
-The full requirements suite spends over half an hour waiting in real time for session deadlines, so the loop runs only
-the scenarios that bear on the task, and the full suite runs nightly on `main`. Who runs which scenarios, and when, is
-in the agent harness's [Requirements BDD runs](../../.agents/verification-harness.md#requirements-bdd-runs).
-
-## Known limits
-
-The harness cannot yet observe everything; claims that need a real tenant login, the absence of browser telemetry and
-assistive-technology announcements are among its limits, listed in the agent harness's
-[Known limits](../../.agents/verification-harness.md#known-limits).
+The claims are agreed with the person before anything is built, so "verified" means verified against what the person
+asked for, not against what the code happened to do.
