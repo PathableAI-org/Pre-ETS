@@ -34,8 +34,8 @@ A zone is a set of files with a list of the zones they may import. The zones mak
 so a change that breaks it fails a check instead of waiting for a reviewer to notice.
 
 - **The Next app** uses Fallow's Bulletproof preset, which sorts the code into app routes, features, server code and
-  shared code, and lets dependencies point only from the app towards shared code. Its zones for shared UI and server
-  code stay configured while those folders are deliberately empty, so they are ready when real code arrives. The
+  shared code, and lets dependencies point only from the app towards shared code. Its server zone stays configured while
+  that folder is deliberately empty, so it is ready when a real server module arrives. The
   [frontend guidance](../../packages/frontend/AGENTS.md) owns the feature layout.
 - **frontend-services** uses its own layered zones rather than a preset, because its shape is not a web app's: a host
   adapter for Next calls the runtime, the runtime calls the services, and the services read only their settings and a
@@ -69,10 +69,6 @@ a Schema replaces a chain of type checks; a lookup object or a switch on a liter
 conditions; one boolean expression replaces a list of equal comparisons. A helper is worth extracting when it names a
 reusable idea or has a second caller. The root agent guidance's
 [Complexity and Fallow](../../AGENTS.md#complexity-and-fallow) states the rule.
-
-CI and check tooling under `scripts/` is the one place where the CRAP score is off. That tooling is verified once and
-recorded in its pull request rather than given durable tests, so a score that weighs complexity against coverage would
-fail it for having no tests at all. The other ceilings still apply there.
 
 ## How to read a finding
 

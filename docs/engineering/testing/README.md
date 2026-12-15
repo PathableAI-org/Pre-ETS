@@ -104,8 +104,8 @@ runner own execution and scope instead of wrapping it in `runPromise`/async test
 Use `Effect.fnUntraced` for reusable generator helpers and scoped finalizers for owned
 temporary resources. Keep mutable test Layers fresh per scenario. Ordinary Vitest
 remains appropriate for pure TypeScript/React/framework behavior; no Effect wrapper is
-needed merely to satisfy a testing convention. See the local v4 examples routed through
-[Effect guidance](../effect-guidance.md#why-agents-read-the-local-effect-source).
+needed merely to satisfy a testing convention. See the local v4 examples that the README's
+[Effect developer setup](../../../README.md#effect-developer-setup) points to.
 
 Use BDD to describe externally meaningful
 application behavior observed through the running application (HTTP responses and Playwright for browser

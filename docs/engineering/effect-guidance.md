@@ -21,8 +21,8 @@ The reasons are the ones that matter most in a codebase written mostly by agents
   it. A test supplies a different Layer instead of patching modules, and nothing reaches a real service by accident.
 - **Resources are released.** A resource acquired in a scope is released on success, failure and interruption, so a
   connection or a background process does not outlive the work that needed it.
-- **Operations are traced.** Named operations become spans, which is how the [verification
-  harness](verification-harness.md) observes a running head.
+- **Operations are traced.** Named operations become spans, which is how the verifier observes a running head through the
+  [verification harness](../../.agents/verification-harness.md).
 - **Reviewers can check the shape.** Typed errors, explicit services and Schemas at trust boundaries give the
   reviewers and the type checker something concrete to hold the code against.
 
@@ -73,7 +73,7 @@ services from plain settings objects. A file, request body or stored record is i
 is read and decoded where it is used, and its failures say which step failed.
 
 The [frontend-services guidance](../../packages/frontend-services/AGENTS.md#configuration) states the rules, and its
-ESLint configuration rejects a configuration read outside startup, with the reason beside the rule.
+[ESLint configuration](../../packages/frontend-services/eslint.config.js) rejects a configuration read outside startup, with the reason beside the rule.
 
 ## Errors carry domain facts
 
@@ -87,7 +87,8 @@ rules](../../packages/backend/AGENTS.md#domain-errors) state both, and the front
 ### Why the error conventions are lint rules
 
 Most of Pre-ETS's Effect conventions are enforced by ESLint, because a rule a tool checks does not depend on an agent
-remembering it. The reasons sit in comments beside each rule in the root and Effect ESLint configurations. In short:
+remembering it. The reasons sit in comments beside each rule in the root [`eslint.config.js`](../../eslint.config.js) and
+[`eslint.effect.js`](../../eslint.effect.js). In short:
 
 - Error and service identifiers are the bare class name, so a package rename cannot leave stale prefixes, and a
   `catchTag` reads the same as the class.
@@ -106,7 +107,8 @@ system clock inside Effect code. It reports them only in an editor; the plain Ty
 Before Pre-ETS added a lint step that runs those diagnostics, agents never saw them, and the patterns they flag built
 up unnoticed. The lint step makes a diagnostic fail the build like any lint error. A few rules stay off because they
 report nothing in the installed Effect version, or because their advice is wrong for Pre-ETS; the language-service
-settings in each Effect workspace's TypeScript configuration list them with their reasons.
+settings in the domain package's [`tsconfig.json`](../../packages/domain/tsconfig.json) list them with their reasons,
+and the other Effect workspaces point to it.
 
 ## Keep framework execution at the host boundary
 

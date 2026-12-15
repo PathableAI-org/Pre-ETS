@@ -6,7 +6,8 @@ and each workspace's `AGENTS.md`. When this guide and those disagree, they win.
 Pre-ETS is written mostly by agents and reviewed by people. The coding conventions exist so that code written in many
 separate sessions still reads as one codebase, and so that the decisions a reader needs are visible in the types and
 the file layout rather than held in someone's head. Most of them are checked by a tool. The few that no tool can check
-are written down in the agent guidance, and the [code reviewer](code-review.md) reads the diff against them.
+are written down in the agent guidance, and the code reviewer reads the diff against them, as its
+[Pre-ETS addendum](../../.agents/roles/code-reviewer.md) sets.
 
 ## Optional properties
 
