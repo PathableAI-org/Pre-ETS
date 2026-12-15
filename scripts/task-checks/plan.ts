@@ -42,7 +42,8 @@ export const buildChecks = (
   cwd: string,
   specs: readonly CheckSpec[],
   changed: readonly string[],
-  files: readonly string[]
+  files: readonly string[],
+  markdown: readonly string[]
 ): readonly StagedCheck[] =>
   specs.map(({ keys, name, run, stage }) => ({
     check: {
@@ -52,7 +53,7 @@ export const buildChecks = (
           case "guide-links":
             return guideLinkOutcome(cwd, files)
           case "links":
-            return linkOutcome(cwd, changed, files.filter((path) => path.endsWith(".md")))
+            return linkOutcome(cwd, changed, markdown)
           case "shell":
             return shellOutcomeAsync(cwd, run.command)
         }
