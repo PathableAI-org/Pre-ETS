@@ -1,376 +1,124 @@
-# Effect development and agent setup
+# Effect guidance
 
-Applies to `packages/frontend-services`, `packages/backend`, `packages/domain`,
-and future workspaces that enable the Effect language-service plugin and extend
-`tsconfig.effect.json` (via `tsconfig.base.json` or directly). The Next.js app
-extends the shared strict compiler settings but does not enable the plugin and is
-not an Effect workspace. Root tooling and Cucumber support code remain outside
-the Effect-first AI workflow unless they explicitly opt in.
+This guide is for people. Agents follow the [coding rules](../../AGENTS.md#coding-rules) in the root agent guidance,
+the local Effect source that the README's [Effect developer setup](../../README.md#effect-developer-setup) points to,
+and each Effect workspace's `AGENTS.md`. The lint rules and the Effect language-service settings carry their reasons in
+comments beside them. When this guide and those disagree, they win.
 
-## Before writing Effect code
+## Why Effect
 
-Follow the [README developer setup](../../README.md#effect-developer-setup).
-Find the available local Effect v4 checkout; a common location is
-`$HOME/.local/share/effect-solutions/effect-v4`. Read its `LLMS.md`, then only
-the linked `ai-docs/src/` examples and source relevant to the task. This guide adapts
-that library guidance to an application that also contains non-Effect code.
+[Effect](https://effect.website/) is a TypeScript library for writing programs whose type says what they can do: the
+value they produce, the failures a caller must handle, and the services they need to run. Pre-ETS uses it in
+frontend-services, the backend and the shared domain package. The Next.js app is not an Effect workspace: it keeps
+React and Next's own APIs, and calls frontend-services for anything effectful.
 
-Source precedence:
+The reasons are the ones that matter most in a codebase written mostly by agents and checked by people:
 
-1. Repository contracts and the installed workspace's declarations are authoritative.
-2. Prefer the local v4 `LLMS.md`, linked examples, and source matching the installed version.
-   Inspect the checkout's revision: an existing checkout may be ahead of the product pins.
-   Verify every API against the owning workspace's installed declarations/source before use.
-3. Fill local documentation gaps from official upstream sources. Avoid unrelated checkouts
-   and v3 examples; report missing local sources or documentation drift. Do not reset another
-   checkout or assume an example authorizes a dependency, product behavior, or new framework.
+- **Failures are part of the contract.** An expected failure, such as a tenant that does not exist, is a typed error a
+  caller has to handle or pass on, not an exception discovered in production. Unexpected defects stay separate, so a
+  bug is not mistaken for a business outcome.
+- **Dependencies are visible.** An operation that needs Redis or the clock says so in its type, and a Layer provides
+  it. A test supplies a different Layer instead of patching modules, and nothing reaches a real service by accident.
+- **Resources are released.** A resource acquired in a scope is released on success, failure and interruption, so a
+  connection or a background process does not outlive the work that needed it.
+- **Operations are traced.** Named operations become spans, which is how the verifier observes a running head through the
+  [verification harness](../../.agents/verification-harness.md).
+- **Reviewers can check the shape.** Typed errors, explicit services and Schemas at trust boundaries give the
+  reviewers and the type checker something concrete to hold the code against.
 
-Product workspaces use the coordinated Effect pins in the named `effect` catalog
-in [`pnpm-workspace.yaml`](../../pnpm-workspace.yaml), including
-`@effect/platform-node`. Allowed installed-truth APIs include
-`Context.Service` and `Schema.TaggedError`. Do not expand into unrelated
-`effect/unstable/*` modules unless a later plan authorizes a specific surface.
-Report documentation drift instead of inventing APIs or weakening contracts to
-fit an example.
+### Why agents read the local Effect source
 
-## Coding boundaries
-
-- Follow process ownership in the workspace guides, the
-  [session state and domain persistence line](../../packages/backend/AGENTS.md#session-state-and-domain-persistence), and the
-  [specs](../spec/README.md).
-- Express effectful business operations as Effects with explicit success, typed error, and
-  service requirements. Model expected failures with tagged errors; keep defects
-  distinct from recoverable failures.
-- Use explicit readonly service interfaces and Layer implementations. Acquire
-  implementation dependencies in Layers and preserve existing public interfaces.
-- Use `Effect.gen` for inline sequential programs. For reusable generator functions,
-  use named `Effect.fn("Module.operation")` at useful tracing boundaries and
-  `Effect.fnUntraced` for helpers/hot paths. Avoid functions that only return
-  `Effect.gen`. Add recovery/provision/annotation combinators as additional arguments
-  to the function constructor; do not call `.pipe` on the constructed function.
-  Use `Effect.fn.Return<A, E, R>` when an explicit generator return type is useful.
-  Return terminal failures with `return yield*` so control-flow narrowing is clear.
-  Small pure or combinator-only functions need no generator wrapper. Avoid converting operations to Promises
-  inside business workflows or executing Effects merely to construct adapters.
-- Decode external input through schemas at the actual trust or persistence
-  boundary. Passing an already validated value between modules does not require
-  another decode. Keep wire formats and established response/error mappings
-  stable.
-- Compose shared Layers at process boundaries. Preserve resource scope and Layer
-  identity; do not mechanically merge sequential provides when one supplies
-  dependencies of another.
-- Write Effect tests with deterministic test Layers and `@effect/vitest` `it.effect`, as
-  [Testing as evidence](testing/README.md#different-boundaries-make-different-claims) describes.
-  Cover failures and cleanup as well as success.
-- Keep runtime startup, disposal, and long-lived execution at the process host
-  entrypoint for each workspace. Importing library modules must remain safe
-  without starting a runtime.
-
-### Validation, errors, and runtime checks
-
-Use Schema to model and decode untrusted inputs at their actual boundaries. Reuse
-schema decoders instead of rebuilding them for each request. Use schema checks for
-domain constraints; do not replace decoding with handwritten predicates, casts, or
-manual parsing. Already-validated values and pure calculations need no second decode.
-Preserve independent expected-fixture parsing in tests rather than reusing the decoder
-under test. For small runtime type guards in Effect code, use existing `Predicate`
-helpers instead of inventing `isRecord`/`isString` utilities. Outside Effect code,
-use the owning framework's and TypeScript's normal narrowing tools.
-
-Describe untrusted input by the shapes you accept, not by the checks you run. A callback
-query, a Redis reply, or a token's claims is a Schema: a union of exact structs or tuples,
-decoded once, with `onExcessProperty: "error"` where unknown fields must be rejected.
-A chain of `typeof`, `Array.isArray`, and `=== undefined` helpers is the same decoder
-written by hand, spread across functions, and harder to check against the contract.
-
-Inside Effect code, decode with `Schema.decodeUnknownEffect` or `Schema.decodeUnknownOption`.
-A `*Sync` codec throws, so wrapping it in `Effect.try` turns a typed `SchemaError` into
-`unknown`. Build a sync validator only for a non-Effect caller, such as a third-party
-callback, and build it outside the generator. To brand a value the code generated itself,
-use the schema's `make`. The root `no-restricted-syntax` rejects a `Schema.*Sync` call
-inside a generator function or `Effect.try`. The language service's `schemaSyncInEffect`
-does not report these calls in this Effect version.
-
-A file, request body, or stored record is input, not configuration. Read it with the
-owning capability, such as `FileSystem.readFileString`, and decode it with Schema, for
-example `Schema.fromJsonString`. Do not wrap it in a `ConfigProvider` to reuse `Config`
-parsing. That route hides the read and decode failures behind `ConfigError`, and its
-failure type no longer says which step failed.
-
-Use `Schema.TaggedError` for expected application failures and typed recovery such as
-`Effect.catchTag` where the error vocabulary supports it. Inspect structured reasons
-when a library contract requires them. Do not turn defects, interruption, or unrelated
-failures into successful defaults. Keep public failure mappings stable and keep raw
-untrusted inputs, credentials, and unsafe cause payloads out of responses/telemetry.
-[Errors and identifiers](#errors-and-identifiers) states the concrete conventions.
-
-### Errors and identifiers
-
-These conventions apply in every Effect workspace. The rules in `eslint.effect.js`
-(part of the root ESLint config) and the `lint:effect` gate enforce the mechanical parts.
-
-- **Identifiers are the bare class name.** The first argument of `Schema.TaggedError`,
-  `Schema.TaggedClass`, and `Context.Service` is a string literal equal to the class
-  name, for example `class TenantNotFound extends Schema.TaggedError<TenantNotFound>()("TenantNotFound", …)`.
-  Do not add a package prefix or path. Do not pass a constant, and do not mirror the
-  tag in a `static tag` field. A package rename then cannot leave stale prefixes behind,
-  and `catchTag("TenantNotFound")` reads the same as the class. The literal is
-  type-checked against the error union, so no constant is needed. Names must be unique
-  within one process.
-  (`pathable-effect/identifier-matches-class` and `no-restricted-syntax`.)
-- **Causes use `Schema.Defect()`.** It accepts any thrown value, so no hand-written
-  conversion of unknown values to `Error` is needed. Pass a sanitized summary when
-  the raw cause could carry file contents, credentials, or untrusted input.
-  (`no-restricted-syntax` bans `Schema.instanceOf(Error)`.)
-- **Construct with `new X({ … })`.** Do not add a static `new` factory.
-- **Discriminate on `_tag`, never `instanceof`.** Use `Effect.catchTag`/`catchTags` in
-  Effect code. In a Promise adapter, `switch` on the typed failure's `_tag`. For an
-  `unknown` value, use `Predicate.isTagged`. Next.js/Turbopack can evaluate a module
-  once per chunk, so two copies of an error class can exist in one process and
-  `instanceof` gives the wrong answer. (`lint:effect` makes `instanceOfSchema` an
-  error.)
-- **Domain errors carry domain facts, not transport.** Do not put an HTTP status, a
-  redirect, or a response shape on a service error. The host adapter maps the tag
-  to its outcome in one place, as frontend-services does with `tenantFailureStatus`.
-- **Sub-causes use a `reason` field.** When callers need one outer error with several
-  distinguishable causes, model the cause as `reason: Schema.Union([...])` of tagged
-  errors, following the local Effect example `01_effect/04_errors/20_reason-errors.ts`.
-  Do not use an untagged `Data.Error` wrapper.
-- **Classify failures by structure, never by message text.** Match a `_tag`, a
-  `reason._tag` such as a `PlatformError`'s `NotFound`, or a `SchemaError` issue's
-  `_tag`. Message text is for people. It changes without notice, and a library may
-  wrap or reword it. If the structure you need is missing, change the error or its
-  boundary so it carries that structure. (The root `no-restricted-syntax` bans
-  `.message.includes`/`startsWith`/`match`, regex tests, equality comparisons, and
-  `switch` on `.message`.)
-
-Effect exports modules named `Array`, `BigInt`, `Boolean`, `Function`, `Number`,
-`RegExp`, `Request`, `String`, and `Symbol`. Import them under an alias, such as
-`import { String as Str } from "effect"`, or use the global's own methods. A binding
-named `String` makes every `String(...)` in the file mean something else. The root
-`no-restricted-syntax` rejects any binding that shadows a JavaScript global.
-
-Comments and JSDoc should explain a contract, limitation, or non-obvious decision.
-Do not copy the tutorial's illustrative comments or narrate obvious code. Prefer
-schema-backed models when validation/encoding is needed; plain readonly TypeScript
-data remains appropriate for internal results and non-Effect code.
-
-### Resources, time, and existing application code
-
-Acquire resources with `Effect.acquireRelease` and let Scope/Layer finalizers close
-them on success, failure, or interruption. Use Layers for long-lived services and
-background work. Tests owning temporary resources should use scoped cleanup too.
-Do not add a long-lived service, cache, or background process without a current need.
-
-Retry with `Effect.retry` and a `Schedule` or `{ times, while }`, not with a function
-that calls itself with a decremented counter. The retry policy is then one visible
-value, and only the failures named in `while` are retried. When a retry depends on an
-outcome that is not an error, such as a store reporting an existing key, model that
-outcome as a private tagged error, then map it after the retry.
-
-A policy that tests must replace is a `Context.Reference` with a production default,
-not a module-level object that tests patch with `vi.spyOn`. A reference is provided per
-program, so one test's override cannot leak into another, and the default stays
-visible in the type.
-
-Within Effect workflows, use `DateTime` and the Effect clock for current time, parsing,
-formatting, time zones, and calendar operations. Keep time replaceable in tests.
-Outside Effect, native/framework date APIs remain appropriate; do not introduce a
-runtime solely for a UI formatting operation or root harness timestamp.
-
-`packages/frontend-services` bridges Effects through its shared `ManagedRuntime`.
-The Next.js host starts and disposes that runtime from `instrumentation.ts`. The
-independent backend process owns its runtime entrypoint and shutdown. Keep Promises
-and framework response construction at those execution edges. Root tooling, Cucumber/Playwright,
-React components, pure functions, and existing framework adapters keep their native
-APIs unless a concrete workflow needs Effect. Strict TypeScript and recursive module
-boundaries apply to all of them.
-
-### Choose a focused local example
-
-Resolve these paths relative to the discovered v4 checkout. Read only the needed topic,
-then verify the API in the installed package. The list is a lookup aid, not adoption scope.
-
-| Need                                  | Local guide/example area                                                               | Application constraint                                                                                           |
-| ------------------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Effects, schemas, errors              | `LLMS.md`; `ai-docs/src/01_effect/{01_basics,02_schema,04_errors}/`                    | Validate external values once; preserve public outcomes                                                          |
-| Services/configuration, Layers        | `ai-docs/src/01_effect/03_services`                                                    | Readonly public capabilities; dependencies acquired in Layers; no service per file                               |
-| Resource lifetime and process startup | `ai-docs/src/01_effect/{05_resources,06_running}/`                                     | Scope finalizers and host-owned boot/disposal                                                                    |
-| Framework integration                 | `ai-docs/src/04_integration/10_managed-runtime.ts`                                     | Adapt the bridge to Next.js; do not add the example framework                                                    |
-| Effect tests/shared Layers            | `ai-docs/src/09_testing`                                                               | Fresh mutable state per scenario; retain semantic evidence; no observability tests                               |
-| Dates/time zones                      | `ai-docs/src/07_datetime`                                                              | Effect clock inside workflows; native APIs outside them                                                          |
-| Logging/tracing                       | `ai-docs/src/08_observability`                                                         | Preserve the all-or-nothing OTEL configuration and HTTP query redaction; inspect live telemetry with Grafana MCP |
-| PubSub, streams, schedules, batching  | `ai-docs/src/01_effect/07_pubsub/`; `ai-docs/src/{03_stream,05_batching,06_schedule}/` | Introduce only for required behavior, not speculative architecture                                               |
-| HTTP clients, REST servers, SQL       | `ai-docs/src/{50_http-client,51_http-server,40_sql}/`                                  | Frontend keeps Next handlers; backend owns REST/domain persistence; follow accepted database/migration choices   |
-
-Do not copy library setup wholesale. The existing observability setup
-starts `@opentelemetry/sdk-node` for global providers and automatic HTTP, Redis,
-and Node runtime instrumentation, then passes the same processors and reader to
-`@effect/opentelemetry/NodeSdk` for the scoped Effect tracer, logger, and metrics
-bridges. Enabled OTEL requires an endpoint and service name;
-`OTEL_SDK_DISABLED=true` uses `NodeSdk.layerEmpty`. Do not add another export
-pipeline, including `effect/observability` `OtlpTracer`, and do not construct an
-Effect `NodeTracerProvider` when `NodeSdk.layerTracerProvider` already does.
-Inspect live frontend telemetry through the Grafana MCP section of that setup.
-GraphQL, CLI, AI, cluster,
-new drivers, and other example modules require an actual task and installed/approved
-dependencies before adoption.
+Pre-ETS uses Effect v4, which differs widely from the v3 examples that dominate published code and most model training
+data. An agent writing from memory produces plausible v3 code that does not compile, or worse, compiles against an API
+that means something else. So agents read a local checkout of the Effect v4 source and its AI-oriented examples, and
+check every API against the declarations the workspace actually installed, which win when the two differ. The README's
+[Effect developer setup](../../README.md#effect-developer-setup) says where that source lives and how to choose it. The
+library's own guidance covers its idioms; the repository writes down only what is specific to Pre-ETS.
 
 ## Design modules from the consumer inward
 
-Start with the consumer need, then define the public capability and meaningful success
-and error scenarios before choosing implementation details. A module is an architectural
-boundary with a public interface and private implementation. A `Context.Service` can
-expose its capability to other modules; consumers should generally use that contract
-rather than reach into private helpers. This does not require a service for every file.
+A module starts from what its consumer needs: the capability it offers, and the outcomes, successful and failed, that
+the consumer must tell apart. The implementation comes after. Starting from the inside tends to expose every internal
+failure as a public error case and every helper as public surface; starting from the consumer keeps the contract to
+what a caller can act on, and lets the implementation change underneath it.
 
-Module boundaries are recursive and reflected in the filesystem, and a module or capability is built only when
-actual behavior needs it; the [module boundaries](coding-conventions.md#module-boundaries) state the rule.
+This does not mean a service for every file, or Effect for every function. Most of a module is small pure functions;
+an operation returns an Effect when it needs a capability, can fail in a way the caller must handle, does asynchronous
+or stateful work, or composes with other Effects. The [module boundaries](coding-conventions.md#module-boundaries)
+apply here as everywhere, and the [module boundaries rule](../../AGENTS.md#module-boundaries) states them.
 
-Default to small, composable pure functions within a module. Return Effect when an
-operation needs environmental capabilities, meaningful typed failures, asynchronous or
-stateful work, or composition with other Effects. Effect-first development does not mean
-wrapping every ordinary transformation in Effect. Pure transformations and explicit data
-flow remain useful building blocks.
-
-Design errors from the public contract inward: which failures must a caller distinguish?
-Translate implementation failures into that public vocabulary where appropriate, while
-preserving the distinction between expected failures and defects. Do not expose every
-internal failure mechanism as a new public error case.
-
-### Configuration is decoded once at startup
-
-Function arguments represent data flowing through an operation. Effect requirements
-represent capabilities, such as Redis or the filesystem. Process settings are neither:
-they are fixed values known before any layer is built.
-
-Decode once, pass values:
-
-- One `Config` recipe describes every process setting. In frontend-services it is
-  `StartupConfig` in `src/config/`. Startup (`src/runtime.ts`) parses it once from
-  `ConfigProvider.fromEnv()`. A failure stops the process before any infrastructure starts.
-- Layer factories take the decoded values they need as plain arguments, for example
-  `SessionService.layer(startup.session)` and `AuthenticationService.layer(startup.authentication)`.
-  A parent passes its children the slice they need.
-- No other module reads `Config` or `ConfigProvider`. A layer that yields a `Config` decodes
-  the environment again, puts `ConfigError` in its error channel, and needs a
-  `ConfigProvider` layer at the runtime. Tests then need one too. An agent may cast that
-  error away or silently default instead.
-- Settings types are plain readonly interfaces exported by the config module. Prefer an
-  Effect value such as `Duration` over a unit-suffixed number.
-- Keep the schema issue when a setting fails, so the startup log says what is wrong.
-  The exception is a setting whose value must never appear in logs: a secret, or a value
-  whose contract forbids echoing it. Decode those with the config module's one redacting
-  helper.
-- An absent setting may have a default. An unsupported value fails startup: never use
-  `Config.orElse` to turn a bad value into a default.
-- Tests build services from plain settings objects. Only the config tests exercise
-  environment decoding.
-
-`no-restricted-imports` in the frontend-services ESLint config rejects `Config` and
-`ConfigProvider` imports outside `src/config/**` and `src/runtime.ts`.
-
-### Keep framework execution at the host boundary
-
-Next.js server functions, actions, and route handlers in the Next app should call
-helpers exported by `packages/frontend-services`. Those helpers may depend on Next
-types and run application Effects through the shared `ManagedRuntime`, obtaining
-concrete results for the framework to return. Below that boundary, modules express
-dependencies through Effect and return values or typed failures. Keep startup and
-disposal with the Next host rather than constructing runtimes per operation.
-
-Keep application behavior independent of React rendering. A helper that accepts a
-`NextRequest` or returns a `NextResponse` can live in `packages/frontend-services`.
-That package must not import the Next app or `@pathableai/react`. These boundaries
-do not change the backend's independent process or domain ownership.
+The same order shapes the evidence. A consumer need leads to a public capability, its success and error scenarios,
+tests against the public interface, properties where they add evidence, and only then the implementation and its
+framework integration. [Testing as evidence](testing/README.md#why-tests-start-at-the-public-service) explains scenario tests, and
+the `property-testing` skill of the `pathable-engineering` plugin explains when a property is worth writing.
 
 ### Solve the domain the application owns
 
-Validate the application's semantic contract at its responsible boundary. Tenant
-resolution should not become a general-purpose hostname or public-suffix parser without
-a requirement for that capability. For a design with a configured base hostname, the
-useful rule could simply be `<tenant>.<base-hostname>` resolving to that tenant and the
-base hostname alone having no tenant. Production and development can have different
-known bases without maintaining lists of global suffixes.
+Designing from the consumer also bounds the problem. Tenant resolution, for example, needs to map the application's
+own host names to tenants; it does not need a general host-name or public-suffix parser, and building one adds edge
+cases nobody asked for and code nobody can check against a requirement. The [tenant resolution
+spec](../spec/tenant_resolution/README.md) holds the actual contract.
 
-That example illustrates bounded design; it does not introduce a base-hostname setting
-or replace the current [tenant contract](../spec/tenant_resolution/README.md). Keep assumptions explicit
-and resist speculative validation, abstractions, and edge cases beyond the agreed
-contract, including when reviewing generated code.
+## Configuration is decoded once at startup
 
-### Develop the contract and its evidence together
+Process settings, such as the telemetry collector's address or the sign-in callback origins, are known before anything starts.
+They are not data flowing through an operation, and they are not a capability like Redis. Pre-ETS reads them in one
+place at startup, decodes them once, and passes the decoded values to the code that needs them.
 
-Use this sequence as a guide, not a mandatory suite or new workflow gate:
+If any module could read configuration itself, each would decode the environment again, each would carry a
+configuration error in its failure type, and every test would need a configuration provider to build it. Under that
+pressure an agent may also cast the error away or quietly fall back to a default. Decoding once means a bad setting
+stops the process before any infrastructure starts, with a message that says which setting is wrong, and tests build
+services from plain settings objects. A file, request body or stored record is input rather than configuration, so it
+is read and decoded where it is used, and its failures say which step failed.
 
-**Consumer need → public capability → success/error scenarios → public-interface tests →
-useful properties → composable implementation → framework integration → user workflows.**
+The [frontend-services guidance](../../packages/frontend-services/AGENTS.md#configuration) states the rules, and its
+[ESLint configuration](../../packages/frontend-services/eslint.config.js) rejects a configuration read outside startup, with the reason beside the rule.
 
-Write service scenarios before implementation when practical. Add internal properties
-when they establish a distinct claim or help localize failures. Follow
-[Testing as evidence](testing/README.md#why-tests-start-at-the-public-service) for scenario environments
-and the `pathable-engineering` plugin's [`property-testing` skill](https://github.com/PathableAI-org/agent-plugins/blob/main/plugins/pathable-engineering/skills/property-testing/SKILL.md)
-for properties.
+## Errors carry domain facts
 
-## Workspace configuration
+A domain error says what went wrong in the domain's terms: the tenant was not found, the session has ended. It does not
+carry an HTTP status, a redirect or a response shape. The host adapter maps each error to its outcome in one place.
+That keeps the service usable from any host and keeps the HTTP contract in one file a reviewer can read. When one
+error has several causes a caller must tell apart, they are a union of tagged reasons, so a caller matches on
+structure rather than unwrapping an untyped wrapper. The backend's [domain-error
+rules](../../packages/backend/AGENTS.md#domain-errors) state both, and the frontend-services guidance links to them.
 
-`tsconfig.effect.json` shares strict NodeNext/no-emit compiler settings.
-`tsconfig.base.json` extends it. `packages/frontend-services`, backend, and domain
-enable the Effect language-service plugin in their own configs. The Next.js app
-keeps the Next.js plugin and does not enable the Effect plugin. New Effect
-workspaces should extend the base, add the plugin, provide their own include globs
-and types, and route agents here.
+### Why the error conventions are lint rules
 
-### Effect diagnostics are a lint gate
+Most of Pre-ETS's Effect conventions are enforced by ESLint, because a rule a tool checks does not depend on an agent
+remembering it. The reasons sit in comments beside each rule in the root [`eslint.config.js`](../../eslint.config.js) and
+[`eslint.effect.js`](../../eslint.effect.js). In short:
 
-Each Effect workspace's `lint` script runs `lint:effect`:
+- Error and service identifiers are the bare class name, so a package rename cannot leave stale prefixes, and a
+  `catchTag` reads the same as the class.
+- Errors are told apart by their tag, never by `instanceof`. Next.js can evaluate a module once per chunk, which can
+  leave two copies of one class in a process, and `instanceof` then gives the wrong answer.
+- Failures are classified by structure, never by message text, which is written for people and changes without notice.
+- A local name never shadows a JavaScript global. Effect exports modules named `String`, `Number` and others, and a
+  shadowing import silently changes what the global means in that file.
+- Inside Effect code, decoding stays typed. A synchronous decoder throws, and wrapping it turns a typed decoding error
+  into an unknown one.
 
-```sh
-effect-language-service diagnostics --project tsconfig.json --strict --format text
-```
+### Why Effect diagnostics are a lint gate
 
-The command loads the plugin configuration from the workspace `tsconfig.json`
-without patching TypeScript. `--strict` fails on warnings as well as errors, so a
-diagnostic the editor would show also fails `pnpm lint` and `CI / Quality`. Run
-`pnpm --filter <workspace> run lint:effect` while editing Effect code. Do not wait
-for the final gate.
+The Effect language service reports Effect-specific mistakes, such as running an Effect inside another or reading the
+system clock inside Effect code. It reports them only in an editor; the plain TypeScript compiler never loads it.
+Before Pre-ETS added a lint step that runs those diagnostics, agents never saw them, and the patterns they flag built
+up unnoticed. The lint step makes a diagnostic fail the build like any lint error. A few rules stay off because they
+report nothing in the installed Effect version, or because their advice is wrong for Pre-ETS; the language-service
+settings in the domain package's [`tsconfig.json`](../../packages/domain/tsconfig.json) list them with their reasons,
+and the other Effect workspaces point to it.
 
-The plugin only reports in an editor or in a manually patched `tsc`. Plain `tsc`
-and `pnpm typecheck` never load it. Before this gate existed, agents never saw these
-diagnostics, so the patterns they flag built up unnoticed. Treat a `lint:effect`
-finding like an ESLint finding. Fix the code, as
-[No check suppressions](../../AGENTS.md#no-check-suppressions) requires. Raising a rule's severity,
-or enabling an opt-in rule after fixing what it reports, makes the gate stronger
-and is encouraged.
+## Keep framework execution at the host boundary
 
-Every Effect workspace raises these opt-in rules to `error`. Each one was confirmed to
-report a deliberate violation before it was enabled:
+Next.js route handlers, server actions and pages call helpers that frontend-services exports. Those helpers run
+Effects through the one shared runtime and hand Next a concrete result. Below that edge, modules return Effects and
+know nothing about Next. The runtime starts and stops with the Next host, and the backend owns its own process and
+runtime, so importing a library module never starts anything.
 
-| Rule                                                                 | What it catches                                                                                          |
-| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `instanceOfSchema`                                                   | `instanceof` against a schema class; use `Schema.is` or `_tag`                                           |
-| `globalDateInEffect`, `globalRandomInEffect`, `globalTimersInEffect` | `Date`, `Math.random`, `setTimeout` inside Effect code; use `Clock`, `Random`, `Effect.sleep`/`Schedule` |
-| `runEffectInsideEffect`                                              | `Effect.run*` inside an Effect; compose instead                                                          |
-| `unnecessaryEffectGen`, `returnEffectInGen`, `effectFnIife`          | generators that wrap one yield, return an unrun Effect, or call `Effect.fn` immediately                  |
-| `catchAllToMapError`                                                 | `catch((e) => Effect.fail(…))`; use `mapError`                                                           |
-| `tryCatchInEffectGen`                                                | `try`/`catch` in a generator; use `Effect.try`                                                           |
-| `effectMapVoid`, `effectSucceedWithVoid`, `unnecessaryPipe`          | `map(() => undefined)`, `succeed(undefined)`, empty `pipe()`                                             |
-
-Some rules are deliberately left off:
-
-- `effectFnOpportunity`, `unsafeEffectTypeAssertion` and `schemaSyncInEffect` report nothing in this Effect
-  version, even on a direct violation. ESLint selectors in `eslint.effect.js` cover the first and last.
-- `cryptoRandomUUIDInEffect` recommends Effect's `Random`, a seeded PRNG. Bearer references and telemetry IDs
-  must come from `crypto`, inside `Effect.sync`.
-
-When the language service is upgraded, re-probe the inert rules and enable any that start reporting.
-
-The plugin options keep `ignoreEffectWarningsInTscExitCode: true`, so a developer
-who also patches TypeScript (see the README) sees warnings in `tsc` without them
-changing its exit code. `lint:effect` is the enforced check.
-
-## References
-
-- [Upstream Effect documentation](https://effect.website/docs/)
-- [Upstream Effect source](https://github.com/Effect-TS/effect)
-- [Language service](https://github.com/Effect-TS/language-service)
-- [Upstream MIGRATION.md](https://github.com/Effect-TS/effect/blob/main/MIGRATION.md)
+Keeping the framework at the edge means application behavior can be tested without rendering React or starting
+Next, and an upgrade of Next touches one adapter layer rather than the services. The
+[frontend-services guidance](../../packages/frontend-services/AGENTS.md) and the
+[frontend guidance](../../packages/frontend/AGENTS.md) own which package may import what, and lint enforces the Next
+adapter boundary.
