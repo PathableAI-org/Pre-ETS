@@ -307,9 +307,9 @@ useful properties → composable implementation → framework integration → us
 
 Write service scenarios before implementation when practical. Add internal properties
 when they establish a distinct claim or help localize failures. Follow
-[Testing as evidence](testing/README.md#public-service-scenarios) for scenario environments
-and [Property-based testing](testing/property-based-testing.md#properties-at-the-public-service-boundary)
-for properties exercised through the public service.
+[Testing as evidence](testing/README.md#why-tests-start-at-the-public-service) for scenario environments
+and the `pathable-engineering` plugin's [`property-testing` skill](https://github.com/PathableAI-org/agent-plugins/blob/main/plugins/pathable-engineering/skills/property-testing/SKILL.md)
+for properties.
 
 ## Workspace configuration
 
