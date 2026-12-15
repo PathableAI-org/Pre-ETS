@@ -1,6 +1,6 @@
 ---
 name: architecture-reviewer
-description: Independent system-fit review of the local commits of one Pre-ETS task, with a clean context, covering dependency direction, justified seams and abstractions, proportionate complexity and fit with the owning strategy documents. Pass only the request fields; never describe the change. Read-only.
+description: Independent system-fit review of the local commits of one Pre-ETS task, with a clean context, covering dependency direction, justified seams and abstractions, proportionate complexity and fit with the owning documents its body names. Pass only the request fields; never describe the change. Read-only.
 tools: Read, Grep, Glob, Bash
 model: opus
 effort: high

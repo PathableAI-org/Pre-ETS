@@ -79,10 +79,10 @@ already covers are not new patterns.
 
 ## What may be proposed
 
-A proposal changes guidance: `AGENTS.md` files, documents under `docs/engineering/`, other owning documents named in
-[AGENTS.md](../../../AGENTS.md#where-guidance-lives), skills under `.agents/skills/`, role addenda under
-`.agents/roles/`, and agent definitions under `.claude/agents/`. It targets the one document that owns the decision
-and says where the text goes. It does not restate a rule in a second place.
+A proposal changes guidance: `AGENTS.md` files, other owning documents named in
+[AGENTS.md](../../../AGENTS.md#where-guidance-lives), skills under `.agents/skills/`, role addenda under `.agents/roles/`,
+and agent definitions under `.claude/agents/`. It targets the one document that owns the decision and says where the
+text goes. It does not restate a rule in a second place.
 
 It prefers clarifying, moving, or removing text to adding it. Every added line costs every session that reads the
 document, and a proposal says what it adds to which reads.
