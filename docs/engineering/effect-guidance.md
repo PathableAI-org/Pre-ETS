@@ -49,7 +49,7 @@ apply here as everywhere, and the [module boundaries rule](../../AGENTS.md#modul
 
 The same order shapes the evidence. A consumer need leads to a public capability, its success and error scenarios,
 tests against the public interface, properties where they add evidence, and only then the implementation and its
-framework integration. [Testing as evidence](testing/README.md#public-service-scenarios) explains scenario tests, and
+framework integration. [Testing as evidence](testing/README.md#why-tests-start-at-the-public-service) explains scenario tests, and
 the `property-testing` skill of the `pathable-engineering` plugin explains when a property is worth writing.
 
 ### Solve the domain the application owns
