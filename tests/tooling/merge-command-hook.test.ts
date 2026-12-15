@@ -327,7 +327,7 @@ void describe("merge-queue hook leaves prose that mentions merge-async to the pe
   for (const command of [
     bodyEdit,
     "grep -rn merge-async .agents docs | head",
-    "cat docs/engineering/git-workflow.md | grep -i merge-async",
+    "cat docs/operations/README.md | grep -i merge-async",
     "git commit -q -m \"docs: name the merge-async route\" && git push -q origin docs/routes",
     "cat > body.md <<-EOF\n\tEnqueue with merge-async once approved.\n\tEOF\ngh api -X PATCH repos/PathableAI-org/Pre-ETS/pulls/1 -F body=@body.md"
   ]) {

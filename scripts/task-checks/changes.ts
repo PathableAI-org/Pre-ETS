@@ -1,5 +1,5 @@
 /** Reads the changed paths, the workspace packages and the tree state from Git and the working tree. */
-import { existsSync, readdirSync, readFileSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { join } from "node:path"
 
 import type { PackageInfo } from "./selection.ts"
@@ -17,10 +17,14 @@ export const changedPaths = (cwd: string, base: string): readonly string[] => {
   return [...new Set([...tracked, ...untracked])].sort()
 }
 
+/** Every existing regular file Git tracks or could track (untracked, not ignored). */
+export const repositoryFiles = (cwd: string): readonly string[] =>
+  [...new Set(fields(git(cwd, ["ls-files", "--cached", "--others", "--exclude-standard", "-z"])))]
+    .filter((path) => existsSync(join(cwd, path)) && statSync(join(cwd, path)).isFile()).sort()
+
 /** Every Markdown file Git tracks or could track (untracked, not ignored). */
 export const markdownFiles = (cwd: string): readonly string[] =>
-  [...new Set(fields(git(cwd, ["ls-files", "--cached", "--others", "--exclude-standard", "-z", "*.md"])))]
-    .filter((path) => existsSync(join(cwd, path))).sort()
+  repositoryFiles(cwd).filter((path) => path.endsWith(".md"))
 
 interface PackageJson {
   readonly name?: string

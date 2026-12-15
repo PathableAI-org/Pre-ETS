@@ -295,7 +295,7 @@ void describe("the final reviewer list", () => {
     assert.equal(result.blastRadius.floor, "B1")
     assert.equal(names(result).includes("verifier"), false)
     assert.equal(
-      names(classifyRisk(change("docs/engineering/x.md"), config, [])).includes("architecture-reviewer"),
+      names(classifyRisk(change("docs/operations/x.md"), config, [])).includes("architecture-reviewer"),
       false
     )
   })
@@ -486,7 +486,7 @@ void describe("the checker for orchestration guidance", () => {
     })
   }
 
-  for (const path of ["docs/engineering/fallow.md", ".agents/skills/drift-review/SKILL.md"]) {
+  for (const path of ["docs/operations/README.md", ".agents/skills/drift-review/SKILL.md"]) {
     void it(`does not list the checker for ${path}`, () => {
       assert.equal(checker(path), undefined)
     })

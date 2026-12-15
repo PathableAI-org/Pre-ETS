@@ -11,7 +11,14 @@ import { join, resolve } from "node:path"
 
 import { mergeBase, resolveSha } from "./git-access.ts"
 import { pathsNeedingApproval } from "./task-checks/approval.ts"
-import { changedPaths, markdownFiles, readPackages, readTree, treeChanges } from "./task-checks/changes.ts"
+import {
+  changedPaths,
+  markdownFiles,
+  readPackages,
+  readTree,
+  repositoryFiles,
+  treeChanges
+} from "./task-checks/changes.ts"
 import {
   commitTree,
   definitionFingerprint,
@@ -88,7 +95,7 @@ export const checkTask = async (
   })
   const before = readTree(cwd)
   const treeBefore = record === undefined ? workingTree(cwd) : undefined
-  const staged = buildChecks(cwd, selection.checks, changed, markdownFiles(cwd))
+  const staged = buildChecks(cwd, selection.checks, changed, repositoryFiles(cwd), markdownFiles(cwd))
   const run = await runStaged(staged, outputDirectory(out))
   const ran = selection.checks.map((spec) => spec.name)
   const report = {
@@ -113,5 +120,11 @@ export { pathsNeedingApproval } from "./task-checks/approval.ts"
 export { changedPaths, markdownFiles, readTree, treeChanges } from "./task-checks/changes.ts"
 export { checkLinks } from "./task-checks/links.ts"
 export { formatReport, passed, runStaged, shellOutcomeAsync } from "./task-checks/run.ts"
-export { linkCheckName, type PackageInfo, selectChecks, type StandingCheck } from "./task-checks/selection.ts"
+export {
+  guideLinkCheckName,
+  linkCheckName,
+  type PackageInfo,
+  selectChecks,
+  type StandingCheck
+} from "./task-checks/selection.ts"
 export { chainsOf, type StagedCheck } from "./task-checks/stages.ts"
