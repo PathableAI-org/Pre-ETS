@@ -14,9 +14,6 @@ scenarios still run and must pass. Review both scenario prose and step assertion
 All BDD evidence runs as Cucumber scenarios from `.feature` files. Do not add direct Playwright or
 `node:test` journeys beside them; browser automation belongs in step definitions and `tests/bdd/support/`.
 
-The historical Spec Kit capability suite has been removed. Surviving dispositions for retired
-scenarios remain in the [migration ledger](TRACEABILITY.md) (not an active runner).
-
 ## Run
 
 From the repository root, start the tracked Keycloak realm and wait for discovery before successful initiation
