@@ -49,16 +49,18 @@ state, unless any of the following is true:
 - it is sent from a tab whose page's session is a different session;
 - it reaches the session store at or after its logout cutoff.
 
-Such a logout must end nothing and renew nothing. A logout's logout cutoff must be no earlier than 10 seconds after
-the logout is sent. Once the session store has answered a logout, the tab it was sent from must end on exactly one of
-the following, on the signed-out page wherever the tab has no page's session:
+Such a logout must end nothing and renew nothing, and the browser must keep carrying the session it carried. A
+logout's logout cutoff is one logout window after the logout is sent. The logout window is 10 seconds. Once the
+session store has answered a logout, the tab it was sent from must end on the first of the following that applies, on
+the signed-out page wherever the tab has no page's session:
 
-- if the logout ended nothing and the page's session is still valid, the logout-incomplete notice;
-- otherwise, if the browser carries a valid session of the logout's tenant, the signed-out notice, which says that the page's
+- if the logout ended nothing, the session it carries is still valid, and the tab has no page's session or its page's
+  session is that session, the logout-incomplete notice;
+- if the browser carries a valid session of the logout's tenant, the signed-out notice, which says that the page's
   session ended and that the browser is still signed in;
-- if the logout ended a session and the browser carries no valid session of its tenant, the signed-out notice or the
-  signed-out page, either telling the person they are signed out;
-- if the logout ended nothing and the browser carries no valid session of its tenant, the signed-out page.
+- if the logout ended a session, the signed-out notice or the signed-out page, either telling the person they are
+  signed out;
+- otherwise, the signed-out page.
 
 A logout must never tell the person that they are signed out while the browser carries a valid session of the
 logout's tenant.
@@ -71,7 +73,8 @@ out while the browser still holds a valid session invites them to leave a workst
 read and change participants' records. A logout sent from a tab left open on an earlier session must not end the
 session the person is using in another tab, because the person asked to leave the session that tab shows, not the
 current one. A logout whose answer is lost must stop being unresolved at some point, so a logout can end its session
-only until its logout cutoff. The 10-second minimum keeps ordinary delivery delays from defeating a logout, and the
+only until its logout cutoff. The logout window is long enough that ordinary delivery delays do not defeat a logout,
+and short enough that a lost logout soon stops being unresolved; the
 logout-incomplete notice tells the person that the logout did not take effect, so they do not leave a workstation
 that is still signed in. A tab that has not yet ended its view of an expired session when a later logout or sign-in in the same
 browser happens may learn of that event first; the signed-out notice it may then show conceals the page as the expired
@@ -123,14 +126,15 @@ state does, and says neither that the session expired nor that the person is sig
    moves to the signed-out notice when that tab shows it; in every other tab, showing the notice does not move focus.
 5. The signed-out notice never starts a sign-in by itself, and no later message, answer or renewal returns its page to
    protected content. A sign-in starts from the notice only when the person activates its Login action.
-6. Once the session store has answered a logout, the tab it was sent from ends on exactly one of the following, on
-   the signed-out page wherever the tab has no page's session:
-   - if the logout ended nothing and the page's session is still valid, the logout-incomplete notice;
-   - otherwise, if the browser carries a valid session of the logout's tenant, the signed-out notice, which says that the page's
+6. Once the session store has answered a logout, the tab it was sent from ends on the first of the following that
+   applies, on the signed-out page wherever the tab has no page's session:
+   - if the logout ended nothing, the session it carries is still valid, and the tab has no page's session or its
+     page's session is that session, the logout-incomplete notice;
+   - if the browser carries a valid session of the logout's tenant, the signed-out notice, which says that the page's
      session ended and that the browser is still signed in, and never that the person is signed out;
-   - if the logout ended a session and the browser carries no valid session of its tenant, the signed-out notice or
-     the signed-out page, either telling the person they are signed out;
-   - if the logout ended nothing and the browser carries no valid session of its tenant, the signed-out page.
+   - if the logout ended a session, the signed-out notice or the signed-out page, either telling the person they are
+     signed out;
+   - otherwise, the signed-out page.
 
    A logout ended a session only when all of the following were true:
    - the session it carries was valid or its record was unrecognized state;
@@ -146,8 +150,8 @@ state does, and says neither that the session expired nor that the person is sig
    - one sent from a tab whose page's session is a different session;
    - one that reaches the session store at or after its logout cutoff.
 
-   The tab such a logout was sent from ends as AC6 sets. A logout's logout cutoff is no earlier than 10 seconds after
-   the logout is sent. A logout sent from a page that has no page's session, such as a public
+   Such a logout leaves the browser carrying the session it carried, and the tab it was sent from ends as AC6 sets. A
+   logout's logout cutoff is one logout window after the logout is sent. A logout sent from a page that has no page's session, such as a public
    page, ends the session it carries on the same condition.
 8. A back/forward-cache restoration of a page while the browser carries no valid session of the page's tenant follows
    PREETS-SESSION-004's fresh-entry policy, and shows neither the expired state nor the signed-out notice. This holds
@@ -194,11 +198,16 @@ in the browser, including one sent from a tab whose page's session already expir
 logout sent from a tab left on an earlier session, after a new sign-in in the same browser, leaves the browser's
 session valid with its deadline unchanged, and ends that tab's view on the signed-out notice, which tells the person
 the browser is still signed in and never that they are signed out, and meets AC3 to AC5. A logout sent from a page
-with no page's session ends the browser's valid session. A logout of a valid session that reaches the session store
-less than 10 seconds after it was sent ends that session. A logout sent from a tab whose page's session is valid, and
-that reaches the session store at or after its logout cutoff, leaves that session valid with its deadline unchanged,
-logs out no other tab, and ends its tab's view on the logout-incomplete notice, which meets AC9; the evidence names
-how it delays the logout past its cutoff. Other open tabs of the logged-out session show the view AC1
+with no page's session ends the browser's valid session. A logout sent from a tab whose page's session is the browser's
+valid session, or from a page with no page's session, that reaches the session store before its logout cutoff ends
+that session. Such a logout that reaches the session store at or after its logout cutoff leaves that session valid
+with its deadline unchanged and the browser carrying it, makes no other tab end its view, and ends its tab's view on
+the logout-incomplete notice, on the signed-out page for a page with no page's session; the evidence names how it
+delays the logout past its cutoff, and judges the send time and the cutoff on the shared clock. Browser evidence
+establishes AC9 as it establishes AC2 to AC5 for the signed-out notice: it reads the notice's text, reads the rendered
+accessibility tree, completes the log-out-again action by keyboard with visible focus, shows that focus moves to the
+notice, shows that no protected text remains in the document, inline script content included, and shows that a
+renewal in another tab leaves the notice in place. Other open tabs of the logged-out session show the view AC1
 sets. An observation of the
 session store or of a later request admitted on the browser's session shows the session unchanged; a page's text alone
 does not establish it.
@@ -219,8 +228,9 @@ How soon a running tab must end its view after a new session established for the
 session, or after its session's record was removed or became unrecognized state, is undecided. PREETS-SESSION-010
 bounds that time only for a renewal, a logout and expiration.
 
-What the tab a logout was sent from shows when the session store cannot answer the logout, beyond PREETS-SESSION-006
-AC4's rule that the logout does not report success, is undecided.
+What the tab a logout was sent from shows when the session store cannot answer the logout, or when the logout's answer
+never reaches that tab while its session stays valid, beyond PREETS-SESSION-006 AC4's rule that the logout does not
+report success, is undecided.
 
 ## Related requirements
 
