@@ -14,7 +14,7 @@ dependencies:
 Every open application tab sharing a session must enter a synchronized expired state when the session reaches its
 deadline, if PREETS-SESSION-014 puts that ending in the expired state, except a tab that PREETS-SESSION-014 AC1's
 exception after an expiry lets show the signed-out notice instead. A single tab may also show the expired state
-where PREETS-SESSION-014 AC1's exception lets it, without putting any other sharing tab in it. Wherever a tab shows the
+where PREETS-SESSION-014 AC1's removed-record exception lets it, without putting any other sharing tab in it. Wherever a tab shows the
 expired state, the expired state must do all of the following:
 
 - obscure previously rendered protected information;

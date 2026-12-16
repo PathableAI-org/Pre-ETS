@@ -20,14 +20,17 @@ the exceptions below applies:
 
 The exceptions are the following:
 
-- a tab may show the expired state instead of the signed-out notice if all of the following are true:
+- the removed-record exception: a tab may show the expired state instead of the signed-out notice if all of the
+  following are true:
   - its session's record was removed, or became unrecognized state, before its deadline;
   - neither a logout nor a new session established for the same browser removed it or made it so;
   - the tab's first confirmation with the server after that answers after the deadline;
-- a tab may show the signed-out notice instead of the expired state if all of the following are true:
+- the exception after an expiry: a tab may show the signed-out notice instead of the expired state if all of the
+  following are true:
   - its session ended by reaching its deadline, and no unresolved logout of it existed when it did;
-  - before the tab ends its view, a logout that ends nothing is sent from another tab, or a new session is established
-    for the same browser;
+  - after the deadline and before the tab ends its view, any of the following happens:
+    - a logout of the page's tenant that ends nothing is sent from another tab;
+    - a new session of the page's tenant is established for the same browser;
 - PREETS-SESSION-007's recovery content, not either view, answers a protected Server Action that a session no longer
   valid denied;
 - a back/forward-cache restoration of a page, while the browser carries no valid session of the page's tenant, follows
@@ -61,7 +64,9 @@ logged out, or after a new sign-in replaced it, gives a false reason for the end
 out while the browser still holds a valid session invites them to leave a workstation that anyone can still use to
 read and change participants' records. A logout sent from a tab left open on an earlier session must not end the
 session the person is using in another tab, because the person asked to leave the session that tab shows, not the
-current one.
+current one. A tab that has not yet ended its view of an expired session when a later logout or sign-in in the same
+browser happens may learn of that event first; the signed-out notice it may then show conceals the page as the expired
+state does, and says neither that the session expired nor that the person is signed out.
 
 ## Acceptance criteria
 
@@ -76,28 +81,30 @@ current one.
    | A new session established for the same browser ended it                   | Signed-out notice |
    | Its record was removed, or became unrecognized state, before its deadline | Signed-out notice |
 
-   An open tab may show the expired state instead of the signed-out notice, and only that tab, if all of the following
-   are true:
+   Under the removed-record exception, an open tab may show the expired state instead of the signed-out notice, and
+   only that tab, if all of the following are true:
    - its session's record was removed, or became unrecognized state, before its deadline;
    - neither a logout nor a new session established for the same browser removed it or made it so;
    - the tab's first confirmation with the server after that answers after the deadline.
 
    PREETS-SESSION-007 AC5 sets what recovery content says in that case, without this exception.
 
-   An open tab may show the signed-out notice instead of the expired state if all of the following are true:
+   Under the exception after an expiry, an open tab may show the signed-out notice instead of the expired state if all
+   of the following are true:
    - its session ended by reaching its deadline, and no unresolved logout of it existed when it did;
-   - before the tab ends its view, a logout that ends nothing is sent from another tab, or a new session is established
-     for the same browser.
+   - after the deadline and before the tab ends its view, any of the following happens:
+     - a logout of the page's tenant that ends nothing is sent from another tab;
+     - a new session of the page's tenant is established for the same browser.
 
-   Once a logout is
-   answered, the tab it was sent from ends as AC6 sets instead. A logout sent from a page that has no page's session is
+   Once a logout is answered, the tab it was sent from ends as AC6 sets instead of as the table and these exceptions
+   set. A logout sent from a page that has no page's session is
    not an unresolved logout of the session, so open tabs whose session reaches its deadline before that logout is
    answered show the expired state.
 2. The signed-out notice says that the page's session ended and never says that the session expired. It says that the
    person is signed out only when a logout ended the page's session and the browser carries no valid session of the
-   page's tenant, judged when the notice is shown. Its only cases are the rows of AC1 that show it, the exception
-   of AC1 that lets a tab show it instead of the expired state, and the outcomes AC6 allows; PREETS-SESSION-007's recovery content after a denied Server Action is not the
-   signed-out notice.
+   page's tenant, judged when the notice is shown. Its only cases are the rows of AC1 that show it, AC1's exception
+   after an expiry, and the outcomes AC6 allows; PREETS-SESSION-007's recovery content after a denied Server Action is
+   not the signed-out notice.
 3. Once the signed-out notice replaces protected content, no protected text from earlier responses remains in the
    tab's document, inline script content included. Values that remain only in the page's script memory, which cannot
    be cleared without loading a new document, are outside this criterion.
@@ -135,15 +142,16 @@ current one.
 Browser Gherkin with controllable time and two or more tabs of one tenant in one browser establishes AC1: for each row
 of its table, every open tab of the ended session shows that row's view, and no tab of a logged-out or replaced session
 shows the expired state. The row for a deadline reached during an unresolved logout needs a logout whose answer is
-held back until after the deadline; the evidence names how it holds the answer back.
+held back until after the deadline; the evidence names how it holds the answer back. Evidence for an unresolved
+logout whose answer is lost establishes that once a confirmation started after the logout shows the session still valid
+after the logout's cutoff, a later expiry shows the expired state; the evidence names the cutoff engineering set.
+
 Evidence for AC1's exception after an expiry establishes, for a session that reached its deadline with no unresolved
-logout, that a tab which has not yet ended its view when a logout that ends nothing is sent from another tab, or when a
-new sign-in in the same browser establishes a new session, shows the expired state or the signed-out notice, and that
-the notice it shows meets AC2. Evidence for an unresolved logout whose answer is lost establishes that once a
-confirmation started after the logout shows the session still valid at a time when the logout can no longer end it, a
-later expiry shows the expired state. Evidence for a removed record
-establishes the signed-out notice for a tab that confirms before the deadline, and records the AC1 exception for a tab
-that first confirms after it rather than requiring either view.
+logout, that a tab which has not yet ended its view when, after the deadline, a logout of the page's tenant that ends
+nothing is sent from another tab, or a new sign-in of the page's tenant in the same browser establishes a new session,
+shows the expired state or the signed-out notice, and that the notice it shows meets AC2. Evidence for a removed record
+establishes the signed-out notice for a tab that confirms before the deadline, and records the removed-record exception
+for a tab that first confirms after it rather than requiring either view.
 
 Browser Gherkin establishes AC2 by reading the notice's text after each signed-out-notice row of AC1: it never says
 the session expired, and it says the person is signed out only after a logout. Concealment evidence for AC3 must show
