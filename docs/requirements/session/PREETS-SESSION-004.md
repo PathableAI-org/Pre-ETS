@@ -23,26 +23,6 @@ A tab opened while a valid session exists must join that session under PREETS-SE
 
 First access should not require finding a separate sign-in control.
 
-## Sources
-
-- Source: Maintainer-supplied discovery summary (2026-10-05), “Authentication and protected resources.”
-- Decision: Maintainer direction on 2026-10-12 replaces the originally accepted expired-SSR redirect policy.
-  Fresh protected-page entry through a new tab, refresh, or browser back/forward navigation without a valid
-  session starts tenant OIDC directly. Already-open authenticated tabs retain the blocking expiration modal.
-  Expired or missing-record protected Server Actions return HTTP 401 and display dedicated unauthenticated
-  recovery content with an explanation and Login action, without automatic OIDC. Explain expiration when
-  known and an unavailable session when its cause is unknown. The active modal blocks in-page navigation;
-  its expiration explanation and recovery are equivalent to the Server Action recovery content.
-  Rendering mechanisms belong to engineering. No expiration-recognition retention period is required by
-  this policy.
-
-- Decision: Maintainer direction on 2026-10-17 requires a fresh provider authentication event for every
-  login without a valid application session, including first-time visits and explicit recovery. Existing IdP
-  SSO alone cannot establish a new application session. A valid application session remains reusable.
-  Freshness enforcement does not depend on recognizing previous expiration after old records are removed;
-  no expiration-recognition retention mechanism is required solely for that decision. It left protocol
-  semantics, clock tolerance, and provider/broker support to B6, which PREETS-SESSION-013 records.
-
 ## Acceptance criteria
 
 1. A protected page request without an application session initiates the resolved tenant’s OIDC flow automatically.
@@ -76,4 +56,4 @@ Evidence assumptions follow the shared session context.
 
 ## Shared context
 
-The [session scope, sources, and verification context](../context/session-management.md) qualify this contract.
+The [session scope, shared limits and verification context](../context/session-management.md) apply to this contract.

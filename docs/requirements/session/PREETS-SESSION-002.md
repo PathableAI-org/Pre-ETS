@@ -15,19 +15,6 @@ application must not provide its own username/password sign-in experience.
 
 The tenant identity provider owns authentication mechanisms.
 
-## Sources
-
-- Source: Maintainer-supplied discovery summary (2026-10-05), “Authentication and protected resources.”
-- Decision: Maintainer direction on 2026-10-17 requires generic, tenant-configured OIDC integration without
-  vendor-specific application policy. Microsoft is a first-class compatibility test scenario. The repository
-  Compose Keycloak service is the current testing environment; local results do not establish Microsoft
-  compatibility.
-- Decision: Maintainer direction on 2026-11-16 ([#444](https://github.com/PathableAI-org/Pre-ETS/issues/444))
-  accepts the outstanding Microsoft scenarios as a limitation. Evidence stays provider-neutral, against the local
-  Keycloak environment, until a real client is available for discovery of the Microsoft product, tenant, and any
-  broker topology. See the
-  [shared session context](../context/session-management.md#provider-neutral-compatibility-evidence-2026-10-17).
-
 ## Acceptance criteria
 
 1. Tenant configuration contains enough non-secret OIDC integration settings and, when needed, server-only secret lookup keys to initiate and complete authentication under PREETS-SECURITY-001.
@@ -47,11 +34,12 @@ OIDC contract/integration checks establish tenant-specific initiation, callback 
 Microsoft integration is a first-class scenario alongside the current local Compose Keycloak environment.
 Apply the same behavioral expectations to each integration, including fresh-authentication evidence under
 PREETS-SESSION-013. Local Keycloak execution alone does not establish Microsoft compatibility; a real
-Microsoft execution and any relevant broker-chain behavior must be assessed before claiming support.
+Microsoft execution and any relevant broker-chain behavior must be assessed before claiming support. Microsoft
+scenarios stay outstanding as the shared session context's verification context says.
 Provider-specific configuration/fixtures do not change the common application contract.
 
 Evidence assumptions follow the shared session context. Unresolved verification conditions follow the Open questions above.
 
 ## Shared context
 
-The [session scope, sources, and verification context](../context/session-management.md) qualify this contract.
+The [session scope, shared limits and verification context](../context/session-management.md) apply to this contract.

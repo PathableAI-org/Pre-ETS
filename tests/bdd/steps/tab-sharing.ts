@@ -33,7 +33,7 @@ import { deadlineOf, presentationOf } from "./session-coordination.ts"
 /**
  * The events a later step measures from, read from the tab's own Resource Timing on its clock, which is the test's: no
  * clock is installed in these tabs. Logout is measured from when the request left, which is no later than the server
- * ending the session, so the bound is checked conservatively; a renewal from its response arriving, as B5 measures it.
+ * ending the session, so the bound is checked conservatively; a renewal from its response arriving, as PREETS-SESSION-010 AC7 measures it.
  */
 const EVENTS = {
   logout: { at: "startTime", pathname: "/auth/logout" },
@@ -111,7 +111,7 @@ Then(
 )
 
 /**
- * Requires `elapsed`, the time from an event to an outcome, within the B5 bound; on failure the message gives that time
+ * Requires `elapsed`, the time from an event to an outcome, within the synchronization bound; on failure the message gives that time
  * and the bound, so how far past the bound the outcome came is their difference.
  */
 const assertWithinBound = (elapsed: number, outcome: string, event: string) => {
@@ -121,7 +121,7 @@ const assertWithinBound = (elapsed: number, outcome: string, event: string) => {
 
 /**
  * Observes every named tab at once until `observe` answers when it showed the outcome, on the test's clock, and requires
- * each within the B5 bound of the event.
+ * each within the synchronization bound of the event.
  */
 const assertEachWithinBound = async (
   world: AppWorld,
@@ -138,7 +138,7 @@ const assertEachWithinBound = async (
 }
 
 /**
- * AC3 with the B5 bound: the renewal moved the session's deadline, as its own status read reports it, and every named
+ * AC3 with the synchronization bound: the renewal moved the session's deadline, as its own status read reports it, and every named
  * tab holds the renewed deadline within 2 s of the renewal response in the typing tab.
  */
 Then(
@@ -161,7 +161,7 @@ Then(
 )
 
 /**
- * AC5 with the B5 bound: every named tab shows the signed-out notice and conceals its protected content within 2 s of
+ * AC5 with the synchronization bound: every named tab shows the signed-out notice and conceals its protected content within 2 s of
  * the logout request, measured from when it left the logging-out tab. Each tab is observed from the start of this step,
  * so an outcome already reached counts as reached now.
  */
@@ -227,7 +227,7 @@ Then("tab {string} was served no protected document", async function(this: AppWo
 
 /**
  * The emulation's premise: the suspended tab of another browser received nothing of the logout, so a notice after it
- * resumes comes from its return (B5: a resumed tab confirms with the server).
+ * resumes comes from its return (PREETS-SESSION-010 AC8: a resumed tab confirms with the server).
  */
 Then(
   "tab {string} still shows the protected content it had when suspended",
@@ -243,7 +243,7 @@ Then(
 )
 
 /**
- * B5: a tab returning before its deadline confirms with the server and, the session having ended while it was
+ * PREETS-SESSION-010 AC8: a tab returning before its deadline confirms with the server and, the session having ended while it was
  * suspended, conceals within 2 s of resuming; here it shows the signed-out notice and keeps no protected content.
  */
 Then(

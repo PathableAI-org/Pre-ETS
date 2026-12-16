@@ -195,7 +195,7 @@ const parseWindowRecord = (value: unknown): ActivityWindowRecord | undefined => 
   return isOptionalTime(pendingSince) ? { lastCommunicatedAt, pendingLatest, pendingSince } : undefined
 }
 
-/** This session's B5-W record; another session's record is never read (R20). */
+/** This session's activity communication record (PREETS-SESSION-009 AC5); another session's record is never read (R20). */
 export const readWindowRecord = (coordinationTag: string): ActivityWindowRecord | undefined =>
   parseWindowRecord(readJson(`${RECORD_PREFIX}${coordinationTag}`))
 

@@ -31,8 +31,7 @@ digest that links records to them.
 - Decision: Maintainer decisions on 2026-12-11, made while planning this expectation by interview. The maintainer
   accepted the requests covered, the two outcomes an operator tells apart with no finer split, the tenant, the rule
   that no diagnostic record carries session or sign-in values or a digest of one, and this verification plan.
-- [PREETS-SESSION-006](../../requirements/session/PREETS-SESSION-006.md) and the maintainer directions of 2026-12-09
-  recorded in its Sources. Its AC4 answers a protected request that the shared session storage cannot answer for with
+- [PREETS-SESSION-006](../../requirements/session/PREETS-SESSION-006.md). Its AC4 answers a protected request that the shared session storage cannot answer for with
   HTTP 500 and keeps a logout from reporting success, and its AC5 answers a sign-in callback that the shared session
   storage or the tenant's identity provider cannot answer for with HTTP 500, so the client sees the same response for
   either cause.

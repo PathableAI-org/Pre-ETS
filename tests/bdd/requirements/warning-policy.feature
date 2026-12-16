@@ -14,7 +14,7 @@ Feature: Each tenant's warning policy holds end to end, and a change reaches a s
   under a six-minute timeout enables it again.
   Not established here: the warning's presentation, blocking, focus, and Continue, resumed tabs, and
   the late Continue (expiration-warning.feature); what assistive technology announces, which, by the
-  2026-11-17 maintainer decision, no evidence is required to observe (L-3).
+  maintainer decision in PREETS-SESSION-011's Verification Plan, no evidence is required to observe (L-3).
 
   Background:
     Given production tenant sites for Springfield and Shelbyville

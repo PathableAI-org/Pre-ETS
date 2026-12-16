@@ -67,7 +67,7 @@ When(
  * wrote a new deadline, never from an event the page handled or a request it sent.
  */
 
-/** B5: in-page interaction is communicated in windows of this length from the session's latest communication. */
+/** PREETS-SESSION-009 AC5: in-page interaction is communicated in windows of this length from the session's latest communication. */
 const WINDOW_MILLISECONDS = 60_000
 /**
  * An interaction communicated at once renews within this of when it began. One held to its window's end waits up to
@@ -325,7 +325,7 @@ Then("the session keeps its deadline", async function(this: AppWorld) {
 })
 
 /**
- * B5: interaction inside an open window waits for its end, 60 seconds after the communication that opened it, which
+ * PREETS-SESSION-009 AC5: interaction inside an open window waits for its end, 60 seconds after the communication that opened it, which
  * was sent no earlier than the interaction behind it began. Read just before then, the deadline is unchanged; the one
  * renewal comes at the window's end, no later than 60 seconds after the first interaction it communicates.
  */

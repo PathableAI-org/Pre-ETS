@@ -17,9 +17,10 @@ Independently assess:
 - Contract clarity and cohesion: consumer, conditions, scope, selectors, mode-specific prerequisites, success
   and failure outcomes, and criteria that distinguish meaningful violations. Split only independently meaningful
   obligations; do not demand fragmentation by component, criterion, or evidence type.
-- Sources, rationale, and classifications: distinguish attribution from classification and direct regulatory
-  duties from informed product decisions or client practices. Flag unsupported legal assertions. Inaccessible
-  sources limit assessment; they do not alone invalidate attribution. Preserve approved design constraints.
+- Sources, rationale, and classifications: judge them by the guide's
+  [Requirement format](../../../docs/requirements/README.md#requirement-format), with the `formal-specs` plugin's
+  `requirements-reviewer` severities for Sources. Flag unsupported legal assertions. An inaccessible linked document limits assessment; it does not alone invalidate the
+  link. Preserve approved design constraints.
 - Duplicates, conflicts, and dependencies: hard prerequisites, missing IDs, cycles, deprecated prerequisites,
   hidden cross-domain implications, and effects on dependent contracts. Do not automatically split or relocate.
 - Operator needs: a need only operators, on-call, or a developer running the system would notice belongs in an

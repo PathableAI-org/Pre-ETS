@@ -25,7 +25,10 @@ attribution safeguards to prose, examples, filenames, quotations, link labels, a
 4. Incorporate human decisions. Check success and failure outcomes, selectors, mode qualifiers, prerequisites,
    and broad quantifiers. Preserve explicitly approved design choices and scope. Split only independently
    meaningful obligations; technical or evidence boundaries alone do not justify fragmentation.
-5. Assess sources and multiple classifications separately, hard dependencies, cross-domain implications,
+5. Fill the Description, criteria, Rationale and Sources as the guide's
+   [Requirement format](../../../docs/requirements/README.md#requirement-format) says; do not ask for or record the
+   history of a decision, which the pull request holds. Assess multiple classifications,
+   hard dependencies, cross-domain implications,
    and high-level external verification expectations. Route an operator need to an operations expectation, as the
    guide's [Operator needs](../../../docs/requirements/README.md#operator-needs) says; never add an Observability
    section. Use the `review-evidence` skill to assess claims; leave internal
@@ -45,7 +48,7 @@ Normally update the verification plan alongside changed criteria, respecting hum
 Identify evidence potentially invalidated by revision. Group logically dependent changes; avoid unrelated bundles.
 
 Use one ID-named file per contract and minimal frontmatter. Check ID uniqueness across active and deprecated
-history, missing/circular/deprecated prerequisites, source accuracy, and relative links. Propose deprecation by
+history, missing/circular/deprecated prerequisites, accuracy of any Sources links, and relative links. Propose deprecation by
 moving the historical contract with reason and replacement links; never independently authorize permanent deletion.
 Do not add manual status fields or evidence inventories. Inferred evidence relationships may be proposed in a PR
 for human approval; do not silently make them authoritative. Never invent results, approval, or legal authority.

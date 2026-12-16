@@ -13,6 +13,7 @@ An operator need is an operations expectation, never a section here; see the gui
 Write and review the Description and each criterion as the guide's Writing rules section says: no test seam, no
 implementation detail beyond an explicitly approved design constraint, and every threshold or condition a named term.
 Keep only the optional sections the guide's Requirement format section allows, and remove the ones that do not apply.
+Fill the Description, criteria, Rationale and Sources as that section says.
 It allows no Delivery references, Implementation dependencies or Observability section.
 
 ## Owner / responsible boundary
@@ -29,8 +30,8 @@ It allows no Delivery references, Implementation dependencies or Observability s
 
 ## Sources
 
-- <Attributable source and relevant section or decision; distinguish regulatory duties, product decisions,
-  and client practices. Follow the guide's confidentiality rule.>
+- <Optional, links only, as the guide's Requirement format section says; omit when there is none. Follow the guide's
+  confidentiality rule.>
 
 ## Acceptance criteria
 
@@ -60,4 +61,4 @@ module-testing strategies. For an explicit human exception, record the decision 
 
 ## Shared context
 
-<Optional: a link to the `context/` file whose source and scope qualifications apply to this contract.>
+<Optional: a link to the `context/` file whose scope, shared limits and verification context apply to this contract.>

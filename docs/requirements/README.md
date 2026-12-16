@@ -8,8 +8,9 @@ An accepted requirement may be entirely unimplemented and unsupported by evidenc
 
 Git and pull requests govern approval: requirements proposed in a PR are proposals; requirements merged
 into `main` are accepted. Change accepted contracts through subsequent PRs. Human PR review and merge
-remain authoritative; agent and Copilot findings are advisory. Do not maintain approval, implementation,
-or verification status fields, including `proposed`, `accepted`, `verified`, `partial`, or `unverified`.
+remain authoritative; agent and Copilot findings are advisory. The pull request that changes a requirement holds
+the story of that change; the requirement holds none of it. Do not maintain approval, implementation, or verification
+status fields, including `proposed`, `accepted`, `verified`, `partial`, or `unverified`.
 Evidence relationships and execution results may eventually yield derived verification views without
 manual requirement-file updates. No such tooling is introduced here.
 
@@ -73,8 +74,8 @@ dependencies:
 ```
 
 This example illustrates syntax, not a decision to establish a dependency. Keep substantive content in Markdown:
-a human-readable title, Description, Rationale, Sources, Acceptance criteria and Verification Plan, each holding
-what the `formal-specs` plugin's `requirement-writing` skill sets out in its format. Do not duplicate Git-derived
+a human-readable title, Description, Rationale, Acceptance criteria and Verification Plan, plus an optional Sources
+section, each holding what the `formal-specs` plugin's `requirement-writing` skill sets out in its format. Do not duplicate Git-derived
 information in metadata. Acceptance criteria need no independent stable IDs; the requirement is the durable
 traceability unit.
 
@@ -87,7 +88,9 @@ A requirement may add only these optional sections:
 - **Open questions:** unresolved decisions or source conflicts.
 - **Related requirements:** links to related contracts that are not hard prerequisites, including the retired
   requirement this one replaces.
-- **Shared context:** a link to the [`context/`](context/) file whose source and scope qualifications apply.
+- **Shared context:** a link to the [`context/`](context/) file whose scope, shared limits and verification context
+  apply. It holds no part of the contract, as the `formal-specs` plugin's `requirement-writing` skill's Sections
+  say.
 
 A requirement has no Delivery references or Implementation dependencies section: spec and child issues own their
 links to requirements, and sequencing belongs to the `pathable-engineering` plugin's planning flows. It has no
@@ -96,12 +99,10 @@ its deprecation reason and replacements, and keeps its historical content, as [A
 says.
 
 Classifications describe the nature of the obligation and may include Functional, Security, Regulatory,
-Contractual, and Product. Sources describe its origin and belong in the body, separately from classifications.
-Every requirement explains why it exists and where its obligation comes from. Regulations, research, client
-discovery, and internal decisions are legitimate attributable sources. Naming HIPAA, FERPA, or WIOA may suffice;
-do not demand detailed CFR citations or legal interpretation documents. Distinguish direct regulatory duties
-from product decisions informed by regulation and client practices that are not necessarily legal obligations.
-Never invent legal authority, source approval, or attribution.
+Contractual, and Product. The `requirement-writing` skill's Sections and its `sources.md` own what the Description,
+the acceptance criteria, the Rationale and Sources each hold: the Description and the criteria state the whole
+contract, the Rationale holds the reason, and Sources is optional and holds only links. The history of a decision
+stays in the pull request, as [Authority and history](#authority-and-history) says.
 
 ## Writing rules
 
@@ -121,8 +122,8 @@ rules and the review checklist. These three of them apply to every Pre-ETS requi
 
 ## Public-source attribution
 
-Use relative links for repository sources and full URLs for external sources; identify the relevant section
-or decision. Public artifacts and GitHub titles/bodies must never name a specific partner or client, including
+Use relative links for repository documents and full URLs for external ones, and name the relevant section where
+useful. Public artifacts and GitHub titles/bodies must never name a specific partner or client, including
 names, abbreviations, identifying filenames, link labels, URLs, examples, and quotations. Use generic attribution
 such as “source provider” or “client-supplied form,” preserving non-identifying titles, sections, dates, limitations,
 and decision boundaries. Keep identifying references outside the public repository and describe the access
@@ -210,8 +211,8 @@ a clear contract.
 
 ## Transition and scope
 
-Existing contracts have been migrated to ID-named files. `context/` holds shared source/scope qualifications, not
-independent requirements; exclude it alongside templates and governance documents from active-contract discovery.
+Existing contracts have been migrated to ID-named files. `context/` holds shared scope, limits and verification
+context, not independent requirements; exclude it alongside templates and governance documents from active-contract discovery.
 New operational observability obligations were deliberately excluded from this migration by maintainer direction. The Observability sections it kept have since been removed, and the operator obligations
 they held moved into operations expectations, as [Operator needs](#operator-needs) describes.
 

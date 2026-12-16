@@ -117,7 +117,7 @@ type WarningCause = Extract<TransitionCause, "continue" | "peer" | "renewal" | "
 /** States whose transitions carry the concealment cause and server-clock timing (#157 T-003). */
 const TIMED_STATES: ReadonlySet<UiState> = new Set<UiState>(["content_concealed", "content_shown"])
 
-/** B5: confirmed expiry is shown within this bound of the authoritative deadline. */
+/** PREETS-SESSION-010 AC7: confirmed expiry is shown within this bound of the authoritative deadline. */
 const EXPIRY_BOUND_MILLISECONDS = 2_000
 
 /** The minimum wait before re-confirming a session the server still holds past this tab's local deadline. */
@@ -191,7 +191,7 @@ const responseSample = (outcome: TimedSnapshot, clockOf: ClockOf): ClockSample =
 })
 
 /**
- * One tab's participation in its session: B5-W activity communication, cross-tab synchronization ordered by store
+ * One tab's participation in its session: PREETS-SESSION-009 AC5 activity communication, cross-tab synchronization ordered by store
  * observation, confirmation before acting on the local deadline, replay of missed logouts, the Server Action submit
  * guard, resume handling, and logout. The server decides validity; this never claims a session is usable on its own,
  * never ends a tab on a hint alone, and fails closed when the server cannot confirm.
@@ -583,7 +583,7 @@ export class TabCoordination {
    * After a usable answer with no deadline timer pending, the deadline timer has fired and nothing rescheduled it: the
    * local estimate ran early, or the timer fired before this tab's clock reached the local deadline, as under load. Either
    * way the server still holds the session, so confirm again when the server's own deadline arrives (250 ms to 5 s),
-   * keeping confirmed expiry within the 2-second bound (B5) instead of never confirming again.
+   * keeping confirmed expiry within the synchronization bound (PREETS-SESSION-010 AC7) instead of never confirming again.
    */
   #confirmAtServerDeadline(snapshot: SessionCoordinationSnapshot) {
     if (snapshot.coordinationTag !== this.#tag || this.#timers.has("confirm")) return
@@ -640,7 +640,7 @@ export class TabCoordination {
     return this.#warning?.continuation === "sending"
   }
 
-  /** Sends or coalesces `activity`; it is sent at once within a window of `communicateBy` (B5-W, #156 research D5). */
+  /** Sends or coalesces `activity`; it is sent at once within a window of `communicateBy` (PREETS-SESSION-009 AC5, #156 research D5). */
   #decide(activity: InPageSessionActivity, communicateBy = this.#deadline) {
     if (!this.#live()) return
     const decision = decideActivityCommunication(this.#readWindow(), { deadline: communicateBy, now: Date.now() })
@@ -670,7 +670,7 @@ export class TabCoordination {
    * tab enters `expired`; otherwise it ends (D9).
    *
    * The store may end a record a few milliseconds before the deadline this tab holds, and a deadline check may be
-   * answered while every estimate this tab has still reads just before it. Within the B5 bound of the deadline, with no
+   * answered while every estimate this tab has still reads just before it. Within the synchronization bound of the deadline, with no
    * logout observed, the tab stays concealed and judges known expiration when its estimate reaches the deadline; a
    * logout observed meanwhile still ends it signed out (FR-019).
    */
@@ -746,7 +746,7 @@ export class TabCoordination {
     })
   }
 
-  /** Near the deadline, pending activity is sent at once (B5-W). */
+  /** Near the deadline, pending activity is sent at once (PREETS-SESSION-009 AC5). */
   #flushNearDeadline() {
     const activity = this.#pendingActivity
     if (activity === undefined) return
@@ -972,7 +972,7 @@ export class TabCoordination {
     this.#stopWatchIfIdle()
   }
 
-  /** B5-R: replay records first; past the local deadline conceal at once; either way confirm (research D9). */
+  /** PREETS-SESSION-010 AC8 and AC9: replay records first; past the local deadline conceal at once; either way confirm (research D9). */
   #resume() {
     if (!this.#running() || document.visibilityState !== "visible") return
     if (this.#replayEnded("resume")) return

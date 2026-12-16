@@ -1,13 +1,13 @@
 import { Duration } from "effect"
 
-/** The one application-wide tolerance on each bound of the B6 freshness window. */
+/** The one application-wide tolerance on each bound of the PREETS-SESSION-013 AC8 freshness window. */
 export const FRESHNESS_TOLERANCE = Duration.seconds(30)
 
 /** Where a provider authentication time falls relative to the freshness window, or that it is absent. */
 export type FreshnessPosition = "after_window" | "before_window" | "inside" | "missing"
 
 /**
- * B6: the authentication time is fresh when it lies in
+ * PREETS-SESSION-013 AC8: the authentication time is fresh when it lies in
  * [transaction start − tolerance, callback time + tolerance], inclusive. The provider's whole-second value is
  * compared as the exact millisecond instant it denotes, so no value outside either bound is admitted.
  */

@@ -15,7 +15,8 @@ valid application session may be reused without starting an independent sign-in.
 confirmed only if its authentication time is bounded by the sign-in transaction's start and its callback, each widened
 by the freshness tolerance. A callback with missing or stale evidence must be denied. A tenant whose identity
 provider, or a broker in front of it, does not supply that evidence must be considered unsupported. Sign-in for an
-unsupported tenant must fail closed.
+unsupported tenant must fail closed. Whether a broker requires fresh authentication upstream is deployment
+configuration, outside this contract.
 
 - The freshness tolerance must be 30 seconds.
 
@@ -32,47 +33,10 @@ callback never cancels or blocks the user's own sign-in.
 
 ## Sources
 
-- Source: Maintainer-supplied discovery summary (2026-10-05), “Reauthentication after expiration.”
-- Decision: Maintainer direction on 2026-10-12 confirms that post-expiration fresh-entry authentication must
-  also require fresh OIDC authentication. Starting OIDC automatically does not permit existing SSO alone to
-  satisfy authentication.
-
-- Decision: Maintainer direction on 2026-10-17 requires a fresh provider authentication event for every
-  login without a valid application session, including first-time visits and explicit recovery. Existing IdP
-  SSO alone cannot establish a new application session. A valid application session remains reusable.
-  Freshness enforcement does not depend on recognizing previous expiration after old records are removed;
-  no expiration-recognition retention mechanism is required solely for that decision. It left protocol
-  semantics, clock tolerance, and provider/broker support to B6.
-
-- Decision: Maintainer direction on 2026-10-17 selects `max_age=0` and validation of signed-ID-token
-  `auth_time` as the delivery protocol baseline, rejecting missing or stale freshness evidence, and
-  left the authentication-time comparison, clock tolerance, provider/broker support, and unsupported-provider
-  handling to a later decision. See the [session delivery plan](../context/session-management.md#b6-protocol-baseline-2026-10-17).
-
-- Decision: Maintainer direction on 2026-11-09 resolves the remaining B6 questions. Freshness is confirmed
-  only when `auth_time` is no earlier than the consumed login transaction's start and no later than the
-  callback time, each with one fixed 30-second tolerance. Missing or stale `auth_time` is an expected
-  authentication denial. Providers or brokers that cannot supply that evidence are unsupported and fail
-  closed, with no opt-out or `prompt=login` fallback. The configured issuer's `auth_time` is evaluated;
-  broker chains need their own evidence. See the [session delivery plan](../context/session-management.md#b6-freshness-comparison-and-provider-handling-2026-11-09).
-- Decision: Maintainer direction on 2026-11-16 ([#444](https://github.com/PathableAI-org/Pre-ETS/issues/444))
-  accepts the outstanding Microsoft scenarios as a limitation. Evidence stays provider-neutral, against the local
-  Keycloak environment, until a real client is available for discovery of the Microsoft product, tenant, and any
-  broker topology. See the
-  [shared session context](../context/session-management.md#provider-neutral-compatibility-evidence-2026-10-17).
-- Decision: Maintainer direction on 2026-11-16 ([#453](https://github.com/PathableAI-org/Pre-ETS/issues/453))
-  accepts a limitation of AC5 evidence: the local Keycloak's re-authentication step offers no cancel control, so
-  it cannot report a cancellation from the credential step. Cancellation there is evidenced by leaving the step
-  unanswered while single sign-on is held, and a provider-reported cancellation from that step only by emulation.
-  No behavior changes.
-- Decision: Maintainer direction on 2026-12-09, during review of the sign-in spec, adds AC6: sign-in only ever
-  returns the browser to a page on the tenant's own site, never to an address supplied from outside, so sign-in cannot
-  be used to send a user to another site. The same review adds AC7: a sign-in callback that reaches another browser or
-  another tenant than the one its login transaction began under is refused without using up that transaction, so a
-  replayed or misdirected callback never cancels or blocks the user's own sign-in.
-- Decision: Maintainer direction on 2026-12-12, answering the open questions of [#702](https://github.com/PathableAI-org/Pre-ETS/pull/702),
-  confirms that the protocol mechanism under Design constraints is a durable, approved constraint of this contract,
-  not only a delivery baseline.
+- [OpenID Connect Core 1.0, Authentication Request](https://openid.net/specs/openid-connect-core-1_0.html#AuthRequest),
+  for `max_age`.
+- [OpenID Connect Core 1.0, ID Token Validation](https://openid.net/specs/openid-connect-core-1_0.html#IDTokenValidation),
+  for `auth_time`.
 
 ## Acceptance criteria
 
@@ -106,7 +70,7 @@ callback never cancels or blocks the user's own sign-in.
 
 ## Design constraints
 
-The maintainer approved this protocol mechanism on 2026-10-17 and 2026-11-09, and confirmed it as a durable constraint on 2026-12-12 (see Sources): every sign-in transaction
+The maintainer approved this protocol mechanism as a durable constraint of this contract: every sign-in transaction
 requests `max_age=0`; fresh authentication is confirmed from the validated, signed ID token's `auth_time`; a
 `prompt=login` request, a redirect or a new session identifier alone is not evidence of fresh authentication, and a
 `prompt=login` fallback is not offered for a provider that does not supply `auth_time`.
@@ -133,12 +97,15 @@ Provider behavior must be assessed using the common tenant-configured OIDC contr
 Compose Keycloak environment supports current development/test evidence; Microsoft is a first-class
 compatibility scenario with the same freshness and failure expectations. Keycloak results do not establish
 Microsoft compatibility. Exercise existing SSO and any relevant broker chain against the actual integration;
-record unexecuted provider scenarios as limitations rather than treating them as passing evidence.
-With the local Keycloak, cancellation at the credential step is exercised by leaving the step unanswered; a
-cancellation the provider reports from that step is emulated (accepted limitation, #453).
+record unexecuted provider scenarios as limitations rather than treating them as passing evidence. Microsoft
+scenarios stay outstanding as the shared session context's verification context says.
+With the local Keycloak, cancellation at the credential step is exercised by leaving the step unanswered while the identity provider holds a
+single sign-on session; a
+cancellation the provider reports from that step is emulated, because the local Keycloak's re-authentication step
+offers no cancel control; this limitation is accepted by maintainer decision.
 
 Evidence assumptions follow the shared session context.
 
 ## Shared context
 
-The [session scope, sources, and verification context](../context/session-management.md) qualify this contract.
+The [session scope, shared limits and verification context](../context/session-management.md) apply to this contract.

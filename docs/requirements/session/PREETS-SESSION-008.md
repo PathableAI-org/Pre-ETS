@@ -24,20 +24,6 @@ A browser cannot grant access after the authoritative deadline.
 A session adopts a changed idle timeout when it is next renewed, not when the tenant configuration changes. Tenant
 configuration changes rarely, so the temporary difference between sessions is accepted.
 
-## Sources
-
-- Source: Maintainer-supplied discovery summary (2026-10-05), “Server-authoritative idle timeout.”
-- Decision: Maintainer direction on 2026-10-12 selects an effective 30-minute idle timeout when the tenant
-  omits the setting. Explicit invalid values remain rejected rather than replaced by the default.
-
-- Decision: Maintainer direction on 2026-10-12 applies the tenant configuration in effect when the server
-  refreshes the authoritative session timer. Existing sessions adopt timeout and warning changes gradually
-  as their timers are refreshed, rather than retaining an authentication-time policy snapshot. The maintainer
-  accepts temporary differences because tenant configuration changes rarely.
-- Decision: Maintainer direction on 2026-12-12, answering the open questions of [#702](https://github.com/PathableAI-org/Pre-ETS/pull/702),
-  states AC1's rejection of an explicit invalid idle timeout as its user-visible outcome: the tenant configuration is
-  invalid under PREETS-TENANT-004, as PREETS-SESSION-011 AC1 already states for the warning lead.
-
 ## Acceptance criteria
 
 1. A tenant's idle timeout is a whole number of minutes from the minimum idle timeout through the maximum idle
@@ -71,4 +57,4 @@ claim of simultaneous configuration rollout.
 
 ## Shared context
 
-The [session scope, sources, and verification context](../context/session-management.md) qualify this contract.
+The [session scope, shared limits and verification context](../context/session-management.md) apply to this contract.

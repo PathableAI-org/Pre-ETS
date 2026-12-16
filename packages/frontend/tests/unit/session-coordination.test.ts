@@ -208,7 +208,7 @@ const windowRecordAt = fc.option(
   { nil: undefined }
 )
 
-describe("decideActivityCommunication (research D5, B5-W) [PREETS-SESSION-009]", () => {
+describe("decideActivityCommunication (research D5, AC5) [PREETS-SESSION-009]", () => {
   it.prop([
     interactionTimes,
     fc.integer({ max: 1_800_000, min: -60_000 }),
@@ -630,7 +630,7 @@ const protectedContent = () => {
   }
 }
 
-describe("TabCoordination near-deadline activity (research D5, B5-W) [PREETS-SESSION-009]", () => {
+describe("TabCoordination near-deadline activity (research D5, AC5) [PREETS-SESSION-009]", () => {
   const { start } = coordinationHarness()
 
   /**

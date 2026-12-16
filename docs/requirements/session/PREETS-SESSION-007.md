@@ -28,70 +28,6 @@ expired action and provide understandable recovery when that action reaches the 
 prevents interaction, or when browser timers do not run as expected. People using the application rely on
 recovery to tell them truthfully why their session ended and whether the work they submitted was done.
 
-## Sources
-
-- Source: Maintainer-supplied discovery summary (2026-10-05), “Authentication and protected resources; Server-authoritative idle timeout.”
-- Source clarification: Maintainer direction on 2026-10-05 authorizes accessible expiration recovery, addressing the [Copilot review comment](https://github.com/PathableAI-org/Pre-ETS/pull/112#discussion_r4184264246).
-- Decision: Maintainer direction on 2026-10-12 replaces the originally accepted expired-SSR redirect policy.
-  Fresh protected-page entry through a new tab, refresh, or browser back/forward navigation without a valid
-  session starts tenant OIDC directly. Already-open authenticated tabs retain the blocking expiration modal.
-  Expired or missing-record protected Server Actions return HTTP 401 and display dedicated unauthenticated
-  recovery content with an explanation and Login action, without automatic OIDC. Explain expiration when
-  known and an unavailable session when its cause is unknown. The active modal blocks in-page navigation;
-  its expiration explanation and recovery are equivalent to the Server Action recovery content.
-  Rendering mechanisms belong to engineering. No expiration-recognition retention period is required by
-  this policy.
-
-- Decision: Maintainer direction on 2026-11-16 ([#444](https://github.com/PathableAI-org/Pre-ETS/issues/444),
-  decision 1) accepts one limitation of AC1. A submission made without page scripts that reaches the server in
-  the instant between the protection gate admitting it and the action reading the session, while the session
-  expires, may receive PREETS-SESSION-004's fresh-entry login redirect instead of the 401 recovery content. The
-  protected operation still does not run and no protected content is returned. PREETS-SESSION-013 requires fresh
-  provider authentication for that login, so the redirect cannot silently re-authenticate through existing
-  single sign-on. No behavior change is required.
-- Decision: Maintainer direction on 2026-11-16 (#444, decision 2) applies AC3 to the page that shows the
-  recovery content. Protected text from earlier responses must not remain in that page's document, including
-  framework render data serialized in inline scripts. Values that remain only in the page's script memory, which
-  cannot be cleared without loading a new document, are a recorded limitation. PREETS-SESSION-012 records the
-  same decision for expiration.
-- Decision: Maintainer direction on 2026-11-17 ([#497](https://github.com/PathableAI-org/Pre-ETS/issues/497),
-  confirmed during review of [#511](https://github.com/PathableAI-org/Pre-ETS/pull/511)) removes the requirement for
-  screen-reader and other assistive-technology observations because no screen-reader testing capability is
-  available, and restates the assistive-technology criteria as programmatic contracts: what the markup must
-  expose, verified through the accessibility tree, rather than an observed announcement. Keyboard, pointer,
-  and accessibility-tree evidence remains required. It changes AC4.
-- Decision: Maintainer decisions on 2026-12-13, made while grilling
-  [#742](https://github.com/PathableAI-org/Pre-ETS/issues/742), add AC5 and AC6 as outcomes, leaving their
-  mechanisms to engineering. Recovery says a session expired only when it reached its idle deadline without a
-  logout, in this tab or another, and otherwise that it is no longer available; "no longer available" for a real
-  expiry stays acceptable. Recovery after a denied protected submission tells the person the operation was not
-  performed, never says so about an operation that ran, and makes no claim when the outcome is unknown. Both hold
-  on every path that shows recovery content, including the page returned to a submission made without page
-  scripts.
-- Decision: Maintainer answers on 2026-12-14 to questions raised while drafting AC5 and AC6 for
-  [#712](https://github.com/PathableAI-org/Pre-ETS/issues/712). "No longer available" for a real expiry is
-  acceptable only when that cause is not known to the system, so AC2 and PREETS-SESSION-012 AC4 stand unchanged and
-  AC5 narrows what AC2 counts as known. A denied submission in AC6 is one the page knows was denied; a submission
-  whose outcome the page does not know falls under AC6's rule that recovery makes no claim about it, even when the
-  server denied it. The answers are recorded in [a comment on #712](https://github.com/PathableAI-org/Pre-ETS/issues/712#issuecomment-7712072326).
-- Decision: Maintainer answers on 2026-12-14 to the second round of drafting questions for
-  [#712](https://github.com/PathableAI-org/Pre-ETS/issues/712), recorded in [a comment on #712](https://github.com/PathableAI-org/Pre-ETS/issues/712#issuecomment-7712072326). Recovery says
-  "expired" only for a session that was still valid when its idle deadline arrived; a session that a logout, a new
-  session for the same browser or a removed record ended first is no longer available, even after its former
-  deadline passes. A submission's own denial response reaching the page counts as the page knowing it was denied,
-  so AC6 cannot be met by never knowing an outcome.
-- Decision: Maintainer answers on 2026-12-14 to the third round of drafting questions for
-  [#712](https://github.com/PathableAI-org/Pre-ETS/issues/712), recorded in [a comment on #712](https://github.com/PathableAI-org/Pre-ETS/issues/712#issuecomment-7712072326). Which expiries
-  count as known is engineering's choice; AC2's duty and AC5's fallback therefore set no minimum, while AC5's limit
-  on saying "expired" stays checkable. Recovery may say it could not tell whether a submitted operation was
-  performed. PREETS-SESSION-012's expiration modal is not changed here.
-- Decision: Maintainer answers on 2026-12-14 to the sixth round of review questions for
-  [#712](https://github.com/PathableAI-org/Pre-ETS/issues/712), recorded in [a comment on #712](https://github.com/PathableAI-org/Pre-ETS/issues/712#issuecomment-7712072326).
-  AC5 and AC6 use the glossary terms Known expiry and Known denial, added for them. AC6 applies to each submission
-  on its own.
-- Source: [#742](https://github.com/PathableAI-org/Pre-ETS/issues/742), "Telemetry exclusions, session recovery
-  and backend denial after session end become requirements", Session recovery.
-
 ## Acceptance criteria
 
 1. A protected Server Action encountering an expired session or missing session record returns actual HTTP
@@ -144,7 +80,8 @@ Browser Gherkin establishes that the denied action displays unauthenticated reco
 expiration or an unavailable session without inventing its cause, and offers explicit Login without automatic
 OIDC, and that no earlier protected text remains in the document, inline script content included. Complete
 keyboard recovery with visible focus and appropriate focus movement, and read the rendered accessibility tree to
-establish that the explanation and the named authenticate-again control are exposed. Screen-reader and other assistive-technology observations are not required, by the 2026-11-17 maintainer decision above; the accessibility tree does not establish what a particular screen reader announces, and the contract does not claim it. Compare
+establish that the explanation and the named authenticate-again control are exposed. Screen-reader and other assistive-technology observations are not required, by maintainer decision, because no screen-reader testing capability is available, so AC4 is a
+programmatic contract; the accessibility tree does not establish what a particular screen reader announces, and the contract does not claim it. Compare
 recovery content for a known expiry with PREETS-SESSION-012’s modal for equivalent explanation and recovery.
 Fresh entry through a new tab, refresh, or browser back/forward navigation belongs to PREETS-SESSION-004’s
 automatic sign-in evidence.
@@ -177,4 +114,4 @@ Evidence assumptions follow the shared session context.
 
 ## Shared context
 
-The [session scope, sources, and verification context](../context/session-management.md) qualify this contract.
+The [session scope, shared limits and verification context](../context/session-management.md) apply to this contract.

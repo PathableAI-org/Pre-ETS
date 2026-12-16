@@ -28,62 +28,15 @@ effect wherever its requests can reach protected data: if the backend still serv
 out or the session expired, anyone holding what that session carried could read or change a participant's records
 without the right to them.
 
-## Sources
-
-- Source: Maintainer-supplied discovery summary (2026-10-05), “Authentication and protected resources.”
-- Decision: Maintainer direction on 2026-10-12 exempts all routes under the test seam path prefix, the prefix
-  PREETS-INFRA-001 blocks at every production ingress, from authentication and confirms that the tenant diagnostic
-  route under it does not create an application session. The same
-  direction exempts the OIDC callback and sign-in error page from authentication so sign-in can complete and failures can be explained before
-  session establishment. The maintainer also confirms default protection for all other frontend pages, route
-  handlers, and Server Actions, including `/`; static assets needed to display unauthenticated pages may be
-  accessible without a session only when they contain no protected information.
-- Decision: Maintainer direction on 2026-11-16 ([#444](https://github.com/PathableAI-org/Pre-ETS/issues/444),
-  decision 5) designates the framework's content-hashed build output (`/_next/static/**`) as a public asset
-  class. Protected information is only ever server-rendered and never placed in client bundles. Browser and
-  metadata assets (`/favicon.ico`, icon, manifest, robots, and sitemap routes) and the image optimizer
-  (`/_next/image`) stay protected until a public page needs one. That asset is then designated individually,
-  with its own content assessment.
-- Decision: Maintainer direction on 2026-12-08, during review of the session admission spec, designates health checks
-  as public resources: they hold no protected information, and operators probe a deployment without a session. No
-  other framework request is designated by this decision; each stays protected until designated individually under
-  the 2026-11-16 decision.
-- Decision: Maintainer direction on 2026-12-09, during review of the sign-in spec, designates logout and the
-  signed-out page as public resources. A logout needs no valid session: it ends the valid session of its tenant it
-  carries, if any, and shows the signed-out page, including when the session has already ended or none is carried.
-  When the session store cannot answer, PREETS-SESSION-006 AC4 still applies.
-- Decision: Maintainer direction on 2026-12-12, answering the open questions of [#702](https://github.com/PathableAI-org/Pre-ETS/pull/702),
-  keeps the exemption of every route under the test seam path prefix in this requirement rather than in engineering
-  guidance, so that AC2 and AC3's default protection are stated together.
-- Source: [Telemetry exclusions, session recovery and backend denial after session end become requirements (#742)](https://github.com/PathableAI-org/Pre-ETS/issues/742),
-  "Session end at the backend".
-- Decision: Maintainer decisions on 2026-12-13, made while grilling #742, require that from the moment a session
-  ends by logout or expiry, and at all times after, a request made on that session's behalf reveals no protected data
-  and changes none, through the frontend and for a request sent straight to the backend, with no grace period. The
-  rule covers all protected data the backend reads or changes, not only on-site records, and affects only the ended
-  session's requests. The deferral of the backend's expiration response stays.
-- Decision: Maintainer answers on 2026-12-14, while drafting this amendment for
-  [#722](https://github.com/PathableAI-org/Pre-ETS/issues/722), extend AC4 to every ended session the glossary names,
-  including one a callback ended when it established a new session for the same browser; state the protected data as
-  PHI; classify this requirement as Security as well; and approve AC4's Verification Plan, with its evidence durable.
-- Decision: Maintainer answers on 2026-12-14 to the requirements review of this amendment for #722 define a request on
-  behalf of a session in the glossary, so that it includes every credential the session obtained; judge the moment a
-  session ended on the shared clock at receipt, leaving a request received before it outside AC4; leave a logout's
-  effect on the user's other sessions to PREETS-SESSION-010 AC6; and word AC4's paths as PREETS-HIPAA-002 AC2 does.
-  Their further answers that day limit the term to the session identifier and the credentials or tokens issued to the
-  session, and deny PHI to a request that presents them even when it also presents a valid session's identifier.
-  Their later answers that day extend the term to credentials or tokens issued to the sign-in transaction
-  that established the session, and limit AC4's change clause to the changes the request asks for, leaving records
-  Pre-ETS keeps about the request itself, such as an audit record, outside AC4.
-
 ## Acceptance criteria
 
 1. A request without valid authentication obtains no protected content from any protected frontend page,
    route handler, or Server Action, including `/`. Protection applies at each of these entry points, not only
    to navigation through another page.
 2. Explicitly designated public resources include the OIDC callback, sign-in error page, health checks, logout and the signed-out page, and the dedicated expired/missing-session recovery
-   content required by PREETS-SESSION-007. A logout whose session has already ended, or that carries none, ends
-   nothing and shows the signed-out page. While the session store cannot answer, a logout is answered as
+   content required by PREETS-SESSION-007. A logout needs no valid session: it ends the valid session of its tenant
+   that it carries, if any, and shows the signed-out page. A logout whose session has already ended, or that carries
+   none, ends nothing and shows the signed-out page. While the session store cannot answer, a logout is answered as
    PREETS-SESSION-006 AC4 sets.
    These resources and recovery content are available without authentication; this does not require a
    separate recovery page or a particular rendering mechanism. The callback must still validate
@@ -108,6 +61,11 @@ without the right to them.
    This criterion applies only to the ended session's requests; what a logout does to the user's other sessions is as
    PREETS-SESSION-010 AC6 decides.
 
+## Design constraints
+
+The maintainer approved stating the exemption of every route under the test seam path prefix in AC2, so that AC2 and
+AC3's default protection are stated together.
+
 ## Open questions
 
 None for the current public-resource policy, frontend scope and denial after a session ends. Engineering must choose an enforcement
@@ -122,7 +80,7 @@ must demonstrate that routes under the test seam path prefix do not require auth
 without a session does not create one. HTTP/application evidence must also establish unauthenticated callback reachability
 and sign-in error presentation, while failed or rejected callbacks do not establish authenticated access.
 Application/resource-content assessment must demonstrate that publicly accessible assets needed for these
-pages contain no protected information, including the public build output designated on 2026-11-16; an assessment
+pages contain no protected information, including the public build output AC2 designates; an assessment
 of one build cannot establish this for later builds. HTTP/application evidence must also show that browser and
 metadata assets and the image optimizer that no public page needs are refused without a session. No specific authentication-failure response for deferred backend
 resources is established here.
@@ -158,4 +116,4 @@ Evidence assumptions follow the shared session context. Unresolved verification 
 
 ## Shared context
 
-The [session scope, sources, and verification context](../context/session-management.md) qualify this contract.
+The [session scope, shared limits and verification context](../context/session-management.md) apply to this contract.

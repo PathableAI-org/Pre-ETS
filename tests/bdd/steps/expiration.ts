@@ -46,7 +46,7 @@ const UNAVAILABLE_COPY = {
  */
 export const SESSION_END_COPY: readonly (typeof EXPIRED_COPY)[] = [EXPIRED_COPY, UNAVAILABLE_COPY]
 /**
- * B5: concealment and the modal within 2 s of the deadline, or of the return for a resumed tab; the warning within 2 s
+ * Synchronization bound (PREETS-SESSION-010 AC7): concealment and the modal within 2 s of the deadline, or of the return for a resumed tab; the warning within 2 s
  * of its threshold, and its close within 2 s of a renewal response (#156).
  */
 export const BOUND_MILLISECONDS = 2_000
@@ -542,7 +542,7 @@ const concealmentTimes = (world: AppWorld, names: readonly string[], timeout: nu
     timeout
   )
 
-/** PREETS-SESSION-012 AC1 and B5: the bound is measured on concealment itself, whatever presentation follows it. */
+/** PREETS-SESSION-012 AC1 and AC6: the bound is measured on concealment itself, whatever presentation follows it. */
 Then(
   "tabs {} each hid their protected content within 2 seconds of their deadline",
   { timeout: 60_000 },
@@ -776,7 +776,7 @@ Given("the visitor has left tab {string} for a public page", async function(this
 
 /**
  * Opens the roster by a full navigation, then the participant page in place: the App Router's own navigation, which
- * adds a history entry without loading a document. The click is activity, and B5 may communicate part of it only at
+ * adds a history entry without loading a document. The click is activity, and PREETS-SESSION-009 AC5 may communicate part of it only at
  * its window's end, so the tab's deadline is not predicted here; the scenario waits for the tab to confirm expiry.
  */
 const openParticipantInPlace = async (tab: Tab) => {
@@ -1209,7 +1209,7 @@ const awaitApplication = async (tab: Tab) => {
 }
 
 /**
- * B6: the application asked the provider for fresh authentication (`max_age=0`), and the provider, despite the
+ * PREETS-SESSION-013: the application asked the provider for fresh authentication (`max_age=0`), and the provider, despite the
  * browser's single sign-on session, presents an authentication step instead of returning at once.
  */
 Then("the provider asks the visitor to authenticate in tab {string}", async function(this: AppWorld, name: string) {

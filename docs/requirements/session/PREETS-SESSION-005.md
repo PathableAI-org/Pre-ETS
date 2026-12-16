@@ -11,15 +11,12 @@ classifications:
 A protected request using an authenticated session may be granted access only if its session tenant equals the tenant
 that independent request tenant resolution returns for it. A protected request whose session tenant differs from that
 tenant must receive a 403 Forbidden page. This contract applies to the result of tenant resolution regardless of how
-that result is obtained.
+that result is obtained. A request whose tenant resolution outcome is tenant not
+found receives [PREETS-TENANT-005](../tenant/PREETS-TENANT-005.md)'s outcome, not this 403.
 
 ## Rationale
 
 A Tenant A session must not grant access to Tenant B or reinterpret Tenant B as Tenant A.
-
-## Sources
-
-- Source: Maintainer-supplied discovery summary (2026-10-05), “Tenant/session binding.”
 
 ## Acceptance criteria
 
@@ -38,4 +35,4 @@ HTTP/application and browser/BDD evidence must establish independent request-ten
 
 ## Shared context
 
-The [session scope, sources, and verification context](../context/session-management.md) qualify this contract.
+The [session scope, shared limits and verification context](../context/session-management.md) apply to this contract.

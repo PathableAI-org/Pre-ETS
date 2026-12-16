@@ -23,12 +23,9 @@ the tokens or identity data the denial was about.
 
 ## Sources
 
-- Decision: Maintainer direction on 2026-11-09 resolving B6, recorded in
-  [PREETS-SESSION-013](../../requirements/session/PREETS-SESSION-013.md) and the
-  [shared session context](../../requirements/context/session-management.md#b6-freshness-comparison-and-provider-handling-2026-11-09):
-  "Operator diagnostics distinguish missing from stale evidence without exposing tokens or claims." It was that
-  requirement's Observability section and moved here unchanged in meaning when requirements stopped holding operator
-  needs.
+- Decision: Maintainer direction on 2026-11-09 resolving the freshness policy of
+  [PREETS-SESSION-013](../../requirements/session/PREETS-SESSION-013.md), whose AC9 and AC10 set the denials:
+  "Operator diagnostics distinguish missing from stale evidence without exposing tokens or claims."
 
 ## Acceptance criteria
 
