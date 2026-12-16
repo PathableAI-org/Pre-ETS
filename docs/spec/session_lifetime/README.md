@@ -57,8 +57,9 @@ since logouts race with renewals and the clock there.
   through SPEC-SESSION-012 and 018; what the browser counts as activity and how it tells the server (the rest of
   PREETS-SESSION-009); everything in the browser's tabs, including the 2-second bounds, warnings, expiration display and
   resume (PREETS-SESSION-010 to 012), of which [tab coordination](../tab_coordination/README.md) specifies how tabs
-  agree on the session's state; a logout that carries another session's coordination tag, which the [sign-in
-  rules](../sign_in/rules.md#logout) hold; the session's contents beyond its deadline and warning lead; recovery once
+  agree on the session's state; a logout that carries another session's coordination tag, and a logout that reaches the session store at or
+  after its logout cutoff, which the [sign-in rules](../sign_in/rules.md#logout) hold, so every logout here ends its
+  session when it is valid; the session's contents beyond its deadline and warning lead; recovery once
   the session store answers again; and a session store that loses records.
 - **Not covered:** which idle timeouts and warning leads a tenant configuration may hold, and their defaults
   (PREETS-SESSION-008 AC1, 011 AC1), left for the tenant configuration's spec.
