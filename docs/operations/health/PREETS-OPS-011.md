@@ -48,8 +48,8 @@ and leaves that diagnostic as it is.
   session store, and whether users' requests are served again after an outage with no operator action, are left to
   requirement work and recorded below as an open question.
 - [PREETS-SESSION-006](../../requirements/session/PREETS-SESSION-006.md), whose AC4 answers a protected request or a
-  logout with HTTP 500 while the session store cannot answer for its session. Its Sources leave recovery once the
-  storage answers again outside that decision.
+  logout with HTTP 500 while the session store cannot answer for its session. Its Description leaves how a request is
+  answered once the storage answers again outside AC4 and AC5.
 
 ## Acceptance criteria
 

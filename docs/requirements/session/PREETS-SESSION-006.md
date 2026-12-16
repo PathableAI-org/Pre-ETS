@@ -35,8 +35,8 @@ release writes breaks AC6 or AC7. This contract does not require compatibility b
 adjacent ones. A deployment of a release that is not adjacent to the release it replaces, which can only be an older
 release other than the one it replaced, need not keep sessions or sign-ins in progress and may sign users out, and a
 session or sign-in transaction last written on a release that is not adjacent to the release reading it need not be
-honored; every other rule of this contract still holds. This contract does not set how requests are answered once
-the session store can answer again.
+honored; every other rule of this contract still holds. AC4 and AC5 do not set how a request is answered once the
+session store can answer again; the other criteria then apply.
 
 Other requirements define the session contents needed by their behavior; this contract does not define a
 general-purpose application-value representation or capacity policy.
@@ -89,6 +89,9 @@ was lost can never be used, because no browser holds its identifier, and it expi
   on one tenant's origin but that belongs to another tenant's session (PREETS-SESSION-005 AC2, PREETS-SESSION-010 AC6).
 - Whether a denied callback for a sign-in transaction whose state is unrecognized must stop that transaction from ever
   completing, since AC8 leaves it as found and a later release that accepts its form could complete a replay.
+- [PREETS-OPS-008](../../operations/diagnosis/PREETS-OPS-008.md) counts a store answer that cannot be read as no
+  answer, while AC8 and the glossary count a record the release cannot parse as unrecognized state; aligning them is
+  [#771](https://github.com/PathableAI-org/Pre-ETS/issues/771).
 
 ## Verification Plan
 
@@ -115,8 +118,8 @@ parse, answers a protected request in that session as unauthenticated, ends that
 that establishes a new session, after which no release honors it, denies a callback whose sign-in transaction it does
 not recognize with a Login action, and otherwise leaves that state unchanged. Limits: the two-release check covers
 only the two releases it runs, in one environment, and the unrecognized forms of state it presents; AC8 evidence on a
-rollback to the release before the first release built to AC6 to AC8 may fail, an accepted gap, because that release
-predates AC8.
+rollback to the release before the first release built to AC6 to AC8 may fail, a gap accepted by maintainer decision,
+because that release predates AC8.
 Same-process or test-owned maps do not establish cross-instance consistency. Additional application-value
 contents require their own requirements and evidence; no general-purpose serialization or capacity claim
 is established here.

@@ -80,7 +80,8 @@ Browser Gherkin establishes that the denied action displays unauthenticated reco
 expiration or an unavailable session without inventing its cause, and offers explicit Login without automatic
 OIDC, and that no earlier protected text remains in the document, inline script content included. Complete
 keyboard recovery with visible focus and appropriate focus movement, and read the rendered accessibility tree to
-establish that the explanation and the named authenticate-again control are exposed. Screen-reader and other assistive-technology observations are not required, because AC4 is a programmatic contract; the accessibility tree does not establish what a particular screen reader announces, and the contract does not claim it. Compare
+establish that the explanation and the named authenticate-again control are exposed. Screen-reader and other assistive-technology observations are not required, by maintainer decision, because no screen-reader testing capability is available, so AC4 is a
+programmatic contract; the accessibility tree does not establish what a particular screen reader announces, and the contract does not claim it. Compare
 recovery content for a known expiry with PREETS-SESSION-012’s modal for equivalent explanation and recovery.
 Fresh entry through a new tab, refresh, or browser back/forward navigation belongs to PREETS-SESSION-004’s
 automatic sign-in evidence.

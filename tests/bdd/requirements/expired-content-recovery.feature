@@ -12,7 +12,7 @@ Feature: Expired-content protection for denied Server Actions
   as a form navigation: with a usable session it succeeds, and after the record was removed the
   browser displays the recovery document, whose Log in again link is reachable and operable by
   keyboard. A form submitted before the idle deadline that reaches the server after it is answered
-  the same way, with no operation. The accepted limitation of 2026-11-16, a submission reaching the
+  the same way, with no operation. The limitation PREETS-SESSION-007 AC1 allows, a submission reaching the
   action in the instant the session expires after the protection gate admitted it, which may be
   answered with the fresh-entry login redirect instead, is not reproduced here: a held submission
   reaches the gate after the deadline. With scripts enabled, a denied submission replaces that tab's header and content

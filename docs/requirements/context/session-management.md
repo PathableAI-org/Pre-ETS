@@ -20,8 +20,6 @@ technologies.
   These contracts keep server-authoritative expiration without defining that connection-loss workflow.
   [PREETS-ONSITE-009](../data-input/PREETS-ONSITE-009.md) covers heartbeat connectivity and disabled inputs for
   data-input forms.
-- Pixels the browser or operating system paints before page scripts run on resume, such as a wake snapshot, are
-  outside application control.
 
 ## Related requirements
 
@@ -45,7 +43,7 @@ for user experience; finite application observations do not establish every envi
 
 Compatibility evidence is provider-neutral, against the repository's Compose Keycloak service and its tracked realm,
 which are the current development and test environment. Passing local Keycloak scenarios does not establish Microsoft
-behavior or universal OIDC-provider compatibility. Microsoft scenarios are an accepted limitation: they stay
+behavior or universal OIDC-provider compatibility. Microsoft scenarios are a limitation accepted by maintainer decision: they stay
 outstanding until a real client is available for discovery of the Microsoft product, tenant and any broker topology,
 and Microsoft compatibility is unverified and unclaimed. A broker chain needs its own freshness evidence before
-compatibility is claimed; requiring fresh upstream authentication through a broker is deployment configuration.
+compatibility is claimed.

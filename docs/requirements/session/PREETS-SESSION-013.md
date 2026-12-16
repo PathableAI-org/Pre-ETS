@@ -15,7 +15,8 @@ valid application session may be reused without starting an independent sign-in.
 confirmed only if its authentication time is bounded by the sign-in transaction's start and its callback, each widened
 by the freshness tolerance. A callback with missing or stale evidence must be denied. A tenant whose identity
 provider, or a broker in front of it, does not supply that evidence must be considered unsupported. Sign-in for an
-unsupported tenant must fail closed.
+unsupported tenant must fail closed. Whether a broker requires fresh authentication upstream is deployment
+configuration, outside this contract.
 
 - The freshness tolerance must be 30 seconds.
 
@@ -69,7 +70,7 @@ callback never cancels or blocks the user's own sign-in.
 
 ## Design constraints
 
-This protocol mechanism is an approved, durable constraint of this contract: every sign-in transaction
+The maintainer approved this protocol mechanism as a durable constraint of this contract: every sign-in transaction
 requests `max_age=0`; fresh authentication is confirmed from the validated, signed ID token's `auth_time`; a
 `prompt=login` request, a redirect or a new session identifier alone is not evidence of fresh authentication, and a
 `prompt=login` fallback is not offered for a provider that does not supply `auth_time`.
@@ -96,9 +97,12 @@ Provider behavior must be assessed using the common tenant-configured OIDC contr
 Compose Keycloak environment supports current development/test evidence; Microsoft is a first-class
 compatibility scenario with the same freshness and failure expectations. Keycloak results do not establish
 Microsoft compatibility. Exercise existing SSO and any relevant broker chain against the actual integration;
-record unexecuted provider scenarios as limitations rather than treating them as passing evidence.
+record unexecuted provider scenarios as limitations rather than treating them as passing evidence. Microsoft
+scenarios stay outstanding, a limitation accepted by maintainer decision, until a real client is available for
+discovery of the Microsoft product, tenant and any broker topology.
 With the local Keycloak, cancellation at the credential step is exercised by leaving the step unanswered; a
-cancellation the provider reports from that step is emulated, an accepted limitation.
+cancellation the provider reports from that step is emulated, because the local Keycloak's re-authentication step
+offers no cancel control; this limitation is accepted by maintainer decision.
 
 Evidence assumptions follow the shared session context.
 
