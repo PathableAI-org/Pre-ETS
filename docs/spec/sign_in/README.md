@@ -42,7 +42,7 @@ tells the person they are signed out.
 | SPEC-SESSION-039 | Fresh authentication is never confirmed from an ID token that its sign-in transaction's identity provider did not sign, that names another tenant's registration, or whose one-time value is not its sign-in transaction's           | Computation | PREETS-SESSION-003 AC2; 013 AC3           | callback.md; rules.md for the checks                                |
 | SPEC-SESSION-040 | No callback ever consumes a sign-in transaction before it is matched to the browser and tenant the transaction began under                                                                                                           | Order       | PREETS-SESSION-013 AC7                    | [pipeline.md](../pipeline.md)                                       |
 | SPEC-SESSION-043 | A sign-in start that is not a navigation never starts a sign-in transaction and never changes what the browser holds for sign-in or its session, and once its tenant resolves it gets HTTP 401                                       | Computation | PREETS-SESSION-013 AC7; design            | rules.md                                                            |
-| SPEC-SESSION-053 | The signed-out page never tells the person they are signed out, and always shows the signed-out notice, when the request that shows it carries a valid session of its own tenant                                                     | Computation | PREETS-SESSION-014 AC6                    | rules.md                                                            |
+| SPEC-SESSION-053 | When the request that shows the signed-out page carries a valid session of its own tenant, the signed-out page always shows the signed-out notice saying that the browser is still signed in, never that the person is signed out    | Computation | PREETS-SESSION-014 AC6                    | rules.md                                                            |
 
 A logout is a designated public resource, and what it answers is in [rules.md](rules.md#logout). SPEC-SESSION-037 is
 checked in the session lifetime model, where logouts race with renewals and the shared clock.
@@ -75,14 +75,13 @@ checked in the session lifetime model, where logouts race with renewals and the 
   started with (SPEC-SESSION-039); whether the change should deny that callback is left open.
 - **Not modeled:** which identity providers and brokers give fresh authentication evidence, beyond failing closed when
   one does not (PREETS-SESSION-002, 013 provider compatibility); the operator diagnostics that tell missing from stale
-  authentication time apart (PREETS-OPS-002); ending the identity provider's single sign-on session at
-  logout; a sign-in start that the browser marks as a navigation or sends with no Fetch Metadata racing a sign-in
-  transaction in progress in the same browser; the browser side of sign-in, including history (PREETS-SESSION-004 AC2);
-  the tabs of a session and the expiration modal (PREETS-SESSION-010, 012), which
-  [tab coordination](../tab_coordination/README.md) specifies; the wording of the signed-out notice and the signed-out page
-  beyond SPEC-SESSION-053 (PREETS-SESSION-014 AC2, AC6); a logout of a session whose record is unrecognized state (PREETS-SESSION-014 AC6,
-  AC7; 006 AC8); and recovery content for an unauthenticated action, which [session_admission](../session_admission/README.md)
-  specifies.
+  authentication time apart (PREETS-OPS-002); ending the identity provider's single sign-on session at logout; a sign-in
+  start that the browser marks as a navigation or sends with no Fetch Metadata racing a sign-in transaction in progress
+  in the same browser; the browser side of sign-in, including history (PREETS-SESSION-004 AC2); the tabs of a session
+  and the expiration modal (PREETS-SESSION-010, 012), which [tab coordination](../tab_coordination/README.md) specifies;
+  the wording of the signed-out notice and the signed-out page beyond SPEC-SESSION-053 (PREETS-SESSION-014 AC2, AC6); a
+  logout of a session whose record is unrecognized state (PREETS-SESSION-014 AC6, AC7; 006 AC8); and recovery content
+  for an unauthenticated action, which [session_admission](../session_admission/README.md) specifies.
 - **Not covered:** that Pre-ETS never collects a username or password and lets the identity provider choose how the user
   authenticates (PREETS-SESSION-002 AC3, 013 AC4): no resource here takes credentials, and the designated list in
   [session_admission/rules.md](../session_admission/rules.md) shows none; which settings a tenant configuration needs

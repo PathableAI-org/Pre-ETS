@@ -29,9 +29,9 @@ one session agree on its state.
 - **Expired state** and **signed-out notice**: the two views of an ended session, as the
   [glossary](../../../GLOSSARY.md#sessions) defines them; PREETS-SESSION-014 sets which one a tab shows for each way its
   session ends, and what the signed-out notice says. Either is an **ended view**.
-- **Answer for another session**: the answer to an activity report or logout that carries another session's
-  coordination tag while the session it carries is a valid session of its own tenant, which tells the tab that the session it holds is no longer
-  the browser's session and that the browser is still signed in.
+- **Answer for another session**: the answer to an activity report or logout that carries another session's coordination
+  tag while the session it carries is a valid session of its own tenant, which tells the tab that the session it holds
+  is no longer the browser's session and that the browser is still signed in.
 - **Expiration warning**: the blocking warning a tab opens before its session's deadline. A snapshot's **warning
   period** runs from its deadline less its warning lead up to its deadline.
 
@@ -61,30 +61,30 @@ one session agree on its state.
   clock past a logout and past an expiry, not that no trace stops it, and a tab sends at most one confirmation in each
   tick, so asking again cannot stop it. The synchronization bound in seconds is not modeled; browser
   scenarios show it.
-- **Rules, not models.** SPEC-SESSION-051, 052 and 054 hold for one request or message at a time; they are properties with
-  named examples in rules.md, reviewed and not tool-checked.
+- **Rules, not models.** SPEC-SESSION-051, 052 and 054 hold for one request or message at a time; they are properties
+  with named examples in rules.md, reviewed and not tool-checked.
 - **Assumed, not modeled:** an ended session is never valid again (SPEC-SESSION-011 in
   [session_lifetime](../session_lifetime/README.md)); every renewal raises the session's revision and moves its deadline
   later; a tab's estimate of the shared clock stays within a bounded error, which the model takes as none; the later
   session a new sign-in creates stays valid; the tab that renews and logs out is never suspended, so neither is one with its own renewal or logout answer pending, while the tab that learns of a
   logout may be; cross-tab messages between running tabs are delivered, in any order, and wait while a tab is
   suspended.
-- **Not modeled:** a tab before its page has loaded its scripts, which can show protected content while another tab
-  logs out (the server still refuses its requests); a renewal made by loading a page, which reaches other tabs only
-  once that page's scripts run; hiding on resume, which is best effort for a tab that applies a renewal queued while it
-  was suspended before its confirmation answers (PREETS-SESSION-010 AC9); the activity communication windows and how
-  tabs share them through storage, locks or messages when one of those is missing (PREETS-SESSION-009 AC5); how a tab
+- **Not modeled:** a tab before its page has loaded its scripts, which can show protected content while another tab logs
+  out (the server still refuses its requests); a renewal made by loading a page, which reaches other tabs only once that
+  page's scripts run; hiding on resume, which is best effort for a tab that applies a renewal queued while it was
+  suspended before its confirmation answers (PREETS-SESSION-010 AC9); the activity communication windows and how tabs
+  share them through storage, locks or messages when one of those is missing (PREETS-SESSION-009 AC5); how a tab
   estimates the shared clock; the numeric synchronization bounds; what the signed-out notice says (PREETS-SESSION-014
-  AC2), and which of the signed-out notice and the signed-out page an answered logout leaves its tab on, which the
-  model takes as one ended view and the [sign-in rules](../sign_in/rules.md#logout) set (014 AC6); a session whose
-  record is removed or becomes unrecognized state before its deadline, and the exception for a tab that first confirms
-  after that deadline (014 AC1); how soon a tab ends its view after a new sign-in replaced its session, which the
-  requirements leave undecided; how the modals look, how they move focus, and their
-  accessibility (PREETS-SESSION-011 AC5, 012 AC5); removing scripts from a page whose view ended, and the back/forward
-  cache (PREETS-SESSION-010 AC8, 012 AC7, 014 AC8); behavior without JavaScript, where admission and the session's deadline still
-  refuse every protected request; what a tab presents while the server stays unreachable beyond hiding its content
-  and trying again, which the requirements leave undecided; and which requests renew, which
-  [session_lifetime](../session_lifetime/README.md) and PREETS-SESSION-009 say.
+  AC2), and which of the signed-out notice and the signed-out page an answered logout leaves its tab on, which the model
+  takes as one ended view and the [sign-in rules](../sign_in/rules.md#logout) set (014 AC6); a session whose record is
+  removed or becomes unrecognized state before its deadline, and the exception for a tab that first confirms after that
+  deadline (014 AC1); how soon a tab ends its view after a new sign-in replaced its session, which the requirements
+  leave undecided; how the modals look, how they move focus, and their accessibility (PREETS-SESSION-011 AC5, 012 AC5);
+  removing scripts from a page whose view ended, and the back/forward cache (PREETS-SESSION-010 AC8, 012 AC7, 014 AC8);
+  behavior without JavaScript, where admission and the session's deadline still refuse every protected request; what a
+  tab presents while the server stays unreachable beyond hiding its content and trying again, which the requirements
+  leave undecided; and which requests renew, which [session_lifetime](../session_lifetime/README.md) and
+  PREETS-SESSION-009 say.
 - **Not covered:** that every sharing tab reflects a renewal made elsewhere, and opens or closes the warning, within
   the synchronization bound (PREETS-SESSION-010 AC7, 011 AC2, AC3, AC6); that a resumed tab past its deadline hides its
   content at once outside the AC9 exception, and that a tab shows its content again once the server confirms the

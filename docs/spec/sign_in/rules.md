@@ -156,25 +156,24 @@ The sign-in transaction started at 10:00:00 on the shared clock.
   alone (SPEC-SESSION-016), and one that carries no session, which asks the session store nothing.
 - SPEC-SESSION-037: a logout that carries a session gets the signed-out page only once the session store has answered;
   when it cannot answer, the logout gets HTTP 500, since whether the session ended is unknown.
-- A logout that carries another session's [coordination tag](../tab_coordination/README.md#terms) ends nothing, as
-  [tab coordination](../tab_coordination/rules.md#another-sessions-coordination-tag) says (SPEC-SESSION-051), and is
-  answered from what the session store says of the session it carries, as every logout that carries a session is. When
-  the store answers that it carries a valid session of its own tenant, the logout gets the
-  [answer for another session](../tab_coordination/README.md#terms),
-  and the tab it was sent from shows the signed-out notice saying that the browser is still signed in
-  (PREETS-SESSION-014 AC6), never the signed-out page, which would tell the person they are signed out. When the store
-  answers that it carries no valid session of its own tenant, the logout gets the signed-out page (SPEC-SESSION-036);
-  when the store cannot answer, HTTP 500 (SPEC-SESSION-037). Which logouts carry a tag is SPEC-SESSION-054 in
-  [tab coordination](../tab_coordination/rules.md#another-sessions-coordination-tag); a logout that carries no
-  coordination tag, such as one sent from a public page, ends the valid session it carries as above.
+- A logout that carries another session's [coordination tag](../tab_coordination/README.md#terms) ends nothing, as [tab
+  coordination](../tab_coordination/rules.md#another-sessions-coordination-tag) says (SPEC-SESSION-051), and is answered
+  from what the session store says of the session it carries, as every logout that carries a session is. When the store
+  answers that it carries a valid session of its own tenant, the logout gets the [answer for another
+  session](../tab_coordination/README.md#terms), and the tab it was sent from shows the signed-out notice saying that
+  the browser is still signed in (PREETS-SESSION-014 AC6), never the signed-out page, which would tell the person they
+  are signed out. When the store answers that it carries no valid session of its own tenant, the logout gets the
+  signed-out page (SPEC-SESSION-036); when the store cannot answer, HTTP 500 (SPEC-SESSION-037). Which logouts carry a
+  tag is SPEC-SESSION-054 in [tab coordination](../tab_coordination/rules.md#another-sessions-coordination-tag); a
+  logout that carries no coordination tag, such as one sent from a public page, ends the valid session it carries as
+  above. The answer for another session is judged from the read of the logout that gets it.
 - SPEC-SESSION-053: a logout that gets the signed-out page sends the browser to it, and the signed-out page is shown by
-  its own request, which reads the session that request carries. When that request carries no valid session of its tenant,
-  the page tells the person they are signed out. When it carries one, the page shows the signed-out notice instead,
-  saying that the session the logout carried ended and that the browser is still signed in, so a tab that had a page's
-  session never ends on a page that tells a signed-in person otherwise. So a sign-in in another tab that completes while
-  a logout is in flight, ending the session the logout carries and establishing another, leaves the tab on the
-  signed-out notice, since the request that shows the page carries the new session. The answer for another session is judged the same way, from
-  the read of the logout that gets it.
+  its own request, which reads the session that request carries. When that request carries no valid session of its
+  tenant, the page tells the person they are signed out. When it carries one, the page shows the signed-out notice
+  instead, saying that a session ended and that the browser is still signed in, so no tab ends on a page that tells a
+  signed-in person they are signed out. So a sign-in in another tab that completes while a logout is in flight, ending
+  the session the logout carries and establishing another, leaves the tab on the signed-out notice, since the request
+  that shows the page carries the new session.
 
 ### Named examples
 
