@@ -14,14 +14,9 @@ SPEC-SESSION-051 holds for one activity report or logout at a time.
   compares it with the coordination tag of the session the request's session identifier names.
 - When the two differ, the request changes no session: it renews nothing and ends nothing, and the session its session
   identifier names keeps its deadline, warning lead and revision. This holds whatever session the request carries.
-- For an activity report, the tags are compared before the session store is asked, so the report gets the answer for
-  another session. That answer tells the tab that the session it holds is no longer the browser's session, so the tab
-  ends its view as [tabs.md](tabs.md) says, and never takes the answer for a renewal.
-- A logout is answered from what the session store says of the session it carries, as the
-  [sign-in rules](../sign_in/rules.md#logout) set for every logout: the answer for another session, after which the tab
-  shows the signed-out notice saying that the browser is still signed in, when the store answers that it carries a
-  valid session of its own tenant; the signed-out page when the store answers that it carries none; and HTTP 500 when
-  the store cannot answer. The view each answer leaves the tab on is as PREETS-SESSION-014 AC6 sets.
+- For an activity report, the tags are compared before the session store is asked, so the report gets the
+  [answer for another session](README.md#terms), and the tab ends its view as [tabs.md](tabs.md) says, never taking
+  the answer for a renewal. What a logout gets is in the [sign-in rules](../sign_in/rules.md#logout).
 - The comparison uses only the two tags. It never depends on the request's tenant or on which tab sent it.
 - A tab keeps the coordination tag of the snapshot it holds for as long as its page lives, so a tab left open across a
   logout and a new sign-in in the same browser carries the earlier session's tag, and its reports change nothing.
@@ -30,16 +25,14 @@ SPEC-SESSION-051 holds for one activity report or logout at a time.
 
 The browser holds session `s2` after a new sign-in. `tag(s)` is the coordination tag of session `s`.
 
-| Request                           | Session it carries | Tag it carries | Changes                                                  |
-| --------------------------------- | ------------------ | -------------- | -------------------------------------------------------- |
-| Activity report, tab of `s2`      | `s2`, valid        | `tag(s2)`      | Renews `s2`                                              |
-| Activity report, tab left on `s1` | `s2`, valid        | `tag(s1)`      | Nothing                                                  |
-| Continue, tab left on `s1`        | `s2`, valid        | `tag(s1)`      | Nothing                                                  |
-| Logout, tab left on `s1`          | `s2`, valid        | `tag(s1)`      | Nothing; the answer for another session: still signed in |
-| Logout, tab left on `s1`          | `s2`, valid        | `tag(s1)`      | Nothing; HTTP 500 when the session store cannot answer   |
-| Logout, tab left on `s1`          | `s2`, expired      | `tag(s1)`      | Nothing; signed-out page                                 |
-| Logout, tab of `s2`               | `s2`, valid        | `tag(s2)`      | Ends `s2`                                                |
-| Activity report, tab of `s1`      | `s1`, ended        | `tag(s1)`      | Nothing; unauthenticated at admission                    |
+| Request                           | Session it carries | Tag it carries | Changes                               |
+| --------------------------------- | ------------------ | -------------- | ------------------------------------- |
+| Activity report, tab of `s2`      | `s2`, valid        | `tag(s2)`      | Renews `s2`                           |
+| Activity report, tab left on `s1` | `s2`, valid        | `tag(s1)`      | Nothing                               |
+| Continue, tab left on `s1`        | `s2`, valid        | `tag(s1)`      | Nothing                               |
+| Logout, tab left on `s1`          | `s2`, valid        | `tag(s1)`      | Nothing                               |
+| Logout, tab of `s2`               | `s2`, valid        | `tag(s2)`      | Ends `s2`                             |
+| Activity report, tab of `s1`      | `s1`, ended        | `tag(s1)`      | Nothing; unauthenticated at admission |
 
 ## What the coordination tag grants
 

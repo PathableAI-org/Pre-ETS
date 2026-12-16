@@ -636,6 +636,10 @@ Each observation is a state some trace must reach, so the invariants are not pas
   // SPEC-SESSION-047, SPEC-SESSION-048: a tab shows the signed-out notice after a logout.
   observation signedOut = Tabs.exists(t => tabs.get(t).ending == SignedOutNotice) and cause == LoggedOut
 
+  // SPEC-SESSION-047: a tab shows the signed-out notice after its session reached its deadline during a logout.
+  observation signedOutAtDeadlineDuringLogout = cause == Expired and logoutPending
+    and Tabs.exists(t => tabs.get(t).ending == SignedOutNotice)
+
   // SPEC-SESSION-048: the clock reached its last tick after a logout ended the session.
   observation clockPastLogout = cause == LoggedOut and clock == LastTick
 

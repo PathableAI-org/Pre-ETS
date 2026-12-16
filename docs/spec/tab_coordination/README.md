@@ -29,6 +29,9 @@ one session agree on its state.
 - **Expired state** and **signed-out notice**: the two views of an ended session, as the
   [glossary](../../../GLOSSARY.md#sessions) defines them; PREETS-SESSION-014 sets which one a tab shows for each way its
   session ends, and what the signed-out notice says. Either is an **ended view**.
+- **Answer for another session**: the answer to an activity report or logout that carries another session's
+  coordination tag while the session it carries is valid, which tells the tab that the session it holds is no longer
+  the browser's session and that the browser is still signed in.
 - **Expiration warning**: the blocking warning a tab opens before its session's deadline. A snapshot's **warning
   period** runs from its deadline less its warning lead up to its deadline.
 
@@ -70,11 +73,14 @@ one session agree on its state.
   once that page's scripts run; hiding on resume, which is best effort for a tab that applies a renewal queued while it
   was suspended before its confirmation answers (PREETS-SESSION-010 AC9); the activity communication windows and how
   tabs share them through storage, locks or messages when one of those is missing (PREETS-SESSION-009 AC5); how a tab
-  estimates the shared clock; the numeric synchronization bounds; what the signed-out notice says, and whether an
-  answered logout leaves its tab on the signed-out notice or the signed-out page, which the model takes as one ended
-  view and the [sign-in rules](../sign_in/rules.md#logout) and PREETS-SESSION-014 AC6 set; how the modals look, how they move focus, and their
+  estimates the shared clock; the numeric synchronization bounds; what the signed-out notice says (PREETS-SESSION-014
+  AC2), and which of the signed-out notice and the signed-out page an answered logout leaves its tab on, which the
+  model takes as one ended view and the [sign-in rules](../sign_in/rules.md#logout) set (014 AC6); a session whose
+  record is removed or becomes unrecognized state before its deadline, and the exception for a tab that first confirms
+  after that deadline (014 AC1); how soon a tab ends its view after a new sign-in replaced its session, which the
+  requirements leave undecided; how the modals look, how they move focus, and their
   accessibility (PREETS-SESSION-011 AC5, 012 AC5); removing scripts from a page whose view ended, and the back/forward
-  cache (PREETS-SESSION-010 AC8, 012 AC7); behavior without JavaScript, where admission and the session's deadline still
+  cache (PREETS-SESSION-010 AC8, 012 AC7, 014 AC8); behavior without JavaScript, where admission and the session's deadline still
   refuse every protected request; what a tab presents while the server stays unreachable beyond hiding its content
   and trying again, which the requirements leave undecided; and which requests renew, which
   [session_lifetime](../session_lifetime/README.md) and PREETS-SESSION-009 say.
