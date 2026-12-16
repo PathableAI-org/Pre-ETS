@@ -78,7 +78,10 @@ Server rejection alone cannot protect sensitive information already rendered, in
 ## Acceptance criteria
 
 1. At expiration, protected information already rendered in every session-sharing tab is no longer readable; while
-   the server is reachable, this happens within the synchronization bound, as AC6 sets.
+   the server is reachable, this happens within the synchronization bound, as AC6 sets. Once the expired state
+   replaces protected content, no protected text from earlier responses remains in the tab's document, inline script
+   content included. Values that remain only in the page's script memory, which cannot be cleared without loading a
+   new document, are outside this criterion. PREETS-SESSION-007 AC3 sets the same for its recovery content.
 2. The blocking expiration modal explains expiration and offers explicit authentication again; dismissing or
    bypassing the modal exposes no protected information. In-page navigation is unavailable
    while the modal is active. Existing-tab refresh and browser back/forward navigation follow

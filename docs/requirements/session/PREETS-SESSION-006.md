@@ -43,7 +43,8 @@ general-purpose application-value representation or capacity policy.
 ## Rationale
 
 Session correctness must survive request routing between instances. A deployment of the next release, or a rollback
-to the previous one, must not sign users out or break a sign-in in progress.
+to the previous one, must not sign users out or break a sign-in in progress. A session written for a callback whose answer
+was lost can never be used, because no browser holds its identifier, and it expires at its idle deadline.
 
 ## Sources
 
@@ -119,9 +120,12 @@ to the previous one, must not sign users out or break a sign-in in progress.
 3. An activity update or expiration enforced by one container is honored by another running the same release; requests
    need not return to the previous container.
 4. While the session store cannot answer for a request's session, a request to a protected resource is
-   answered with HTTP 500. It is not admitted, and a logout does not report success.
+   answered with HTTP 500. It is not admitted, and a logout does not report success. When the session store applied
+   the session's renewal but its answer was lost, that renewal may still stand.
 5. While the session store or the tenant's identity provider cannot answer for a sign-in callback, the
-   callback is answered with HTTP 500 and offers to sign in again; it does not report a successful sign-in.
+   callback is answered with HTTP 500 and offers to sign in again; it does not report a successful sign-in. When the
+   session store applied the new session's write but its answer was lost, the browser receives no new session from
+   that callback, and the valid session the browser carried for that tenant has ended, so the user signs in again.
 6. A session last written on one release, when it was established or renewed, is honored by an adjacent release with
    the same user and tenant, deadline and warning lead, under the adjacent release's own rules for renewal, logout and
    expiration, applied as they would be to a session it wrote itself. The carried deadline stands until a renewal moves
@@ -159,7 +163,8 @@ must be honored by another, including concurrent renewal/expiration conditions g
 With the session store made unable to answer while an instance keeps running, application evidence must show HTTP 500
 for protected requests and for logout, and that no such request is admitted. With the session store, and separately the
 tenant's identity provider, made unable to answer for a sign-in callback, it must show HTTP 500 with a way to sign in
-again and no successful sign-in.
+again and no successful sign-in. This evidence does not produce a store that applied a renewal or a new session's
+write but whose answer was lost; the outcomes AC4 and AC5 state for that case are not established by it.
 Two adjacent releases, the release deployed in an environment and the release to be deployed after it, running against
 one session store, must show that a session established or last renewed on each is honored by the other with the same
 user, tenant, deadline and warning lead, and that a callback for a sign-in transaction begun on each is judged on the

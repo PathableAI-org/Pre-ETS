@@ -9,7 +9,7 @@ classifications:
 ## Description
 
 A protected frontend Server Action that encounters an expired session or a missing session record must do all of the
-following:
+following, except as AC1 allows for a submission made without page scripts:
 
 - return HTTP 401;
 - deny the protected operation;
@@ -96,10 +96,16 @@ recovery to tell them truthfully why their session ended and whether the work th
 
 1. A protected Server Action encountering an expired session or missing session record returns actual HTTP
    401, does not execute its protected operation, and displays dedicated unauthenticated recovery content
-   without automatically initiating OIDC. An HTTP redirect is not required.
+   without automatically initiating OIDC. An HTTP redirect is not required. A submission made without page scripts
+   that is admitted while its session is valid, and whose session's deadline passes before the action checks the
+   session, may instead receive PREETS-SESSION-004's fresh-entry sign-in redirect. Its protected operation still does not run, no protected
+   content is returned, and the sign-in it starts requires fresh authentication under PREETS-SESSION-013.
 2. The recovery content is available without authentication, explains expiration when known or that the
    session is no longer available when its cause is unknown, and provides an explicit Login action.
-3. Protected content is not returned or exposed in the expired- or missing-session recovery response.
+3. Protected content is not returned or exposed in the expired- or missing-session recovery response. Once the
+   recovery content replaces protected content in a page, no protected text from earlier responses remains in that
+   page's document, inline script content included. Values that remain only in the
+   page's script memory, which cannot be cleared without loading a new document, are outside this criterion.
 4. The recovery content is exposed programmatically so that assistive technology can present it: its explanation is exposed in the accessibility tree, and the authenticate-again action is exposed as a control with an accessible name. Keyboard users can locate and activate that action with visible focus and appropriate focus movement.
 5. The recovery content says the session expired only when the session remained valid until its idle deadline
    arrived. A session that any of the following ended before its deadline did not expire, even after its former
@@ -129,10 +135,10 @@ content from being returned or exposed.
 Application/HTTP evidence must establish actual HTTP 401 for protected Server Actions with expired sessions
 or missing records, denial of their protected operations, and absence of protected content. Include expiry
 between browser interaction and server receipt and disabled/delayed browser timers. Observing recovery content
-alone does not establish the action’s status or absence of protected side effects. Accepted limitation (2026-11-16
-decision): for a submission made without page scripts, expiry in the instant between the protection gate and the
-action may yield the fresh-entry redirect instead of HTTP 401; evidence must still show that no protected operation
-runs.
+alone does not establish the action’s status or absence of protected side effects. For a submission made without page scripts
+that is admitted while its session is valid and whose deadline passes before the action checks the session, AC1
+permits the fresh-entry redirect instead of HTTP 401; evidence must still show that no protected operation runs and no
+protected content is returned on that path.
 
 Browser Gherkin establishes that the denied action displays unauthenticated recovery content, explains known
 expiration or an unavailable session without inventing its cause, and offers explicit Login without automatic

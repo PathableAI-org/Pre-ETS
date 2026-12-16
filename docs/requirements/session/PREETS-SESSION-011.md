@@ -32,6 +32,11 @@ dismiss the warning in every other running sharing tab within that bound, measur
 
 A person reading without interacting needs an opportunity to keep working.
 
+A session adopts a changed warning lead when it is next renewed, not when the tenant configuration changes. Tenant
+configuration changes rarely, so the temporary difference between sessions is accepted. The default warning is
+disabled at the minimum idle timeout by the same rule that bounds an explicit warning lead: the default warning lead
+is not less than that idle timeout.
+
 ## Sources
 
 - Source: Maintainer-supplied discovery summary (2026-10-05), “Pre-expiration warning.”
