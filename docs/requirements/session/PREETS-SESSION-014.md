@@ -35,7 +35,9 @@ The exceptions are the following:
   valid denied;
 - a back/forward-cache restoration of a page, while the browser carries no valid session of the page's tenant, follows
   PREETS-SESSION-004's fresh entry instead of either view;
-- once a logout is answered, the tab it was sent from ends as the logout rules below set.
+- once a logout is answered, the tab it was sent from ends as the logout rules below set; if that tab shows the
+  logout-incomplete notice and its page's session later ends, the tab then ends its view as this section sets for that
+  ending, and no pre-expiration warning opens over the notice.
 
 The signed-out notice must say that the page's session ended. It must not say that the session expired, and it must
 say that the person is signed out only if a logout ended the page's session and the browser carries no valid session of
@@ -50,12 +52,16 @@ state, unless any of the following is true:
 - it reaches the session store at or after its logout cutoff.
 
 Such a logout must end nothing and renew nothing, and the browser must keep carrying the session it carried. A
-logout's logout cutoff is one logout window after the logout is sent. The logout window is 10 seconds. Once the
+logout's logout cutoff is one logout window after the tab sends the logout, as the tab reckons that time on the shared
+clock. The logout window is 10 seconds. A logout made without page scripts has no logout cutoff. Once the
 session store has answered a logout, the tab it was sent from must end on the first of the following that applies, on
 the signed-out page wherever the tab has no page's session:
 
-- if the logout ended nothing, the session it carries is still valid, and the tab has no page's session or its page's
-  session is that session, the logout-incomplete notice;
+- the logout-incomplete notice, shown on the signed-out page wherever the tab has no page's session, if all of the
+  following are true:
+  - the logout ended nothing;
+  - the session it carries is still valid;
+  - the tab has no page's session, or its page's session is that session;
 - if the browser carries a valid session of the logout's tenant, the signed-out notice, which says that the page's
   session ended and that the browser is still signed in;
 - if the logout ended a session, the signed-out notice or the signed-out page, either telling the person they are
@@ -108,7 +114,9 @@ state does, and says neither that the session expired nor that the person is sig
      - a logout of the page's tenant that ends nothing is sent from another tab;
      - a new session of the page's tenant is established for the same browser.
 
-   Once a logout is answered, the tab it was sent from ends as AC6 sets instead of as the table and these exceptions
+   A tab that shows the logout-incomplete notice and whose page's session later ends ends its view as this criterion
+   sets for that ending, and no pre-expiration warning opens over the notice. Apart from that, once a logout is
+   answered, the tab it was sent from ends as AC6 sets instead of as the table and these exceptions
    set. A logout sent from a page that has no page's session is
    not an unresolved logout of the session, so open tabs whose session reaches its deadline before that logout is
    answered show the expired state.
@@ -128,8 +136,11 @@ state does, and says neither that the session expired nor that the person is sig
    protected content. A sign-in starts from the notice only when the person activates its Login action.
 6. Once the session store has answered a logout, the tab it was sent from ends on the first of the following that
    applies, on the signed-out page wherever the tab has no page's session:
-   - if the logout ended nothing, the session it carries is still valid, and the tab has no page's session or its
-     page's session is that session, the logout-incomplete notice;
+   - the logout-incomplete notice, shown on the signed-out page wherever the tab has no page's session, if all of the
+     following are true:
+     - the logout ended nothing;
+     - the session it carries is still valid;
+     - the tab has no page's session, or its page's session is that session;
    - if the browser carries a valid session of the logout's tenant, the signed-out notice, which says that the page's
      session ended and that the browser is still signed in, and never that the person is signed out;
    - if the logout ended a session, the signed-out notice or the signed-out page, either telling the person they are
@@ -151,7 +162,8 @@ state does, and says neither that the session expired nor that the person is sig
    - one that reaches the session store at or after its logout cutoff.
 
    Such a logout leaves the browser carrying the session it carried, and the tab it was sent from ends as AC6 sets. A
-   logout's logout cutoff is one logout window after the logout is sent. A logout sent from a page that has no page's session, such as a public
+   logout's logout cutoff is one logout window after the tab sends the logout, as the tab reckons that time on the
+   shared clock; a logout made without page scripts has no logout cutoff. A logout sent from a page that has no page's session, such as a public
    page, ends the session it carries on the same condition.
 8. A back/forward-cache restoration of a page while the browser carries no valid session of the page's tenant follows
    PREETS-SESSION-004's fresh-entry policy, and shows neither the expired state nor the signed-out notice. This holds
@@ -173,7 +185,7 @@ shows the expired state. The row for a deadline reached during an unresolved log
 held back until after the deadline; the evidence names how it holds the answer back. Evidence for an unresolved
 logout whose answer is lost establishes that once a tab whose page's session is that session gets an answer to a
 confirmation with the server, started after the logout was sent and answered after the logout's cutoff, that shows the
-session still valid, a later expiry shows the expired state; the evidence names the cutoff engineering set.
+session still valid, a later expiry shows the expired state.
 
 Evidence for AC1's exception after an expiry establishes, for a session that reached its deadline with no unresolved
 logout, that a tab which has not yet ended its view when, after the deadline, a logout of the page's tenant that ends
@@ -197,13 +209,16 @@ logout of the browser's valid session ends it and tells the person they are sign
 in the browser, including one sent from a tab whose page's session already expired, ends on the signed-out page; and a
 logout sent from a tab left on an earlier session, after a new sign-in in the same browser, leaves the browser's
 session valid with its deadline unchanged, and ends that tab's view on the signed-out notice, which tells the person
-the browser is still signed in and never that they are signed out, and meets AC3 to AC5. A logout sent from a page
-with no page's session ends the browser's valid session. A logout sent from a tab whose page's session is the browser's
+the browser is still signed in and never that they are signed out, and meets AC3 to AC5. A logout sent from a tab whose page's session is the browser's
 valid session, or from a page with no page's session, that reaches the session store before its logout cutoff ends
 that session. Such a logout that reaches the session store at or after its logout cutoff leaves that session valid
 with its deadline unchanged and the browser carrying it, makes no other tab end its view, and ends its tab's view on
-the logout-incomplete notice, on the signed-out page for a page with no page's session; the evidence names how it
-delays the logout past its cutoff, and judges the send time and the cutoff on the shared clock. Browser evidence
+the logout-incomplete notice, on the signed-out page for a page with no page's session. The evidence judges the cutoff
+as one logout window after the tab sent the logout, on the shared clock: a logout reaching the session store shortly
+before that time ends the session, and one reaching it at or after that time does not; the evidence names how it
+delays the logout and its tolerance. A logout made without page scripts ends the session it carries whenever it
+reaches the session store. A tab showing the logout-incomplete notice whose session then expires, or is logged out
+from another tab, ends its view as AC1 sets, and no pre-expiration warning opens over the notice. Browser evidence
 establishes AC9 as it establishes AC2 to AC5 for the signed-out notice: it reads the notice's text, reads the rendered
 accessibility tree, completes the log-out-again action by keyboard with visible focus, shows that focus moves to the
 notice, shows that no protected text remains in the document, inline script content included, and shows that a

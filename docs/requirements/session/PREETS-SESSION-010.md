@@ -36,7 +36,7 @@ Reading a roster in one tab must remain compatible with working in a participant
 2. Opening a new application tab when a session already exists joins that session rather than establishing an independent session.
 3. Qualifying activity in one tab renews authoritative expiration and prevents another inactive tab from independently expiring the still-active session.
 4. Warning and expired states propagate across tabs as required by PREETS-SESSION-011 and PREETS-SESSION-012.
-5. Logging out in any tab whose page's session is the shared session ends authenticated access for the shared session and logs out every tab sharing it; no other tab continues protected use under the logged-out session. A logout of a session that had already expired, and a logout that reaches the session store at or after its logout cutoff, end nothing, as PREETS-SESSION-014 sets, and make no other tab end its view, except where PREETS-SESSION-014 AC1 sets otherwise.
+5. Logging out in any tab whose page's session is the shared session ends authenticated access for the shared session and logs out every tab sharing it; no other tab continues protected use under the logged-out session. A logout that ends nothing, as PREETS-SESSION-014 AC7 sets, makes no other tab end its view, except where PREETS-SESSION-014 AC1 sets otherwise.
 6. Activity, continuation, warnings, expiration, and logout affect only the associated session. They do not renew, warn, expire, or log out a different session, including sessions for another resolved tenant or in another browser context.
 7. While sharing tabs run and the server is reachable, every other sharing tab reflects each of the following within
    the synchronization bound:

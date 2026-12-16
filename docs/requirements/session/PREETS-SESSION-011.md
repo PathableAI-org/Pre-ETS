@@ -11,7 +11,7 @@ dependencies:
 
 ## Description
 
-Every open session-sharing tab must show a blocking warning modal, with an explicit action to continue the session,
+Every open session-sharing tab, except a tab showing PREETS-SESSION-014's logout-incomplete notice, must show a blocking warning modal, with an explicit action to continue the session,
 when the session's deadline is the session's warning lead away, if the pre-expiration warning is enabled. The warning
 lead of a tenant whose tenant configuration omits it must be the default warning lead if the effective idle timeout is
 greater than the default warning lead. The warning lead expresses whole minutes before the deadline. The
@@ -48,7 +48,7 @@ is not less than that idle timeout.
    idle timeout not greater than the default warning lead yields no warning. Disabled warnings do not disable
    authoritative expiration.
 2. When the warning is enabled, all open tabs sharing the session display the blocking warning when the deadline is
-   the warning lead away. A renewal adopts the tenant’s effective warning lead at that time; sharing tabs use the
+   the warning lead away, except a tab showing PREETS-SESSION-014's logout-incomplete notice. A renewal adopts the tenant’s effective warning lead at that time; sharing tabs use the
    warning lead and deadline associated with that renewal. Configuration changes need not affect all sessions
    simultaneously.
 3. Activating Continue or Keep working before expiration constitutes qualifying activity, renews the authoritative deadline, and dismisses warnings across the other tabs.

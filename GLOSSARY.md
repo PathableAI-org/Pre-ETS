@@ -195,8 +195,9 @@ to another site.
 A public page a logout can end on. PREETS-SESSION-014 sets when a logout ends on it and what it tells the person.
 
 **Signed-out notice**:
-A notice an open tab shows in place of its protected content once its page's session is no longer valid, which says
-that session ended and offers a Login action. PREETS-SESSION-014 sets when a tab shows it and what it says.
+A notice that says a session ended and offers a Login action, shown in place of a tab's protected content once its
+page's session is no longer valid, or on the signed-out page while the browser is still signed in. PREETS-SESSION-014
+sets when a tab shows it and what it says.
 
 **Session**:
 The application session one user holds after sign-in, bound to that user and to the tenant they signed in through. A
@@ -280,16 +281,16 @@ server, started after the logout was sent and answered after the logout's cutoff
 A renewal counts as such a confirmation.
 
 **Logout cutoff**:
-The time, one logout window after a logout is sent, from which that logout no longer ends the session it carries if it
-reaches the session store. Both times are judged on the shared clock. PREETS-SESSION-014 sets what such a logout does.
+The time, one logout window after a tab sends a logout, from which that logout no longer ends the session it carries
+if it reaches the session store. Both times are judged on the shared clock. A logout made without page scripts has
+none. PREETS-SESSION-014 sets what such a logout does.
 
 **Logout window**:
 How long after a logout is sent its logout cutoff falls. PREETS-SESSION-014 sets its value.
 
 **Logout-incomplete notice**:
-A notice the tab a logout was sent from shows when that logout ended nothing and the session it carries is still
-valid, which says the logout did not take effect and offers to log out again. PREETS-SESSION-014 sets when a tab shows
-it and what it says.
+A notice that says a logout did not take effect and offers to log out again, shown by the tab the logout was sent
+from. PREETS-SESSION-014 sets when a tab shows it and what it says.
 
 **Ended session**:
 A session that has expired, because the shared clock reached its deadline, or that has been logged out, or that a
