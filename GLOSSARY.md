@@ -275,12 +275,13 @@ _Avoid_: Sign-out
 
 **Unresolved logout**:
 A logout that a tab whose page's session is that session has sent, and whose answer has not yet reached any such tab.
-It stops being unresolved once a confirmation with the server, started after the logout was sent, shows the session
-still valid after the logout's cutoff.
+It stops being unresolved once a tab whose page's session is that session gets an answer to a confirmation with the
+server, started after the logout was sent and answered after the logout's cutoff, that shows the session still valid.
+A renewal counts as such a confirmation.
 
 **Logout cutoff**:
-The time after which a logout that has been sent can no longer end the session it carries. Every logout has one;
-engineering chooses it.
+The time, chosen by engineering for each logout, after which the logout no longer ends the session it carries.
+PREETS-SESSION-014 sets what a logout that reaches the session store after it does.
 
 **Ended session**:
 A session that has expired, because the shared clock reached its deadline, or that has been logged out, or that a
