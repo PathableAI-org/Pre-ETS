@@ -11,8 +11,8 @@ classifications:
 A protected request using an authenticated session may be granted access only if its session tenant equals the tenant
 that independent request tenant resolution returns for it. A protected request whose session tenant differs from that
 tenant must receive a 403 Forbidden page. This contract applies to the result of tenant resolution regardless of how
-that result is obtained. A request whose host resolves to no tenant receives
-[PREETS-TENANT-005](../tenant/PREETS-TENANT-005.md)'s outcome, not this 403.
+that result is obtained. A request whose tenant resolution outcome is tenant not
+found receives [PREETS-TENANT-005](../tenant/PREETS-TENANT-005.md)'s outcome, not this 403.
 
 ## Rationale
 
