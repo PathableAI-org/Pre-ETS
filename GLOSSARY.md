@@ -194,12 +194,20 @@ to another site.
 **Signed-out page**:
 The public page a logout ends on, whether it ended a valid session or found none.
 
+**Signed-out notice**:
+An open tab's view of its page's session once that session is no longer valid, other than the expired state: it says
+the session ended and offers a Login action. PREETS-SESSION-014 sets when a tab shows it and what it says.
+
 **Session**:
 The application session one user holds after sign-in, bound to that user and to the tenant they signed in through. A
 session is valid while the session store holds a record of it that is not unrecognized state and whose deadline is
 still ahead on the shared clock; an ended or missing session, or one whose record is unrecognized state, is not one
 admission accepts.
 _Avoid_: Login, auth session, visit
+
+**Page's session**:
+The session an open protected page was served under. A new sign-in gives the browser a new session and leaves an
+already-open page's session as it was.
 
 **Session store**:
 The store, shared by every container of a deployment, and by the deployments of adjacent releases in the same
@@ -265,9 +273,17 @@ A browser tab becoming visible, being unfrozen or being restored from the back/f
 A user's request to end their session at once, wherever it is in use.
 _Avoid_: Sign-out
 
+**Unresolved logout**:
+A logout that a tab of the session has sent and whose answer has not yet reached any of the session's tabs.
+
 **Ended session**:
 A session that has expired, because the shared clock reached its deadline, or that has been logged out, or that a
 callback ended when it established a new session for the same browser.
+
+**Expired state**:
+An open tab's view of its page's session once that session reached its deadline with no unresolved logout of it: the
+blocking expiration modal, with the protected content gone. PREETS-SESSION-012 sets what it does, and
+PREETS-SESSION-014 when a tab shows it.
 
 **Known expiry**:
 An expiry the system counts as the cause of a session's end. Engineering chooses which expiries count; a session
