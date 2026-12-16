@@ -192,8 +192,7 @@ The scheme, host and port a tenant's pages are served from. A path on the tenant
 to another site.
 
 **Signed-out page**:
-A public page a logout can end on, which tells the person what the logout did, whether it ended a valid session or
-ended nothing. PREETS-SESSION-014 sets when a logout ends on it.
+A public page a logout can end on. PREETS-SESSION-014 sets when a logout ends on it and what it tells the person.
 
 **Signed-out notice**:
 A notice an open tab shows in place of its protected content once its page's session is no longer valid, which says

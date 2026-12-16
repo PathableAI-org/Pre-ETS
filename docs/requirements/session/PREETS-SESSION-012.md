@@ -40,7 +40,8 @@ Server rejection alone cannot protect sensitive information already rendered, in
    bypassing the modal exposes no protected information. In-page navigation is unavailable
    while the modal is active. Existing-tab refresh and browser back/forward navigation follow
    PREETS-SESSION-004’s fresh-entry policy.
-3. Expired state propagates across session-sharing tabs.
+3. Expired state propagates across session-sharing tabs for every ending that PREETS-SESSION-014 AC1's table puts in
+   the expired state.
 4. The modal shown in an already-open authenticated tab and PREETS-SESSION-007’s recovery content displayed after a
    protected Server Action encounters expiration convey equivalent expiration explanations and explicit recovery actions.
 5. The expiration modal is exposed programmatically so that assistive technology can announce and present it: when it opens, it is exposed as a modal dialog whose accessible name identifies it and whose accessible description carries the expiration explanation, the authenticate-again action is exposed as a control with an accessible name, and focus moves into the modal. Keyboard users can activate reauthentication with visible focus. While the expired state remains, protected background information is unavailable to keyboard interaction and is not exposed in the accessibility tree.
