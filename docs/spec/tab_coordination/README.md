@@ -2,7 +2,7 @@
 
 Every tab of one tenant in one browser shares that browser's session. Each tab holds the last snapshot of the session
 it adopted, hides its protected content while it confirms the session with the server, and ends its view when the
-session has ended: with the expiration modal when the session reached its deadline, and otherwise with the signed-out
+session has ended, with the view PREETS-SESSION-014 sets for how it ended: the expired state or the signed-out
 notice. Tabs tell each other of renewals, logouts and ends, and each still confirms with the server before it trusts
 what it holds. Terms are in the root [`GLOSSARY.md`](../../../GLOSSARY.md#sessions) and under [Terms](#terms).
 
@@ -26,24 +26,25 @@ one session agree on its state.
   messages, stored records and the requests a tab sends, and grants nothing.
 - **Confirmation**: a tab's read of its session's state from the server, which never renews it; the claims also call it the tab's **read**. A **usable answer** is
   an answer to it that carries a snapshot of the tab's own session.
-- **Expired state**: the tab's view of a session that reached its deadline, the expiration modal, with protected content
-  gone. The **signed-out notice** is the tab's view of a session that ended otherwise. Either is an **ended view**.
+- **Expired state** and **signed-out notice**: the two views of an ended session, as the
+  [glossary](../../../GLOSSARY.md#sessions) defines them; PREETS-SESSION-014 sets which one a tab shows for each way its
+  session ends, and what the signed-out notice says. Either is an **ended view**.
 - **Expiration warning**: the blocking warning a tab opens before its session's deadline. A snapshot's **warning
   period** runs from its deadline less its warning lead up to its deadline.
 
 ## Claim map
 
-| ID               | Claim                                                                                                                                                                                                            | Shape       | Serves                                    | Held by  |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ----------------------------------------- | -------- |
-| SPEC-SESSION-044 | A tab's held revision of its session never decreases, and a tab never adopts a snapshot of a session other than its own                                                                                          | Actors      | PREETS-SESSION-010 AC3, AC6, AC7          | tabs.md  |
-| SPEC-SESSION-045 | No running tab ever enters the expired state, or shows the signed-out notice, while its session is still valid at the server, including when its confirmation went unanswered or its logout's outcome is unknown | Actors      | PREETS-SESSION-010 AC7; 012 AC6           | tabs.md  |
-| SPEC-SESSION-046 | A tab shows content it hid again only on a usable answer to a confirmation that started after it hid the content                                                                                                 | Actors      | PREETS-SESSION-012 AC1, AC6; 010 AC8      | tabs.md  |
-| SPEC-SESSION-047 | A tab shows "expired" only when its session reached its deadline and the tab observed no logout of it; otherwise it shows the session as ended                                                                   | Actors      | PREETS-SESSION-012 AC2; 007 AC2; 010 AC5  | tabs.md  |
-| SPEC-SESSION-048 | Once the server has ended a session by logout or expiry, every running tab sharing it ends its view of that session while the server is reachable                                                                | Actors      | PREETS-SESSION-010 AC5, AC7; 012 AC1, AC3 | tabs.md  |
-| SPEC-SESSION-049 | An ended view is final for its page: no later message, answer or renewal brings that page back to protected content                                                                                              | Actors      | PREETS-SESSION-012 AC2; 009 AC4; 001 AC1  | tabs.md  |
-| SPEC-SESSION-050 | No tab opens the expiration warning except on a usable answer to its own read whose server time falls in the warning period of the snapshot it holds                                                             | Actors      | PREETS-SESSION-011 AC2, AC6, AC7          | tabs.md  |
-| SPEC-SESSION-051 | An activity report or logout that carries another session's coordination tag changes no session                                                                                                                  | Computation | PREETS-SESSION-010 AC6                    | rules.md |
-| SPEC-SESSION-052 | The coordination tag grants nothing: no request is admitted on a tag alone, and no cross-tab message or stored record holds the session identifier or protected content                                          | Computation | PREETS-SESSION-001 AC1; 010 AC6           | rules.md |
+| ID               | Claim                                                                                                                                                                                                            | Shape       | Serves                                                 | Held by  |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------ | -------- |
+| SPEC-SESSION-044 | A tab's held revision of its session never decreases, and a tab never adopts a snapshot of a session other than its own                                                                                          | Actors      | PREETS-SESSION-010 AC3, AC6, AC7                       | tabs.md  |
+| SPEC-SESSION-045 | No running tab ever enters the expired state, or shows the signed-out notice, while its session is still valid at the server, including when its confirmation went unanswered or its logout's outcome is unknown | Actors      | PREETS-SESSION-010 AC7; 012 AC6; 014 AC1               | tabs.md  |
+| SPEC-SESSION-046 | A tab shows content it hid again only on a usable answer to a confirmation that started after it hid the content                                                                                                 | Actors      | PREETS-SESSION-012 AC1, AC6; 010 AC8                   | tabs.md  |
+| SPEC-SESSION-047 | A tab shows "expired" only when its session reached its deadline and the tab observed no logout of it; otherwise it shows the session as ended                                                                   | Actors      | PREETS-SESSION-012 AC2; 007 AC2; 010 AC5; 014 AC1, AC2 | tabs.md  |
+| SPEC-SESSION-048 | Once the server has ended a session by logout or expiry, every running tab sharing it ends its view of that session while the server is reachable                                                                | Actors      | PREETS-SESSION-010 AC5, AC7; 012 AC1, AC3; 014 AC1     | tabs.md  |
+| SPEC-SESSION-049 | An ended view is final for its page: no later message, answer or renewal brings that page back to protected content                                                                                              | Actors      | PREETS-SESSION-012 AC2; 009 AC4; 001 AC1; 014 AC5      | tabs.md  |
+| SPEC-SESSION-050 | No tab opens the expiration warning except on a usable answer to its own read whose server time falls in the warning period of the snapshot it holds                                                             | Actors      | PREETS-SESSION-011 AC2, AC6, AC7                       | tabs.md  |
+| SPEC-SESSION-051 | An activity report or logout that carries another session's coordination tag changes no session                                                                                                                  | Computation | PREETS-SESSION-010 AC6; 014 AC7                        | rules.md |
+| SPEC-SESSION-052 | The coordination tag grants nothing: no request is admitted on a tag alone, and no cross-tab message or stored record holds the session identifier or protected content                                          | Computation | PREETS-SESSION-001 AC1; 010 AC6                        | rules.md |
 
 ## Limits
 
@@ -69,7 +70,9 @@ one session agree on its state.
   once that page's scripts run; hiding on resume, which is best effort for a tab that applies a renewal queued while it
   was suspended before its confirmation answers (PREETS-SESSION-010 AC9); the activity communication windows and how
   tabs share them through storage, locks or messages when one of those is missing (PREETS-SESSION-009 AC5); how a tab
-  estimates the shared clock; the numeric synchronization bounds; how the modals look, how they move focus, and their
+  estimates the shared clock; the numeric synchronization bounds; what the signed-out notice says, and whether an
+  answered logout leaves its tab on the signed-out notice or the signed-out page, which the model takes as one ended
+  view and the [sign-in rules](../sign_in/rules.md#logout) and PREETS-SESSION-014 AC6 set; how the modals look, how they move focus, and their
   accessibility (PREETS-SESSION-011 AC5, 012 AC5); removing scripts from a page whose view ended, and the back/forward
   cache (PREETS-SESSION-010 AC8, 012 AC7); behavior without JavaScript, where admission and the session's deadline still
   refuse every protected request; what a tab presents while the server stays unreachable beyond hiding its content
