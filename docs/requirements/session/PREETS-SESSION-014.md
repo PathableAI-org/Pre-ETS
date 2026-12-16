@@ -38,13 +38,14 @@ content.
 
 A logout must end the session of its tenant that it carries, if that session is valid or its record is unrecognized
 state, unless it is sent from a tab whose page's session is a different session. A logout sent from such a tab must end nothing and renew
-nothing. Once a logout is answered, the tab it was sent from must end on exactly one of the following:
+nothing. Once the session store has answered a logout, the tab it was sent from must end on exactly one of the
+following, on the signed-out page wherever the tab has no page's session:
 
-- if the logout ended a session, the signed-out notice or the signed-out page, either telling the person they are
-  signed out, and the signed-out page if it was sent from a page that has no page's session;
-- if it ended nothing while the browser carries a valid session of its tenant, the signed-out notice, which also tells
-  the person that the browser is still signed in;
-- if it ended nothing while the browser carries no valid session of its tenant, the signed-out page.
+- if the browser carries a valid session of the logout's tenant, the signed-out notice, which says that the page's
+  session ended and that the browser is still signed in;
+- if the logout ended a session and the browser carries no valid session of its tenant, the signed-out notice or the
+  signed-out page, either telling the person they are signed out;
+- if the logout ended nothing and the browser carries no valid session of its tenant, the signed-out page.
 
 A logout must never tell the person that they are signed out while the browser carries a valid session of the
 logout's tenant.
@@ -95,12 +96,13 @@ current one.
    moves to the signed-out notice when that tab shows it; in every other tab, showing the notice does not move focus.
 5. The signed-out notice never starts a sign-in by itself, and no later message, answer or renewal returns its page to
    protected content. A sign-in starts from the notice only when the person activates its Login action.
-6. Once a logout is answered, the tab it was sent from ends on exactly one of the following:
-   - if the logout ended a session, the signed-out notice or the signed-out page, either telling the person they are
-     signed out, and the signed-out page if it was sent from a page that has no page's session;
-   - if it ended nothing while the browser carries a valid session of the logout's tenant, the signed-out notice,
-     which also tells the person that the browser is still signed in, and never that they are signed out;
-   - if it ended nothing while the browser carries no valid session of the logout's tenant, the signed-out page.
+6. Once the session store has answered a logout, the tab it was sent from ends on exactly one of the following, on
+   the signed-out page wherever the tab has no page's session:
+   - if the browser carries a valid session of the logout's tenant, the signed-out notice, which says that the page's
+     session ended and that the browser is still signed in, and never that the person is signed out;
+   - if the logout ended a session and the browser carries no valid session of its tenant, the signed-out notice or
+     the signed-out page, either telling the person they are signed out;
+   - if the logout ended nothing and the browser carries no valid session of its tenant, the signed-out page.
 
    A logout ended a session only when the session it carries was valid or its record was unrecognized state; a logout
    whose session had already expired ended nothing. Whether the browser carries a valid session is judged when the
@@ -161,6 +163,10 @@ below.
 How soon a running tab must end its view after a new session established for the same browser ended its page's
 session, or after its session's record was removed or became unrecognized state, is undecided. PREETS-SESSION-010
 bounds that time only for a renewal, a logout and expiration.
+
+What the tab a logout was sent from shows when the session store cannot answer the logout, beyond PREETS-SESSION-006
+AC4's rule that the logout does not report success, is undecided. So is whether a logout whose answer never reaches
+any tab stops being an unresolved logout.
 
 ## Related requirements
 

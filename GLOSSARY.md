@@ -274,16 +274,15 @@ A user's request to end their session at once, wherever it is in use.
 _Avoid_: Sign-out
 
 **Unresolved logout**:
-A logout that a tab of the session has sent and whose answer has not yet reached any of the session's tabs.
+A logout that a tab whose page's session is that session has sent, and whose answer has not yet reached any such tab.
 
 **Ended session**:
 A session that has expired, because the shared clock reached its deadline, or that has been logged out, or that a
 callback ended when it established a new session for the same browser.
 
 **Expired state**:
-An open tab's view of its page's session once that session ended by reaching its deadline: protected content obscured
-behind the blocking expiration modal. PREETS-SESSION-012 sets what it does, and PREETS-SESSION-014 when a tab shows it,
-including its exceptions.
+The view of an ended session that PREETS-SESSION-012 sets, with the blocking expiration modal. PREETS-SESSION-014 sets
+when a tab shows it.
 
 **Known expiry**:
 An expiry the system counts as the cause of a session's end. Engineering chooses which expiries count; a session
