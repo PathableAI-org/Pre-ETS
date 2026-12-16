@@ -27,8 +27,9 @@ SPEC-SESSION-051 and 054 hold for one activity report or logout at a time.
 
 ### Named examples
 
-The browser holds session `s2` after a new sign-in. `tag(s)` is the coordination tag of session `s`. Each logout here
-reaches the session store before its logout cutoff; the [sign-in rules](../sign_in/rules.md#logout) give late ones.
+The browser holds session `s2` after a new sign-in. `tag(s)` is the coordination tag of session `s`. Each logout sent
+with page scripts here reaches the session store before its logout cutoff; the [sign-in
+rules](../sign_in/rules.md#logout) give late ones.
 
 | Request                              | Session it carries | Tag it carries | Changes                               |
 | ------------------------------------ | ------------------ | -------------- | ------------------------------------- |
