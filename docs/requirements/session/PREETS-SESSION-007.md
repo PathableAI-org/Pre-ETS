@@ -51,7 +51,7 @@ recovery to tell them truthfully why their session ended and whether the work th
    - removal of its record.
 
    Saying the session is no longer available when it reached its idle deadline is acceptable when that expiry is
-   not a known expiry. PREETS-SESSION-014 AC1's exception, which lets an open tab show the expired state for a
+   not a known expiry. PREETS-SESSION-014 AC1's removed-record exception, which lets an open tab show the expired state for a
    removed record, does not apply to recovery content.
 6. When the recovery content follows a known denial, it tells the person that the operation was not performed.
    It never says this about an operation that was performed. When the page does not know a submission's outcome,
