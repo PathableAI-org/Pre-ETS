@@ -2,7 +2,7 @@
 
 The tabs of one session learn of its renewals, logouts and end from the server and from each other, and each message or
 answer can arrive late, out of order, or while a tab is suspended. This file models those actors and checks
-SPEC-SESSION-044 to 050 and 055, from the [claim map](README.md#claim-map), across every interleaving within its bounds.
+SPEC-SESSION-044 to 046, 048 to 050, 055 and 059, from the [claim map](README.md#claim-map), across every interleaving within its bounds.
 The other claims are rules for the code, in [rules.md](rules.md).
 
 ## What the model holds
@@ -16,9 +16,7 @@ a warning period strictly between the start of a snapshot and its deadline. One 
 older snapshot than the server's, and to receive an answer older than one it has adopted; it comes after the first
 tick, since a renewal in the tick the session began would not move its deadline. A clock that stops at 4 leaves the
 tick at which the renewed session expires at the earliest, 3, and one more, so a tab that never ends its view at
-expiry, of the first snapshot or the renewed one, breaks the bound below. It also leaves a tick after the earliest
-expiry in which a logout or a new sign-in can follow it before a tab ends its view, which SPEC-SESSION-055's exception
-needs.
+expiry, of the first snapshot or the renewed one, breaks the bound below.
 The later session comes from a new sign-in in the same browser, and its snapshot carries a higher revision than any
 the shared session reaches, so only its coordination tag tells it apart. It can replace the shared session while that
 is still valid only once the session has been renewed, the one case in which a tab can hold an older deadline than
@@ -62,7 +60,7 @@ type Cause = NotEnded | Expired | LoggedOut | Replaced
 
 A tab holds a snapshot; whether it is running; whether it has hidden its content, opened the expiration warning, or
 ended its view; the confirmation it has had answered and not yet handled; the answer to its last activity report or
-logout; whether a logout it started is unresolved; and the messages other tabs have sent it. `afterHide` records
+logout; whether a logout it started still awaits its own confirmation; and the messages other tabs have sent it. `afterHide` records
 whether the confirmation started while the tab's content was hidden, and the tab clears it whenever it hides its
 content again. `sentWhileHidden` records the same from outside the tab: it is set when the confirmation is sent and
 cleared by `update` on every step that hides the tab's content, and only the SPEC-SESSION-046 check reads it, so that
@@ -97,13 +95,13 @@ ended; the tab never reads it.
 Tabs share two stored records as well as messages: that a logout is in progress, written before its request is sent,
 and the end of the session once a tab has confirmed it, with whether it ended by expiry. A tab reads both at once,
 where a message can wait behind an answer. `broken` holds a flag for each claim a step broke, `everRevealed`
-whether some tab has shown again content it hid, and `ghost` whether a logout is unresolved as the glossary defines it,
+whether some tab has shown again content it hid, and `history` whether a logout is unresolved as the glossary defines it,
 whether the session expired while none was, and whether a logout was sent or a new sign-in happened after it expired;
 the tabs never read any of them.
 
 ```quint tab_coordination/tabs.qnt +=
   type Broken = { revision: bool, reveal: bool, expired: bool, notice: bool, final: bool, warning: bool }
-  type Ghost = { unresolved: bool, clean: bool, byLogout: bool, bySignIn: bool }
+  type History = { unresolved: bool, clean: bool, byLogout: bool, bySignIn: bool }
 
   var clock: int
   var cause: Cause
@@ -117,7 +115,7 @@ the tabs never read any of them.
   var tabs: int -> Tab
   var broken: Broken
   var everRevealed: bool
-  var ghost: Ghost
+  var history: History
 
   def valid: bool = cause == NotEnded
 ```
@@ -214,14 +212,14 @@ answer the tab handled, never how the tab decided.
       w.hidden and not(n.hidden) and n.ending == Live
         and not(usableOwn(w.read) and w.read.sentWhileHidden and n.read.state == Idle)
     }),
-    // SPEC-SESSION-047
+    // SPEC-SESSION-059
     expired: b.expired or Tabs.exists(t =>
       tabs.get(t).ending != ExpiredState and ts.get(t).ending == ExpiredState
-        and not(cause == Expired and ghost.clean)),
+        and not(cause == Expired and history.clean)),
     // SPEC-SESSION-055
     notice: b.notice or Tabs.exists(t =>
       tabs.get(t).ending != SignedOutNotice and ts.get(t).ending == SignedOutNotice
-        and cause == Expired and ghost.clean and not(ghost.byLogout or ghost.bySignIn)),
+        and cause == Expired and history.clean and not(history.byLogout or history.bySignIn)),
     // SPEC-SESSION-049
     final: b.final or Tabs.exists(t => {
       val w = tabs.get(t)
@@ -256,7 +254,7 @@ answer the tab handled, never how the tab decided.
   action sharedUnchanged: bool = all {
     clock' = clock, cause' = cause, server' = server, reachable' = reachable, browserSession' = browserSession,
     logoutPending' = logoutPending, endRecord' = endRecord, logoutFrom' = logoutFrom, logoutSettled' = logoutSettled,
-    ghost' = ghost,
+    history' = history,
   }
 ```
 
@@ -273,7 +271,7 @@ action init = all {
   all {
     clock' = 0, cause' = NotEnded, server' = s, reachable' = true, browserSession' = s,
     logoutPending' = false, endRecord' = NoEndRecord, logoutFrom' = 0, logoutSettled' = true,
-    ghost' = { unresolved: false, clean: false, byLogout: false, bySignIn: false },
+    history' = { unresolved: false, clean: false, byLogout: false, bySignIn: false },
     tabs' = Tabs.mapBy(_ => w), everRevealed' = false,
     broken' = { revision: false, reveal: false, expired: false, notice: false, final: false, warning: false },
   }
@@ -314,7 +312,7 @@ action sendRead(t: int): bool = all {
         afterHide: w.hidden,
         afterLogout: logoutPending,
         sentWhileHidden: w.hidden,
-        sentWhileUnresolved: ghost.unresolved,
+        sentWhileUnresolved: history.unresolved,
         answer:
           if (not(reachable)) Unanswered
           else if (browserSession.tag != Own or valid)
@@ -333,7 +331,7 @@ A tab whose view has ended drops every answer. Otherwise:
 - Unauthenticated, or a snapshot of another session, ends the view as [How a tab judges](#how-a-tab-judges) says,
   records the end for the other tabs and tells them.
 - A usable answer adopts its snapshot if newer, and tells the other tabs. It shows the content again only when the
-  confirmation started after the content was hidden and no logout of this tab's is unresolved. It opens the warning
+  confirmation started after the content was hidden and no logout this tab started still awaits its own confirmation. It opens the warning
   only when it describes the snapshot the tab holds and its server time is in that snapshot's warning period.
 - A logout the tab started is resolved as failed only by a confirmation started after it, at a time the attempt can no
   longer end the session; until then the content stays hidden and the tab confirms again in the next tick.
@@ -394,7 +392,7 @@ A tab whose view has ended drops every answer. Otherwise:
     },
     clock' = clock, cause' = cause, server' = server, reachable' = reachable, browserSession' = browserSession,
     logoutFrom' = logoutFrom, logoutSettled' = logoutSettled,
-    ghost' = if (resolvesLogout(tabs.get(t).read)) { ...ghost, unresolved: false } else ghost,
+    history' = if (resolvesLogout(tabs.get(t).read)) { ...history, unresolved: false } else history,
   }
 ```
 
@@ -452,7 +450,7 @@ its own session ended.
     },
     clock' = clock, cause' = cause, reachable' = reachable, logoutPending' = logoutPending,
     endRecord' = endRecord, logoutFrom' = logoutFrom, logoutSettled' = logoutSettled,
-    ghost' = ghost,
+    history' = history,
   }
 
   action receiveReport(t: int): bool = all {
@@ -478,7 +476,7 @@ its own session ended.
     },
     clock' = clock, cause' = cause, server' = server, reachable' = reachable, browserSession' = browserSession,
     logoutFrom' = logoutFrom, logoutSettled' = logoutSettled,
-    ghost' = if (tabs.get(t).report == LogoutDone) { ...ghost, unresolved: false } else ghost,
+    history' = if (tabs.get(t).report == LogoutDone) { ...history, unresolved: false } else history,
   }
 ```
 
@@ -501,7 +499,7 @@ A confirmation already under way when a logout is sent started before it, so its
       update(beforeLogout(tabs.set(t, { ...w, attempt: true, hidden: true, warning: false,
         read: { ...w.read, afterHide: false }, report: LogoutSent }))),
       logoutPending' = true, logoutFrom' = t, logoutSettled' = false,
-      ghost' = { ...ghost, unresolved: true, byLogout: ghost.byLogout or cause == Expired },
+      history' = { ...history, unresolved: true, byLogout: history.byLogout or cause == Expired },
     },
     clock' = clock, cause' = cause, server' = server, reachable' = reachable, browserSession' = browserSession,
     endRecord' = endRecord,
@@ -516,7 +514,7 @@ A confirmation already under way when a logout is sent started before it, so its
       update(tabs.set(logoutFrom, { ...w, report: if (not(reachable) or lost) LogoutUnknown else LogoutDone })),
     },
     logoutFrom' = 0, logoutSettled' = true,
-    ghost' = ghost,
+    history' = history,
     clock' = clock, server' = server, reachable' = reachable, browserSession' = browserSession,
     logoutPending' = logoutPending, endRecord' = endRecord,
   }
@@ -556,7 +554,7 @@ action signIn(r: int): bool = all {
   },
   clock' = clock, server' = server, reachable' = reachable,
   logoutPending' = logoutPending, endRecord' = endRecord, logoutFrom' = logoutFrom, logoutSettled' = logoutSettled,
-  ghost' = { ...ghost, bySignIn: ghost.bySignIn or cause == Expired },
+  history' = { ...history, bySignIn: history.bySignIn or cause == Expired },
 }
 ```
 
@@ -581,9 +579,9 @@ reaches its deadline. The server becomes reachable or unreachable for the next t
     reachable' = b,
     server' = server, browserSession' = browserSession,
     logoutPending' = logoutPending, endRecord' = endRecord, logoutFrom' = logoutFrom, logoutSettled' = logoutSettled,
-    ghost' = if (valid and clock + 1 >= server.deadline)
-      { ...ghost, clean: not(ghost.unresolved), byLogout: false, bySignIn: false }
-    else ghost,
+    history' = if (valid and clock + 1 >= server.deadline)
+      { ...history, clean: not(history.unresolved), byLogout: false, bySignIn: false }
+    else history,
   }
 
   action step = {
@@ -610,7 +608,7 @@ reaches its deadline. The server becomes reachable or unreachable for the next t
 
 ## Claims
 
-SPEC-SESSION-044, 046, 047, 055, 049 and 050 are flags `update` raises when a step changes a tab as the claim forbids:
+SPEC-SESSION-044, 046, 049, 050, 055 and 059 are flags `update` raises when a step changes a tab as the claim forbids:
 a held revision lower than before or of another session; content shown again other than on handling a usable answer
 to a confirmation started after it was hidden; the expired state entered unless the session expired while no logout
 of it was unresolved; the signed-out notice entered after such an expiry that no logout or new sign-in has followed;
@@ -624,7 +622,7 @@ on handling a usable answer that describes the held snapshot, at a server time i
   // SPEC-SESSION-046
   invariant revealOnlyOnLaterConfirmation = not(broken.reveal)
 
-  // SPEC-SESSION-047
+  // SPEC-SESSION-059
   invariant expiredOnlyAtDeadline = not(broken.expired)
 
   // SPEC-SESSION-055
@@ -676,28 +674,23 @@ Each observation is a state some trace must reach, so the invariants are not pas
   observation staleAnswerWhileHidden = Tabs.exists(t => tabs.get(t).ending == Live and tabs.get(t).hidden
     and usableOwn(tabs.get(t).read) and not(tabs.get(t).read.sentWhileHidden))
 
-  // SPEC-SESSION-047, SPEC-SESSION-048: a tab shows the expired state.
+  // SPEC-SESSION-059, SPEC-SESSION-048: a tab shows the expired state.
   observation expiredShown = Tabs.exists(t => tabs.get(t).ending == ExpiredState)
 
-  // SPEC-SESSION-047, SPEC-SESSION-048: a tab shows the signed-out notice after a logout.
+  // SPEC-SESSION-059, SPEC-SESSION-048: a tab shows the signed-out notice after a logout.
   observation signedOut = Tabs.exists(t => tabs.get(t).ending == SignedOutNotice) and cause == LoggedOut
 
-  // SPEC-SESSION-047: a tab shows the signed-out notice after its session reached its deadline during a logout.
-  observation signedOutAtDeadlineDuringLogout = cause == Expired and not(ghost.clean)
+  // SPEC-SESSION-059: a tab shows the signed-out notice after its session reached its deadline during a logout.
+  observation signedOutAtDeadlineDuringLogout = cause == Expired and not(history.clean)
     and Tabs.exists(t => tabs.get(t).ending == SignedOutNotice)
 
   // SPEC-SESSION-055: the passive tab shows the signed-out notice after a clean expiry that a logout followed.
-  observation noticeAfterExpiryThenLogout = cause == Expired and ghost.clean and ghost.byLogout
+  observation noticeAfterExpiryThenLogout = cause == Expired and history.clean and history.byLogout
     and tabs.get(Passive).ending == SignedOutNotice
 
   // SPEC-SESSION-055: the passive tab shows the signed-out notice after a clean expiry that a new sign-in followed.
-  observation noticeAfterExpiryThenSignIn = cause == Expired and ghost.clean and ghost.bySignIn
+  observation noticeAfterExpiryThenSignIn = cause == Expired and history.clean and history.bySignIn
     and tabs.get(Passive).ending == SignedOutNotice
-
-  // SPEC-SESSION-047, SPEC-SESSION-055: a tab shows the expired state after a logout whose answer was lost was
-  // resolved by the passive tab's confirmation.
-  observation expiredAfterResolvedLogout = cause == Expired and ghost.clean
-    and Tabs.exists(t => tabs.get(t).ending == ExpiredState) and tabs.get(Active).attempt
 
   // SPEC-SESSION-048: the clock reached its last tick after a logout ended the session.
   observation clockPastLogout = cause == LoggedOut and clock == LastTick

@@ -168,16 +168,18 @@ The sign-in transaction started at 10:00:00 on the shared clock.
   tag is SPEC-SESSION-054 in [tab coordination](../tab_coordination/rules.md#another-sessions-coordination-tag); a
   logout that carries no coordination tag, such as one sent from a public page, ends the valid session it carries as
   above. The answer for another session is judged from the read of the logout that gets it.
-- SPEC-SESSION-057 and 058: a logout sent with page scripts carries the moment its tab sent it, as the tab reckons the
-  shared clock, and its logout cutoff is one logout window, 10 seconds, after that moment (PREETS-SESSION-014 AC7). A
-  logout that reaches the session store at or after its cutoff ends nothing and renews nothing, and the browser keeps
-  carrying the session it carries. When the store answers that this session is still valid, and the logout carries its
-  tag or no tag, the logout gets the [logout-incomplete answer](../tab_coordination/README.md#terms), and the tab it was
-  sent from shows the logout-incomplete notice, which says the logout did not take effect and that the browser is still
-  signed in (014 AC6, AC9); a tab that has no page's session shows it on the signed-out page. A late logout that carries
-  another session's coordination tag gets the answer for another session, as above, and one whose session is no longer
-  valid gets the signed-out page (SPEC-SESSION-036). A logout made without page scripts carries no sending moment, so it
-  has no cutoff.
+- SPEC-SESSION-056, 057 and 058: a logout sent with page scripts carries the moment its tab sent it, as the tab reckons
+  the shared clock, and its logout cutoff is one logout window, 10 seconds, after that moment (PREETS-SESSION-014 AC7).
+  A logout that reaches the session store at or after its cutoff ends nothing and renews nothing, and the browser keeps
+  carrying the session it carries. The session store judges the cutoff on the shared clock in the same step in which it
+  would end the session, so no confirmation answered after the cutoff can find the session valid and the logout end it
+  afterwards. When the store answers that this session is still a valid session of the logout's tenant, and the logout
+  carries its tag or no tag, the logout gets the logout-incomplete answer, which tells the tab that the logout ended
+  nothing and that the session it carries is still valid, and the tab it was sent from shows the logout-incomplete
+  notice, which says the logout did not take effect and that the browser is still signed in (014 AC6, AC9); a tab that
+  has no page's session shows it on the signed-out page. A late logout that carries another session's coordination tag
+  gets the answer for another session, as above, and one whose session is no longer valid gets the signed-out page
+  (SPEC-SESSION-036). A logout made without page scripts carries no sending moment, so it has no cutoff.
 - SPEC-SESSION-053: a logout that gets the signed-out page, or the logout-incomplete answer from a page that has no
   page's session, sends the browser to the signed-out page with the coordination tag of the session the logout carried,
   and the signed-out page is shown by its own request, which reads the session that request carries. When that request

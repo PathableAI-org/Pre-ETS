@@ -27,7 +27,8 @@ SPEC-SESSION-051 and 054 hold for one activity report or logout at a time.
 
 ### Named examples
 
-The browser holds session `s2` after a new sign-in. `tag(s)` is the coordination tag of session `s`.
+The browser holds session `s2` after a new sign-in. `tag(s)` is the coordination tag of session `s`. Each logout here
+reaches the session store before its logout cutoff; the [sign-in rules](../sign_in/rules.md#logout) give late ones.
 
 | Request                              | Session it carries | Tag it carries | Changes                               |
 | ------------------------------------ | ------------------ | -------------- | ------------------------------------- |
@@ -35,9 +36,9 @@ The browser holds session `s2` after a new sign-in. `tag(s)` is the coordination
 | Activity report, tab left on `s1`    | `s2`, valid        | `tag(s1)`      | Nothing                               |
 | Continue, tab left on `s1`           | `s2`, valid        | `tag(s1)`      | Nothing                               |
 | Logout, tab left on `s1`             | `s2`, valid        | `tag(s1)`      | Nothing                               |
-| Logout, tab of `s2`                  | `s2`, valid        | `tag(s2)`      | Ends `s2`, before its logout cutoff   |
+| Logout, tab of `s2`                  | `s2`, valid        | `tag(s2)`      | Ends `s2`                             |
 | Logout without scripts, page of `s1` | `s2`, valid        | `tag(s1)`      | Nothing                               |
-| Logout from a public page            | `s2`, valid        | None           | Ends `s2`, before its logout cutoff   |
+| Logout from a public page            | `s2`, valid        | None           | Ends `s2`                             |
 | Activity report, tab of `s1`         | `s1`, ended        | `tag(s1)`      | Nothing; unauthenticated at admission |
 
 ## What the coordination tag grants
