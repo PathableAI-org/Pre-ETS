@@ -89,7 +89,8 @@ A requirement may add only these optional sections:
 - **Related requirements:** links to related contracts that are not hard prerequisites, including the retired
   requirement this one replaces.
 - **Shared context:** a link to the [`context/`](context/) file whose scope, shared limits and verification context
-  apply. It holds no part of the contract, as the next paragraph says.
+  apply. It holds no part of the contract, as the `formal-specs` plugin's `requirement-writing` skill's Sections
+  say.
 
 A requirement has no Delivery references or Implementation dependencies section: spec and child issues own their
 links to requirements, and sequencing belongs to the `pathable-engineering` plugin's planning flows. It has no
