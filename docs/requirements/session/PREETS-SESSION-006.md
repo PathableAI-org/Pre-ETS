@@ -25,7 +25,8 @@ following hold:
 - a callback that reaches an adjacent release of the one that began its sign-in transaction is judged by the release
   it reaches, as if that release had begun the transaction;
 - no release honors a session, or completes a sign-in transaction, from unrecognized state, and none changes that
-  state, except that a logout, or a callback that establishes a new session, ends the session the browser carried.
+  state, except that a logout, other than one PREETS-SESSION-014 AC7 says ends nothing, or a callback that establishes
+  a new session, ends the session the browser carried.
 
 These rules bind every pair of adjacent releases, including the first release built to AC6 to AC8 and the release before
 it. Between containers of adjacent releases, AC6 to AC8 apply in place of the first paragraph and AC1 to AC3. A session
@@ -71,8 +72,8 @@ was lost can never be used, because no browser holds its identifier, and it expi
    it reaches, from the transaction's state, as if that release had begun the transaction.
 8. When the session store returns unrecognized state for a request's session, all of the following hold:
    - a request to a protected resource in that session is unauthenticated, answered as for a missing session record;
-   - a logout in that session, or a callback that establishes a new session for its browser, ends that session, and no
-     release honors it afterwards;
+   - a logout in that session, unless PREETS-SESSION-014 AC7 says it ends nothing, or a callback that establishes a
+     new session for its browser, ends that session, and no release honors it afterwards;
    - otherwise, the release leaves that state as it found it.
 
    When the session store returns unrecognized state for a callback's sign-in transaction, the callback is denied and

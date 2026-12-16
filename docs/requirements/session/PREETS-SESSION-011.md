@@ -4,6 +4,7 @@ classifications:
   - Functional
 dependencies:
   - PREETS-SESSION-010
+  - PREETS-SESSION-014
 ---
 
 # Configurable shared pre-expiration warning
@@ -58,8 +59,8 @@ is not less than that idle timeout.
    the synchronization bound of the renewal response.
 7. When the warning is enabled and the server is reachable, a tab that resumes before its locally known deadline
    confirms the session with the server before it shows the warning. Within the synchronization bound of resuming, it shows the warning if the confirmed deadline is the warning
-   lead away or less, shows no warning if the confirmed deadline is further away, and enters the expired state if the
-   session ended. A tab resumed past its locally known deadline follows PREETS-SESSION-010 AC8 and AC9.
+   lead away or less, shows no warning if the confirmed deadline is further away, and ends its view, as PREETS-SESSION-014 sets, if
+   the session ended. A tab resumed past its locally known deadline follows PREETS-SESSION-010 AC8 and AC9.
 
 ## Open questions
 

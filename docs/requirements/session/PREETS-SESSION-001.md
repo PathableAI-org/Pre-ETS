@@ -34,10 +34,9 @@ without the right to them.
    route handler, or Server Action, including `/`. Protection applies at each of these entry points, not only
    to navigation through another page.
 2. Explicitly designated public resources include the OIDC callback, sign-in error page, health checks, logout and the signed-out page, and the dedicated expired/missing-session recovery
-   content required by PREETS-SESSION-007. A logout needs no valid session: it ends the valid session of its tenant
-   that it carries, if any, and shows the signed-out page. A logout whose session has already ended, or that carries
-   none, ends nothing and shows the signed-out page. While the session store cannot answer, a logout is answered as
-   PREETS-SESSION-006 AC4 sets.
+   content required by PREETS-SESSION-007. A logout needs no valid session. PREETS-SESSION-014 sets what a logout
+   ends and what it tells the person, and PREETS-SESSION-006 AC4 sets how a logout is answered while the session
+   store cannot answer.
    These resources and recovery content are available without authentication; this does not require a
    separate recovery page or a particular rendering mechanism. The callback must still validate
    authentication before establishing an authenticated session under PREETS-SESSION-003.
