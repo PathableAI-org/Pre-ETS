@@ -41,6 +41,7 @@ session comes to exist, and what a logout answers when there is no valid session
 | SPEC-SESSION-039 | Fresh authentication is never confirmed from an ID token that its sign-in transaction's identity provider did not sign, that names another tenant's registration, or whose one-time value is not its sign-in transaction's           | Computation | PREETS-SESSION-003 AC2; 013 AC3           | callback.md; rules.md for the checks                                |
 | SPEC-SESSION-040 | No callback ever consumes a sign-in transaction before it is matched to the browser and tenant the transaction began under                                                                                                           | Order       | PREETS-SESSION-013 AC7                    | [pipeline.md](../pipeline.md)                                       |
 | SPEC-SESSION-043 | A sign-in start that is not a navigation never starts a sign-in transaction and never changes what the browser holds for sign-in or its session, and once its tenant resolves it gets HTTP 401                                       | Computation | PREETS-SESSION-013 AC7; design            | rules.md                                                            |
+| SPEC-SESSION-053 | The signed-out page never tells the person they are signed out when the request that shows it carries a valid session of its own tenant                                                                                              | Computation | PREETS-SESSION-014 AC6                    | rules.md                                                            |
 
 A logout is a designated public resource, and what it answers is in [rules.md](rules.md#logout). SPEC-SESSION-037 is
 checked in the session lifetime model, where logouts race with renewals and the shared clock.
@@ -51,7 +52,7 @@ checked in the session lifetime model, where logouts race with renewals and the 
   table. transactions.md is checked exhaustively by TLC within its bounds: two containers, one sign-in transaction and
   lifetimes of 1 or 2 ticks; its header says why those bounds tell apart every race its claims name. The simulation and
   the witnesses are sampled.
-- **Rules, not models.** SPEC-SESSION-022 to 024, 026, 032 to 036 and 043 hold for one request at a time; they are
+- **Rules, not models.** SPEC-SESSION-022 to 024, 026, 032 to 036, 043 and 053 hold for one request at a time; they are
   properties with named examples in rules.md, reviewed and not tool-checked. So is SPEC-SESSION-037 for a logout that
   carries another session's coordination tag, which writes nothing and is answered from one read, so no interleaving
   can break it. Which ID token checks SPEC-SESSION-039
@@ -60,6 +61,9 @@ checked in the session lifetime model, where logouts race with renewals and the 
   identifier no browser holds, and ends the valid session the request carried, while the callback gets HTTP 500 and
   the user signs in again. The new session ends at its deadline. Every write between a server and a store can lose its
   answer, so this case can be made harmless but not removed.
+- **Accepted:** the signed-out page and the answer for another session judge the browser's session from the one
+  request that shows them (SPEC-SESSION-053), so a session that ends or begins between that request's read and the page
+  appearing is not reflected in what the page says.
 - **Accepted:** a background request that the browser marks as a navigation, or sends with no Fetch Metadata, still
   starts a sign-in transaction ([rules.md](rules.md#a-sign-in-start-that-is-not-a-navigation)).
 - **Assumed, not modeled:** the identity provider's own clock may differ from the shared clock by no more than the

@@ -48,6 +48,7 @@ one session agree on its state.
 | SPEC-SESSION-050 | No tab opens the expiration warning except on a usable answer to its own read whose server time falls in the warning period of the snapshot it holds                                                             | Actors      | PREETS-SESSION-011 AC2, AC6, AC7                       | tabs.md  |
 | SPEC-SESSION-051 | An activity report or logout that carries another session's coordination tag changes no session                                                                                                                  | Computation | PREETS-SESSION-010 AC6; 014 AC7                        | rules.md |
 | SPEC-SESSION-052 | The coordination tag grants nothing: no request is admitted on a tag alone, and no cross-tab message or stored record holds the session identifier or protected content                                          | Computation | PREETS-SESSION-001 AC1; 010 AC6                        | rules.md |
+| SPEC-SESSION-054 | Every logout sent from a page that has a page's session carries that session's coordination tag, with or without page scripts                                                                                    | Computation | PREETS-SESSION-014 AC7                                 | rules.md |
 
 ## Limits
 
@@ -60,7 +61,7 @@ one session agree on its state.
   clock past a logout and past an expiry, not that no trace stops it, and a tab sends at most one confirmation in each
   tick, so asking again cannot stop it. The synchronization bound in seconds is not modeled; browser
   scenarios show it.
-- **Rules, not models.** SPEC-SESSION-051 and 052 hold for one request or message at a time; they are properties with
+- **Rules, not models.** SPEC-SESSION-051, 052 and 054 hold for one request or message at a time; they are properties with
   named examples in rules.md, reviewed and not tool-checked.
 - **Assumed, not modeled:** an ended session is never valid again (SPEC-SESSION-011 in
   [session_lifetime](../session_lifetime/README.md)); every renewal raises the session's revision and moves its deadline
