@@ -280,8 +280,12 @@ server, started after the logout was sent and answered after the logout's cutoff
 A renewal counts as such a confirmation.
 
 **Logout cutoff**:
-The time, chosen by engineering for each logout, after which the logout no longer ends the session it carries.
-PREETS-SESSION-014 sets what a logout that reaches the session store after it does.
+The time from which a logout that reaches the session store no longer ends the session it carries. Engineering chooses
+it for each logout, within the minimum PREETS-SESSION-014 sets, and PREETS-SESSION-014 sets what such a logout does.
+
+**Logout-incomplete notice**:
+A notice the tab a logout was sent from shows in place of its protected content when that logout ended nothing and
+the page's session is still valid. PREETS-SESSION-014 sets when a tab shows it and what it says.
 
 **Ended session**:
 A session that has expired, because the shared clock reached its deadline, or that has been logged out, or that a
