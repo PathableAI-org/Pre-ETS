@@ -31,7 +31,7 @@ what admission does to it.
 
 Session unavailable is the admission outcome of a request whose session the session store cannot answer for, in
 [session_admission/admission.md](../session_admission/admission.md). A logout is a designated public resource, and what
-it answers is in [sign-in](../sign_in/README.md); lifetime.md also checks SPEC-SESSION-037, from that spec's claim map,
+it answers is in [sign-in](../sign_in/README.md); lifetime.md also checks SPEC-SESSION-056, from that spec's claim map,
 since logouts race with renewals and the clock there.
 
 ## Limits

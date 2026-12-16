@@ -148,14 +148,14 @@ The sign-in transaction started at 10:00:00 on the shared clock.
 
 ### Properties
 
-- SPEC-SESSION-036 and 037: a logout is a designated public resource, so admission never refuses it, and it takes a
+- SPEC-SESSION-036 and 056: a logout is a designated public resource, so admission never refuses it, and it takes a
   resolved tenant like sign-in. It ends the valid session of its resolved tenant that it carries, if any, when it
   reaches the session store before its logout cutoff, and gets the signed-out page; one that carries another session's
   coordination tag, and one that reaches the store at or after its cutoff, end nothing, and their answers are as below.
 - SPEC-SESSION-036: a logout that carries a session that has already ended ends nothing and gets the signed-out page,
   as a logout of a valid session does. So does one that carries a valid session of another tenant, which it leaves
   alone (SPEC-SESSION-016), and one that carries no session, which asks the session store nothing.
-- SPEC-SESSION-037: a logout that carries a session gets the signed-out page only once the session store has answered;
+- SPEC-SESSION-056: a logout that carries a session gets the signed-out page only once the session store has answered;
   when it cannot answer, the logout gets HTTP 500, since whether the session ended is unknown.
 - A logout that carries another session's [coordination tag](../tab_coordination/README.md#terms) ends nothing, as [tab
   coordination](../tab_coordination/rules.md#another-sessions-coordination-tag) says (SPEC-SESSION-051), and is answered
@@ -164,7 +164,7 @@ The sign-in transaction started at 10:00:00 on the shared clock.
   session](../tab_coordination/README.md#terms), and the tab it was sent from shows the signed-out notice saying that
   the browser is still signed in (PREETS-SESSION-014 AC6), never the signed-out page, which would tell the person they
   are signed out. When the store answers that it carries no valid session of its own tenant, the logout gets the
-  signed-out page (SPEC-SESSION-036); when the store cannot answer, HTTP 500 (SPEC-SESSION-037). Which logouts carry a
+  signed-out page (SPEC-SESSION-036); when the store cannot answer, HTTP 500 (SPEC-SESSION-056). Which logouts carry a
   tag is SPEC-SESSION-054 in [tab coordination](../tab_coordination/rules.md#another-sessions-coordination-tag); a
   logout that carries no coordination tag, such as one sent from a public page, ends the valid session it carries as
   above. The answer for another session is judged from the read of the logout that gets it.
