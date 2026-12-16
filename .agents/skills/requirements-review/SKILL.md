@@ -17,12 +17,9 @@ Independently assess:
 - Contract clarity and cohesion: consumer, conditions, scope, selectors, mode-specific prerequisites, success
   and failure outcomes, and criteria that distinguish meaningful violations. Split only independently meaningful
   obligations; do not demand fragmentation by component, criterion, or evidence type.
-- Sources, rationale, and classifications: an obligation, condition or exception stated only in Sources or only in
-  a shared context file is a blocking finding; name the rule and the Description or criterion that should state it.
-  A missing Sources section is not a finding, except where a Regulatory requirement or a direct regulatory duty must
-  link its regulation. A Sources entry that is not a link a reader needs, such as decision history, is a finding.
-  The Rationale tells direct regulatory duties apart from informed product decisions or client practices. Flag
-  unsupported legal assertions. An inaccessible linked document limits assessment; it does not alone invalidate the
+- Sources, rationale, and classifications: judge them by the guide's
+  [Requirement format](../../../docs/requirements/README.md#requirement-format), with the `formal-specs` plugin's
+  `requirements-reviewer` severities for Sources. Flag unsupported legal assertions. An inaccessible linked document limits assessment; it does not alone invalidate the
   link. Preserve approved design constraints.
 - Duplicates, conflicts, and dependencies: hard prerequisites, missing IDs, cycles, deprecated prerequisites,
   hidden cross-domain implications, and effects on dependent contracts. Do not automatically split or relocate.

@@ -98,8 +98,7 @@ Compose Keycloak environment supports current development/test evidence; Microso
 compatibility scenario with the same freshness and failure expectations. Keycloak results do not establish
 Microsoft compatibility. Exercise existing SSO and any relevant broker chain against the actual integration;
 record unexecuted provider scenarios as limitations rather than treating them as passing evidence. Microsoft
-scenarios stay outstanding, a limitation accepted by maintainer decision, until a real client is available for
-discovery of the Microsoft product, tenant and any broker topology.
+scenarios stay outstanding as the shared session context's verification context says.
 With the local Keycloak, cancellation at the credential step is exercised by leaving the step unanswered while the identity provider holds a
 single sign-on session; a
 cancellation the provider reports from that step is emulated, because the local Keycloak's re-authentication step

@@ -13,8 +13,7 @@ An operator need is an operations expectation, never a section here; see the gui
 Write and review the Description and each criterion as the guide's Writing rules section says: no test seam, no
 implementation detail beyond an explicitly approved design constraint, and every threshold or condition a named term.
 Keep only the optional sections the guide's Requirement format section allows, and remove the ones that do not apply.
-State every obligation, condition and exception in the Description or the acceptance criteria, never only in Sources
-or a shared context file.
+Fill the Description, criteria, Rationale and Sources as that section says.
 It allows no Delivery references, Implementation dependencies or Observability section.
 
 ## Owner / responsible boundary
@@ -27,14 +26,12 @@ It allows no Delivery references, Implementation dependencies or Observability s
 
 ## Rationale
 
-<Why the obligation exists and what failure means to its consumer. When a regulation is involved, whether this is a
-direct regulatory duty, a product decision informed by the regulation, or a client practice.>
+<Why the obligation exists and what failure means to its consumer.>
 
 ## Sources
 
-- <Optional, links only: an architecture decision record, a regulation, or further reading a reader needs, each a
-  labelled link. A Regulatory requirement or a direct regulatory duty links its regulation. No decision history, which
-  stays in the pull request. Follow the guide's confidentiality rule; omit when there is none.>
+- <Optional, links only, as the guide's Requirement format section says; omit when there is none. Follow the guide's
+  confidentiality rule.>
 
 ## Acceptance criteria
 

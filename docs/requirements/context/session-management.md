@@ -1,8 +1,8 @@
 # Authentication and session management
 
 This file holds the scope, shared limits, related requirements and verification context of the session
-requirements, PREETS-SESSION-001 to PREETS-SESSION-013. Each requirement states its own whole contract; nothing here
-adds an obligation, a condition or an exception to one.
+requirements, PREETS-SESSION-001 to PREETS-SESSION-013. It holds no part of their contracts, as the requirements
+guide's [Requirement format](../README.md#requirement-format) says.
 
 ## Scope
 

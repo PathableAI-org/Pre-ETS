@@ -35,8 +35,7 @@ Microsoft integration is a first-class scenario alongside the current local Comp
 Apply the same behavioral expectations to each integration, including fresh-authentication evidence under
 PREETS-SESSION-013. Local Keycloak execution alone does not establish Microsoft compatibility; a real
 Microsoft execution and any relevant broker-chain behavior must be assessed before claiming support. Microsoft
-scenarios stay outstanding, a limitation accepted by maintainer decision, until a real client is available for
-discovery of the Microsoft product, tenant and any broker topology.
+scenarios stay outstanding as the shared session context's verification context says.
 Provider-specific configuration/fixtures do not change the common application contract.
 
 Evidence assumptions follow the shared session context. Unresolved verification conditions follow the Open questions above.

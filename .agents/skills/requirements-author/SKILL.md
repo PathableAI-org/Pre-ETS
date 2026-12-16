@@ -25,10 +25,9 @@ attribution safeguards to prose, examples, filenames, quotations, link labels, a
 4. Incorporate human decisions. Check success and failure outcomes, selectors, mode qualifiers, prerequisites,
    and broad quantifiers. Preserve explicitly approved design choices and scope. Split only independently
    meaningful obligations; technical or evidence boundaries alone do not justify fragmentation.
-5. State every obligation, condition and exception in the Description or the acceptance criteria, never only in
-   Sources or a shared context file. Write why the obligation exists in the Rationale, and keep Sources to the links a
-   reader needs, as the guide's [Requirement format](../../../docs/requirements/README.md#requirement-format) says; do
-   not ask for or record the history of a decision, which the pull request holds. Assess multiple classifications,
+5. Fill the Description, criteria, Rationale and Sources as the guide's
+   [Requirement format](../../../docs/requirements/README.md#requirement-format) says; do not ask for or record the
+   history of a decision, which the pull request holds. Assess multiple classifications,
    hard dependencies, cross-domain implications,
    and high-level external verification expectations. Route an operator need to an operations expectation, as the
    guide's [Operator needs](../../../docs/requirements/README.md#operator-needs) says; never add an Observability

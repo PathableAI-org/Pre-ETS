@@ -9,9 +9,8 @@ An accepted requirement may be entirely unimplemented and unsupported by evidenc
 Git and pull requests govern approval: requirements proposed in a PR are proposals; requirements merged
 into `main` are accepted. Change accepted contracts through subsequent PRs. Human PR review and merge
 remain authoritative; agent and Copilot findings are advisory. The pull request that changes a requirement holds
-the story of that change: who decided, when, what was weighed and what changed. The requirement holds none of it.
-Do not maintain approval, implementation,
-or verification status fields, including `proposed`, `accepted`, `verified`, `partial`, or `unverified`.
+the story of that change; the requirement holds none of it. Do not maintain approval, implementation, or verification
+status fields, including `proposed`, `accepted`, `verified`, `partial`, or `unverified`.
 Evidence relationships and execution results may eventually yield derived verification views without
 manual requirement-file updates. No such tooling is introduced here.
 
@@ -90,7 +89,7 @@ A requirement may add only these optional sections:
 - **Related requirements:** links to related contracts that are not hard prerequisites, including the retired
   requirement this one replaces.
 - **Shared context:** a link to the [`context/`](context/) file whose scope, shared limits and verification context
-  apply. A context file never holds an obligation, a condition or an exception of the contract.
+  apply. It holds no part of the contract, as the next paragraph says.
 
 A requirement has no Delivery references or Implementation dependencies section: spec and child issues own their
 links to requirements, and sequencing belongs to the `pathable-engineering` plugin's planning flows. It has no
@@ -99,19 +98,10 @@ its deprecation reason and replacements, and keeps its historical content, as [A
 says.
 
 Classifications describe the nature of the obligation and may include Functional, Security, Regulatory,
-Contractual, and Product. The Description and the acceptance criteria state the whole contract: every obligation,
-condition and exception. None appears only in Sources or only in a shared context file.
-
-The Rationale says why the obligation exists and what a failure means to its consumer. When a regulation is involved,
-it says whether the obligation is a direct regulatory duty, a product decision informed by the regulation, or a client
-practice that is not necessarily a legal obligation.
-
-Sources is optional and holds only links a reader needs: an architecture decision record, a regulation, or further
-reading. Leave it out when there is none. A requirement classified Regulatory, or whose obligation is a direct
-regulatory duty, links its regulation; naming HIPAA, FERPA, or WIOA with a link may suffice, so do not demand detailed
-CFR citations or legal interpretation documents. Sources never holds the history of a decision, which stays in the
-pull request, nor the reason, which is the Rationale. Never invent legal authority, a source, an approval, or an
-attribution.
+Contractual, and Product. The `requirement-writing` skill's Sections and its `sources.md` own what the Description,
+the acceptance criteria, the Rationale and Sources each hold: the Description and the criteria state the whole
+contract, the Rationale holds the reason, and Sources is optional and holds only links. The history of a decision
+stays in the pull request, as [Authority and history](#authority-and-history) says.
 
 ## Writing rules
 
