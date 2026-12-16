@@ -14,7 +14,8 @@ sign-in transactions and sessions, which can stop answering or lose an answer; a
 
 [session_admission](../session_admission/README.md) decides which requests a session lets in, and
 [session_lifetime](../session_lifetime/README.md) how a session stays valid once established. This spec says how a
-session comes to exist, and what a logout answers when there is no valid session left to end.
+session comes to exist, what a logout answers when there is no valid session left to end, and when the signed-out page
+tells the person they are signed out.
 
 ## Claim map
 
@@ -41,7 +42,7 @@ session comes to exist, and what a logout answers when there is no valid session
 | SPEC-SESSION-039 | Fresh authentication is never confirmed from an ID token that its sign-in transaction's identity provider did not sign, that names another tenant's registration, or whose one-time value is not its sign-in transaction's           | Computation | PREETS-SESSION-003 AC2; 013 AC3           | callback.md; rules.md for the checks                                |
 | SPEC-SESSION-040 | No callback ever consumes a sign-in transaction before it is matched to the browser and tenant the transaction began under                                                                                                           | Order       | PREETS-SESSION-013 AC7                    | [pipeline.md](../pipeline.md)                                       |
 | SPEC-SESSION-043 | A sign-in start that is not a navigation never starts a sign-in transaction and never changes what the browser holds for sign-in or its session, and once its tenant resolves it gets HTTP 401                                       | Computation | PREETS-SESSION-013 AC7; design            | rules.md                                                            |
-| SPEC-SESSION-053 | The signed-out page never tells the person they are signed out when the request that shows it carries a valid session of its own tenant                                                                                              | Computation | PREETS-SESSION-014 AC6                    | rules.md                                                            |
+| SPEC-SESSION-053 | The signed-out page never tells the person they are signed out, and always shows the signed-out notice, when the request that shows it carries a valid session of its own tenant                                                     | Computation | PREETS-SESSION-014 AC6                    | rules.md                                                            |
 
 A logout is a designated public resource, and what it answers is in [rules.md](rules.md#logout). SPEC-SESSION-037 is
 checked in the session lifetime model, where logouts race with renewals and the shared clock.
@@ -61,8 +62,9 @@ checked in the session lifetime model, where logouts race with renewals and the 
   identifier no browser holds, and ends the valid session the request carried, while the callback gets HTTP 500 and
   the user signs in again. The new session ends at its deadline. Every write between a server and a store can lose its
   answer, so this case can be made harmless but not removed.
-- **Accepted:** the signed-out page and the answer for another session judge the browser's session from the one
-  request that shows them (SPEC-SESSION-053), so a session that ends or begins between that request's read and the page
+- **Accepted:** the signed-out page judges the browser's session from the one request that shows it
+  (SPEC-SESSION-053), and the answer for another session from the read of the logout that gets it
+  ([rules.md](rules.md#logout)), so a session that ends or begins between that request's read and the page
   appearing is not reflected in what the page says.
 - **Accepted:** a background request that the browser marks as a navigation, or sends with no Fetch Metadata, still
   starts a sign-in transaction ([rules.md](rules.md#a-sign-in-start-that-is-not-a-navigation)).
@@ -77,8 +79,8 @@ checked in the session lifetime model, where logouts race with renewals and the 
   logout; a sign-in start that the browser marks as a navigation or sends with no Fetch Metadata racing a sign-in
   transaction in progress in the same browser; the browser side of sign-in, including history (PREETS-SESSION-004 AC2);
   the tabs of a session and the expiration modal (PREETS-SESSION-010, 012), which
-  [tab coordination](../tab_coordination/README.md) specifies; what the signed-out notice and the signed-out page say
-  (PREETS-SESSION-014 AC2, AC6); a logout of a session whose record is unrecognized state (PREETS-SESSION-014 AC6,
+  [tab coordination](../tab_coordination/README.md) specifies; the wording of the signed-out notice and the signed-out page
+  beyond SPEC-SESSION-053 (PREETS-SESSION-014 AC2, AC6); a logout of a session whose record is unrecognized state (PREETS-SESSION-014 AC6,
   AC7; 006 AC8); and recovery content for an unauthenticated action, which [session_admission](../session_admission/README.md)
   specifies.
 - **Not covered:** that Pre-ETS never collects a username or password and lets the identity provider choose how the user

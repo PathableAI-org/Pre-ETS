@@ -30,7 +30,7 @@ one session agree on its state.
   [glossary](../../../GLOSSARY.md#sessions) defines them; PREETS-SESSION-014 sets which one a tab shows for each way its
   session ends, and what the signed-out notice says. Either is an **ended view**.
 - **Answer for another session**: the answer to an activity report or logout that carries another session's
-  coordination tag while the session it carries is valid, which tells the tab that the session it holds is no longer
+  coordination tag while the session it carries is a valid session of its own tenant, which tells the tab that the session it holds is no longer
   the browser's session and that the browser is still signed in.
 - **Expiration warning**: the blocking warning a tab opens before its session's deadline. A snapshot's **warning
   period** runs from its deadline less its warning lead up to its deadline.

@@ -164,16 +164,16 @@ The sign-in transaction started at 10:00:00 on the shared clock.
   and the tab it was sent from shows the signed-out notice saying that the browser is still signed in
   (PREETS-SESSION-014 AC6), never the signed-out page, which would tell the person they are signed out. When the store
   answers that it carries no valid session of its own tenant, the logout gets the signed-out page (SPEC-SESSION-036);
-  when the store cannot answer, HTTP 500 (SPEC-SESSION-037). A logout sent from a page that has a page's session
-  carries that session's coordination tag with or without page scripts, as
-  [tab coordination](../tab_coordination/rules.md#another-sessions-coordination-tag) says (SPEC-SESSION-054); a logout
-  that carries no coordination tag, such as one sent from a public page, ends the valid session it carries as above.
+  when the store cannot answer, HTTP 500 (SPEC-SESSION-037). Which logouts carry a tag is SPEC-SESSION-054 in
+  [tab coordination](../tab_coordination/rules.md#another-sessions-coordination-tag); a logout that carries no
+  coordination tag, such as one sent from a public page, ends the valid session it carries as above.
 - SPEC-SESSION-053: a logout that gets the signed-out page sends the browser to it, and the signed-out page is shown by
-  its own request, which reads the session that request carries. The page says the person is signed out only when that
-  request carries no valid session of its tenant; otherwise it says that the page's session ended and that the browser
-  is still signed in. So a sign-in in another tab that completes while a logout is in flight, ending the session the
-  logout carries and establishing another, leaves the signed-out page telling the person they are still signed in,
-  since the request that shows it carries the new session. The answer for another session is judged the same way, from
+  its own request, which reads the session that request carries. When that request carries no valid session of its tenant,
+  the page tells the person they are signed out. When it carries one, the page shows the signed-out notice instead,
+  saying that the session the logout carried ended and that the browser is still signed in, so a tab that had a page's
+  session never ends on a page that tells a signed-in person otherwise. So a sign-in in another tab that completes while
+  a logout is in flight, ending the session the logout carries and establishing another, leaves the tab on the
+  signed-out notice, since the request that shows the page carries the new session. The answer for another session is judged the same way, from
   the read of the logout that gets it.
 
 ### Named examples
@@ -196,9 +196,9 @@ sign-in, carries `tag(s0)`.
 
 The signed-out page on `springfield`, shown after a logout that carried `s1`:
 
-| The request that shows it carries                         | Says                                      |
-| --------------------------------------------------------- | ----------------------------------------- |
-| `s1`, now ended                                           | Signed out                                |
-| No session                                                | Signed out                                |
-| `s3`, valid, `springfield`, from a sign-in in another tab | The page's session ended; still signed in |
-| `s2`, valid, `north-shore`                                | Signed out                                |
+| The request that shows it carries                         | Shows                                                      |
+| --------------------------------------------------------- | ---------------------------------------------------------- |
+| `s1`, now ended                                           | Signed-out page: signed out                                |
+| No session                                                | Signed-out page: signed out                                |
+| `s3`, valid, `springfield`, from a sign-in in another tab | Signed-out notice: the session `s1` ended; still signed in |
+| `s2`, valid, `north-shore`                                | Signed-out page: signed out                                |
