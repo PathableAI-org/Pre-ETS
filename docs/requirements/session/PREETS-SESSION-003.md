@@ -15,10 +15,6 @@ which authentication occurred.
 
 Subsequent access depends on a trustworthy identity and tenant binding.
 
-## Sources
-
-- Source: Maintainer-supplied discovery summary (2026-10-05), “Authentication and protected resources.”
-
 ## Acceptance criteria
 
 1. Successful OIDC completion establishes a session bound to the authenticated user and authentication tenant.
@@ -37,4 +33,4 @@ Evidence assumptions follow the shared session context. Unresolved verification 
 
 ## Shared context
 
-The [session scope, sources, and verification context](../context/session-management.md) qualify this contract.
+The [session scope, shared limits and verification context](../context/session-management.md) apply to this contract.

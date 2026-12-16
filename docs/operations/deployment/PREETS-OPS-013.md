@@ -40,9 +40,10 @@ sessions, and leaves that rule as it is. It leaves every other deployment step, 
   forward and then rolling back, shows sessions and sign-ins continuing with no step in between, followed by a
   deployed-environment check once a deployment pipeline exists. The check is durable, with the same consumer as the
   amendment's check.
-- Decision: Maintainer decisions on 2026-12-13, recorded with PREETS-SESSION-006 for
-  [#714](https://github.com/PathableAI-org/Pre-ETS/issues/714), define adjacent releases and a rollback, and share the
-  session store between the deployments of adjacent releases, side by side or one after the other.
+- Decision: Maintainer decisions on 2026-12-13, made for
+  [#714](https://github.com/PathableAI-org/Pre-ETS/issues/714) while amending PREETS-SESSION-006, define adjacent
+  releases and a rollback, and share the session store between the deployments of adjacent releases, side by side or
+  one after the other. The glossary defines both terms.
 - Decision: Maintainer decision on 2026-12-13, in review of this expectation, counts any step, whether a person runs
   it or the deployment runs it on its own, such as a pipeline job, a pre-deploy hook or a one-off job, and adds a
   workflow and policy check of the deployment pipeline configuration to the Verification Plan, showing that no step
@@ -86,8 +87,8 @@ Three checks:
 The pipeline and deployed checks each run once a deployment pipeline exists. Limits: the local check covers only the
 two releases it runs, and shows only that its own run needed no step; the pipeline check covers the configuration it
 reads, not a step a person runs by hand. On a rollback to the release before the first release built to
-PREETS-SESSION-006 AC6 to AC8, the part of a check that rests on AC8 may fail, the gap PREETS-SESSION-006 accepts
-(decision 2026-12-13).
+PREETS-SESSION-006 AC6 to AC8, the part of a check that rests on AC8 may fail, the gap PREETS-SESSION-006's
+Verification Plan accepts.
 
 ## Open questions
 

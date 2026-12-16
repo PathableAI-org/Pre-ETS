@@ -17,10 +17,6 @@ that result is obtained.
 
 A Tenant A session must not grant access to Tenant B or reinterpret Tenant B as Tenant A.
 
-## Sources
-
-- Source: Maintainer-supplied discovery summary (2026-10-05), “Tenant/session binding.”
-
 ## Acceptance criteria
 
 1. Matching request and session tenants permit tenant-binding validation to succeed, subject to other access checks.
@@ -38,4 +34,4 @@ HTTP/application and browser/BDD evidence must establish independent request-ten
 
 ## Shared context
 
-The [session scope, sources, and verification context](../context/session-management.md) qualify this contract.
+The [session scope, shared limits and verification context](../context/session-management.md) apply to this contract.

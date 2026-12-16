@@ -33,29 +33,8 @@ during detected connectivity failure for server-dependent data-input forms.
 
 Activity should reflect use of the application rather than incidental events.
 
-## Sources
-
-- Source: Maintainer-supplied discovery summary (2026-10-05), “Browser-side inactivity protection.”
-- Decision: Maintainer direction on 2026-10-12 counts all deliberate authenticated requests, including page
-  fetching and form submission, plus meaningful input interaction such as clicks, typing, and focus changes.
-  Mouse movements do not count. Focus activity is user-driven; automatic or programmatic focus changes and
-  background requests do not establish deliberate interaction.
-
-- Scope decision: Maintainer direction on 2026-10-12 assigns heartbeat endpoint behavior and disabling
-  input when the connection drops to a separate pending requirement. No ID or reviewed contract for that
-  requirement was supplied here. This contract does not define heartbeat, connection-loss input handling,
-  or an offline browser-expiration policy; existing server-authoritative expiration remains binding.
-
-- Decision: Maintainer direction on 2026-11-09 resolves B5 activity communication delay. In-page qualifying
-  interaction is communicated in 60-second windows measured from the session's most recent in-page activity
-  communication: interaction with no such communication in the previous 60 seconds is sent immediately and opens
-  a window; interaction within an open window is coalesced and sent when it ends; interaction when the
-  authoritative deadline is less than 60 seconds away is sent immediately. Continue and logout are never coalesced. See the
-  [session delivery plan](../context/session-management.md#b5-browser-timing-and-resume-decision-2026-11-09).
-- Decision: Maintainer direction on 2026-12-12, answering the open questions of [#702](https://github.com/PathableAI-org/Pre-ETS/pull/702),
-  assigns disabling input outside server-dependent data-input forms when the connection drops, and an offline
-  browser-expiration policy, to a future session requirement written once the maintainer sets its policy.
-  PREETS-ONSITE-009 holds heartbeat monitoring and input disabling on server-dependent data-input forms.
+Coalescing in-page interaction keeps activity communication bounded. Because the server renews on receipt, the idle
+period may begin up to one activity communication window after the user's last interaction.
 
 ## Acceptance criteria
 
@@ -79,8 +58,7 @@ Activity should reflect use of the application rather than incidental events.
 ## Open questions
 
 Disabling input outside server-dependent data-input forms when the connection drops, and an offline
-browser-expiration policy, are undecided; the 2026-12-12 decision assigns them to a future session requirement, not
-yet written. PREETS-ONSITE-009 covers heartbeat monitoring and input disabling for server-dependent data-input forms.
+browser-expiration policy, are undecided and belong to a future session requirement, not yet written. PREETS-ONSITE-009 covers heartbeat monitoring and input disabling for server-dependent data-input forms.
 
 ## Verification Plan
 
@@ -99,4 +77,4 @@ belong to PREETS-ONSITE-009 where it applies and are not claimed by this contrac
 
 ## Shared context
 
-The [session scope, sources, and verification context](../context/session-management.md) qualify this contract.
+The [session scope, shared limits and verification context](../context/session-management.md) apply to this contract.
