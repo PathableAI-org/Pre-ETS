@@ -36,7 +36,7 @@ adjacent ones. A deployment of a release that is not adjacent to the release it 
 release other than the one it replaced, need not keep sessions or sign-ins in progress and may sign users out, and a
 session or sign-in transaction last written on a release that is not adjacent to the release reading it need not be
 honored; every other rule of this contract still holds. AC4 and AC5 do not set how a request is answered once the
-session store can answer again; the other criteria then apply.
+session store can answer again.
 
 Other requirements define the session contents needed by their behavior; this contract does not define a
 general-purpose application-value representation or capacity policy.

@@ -17,7 +17,7 @@ import { resolveRequestTenant } from "./request.js"
 import { runSessionRequest, SESSION_COOKIE } from "./session.js"
 import { tenantFailureStatus } from "./tenant-failure.js"
 
-/** In-page qualifying kinds a tab coalesces in B5 windows. Deliberate requests renew at the gate. */
+/** In-page qualifying kinds a tab coalesces in activity communication windows (PREETS-SESSION-009 AC5). Deliberate requests renew at the gate. */
 const InPageActivity = Schema.Literals([
   "intentional-control-activation",
   "keyboard-interaction",

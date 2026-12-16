@@ -61,6 +61,11 @@ without the right to them.
    This criterion applies only to the ended session's requests; what a logout does to the user's other sessions is as
    PREETS-SESSION-010 AC6 decides.
 
+## Design constraints
+
+The maintainer approved stating the exemption of every route under the test seam path prefix in AC2, so that AC2 and
+AC3's default protection are stated together.
+
 ## Open questions
 
 None for the current public-resource policy, frontend scope and denial after a session ends. Engineering must choose an enforcement

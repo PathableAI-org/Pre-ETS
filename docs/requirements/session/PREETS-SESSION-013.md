@@ -100,7 +100,8 @@ Microsoft compatibility. Exercise existing SSO and any relevant broker chain aga
 record unexecuted provider scenarios as limitations rather than treating them as passing evidence. Microsoft
 scenarios stay outstanding, a limitation accepted by maintainer decision, until a real client is available for
 discovery of the Microsoft product, tenant and any broker topology.
-With the local Keycloak, cancellation at the credential step is exercised by leaving the step unanswered; a
+With the local Keycloak, cancellation at the credential step is exercised by leaving the step unanswered while the identity provider holds a
+single sign-on session; a
 cancellation the provider reports from that step is emulated, because the local Keycloak's re-authentication step
 offers no cancel control; this limitation is accepted by maintainer decision.
 

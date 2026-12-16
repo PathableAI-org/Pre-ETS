@@ -1,4 +1,4 @@
-/** B5-W window length: measured from the session's most recent in-page activity communication by any tab. */
+/** Activity communication window length (PREETS-SESSION-009 AC5): measured from the session's most recent in-page activity communication by any tab. */
 export const ACTIVITY_WINDOW_MILLISECONDS = 60_000
 
 export type ActivityFlushDecision =
@@ -39,7 +39,7 @@ export function applyCommunication(record: ActivityWindowRecord, at: number): Ac
 }
 
 /**
- * Pure B5-W decision (research D5). Times are local epoch milliseconds. A window-end flush or a near-deadline check
+ * Pure PREETS-SESSION-009 AC5 decision (research D5). Times are local epoch milliseconds. A window-end flush or a near-deadline check
  * calls this again with the pending record.
  */
 export function decideActivityCommunication(

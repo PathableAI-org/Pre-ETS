@@ -25,9 +25,8 @@ technologies.
 
 Request tenant resolution follows [PREETS-TENANT-003](../tenant/PREETS-TENANT-003.md), configuration
 retrieval follows [PREETS-TENANT-004](../tenant/PREETS-TENANT-004.md), and invalid host-based tenants
-retain [PREETS-TENANT-005](../tenant/PREETS-TENANT-005.md)’s HTTP 404 outcome. The session-binding HTTP 403 of
-[PREETS-SESSION-005](../session/PREETS-SESSION-005.md) applies to a resolved request tenant differing from the
-authenticated session tenant, not to an invalid tenant host.
+retain [PREETS-TENANT-005](../tenant/PREETS-TENANT-005.md)’s HTTP 404 outcome, as
+[PREETS-SESSION-005](../session/PREETS-SESSION-005.md) states for its session-binding HTTP 403.
 OIDC configuration follows [PREETS-SECURITY-001](../security/PREETS-SECURITY-001.md): tenant files contain
 non-secret integration settings and lookup keys only; credentials resolve separately on the server.
 Routes under the test seam path prefix remain subject to [PREETS-INFRA-001](../infrastructure/PREETS-INFRA-001.md);
