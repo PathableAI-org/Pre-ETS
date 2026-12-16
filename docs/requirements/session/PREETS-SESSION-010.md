@@ -2,8 +2,6 @@
 id: PREETS-SESSION-010
 classifications:
   - Functional
-dependencies:
-  - PREETS-SESSION-014
 ---
 
 # Shared session, idle state, and logout across tabs
