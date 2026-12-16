@@ -275,6 +275,8 @@ _Avoid_: Sign-out
 
 **Unresolved logout**:
 A logout that a tab whose page's session is that session has sent, and whose answer has not yet reached any such tab.
+It stops being unresolved once a confirmation with the server, started after the logout was sent, shows the session
+still valid at a time when the logout can no longer end it.
 
 **Ended session**:
 A session that has expired, because the shared clock reached its deadline, or that has been logged out, or that a

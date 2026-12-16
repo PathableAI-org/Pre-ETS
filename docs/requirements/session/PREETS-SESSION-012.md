@@ -12,7 +12,8 @@ dependencies:
 ## Description
 
 Every open application tab sharing a session must enter a synchronized expired state when the session reaches its
-deadline, if PREETS-SESSION-014 puts that ending in the expired state. A single tab may also show the expired state
+deadline, if PREETS-SESSION-014 puts that ending in the expired state, except a tab that PREETS-SESSION-014 AC1's
+exception after an expiry lets show the signed-out notice instead. A single tab may also show the expired state
 where PREETS-SESSION-014 AC1's exception lets it, without putting any other sharing tab in it. Wherever a tab shows the
 expired state, the expired state must do all of the following:
 
@@ -41,7 +42,8 @@ Server rejection alone cannot protect sensitive information already rendered, in
    while the modal is active. Existing-tab refresh and browser back/forward navigation follow
    PREETS-SESSION-004’s fresh-entry policy.
 3. Expired state propagates across session-sharing tabs for every ending that PREETS-SESSION-014 AC1's table puts in
-   the expired state.
+   the expired state, except to a tab that PREETS-SESSION-014 AC1's exception after an expiry lets show the signed-out
+   notice instead.
 4. The modal shown in an already-open authenticated tab and PREETS-SESSION-007’s recovery content displayed after a
    protected Server Action encounters expiration convey equivalent expiration explanations and explicit recovery actions.
 5. The expiration modal is exposed programmatically so that assistive technology can announce and present it: when it opens, it is exposed as a modal dialog whose accessible name identifies it and whose accessible description carries the expiration explanation, the authenticate-again action is exposed as a control with an accessible name, and focus moves into the modal. Keyboard users can activate reauthentication with visible focus. While the expired state remains, protected background information is unavailable to keyboard interaction and is not exposed in the accessibility tree.
