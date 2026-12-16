@@ -115,7 +115,7 @@ change to how sessions or sign-in transactions are stored. A deployed-environmen
 real rollback, with synthetic test users of a synthetic tenant, must also show sessions and sign-ins in progress
 continuing.
 Application evidence must also show that a release presented with unrecognized state, including a record it cannot
-parse, answers a protected request in that session as unauthenticated, ends that session on a logout or on a callback
+parse, answers a protected request in that session as unauthenticated, ends that session on a logout that PREETS-SESSION-014 AC7 lets end it or on a callback
 that establishes a new session, after which no release honors it, denies a callback whose sign-in transaction it does
 not recognize with a Login action, and otherwise leaves that state unchanged. Limits: the two-release check covers
 only the two releases it runs, in one environment, and the unrecognized forms of state it presents; AC8 evidence on a

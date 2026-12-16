@@ -12,8 +12,9 @@ dependencies:
 ## Description
 
 Every open application tab sharing a session must enter a synchronized expired state when the session reaches its
-deadline, if PREETS-SESSION-014 puts that ending in the expired state. A single tab may also show the expired state
-where PREETS-SESSION-014 AC1's exception lets it, without putting any other sharing tab in it. Wherever a tab shows the
+deadline, if PREETS-SESSION-014 puts that ending in the expired state, except a tab that PREETS-SESSION-014 AC1's
+exception after an expiry lets show the signed-out notice instead. A single tab may also show the expired state
+where PREETS-SESSION-014 AC1's removed-record exception lets it, without putting any other sharing tab in it. Wherever a tab shows the
 expired state, the expired state must do all of the following:
 
 - obscure previously rendered protected information;
@@ -41,7 +42,8 @@ Server rejection alone cannot protect sensitive information already rendered, in
    while the modal is active. Existing-tab refresh and browser back/forward navigation follow
    PREETS-SESSION-004’s fresh-entry policy.
 3. Expired state propagates across session-sharing tabs for every ending that PREETS-SESSION-014 AC1's table puts in
-   the expired state.
+   the expired state, except to a tab that PREETS-SESSION-014 AC1's exception after an expiry lets show the signed-out
+   notice instead.
 4. The modal shown in an already-open authenticated tab and PREETS-SESSION-007’s recovery content displayed after a
    protected Server Action encounters expiration convey equivalent expiration explanations and explicit recovery actions.
 5. The expiration modal is exposed programmatically so that assistive technology can announce and present it: when it opens, it is exposed as a modal dialog whose accessible name identifies it and whose accessible description carries the expiration explanation, the authenticate-again action is exposed as a control with an accessible name, and focus moves into the modal. Keyboard users can activate reauthentication with visible focus. While the expired state remains, protected background information is unavailable to keyboard interaction and is not exposed in the accessibility tree.
@@ -73,7 +75,7 @@ Compare the already-open tab’s modal with the Server Action recovery content f
 and recovery. Server-only denial or modal-string assertions cannot establish concealment. Concealment evidence must
 show that no protected text remains in the document, inline script content included; text checks that skip scripts
 cannot establish it. Script memory that cannot be cleared without a new document is a recorded limitation. With controllable time, browser evidence must establish concealment in every running sharing tab within the synchronization bound of expiration while the server is reachable, no expired state in a running tab while the session remains valid (temporary concealment at a local deadline,
-followed by restoration once the server confirms the session, is not the expired state), concealment on resume, once the server confirms the session ended, for tabs suspended across expiration or logout, with the view PREETS-SESSION-014 sets for each, and, for a tab suspended past its local deadline while another tab renewed the session, server confirmation of the renewed session with its content kept or restored and without the expired state. A tab resumed past its local deadline must still be shown to conceal at once, except a tab that, before its confirmation answers, applies cross-tab renewal messages queued while it was suspended: for that tab, concealment before confirmation is best effort under AC8 and not a required observation, and evidence must instead establish that it confirms with the server and that, once its session has ended, it ends its view as PREETS-SESSION-014 sets within the synchronization bound of resuming and obtains no new protected information. Suspension simulated by withholding cross-tab messages cannot produce that case; it needs browser evidence in which a tab of the same browser is frozen through its real lifecycle, and how to produce it reliably is an unresolved verification question. Pre-script paint is a recorded limitation.
+followed by restoration once the server confirms the session, is not the expired state), concealment on resume, once the server confirms the session ended, for tabs suspended across expiration or logout, with the view PREETS-SESSION-014 sets for each, and, for a tab suspended past its local deadline while another tab renewed the session, server confirmation of the renewed session with its content kept or restored and without the expired state. A tab resumed past its local deadline must still be shown to conceal at once, except a tab that, before its confirmation answers, applies cross-tab renewal messages queued while it was suspended: for that tab, concealment before confirmation is best effort under AC8 and not a required observation, and evidence must instead establish that it confirms with the server and that, once its session has ended, it ends its view as PREETS-SESSION-014 sets within the synchronization bound of resuming and obtains no new protected information. Suspension simulated by withholding cross-tab messages cannot produce that case; it needs browser evidence in which a tab of the same browser is frozen through its real lifecycle, and how to produce it reliably is an unresolved verification question. Pre-script paint is a recorded limitation. A tab that PREETS-SESSION-014 AC1's exception after an expiry lets show the signed-out notice instead of the expired state is not required to show the expired state; evidence for AC1 and AC3 accepts that notice in such a tab, concealing as PREETS-SESSION-014 AC3 sets.
 
 Evidence assumptions follow the shared session context. Unresolved verification conditions follow the Open questions above.
 

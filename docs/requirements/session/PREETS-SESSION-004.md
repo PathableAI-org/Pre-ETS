@@ -33,7 +33,7 @@ First access should not require finding a separate sign-in control.
    does not satisfy it alone. This does not depend on retaining or recognizing a previous expired session.
    Browser history does not restore usable protected content under an expired session.
 2. Fresh entry does not replace the browser expiration modal required by PREETS-SESSION-012, the signed-out notice
-   required by PREETS-SESSION-014, or the expired- or missing-session Server Action recovery content required by
+   or the logout-incomplete notice required by PREETS-SESSION-014, or the expired- or missing-session Server Action recovery content required by
    PREETS-SESSION-007.
 
 ## Open questions
