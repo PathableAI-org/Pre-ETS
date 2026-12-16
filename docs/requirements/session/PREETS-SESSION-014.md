@@ -57,7 +57,7 @@ clock. The logout window is 10 seconds. A logout made without page scripts has n
 session store has answered a logout, the tab it was sent from must end on the first of the following that applies, on
 the signed-out page wherever the tab has no page's session:
 
-- the logout-incomplete notice, shown on the signed-out page wherever the tab has no page's session, if all of the
+- the logout-incomplete notice, if all of the
   following are true:
   - the logout ended nothing;
   - the session it carries is still valid;
@@ -117,8 +117,8 @@ state does, and says neither that the session expired nor that the person is sig
    A tab that shows the logout-incomplete notice and whose page's session later ends ends its view as this criterion
    sets for that ending, and no pre-expiration warning opens over the notice. Apart from that, once a logout is
    answered, the tab it was sent from ends as AC6 sets instead of as the table and these exceptions
-   set. A logout sent from a page that has no page's session is
-   not an unresolved logout of the session, so open tabs whose session reaches its deadline before that logout is
+   set. A logout sent from a page that has no page's session, and a logout made without page scripts, are
+   not unresolved logouts of the session, so open tabs whose session reaches its deadline before that logout is
    answered show the expired state.
 2. The signed-out notice says that the page's session ended and never says that the session expired. It says that the
    person is signed out only when a logout ended the page's session and the browser carries no valid session of the
@@ -136,7 +136,7 @@ state does, and says neither that the session expired nor that the person is sig
    protected content. A sign-in starts from the notice only when the person activates its Login action.
 6. Once the session store has answered a logout, the tab it was sent from ends on the first of the following that
    applies, on the signed-out page wherever the tab has no page's session:
-   - the logout-incomplete notice, shown on the signed-out page wherever the tab has no page's session, if all of the
+   - the logout-incomplete notice, if all of the
      following are true:
      - the logout ended nothing;
      - the session it carries is still valid;
@@ -216,8 +216,8 @@ with its deadline unchanged and the browser carrying it, makes no other tab end 
 the logout-incomplete notice, on the signed-out page for a page with no page's session. The evidence judges the cutoff
 as one logout window after the tab sent the logout, on the shared clock: a logout reaching the session store shortly
 before that time ends the session, and one reaching it at or after that time does not; the evidence names how it
-delays the logout and its tolerance. A logout made without page scripts ends the session it carries whenever it
-reaches the session store. A tab showing the logout-incomplete notice whose session then expires, or is logged out
+delays the logout and its tolerance. A logout made without page scripts is never refused for reaching the session
+store late. A tab showing the logout-incomplete notice whose session then expires, or is logged out
 from another tab, ends its view as AC1 sets, and no pre-expiration warning opens over the notice. Browser evidence
 establishes AC9 as it establishes AC2 to AC5 for the signed-out notice: it reads the notice's text, reads the rendered
 accessibility tree, completes the log-out-again action by keyboard with visible focus, shows that focus moves to the
@@ -253,6 +253,8 @@ report success, is undecided.
 - [PREETS-SESSION-007](PREETS-SESSION-007.md) sets what recovery content says after a denied Server Action.
 - [PREETS-SESSION-010](PREETS-SESSION-010.md) bounds when each tab ends its view after a logout or expiration, and AC5
   sets which tabs a logout logs out.
+- [PREETS-SESSION-011](PREETS-SESSION-011.md) sets the pre-expiration warning, which does not open over the
+  logout-incomplete notice.
 - [PREETS-SESSION-012](PREETS-SESSION-012.md) sets what the expired state does.
 
 ## Shared context

@@ -275,7 +275,8 @@ A user's request to end their session at once, wherever it is in use.
 _Avoid_: Sign-out
 
 **Unresolved logout**:
-A logout that a tab whose page's session is that session has sent, and whose answer has not yet reached any such tab.
+A logout, made with page scripts, that a tab whose page's session is that session has sent, and whose answer has not
+yet reached any such tab.
 It stops being unresolved once a tab whose page's session is that session gets an answer to a confirmation with the
 server, started after the logout was sent and answered after the logout's cutoff, that shows the session still valid.
 A renewal counts as such a confirmation.
