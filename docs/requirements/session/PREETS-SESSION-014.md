@@ -9,18 +9,22 @@ classifications:
 
 ## Description
 
-Except as the next two paragraphs set, an open tab whose page's session is no longer valid must end its view with
+Except as the next three paragraphs set, an open tab whose page's session is no longer valid must end its view with
 exactly one of the following:
 
 - the expired state, if the session ended by reaching its deadline and no unresolved logout of it existed when it did;
 - the signed-out notice, otherwise.
 
-An open tab whose session's record was removed, or became unrecognized state, before its deadline, and whose first
-confirmation with the server after that answers after the deadline, may show the expired state instead.
+An open tab whose session's record was removed, or became unrecognized state, before its deadline by anything other
+than a logout or a new session established for the same browser, and whose first confirmation with the server after
+that answers after the deadline, may show the expired state instead.
 
 PREETS-SESSION-007's recovery content, not either view, must answer a protected Server Action that a session no longer
 valid denied. A back/forward-cache restoration of a page, while the browser carries no valid session of the page's
 tenant, must follow PREETS-SESSION-004's fresh entry instead of either view.
+
+Once a logout is answered, the tab it was sent from must end as the logout paragraph below sets, instead of as the
+first paragraph sets.
 
 The signed-out notice must say that the page's session ended. It must not say that the session expired, and it must
 say that the person is signed out only if a logout ended the page's session. It must offer a Login action, and it must
@@ -29,7 +33,8 @@ never start a sign-in by itself or return its page to protected content.
 A logout must end the valid session of its tenant that it carries, if any, unless it is sent from a tab whose page's
 session is not that session. A logout sent from such a tab must end nothing and renew nothing, and that tab must end
 its view. A logout must not tell the person that they are signed out while the browser carries a valid session of the
-logout's tenant.
+logout's tenant; it must tell them the browser is still signed in. A logout that ends nothing while the browser
+carries no valid session of its tenant must end on the signed-out page.
 
 ## Rationale
 
@@ -53,12 +58,14 @@ current one.
    | A new session established for the same browser ended it                   | Signed-out notice |
    | Its record was removed, or became unrecognized state, before its deadline | Signed-out notice |
 
-   An open tab whose first confirmation with the server after the record was removed, or became unrecognized state,
-   answers after the session's deadline may show the expired state instead. PREETS-SESSION-007 AC5 sets what recovery
-   content says in that case, without this exception.
+   The last row covers a record removed, or become unrecognized state, by anything other than a logout or a new session
+   established for the same browser. An open tab whose first confirmation with the server after that answers after the
+   session's deadline may show the expired state instead. PREETS-SESSION-007 AC5 sets what recovery content says in
+   that case, without this exception. Once a logout is answered, the tab it was sent from ends as AC6 sets instead.
 2. The signed-out notice says that the page's session ended and never says that the session expired. It says that the
-   person is signed out only when a logout ended the page's session. The rows of AC1 that show the signed-out notice
-   are its only cases; PREETS-SESSION-007's recovery content after a denied Server Action is not the signed-out notice.
+   person is signed out only when a logout ended the page's session. Its only cases are the rows of AC1 that show it
+   and the outcomes AC6 allows; PREETS-SESSION-007's recovery content after a denied Server Action is not the
+   signed-out notice.
 3. Once the signed-out notice replaces protected content, no protected text from earlier responses remains in the
    tab's document, inline script content included. Values that remain only in the page's script memory, which cannot
    be cleared without loading a new document, are outside this criterion.
@@ -68,23 +75,23 @@ current one.
    moves to the signed-out notice when that tab shows it; in every other tab, showing the notice does not move focus.
 5. The signed-out notice never starts a sign-in by itself, and no later message, answer or renewal returns its page to
    protected content. A sign-in starts from the notice only when the person activates its Login action.
-6. The tab a logout was sent from ends on the signed-out notice or on the signed-out page, which tells the person what
-   the logout did, as follows:
-   - a logout that ended a valid session tells the person they are signed out;
-   - a logout that ended nothing, while the browser carries a valid session of the logout's tenant, tells the person
-     that the browser is still signed in, and never that they are signed out;
+6. Once a logout is answered, the tab it was sent from ends as follows:
+   - a logout that ended a valid session ends on the signed-out notice or on the signed-out page, which tells the
+     person they are signed out;
+   - a logout that ended nothing, while the browser carries a valid session of the logout's tenant, ends the tab's
+     view with a notice that its page's session ended and that the browser is still signed in, and never tells the
+     person they are signed out;
    - a logout that ended nothing, while the browser carries no valid session of the logout's tenant, ends on the
-     signed-out page, or on the signed-out notice, which says what AC2 sets.
+     signed-out page.
 
    While the session store cannot answer, a logout is answered as PREETS-SESSION-006 AC4 sets.
 7. A logout ends the valid session of its tenant that it carries, if any. A logout sent from a tab whose page's session
-   is not the session the logout carries ends no session and renews no session, and that tab ends its view as AC1
-   sets.
+   is not the session the logout carries ends no session and renews no session, and that tab ends as AC6 sets.
 8. A back/forward-cache restoration of a page while the browser carries no valid session of the page's tenant follows
    PREETS-SESSION-004's fresh-entry policy, and shows neither the expired state nor the signed-out notice. This holds
    whichever ending in AC1 ended the page's session, and whether or not the page's locally known deadline had passed.
-   A page restored while the browser carries a valid session of the page's tenant, after a new session established
-   for the same browser ended the page's session, is an open tab under AC1.
+   A page whose page's session is no longer valid, restored while the browser carries a valid session of the page's
+   tenant, is an open tab under AC1, whichever ending in AC1 ended the page's session.
 
 ## Verification Plan
 
@@ -107,16 +114,18 @@ notice is shown and that a renewal made in another tab, after a new sign-in, lea
 
 Application/HTTP evidence paired with browser Gherkin establishes AC6 and AC7, with and without page scripts: a
 logout of the browser's valid session ends it and tells the person they are signed out; a logout with no valid session
-in the browser ends on the signed-out page or on a signed-out notice that says what AC2 sets; and a logout sent from a
-tab left on an earlier session, after a new sign-in in the same browser, leaves the browser's session valid with its
-deadline unchanged, ends that tab's view, and tells the person the browser is still signed in. An observation of the
+in the browser, including one sent from a tab whose page's session already expired, ends on the signed-out page; and a
+logout sent from a tab left on an earlier session, after a new sign-in in the same browser, leaves the browser's
+session valid with its deadline unchanged, ends that tab's view, and tells the person the browser is still signed in
+and never that they are signed out. Other open tabs of the logged-out session show the view AC1 sets. An observation of the
 session store or of a later request admitted on the browser's session shows the session unchanged; a page's text alone
 does not establish it.
 
 Browser evidence establishes AC8 for a page restored from the back/forward cache while the browser carries no valid
 session of the page's tenant, after each ending in AC1, both before and after its locally known deadline: the
-restoration starts PREETS-SESSION-004's fresh entry and shows neither view. It also shows that a page of a session a
-new sign-in replaced, restored while the browser carries the new valid session, shows the signed-out notice.
+restoration starts PREETS-SESSION-004's fresh entry and shows neither view. It also shows that a page restored while
+the browser carries a valid session of its tenant, after a new sign-in replaced the page's session and after its
+session expired and the person signed in again, shows the view AC1 sets.
 
 Evidence assumptions follow the shared session context. Unresolved verification conditions follow the Open questions
 below.
@@ -131,8 +140,8 @@ bounds that time only for a renewal, a logout and expiration.
 
 - [PREETS-SESSION-001](PREETS-SESSION-001.md) AC2 designates logout and the signed-out page public.
 - [PREETS-SESSION-007](PREETS-SESSION-007.md) sets what recovery content says after a denied Server Action.
-- [PREETS-SESSION-010](PREETS-SESSION-010.md) bounds when each tab ends its view after a logout or expiration, and AC6
-  limits a logout to its own session.
+- [PREETS-SESSION-010](PREETS-SESSION-010.md) bounds when each tab ends its view after a logout or expiration, and AC5
+  sets which tabs a logout logs out.
 - [PREETS-SESSION-012](PREETS-SESSION-012.md) sets what the expired state does.
 
 ## Shared context

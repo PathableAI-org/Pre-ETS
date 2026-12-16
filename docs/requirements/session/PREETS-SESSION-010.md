@@ -13,7 +13,9 @@ dependencies:
 An application tab must share one application session and its idle state with every other application tab for the
 same resolved tenant within the same browser context. A newly opened tab must join the existing session if one exists.
 Qualifying activity in any tab must renew the session and synchronize relevant timeout state across every tab sharing
-it. A logout in any tab must log out every tab sharing that session. Every running tab sharing a session must reflect
+it. A logout in any tab whose page's session is that session must log out every tab sharing it;
+a logout from a tab whose page's session is not the session the logout carries ends nothing, as PREETS-SESSION-014 AC7
+sets. Every running tab sharing a session must reflect
 each of the following within the synchronization bound, if the server is reachable:
 
 - a renewal made in another tab;
@@ -36,7 +38,7 @@ Reading a roster in one tab must remain compatible with working in a participant
 2. Opening a new application tab when a session already exists joins that session rather than establishing an independent session.
 3. Qualifying activity in one tab renews authoritative expiration and prevents another inactive tab from independently expiring the still-active session.
 4. Warning and expired states propagate across tabs as required by PREETS-SESSION-011 and PREETS-SESSION-012.
-5. Logging out in any tab ends authenticated access for the shared session and logs out every tab sharing it; no other tab continues protected use under the logged-out session.
+5. Logging out in any tab whose page's session is the shared session ends authenticated access for the shared session and logs out every tab sharing it; no other tab continues protected use under the logged-out session.
 6. Activity, continuation, warnings, expiration, and logout affect only the associated session. They do not renew, warn, expire, or log out a different session, including sessions for another resolved tenant or in another browser context.
 7. While sharing tabs run and the server is reachable, every other sharing tab reflects each of the following within
    the synchronization bound:

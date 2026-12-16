@@ -193,7 +193,7 @@ to another site.
 
 **Signed-out page**:
 A public page a logout can end on, which tells the person what the logout did, whether it ended a valid session or
-found none. PREETS-SESSION-014 sets what it says.
+ended nothing. PREETS-SESSION-014 sets when a logout ends on it and what it says.
 
 **Signed-out notice**:
 A notice an open tab shows in place of its protected content once its page's session is no longer valid, which says
@@ -282,8 +282,9 @@ A session that has expired, because the shared clock reached its deadline, or th
 callback ended when it established a new session for the same browser.
 
 **Expired state**:
-The blocking expiration modal an open tab shows in place of its protected content once its page's session has ended.
-PREETS-SESSION-012 sets what it does, and PREETS-SESSION-014 when a tab shows it.
+An open tab's view of its page's session once that session ended by reaching its deadline: protected content obscured
+behind the blocking expiration modal. PREETS-SESSION-012 sets what it does, and PREETS-SESSION-014 when a tab shows it,
+including its exceptions.
 
 **Known expiry**:
 An expiry the system counts as the cause of a session's end. Engineering chooses which expiries count; a session

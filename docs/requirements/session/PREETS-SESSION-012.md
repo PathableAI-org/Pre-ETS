@@ -52,7 +52,8 @@ Server rejection alone cannot protect sensitive information already rendered, in
    resume are outside this criterion.
 8. The best-effort exception of PREETS-SESSION-010 AC9, for a resumed tab that applies cross-tab renewal messages
    queued while it was suspended before its confirmation answers, applies to concealment under AC7, with the same
-   bound for ending its view as PREETS-SESSION-014 sets and the same server refusal of new protected information.
+   bound as PREETS-SESSION-010 AC9 for ending its view, with the view PREETS-SESSION-014 sets, and the same server
+   refusal of new protected information.
 
 ## Open questions
 
