@@ -192,11 +192,12 @@ The scheme, host and port a tenant's pages are served from. A path on the tenant
 to another site.
 
 **Signed-out page**:
-The public page a logout ends on, whether it ended a valid session or found none.
+A public page a logout can end on, which tells the person what the logout did, whether it ended a valid session or
+found none. PREETS-SESSION-014 sets what it says.
 
 **Signed-out notice**:
-An open tab's view of its page's session once that session is no longer valid, other than the expired state: it says
-the session ended and offers a Login action. PREETS-SESSION-014 sets when a tab shows it and what it says.
+A notice an open tab shows in place of its protected content once its page's session is no longer valid, which says
+that session ended and offers a Login action. PREETS-SESSION-014 sets when a tab shows it and what it says.
 
 **Session**:
 The application session one user holds after sign-in, bound to that user and to the tenant they signed in through. A
@@ -281,9 +282,8 @@ A session that has expired, because the shared clock reached its deadline, or th
 callback ended when it established a new session for the same browser.
 
 **Expired state**:
-An open tab's view of its page's session once that session reached its deadline with no unresolved logout of it: the
-blocking expiration modal, with the protected content gone. PREETS-SESSION-012 sets what it does, and
-PREETS-SESSION-014 when a tab shows it.
+The blocking expiration modal an open tab shows in place of its protected content once its page's session has ended.
+PREETS-SESSION-012 sets what it does, and PREETS-SESSION-014 when a tab shows it.
 
 **Known expiry**:
 An expiry the system counts as the cause of a session's end. Engineering chooses which expiries count; a session

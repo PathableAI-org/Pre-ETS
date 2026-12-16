@@ -4,6 +4,7 @@ classifications:
   - Functional
 dependencies:
   - PREETS-SESSION-010
+  - PREETS-SESSION-014
 ---
 
 # Configurable shared pre-expiration warning
