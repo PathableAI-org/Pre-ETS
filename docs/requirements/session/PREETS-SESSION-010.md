@@ -13,9 +13,8 @@ dependencies:
 An application tab must share one application session and its idle state with every other application tab for the
 same resolved tenant within the same browser context. A newly opened tab must join the existing session if one exists.
 Qualifying activity in any tab must renew the session and synchronize relevant timeout state across every tab sharing
-it. A logout in any tab whose page's session is that session must log out every tab sharing it;
-a logout from a tab whose page's session is not the session the logout carries ends nothing, as PREETS-SESSION-014 AC7
-sets. Every running tab sharing a session must reflect
+it. A logout in any tab whose page's session is that session must log out every tab sharing it; PREETS-SESSION-014
+AC7 sets what any other logout ends. Every running tab sharing a session must reflect
 each of the following within the synchronization bound, if the server is reachable:
 
 - a renewal made in another tab;

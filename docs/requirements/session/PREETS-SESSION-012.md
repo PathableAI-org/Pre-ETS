@@ -12,7 +12,8 @@ dependencies:
 ## Description
 
 Every open application tab sharing a session must enter a synchronized expired state when the session reaches its
-deadline, if PREETS-SESSION-014 puts that ending in the expired state. The expired state must do all of the following:
+deadline, if PREETS-SESSION-014 puts that ending in the expired state, and whenever PREETS-SESSION-014 lets a tab
+show the expired state. The expired state must do all of the following:
 
 - obscure previously rendered protected information;
 - present a blocking expiration modal with explicit reauthentication.
@@ -32,7 +33,8 @@ Server rejection alone cannot protect sensitive information already rendered, in
    replaces protected content, no protected text from earlier responses remains in the tab's document, inline script
    content included. Values that remain only in the page's script memory, which cannot be cleared without loading a
    new document, are outside this criterion. PREETS-SESSION-007 AC3 sets the same for its recovery content.
-2. The blocking expiration modal is shown only for an ending that PREETS-SESSION-014 puts in the expired state. It
+2. The blocking expiration modal is shown only where PREETS-SESSION-014 puts a tab in the expired state or lets it
+   show the expired state. It
    explains expiration and offers explicit authentication again; dismissing or
    bypassing the modal exposes no protected information. In-page navigation is unavailable
    while the modal is active. Existing-tab refresh and browser back/forward navigation follow
