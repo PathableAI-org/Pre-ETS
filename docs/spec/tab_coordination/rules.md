@@ -12,10 +12,10 @@ SPEC-SESSION-051 and 054 hold for one activity report or logout at a time.
 
 - A tab's activity report and logout each carry the coordination tag of the snapshot the tab holds. The server
   compares it with the coordination tag of the session the request's session identifier names.
-- SPEC-SESSION-054: the server writes the page's session's coordination tag into a page's logout form when it serves
-  the page, so a logout sent without page scripts carries the same tag as one a tab sends, and a page left open across
-  a new sign-in ends nothing either way. Only a logout from a page that has no page's session, such as a public page,
-  carries no tag.
+- SPEC-SESSION-054: a page served under a session carries that session's coordination tag for a logout sent from it
+  without page scripts, so a logout sent without page scripts carries the same tag as one a tab sends, and a page left
+  open across a new sign-in ends nothing either way. Only a logout from a page that has no page's session, such as a
+  public page, carries no tag.
 - When the two differ, the request changes no session: it renews nothing and ends nothing, and the session its session
   identifier names keeps its deadline, warning lead and revision. This holds whatever session the request carries.
 - For an activity report, the tags are compared before the session store is asked, so the report gets the
@@ -35,9 +35,9 @@ The browser holds session `s2` after a new sign-in. `tag(s)` is the coordination
 | Activity report, tab left on `s1`    | `s2`, valid        | `tag(s1)`      | Nothing                               |
 | Continue, tab left on `s1`           | `s2`, valid        | `tag(s1)`      | Nothing                               |
 | Logout, tab left on `s1`             | `s2`, valid        | `tag(s1)`      | Nothing                               |
-| Logout, tab of `s2`                  | `s2`, valid        | `tag(s2)`      | Ends `s2`                             |
+| Logout, tab of `s2`                  | `s2`, valid        | `tag(s2)`      | Ends `s2`, before its logout cutoff   |
 | Logout without scripts, page of `s1` | `s2`, valid        | `tag(s1)`      | Nothing                               |
-| Logout from a public page            | `s2`, valid        | None           | Ends `s2`                             |
+| Logout from a public page            | `s2`, valid        | None           | Ends `s2`, before its logout cutoff   |
 | Activity report, tab of `s1`         | `s1`, ended        | `tag(s1)`      | Nothing; unauthenticated at admission |
 
 ## What the coordination tag grants
@@ -61,11 +61,11 @@ SPEC-SESSION-052 holds for one request, message or stored record at a time.
 
 ### Named examples
 
-| Item                                        | Holds                                     | Grants                                                                     |
-| ------------------------------------------- | ----------------------------------------- | -------------------------------------------------------------------------- |
-| Renewal message                             | Tag, revision, deadline, warning lead     | Nothing; other tabs may adopt it                                           |
-| Ended message and the stored end record     | Tag, end cause                            | Nothing; other tabs end their view                                         |
-| Stored record of a logout in progress       | Tag, attempt, latest moment it can end it | Nothing; other tabs confirm                                                |
-| Logout form of a page served under `s1`     | Tag of `s1`                               | Nothing; a logout from it ends `s1` only while it is the browser's session |
-| Request with a tag and no session           | Tag                                       | Nothing; unauthenticated                                                   |
-| Report with `tag(s1)` and `s2`'s identifier | Tag of `s1`, session identifier of `s2`   | Nothing; `s2` unchanged                                                    |
+| Item                                                 | Holds                                     | Grants                                                                     |
+| ---------------------------------------------------- | ----------------------------------------- | -------------------------------------------------------------------------- |
+| Renewal message                                      | Tag, revision, deadline, warning lead     | Nothing; other tabs may adopt it                                           |
+| Ended message and the stored end record              | Tag, end cause                            | Nothing; other tabs end their view                                         |
+| Stored record of a logout in progress                | Tag, attempt, latest moment it can end it | Nothing; other tabs confirm                                                |
+| Page served under `s1`, for a logout without scripts | Tag of `s1`                               | Nothing; a logout from it ends `s1` only while it is the browser's session |
+| Request with a tag and no session                    | Tag                                       | Nothing; unauthenticated                                                   |
+| Report with `tag(s1)` and `s2`'s identifier          | Tag of `s1`, session identifier of `s2`   | Nothing; `s2` unchanged                                                    |
