@@ -9,8 +9,8 @@ behavior in words. The repository's rules for specs (claim IDs, spelling, tools,
 
 - [`model/tenancy.md`](model/tenancy.md): the shared model of a deployment, its resolution mode, directory and tenant
   files.
-- [`model/request.md`](model/request.md): the shared model of a request, the resolution fields it carries, its session and
-  its admission outcome.
+- [`model/request.md`](model/request.md): the shared model of a request, the resolution fields it carries, its session
+  and its admission outcome.
 - [`model/session.md`](model/session.md): the shared model of users and sessions, and the states a session is in.
 - [`model/response.md`](model/response.md): the shared model of the statuses and responses outcomes map to.
 - [`system.md`](system.md): the claims that span tenant resolution, session admission and the callback, checked with
@@ -22,9 +22,10 @@ behavior in words. The repository's rules for specs (claim IDs, spelling, tools,
 - [`session_lifetime/`](session_lifetime/README.md): how a session is renewed, expires and is logged out, the same on
   every container, and what a request gets while the session store cannot answer.
 - [`sign_in/`](sign_in/README.md): how a session comes to exist through fresh authentication at the tenant's identity
-  provider, held to the tenant the sign-in began under, and what a logout answers.
-- [`tab_coordination/`](tab_coordination/README.md): how the tabs of one session agree on its state, and when each hides,
-  shows again or ends its view of it.
+  provider, held to the tenant the sign-in began under, what a logout answers, which view a tab is left on after its own
+  logout, and what the signed-out page says.
+- [`tab_coordination/`](tab_coordination/README.md): how the tabs of one session agree on its state, and when each
+  hides, shows again or ends its view of it, apart from the tab a logout was sent from, which the sign-in rules set.
 
 [`examples/booking/`](examples/booking/README.md) is one small example of each part, with its own toy domain:
 

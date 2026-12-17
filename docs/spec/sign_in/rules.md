@@ -1,9 +1,9 @@
 # Sign-in rules
 
-What a sign-in transaction asks for, when fresh authentication is confirmed, what an established callback sets, and
-what a logout answers. [callback.md](callback.md) checks each callback's outcome and [transactions.md](transactions.md)
-the races between callbacks; these hold for one request at a time. Each claim's sentence is in the
-[claim map](README.md#claim-map).
+What a sign-in transaction asks for, when fresh authentication is confirmed, what an established callback sets, what a
+logout answers and what the signed-out page says. [callback.md](callback.md) checks each callback's outcome and
+[transactions.md](transactions.md) the races between callbacks; these hold for one request at a time. Each claim's
+sentence is in the [claim map](README.md#claim-map).
 
 ## Starting a sign-in transaction
 
@@ -186,12 +186,13 @@ The sign-in transaction started at 10:00:00 on the shared clock.
   carries no valid session of its tenant, the page tells the person they are signed out. When it carries the valid
   session whose tag the logout handed on, the logout ended nothing, and the page shows the logout-incomplete notice.
   When it carries another valid session of its tenant, the page shows the signed-out notice, saying that a session ended
-  and that the browser is still signed in. So no tab ends on a page that tells a signed-in person they are signed out,
-  and a sign-in in another tab that completes while a logout is in flight, ending the session the logout carries and
-  establishing another, leaves the tab on the signed-out notice, since the request that shows the page carries the new
-  session. The tag grants nothing, as SPEC-SESSION-052 says; it only tells the page which notice applies. It travels
-  with the browser's next request for the signed-out page only, never in the page's address, so neither telemetry nor
-  the browser's history holds it.
+  and that the browser is still signed in. When the session store cannot answer that request, the request ends session
+  unavailable and gets HTTP 500, as for any resource (SPEC-SESSION-019), so the page never guesses. So no tab ends on a
+  page that tells a signed-in person they are signed out, and a sign-in in another tab that completes while a logout is
+  in flight, ending the session the logout carries and establishing another, leaves the tab on the signed-out notice,
+  since the request that shows the page carries the new session. The tag grants nothing, as SPEC-SESSION-052 says; it
+  only tells the page which notice applies. It travels with the browser's next request for the signed-out page only,
+  never in the page's address, so neither telemetry nor the browser's history holds it.
 
 ### Named examples
 
@@ -224,3 +225,4 @@ The signed-out page on `springfield`, shown after a logout that carried `s1`:
 | `s3`, valid, `springfield`, from a sign-in in another tab          | Signed-out notice: the session `s1` ended; still signed in |
 | `s1`, still valid, after a logout from a public page at its cutoff | Logout-incomplete notice                                   |
 | `s2`, valid, `north-shore`                                         | Signed-out page: signed out                                |
+| Anything, while the session store cannot answer                    | HTTP 500 (SPEC-SESSION-019)                                |
