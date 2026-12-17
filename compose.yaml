@@ -11,7 +11,7 @@ services:
       start_period: 2s
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8.2
+    image: quay.io/keycloak/keycloak:26.8.3
     # Import tracked realm JSON on first boot (realm absent). Recreate the
     # container to re-import after editing docker/keycloak/pre-ets-realm.json.
     command: ["start-dev", "--import-realm"]
@@ -48,7 +48,7 @@ services:
       start_period: 10s
 
   flyway:
-    image: redgate/flyway:13.14.0
+    image: redgate/flyway:13.15.0
     profiles: ["tools"]
     depends_on:
       postgres:
