@@ -94,9 +94,9 @@ tab has spent with its view open after its session ended; the tab never reads it
 Tabs share two stored records as well as messages: that a logout is in progress, written before its request is sent, and
 the end of the session once a tab has confirmed it, with whether it ended by expiry. A tab reads both at once, where a
 message can wait behind an answer. `broken` holds a flag for each claim a step broke, `everRevealed` whether some tab
-has shown again content it hid, and `history` whether a logout is unresolved as the glossary defines it, whether the
-session expired while none was, and whether a logout was sent or a new sign-in happened after it expired; the tabs never
-read any of them.
+has shown again content it hid, and `history` whether a logout is unresolved as the glossary defines it, whether a
+confirmation has resolved one, whether the session expired while none was, and whether a logout was sent or a new
+sign-in happened after it expired; the tabs never read any of them.
 
 ```quint tab_coordination/tabs.qnt +=
   type Broken = { revision: bool, reveal: bool, expired: bool, notice: bool, final: bool, warning: bool }
@@ -335,10 +335,11 @@ A tab whose view has ended drops every answer. Otherwise:
   period.
 - A logout the tab started is resolved as failed only by a confirmation started after it, at a time the attempt can no
   longer end the session; until then the content stays hidden and the tab confirms again in the next tick.
-- Any tab's usable answer to a confirmation started after a logout was sent, at a time the attempt can no longer end
-  the session, ends the record that the logout is in progress, as an unresolved logout ends in the glossary, but only
-  while the clock is before the deadline of the snapshot it carries: an answer that reaches the tab once the session
-  may have expired comes too late to say no logout was unresolved when it did.
+- Any tab's usable answer to a confirmation started after a logout was sent, at a time the attempt can no longer end the
+  session, ends the record that the logout is in progress, as an unresolved logout ends in the glossary, but only while
+  the clock is before the deadline of the snapshot it carries, by at least the bounded error of the tab's estimate of
+  the shared clock, which the model takes as none: an answer that reaches the tab once the session may have expired
+  comes too late to say no logout was unresolved when it did.
 
 ```quint tab_coordination/tabs.qnt +=
   def resolvesLogout(r: Read): bool = r.state == Answered and r.sentWhileUnresolved and match r.answer {
@@ -485,14 +486,15 @@ its own session ended.
   }
 ```
 
-A logout records that it is in progress before its request leaves, and hides the active tab's content. The server ends
-a valid session it can reach, and its answer may be lost after it did. The attempt can end the session only until the
-tick it was sent in ends, so the clock waits for the server to take it, and every later answer says it is settled. A
-logout can also reach the session store at or after its logout cutoff: it then ends nothing, and its answer is lost, so
-its tab, still hidden, confirms; a late logout whose answer reaches its tab shows the logout-incomplete notice, which
-the model does not hold. An
-answered logout ends the view with the signed-out notice; one whose outcome is unknown leaves the tab hidden and
-confirming, and the other tabs confirm while it is in progress.
+A logout records that it is in progress before its request leaves, and hides the active tab's content. The server ends a
+valid session it can reach, and its answer may be lost after it did. The clock waits for the server to take the logout,
+and every later answer says it is settled. `late` stands for the logout reaching the session store at or after its
+logout cutoff, wherever in the tick that falls: it then ends nothing, as SPEC-SESSION-057 in the [sign-in
+rules](../sign_in/rules.md#logout) says, and in the model its answer is lost, so its tab, still hidden, confirms. A late
+logout whose answer reaches its tab ends the record that a logout is in progress, since its answer has reached a tab,
+and the tab shows the logout-incomplete notice; the model holds neither. A logout answered before its cutoff ends the
+view with the signed-out notice; one whose outcome is unknown leaves the tab hidden and confirming, and the other tabs
+confirm while it is in progress.
 
 A confirmation already under way when a logout is sent started before it, so its answer cannot resolve the logout.
 
