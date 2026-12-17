@@ -1,9 +1,9 @@
 # Sign-in rules
 
-What a sign-in transaction asks for, when fresh authentication is confirmed, what an established callback sets, and
-what a logout answers. [callback.md](callback.md) checks each callback's outcome and [transactions.md](transactions.md)
-the races between callbacks; these hold for one request at a time. Each claim's sentence is in the
-[claim map](README.md#claim-map).
+What a sign-in transaction asks for, when fresh authentication is confirmed, what an established callback sets, what a
+logout answers and what the signed-out page says. [callback.md](callback.md) checks each callback's outcome and
+[transactions.md](transactions.md) the races between callbacks; these hold for one request at a time. Each claim's
+sentence is in the [claim map](README.md#claim-map).
 
 ## Starting a sign-in transaction
 
@@ -148,25 +148,81 @@ The sign-in transaction started at 10:00:00 on the shared clock.
 
 ### Properties
 
-- SPEC-SESSION-036 and 037: a logout is a designated public resource, so admission never refuses it, and it takes a
-  resolved tenant like sign-in. It ends the valid session of its resolved tenant that it carries, if any, and gets the
-  signed-out page; one that carries another session's coordination tag ends nothing, as below.
+- SPEC-SESSION-036 and 056: a logout is a designated public resource, so admission never refuses it, and it takes a
+  resolved tenant like sign-in. It ends the valid session of its resolved tenant that it carries, if any, when it
+  reaches the session store before its logout cutoff, and gets the signed-out page; one that carries another session's
+  coordination tag, and one that reaches the store at or after its cutoff, end nothing, and their answers are as below.
 - SPEC-SESSION-036: a logout that carries a session that has already ended ends nothing and gets the signed-out page,
   as a logout of a valid session does. So does one that carries a valid session of another tenant, which it leaves
   alone (SPEC-SESSION-016), and one that carries no session, which asks the session store nothing.
-- SPEC-SESSION-037: a logout that carries a session gets the signed-out page only once the session store has answered;
+- SPEC-SESSION-056: a logout that carries a session gets the signed-out page only once the session store has answered;
   when it cannot answer, the logout gets HTTP 500, since whether the session ended is unknown.
-- A logout that carries another session's coordination tag ends nothing and gets the signed-out page, as
-  [tab coordination](../tab_coordination/rules.md#another-sessions-coordination-tag) says (SPEC-SESSION-051). A logout
-  that carries no coordination tag, such as one sent without page scripts, ends the valid session it carries as above.
+- A logout that carries another session's [coordination tag](../tab_coordination/README.md#terms) ends nothing, as [tab
+  coordination](../tab_coordination/rules.md#another-sessions-coordination-tag) says (SPEC-SESSION-051), and is answered
+  from what the session store says of the session it carries, as every logout that carries a session is. When the store
+  answers that it carries a valid session of its own tenant, the logout gets the [answer for another
+  session](../tab_coordination/README.md#terms), and the tab it was sent from shows the signed-out notice saying that
+  the browser is still signed in (PREETS-SESSION-014 AC6), never the signed-out page, which would tell the person they
+  are signed out. When the store answers that it carries no valid session of its own tenant, the logout gets the
+  signed-out page (SPEC-SESSION-036); when the store cannot answer, HTTP 500 (SPEC-SESSION-056). Which logouts carry a
+  tag is SPEC-SESSION-054 in [tab coordination](../tab_coordination/rules.md#another-sessions-coordination-tag); a
+  logout that carries no coordination tag, such as one sent from a public page, ends the valid session it carries as
+  above. The answer for another session is judged from the read of the logout that gets it.
+- SPEC-SESSION-056, 057 and 058: a logout sent with page scripts carries the moment its tab sent it, as the tab reckons
+  the shared clock, and its logout cutoff is one logout window, 10 seconds, after that moment (PREETS-SESSION-014 AC7).
+  A logout that reaches the session store at or after its cutoff ends nothing and renews nothing, and the browser keeps
+  carrying the session it carries. The session store judges the cutoff on the shared clock in the same step in which it
+  would end the session, so no confirmation answered after the cutoff can find the session valid and the logout end it
+  afterwards. When the store answers that this session is still a valid session of the logout's tenant, and the logout
+  carries its tag or no tag, the logout gets the logout-incomplete answer, which tells the tab that the logout ended
+  nothing and that the session it carries is still valid, and the tab it was sent from shows the logout-incomplete
+  notice, which says the logout did not take effect and that the browser is still signed in (014 AC6, AC9); a tab that
+  has no page's session shows it on the signed-out page. A late logout that carries another session's coordination tag
+  gets the answer for another session, as above, and one whose session is no longer valid gets the signed-out page
+  (SPEC-SESSION-036). A logout made without page scripts carries no sending moment, so it has no cutoff.
+- SPEC-SESSION-053: a logout that gets the signed-out page, or the logout-incomplete answer from a page that has no
+  page's session, sends the browser to the signed-out page with the coordination tag of the session the logout carried,
+  and the signed-out page is shown by its own request, which reads the session that request carries. When that request
+  carries no valid session of its tenant, the page tells the person they are signed out. When it carries the valid
+  session whose tag the logout handed on, the logout ended nothing, and the page shows the logout-incomplete notice.
+  When it carries another valid session of its tenant, the page shows the signed-out notice, saying that a session ended
+  and that the browser is still signed in. When the session store cannot answer that request, the request ends session
+  unavailable and gets HTTP 500, as for any resource (SPEC-SESSION-019), so the page never guesses. So no tab ends on a
+  page that tells a signed-in person they are signed out, and a sign-in in another tab that completes while a logout is
+  in flight, ending the session the logout carries and establishing another, leaves the tab on the signed-out notice,
+  since the request that shows the page carries the new session. The tag grants nothing, as SPEC-SESSION-052 says; it
+  only tells the page which notice applies. It travels with the browser's next request for the signed-out page only,
+  never in the page's address, so neither telemetry nor the browser's history holds it.
 
 ### Named examples
 
-| Logout on `springfield` carrying | Session store | Changes   | Gets            |
-| -------------------------------- | ------------- | --------- | --------------- |
-| `s1`, valid, `springfield`       | Answers       | Ends `s1` | Signed-out page |
-| `s1`, ended by its deadline      | Answers       | Nothing   | Signed-out page |
-| `s1`, ended by an earlier logout | Answers       | Nothing   | Signed-out page |
-| `s2`, valid, `north-shore`       | Answers       | Nothing   | Signed-out page |
-| No session                       | Not asked     | Nothing   | Signed-out page |
-| `s1`, valid, `springfield`       | No answer     | Unknown   | HTTP 500        |
+`tag(s)` is the coordination tag of session `s`; a logout sent from a tab of session `s0`, left open across a new
+sign-in, carries `tag(s0)`.
+
+| Logout on `springfield` carrying                                         | Session store | Changes   | Gets                                                 |
+| ------------------------------------------------------------------------ | ------------- | --------- | ---------------------------------------------------- |
+| `s1`, valid, `springfield`                                               | Answers       | Ends `s1` | Signed-out page                                      |
+| `s1`, ended by its deadline                                              | Answers       | Nothing   | Signed-out page                                      |
+| `s1`, ended by an earlier logout                                         | Answers       | Nothing   | Signed-out page                                      |
+| `s2`, valid, `north-shore`                                               | Answers       | Nothing   | Signed-out page                                      |
+| No session                                                               | Not asked     | Nothing   | Signed-out page                                      |
+| `s1`, valid, `springfield`                                               | No answer     | Unknown   | HTTP 500                                             |
+| `s1`, valid, `springfield`, with `tag(s0)`                               | Answers       | Nothing   | The answer for another session: still signed in      |
+| `s1`, ended by its deadline, with `tag(s0)`                              | Answers       | Nothing   | Signed-out page                                      |
+| `s2`, valid, `north-shore`, with `tag(s0)`                               | Answers       | Nothing   | Signed-out page                                      |
+| `s1`, valid, `springfield`, with `tag(s0)`                               | No answer     | Nothing   | HTTP 500                                             |
+| `s1`, valid, `springfield`, at its cutoff, with `tag(s1)`                | Answers       | Nothing   | The logout-incomplete answer                         |
+| `s1`, valid, `springfield`, at its cutoff, from a public page            | Answers       | Nothing   | The logout-incomplete answer, on the signed-out page |
+| `s1`, ended by its deadline, at its cutoff                               | Answers       | Nothing   | Signed-out page                                      |
+| `s1`, valid, `springfield`, without page scripts, long after it was sent | Answers       | Ends `s1` | Signed-out page                                      |
+
+The signed-out page on `springfield`, shown after a logout that carried `s1`:
+
+| The request that shows it carries                                  | Shows                                                      |
+| ------------------------------------------------------------------ | ---------------------------------------------------------- |
+| `s1`, now ended                                                    | Signed-out page: signed out                                |
+| No session                                                         | Signed-out page: signed out                                |
+| `s3`, valid, `springfield`, from a sign-in in another tab          | Signed-out notice: the session `s1` ended; still signed in |
+| `s1`, still valid, after a logout from a public page at its cutoff | Logout-incomplete notice                                   |
+| `s2`, valid, `north-shore`                                         | Signed-out page: signed out                                |
+| Anything, while the session store cannot answer                    | HTTP 500 (SPEC-SESSION-019)                                |

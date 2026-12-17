@@ -2,7 +2,7 @@
 
 Requests for one session can reach any container of a deployment, and containers act at the same time as each other,
 as the shared clock and as the session store, which can stop answering. This file models those actors and checks
-SPEC-SESSION-011, 012 and 018, from the [claim map](README.md#claim-map), and SPEC-SESSION-037, from the
+SPEC-SESSION-011, 012 and 018, from the [claim map](README.md#claim-map), and SPEC-SESSION-056, from the
 [sign-in claim map](../sign_in/README.md#claim-map), across every interleaving within its bounds. The other claims are
 rules for the code, in [rules.md](rules.md), or responses, in [session_admission](../session_admission/responses.md);
 this model follows them and checks none of them.
@@ -212,7 +212,7 @@ action respond(c: int): bool = all {
       admittedEnded: observed.admittedEnded or (admitted and w.endedBefore),
       // SPEC-SESSION-018
       admittedUnanswered: observed.admittedUnanswered or (admitted and not(w.answeredByStore)),
-      // SPEC-SESSION-037
+      // SPEC-SESSION-056
       signedOutUnconfirmed: observed.signedOutUnconfirmed
         or (signedOut and (not(w.confirmedNotValid) or valid(w.session))),
       lastEvent:
@@ -299,8 +299,8 @@ them can make an ended session's deadline lie ahead again.
 invariant endedNeverValidAgain = ended.forall(s => not(valid(s)))
 ```
 
-SPEC-SESSION-012, 018 and 037 are flags the container's answer sets. SPEC-SESSION-012 and 018 are about renewing
-requests, and 037 about logouts. A request is admitted under a session that had ended before the step that admitted it;
+SPEC-SESSION-012, 018 and 056 are flags the container's answer sets. SPEC-SESSION-012 and 018 are about renewing
+requests, and 056 about logouts. A request is admitted under a session that had ended before the step that admitted it;
 a logout gets the signed-out page without the session store having answered that its session is no longer valid, or
 while its session is still valid; a request is admitted without the session store having answered the write that renewed
 its session.
@@ -309,7 +309,7 @@ its session.
   // SPEC-SESSION-012
   invariant admittedOnlyWhileValid = not(observed.admittedEnded)
 
-  // SPEC-SESSION-037
+  // SPEC-SESSION-056
   invariant signedOutNeedsStore = not(observed.signedOutUnconfirmed)
 
   // SPEC-SESSION-018
@@ -331,19 +331,19 @@ write it did not; a write the store applied without answering; and a request ans
   // SPEC-SESSION-011
   observation expiredByClock = observed.lastEvent == Expired
 
-  // SPEC-SESSION-037
+  // SPEC-SESSION-056
   observation loggedOut = observed.lastEvent == LoggedOut
 
-  // SPEC-SESSION-037
+  // SPEC-SESSION-056
   observation signedOutAlreadyEnded = observed.lastEvent == SignedOutAlreadyEnded
 
   // SPEC-SESSION-011, SPEC-SESSION-012: the session ended after the request read it, and the write changed nothing.
   observation refusedAfterRace = observed.lastEvent == RefusedAfterRace
 
-  // SPEC-SESSION-037, SPEC-SESSION-018: the store answered the read, then stopped answering before the write.
+  // SPEC-SESSION-056, SPEC-SESSION-018: the store answered the read, then stopped answering before the write.
   observation stoppedBeforeWrite = observed.lastEvent == StoppedBeforeWrite
 
-  // SPEC-SESSION-037, SPEC-SESSION-018: the store applied the write and its answer was lost.
+  // SPEC-SESSION-056, SPEC-SESSION-018: the store applied the write and its answer was lost.
   observation appliedUnanswered = observed.lastEvent == AppliedUnanswered
 
   // SPEC-SESSION-018
