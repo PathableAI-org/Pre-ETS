@@ -24,14 +24,21 @@ SPEC-CONFIG-004 uses these definitions and follows from these properties:
 - SPEC-TENANT-020 is tenant resolution's case of SPEC-CONFIG-004.
 - The Sign-in handler, not a stage, writes the transaction with its lifetime; Consume sign-in transaction uses the same
   sign-in transaction lifetime, so the setting is used whichever of them reads it first.
-- Each setting belongs to the feature whose stage uses it. Its rules are in the section below that names it, or, for
+- Every stage that reads or writes the session store requires the session store address, in every resolution mode, so
+  every system configuration requires it. Those stages also use the session store password when it is set. The Sign-in
+  handler and logout reach the session store too, but always after Admit session or alongside the sign-in stages, so
+  they need no setting those stages do not already use.
+- Each setting belongs to the features whose stages use it. Its rules are in the section below that names it, or, for
   tenant resolution's other settings, under [valid system configuration](#valid-system-configuration):
 
-  | Feature                                             | Stage                       | Settings                                                                 |
-  | --------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------ |
-  | [Tenant resolution](../tenant_resolution/README.md) | Select tenant               | Resolution mode, base hostname in host mode, static alias in static mode |
-  | Tenant resolution                                   | Take tenant configuration   | Configuration directory, cache lifetime                                  |
-  | [Sign-in](../sign_in/README.md)                     | Consume sign-in transaction | Sign-in transaction lifetime                                             |
+  | Feature                                             | Stage                       | Settings                                                                    |
+  | --------------------------------------------------- | --------------------------- | --------------------------------------------------------------------------- |
+  | [Tenant resolution](../tenant_resolution/README.md) | Select tenant               | Resolution mode, base hostname in host mode, static alias in static mode    |
+  | Tenant resolution                                   | Take tenant configuration   | Configuration directory, cache lifetime                                     |
+  | [Session admission](../session_admission/README.md) | Admit session               | Session store address, session store password                               |
+  | [Sign-in](../sign_in/README.md)                     | Match sign-in transaction   | Session store address, session store password                               |
+  | Sign-in                                             | Consume sign-in transaction | Sign-in transaction lifetime, session store address, session store password |
+  | Sign-in                                             | Establish session           | Session store address, session store password                               |
 
 - No feature is exempt: a setting that only one stage uses is never left for that stage to refuse on its first request,
   so invalid system configuration always stops the deployment before it takes traffic. An operator would notice this
@@ -48,17 +55,18 @@ SPEC-CONFIG-004 uses these definitions and follows from these properties:
 
 ### Named examples
 
-Each example sets a valid configuration directory and changes only what its row names.
+Each example sets a valid configuration directory and session store address, and changes only what its row names.
 
-| Resolution mode | Tenant resolution settings                         | Sign-in transaction lifetime | Valid? | Why                                                |
-| --------------- | -------------------------------------------------- | ---------------------------- | ------ | -------------------------------------------------- |
-| Host            | Base hostname `example.test`                       | none                         | Yes    | No stage requires the sign-in transaction lifetime |
-| Host            | Base hostname `example.test`                       | `soon`                       | No     | Sign-in uses its lifetime in every resolution mode |
-| Static          | Static alias `springfield`                         | 0 seconds                    | No     | Sign-in uses its lifetime in every resolution mode |
-| Host            | Base hostname `example..test`                      | 2 minutes                    | No     | A valid lifetime never makes up for an invalid one |
-| Host            | Base hostname empty                                | none                         | No     | Present but empty is invalid                       |
-| Host            | Base hostname `example.test`, cache lifetime empty | none                         | No     | An empty cache lifetime is not the default         |
-| Host            | Base hostname `example.test`, static alias empty   | none                         | Yes    | An unused setting is ignored, even empty           |
+| Resolution mode | Tenant resolution settings                                 | Sign-in transaction lifetime | Valid? | Why                                                |
+| --------------- | ---------------------------------------------------------- | ---------------------------- | ------ | -------------------------------------------------- |
+| Host            | Base hostname `example.test`                               | none                         | Yes    | No stage requires the sign-in transaction lifetime |
+| Host            | Base hostname `example.test`                               | `soon`                       | No     | Sign-in uses its lifetime in every resolution mode |
+| Static          | Static alias `springfield`                                 | 0 seconds                    | No     | Sign-in uses its lifetime in every resolution mode |
+| Host            | Base hostname `example..test`                              | 2 minutes                    | No     | A valid lifetime never makes up for an invalid one |
+| Host            | Base hostname empty                                        | none                         | No     | Present but empty is invalid                       |
+| Host            | Base hostname `example.test`, cache lifetime empty         | none                         | No     | An empty cache lifetime is not the default         |
+| Host            | Base hostname `example.test`, static alias empty           | none                         | Yes    | An unused setting is ignored, even empty           |
+| Host            | Base hostname `example.test`, session store password empty | none                         | No     | A password that is set must not be empty           |
 
 ## Valid system configuration
 
@@ -85,6 +93,8 @@ SPEC-TENANT-020 and SPEC-CONFIG-003 use these definitions and properties:
 - What happens to invalid system configuration is SPEC-PIPE-001, in the [pipeline](../pipeline.md).
 
 ### Named examples
+
+Each example also sets a valid session store address.
 
 | Resolution mode | Configuration directory | Base hostname       | Static alias   | Valid? | Why                                           |
 | --------------- | ----------------------- | ------------------- | -------------- | ------ | --------------------------------------------- |
@@ -165,6 +175,74 @@ otherwise valid.
 | `soon`                       | No     | Not a duration                               |
 | empty                        | No     | Present but empty is invalid                 |
 
+## Session store address and password
+
+### Properties
+
+SPEC-CONFIG-009 follows from these properties:
+
+- The session store address is required in every resolution mode and has no default: a deployment with no session store
+  can admit no session, so a default address would only hide a missing setting.
+- A session store address is a host, as a hostname or an IP address, with an optional port of digits from 1 to 65535,
+  and nothing else. Letter case doesn't matter.
+- A session store address never carries a credential: one with a user or password in it is invalid, as tenant
+  resolution refuses a request host that carries credentials. The session store password is its own setting, so the
+  address is never a credential setting and can be named whatever its value. Operators would notice this choice, since
+  they write the address; it is promised by SPEC-CONFIG-009.
+- How the address is written beyond its host and port, such as a scheme, and the session store's other options are not
+  decided here. They are kept free to change, because they belong to how a deployment reaches its store, not to what an
+  operator relies on.
+- The session store password is optional, so a session store that asks for none needs none. Whether a store asks for a
+  password is a deployment's choice, so this is kept free to change. A set password must not be empty, as every set
+  setting must not be. These rules never judge a password by whether the session store accepts it (SPEC-CONFIG-008).
+
+### Named examples
+
+The session store settings are independent of the resolution mode, so these examples take a configuration that is
+otherwise valid.
+
+| Session store address            | Session store password | Valid? | Why                                      |
+| -------------------------------- | ---------------------- | ------ | ---------------------------------------- |
+| `store.example.test`             | none                   | Yes    | A host, and no password                  |
+| `store.example.test:6379`        | set                    | Yes    | A host and a port                        |
+| `Store.Example.Test`             | none                   | Yes    | Letter case doesn't matter               |
+| `192.0.2.10:6379`                | none                   | Yes    | An IP address is a host                  |
+| none                             | set                    | No     | Every deployment needs its session store |
+| empty                            | none                   | No     | Present but empty is invalid             |
+| `store.example.test:99999`       | none                   | No     | A port is from 1 to 65535                |
+| `store.example.test:port`        | none                   | No     | A port is digits                         |
+| `:6379`                          | none                   | No     | An address names a host                  |
+| `user:secret@store.example.test` | none                   | No     | An address never carries a credential    |
+| `not a host`                     | none                   | No     | Not a host                               |
+| `store.example.test`             | empty                  | No     | A set password must not be empty         |
+
+## Settings, not services
+
+### Properties
+
+SPEC-CONFIG-008 follows from these properties:
+
+- Validate system configuration judges each setting by its value alone. It never asks the session store, the
+  configuration directory or anything else a setting names whether it answers, accepts a credential or exists.
+- So a bad setting and a service that cannot answer are always told apart: a deployment that does not start because
+  its session store cannot answer started with valid system configuration, and PREETS-OPS-011 AC1 owns that failed
+  start, while invalid system configuration is SPEC-PIPE-001. PREETS-OPS-010 AC3 asks an operator to tell which
+  setting or which service failed; keeping the two apart makes that answer one or the other, never both. Operators
+  would notice this choice, so it is promised by SPEC-CONFIG-008.
+- A configuration directory that is missing at startup is the same case, as
+  [what valid system configuration gives](#what-valid-system-configuration-gives) says.
+
+### Named examples
+
+Each example is otherwise valid.
+
+| Setting                                    | Service                                | Valid? | Why                                        |
+| ------------------------------------------ | -------------------------------------- | ------ | ------------------------------------------ |
+| Session store address `store.example.test` | The session store does not answer      | Yes    | Whether a service answers is not a value   |
+| Session store password set                 | The session store refuses the password | Yes    | A refused password is the service's answer |
+| Session store password set                 | The session store asks for no password | Yes    | An unneeded password is still a value      |
+| Configuration directory named              | The directory does not exist           | Yes    | Usability is decided for each request      |
+
 ## What valid system configuration gives
 
 ### Properties
@@ -176,8 +254,8 @@ deployment from starting, as SPEC-PIPE-002 in the [pipeline](../pipeline.md) req
 SPEC-CONFIG-001 follows from these properties:
 
 - Valid system configuration gives the stages after Validate system configuration its resolution mode, the name of its
-  configuration directory, its cache lifetime and its sign-in transaction lifetime, and also its base hostname in host
-  mode and its static alias in static mode.
+  configuration directory, its cache lifetime, its sign-in transaction lifetime and its session store address and
+  password, and also its base hostname in host mode and its static alias in static mode.
 - It gives no setting its resolution mode does not use: no static alias in host mode and no base hostname in static
   mode, whatever was set. A stage acts only on what it is given, so an unused setting never changes what a stage does.
   This keeps a leftover static alias from ever standing in for a host that selects no alias in host mode, so a
@@ -199,7 +277,8 @@ SPEC-CONFIG-005 also follows from these properties:
 
 ### Named examples
 
-Every example sets a configuration directory, which is given by its name.
+Every example sets a configuration directory, which is given by its name, and a session store address, which is given
+as set.
 
 | Resolution mode | Settings                                                  | Gives                                                              | Why                                    |
 | --------------- | --------------------------------------------------------- | ------------------------------------------------------------------ | -------------------------------------- |
@@ -239,7 +318,7 @@ unused setting is set.
 
 ### Properties
 
-SPEC-CONFIG-006 follows from these properties:
+SPEC-CONFIG-006 and SPEC-CONFIG-010 follow from these properties:
 
 - The settings that make system configuration invalid are each required setting that is not set and each used setting
   that is invalid. A valid or unused setting is never named, whatever its value, so an operator is never sent to change
@@ -248,15 +327,20 @@ SPEC-CONFIG-006 follows from these properties:
   setting for each failed start, and the names never depend on the order the settings are checked in. An operator would
   notice this choice. It is kept free to change, not promised beyond what PREETS-OPS-010 asks, because a later setting
   may only be checked once another is valid.
-- It names settings, as PREETS-OPS-010 asks of a failed start. Whether a setting's value appears beside its name is not
-  decided here; PREETS-OPS-010 forbids a credential in that output.
+- It names settings, as PREETS-OPS-010 asks of a failed start, and never gives any setting's value, valid or invalid,
+  credential setting or not. An invalid value can hold a credential where no credential setting is, such as a session
+  store address with a password in it, so leaving every value out is what keeps a credential out of that output, as
+  PREETS-OPS-010 AC4 asks, without recognizing one inside a malformed value. An operator would notice this choice: the
+  output says which settings to fix, not what they hold, and the operator reads the values in the deployment's own
+  configuration. It is kept free to change, not promised beyond what PREETS-OPS-010 asks, because a later version may
+  show a value that can never hold a credential.
 - With no known resolution mode, no stage can apply its mode's rule, so the base hostname and the static alias are used
-  by no stage and never named. Every setting that no resolution mode decides, such as the configuration directory and
-  both lifetimes, is still named when invalid.
+  by no stage and never named. Every setting that no resolution mode decides, such as the configuration directory, both
+  lifetimes and the session store settings, is still named when invalid.
 
 ### Named examples
 
-Each example sets only what its row names.
+Each example sets a valid session store address and otherwise only what its row names.
 
 | Resolution mode | Configuration directory | Other settings                                                                                    | Names                                                       | Why                                    |
 | --------------- | ----------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------- |
@@ -266,13 +350,27 @@ Each example sets only what its row names.
 | `subdomain`     | none                    | Base hostname `example..test`                                                                     | Resolution mode, configuration directory                    | No known mode uses the base hostname   |
 | Static          | empty                   | Static alias `springfield`                                                                        | Configuration directory                                     | An empty directory is named as invalid |
 
+SPEC-CONFIG-010: what is named carries no value. Each example is otherwise valid.
+
+| Settings                                                             | Names                        | Never carries                    | Why                                         |
+| -------------------------------------------------------------------- | ---------------------------- | -------------------------------- | ------------------------------------------- |
+| Session store address `user:secret@store.example.test`               | Session store address        | `user:secret@store.example.test` | An invalid value can hold a credential      |
+| Session store password empty                                         | Session store password       | Any value                        | A credential setting's value is never given |
+| Session store password `secret`, sign-in transaction lifetime `soon` | Sign-in transaction lifetime | `soon`, `secret`                 | No value at all, invalid or valid           |
+| Base hostname `example..test`                                        | Base hostname                | `example..test`                  | Not even a value that holds no credential   |
+
 ## Limits
 
-- **Rules, not models.** SPEC-TENANT-020, SPEC-TENANT-027 and SPEC-CONFIG-001 to 007 are properties and
+- **Rules, not models.** SPEC-TENANT-020, SPEC-TENANT-027 and SPEC-CONFIG-001 to 010 are properties and
   named examples, reviewed and not tool-checked, for tests of the code to derive from.
 - **Assumed, not modeled:** a deployment keeps the system configuration it started with for its whole lifetime, so no
   two requests to one deployment see different system configuration.
-- **Not covered:** settings for telemetry and the session store, and any setting that holds a credential; sign-in's
-  settings other than the sign-in transaction lifetime; where settings come from, and whether a setting these rules do
-  not list is refused; and, of what a deployment that fails to start reports (PREETS-OPS-010), anything beyond the settings
-  invalid system configuration names.
+- **Not system configuration here:** telemetry settings, its headers included. PREETS-OPS-010 counts a missing or
+  malformed telemetry setting as telemetry failing to start, not as invalid system configuration, and no stage after
+  Validate system configuration uses one.
+- **Not covered:** identity provider client secrets, and where a tenant's secret lives; the identity provider switch
+  for local development; how the session store's records are kept apart from other data in it; the session store
+  address's scheme and the store's other options; sign-in's settings other than the sign-in transaction lifetime;
+  where settings come from, and whether a setting these rules do not list is refused; and, of what a deployment that
+  fails to start reports (PREETS-OPS-010), anything beyond the settings invalid system configuration names and that
+  it gives no value.

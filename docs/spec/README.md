@@ -14,7 +14,7 @@ behavior in words. The repository's rules for specs (claim IDs, spelling, tools,
 - [`model/session.md`](model/session.md): the shared model of users and sessions, and the states a session is in.
 - [`model/system_configuration.md`](model/system_configuration.md): the shared rules for when the system
   configuration a deployment starts with is valid, for every feature's settings, what valid system configuration gives
-  the stages after it, and what invalid system configuration names.
+  the stages after it, and what invalid system configuration names, without any value.
 - [`model/response.md`](model/response.md): the shared model of the statuses and responses outcomes map to.
 - [`system.md`](system.md): the claims that span tenant resolution, session admission and the callback, checked with
   every feature's decision tables open together.
@@ -67,6 +67,9 @@ stage.
 | SPEC-CONFIG-005 | Every sign-in transaction lasts the sign-in transaction lifetime the system configuration sets, or the default sign-in transaction lifetime when it sets none                  | Computation | design, visible                     | model/system_configuration.md |
 | SPEC-CONFIG-006 | Validate system configuration always names, for invalid system configuration, every setting that makes it invalid, and no other setting                                        | Computation | PREETS-OPS-010 AC3; design, visible | model/system_configuration.md |
 | SPEC-CONFIG-007 | System configuration that sets a sign-in transaction lifetime that is not a positive duration, or that is longer than the default sign-in transaction lifetime, is never valid | Computation | design, visible                     | model/system_configuration.md |
+| SPEC-CONFIG-008 | Validate system configuration never judges system configuration valid or invalid by whether a service that a setting names answers                                             | Computation | design, visible                     | model/system_configuration.md |
+| SPEC-CONFIG-009 | System configuration whose session store address is anything but a host with an optional port, including one that carries a credential, is never valid                         | Computation | design, visible                     | model/system_configuration.md |
+| SPEC-CONFIG-010 | What Validate system configuration names for invalid system configuration never carries any setting's value                                                                    | Computation | PREETS-OPS-010 AC4; design, visible | model/system_configuration.md |
 
 ## System claims
 
