@@ -2,7 +2,7 @@ import { Button, Heading, Stack } from "@pathableai/react"
 
 import { Action, Batch, Filter, Undo } from "./mini-controls.tsx"
 import { arrivalKinds, busStarted, type Day, rideKinds, type Row, startRoute, stopFor, warnings } from "./mini-day.ts"
-import { hasEvent, lastEvent, participants, routes, timeLabel, transportStatus } from "./model.ts"
+import { hasEvent, lastEvent, timeLabel, transportStatus } from "./model.ts"
 import { Portrait, Status } from "./shared.tsx"
 
 export function Transportation(
@@ -14,6 +14,23 @@ export function Transportation(
   }
 ) {
   const { state } = day
+  const { people: participants, routes } = day.roster
+  if (!routes.length) {
+    return (
+      <Stack gap="md">
+        <Heading level={2}>No pickups scheduled</Heading>
+        <p>Everyone on this roster travels independently.</p>
+        <Button
+          onClick={() => {
+            day.open("Check-in")
+          }}
+          type="button"
+        >
+          Go to check-in
+        </Button>
+      </Stack>
+    )
+  }
   const riders = participants.filter((p) => p.routeId === route).sort((a, b) =>
     Number(b.name === focus) - Number(a.name === focus) || a.pickupMinute - b.pickupMinute
   )

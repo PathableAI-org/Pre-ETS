@@ -1,0 +1,37 @@
+main.sheet-import { max-width: 46rem; padding-block: 1.25rem; }
+.sheet-import :is(label, input, select) { margin: 0; width: 100%; max-width: 100%; min-width: 0; }
+.sheet-import :is(label, summary) { font-weight: 600; }
+.sheet-import summary { padding-block: .75rem; min-height: 0; }
+.sheet-import :is(ul, p) { margin-block: .25rem; }
+.sheet-import :is([role="alert"], [role="status"]):empty { display: none; }
+.sheet-import input[type="file"] { display: block; height: auto; margin-top: .5rem; padding: .5rem; border: 1px dashed #53748b; }
+.sheet-import input::file-selector-button { min-height: 2.75rem; margin-right: .75rem; cursor: pointer; }
+.sheet-current, .sheet-downloads, .sheet-errors, .sheet-suggestion {
+  padding: .875rem 1rem;
+  border-radius: .75rem;
+  background: var(--wash);
+}
+.sheet-current { display: flex; flex-wrap: wrap; align-items: center; gap: .625rem; font-size: .925rem; }
+.sheet-current > div:first-child { margin-right: auto; }
+.sheet-current button { width: auto; }
+.sheet-downloads .mini-actions { justify-content: start; }
+.sheet-errors, .sheet-suggestion { background: #fff2df; color: #623800; }
+.sheet-errors a { color: inherit; }
+.sheet-import [role="alert"]:not(:empty), .sheet-row .sheet-problem { color: #902513; }
+.sheet-fields { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .875rem; }
+.sheet-fields > div { min-width: 0; margin: 0; }
+.sheet-fields label { display: block; margin-bottom: .375rem; }
+.sheet-more, .sheet-row { border-bottom: 1px solid var(--rule); }
+.sheet-more[open], .sheet-row[open] { padding-bottom: 1rem; }
+.sheet-rows { max-height: 52vh; overflow: auto; padding: .375rem .75rem; border: 1px solid var(--rule); border-radius: .625rem; }
+.sheet-row small { margin-top: .25rem; font-weight: 400; }
+.sheet-row .sheet-source { color: #764506; }
+.sheet-row summary { scroll-margin: .5rem; }
+@media (max-width: 36rem) {
+  .sheet-fields { grid-template-columns: minmax(0, 1fr); }
+  .sheet-downloads .mini-actions button { flex-basis: 100%; }
+  .sheet-current { padding: .625rem; }
+  .sheet-current button { padding-inline: .625rem; font-size: .875rem; }
+  .sheet-import .mini-head button { width: auto; }
+  .sheet-rows { max-height: 60vh; }
+}

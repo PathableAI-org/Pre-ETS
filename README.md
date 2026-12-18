@@ -103,6 +103,56 @@ Use fictional information only. Attendance and notes live in tab memory.
 The demo models proposed staff workflows; timings are illustrative. Stop the
 server and start normally in a fresh shell to use session-backed pages.
 
+### CVR spreadsheet demo
+
+Use the pinned Node.js and pnpm versions from [Setup](#setup). From a clean
+checkout at the repository root, get the demo branch and install its dependencies:
+
+```sh
+git fetch origin
+git switch feat/cvr-spreadsheet-demo
+pnpm install --frozen-lockfile
+pnpm --filter @pathableai/pre-ets-frontend-services build
+```
+
+Start the local server in a fresh shell. No Redis, Keycloak, tenant setup or
+backend is required in demo-only mode.
+
+**Windows (PowerShell)**
+
+```powershell
+$env:PREETS_DEMO_ONLY = 'true'
+$env:OTEL_SDK_DISABLED = 'true'
+pnpm --filter @pathableai/pre-ets-frontend exec next dev --hostname 127.0.0.1 --port 3031
+```
+
+**macOS or Linux (bash or zsh)**
+
+```sh
+PREETS_DEMO_ONLY=true OTEL_SDK_DISABLED=true pnpm --filter @pathableai/pre-ets-frontend exec next dev --hostname 127.0.0.1 --port 3031
+```
+
+Open `http://127.0.0.1:3031/_test/cvr-spreadsheet` on the same computer.
+Check-in opens with 20 fictional participants. Try marking Nia Patel present,
+then open her history in Overview. To try a different roster:
+
+1. Select **Import roster**. Download an example and choose the downloaded
+   file, or use an Excel `.xlsx` workbook or UTF-8 `.csv` with just a `Name`
+   column. Use fictional data only, up to 1 MB and 200 people.
+2. Choose the worksheet and heading row if needed. Match a full name or first
+   and last names. IDs are optional; missing IDs receive temporary demo IDs.
+3. Select **Continue to schedule**. If schedules are incomplete, choose fictional
+   assignments or enter them manually. Expand a row to correct errors or edit
+   suggestions. Times are Eastern; demo work shifts last four hours.
+4. **Start new demo day** replaces the current roster and clears its attendance.
+   To keep the current day, cancel instead. For the six-person template, start
+   Blue Line, pick up Riley Park, drop them off, then confirm building arrival
+   and classroom attendance separately. Independent travelers skip pickup.
+
+The browser reads the file locally and never writes attendance back. Reload or
+reset to clear the imported day and restore the sample. Stop with Ctrl+C and
+use a fresh shell for normal development.
+
 ### Local external services
 
 Docker Compose provides Redis, Keycloak, and Postgres while the application
