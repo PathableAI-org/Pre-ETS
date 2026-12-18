@@ -1,18 +1,25 @@
+import type { SheetParticipant } from "./sheet-roster.ts"
+
 import {
   activeEvents,
+  classes,
   classKinds,
+  demoEndMinute,
   type DemoEvent,
   type DemoState,
   eventLabel,
   exceptions,
+  initialState,
   lastEvent,
   type Participant,
   participants,
   pickupKinds,
   record,
+  routes,
   shiftMinutes,
   timeLabel,
-  undo
+  undo,
+  worksites
 } from "./model.ts"
 
 const driver = "Terry · Driver"
@@ -43,7 +50,28 @@ const staff = {
 export interface Day {
   readonly apply: (change: (state: DemoState) => DemoState, message: string) => void
   readonly open: (view: View, person?: Participant) => void
+  readonly roster: Roster
   readonly state: DemoState
+}
+
+export interface Roster {
+  readonly classes: readonly string[]
+  readonly endMinute: number
+  readonly firstRoute: string
+  readonly initial: DemoState
+  readonly people: readonly Participant[]
+  readonly routes: readonly string[]
+  readonly worksites: readonly string[]
+}
+
+export const sampleRoster: Roster = {
+  classes,
+  endMinute: demoEndMinute,
+  firstRoute: routes[1],
+  initial: initialState,
+  people: participants,
+  routes,
+  worksites
 }
 export type Mark = keyof typeof staff
 export interface Row {
@@ -89,9 +117,46 @@ export function groupMark(
     }), state), `${eventLabel(kind)} · ${String(people.length)} recorded`)
 }
 
-export function lookup(query: string): readonly Participant[] {
+export function importedRoster(rows: readonly SheetParticipant[]): Roster {
+  // The shared demo uses numeric keys. Allocate them in ID order, not file order.
+  const codes = rows.map((person) => person.code.toUpperCase()).sort()
+  const people = rows.map((person) => ({
+    ...person,
+    id: codes.indexOf(person.code.toUpperCase()) + 1,
+    name: rows.some((other) => other !== person && other.name.toLowerCase() === person.name.toLowerCase())
+      ? `${person.name} · ${person.code}` :
+      person.name
+  }))
+  const routeNames = [...new Set(people.flatMap((p) => p.routeId ? [p.routeId] : []))]
+  const venues = (kind: Participant["destination"]) => [
+    ...new Set(people.filter((p) => p.destination === kind).map((p) => p.destinationName))
+  ]
+  const minute = Math.min(...people.map((p) => p.routeId ? p.pickupMinute : p.expectedMinute))
+  const last = Math.max(...people.map((p) => p.scheduledMinute + (p.destination === "work" ? shiftMinutes : 0)))
+  const events = people.map((person, index) => ({
+    detail: `${person.code} · ${
+      person.routeId ? `${person.routeId} pickup ${timeLabel(person.pickupMinute)}` : "Independent travel"
+    } → ${person.destinationName} at ${timeLabel(person.scheduledMinute)}`,
+    id: index + 1,
+    kind: "scheduled" as const,
+    minute,
+    participantId: person.id,
+    staff: "Jamie · Coordinator"
+  }))
+  return {
+    classes: venues("class"),
+    endMinute: Math.min(1439, last + 30),
+    firstRoute: routeNames[0] ?? "",
+    initial: { events, minute, nextId: events.length + 1 },
+    people,
+    routes: routeNames,
+    worksites: venues("work")
+  }
+}
+
+export function lookup(roster: Roster, query: string): readonly Participant[] {
   const term = query.trim().toLowerCase()
-  return participants.filter((person) => `${person.name} ${person.destinationName}`.toLowerCase().includes(term))
+  return roster.people.filter((person) => `${person.name} ${person.destinationName}`.toLowerCase().includes(term))
 }
 
 export function scheduleLabel(person: Participant): string {

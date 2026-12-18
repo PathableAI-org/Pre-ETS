@@ -14,7 +14,6 @@ import {
   workSteps
 } from "./mini-day.ts"
 import {
-  classes,
   classKinds,
   type DemoEvent,
   type DemoState,
@@ -23,12 +22,10 @@ import {
   lastEvent,
   type Participant,
   timeLabel,
-  transportStatus,
-  worksites
+  transportStatus
 } from "./model.ts"
 import { Portrait, Status } from "./shared.tsx"
 
-const groups = ["Everyone", "Building arrivals", "Independent", "Mobility", ...classes, ...worksites]
 const arrivalActions = {
   class: { kind: "building_arrived", label: "At building" },
   work: { kind: "worksite_arrived", label: "At worksite" }
@@ -48,8 +45,18 @@ interface ArrivalProps {
 export function CheckIn({ day, focus }: { readonly day: Day; readonly focus: string }) {
   const [group, setGroup] = useState("Everyone")
   const [query, setQuery] = useState(focus)
-  const matches = filters[group] ?? ((person: Participant) => person.destinationName === group)
-  const people = lookup(query).filter(matches)
+  const groups = [
+    "Everyone",
+    "Building arrivals",
+    "Independent",
+    "Mobility",
+    ...day.roster.classes,
+    ...day.roster.worksites
+  ]
+  const matches = Object.hasOwn(filters, group) ? filters[group] : undefined
+  const people = lookup(day.roster, query).filter((person) =>
+    matches ? matches(person) : person.destinationName === group
+  )
   return (
     <Stack gap="md">
       <div className="mini-head">
@@ -163,7 +170,7 @@ function GroupActions(
     )
     return <Batch day={day} kind="building_arrived" label="Verify arrivals" people={ready} place="CVR building" />
   }
-  if (!classes.some((name) => name === group)) return null
+  if (!day.roster.classes.includes(group)) return null
   const ready = expected.filter((p) => hasEvent(day.state, p.id, "building_arrived"))
   return (
     <>

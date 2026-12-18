@@ -9,7 +9,6 @@ import {
   eventLabel,
   hasEvent,
   lastEvent,
-  participants,
   timeLabel,
   transportStatus
 } from "./model.ts"
@@ -17,6 +16,7 @@ import { History, Portrait, Status } from "./shared.tsx"
 
 export function Overview({ day }: { readonly day: Day }) {
   const { state } = day
+  const participants = day.roster.people
   const [query, setQuery] = useState("")
   const [filter, setFilter] = useState("Scheduled")
   const groups = {
@@ -36,7 +36,7 @@ export function Overview({ day }: { readonly day: Day }) {
     people
   }))
   const current = options.find((item) => item.name === filter)
-  const visible = lookup(query).filter((p) => current?.people.includes(p))
+  const visible = lookup(day.roster, query).filter((p) => current?.people.includes(p))
   return (
     <Stack gap="md">
       <Heading level={2}>Today's attendance</Heading>
