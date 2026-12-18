@@ -18,15 +18,21 @@ ePHI may be accessed only by a person or program that meets all of the following
 - its identity is verified under the approved authentication assurance;
 - its user identification is individually traceable.
 
+The approved access-rights policy includes the owner-only ordinary access that
+[PREETS-ONSITE-005](../on-site-job-coaching/PREETS-ONSITE-005.md) defines. An operational need, such as support,
+supervision or an emergency, grants a coach, supervisor or support staff member no access beyond that policy; a software
+path that serves one needs its own approved scope and authorization. Access to the deployed infrastructure grants no
+access to ePHI through the application.
+
 ## Rationale
 
 HIPAA's access control standard requires allowing access to ePHI only to authorized people and programs, with unique user identification for identifying and tracking each user, and its person or entity authentication standard requires procedures that verify that whoever seeks access is the one claimed. This contract states the software outcomes the product chose to serve those standards. Under the product's assumption that its data is ePHI, a failure exposes or changes a participant's protected information for someone without the right to it, or leaves an auditor unable to tell which person accessed or changed a record.
 
+Each criterion is a product decision informed by those standards: it translates them into a software outcome and does not claim that the regulation prescribes it. Whether the standards bind a deployment as a direct regulatory duty depends on its covered-entity or business-associate role, which is assessed apart from this requirement.
+
 ## Sources
 
-- Source: [45 CFR 164.312(a)(1), (a)(2)(i), (d)](https://www.ecfr.gov/current/title-45/section-164.312). Reviewed 2026-10-09; applicability follows the shared HIPAA scope linked below.
-- Decision: Maintainer PHI-handling assumption supplied 2026-10-09.
-- Decision: Maintainer decision on 2026-12-12 makes authentication assurance its own undecided policy, the approved authentication assurance, apart from the approved access-rights policy.
+- [HIPAA Security Rule, 45 CFR 164.312(a)(1), (a)(2)(i) and (d): access control, unique user identification, and person or entity authentication](https://www.ecfr.gov/current/title-45/section-164.312)
 
 ## Acceptance criteria
 
@@ -44,16 +50,8 @@ The approved access-rights policy does not yet decide role grants, revocation pr
 
 The approved authentication assurance, the strength of identity verification that access requires, is not yet decided.
 
-## Related requirements
-
-- The approved access-rights policy includes the owner-only ordinary access that [PREETS-ONSITE-005](../on-site-job-coaching/PREETS-ONSITE-005.md) defines.
-
 ## Verification Plan
 
-Application/HTTP evidence demonstrates enforcement for authorized, unauthorized, cross-tenant, and revoked identities on direct reads and mutations. Identity and activity observations distinguish individual human users within one tenant. The approved access-rights policy and the approved authentication assurance bound the claim; software evidence does not establish operational authorization procedures.
+Application/HTTP evidence demonstrates enforcement for authorized, unauthorized, cross-tenant, and revoked identities on direct reads and mutations. Identity and activity observations distinguish individual human users within one tenant. The approved access-rights policy and the approved authentication assurance bound the claim; software evidence does not establish operational authorization procedures, the legal sufficiency of either policy, or HIPAA compliance.
 
-Unresolved verification conditions follow the Open questions and shared context.
-
-## Shared context
-
-The [HIPAA scope, regulatory basis, and software boundaries](../context/hipaa.md) qualify this contract.
+Unresolved verification conditions follow the Open questions.

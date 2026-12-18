@@ -20,16 +20,25 @@ authenticated access is lost, in all of the following:
 - exports;
 - transfers.
 
+Access loss and its recovery are as the [session requirements](../session/) define them. Protection of deployed
+storage, transport and their keys belongs to [PREETS-INFRA-003](../infrastructure/PREETS-INFRA-003.md), not to this
+requirement.
+
 ## Rationale
 
 Under the product's assumption that its data is ePHI, a participant's protected information can leak from the browser or from the application's own copies even when the infrastructure beneath is protected. A failure lets someone without the right to that information read it on a shared device after the user leaves, or in a cached, exported or transferred copy.
 
+HIPAA's encryption and decryption specification, under the access control standard, and its transmission security
+standard ask for this protection; encryption is addressable. An addressable specification, under 45 CFR 164.306(d), is implemented when an assessment finds it reasonable and
+appropriate; otherwise the reason is documented and an equivalent alternative is implemented when reasonable and
+appropriate. Addressable does not mean optional. Each criterion is a product decision informed by those standards: it translates them into a software outcome and
+does not claim that the regulation prescribes it. Whether the standards bind a deployment as a direct regulatory duty
+depends on its covered-entity or business-associate role, which is assessed apart from this requirement.
+
 ## Sources
 
-- Source: [45 CFR 164.312(a)(2)(iv), (e)](https://www.ecfr.gov/current/title-45/section-164.312). Reviewed 2026-10-09; applicability follows the shared HIPAA scope linked below.
-- Scope decision: Maintainer direction (2026-10-10) retains supporting software capabilities and separates infrastructure from application requirements.
-- Decision: Maintainer decision on 2026-12-12 removes displays from the data handling this requirement protects; no display criterion is added.
-- Decision: Maintainer decision on 2026-12-12 has the Rationale state the consequence to whoever relies on this requirement instead of its scope or history; the contract is unchanged.
+- [HIPAA Security Rule, 45 CFR 164.312(a)(2)(iv) and (e): encryption and decryption, and transmission security](https://www.ecfr.gov/current/title-45/section-164.312)
+- [HIPAA Security Rule, 45 CFR 164.306(d): required and addressable implementation specifications](https://www.ecfr.gov/current/title-45/section-164.306)
 
 ## Acceptance criteria
 
@@ -55,17 +64,8 @@ Under the product's assumption that its data is ePHI, a participant's protected 
 
 The approved application confidentiality safeguards are not yet decided. Permitted browser persistence, cache lifecycle, application key-access behavior, and handling of incomplete values after access loss. Approval of encryption/alternative treatment, key-custody staffing, and human device procedures remain deferred operational work.
 
-## Related requirements
-
-- [PREETS-INFRA-003](../infrastructure/PREETS-INFRA-003.md) owns infrastructure storage, transport, and key-access protection.
-- Accepted [session requirements](../session/) define access loss and recovery.
-
 ## Verification Plan
 
-Application/client and transport observations with synthetic protected data demonstrate the approved application confidentiality safeguards for browser caches/storage, supported exports, transfers, and application key access, including access loss, connectivity recovery, and subsequent shared-device use. Denied identities cannot access protected application contents or keys. Cache lifecycle and access-loss policies bound the claim; this evidence does not establish backup or platform key-management safeguards.
+Application/client and transport observations with synthetic protected data demonstrate the approved application confidentiality safeguards for browser caches/storage, supported exports, transfers, and application key access, including access loss, connectivity recovery, and subsequent shared-device use. Denied identities cannot access protected application contents or keys. Cache lifecycle and access-loss policies bound the claim; this evidence does not establish backup or platform key-management safeguards, or HIPAA compliance.
 
-Unresolved verification conditions follow the Open questions and shared context.
-
-## Shared context
-
-The [HIPAA scope, regulatory basis, and software boundaries](../context/hipaa.md) qualify this contract.
+Unresolved verification conditions follow the Open questions.

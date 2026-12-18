@@ -42,9 +42,11 @@ What the system emits is all of the following:
 
 The rule holds in every environment the system runs in, including local development and the local verification mode. It
 holds whatever produced the signal, including framework and library instrumentation. The values listed here are excluded
-even where they are also PHI. Other PHI and free text in these outputs are governed by PREETS-HIPAA-003. The audit,
-access and activity records that PREETS-HIPAA-002, PREETS-HIPAA-004 and PREETS-HIPAA-008 require may carry the identity
-claims of their actor and their target and the client's network address; every other listed value stays excluded from
+even where they are also PHI. Other PHI and free text in these outputs are governed by
+[PREETS-HIPAA-003](PREETS-HIPAA-003.md). The audit, access and activity records that
+[PREETS-HIPAA-002](PREETS-HIPAA-002.md), [PREETS-HIPAA-004](PREETS-HIPAA-004.md) and
+[PREETS-HIPAA-008](PREETS-HIPAA-008.md) require may carry the identity claims of their actor and their target and the
+client's network address; every other listed value stays excluded from
 them. The test runner's own output in an automated test run, such as assertion messages and test code output, is not
 what the system emits. The output and exported telemetry of the system's processes and pipelines that a test run starts
 stay covered, as does the local verification mode.
@@ -61,30 +63,6 @@ The rule holds in every environment and for every producer of a signal. Output f
 verification mode is read by developers and agents and copied into issues, pull requests and other shared records. A
 value emitted there, or by instrumentation the team did not write, reaches those records as surely as it reaches a
 deployed environment's telemetry.
-
-## Sources
-
-- Decision: Maintainer decisions on 2026-12-13, made while grilling the parent spec
-  [#742](https://github.com/PathableAI-org/Pre-ETS/issues/742). They set the values, the outputs, every environment
-  including local development and the local verification mode, every producer of a signal including framework and
-  library instrumentation, the Security classification, and that this requirement extends PREETS-HIPAA-003 and
-  PREETS-OPS-008 and restates neither.
-- Decision: Maintainer decisions on 2026-12-14, made while drafting this requirement and in answer to five rounds of its
-  requirements review, settle this Verification Plan and the following, which replace any narrower reading of the
-  2026-12-13 decisions. The listed values are excluded even where they are also PHI. Identity claims are those of any
-  person, whether or not their sign-in succeeded. Host and process attributes are those of any machine or process that
-  runs the system, server or browser; they include network addresses (IP addresses and ports, an IP address even when it
-  is the request host), the browser's user agent and platform, and container, pod, cloud-resource and service-instance
-  identifiers; they exclude the host names of the services the server calls, a request host that is a name with its
-  port, and an opaque identifier generated only for telemetry; and the list is exhaustive. The query string of any
-  request the system receives or makes is excluded, as is any part, encoding or digest of a listed value. The audit,
-  access and activity records of PREETS-HIPAA-002, PREETS-HIPAA-004 and PREETS-HIPAA-008 may carry the identity claims
-  of their actor and target and the client's network address, and no other listed value. The test runner's own output in
-  an automated test run is not what the system emits, but the output and exported telemetry of the system's processes
-  and pipelines that a test run starts are. A session identifier is the value a browser presents to name its session; an
-  opaque per-session identifier generated only for telemetry is not one. Local development stays in scope for the reason
-  the Rationale gives.
-- Parent spec: [#742](https://github.com/PathableAI-org/Pre-ETS/issues/742), where the 2026-12-13 decisions were made.
 
 ## Acceptance criteria
 
@@ -118,21 +96,8 @@ covers local development only where local development shares the local verificat
 ## Open questions
 
 - "Local verification mode", "local development", "identity claims", "application log output" and "audit, access and
-  activity records" have no glossary entry yet. The parent spec leaves glossary terms to another spec in its milestone.
+  activity records" have no glossary entry yet.
 - Which part of a listed value counts as "any part": any fragment, or only one from which the value, or the person,
   session or machine it belongs to, can be recovered or matched. The maintainer's wording sets no limit.
 - Whether container-platform and cloud names, such as namespace, deployment, node and container names, a cloud account,
   region or availability zone, count as host identifiers under the exhaustive list.
-
-## Related requirements
-
-- [PREETS-HIPAA-003](PREETS-HIPAA-003.md) governs other PHI and free text in the same outputs; this requirement does not
-  restate it.
-- [PREETS-HIPAA-002](PREETS-HIPAA-002.md), [PREETS-HIPAA-004](PREETS-HIPAA-004.md) and
-  [PREETS-HIPAA-008](PREETS-HIPAA-008.md) govern the audit, access and activity records, which may carry the identity
-  claims of their actor and target and the client's network address.
-- [PREETS-OPS-008](../../operations/diagnosis/PREETS-OPS-008.md), an operations expectation, keeps session and sign-in
-  values out of its diagnostic records; this requirement extends that to every emitted output and does not restate it.
-- [PREETS-OPS-002](../../operations/diagnosis/PREETS-OPS-002.md) and
-  [PREETS-OPS-010](../../operations/diagnosis/PREETS-OPS-010.md), operations expectations, each keep some of these
-  values out of their own diagnostics; this requirement does not restate them.
