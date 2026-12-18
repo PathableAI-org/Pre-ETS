@@ -29,9 +29,7 @@ out or the session expired, anyone holding what that session carried could read 
 without the right to them.
 
 AC4 states when an ended session stops counting as the authenticated, authorized person or program that
-[PREETS-HIPAA-002](../security/PREETS-HIPAA-002.md) requires before anyone reads or changes ePHI: a request on behalf
-of an ended session fails the authentication PREETS-HIPAA-002 AC1 requires, even when it also presents a valid
-session's identifier. AC4 also denies the owner of an on-site record, which
+[PREETS-HIPAA-002](../security/PREETS-HIPAA-002.md) requires before anyone reads or changes ePHI. AC4 also denies the owner of an on-site record, which
 [PREETS-ONSITE-005](../on-site-job-coaching/PREETS-ONSITE-005.md) limits to its owner, once the owner's session has
 ended. [PREETS-SESSION-008](PREETS-SESSION-008.md) AC4, [PREETS-SESSION-010](PREETS-SESSION-010.md) AC5 and AC6, and
 [PREETS-SESSION-006](PREETS-SESSION-006.md) AC6 deny protected access once a session has expired, been logged out or
@@ -108,11 +106,9 @@ and makes none of the requested changes to PHI for, a request on behalf of an en
 or body is established for the denied request. This evidence is durable; its consumer is every later change to how
 the backend admits requests or how a session ends.
 
-Where this requirement's evidence involves sign-in, application evidence must establish real OIDC redirects, callbacks,
-session creation, tenant binding, and recovery. Controlled authentication seams may support other outcomes only with
-independently established authentication behavior and documented assumptions. Fabricated store records do not establish
-login. Browser observations are needed for user experience; finite application observations do not establish every
-environment. Redis, browser messaging APIs, framework files, component reuse, and local Keycloak are context rather than
-required technologies, and implementation mechanisms and CI scheduling are outside this requirement.
+Application evidence must establish real OIDC redirects, callbacks, session creation, tenant binding, and recovery.
+Controlled authentication seams may support other outcomes only with independently established authentication behavior
+and documented assumptions. Fabricated store records do not establish login. Browser observations are needed for user
+experience; finite application observations do not establish every environment.
 
 Unresolved verification conditions follow the Open questions above.

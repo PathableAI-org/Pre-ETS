@@ -71,6 +71,15 @@ the signed-out page wherever the tab has no page's session:
 A logout must never tell the person that they are signed out while the browser carries a valid session of the
 logout's tenant.
 
+[PREETS-SESSION-001](PREETS-SESSION-001.md) AC2 designates logout and the signed-out page public.
+[PREETS-SESSION-007](PREETS-SESSION-007.md) sets what recovery content says after a denied Server Action.
+[PREETS-SESSION-010](PREETS-SESSION-010.md) bounds when each tab ends its view after a logout or expiration, and its
+AC5 sets which tabs a logout logs out. [PREETS-SESSION-011](PREETS-SESSION-011.md) sets the pre-expiration warning,
+which does not open over the logout-incomplete notice. [PREETS-SESSION-012](PREETS-SESSION-012.md) sets what the
+expired state does.
+
+This requirement keeps server-authoritative expiration without defining connection-loss behavior.
+
 ## Rationale
 
 A person decides what to do next from what the page tells them. A page that says a session expired after the person
@@ -85,13 +94,6 @@ logout-incomplete notice tells the person that the logout did not take effect, s
 that is still signed in. A tab that has not yet ended its view of an expired session when a later logout or sign-in in the same
 browser happens may learn of that event first; the signed-out notice it may then show conceals the page as the expired
 state does, and says neither that the session expired nor that the person is signed out.
-
-[PREETS-SESSION-001](PREETS-SESSION-001.md) AC2 designates logout and the signed-out page public.
-[PREETS-SESSION-007](PREETS-SESSION-007.md) sets what recovery content says after a denied Server Action.
-[PREETS-SESSION-010](PREETS-SESSION-010.md) bounds when each tab ends its view after a logout or expiration, and its
-AC5 sets which tabs a logout logs out. [PREETS-SESSION-011](PREETS-SESSION-011.md) sets the pre-expiration warning,
-which does not open over the logout-incomplete notice. [PREETS-SESSION-012](PREETS-SESSION-012.md) sets what the
-expired state does.
 
 ## Acceptance criteria
 
@@ -241,17 +243,21 @@ the browser carries a valid session of its tenant, after a new sign-in replaced 
 session expired and the person signed in again, shows the view AC1 sets, or the signed-out notice where AC1's exception
 after an expiry allows it.
 
-Where this requirement's evidence involves sign-in, application evidence must establish real OIDC redirects, callbacks,
-session creation, tenant binding, and recovery. Controlled authentication seams may support other outcomes only with
-independently established authentication behavior and documented assumptions. Fabricated store records do not establish
-login. Browser observations are needed for user experience; finite application observations do not establish every
-environment. Redis, browser messaging APIs, framework files, component reuse, and local Keycloak are context rather than
-required technologies, and implementation mechanisms and CI scheduling are outside this requirement.
+Application evidence must establish real OIDC redirects, callbacks, session creation, tenant binding, and recovery.
+Controlled authentication seams may support other outcomes only with independently established authentication behavior
+and documented assumptions. Fabricated store records do not establish login. Browser observations are needed for user
+experience; finite application observations do not establish every environment.
 
 Unresolved verification conditions follow the Open questions
 below.
 
 ## Open questions
+
+Connection-loss behavior, the behavior while the server is unreachable, is undecided and belongs to a future session
+requirement, not yet written. Connection-loss behavior includes the warning, expiration at a local deadline or on
+resume, concealment of protected content, an offline browser-expiration policy and disabling input outside
+server-dependent data-input forms. [PREETS-ONSITE-009](../data-input/PREETS-ONSITE-009.md) covers heartbeat connectivity
+and disabled inputs for server-dependent data-input forms.
 
 How soon a running tab must end its view after a new session established for the same browser ended its page's
 session, or after its session's record was removed or became unrecognized state, is undecided. PREETS-SESSION-010

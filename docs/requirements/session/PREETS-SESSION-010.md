@@ -26,6 +26,8 @@ A tab must confirm the session with the server when it resumes.
 
 A tab resumes when it becomes visible, is unfrozen, or is restored from the back/forward cache.
 
+This requirement keeps server-authoritative expiration without defining connection-loss behavior.
+
 ## Rationale
 
 Reading a roster in one tab must remain compatible with working in a participant tab.
@@ -62,20 +64,17 @@ Reading a roster in one tab must remain compatible with working in a participant
 
 ## Open questions
 
-Connection-loss behavior, the behavior while the server is unreachable, is undecided and belongs to a future
-session requirement, not yet written. Connection-loss behavior includes the warning, expiration at a local deadline
-or on resume, concealment of protected content, an offline browser-expiration policy and disabling input outside
-server-dependent data-input forms. This requirement keeps server-authoritative expiration without defining
-connection-loss behavior. [PREETS-ONSITE-009](../data-input/PREETS-ONSITE-009.md) covers heartbeat connectivity and
-disabled inputs for server-dependent data-input forms.
+Connection-loss behavior, the behavior while the server is unreachable, is undecided and belongs to a future session
+requirement, not yet written. Connection-loss behavior includes the warning, expiration at a local deadline or on
+resume, concealment of protected content, an offline browser-expiration policy and disabling input outside
+server-dependent data-input forms. [PREETS-ONSITE-009](../data-input/PREETS-ONSITE-009.md) covers heartbeat connectivity
+and disabled inputs for server-dependent data-input forms.
 
 ## Verification Plan
 
 Multi-tab browser/BDD and application HTTP evidence must establish a common session and idle state, new-tab joining, cross-tab activity renewal, synchronized warning/expiration, and logout denial across all sharing tabs, and that a logout that ends nothing, as PREETS-SESSION-014 AC7 sets, makes no other sharing tab end its view outside PREETS-SESSION-014 AC1. Separate tenant and browser-context evidence must establish isolation for activity, continuation, warning, expiration, and logout. Adapter evidence alone does not establish browser synchronization. With controllable time, browser evidence must establish the synchronization bound for renewed deadlines, logout and expiration, that no tab presents expiration while the server session remains valid, that an inactive tab past its former deadline stays usable after renewal in another tab, and resume behavior for tabs suspended across renewal, logout, and expiration. A tab resumed past its locally known deadline must still be shown to conceal at once, except a tab that, before its server confirmation answers, applies cross-tab renewal messages queued while it was suspended: for that tab, concealment before confirmation is best effort under AC9, not a required observation, and evidence must instead establish that it confirms with the server and that, when the session has ended, it ends its view as PREETS-SESSION-014 sets within the synchronization bound of resuming and obtains no new protected information. Suspension simulated by withholding cross-tab messages cannot produce that queued-message case and does not show how a browser delivers messages queued while a tab was frozen; it needs browser evidence in which a tab of the same browser is frozen through its real lifecycle, and how to produce it reliably is an unresolved verification question. Pixels painted before page scripts run on resume are a recorded limitation.
 
-Where this requirement's evidence involves sign-in, application evidence must establish real OIDC redirects, callbacks,
-session creation, tenant binding, and recovery. Controlled authentication seams may support other outcomes only with
-independently established authentication behavior and documented assumptions. Fabricated store records do not establish
-login. Browser observations are needed for user experience; finite application observations do not establish every
-environment. Redis, browser messaging APIs, framework files, component reuse, and local Keycloak are context rather than
-required technologies, and implementation mechanisms and CI scheduling are outside this requirement.
+Application evidence must establish real OIDC redirects, callbacks, session creation, tenant binding, and recovery.
+Controlled authentication seams may support other outcomes only with independently established authentication behavior
+and documented assumptions. Fabricated store records do not establish login. Browser observations are needed for user
+experience; finite application observations do not establish every environment.

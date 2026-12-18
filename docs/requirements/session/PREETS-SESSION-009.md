@@ -29,6 +29,8 @@ This contract does not define heartbeat monitoring, connection-loss input handli
 policy. [PREETS-ONSITE-009](../data-input/PREETS-ONSITE-009.md) holds heartbeat monitoring and disabling form inputs
 during detected connectivity failure for server-dependent data-input forms.
 
+This requirement keeps server-authoritative expiration without defining connection-loss behavior.
+
 ## Rationale
 
 Activity should reflect use of the application rather than incidental events.
@@ -57,12 +59,11 @@ period may begin up to one activity communication window after the user's last i
 
 ## Open questions
 
-Connection-loss behavior, the behavior while the server is unreachable, is undecided and belongs to a future
-session requirement, not yet written. Connection-loss behavior includes the warning, expiration at a local deadline
-or on resume, concealment of protected content, an offline browser-expiration policy and disabling input outside
-server-dependent data-input forms. This requirement keeps server-authoritative expiration without defining
-connection-loss behavior. [PREETS-ONSITE-009](../data-input/PREETS-ONSITE-009.md) covers heartbeat connectivity and
-disabled inputs for server-dependent data-input forms.
+Connection-loss behavior, the behavior while the server is unreachable, is undecided and belongs to a future session
+requirement, not yet written. Connection-loss behavior includes the warning, expiration at a local deadline or on
+resume, concealment of protected content, an offline browser-expiration policy and disabling input outside
+server-dependent data-input forms. [PREETS-ONSITE-009](../data-input/PREETS-ONSITE-009.md) covers heartbeat connectivity
+and disabled inputs for server-dependent data-input forms.
 
 ## Verification Plan
 
@@ -76,12 +77,10 @@ interaction within an open window, including interaction after its first renewal
 coalesced interaction renews no later than one activity communication window after it occurs; and that Continue and
 logout reach the server at once, never coalesced. Merely observing a browser event or network call is insufficient.
 
-Where this requirement's evidence involves sign-in, application evidence must establish real OIDC redirects, callbacks,
-session creation, tenant binding, and recovery. Controlled authentication seams may support other outcomes only with
-independently established authentication behavior and documented assumptions. Fabricated store records do not establish
-login. Browser observations are needed for user experience; finite application observations do not establish every
-environment. Redis, browser messaging APIs, framework files, component reuse, and local Keycloak are context rather than
-required technologies, and implementation mechanisms and CI scheduling are outside this requirement.
+Application evidence must establish real OIDC redirects, callbacks, session creation, tenant binding, and recovery.
+Controlled authentication seams may support other outcomes only with independently established authentication behavior
+and documented assumptions. Fabricated store records do not establish login. Browser observations are needed for user
+experience; finite application observations do not establish every environment.
 
 Connectivity-loss input and heartbeat evidence
 belong to PREETS-ONSITE-009 where it applies and are not claimed by this contract. Unresolved verification conditions follow the Open questions above.

@@ -18,6 +18,8 @@ lifetime is outside this contract.
 - The maximum idle timeout must be 30 minutes.
 - The default idle timeout must be 30 minutes.
 
+This requirement keeps server-authoritative expiration without defining connection-loss behavior.
+
 ## Rationale
 
 A browser cannot grant access after the authoritative deadline.
@@ -43,12 +45,11 @@ configuration changes rarely, so the temporary difference between sessions is ac
 
 ## Open questions
 
-Connection-loss behavior, the behavior while the server is unreachable, is undecided and belongs to a future
-session requirement, not yet written. Connection-loss behavior includes the warning, expiration at a local deadline
-or on resume, concealment of protected content, an offline browser-expiration policy and disabling input outside
-server-dependent data-input forms. This requirement keeps server-authoritative expiration without defining
-connection-loss behavior. [PREETS-ONSITE-009](../data-input/PREETS-ONSITE-009.md) covers heartbeat connectivity and
-disabled inputs for server-dependent data-input forms.
+Connection-loss behavior, the behavior while the server is unreachable, is undecided and belongs to a future session
+requirement, not yet written. Connection-loss behavior includes the warning, expiration at a local deadline or on
+resume, concealment of protected content, an offline browser-expiration policy and disabling input outside
+server-dependent data-input forms. [PREETS-ONSITE-009](../data-input/PREETS-ONSITE-009.md) covers heartbeat connectivity
+and disabled inputs for server-dependent data-input forms.
 
 ## Verification Plan
 
@@ -61,9 +62,7 @@ and establish that a later configuration increase cannot revive a session alread
 authoritative deadline. Temporary policy differences during this gradual propagation are accepted, not a
 claim of simultaneous configuration rollout.
 
-Where this requirement's evidence involves sign-in, application evidence must establish real OIDC redirects, callbacks,
-session creation, tenant binding, and recovery. Controlled authentication seams may support other outcomes only with
-independently established authentication behavior and documented assumptions. Fabricated store records do not establish
-login. Browser observations are needed for user experience; finite application observations do not establish every
-environment. Redis, browser messaging APIs, framework files, component reuse, and local Keycloak are context rather than
-required technologies, and implementation mechanisms and CI scheduling are outside this requirement.
+Application evidence must establish real OIDC redirects, callbacks, session creation, tenant binding, and recovery.
+Controlled authentication seams may support other outcomes only with independently established authentication behavior
+and documented assumptions. Fabricated store records do not establish login. Browser observations are needed for user
+experience; finite application observations do not establish every environment.
