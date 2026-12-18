@@ -351,7 +351,7 @@ prose), and allows the exact form. It also allows, with no prompt, a read of tha
 `gh api repos/PathableAI-org/Pre-ETS/pulls/<number>/merge-async/<request id>`, where the id is the request's UUID
 and the only other argument is at most one single-quoted `--jq` or `-q` filter of field paths such as `.status` or
 `.status // .state`, when that read is the whole command. It asks about a read inside a compound command, such as a
-polling loop, like any other merge-async command, so a session polls with single reads. Prose that only mentions `merge-async`, such
+polling loop, like any other merge-async command. Prose that only mentions `merge-async`, such
 as a pull request body written through a heredoc, gets no prompt. It prompts before other merges (`gh pr merge`, the direct
 merge endpoint), unstacking, remote branch deletion, and edits to check
 configuration and to the settings file. Routine
