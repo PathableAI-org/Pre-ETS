@@ -43,12 +43,12 @@ conflict.
 Seed the design tree from the `pathable-engineering` `to-milestone` skill's description template, in this order:
 
 1. **Goal** first: what the milestone gives. Everything else depends on it. A goal that needs new product behavior
-   becomes a requirement issue, not an epic.
+   becomes a requirement issue, not a spec.
 2. **Outcomes**: what a consumer or contributor can do once the milestone is done.
-3. **Guarantees**: testable statements every epic in the milestone must keep true.
+3. **Guarantees**: testable statements every spec in the milestone must keep true.
 4. **Completion boundary**: what must be true for the milestone to be done, and what may follow later.
 5. **Out of scope**: adjacent work and undecided policy left out.
-6. **Draft epics** and their blocked-by order.
+6. **Draft specs** and their blocked-by order.
 
 ### Operations expectation
 
@@ -74,8 +74,8 @@ The **Verification Plan** follows from the earlier answers; confirm it last.
 - Delivery:
   1. If the delivery needs new or changed behavior that no accepted requirement covers, run `requirements-author` to
      propose it in a requirements pull request. Delivery scope waits until that pull request merges.
-  2. Then run `/pathable-engineering:to-epic` to draft the epic.
-  3. When the epic needs more than one pull request, run `/pathable-engineering:to-tickets`.
+  2. Then run `/pathable-engineering:to-epic` to draft the spec issue.
+  3. When the spec needs more than one pull request, run `/pathable-engineering:to-tickets`.
 - Milestone: run `/pathable-engineering:to-milestone`, then `/pathable-engineering:epic-milestone`.
 - Operations expectation: run the `formal-specs` plugin's `write-operations-expectation` skill to propose it in its own
   pull request. When it serves a requirement that is not yet accepted, it waits until that requirement's pull request
@@ -100,7 +100,7 @@ What Pre-ETS adds to the shared issue rules of `to-epic`, `to-tickets`, `to-mile
 
 ## Vocabulary
 
-- An "epic" is the plugin's GitHub issue; a "formal spec" is a literate Alloy or Quint spec under `docs/spec/`,
+- A "spec issue" is the plugin's epic, the GitHub issue `to-epic` writes from its epic template; a "formal spec" is a literate Alloy or Quint spec under `docs/spec/`,
   see [Specs](#specs).
 - The requirement area tokens (`TENANT`, `SESSION`, `SECURITY`, `HIPAA`, `INFRA`, `ONSITE`, and any other token
   already allocated) and the wording of accepted requirements under `docs/requirements/`, including the shared scope,

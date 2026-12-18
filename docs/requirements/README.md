@@ -206,7 +206,9 @@ a clear contract.
 Existing contracts have been migrated to ID-named files. Shared context files are no longer part of the requirement
 format: a requirement states its whole contract itself and links no context file. The files still in `context/` are
 not requirements; they await being folded into the requirements that rely on them. Exclude them alongside templates
-and governance documents from active-contract discovery.
+and governance documents from active-contract discovery. An active requirement that still has a Related
+requirements or Shared context section keeps it until the issue for its area moves what it holds into the
+requirement; a review allows for it as part of this transition.
 New operational observability obligations were deliberately excluded from this migration by maintainer direction. The Observability sections it kept have since been removed, and the operator obligations
 they held moved into operations expectations, as [Operator needs](#operator-needs) describes.
 

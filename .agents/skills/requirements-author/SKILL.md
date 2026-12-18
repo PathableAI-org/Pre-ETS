@@ -7,8 +7,8 @@ description: Interactively create or update durable Pre-ETS behavioral requireme
 
 Read the [requirements guide](../../../docs/requirements/README.md) and
 [requirement template](../../../docs/requirements/templates/area.md). The guide owns format, Git/PR authority,
-ID continuity, confidentiality, operator needs, verification, and evidence ownership. Apply its public-source
-attribution safeguards to prose, examples, filenames, quotations, link labels, and URLs.
+ID continuity, operator needs, verification, and evidence ownership. Apply the confidentiality rule its
+[Public-source attribution](../../../docs/requirements/README.md#public-source-attribution) section points to.
 
 ## Develop the contract
 
