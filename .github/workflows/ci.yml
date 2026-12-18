@@ -36,8 +36,8 @@ jobs:
       fallow: ${{ steps.set.outputs.fallow }}
       spec: ${{ steps.set.outputs.spec }}
     steps:
-      # A merge group has no pull request files API, so the filter diffs the group's base and head commits in git. Full
-      # history holds both, so the filter never fetches and the checkout keeps no credentials.
+      # A merge group has no pull request files API, so the filter diffs the group's head against its base branch in
+      # git. Full history holds both, so the filter never fetches and the checkout keeps no credentials.
       - name: Check out repository for merge group path changes
         if: github.event_name == 'merge_group'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -49,6 +49,9 @@ jobs:
         id: filter
         uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         with:
+          # A merge group's `base_sha` is the head of the entry ahead of it, which may not have passed yet. Diffing from
+          # the base branch covers every entry ahead, so a skip never depends on the queue's grouping strategy.
+          base: ${{ github.event.merge_group.base_ref }}
           filters: |
             format:
               - '*'
@@ -103,8 +106,8 @@ jobs:
               - '.github/actions/setup-node-pnpm/**'
       - name: Set path filter outputs
         id: set
-        # A merge group skips only the spec check when its spec inputs are unchanged: that check's result then equals
-        # the one on its base. Every other job runs on every merge group.
+        # A merge group skips only the spec check, when it changes no path in the `spec` filter since its base branch.
+        # Every other job runs on every merge group.
         run: |
           if [ "${{ github.event_name }}" = "merge_group" ]; then
             echo "format=true" >> "$GITHUB_OUTPUT"

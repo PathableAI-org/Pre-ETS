@@ -525,8 +525,9 @@ On pull requests, the jobs detect changed paths with `dorny/paths-filter` and sk
 install/work when those paths are irrelevant. `CI / Quality`, `CI / Build` and `CI / Fallow`
 still run and report success when their work is skipped. `CI / Spec` is skipped as a whole job
 when its paths did not change. `CI result` counts both as passing and is the one required
-status check. Merge groups, pushes to `main`
-and `workflow_dispatch` always run the full work.
+status check. Merge groups skip `CI / Spec` the same way, comparing the merge group's head with
+its base branch, and run the full work of every other job. Pushes to `main` and `workflow_dispatch`
+always run the full work.
 
 **CI / BDD** installs Chromium, builds the frontend, and executes
 `pnpm exec cucumber-js --config cucumber.mjs` followed by `pnpm test:bdd:smoke`. After a
