@@ -11,6 +11,8 @@ classifications:
 A sign-in must authenticate the user through the OIDC identity provider configured for the resolved tenant. The
 application must not provide its own username/password sign-in experience.
 
+Connection-loss behavior is outside this contract.
+
 ## Rationale
 
 The tenant identity provider owns authentication mechanisms.
@@ -25,7 +27,11 @@ The tenant identity provider owns authentication mechanisms.
 
 ## Open questions
 
-None.
+Connection-loss behavior, the behavior while the server is unreachable, is undecided and belongs to a future session
+requirement, not yet written. Connection-loss behavior includes the warning, expiration at a local deadline or on
+resume, concealment of protected content, an offline browser-expiration policy and disabling input outside
+server-dependent data-input forms. [PREETS-ONSITE-009](../data-input/PREETS-ONSITE-009.md) covers heartbeat connectivity
+and disabled inputs for server-dependent data-input forms.
 
 ## Verification Plan
 
@@ -33,7 +39,7 @@ OIDC contract/integration checks establish tenant-specific initiation, callback 
 
 Microsoft integration is a first-class scenario alongside the current local Compose Keycloak environment.
 Apply the same behavioral expectations to each integration, including fresh-authentication evidence under
-PREETS-SESSION-013. A real Microsoft execution and any relevant broker-chain behavior must be assessed before claiming support.
+PREETS-SESSION-013.
 Provider-specific configuration/fixtures do not change the common application contract.
 
 Application evidence must establish real OIDC redirects, callbacks, session creation, tenant binding, and recovery.

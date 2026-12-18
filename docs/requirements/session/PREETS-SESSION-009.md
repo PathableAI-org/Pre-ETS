@@ -25,11 +25,8 @@ must reach the server at once.
 
 - The activity communication window must be 60 seconds.
 
-This contract does not define heartbeat monitoring, connection-loss input handling, or an offline browser-expiration
-policy. [PREETS-ONSITE-009](../data-input/PREETS-ONSITE-009.md) holds heartbeat monitoring and disabling form inputs
+This contract does not define heartbeat monitoring. Connection-loss behavior is outside this contract. [PREETS-ONSITE-009](../data-input/PREETS-ONSITE-009.md) holds heartbeat monitoring and disabling form inputs
 during detected connectivity failure for server-dependent data-input forms.
-
-This requirement keeps server-authoritative expiration without defining connection-loss behavior.
 
 ## Rationale
 
@@ -81,6 +78,13 @@ Application evidence must establish real OIDC redirects, callbacks, session crea
 Controlled authentication seams may support other outcomes only with independently established authentication behavior
 and documented assumptions. Fabricated store records do not establish login. Browser observations are needed for user
 experience; finite application observations do not establish every environment.
+
+Compatibility evidence is provider-neutral, against the repository's Compose Keycloak service and its tracked realm,
+which are the current development and test environment. Passing local Keycloak scenarios does not establish Microsoft
+behavior or universal OIDC-provider compatibility. Microsoft compatibility is not claimed without a real Microsoft
+execution; this limitation is accepted by maintainer decision until a real client is available for discovery of the
+Microsoft product, tenant and any broker topology. A broker chain needs its own freshness evidence before compatibility
+is claimed.
 
 Connectivity-loss input and heartbeat evidence
 belong to PREETS-ONSITE-009 where it applies and are not claimed by this contract. Unresolved verification conditions follow the Open questions above.

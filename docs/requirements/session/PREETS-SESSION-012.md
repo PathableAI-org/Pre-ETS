@@ -24,7 +24,7 @@ Every running sharing tab must conceal protected content within the synchronizat
 that PREETS-SESSION-010 defines, if the server is reachable. A tab must not enter the expired state before the server
 session ends.
 
-This requirement keeps server-authoritative expiration without defining connection-loss behavior.
+Connection-loss behavior is outside this contract.
 
 ## Rationale
 
@@ -86,5 +86,12 @@ Application evidence must establish real OIDC redirects, callbacks, session crea
 Controlled authentication seams may support other outcomes only with independently established authentication behavior
 and documented assumptions. Fabricated store records do not establish login. Browser observations are needed for user
 experience; finite application observations do not establish every environment.
+
+Compatibility evidence is provider-neutral, against the repository's Compose Keycloak service and its tracked realm,
+which are the current development and test environment. Passing local Keycloak scenarios does not establish Microsoft
+behavior or universal OIDC-provider compatibility. Microsoft compatibility is not claimed without a real Microsoft
+execution; this limitation is accepted by maintainer decision until a real client is available for discovery of the
+Microsoft product, tenant and any broker topology. A broker chain needs its own freshness evidence before compatibility
+is claimed.
 
 Unresolved verification conditions follow the Open questions above.

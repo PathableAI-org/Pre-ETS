@@ -19,6 +19,8 @@ following:
 
 A tab opened while a valid session exists must join that session under PREETS-SESSION-010.
 
+Connection-loss behavior is outside this contract.
+
 ## Rationale
 
 First access should not require finding a separate sign-in control.
@@ -38,7 +40,11 @@ First access should not require finding a separate sign-in control.
 
 ## Open questions
 
-None.
+Connection-loss behavior, the behavior while the server is unreachable, is undecided and belongs to a future session
+requirement, not yet written. Connection-loss behavior includes the warning, expiration at a local deadline or on
+resume, concealment of protected content, an offline browser-expiration policy and disabling input outside
+server-dependent data-input forms. [PREETS-ONSITE-009](../data-input/PREETS-ONSITE-009.md) covers heartbeat connectivity
+and disabled inputs for server-dependent data-input forms.
 
 ## Verification Plan
 

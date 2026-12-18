@@ -42,6 +42,8 @@ session store can answer again.
 Other requirements define the session contents needed by their behavior; this contract does not define a
 general-purpose application-value representation or capacity policy.
 
+Connection-loss behavior is outside this contract.
+
 ## Rationale
 
 Session correctness must survive request routing between instances. A deployment of the next release, or a rollback
@@ -80,6 +82,12 @@ was lost can never be used, because no browser holds its identifier, and it expi
    offers a Login action, and the release leaves that state as it found it.
 
 ## Open questions
+
+Connection-loss behavior, the behavior while the server is unreachable, is undecided and belongs to a future session
+requirement, not yet written. Connection-loss behavior includes the warning, expiration at a local deadline or on
+resume, concealment of protected content, an offline browser-expiration policy and disabling input outside
+server-dependent data-input forms. [PREETS-ONSITE-009](../data-input/PREETS-ONSITE-009.md) covers heartbeat connectivity
+and disabled inputs for server-dependent data-input forms.
 
 - The boundary between a reply that is not a store answer at all (AC4 and AC5) and a record in a form the release does
   not accept (AC8) has no glossary term; whether to name one is open.

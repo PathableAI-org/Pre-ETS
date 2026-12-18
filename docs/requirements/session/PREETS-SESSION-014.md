@@ -71,14 +71,10 @@ the signed-out page wherever the tab has no page's session:
 A logout must never tell the person that they are signed out while the browser carries a valid session of the
 logout's tenant.
 
-[PREETS-SESSION-001](PREETS-SESSION-001.md) AC2 designates logout and the signed-out page public.
-[PREETS-SESSION-007](PREETS-SESSION-007.md) sets what recovery content says after a denied Server Action.
-[PREETS-SESSION-010](PREETS-SESSION-010.md) bounds when each tab ends its view after a logout or expiration, and its
-AC5 sets which tabs a logout logs out. [PREETS-SESSION-011](PREETS-SESSION-011.md) sets the pre-expiration warning,
-which does not open over the logout-incomplete notice. [PREETS-SESSION-012](PREETS-SESSION-012.md) sets what the
-expired state does.
+The expired state is the one [PREETS-SESSION-012](PREETS-SESSION-012.md) sets, and
+[PREETS-SESSION-010](PREETS-SESSION-010.md) bounds when each tab ends its view.
 
-This requirement keeps server-authoritative expiration without defining connection-loss behavior.
+Connection-loss behavior is outside this contract.
 
 ## Rationale
 
@@ -247,6 +243,13 @@ Application evidence must establish real OIDC redirects, callbacks, session crea
 Controlled authentication seams may support other outcomes only with independently established authentication behavior
 and documented assumptions. Fabricated store records do not establish login. Browser observations are needed for user
 experience; finite application observations do not establish every environment.
+
+Compatibility evidence is provider-neutral, against the repository's Compose Keycloak service and its tracked realm,
+which are the current development and test environment. Passing local Keycloak scenarios does not establish Microsoft
+behavior or universal OIDC-provider compatibility. Microsoft compatibility is not claimed without a real Microsoft
+execution; this limitation is accepted by maintainer decision until a real client is available for discovery of the
+Microsoft product, tenant and any broker topology. A broker chain needs its own freshness evidence before compatibility
+is claimed.
 
 Unresolved verification conditions follow the Open questions
 below.

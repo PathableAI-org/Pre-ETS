@@ -20,6 +20,8 @@ configuration, outside this contract.
 
 - The freshness tolerance must be 30 seconds.
 
+Connection-loss behavior is outside this contract.
+
 ## Rationale
 
 Existing SSO alone provides weak evidence that the authorized user returned to an unattended workstation.
@@ -77,7 +79,11 @@ requests `max_age=0`; fresh authentication is confirmed from the validated, sign
 
 ## Open questions
 
-None.
+Connection-loss behavior, the behavior while the server is unreachable, is undecided and belongs to a future session
+requirement, not yet written. Connection-loss behavior includes the warning, expiration at a local deadline or on
+resume, concealment of protected content, an offline browser-expiration policy and disabling input outside
+server-dependent data-input forms. [PREETS-ONSITE-009](../data-input/PREETS-ONSITE-009.md) covers heartbeat connectivity
+and disabled inputs for server-dependent data-input forms.
 
 ## Verification Plan
 

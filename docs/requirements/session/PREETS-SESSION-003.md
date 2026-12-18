@@ -11,6 +11,8 @@ classifications:
 A successful sign-in must establish an application session bound to the authenticated user and to the tenant under
 which authentication occurred.
 
+Connection-loss behavior is outside this contract.
+
 ## Rationale
 
 Subsequent access depends on a trustworthy identity and tenant binding.
@@ -23,7 +25,11 @@ Subsequent access depends on a trustworthy identity and tenant binding.
 
 ## Open questions
 
-None.
+Connection-loss behavior, the behavior while the server is unreachable, is undecided and belongs to a future session
+requirement, not yet written. Connection-loss behavior includes the warning, expiration at a local deadline or on
+resume, concealment of protected content, an offline browser-expiration policy and disabling input outside
+server-dependent data-input forms. [PREETS-ONSITE-009](../data-input/PREETS-ONSITE-009.md) covers heartbeat connectivity
+and disabled inputs for server-dependent data-input forms.
 
 ## Verification Plan
 
