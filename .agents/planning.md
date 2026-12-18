@@ -1,14 +1,14 @@
 # Planning
 
 This is the planning file the `pathable-engineering` planning skills read (`grilling`, `grill-me`, `grill-with-docs`,
-`domain-modeling`, `to-spec`, `to-tickets`, `to-milestone` and `spec-milestone`). The skills hold the method; this
+`domain-modeling`, `to-epic`, `to-tickets`, `to-milestone` and `epic-milestone`). The skills hold the method; this
 file holds what is specific to Pre-ETS. Links are relative to `.agents/`.
 
 ## Plans
 
 ### Delivery
 
-Seed the design tree from the `pathable-engineering` `to-spec` skill's spec template plus the Requirements addition
+Seed the design tree from the `pathable-engineering` `to-epic` skill's epic template plus the Requirements addition
 that [Issues](#issues) sets, in this order. Link the owning documents; do not restate their rules. They win on any
 conflict.
 
@@ -74,16 +74,16 @@ The **Verification Plan** follows from the earlier answers; confirm it last.
 - Delivery:
   1. If the delivery needs new or changed behavior that no accepted requirement covers, run `requirements-author` to
      propose it in a requirements pull request. Delivery scope waits until that pull request merges.
-  2. Then run `/pathable-engineering:to-spec` to draft the spec issue.
+  2. Then run `/pathable-engineering:to-epic` to draft the spec issue.
   3. When the spec needs more than one pull request, run `/pathable-engineering:to-tickets`.
-- Milestone: run `/pathable-engineering:to-milestone`, then `/pathable-engineering:spec-milestone`.
+- Milestone: run `/pathable-engineering:to-milestone`, then `/pathable-engineering:epic-milestone`.
 - Operations expectation: run the `formal-specs` plugin's `write-operations-expectation` skill to propose it in its own
   pull request. When it serves a requirement that is not yet accepted, it waits until that requirement's pull request
   merges.
 
 ## Issues
 
-What Pre-ETS adds to the shared issue rules of `to-spec`, `to-tickets`, `to-milestone` and `spec-milestone`:
+What Pre-ETS adds to the shared issue rules of `to-epic`, `to-tickets`, `to-milestone` and `epic-milestone`:
 
 - **Risk-tier document:** the [risk reference](skills/orchestrate/risk.md).
 - **Risk wording:** an issue's Risk tier section holds the four risk-matrix lines (Reversibility, Blast radius, Data
@@ -91,7 +91,7 @@ What Pre-ETS adds to the shared issue rules of `to-spec`, `to-tickets`, `to-mile
 - **Numbered claims:** exactly when the work is [verifier-required](skills/orchestrate/risk.md#process-by-risk), as
   the risk reference defines it. Otherwise acceptance bullets.
 - **Labels:** none. The flows apply no labels; risk is recorded in the issue's Risk tier section, never as a label.
-- **Template additions:** a `## Requirements` section, in the spec template after `## Consumer` and in the child issue
+- **Template additions:** a `## Requirements` section, in the epic template after `## Consumer` and in the child issue
   template after `## Parent` (it has no Consumer). Its guidance comment, in both: "Accepted requirement IDs with
   exact AC numbers and any partial coverage, or none. Only requirements merged to the default branch are accepted; a
   proposed requirement is a dependency, not scope." Drafts and the milestone description get no additions.
@@ -100,11 +100,11 @@ What Pre-ETS adds to the shared issue rules of `to-spec`, `to-tickets`, `to-mile
 
 ## Vocabulary
 
-- A "spec issue" is the plugin's GitHub issue; a "formal spec" is a literate Alloy or Quint spec under `docs/spec/`,
+- A "spec issue" is the plugin's epic, the GitHub issue `to-epic` writes from its epic template; a "formal spec" is a literate Alloy or Quint spec under `docs/spec/`,
   see [Specs](#specs).
 - The requirement area tokens (`TENANT`, `SESSION`, `SECURITY`, `HIPAA`, `INFRA`, `ONSITE`, and any other token
   already allocated) and the wording of accepted requirements under `docs/requirements/`, including the shared scope,
-  limits and verification context in `docs/requirements/context/`. Read the [requirements guide](../docs/requirements/README.md) for how they
+  limits and verification context still held in `docs/requirements/context/`. Read the [requirements guide](../docs/requirements/README.md) for how they
   are organized.
 - The wording of accepted operations expectations under `docs/operations/`, as [Operations](#operations) organizes
   them.
@@ -202,15 +202,15 @@ links here.
 The `formal-specs` plugin's skills (`spec-writing`, `spec-check`, `alloy-lang`) read this section. It is the one owner
 of these rules; the [spec README](../docs/spec/README.md) and [spec AGENTS.md](../docs/spec/AGENTS.md) link here.
 
-- **Spec root:** `docs/spec`. A spec is a folder of literate Markdown files; `docs/spec/examples/booking/` is an
-  example, not a real spec, and `docs/spec/tenant_resolution/` is the first real one.
+- **Spec root:** `docs/spec`. A spec is a folder of literate Markdown files, such as
+  `docs/spec/tenant_resolution/`.
 - **Requirements:** `docs/requirements`, as the [requirements guide](../docs/requirements/README.md) describes. A claim's
   `Serves` column holds a requirement ID, an operations expectation ID (`PREETS-OPS-NNN`, [Operations](#operations)),
-  `design`, or `example`.
+  or `design`.
 - **Glossary:** the root `GLOSSARY.md`.
 - **Spelling:** specs use US spelling ("behavior", "modeled"); `cspell` enforces `en-US`. The plugin's own prose uses
   British spelling, and ours does not.
-- **Claim IDs:** `SPEC-<AREA>-NNN`, such as `SPEC-BOOK-001`. Cite the ID on the line before the Alloy fact, assertion or
+- **Claim IDs:** `SPEC-<AREA>-NNN`, such as `SPEC-TENANT-002`. Cite the ID on the line before the Alloy fact, assertion or
   `check`, or the Quint invariant or observation, that holds the claim.
 - **System claims:** `SPEC-SYS` is the area for claims that span features, held in `docs/spec/system.md`, which opens
   every feature's decision tables.
@@ -221,7 +221,7 @@ of these rules; the [spec README](../docs/spec/README.md) and [spec AGENTS.md](.
   Apalache to `~/.quint` on first use. Run Quint as `pnpm --filter @pathableai/pre-ets-spec exec quint <command>`,
   never globally.
 - **Tangling:** the workspace tangler (`docs/spec/scripts/tangle.ts`) replaces `lmt`. A block's label is a path from
-  `docs/spec`, such as `quint examples/booking/booking.qnt +=`; blocks with one label join in order across files, and
+  `docs/spec`, such as `quint tenant_resolution/cache.qnt +=`; blocks with one label join in order across files, and
   the result is written to a temporary folder, never into the tree.
 - **Quint rules:**
   - The check runs a tangled file's main module when `init` and `step` are visible in it, its own or brought in by an
