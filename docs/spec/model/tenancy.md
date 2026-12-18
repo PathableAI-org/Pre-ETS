@@ -50,7 +50,7 @@ fact filesNamedByAlias {
 
 Only a deployment that started with valid system configuration serves requests, and valid static mode names a static
 alias. This fact assumes both claims, SPEC-PIPE-001 in the [pipeline](../pipeline.md) and SPEC-TENANT-020 in
-[rules.md](../tenant_resolution/rules.md); it checks neither.
+[system_configuration.md](system_configuration.md); it checks neither.
 
 ```alloy
 -- assumes SPEC-TENANT-020, SPEC-PIPE-001

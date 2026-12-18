@@ -31,7 +31,7 @@ established.
 | Confirm fresh authentication  | Consumed transaction       | Fresh authentication       |
 | Establish session             | Fresh authentication       | Established session        |
 
-- **Validate system configuration** applies the rules SPEC-TENANT-020 and 027, and the deployment stops there when the system
+- **Validate system configuration** applies the [system configuration](model/system_configuration.md) rules, and the deployment stops there when the system
   configuration is invalid.
 - **Start deployment** starts serving only with valid system configuration, so a deployment with invalid settings
   never takes traffic and the deployment it would replace keeps serving.

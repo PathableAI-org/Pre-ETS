@@ -12,6 +12,8 @@ behavior in words. The repository's rules for specs (claim IDs, spelling, tools,
 - [`model/request.md`](model/request.md): the shared model of a request, the resolution fields it carries, its session
   and its admission outcome.
 - [`model/session.md`](model/session.md): the shared model of users and sessions, and the states a session is in.
+- [`model/system_configuration.md`](model/system_configuration.md): the shared rules for when the system
+  configuration a deployment starts with is valid.
 - [`model/response.md`](model/response.md): the shared model of the statuses and responses outcomes map to.
 - [`system.md`](system.md): the claims that span tenant resolution, session admission and the callback, checked with
   every feature's decision tables open together.
@@ -46,6 +48,17 @@ in their feature's claim map.
 | ------------- | -------------------------------------------------------------------------------------------- | ----- | ---------------------- | ----------- |
 | SPEC-PIPE-001 | No request is ever served by a deployment that did not start with valid system configuration | Order | PREETS-OPS-006; design | pipeline.md |
 | SPEC-PIPE-002 | Starting a deployment never needs anything tenant resolution gives                           | Order | PREETS-OPS-006         | pipeline.md |
+
+## System configuration claims
+
+Claims about the system configuration a deployment starts with, held by the shared
+[system configuration](model/system_configuration.md) rules and applied by the pipeline's Validate system configuration
+stage.
+
+| ID              | Claim                                                                                                                                                                                  | Shape       | Serves | Held by                       |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------ | ----------------------------- |
+| SPEC-TENANT-020 | No deployment starts unless every setting its resolution mode requires is present and every setting it uses is valid, and no setting its mode does not use ever stops it from starting | Computation | design | model/system_configuration.md |
+| SPEC-TENANT-027 | No deployment ever starts with a cache lifetime that is not a positive duration                                                                                                        | Computation | design | model/system_configuration.md |
 
 ## System claims
 
