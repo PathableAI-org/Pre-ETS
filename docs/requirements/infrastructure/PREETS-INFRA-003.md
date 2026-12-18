@@ -19,13 +19,13 @@ Infrastructure storing or transmitting ePHI must restrict access to that data an
 
 Participants and auditors rely on database volumes, backup copies, infrastructure-managed transfers and platform keys staying protected whatever the application does. A failure exposes a participant's protected data to anyone who reaches the storage, a backup, a network hop or a key directly.
 
-Restricting access to ePHI and its keys to authorized identities is a direct duty under the HIPAA Security Rule's access control standard. Guarding ePHI in transmission against unauthorized access is a direct duty under its transmission security standard. Encryption of stored and transmitted ePHI is an addressable specification of that rule: a deployment holding ePHI implements encryption, or documents why it is not reasonable and appropriate and implements an equivalent alternative, which is why criterion 1 allows an approved alternative. Which product data counts as ePHI is a product decision informed by the rule, as the glossary's PHI entry says.
+Restricting access to ePHI to authorized identities is a direct duty under the HIPAA Security Rule's access control standard, and guarding ePHI in transmission against unauthorized access is a direct duty under its transmission security standard. Encryption of stored and transmitted ePHI is an addressable specification of that rule, which is why criterion 1 allows an approved alternative. Restricting access to the keys is a product decision informed by the rule, since it is what makes encryption protect the data. Which product data counts as ePHI is a product decision informed by the rule, as the glossary's PHI entry says.
 
-These protections hold for infrastructure whatever the application does; the application's own handling of ePHI is [PREETS-HIPAA-006](../security/PREETS-HIPAA-006.md)'s, and the backup copies they protect are those [PREETS-HIPAA-007](PREETS-HIPAA-007.md) keeps.
+These protections hold for infrastructure whatever the application does; the application's own handling of ePHI is [PREETS-HIPAA-006](../security/PREETS-HIPAA-006.md)'s, and the backup copies they protect include those [PREETS-HIPAA-007](PREETS-HIPAA-007.md) keeps.
 
 ## Sources
 
-- [45 CFR 164.312(a)(2)(iv) and (e), HIPAA Security Rule access control and transmission security](https://www.ecfr.gov/current/title-45/section-164.312)
+- [45 CFR 164.312(a)(1) access control, (a)(2)(iv) encryption and decryption, and (e) transmission security, HIPAA Security Rule](https://www.ecfr.gov/current/title-45/section-164.312)
 
 ## Acceptance criteria
 

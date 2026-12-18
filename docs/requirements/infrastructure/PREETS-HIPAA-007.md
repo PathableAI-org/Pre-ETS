@@ -21,7 +21,7 @@ The infrastructure of a deployment that stores ePHI must do all of the following
 
 Coaches, participants and auditors rely on a participant's records surviving the loss of the primary data store. A failure loses service records, or restores them detached from their tenant or owner, with wrong values, or with deleted records visible again.
 
-Keeping retrievable exact backup copies of ePHI and being able to restore them after loss of the primary data store is a direct duty under the HIPAA Security Rule's data backup and disaster recovery plan specifications for a deployment that holds ePHI. Which product data counts as ePHI is a product decision informed by the rule: Pre-ETS treats all non-trivial product data as ePHI, as the glossary's PHI entry says. The approved backup scope and the approved recovery targets are product decisions informed by the rule, which sets no frequency, data-loss window or restore time.
+Keeping retrievable exact backup copies of ePHI and being able to restore them after loss of the primary data store is a direct duty under the HIPAA Security Rule's data backup and disaster recovery plan specifications for a deployment that holds ePHI. Which product data counts as ePHI is a product decision informed by the rule: Pre-ETS treats all non-trivial product data as ePHI, as the glossary's PHI entry says. The approved backup scope and the approved recovery targets are product decisions informed by the rule, which sets no frequency, data-loss window or restore time. Criterion 4 cannot hold until they are chosen, so they are chosen before the infrastructure they govern is delivered.
 
 Application records that outlive the application process under [PREETS-ONSITE-004](../data-input/PREETS-ONSITE-004.md) do not establish recovery after loss of the primary store. Restored copies keep the protection [PREETS-INFRA-003](PREETS-INFRA-003.md) sets and the retention [PREETS-INFRA-004](PREETS-INFRA-004.md) sets, and recovery grants no application access, which [PREETS-HIPAA-002](../security/PREETS-HIPAA-002.md) governs.
 
@@ -41,7 +41,7 @@ Application records that outlive the application process under [PREETS-ONSITE-00
 
 ## Open questions
 
-The approved backup scope and the approved recovery targets are not yet chosen; they are chosen before the infrastructure they govern is delivered. Backup scope/frequency, retention, acceptable data loss, restore-time targets, recovery-point selection, dependencies such as schema and keys, and infrastructure behavior needed for protected emergency continuity. Provider responsibilities, emergency-mode staffing and procedures, human recovery procedures, critical-business-operation selection, and contingency review programs remain deferred operational work. No zero-data-loss or continuous-availability guarantee is selected.
+The approved backup scope and the approved recovery targets are not yet chosen. Backup scope/frequency, retention, acceptable data loss, restore-time targets, recovery-point selection, dependencies such as schema and keys, and infrastructure behavior needed for protected emergency continuity. Provider responsibilities, emergency-mode staffing and procedures, human recovery procedures, critical-business-operation selection, and contingency review programs remain deferred operational work. No zero-data-loss or continuous-availability guarantee is selected.
 
 ## Verification Plan
 
