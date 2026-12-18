@@ -16,13 +16,20 @@
 // exact form, because an allow covers every part of the command; such a command gets no decision and the permission
 // rules decide.
 //
+// After enqueueing, an agent may read the request's status with STATUS_COMMAND: a GET with no method flag and no
+// field, optionally filtered by one single-quoted `--jq` expression. When the whole Bash command is one such read and
+// nothing else, the hook returns an explicit `allow`. Within a compound command, such as a polling loop, a read that
+// starts the command, follows `&&`, `||`, `;`, `|`, an unescaped newline, a `do`, `then` or `$(`, and ends at the end
+// of the command or a shell operator, counts as a status read: it is never asked about, and the permission rules (or
+// auto mode) decide the command.
+//
 // A Bash command that the hook neither allows nor denies gets an explicit `ask` decision when it could send a
 // merge-async request: outside heredoc bodies, it mentions `merge-async` in any letter case and runs an HTTP client
 // (`gh`, `curl`, `wget` or a GitHub API URL) anywhere, or one heredoc line mentions both. The ask names the exact form
 // and says any other merge-queue or merge-async request needs a person. Prose that only mentions `merge-async`, such
 // as a pull request body written through a heredoc, a `grep` or a commit message in a command that runs no HTTP
-// client, gets no decision, so it never stops a session for a person. A compound command whose only merge-async call
-// is the exact form is not asked about: it gets no decision, as above.
+// client, gets no decision, so it never stops a session for a person. A compound command whose every merge-async
+// mention is an exact queue call or a status read is not asked about: it gets no decision, as above.
 // See .agents/skills/orchestrate/SKILL.md#merge-timing.
 
 import { readFileSync } from "node:fs"
@@ -34,6 +41,10 @@ export const QUEUE_ALLOW_RULE = "Bash(gh api -X PUT repos/PathableAI-org/Pre-ETS
 /** The only command form the allow rule may let through. */
 export const QUEUE_COMMAND =
   "gh api -X PUT repos/PathableAI-org/Pre-ETS/pulls/<number>/merge-async -f merge_action=merge_queue"
+
+/** The only form of a merge-async status read the hook lets through. */
+export const STATUS_COMMAND =
+  "gh api repos/PathableAI-org/Pre-ETS/pulls/<number>/merge-async/<request id> [--jq '<expression>']"
 
 const PREFIX = "gh api -X PUT repos/PathableAI-org/Pre-ETS/pulls/"
 const QUEUE_ARGS = " -f merge_action=merge_queue"
@@ -51,6 +62,17 @@ const QUEUE_STRICT = new RegExp(
 const QUEUE_EXACT = new RegExp(
   String.raw`^[ \t]*gh api -X PUT repos/PathableAI-org/Pre-ETS/pulls/[1-9][0-9]*/merge-async${QUEUE_ARGS}[ \t]*$`
 )
+// A status read: the request id is a UUID, and the only other argument allowed is one single-quoted `--jq` or `-q`
+// filter. STATUS_READ is matched against the text from `gh api ` onwards; only trailing spaces, then the end of the
+// command or a shell operator (`)` included, for a command substitution), may follow.
+const STATUS_CALL = String.raw`gh api repos/PathableAI-org/Pre-ETS/pulls/[1-9][0-9]*/merge-async/` +
+  String.raw`[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?: (?:--jq|-q) '[^'\n]*')?[ \t]*`
+const STATUS_READ = new RegExp(String.raw`^${STATUS_CALL}(?:$|[;&|)\n])`)
+const STATUS_EXACT = new RegExp(String.raw`^[ \t]*${STATUS_CALL}$`)
+// Matched against the text before a status read: empty, or ending in a shell operator, an unescaped newline, a `do`
+// or `then` keyword, or `$(`, then spaces. Unlike STARTS this admits `|`: a read takes no input from a pipe.
+const STATUS_STARTS = /(?:^|&&|\|\|?|;|(?<!\\)\n|(?:^|[\s;])(?:do|then)|\$\()[ \t]*$/
+
 // Matched against the text before PREFIX: empty, or ending in `&&`, `||`, `;` or a newline that no backslash escapes
 // (a line continuation would join the call to a wrapper on the line before), then spaces.
 const STARTS = /(?:^|&&|\|\||;|(?<!\\)\n)[ \t]*$/
@@ -70,20 +92,29 @@ export interface Payload {
   readonly tool_name?: string
 }
 
+/** The reason the hook gives with its allow decision for a status read. */
+export const STATUS_ALLOW_REASON =
+  `The command is exactly ${STATUS_COMMAND} and nothing else: a GET that reads the status of a merge-queue request and changes nothing.`
+
+/** The whole commands the hook allows, each with the reason it gives. */
+const EXACT_FORMS = [
+  { form: QUEUE_EXACT, reason: QUEUE_ALLOW_REASON },
+  { form: STATUS_EXACT, reason: STATUS_ALLOW_REASON }
+]
+
 /** The reason the hook gives with its ask decision. */
 export const QUEUE_ASK_REASON =
   `This command mentions merge-async, and the only merge-queue request an agent may run without a person is exactly ${QUEUE_COMMAND} and nothing else. Any other merge-queue or merge-async request needs a person.`
 
 /** The hook's stdout for a PreToolUse payload, or `undefined` to leave the decision to the permission rules. */
 export function hookOutput(payload: Payload | undefined) {
-  if (payload?.tool_name !== "Bash") return undefined
-  const command = payload.tool_input?.command
-  const reason = typeof command === "string" ? mergeCommandDenial(command) : undefined
+  const command = payload?.tool_name === "Bash" ? payload.tool_input?.command : undefined
+  if (typeof command !== "string") return undefined
+  const reason = mergeCommandDenial(command)
   if (reason !== undefined) return decision("deny", reason)
-  if (isExactQueueCommand(command)) return decision("allow", QUEUE_ALLOW_REASON)
-  if (typeof command === "string" && mayRequestMergeAsync(command) && !onlyExactCalls(command)) {
-    return decision("ask", QUEUE_ASK_REASON)
-  }
+  const allowed = EXACT_FORMS.find(({ form }) => form.test(command))
+  if (allowed) return decision("allow", allowed.reason)
+  if (mayRequestMergeAsync(command) && !onlyAcceptedCalls(command)) return decision("ask", QUEUE_ASK_REASON)
   return undefined
 }
 
@@ -133,6 +164,11 @@ interface Heredoc {
   readonly strip: boolean
 }
 
+/** Whether a Bash command is exactly one merge-async status read and nothing else. */
+export function isStatusCommand(command: unknown): boolean {
+  return typeof command === "string" && STATUS_EXACT.test(command)
+}
+
 function closes(heredoc: Heredoc, line: string): boolean {
   return (heredoc.strip ? line.replace(/^\t+/, "") : line) === heredoc.delimiter
 }
@@ -151,10 +187,10 @@ function mayRequestMergeAsync(command: string): boolean {
   return bodies.some((line) => MERGE_ASYNC.test(line) && HTTP_CLIENT.test(line))
 }
 
-/** Whether every `merge-async` mention in the command is part of an exact queue call that the hook already accepts. */
-function onlyExactCalls(command: string): boolean {
-  const exact = queueCalls(command).filter((call) => call.exact).length
-  return exact > 0 && (command.toLowerCase().match(/merge-async/g) ?? []).length === exact
+/** Whether every `merge-async` mention in the command is an exact queue call or a status read. */
+function onlyAcceptedCalls(command: string): boolean {
+  const accepted = queueCalls(command).filter((call) => call.exact).length + statusReads(command)
+  return accepted > 0 && (command.toLowerCase().match(/merge-async/g) ?? []).length === accepted
 }
 
 /**
@@ -193,6 +229,15 @@ function splitHeredocs(command: string): { bodies: string[]; outside: string } {
     }
   }
   return { bodies, outside: outside.join("\n") }
+}
+
+/** The number of status reads in the command, each in a position where nothing can add arguments to it. */
+function statusReads(text: string): number {
+  let count = 0
+  for (let at = text.indexOf("gh api "); at !== -1; at = text.indexOf("gh api ", at + 1)) {
+    if (STATUS_STARTS.test(text.slice(0, at)) && STATUS_READ.test(text.slice(at))) count += 1
+  }
+  return count
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) main()

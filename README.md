@@ -347,7 +347,9 @@ without a prompt only the exact merge-queue request
 A PreToolUse hook, `scripts/claude/merge-command-hook.ts`, denies other forms of
 that request, asks for any other command that could send a `merge-async`
 request (one that mentions it and runs `gh`, `curl` or `wget`, outside heredoc
-prose), and allows the exact form. Prose that only mentions `merge-async`, such
+prose), and allows the exact form. It also allows, with no prompt, a read of that request's status,
+`gh api repos/PathableAI-org/Pre-ETS/pulls/<number>/merge-async/<request id>` with at most one single-quoted
+`--jq` filter, and does not ask about a polling loop of such reads. Prose that only mentions `merge-async`, such
 as a pull request body written through a heredoc, gets no prompt. It prompts before other merges (`gh pr merge`, the direct
 merge endpoint), unstacking, remote branch deletion, and edits to check
 configuration and to the settings file. Routine

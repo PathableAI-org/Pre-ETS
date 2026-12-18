@@ -7,11 +7,14 @@ import { fileURLToPath } from "node:url"
 import {
   hookOutput,
   isExactQueueCommand,
+  isStatusCommand,
   mergeCommandDenial,
   QUEUE_ALLOW_REASON,
   QUEUE_ALLOW_RULE,
   QUEUE_ASK_REASON,
-  QUEUE_COMMAND
+  QUEUE_COMMAND,
+  STATUS_ALLOW_REASON,
+  STATUS_COMMAND
 } from "../../scripts/claude/merge-command-hook.ts"
 
 interface Settings {
@@ -290,7 +293,7 @@ void describe("merge-queue hook asks about other merge-async commands", () => {
     assert.equal(mergeCommandDenial(command), undefined)
   })
 
-  void it("asks about polling and names the exact form", () => {
+  void it("asks about a status read whose request id is not a UUID, and names the exact form", () => {
     const command = "gh api repos/PathableAI-org/Pre-ETS/pulls/12/merge-async/abc"
     assert.equal(decide(command), "ask")
     assert.equal(
@@ -349,6 +352,66 @@ void describe("merge-queue hook leaves prose that mentions merge-async to the pe
       "curl -X PUT https://api.github.com/repos/PathableAI-org/Pre-ETS/pulls/1/merge-async",
       "git commit -m \"x merge-async\" && gh pr view 1"
     ]) {
+      assert.equal(decide(command), "ask", command)
+    }
+  })
+})
+
+void describe("merge-queue hook lets a session read a merge-queue request's status", () => {
+  const ID = "23b85e1e-38ba-492f-bca3-8f34732b2b54"
+  const STATUS = `gh api repos/PathableAI-org/Pre-ETS/pulls/876/merge-async/${ID}`
+
+  void it("allows exactly one status read, with or without a --jq filter", () => {
+    assert.equal(STATUS_COMMAND.replace("<number>", "876").replace("<request id>", ID).replace(/ \[.*\]$/, ""), STATUS)
+    for (const command of [STATUS, `${STATUS} `, `${STATUS} --jq '.status'`, `${STATUS} -q '.status // .state'`]) {
+      assert.equal(isStatusCommand(command), true, command)
+      assert.equal(denies(command), false, command)
+      assert.equal(decide(command), "allow", command)
+    }
+    assert.equal(
+      hookOutput({ tool_input: { command: STATUS }, tool_name: "Bash" })?.hookSpecificOutput.permissionDecisionReason,
+      STATUS_ALLOW_REASON
+    )
+  })
+
+  void it("gives a polling loop of status reads no decision", () => {
+    for (
+      const command of [
+        `for i in 1 2 3 4 5; do s=$(${STATUS} --jq '.status // .state'); echo "$i $s"; case "$s" in enqueued|merged|failed) break;; esac; sleep 12; done`,
+        `${STATUS} --jq '.status' && git status`,
+        `${QUEUE} && sleep 5 && ${STATUS}`,
+        `until [ "$(${STATUS} -q '.status')" = merged ]; do sleep 10; done`,
+        `${STATUS} | jq .status`,
+        `while true; do\n  ${STATUS}\n  sleep 10\ndone`
+      ]
+    ) {
+      assert.equal(isStatusCommand(command), false, command)
+      assert.equal(denies(command), false, command)
+      assert.equal(decide(command), undefined, command)
+    }
+  })
+
+  void it("still asks when a read could write or carries anything else", () => {
+    for (
+      const command of [
+        `${STATUS} -X PUT -f merge_action=merge`,
+        `${STATUS} -f merge_action=merge`,
+        `${STATUS} --method DELETE`,
+        `${STATUS} --input body.json`,
+        `${STATUS} --jq '.status' -X PUT`,
+        `gh api -X DELETE repos/PathableAI-org/Pre-ETS/pulls/876/merge-async/${ID}`,
+        `gh api --method POST repos/PathableAI-org/Pre-ETS/pulls/876/merge-async/${ID}`,
+        `echo -X PUT | xargs ${STATUS}`,
+        `timeout 30 ${STATUS}`,
+        `${STATUS} > out`,
+        `gh api repos/PathableAI-org/Pre-ETS/pulls/876/merge-async/${ID}/x`,
+        `gh api repos/PathableAI-org/Pre-ETS/pulls/876/merge-async/${ID}/../../merge`,
+        `gh api repos/PathableAI-org/other/pulls/876/merge-async/${ID}`,
+        `${STATUS}; gh api -X PUT repos/{owner}/{repo}/pulls/1/merge-async -f merge_action=direct_merge`,
+        `${STATUS}; curl -X PUT https://api.github.com/repos/PathableAI-org/Pre-ETS/pulls/1/merge-async`
+      ]
+    ) {
+      assert.equal(isStatusCommand(command), false, command)
       assert.equal(decide(command), "ask", command)
     }
   })
