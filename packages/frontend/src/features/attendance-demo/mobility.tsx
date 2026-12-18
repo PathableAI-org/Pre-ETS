@@ -15,7 +15,7 @@ export function MobilityScreen() {
   return (
     <Stack gap="lg">
       <SectionTitle
-        description="Tap a portrait to confirm a mobility checkpoint. Tap it again to undo. Class and work attendance stay separate."
+        description="Tap a portrait to confirm mobility assistance. Tap again to undo."
         title="Mobility check-in"
       />
       <div className="attendance-demo-photo-grid">
