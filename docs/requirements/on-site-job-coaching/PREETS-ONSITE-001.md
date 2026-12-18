@@ -19,6 +19,10 @@ Associating a record with its participant does not require an organization to re
 processes. This requirement promises no participant registry, enrollment, intake, or replacement of an existing
 participant system.
 
+Service records replace visit-log entry only. Replacing the whole paper progress report needs separately scoped
+requirements for employment and report context, monthly intervention planning and support fading, visit duration and
+total hours, report generation, and coach and supervisor attestation; these requirements do not establish it.
+
 ## Rationale
 
 Starting with known identity and time reduces paperwork before documenting the visit.
@@ -31,9 +35,7 @@ Starting with known identity and time reduces paperwork before documenting the v
 
 ## Open questions
 
-Which source owns participant information, and the minimal interaction that associates a record with the correct participant without replacing participant management, are unresolved and are decided before record creation is delivered. Whether one record can involve multiple participants is a discovery question; this requirement covers a single participant without asserting that multiple participants are prohibited. Whether a coach can create a record on behalf of another coach, coach reassignment, and any distinction between a record's creator and its service provider are discovery questions. The outcome of a start request with no identified participant waits for the participant-association decision.
-
-Service records replace visit-log entry only. Replacing the whole paper progress report needs separately scoped requirements for employment and report context, monthly intervention planning and support fading, visit duration and total hours, report generation, and coach and supervisor attestation; these requirements do not establish it.
+Which source owns participant information, and the minimal interaction that associates a record with the correct participant without replacing participant management, are unresolved. Whether one record can involve multiple participants is a discovery question; this requirement covers a single participant without asserting that multiple participants are prohibited. Whether a coach can create a record on behalf of another coach, coach reassignment, and any distinction between a record's creator and its service provider are discovery questions. The outcome of a start request with no identified participant waits for the participant-association decision.
 
 ## Verification Plan
 

@@ -39,7 +39,7 @@ Coaches need continuity across visits; deferring team access must not silently g
 
 ## Open questions
 
-Record-list presentation and navigation are undecided. Ownership enforcement and the outcomes of denied operations are decided before any record access or mutation is delivered. Supervisor/team visibility, role hierarchy, team membership, and organizational sharing policies are deferred and need their own discovery and authorization decisions; this requirement grants no such access. What makes a record the user’s own depends on the undecided participant-association correction and coach reassignment question recorded in [PREETS-ONSITE-006](PREETS-ONSITE-006.md).
+Record-list presentation and navigation are undecided. The observable form of a denial, beyond what AC6 sets, is undecided. Supervisor/team visibility, role hierarchy, team membership, and organizational sharing policies are deferred and need their own discovery and authorization decisions; this requirement grants no such access. What makes a record the user’s own depends on the undecided participant-association correction and coach reassignment question recorded in [PREETS-ONSITE-006](PREETS-ONSITE-006.md).
 
 ## Verification Plan
 

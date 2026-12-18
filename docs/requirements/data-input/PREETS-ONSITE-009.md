@@ -25,7 +25,8 @@ deadline. It applies to every server-dependent data-input form, including the on
 no access beyond the authorization policy of the workflow the form belongs to. It is the requirement the session
 requirements leave heartbeat behavior to, only for heartbeat monitoring and input disabling, and only on
 server-dependent data-input forms. Server-authoritative expiration under the session requirements, including
-[PREETS-SESSION-008](../session/PREETS-SESSION-008.md), continues to apply throughout failure and recovery.
+[PREETS-SESSION-008](../session/PREETS-SESSION-008.md), continues to apply throughout failure and recovery. Each adopting workflow defines its handling of unsaved values and
+pending writes.
 
 ## Rationale
 
@@ -58,12 +59,10 @@ to a future session requirement, not yet written (see [PREETS-SESSION-010](../se
 Polling interval, timeout and failure/recovery thresholds; initial connectivity-check behavior; which service
 failures count as connectivity failures; pending-write handling and the treatment of unsaved values; the scope
 of other actions during the disabled state; and focus/announcement behavior during failure and recovery are
-undecided. Heartbeat intervals, thresholds and initial-state behavior are decided before the affected interactions are
-delivered; each adopting workflow defines its handling of unsaved values and pending writes. Offline editing or queuing
-is not established by this requirement.
+undecided. Offline editing or queuing is not established by this requirement.
 
 ## Verification Plan
 
-Browser/application Gherkin evidence under controlled heartbeat communication failure and recovery demonstrates detection while the user is not acting on the form, input disabling across pointer, keyboard, and touch interaction, accessible communication, and re-enabling only with valid authenticated access. Browser evidence reads the rendered accessibility tree to establish the programmatic announcement and the disabled-state exposure, and keyboard evidence establishes focus under the selected interaction contract. Screen-reader and other assistive-technology observations are not required, because no screen-reader testing capability is available; the accessibility tree does not establish what a particular screen reader announces, and the contract does not claim it. Authoritative session evidence demonstrates that automatic heartbeats do not renew idle expiry; independent write evidence distinguishes heartbeat reachability from successful persistence. Thresholds and failure scope remain unresolved; finite cases do not establish detection of every network or storage failure. Evidence is specific to the exercised form and workflow; verification in one adopting workflow does not by itself verify another.
+Browser/application Gherkin evidence under controlled heartbeat communication failure and recovery demonstrates detection while the user is not acting on the form, input disabling across pointer, keyboard, and touch interaction, accessible communication, and re-enabling only with valid authenticated access. Browser evidence reads the rendered accessibility tree to establish the programmatic announcement and the disabled-state exposure, and keyboard evidence establishes focus under the selected interaction contract. Screen-reader and other assistive-technology observations are not required, by explicit maintainer decision, because no screen-reader testing capability is available; the accessibility tree does not establish what a particular screen reader announces, and the contract does not claim it. Authoritative session evidence demonstrates that automatic heartbeats do not renew idle expiry; independent write evidence distinguishes heartbeat reachability from successful persistence. Thresholds and failure scope remain unresolved; finite cases do not establish detection of every network or storage failure. Evidence is specific to the exercised form and workflow; verification in one adopting workflow does not by itself verify another.
 
 Unresolved verification conditions follow the Open questions.

@@ -13,10 +13,11 @@ dependencies:
 An authorized user who has just deleted a workflow record they are permitted to delete must be offered an opportunity to
 undo that deletion and restore that record to ordinary views.
 
-This requirement applies to each workflow whose requirements adopt it; on-site job-coaching service records adopt it.
+This requirement applies to each workflow that adopts it, including on-site job-coaching service records.
 It grants no access beyond the adopting workflow's authorization policy, which for on-site service records is
 [PREETS-ONSITE-005](../on-site-job-coaching/PREETS-ONSITE-005.md). Undo under this requirement is not a substitute for an
-authorized amendment, audit, or retention process.
+authorized amendment, audit, or retention process, which [PREETS-HIPAA-012](../security/PREETS-HIPAA-012.md),
+[PREETS-HIPAA-004](../security/PREETS-HIPAA-004.md) and [PREETS-HIPAA-011](../security/PREETS-HIPAA-011.md) own.
 
 ## Rationale
 
@@ -31,7 +32,7 @@ An accidental deletion can be reversed in the workflow without introducing a gen
 
 ## Open questions
 
-Undo duration, interaction and accessibility (keyboard, focus, and announcements), navigation/session-expiry behavior, and failed undo outcomes are undecided, and are decided before deletion and undo are delivered. A later recovery interface is out of scope.
+Undo duration, interaction and accessibility (keyboard, focus, and announcements), navigation/session-expiry behavior, and failed undo outcomes are undecided. A later recovery interface is out of scope.
 
 ## Verification Plan
 

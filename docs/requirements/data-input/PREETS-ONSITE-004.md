@@ -15,9 +15,11 @@ independently of all of the following in which the record was created or updated
 - the authentication session;
 - the application process.
 
-This requirement applies to each workflow whose requirements adopt it; on-site job-coaching service records adopt it.
+This requirement applies to each workflow that adopts it, including on-site job-coaching service records.
 It grants no access beyond the adopting workflow's authorization policy, which for on-site service records is
-[PREETS-ONSITE-005](../on-site-job-coaching/PREETS-ONSITE-005.md).
+[PREETS-ONSITE-005](../on-site-job-coaching/PREETS-ONSITE-005.md). Each adopting workflow defines its field validation
+and its handling of unsaved values and pending writes. Undecided items under Open questions do not exempt these records, including incomplete and deleted ones, from the
+protections the HIPAA requirements set.
 
 ## Rationale
 
@@ -34,7 +36,7 @@ Once a workflow record has been successfully created, incomplete optional values
 
 ## Open questions
 
-Save interaction, save acknowledgement, failure/retry outcomes, and concurrency behavior are undecided, and are decided before creation or updates are delivered; each adopting workflow defines its field validation and its handling of unsaved values and pending writes. This promise does not establish durability for every unsaved keystroke, autosave, offline operation, or an offline queue. Deletion visibility follows [PREETS-ONSITE-007](PREETS-ONSITE-007.md).
+Save interaction, save acknowledgement, failure/retry outcomes, and concurrency behavior are undecided. This promise does not establish durability for every unsaved keystroke, autosave, offline operation, or an offline queue. Deletion visibility follows [PREETS-ONSITE-007](PREETS-ONSITE-007.md).
 
 ## Verification Plan
 

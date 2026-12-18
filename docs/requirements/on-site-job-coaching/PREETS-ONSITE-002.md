@@ -27,7 +27,7 @@ The coach can capture the end without watching the clock while retaining the abi
 
 ## Open questions
 
-Date/time interpretation, time zones, overnight visits, invalid ordering, validation and failure outcomes, repeat end actions, and concurrent changes are undecided, and are decided before time capture and correction are delivered. No rounding, service-hour calculation, or billable-time rule is established.
+Date/time interpretation, time zones, overnight visits, invalid ordering, validation and failure outcomes, repeat end actions, and concurrent changes are undecided. No rounding, service-hour calculation, or billable-time rule is established.
 
 ## Verification Plan
 
