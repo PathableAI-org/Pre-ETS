@@ -19,7 +19,7 @@ PHI exposure to the minimum necessary if the minimum necessary standard applies.
 
 The Privacy Rule permits uses and disclosures of PHI only as it allows, and requires limiting them to the minimum necessary where that standard applies. Software outputs such as exports, diagnostics, logs and telemetry reach recipients outside the application's ordinary record views, so a failure discloses a participant's PHI to a recipient or for a purpose that the approved permitted-use policy does not allow, and an auditor finds a use or disclosure the policy does not permit.
 
-These obligations are regulatory requirements: they serve the Privacy Rule's permitted-use and minimum necessary standards, a direct regulatory duty wherever HIPAA applies to a deployment as a covered entity or business associate, which is assessed apart from this requirement. Each criterion translates them into a software outcome; the regulation does not prescribe each outcome.
+These obligations are regulatory requirements: they serve the Privacy Rule's permitted-use and minimum necessary standards, a direct regulatory duty wherever HIPAA applies to a deployment, as a covered entity or business associate, and to the data concerned, which is assessed apart from this requirement; for the rest of the data the product handles as PHI, they are a product decision informed by the regulation. Each criterion translates them into a software outcome; the regulation does not prescribe each outcome.
 
 ## Sources
 

@@ -25,7 +25,7 @@ this requirement.
 
 Participants and auditors rely on a retained record, including one hidden by ordinary deletion, staying protected until the approved retention policy permits its disposal, and on each disposal being authorized and traceable. A failure exposes a retained record, destroys one that the policy or a hold still requires, or leaves a disposal that no one can account for.
 
-These obligations are regulatory requirements: they serve HIPAA's device and media controls standard, a direct regulatory duty wherever HIPAA applies to a deployment as a covered entity or business associate, which is assessed apart from this requirement. Each criterion translates it into a software outcome; the regulation does not prescribe each outcome.
+Enforcing the approved retention policy is a product decision informed by HIPAA, which sets no retention period of its own for these records, as the linked HHS FAQ says. Safeguarding retained records and controlling their final disposal serve HIPAA's device and media controls standard, a direct regulatory duty wherever HIPAA applies to a deployment, as a covered entity or business associate, and to the data concerned, which is assessed apart from this requirement; for the rest of the data the product handles as PHI, they are a product decision informed by the regulation. Each criterion translates these into a software outcome; the regulation does not prescribe each outcome.
 
 ## Sources
 

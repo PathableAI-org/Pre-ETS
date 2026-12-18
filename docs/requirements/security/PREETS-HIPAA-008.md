@@ -31,7 +31,7 @@ Emergency retrieval reaches protected records outside ordinary owner-only access
 
 HIPAA's access control standard asks for an emergency access procedure and, as an addressable specification,
 automatic logoff. HIPAA sets no universal idle-timeout value; the session requirements own the product's timeout
-policy, and this requirement adds none. These obligations are regulatory requirements: they serve those specifications, a direct regulatory duty wherever HIPAA applies to a deployment as a covered entity or business associate, which is assessed apart from this requirement. Each criterion translates them into a software outcome; the regulation does not prescribe each outcome.
+policy, and this requirement adds none. These obligations are regulatory requirements: they serve those specifications, a direct regulatory duty wherever HIPAA applies to a deployment, as a covered entity or business associate, and to the data concerned, which is assessed apart from this requirement; for the rest of the data the product handles as PHI, they are a product decision informed by the regulation. Each criterion translates them into a software outcome; the regulation does not prescribe each outcome.
 
 ## Sources
 

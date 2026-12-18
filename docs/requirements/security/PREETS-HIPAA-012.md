@@ -30,7 +30,7 @@ requirement applies them to these capabilities. These capabilities do not expand
 
 An individual, and the covered entity answering their request, rely on obtaining the individual's records, on an accepted amendment travelling with them, and on learning who received their information. A failure withholds or misstates a record or a disclosure, or exposes records to someone without rights-fulfillment authority.
 
-These obligations are regulatory requirements: they serve HIPAA's individual-rights standards and the business-associate contract terms that carry them, a direct regulatory duty wherever HIPAA applies to a deployment as a covered entity or business associate, which is assessed apart from this requirement. Each criterion translates them into a software outcome; the regulation does not prescribe each outcome.
+These obligations are regulatory requirements: they serve HIPAA's individual-rights standards and the business-associate contract terms that carry them, a direct regulatory duty wherever HIPAA applies to a deployment, as a covered entity or business associate, and to the data concerned, which is assessed apart from this requirement; for the rest of the data the product handles as PHI, they are a product decision informed by the regulation. Each criterion translates them into a software outcome; the regulation does not prescribe each outcome.
 
 ## Sources
 
