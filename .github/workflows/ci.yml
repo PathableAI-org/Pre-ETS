@@ -16,6 +16,12 @@ env:
   # CI mode: telemetry off. No collector runs here and
   # no job observes telemetry, so every application and test process starts with no OpenTelemetry SDK.
   OTEL_SDK_DISABLED: "true"
+  # Every path `CI / Spec` reads, hashed into the fingerprint that lets a merge group trust a passing pull request run.
+  # Every path in the `spec` filter below must be here too; this list may hold more. A path the job reads but this list
+  # omits could let a skip hide a change, and a path listed too widely only makes a skip rarer.
+  SPEC_INPUTS: >-
+    docs/spec cspell.json package.json pnpm-workspace.yaml pnpm-lock.yaml .node-version
+    .github/actions/setup-node-pnpm .github/workflows/ci.yml
 
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
@@ -98,9 +104,12 @@ jobs:
               - '.fallowrc.json'
               - '.fallowrc.shared.json'
               - '.github/workflows/ci.yml'
+            # Each of these paths must also be in the workflow's `SPEC_INPUTS`.
             spec:
               - 'docs/spec/**'
               - 'cspell.json'
+              - 'package.json'
+              - 'pnpm-workspace.yaml'
               - 'pnpm-lock.yaml'
               - '.node-version'
               - '.github/workflows/ci.yml'
@@ -108,7 +117,9 @@ jobs:
       - name: Fingerprint the spec inputs at the merge group head
         if: github.event_name == 'merge_group' && steps.filter.outputs.spec == 'true'
         id: group-fingerprint
-        uses: ./.github/actions/spec-fingerprint
+        # `SPEC_INPUTS` is unquoted on purpose: it is a list of paths. Entries hash content, so a pull request merge
+        # commit and a merge group head with the same files give the same value.
+        run: echo "fingerprint=$(git ls-tree -r HEAD -- $SPEC_INPUTS | sha256sum | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
       # Trust a passing spec run of the pull request's current head: its `spec-fingerprint` artifact holds the
       # fingerprint it checked. Any failure here leaves `matched` false, so the spec job runs in full, and the step
       # never fails the job. Only runs of this repository count, never a fork's.
@@ -351,13 +362,9 @@ jobs:
       - name: Check the specifications
         run: pnpm --filter @pathableai/pre-ets-spec check
       # A merge group run reads this record to skip a repeat of a check that already passed on the same inputs.
-      - name: Fingerprint the checked spec inputs
-        id: fingerprint
-        uses: ./.github/actions/spec-fingerprint
-      - name: Record the fingerprint
-        env:
-          FINGERPRINT: ${{ steps.fingerprint.outputs.fingerprint }}
-        run: echo "$FINGERPRINT" > "$RUNNER_TEMP/spec-fingerprint"
+      - name: Record the fingerprint of the checked spec inputs
+        # The same command as the merge group's fingerprint step; `SPEC_INPUTS` is unquoted on purpose.
+        run: git ls-tree -r HEAD -- $SPEC_INPUTS | sha256sum | cut -d ' ' -f 1 > "$RUNNER_TEMP/spec-fingerprint"
       - name: Upload the fingerprint
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
