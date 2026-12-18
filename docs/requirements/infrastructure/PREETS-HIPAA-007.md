@@ -21,13 +21,13 @@ The infrastructure of a deployment that stores ePHI must do all of the following
 
 Coaches, participants and auditors rely on a participant's records surviving the loss of the primary data store. A failure loses service records, or restores them detached from their tenant or owner, with wrong values, or with deleted records visible again.
 
+Keeping retrievable exact backup copies of ePHI and being able to restore them after loss of the primary data store is a direct duty under the HIPAA Security Rule's data backup and disaster recovery plan specifications for a deployment that holds ePHI. Which product data counts as ePHI is a product decision informed by the rule: Pre-ETS treats all non-trivial product data as ePHI, as the glossary's PHI entry says. The approved backup scope and the approved recovery targets are product decisions informed by the rule, which sets no frequency, data-loss window or restore time.
+
+Application records that outlive the application process under [PREETS-ONSITE-004](../data-input/PREETS-ONSITE-004.md) do not establish recovery after loss of the primary store. Restored copies keep the protection [PREETS-INFRA-003](PREETS-INFRA-003.md) sets and the retention [PREETS-INFRA-004](PREETS-INFRA-004.md) sets, and recovery grants no application access, which [PREETS-HIPAA-002](../security/PREETS-HIPAA-002.md) governs.
+
 ## Sources
 
-- Source: [45 CFR 164.308(a)(7)(ii)(A)–(C)](https://www.ecfr.gov/current/title-45/section-164.308). Reviewed 2026-10-09; rechecked 2026-10-10. The criteria define infrastructure capability; emergency-mode staffing and procedures remain deferred.
-- Scope decision: Maintainer direction (2026-10-10) retains supporting software capabilities and separates infrastructure from application requirements.
-- Decision: Maintainer decision (2026-10-10): choose backup frequency, acceptable data loss, and restore-time targets during infrastructure delivery planning, before delivering the affected infrastructure.
-- Decision: Maintainer decision on 2026-12-12 has criterion 1 name the approved copy retention policy where it said "where retained by policy", and states criterion 2 as an outcome after loss of the primary store, with the controlled loss moved to the Verification Plan.
-- Decision: Maintainer decision on 2026-12-12 has the Rationale state the consequence to whoever relies on this requirement instead of its scope or history; the contract is unchanged.
+- [45 CFR 164.308(a)(7)(ii)(A)–(C), HIPAA Security Rule contingency plan](https://www.ecfr.gov/current/title-45/section-164.308)
 
 ## Acceptance criteria
 
@@ -41,21 +41,10 @@ Coaches, participants and auditors rely on a participant's records surviving the
 
 ## Open questions
 
-The approved backup scope and the approved recovery targets are not yet chosen. Backup scope/frequency, retention, acceptable data loss, restore-time targets, recovery-point selection, dependencies such as schema and keys, and infrastructure behavior needed for protected emergency continuity. Provider responsibilities, human recovery procedures, critical-business-operation selection, and contingency review programs remain deferred operational work. No zero-data-loss or continuous-availability guarantee is selected.
-
-## Related requirements
-
-- [PREETS-ONSITE-004](../data-input/PREETS-ONSITE-004.md) covers application-process-independent durability; it does not establish backup recovery.
-- [PREETS-INFRA-003](PREETS-INFRA-003.md) protects infrastructure copies and transfers.
-- [PREETS-INFRA-004](PREETS-INFRA-004.md) applies retention and disposal policy to infrastructure copies.
-- Application authorization remains governed by [PREETS-HIPAA-002](../security/PREETS-HIPAA-002.md).
+The approved backup scope and the approved recovery targets are not yet chosen; they are chosen before the infrastructure they govern is delivered. Backup scope/frequency, retention, acceptable data loss, restore-time targets, recovery-point selection, dependencies such as schema and keys, and infrastructure behavior needed for protected emergency continuity. Provider responsibilities, emergency-mode staffing and procedures, human recovery procedures, critical-business-operation selection, and contingency review programs remain deferred operational work. No zero-data-loss or continuous-availability guarantee is selected.
 
 ## Verification Plan
 
 Deployed backup and restoration evidence with synthetic protected datasets demonstrates exact copies and restoration into replacement storage after a controlled loss of the primary store, preserving identities, associations, values, and deletion state. Measured backup-frequency, recovery-point and restore-time evidence shows whether behavior meets the approved recovery targets, and access observations demonstrate protection after restoration. Scope, retention, keys/schema, and recovery targets must be decided before execution; configuration, reloads, and ordinary process restart alone do not establish backup recovery.
 
-Unresolved verification conditions follow the Open questions and shared context.
-
-## Shared context
-
-The [HIPAA scope, regulatory basis, and software boundaries](../context/hipaa.md) qualify this contract.
+Unresolved verification conditions follow the Open questions.

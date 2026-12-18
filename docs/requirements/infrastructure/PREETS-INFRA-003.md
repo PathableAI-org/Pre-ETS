@@ -19,11 +19,13 @@ Infrastructure storing or transmitting ePHI must restrict access to that data an
 
 Participants and auditors rely on database volumes, backup copies, infrastructure-managed transfers and platform keys staying protected whatever the application does. A failure exposes a participant's protected data to anyone who reaches the storage, a backup, a network hop or a key directly.
 
+Restricting access to ePHI and its keys to authorized identities is a direct duty under the HIPAA Security Rule's access control standard. Guarding ePHI in transmission against unauthorized access is a direct duty under its transmission security standard. Encryption of stored and transmitted ePHI is an addressable specification of that rule: a deployment holding ePHI implements encryption, or documents why it is not reasonable and appropriate and implements an equivalent alternative, which is why criterion 1 allows an approved alternative. Which product data counts as ePHI is a product decision informed by the rule, as the glossary's PHI entry says.
+
+These protections hold for infrastructure whatever the application does; the application's own handling of ePHI is [PREETS-HIPAA-006](../security/PREETS-HIPAA-006.md)'s, and the backup copies they protect are those [PREETS-HIPAA-007](PREETS-HIPAA-007.md) keeps.
+
 ## Sources
 
-- Source: [45 CFR 164.312(a)(2)(iv), (e)](https://www.ecfr.gov/current/title-45/section-164.312). Reviewed 2026-10-09; rechecked 2026-10-10. Encryption/alternative approval remains separate operational work.
-- Scope decision: Maintainer direction (2026-10-10) retains supporting software capabilities and separates infrastructure from application requirements.
-- Decision: Maintainer decision on 2026-12-12 has the Rationale state the consequence to whoever relies on this requirement instead of its scope or history; the contract is unchanged.
+- [45 CFR 164.312(a)(2)(iv) and (e), HIPAA Security Rule access control and transmission security](https://www.ecfr.gov/current/title-45/section-164.312)
 
 ## Acceptance criteria
 
@@ -35,17 +37,8 @@ Participants and auditors rely on database volumes, backup copies, infrastructur
 
 The approved infrastructure confidentiality protections are not yet decided. Selected storage/transport protection contract, infrastructure identities, algorithms, key-access/rotation behavior, and failure outcomes. Human key custody, approval of addressable controls, and provider responsibility allocation remain deferred operational work.
 
-## Related requirements
-
-- Separates infrastructure protection from [PREETS-HIPAA-006](../security/PREETS-HIPAA-006.md).
-- Applies to backups under [PREETS-HIPAA-007](PREETS-HIPAA-007.md).
-
 ## Verification Plan
 
 Deployed configuration assessments and runtime storage/transport/key-access evidence demonstrate the approved infrastructure confidentiality protections across primary storage, backups, infrastructure transfers, and replacement recovery environments. Authorized, unauthorized, and revoked identity observations establish access restrictions. Configuration and runtime observations support distinct claims; chosen safeguards, identities, rotation, and failure policy remain unresolved, and software evidence does not establish operational approval or provider responsibility allocation.
 
-Unresolved verification conditions follow the Open questions and shared context.
-
-## Shared context
-
-The [HIPAA scope, regulatory basis, and software boundaries](../context/hipaa.md) qualify this contract.
+Unresolved verification conditions follow the Open questions.
