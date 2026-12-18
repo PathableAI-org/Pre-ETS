@@ -16,6 +16,13 @@
 // exact form, because an allow covers every part of the command; such a command gets no decision and the permission
 // rules decide.
 //
+// After enqueueing, an agent may read the request's status with STATUS_COMMAND: a GET with no method flag and no
+// field, a UUID request id, and optionally one `--jq` or `-q` filter that only selects fields, so its output is a
+// status value and never a command. When the whole Bash command is one such read and nothing else, the hook returns an
+// explicit `allow`. It never trusts a read inside a compound command, such as a polling loop: telling a harmless loop
+// from one that quotes, redefines `gh` or runs a read's output with more arguments would take a shell parser. Such a
+// command is asked about like any other merge-async command, so an agent polls with single reads.
+//
 // A Bash command that the hook neither allows nor denies gets an explicit `ask` decision when it could send a
 // merge-async request: outside heredoc bodies, it mentions `merge-async` in any letter case and runs an HTTP client
 // (`gh`, `curl`, `wget` or a GitHub API URL) anywhere, or one heredoc line mentions both. The ask names the exact form
@@ -35,6 +42,10 @@ export const QUEUE_ALLOW_RULE = "Bash(gh api -X PUT repos/PathableAI-org/Pre-ETS
 export const QUEUE_COMMAND =
   "gh api -X PUT repos/PathableAI-org/Pre-ETS/pulls/<number>/merge-async -f merge_action=merge_queue"
 
+/** The only form of a merge-async status read the hook lets through. */
+export const STATUS_COMMAND =
+  "gh api repos/PathableAI-org/Pre-ETS/pulls/<number>/merge-async/<request id> [--jq '<field path>' or -q '<field path>']"
+
 const PREFIX = "gh api -X PUT repos/PathableAI-org/Pre-ETS/pulls/"
 const QUEUE_ARGS = " -f merge_action=merge_queue"
 // LOOSE and STRICT are matched against the text from PREFIX onwards. LOOSE covers every command the allow rule could
@@ -51,6 +62,14 @@ const QUEUE_STRICT = new RegExp(
 const QUEUE_EXACT = new RegExp(
   String.raw`^[ \t]*gh api -X PUT repos/PathableAI-org/Pre-ETS/pulls/[1-9][0-9]*/merge-async${QUEUE_ARGS}[ \t]*$`
 )
+// A status read: the request id is a UUID, and the only other argument allowed is one `--jq` or `-q` filter of field
+// paths such as `.status` or `.status // .state`, whose output cannot be a command.
+const STATUS_EXACT = new RegExp(
+  String.raw`^[ \t]*gh api repos/PathableAI-org/Pre-ETS/pulls/[1-9][0-9]*/merge-async/` +
+    String.raw`[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}` +
+    String.raw`(?: (?:--jq|-q) '\.[A-Za-z_]+(?: // \.[A-Za-z_]+)*')?[ \t]*$`
+)
+
 // Matched against the text before PREFIX: empty, or ending in `&&`, `||`, `;` or a newline that no backslash escapes
 // (a line continuation would join the call to a wrapper on the line before), then spaces.
 const STARTS = /(?:^|&&|\|\||;|(?<!\\)\n)[ \t]*$/
@@ -70,26 +89,30 @@ export interface Payload {
   readonly tool_name?: string
 }
 
+/** The reason the hook gives with its allow decision for a status read. */
+export const STATUS_ALLOW_REASON =
+  `The command is exactly ${STATUS_COMMAND} and nothing else: a GET that reads the status of a merge-queue request and changes nothing.`
+
+/** The whole commands the hook allows, each with the reason it gives. */
+const EXACT_FORMS = [
+  { form: QUEUE_EXACT, reason: QUEUE_ALLOW_REASON },
+  { form: STATUS_EXACT, reason: STATUS_ALLOW_REASON }
+]
+
 /** The reason the hook gives with its ask decision. */
 export const QUEUE_ASK_REASON =
   `This command mentions merge-async, and the only merge-queue request an agent may run without a person is exactly ${QUEUE_COMMAND} and nothing else. Any other merge-queue or merge-async request needs a person.`
 
 /** The hook's stdout for a PreToolUse payload, or `undefined` to leave the decision to the permission rules. */
 export function hookOutput(payload: Payload | undefined) {
-  if (payload?.tool_name !== "Bash") return undefined
-  const command = payload.tool_input?.command
-  const reason = typeof command === "string" ? mergeCommandDenial(command) : undefined
+  const command = payload?.tool_name === "Bash" ? payload.tool_input?.command : undefined
+  if (typeof command !== "string") return undefined
+  const reason = mergeCommandDenial(command)
   if (reason !== undefined) return decision("deny", reason)
-  if (isExactQueueCommand(command)) return decision("allow", QUEUE_ALLOW_REASON)
-  if (typeof command === "string" && mayRequestMergeAsync(command) && !onlyExactCalls(command)) {
-    return decision("ask", QUEUE_ASK_REASON)
-  }
+  const allowed = EXACT_FORMS.find(({ form }) => form.test(command))
+  if (allowed) return decision("allow", allowed.reason)
+  if (mayRequestMergeAsync(command) && !onlyExactCalls(command)) return decision("ask", QUEUE_ASK_REASON)
   return undefined
-}
-
-/** Whether a Bash command is exactly one allowed merge-queue call and nothing else. */
-export function isExactQueueCommand(command: unknown): boolean {
-  return typeof command === "string" && QUEUE_EXACT.test(command)
 }
 
 /**

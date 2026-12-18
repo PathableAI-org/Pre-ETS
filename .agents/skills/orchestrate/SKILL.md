@@ -282,7 +282,9 @@ merges through GitHub's merge queue, which squash-merges with the pull request t
 `gh api -X PUT repos/PathableAI-org/Pre-ETS/pulls/<number>/merge-async -f merge_action=merge_queue`; what the settings
 and hook allow, deny or prompt for is in [Claude Code guardrails](../../../README.md#claude-code-guardrails). The
 request takes no head SHA, so check immediately before it that the pull request's head on GitHub is the head the
-approval covers.
+approval covers. Follow the queued request with
+`gh api repos/PathableAI-org/Pre-ETS/pulls/<number>/merge-async/<request id> --jq '.status'`, run on its own; to
+poll, repeat it as separate commands, never inside a loop.
 
 ### Corrections
 
