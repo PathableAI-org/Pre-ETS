@@ -34,10 +34,6 @@ static-mode request must not be rejected because of its host.
 
 Invalid tenant navigation must look like an ordinary missing page and must not expose another tenant through fallback.
 
-## Sources
-
-- [PREETS-TENANT-001](../deprecated/tenant/PREETS-TENANT-001.md), the retired requirement this one replaces.
-
 ## Acceptance criteria
 
 1. A host that selects no alias under [PREETS-TENANT-003](PREETS-TENANT-003.md) receives HTTP 404 for tenant-dependent requests, including

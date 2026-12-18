@@ -38,10 +38,6 @@ of the request host. Successful selection must not substitute another tenant.
 Tenant-dependent consumers must receive the intended organization context. Host or static selection must not
 accidentally select another tenant.
 
-## Sources
-
-- [PREETS-TENANT-001](../deprecated/tenant/PREETS-TENANT-001.md), the retired requirement this one replaces.
-
 ## Acceptance criteria
 
 1. When host-based resolution is enabled, requests for two configured tenant hosts select their respective tenants,

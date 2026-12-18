@@ -56,10 +56,6 @@ contract. A request that mixed two versions of a configuration could act on sett
 A consumer can receive the parsed configuration whole because tenant configuration holds no secret material, as
 [PREETS-SECURITY-001](../security/PREETS-SECURITY-001.md) requires.
 
-## Sources
-
-- [PREETS-TENANT-001](../deprecated/tenant/PREETS-TENANT-001.md), the retired requirement this one replaces.
-
 ## Acceptance criteria
 
 1. For two selected aliases with distinct configuration files, consumers receive their corresponding parsed values,
