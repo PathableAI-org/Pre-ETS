@@ -10,8 +10,8 @@ are deferred operational work.
 “Non-trivial” is not a legal classification or an exemption test. This direction does not by itself establish
 that every tenant is a covered entity or that every datum meets HIPAA’s legal definition.
 
-This area sets software safeguards across [generalized data input](data-input-workflows.md),
-[on-site service recording](on-site-job-coaching.md), persistence, and deployed software interfaces.
+This area sets software safeguards across generalized data input,
+on-site service recording, persistence, and deployed software interfaces.
 Maintainer direction on 2026-10-10 keeps PR #129 focused on software requirements and defers operational
 requirements. The linked software obligations remain **Regulatory Requirements**: they translate cited standards
 into software outcomes, rather than claiming that every implementation detail is prescribed by law.

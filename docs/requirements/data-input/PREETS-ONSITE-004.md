@@ -15,16 +15,15 @@ independently of all of the following in which the record was created or updated
 - the authentication session;
 - the application process.
 
+This requirement applies only to a workflow that explicitly adopts it, as on-site job-coaching service records do; it
+imposes nothing on another workflow merely because that workflow contains inputs.
+It grants no access beyond the adopting workflow's authorization policy, which for on-site service records is
+[PREETS-ONSITE-005](../on-site-job-coaching/PREETS-ONSITE-005.md). Each adopting workflow defines its field validation
+and its handling of unsaved values and pending writes.
+
 ## Rationale
 
 Once a workflow record has been successfully created, incomplete optional values must not make that record temporary.
-
-## Sources
-
-- Source: Handoff steps 6–7; current domain-persistence context, “When the line is crossed.” Source labels refer to the source review in [On-site job-coaching service records](../context/on-site-job-coaching.md#sources-and-evidence-limitations).
-- Refinement: Maintainer-requested assessment changes (2026-10-09) clarify process-independent durability.
-- Scope refinement: Maintainer request (2026-10-09) separates shared data-input behavior from on-site policies; the historical ID is retained.
-- Product direction: the handoff supplies the proposed product direction.
 
 ## Acceptance criteria
 
@@ -37,18 +36,10 @@ Once a workflow record has been successfully created, incomplete optional values
 
 ## Open questions
 
-Save interaction and failure/retry outcomes are undecided. This promise does not establish durability for every unsaved keystroke. Deletion visibility follows PREETS-ONSITE-007.
-
-## Related requirements
-
-Applied by [On-site job-coaching service records](../context/on-site-job-coaching.md#shared-data-input-requirements).
+Save interaction, save acknowledgement, failure/retry outcomes, and concurrency behavior are undecided. This promise does not establish durability for every unsaved keystroke, autosave, offline operation, or an offline queue. Deletion visibility follows [PREETS-ONSITE-007](PREETS-ONSITE-007.md).
 
 ## Verification Plan
 
-Application/persistence evidence demonstrates retrieval of successfully created and updated records, including incomplete records, after browser closure, a fresh authenticated session, and a backend restart or equivalent process replacement. Identity, associations, and recorded values must survive without submission or approval. Real persistence is needed for the process-boundary claim; browser reloads, simulated adapters, and session changes alone do not establish it. This evidence does not establish durability of unsaved input, backup recovery, or disaster tolerance.
+Application/persistence evidence demonstrates retrieval of successfully created and updated records, including incomplete records, after browser closure, a fresh authenticated session, and a backend restart or equivalent process replacement. Identity, associations, and recorded values must survive without submission or approval. Real persistence is needed for the process-boundary claim; browser reloads, simulated adapters, and session changes alone do not establish it. This evidence does not establish durability of unsaved input, backup recovery, or disaster tolerance. Evidence is specific to the exercised workflow and its application and persistence boundary; verification in one adopting workflow does not by itself verify another.
 
-Unresolved verification conditions follow the Open questions and shared context.
-
-## Shared context
-
-The [shared data-input applicability and delivery decisions](../context/data-input-workflows.md) qualify this contract.
+Unresolved verification conditions follow the Open questions.

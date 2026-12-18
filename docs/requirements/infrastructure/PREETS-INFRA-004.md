@@ -19,12 +19,14 @@ its holds and disposal rules, for the storage and backup copies it owns.
 
 Participants and auditors rely on infrastructure copies of a participant's data staying protected while retained and being destroyed only as the approved copy retention policy permits. A failure leaves a retained copy exposed, destroys a copy that the policy or a hold still requires, or brings disposed records back on restore.
 
+Final disposition of ePHI copies under approved policies and procedures is a direct duty under the HIPAA Security Rule's device and media controls standard wherever the deployment holds ePHI as a covered entity or business associate; where that status is not yet assessed, it is a product decision informed by the rule. Sanitizing physical media is deferred operational work, as Open questions says. Keeping retained copies protected is the access control and encryption duty that [PREETS-INFRA-003](PREETS-INFRA-003.md) states. HIPAA sets no retention period for these copies, as the HHS FAQ says, so the approved copy retention policy and its holds are a product decision, or a client practice where a client's own records schedule sets them. Which product data counts as ePHI is a product decision informed by the rule, as the glossary's PHI entry says.
+
+These rules cover the copies infrastructure owns; retention and disposal of application records is [PREETS-HIPAA-011](../security/PREETS-HIPAA-011.md)'s. Criterion 3 applies when [PREETS-HIPAA-007](PREETS-HIPAA-007.md) restores a backup.
+
 ## Sources
 
-- Source: [45 CFR 164.310(d)](https://www.ecfr.gov/current/title-45/section-164.310) and [HHS record-retention FAQ](https://www.hhs.gov/hipaa/for-professionals/faq/does-hipaa-require-covered-entities-to-keep-medical-records-for-any-period/index.html). Reviewed 2026-10-09; applicability follows the shared PHI-handling assumption.
-- Scope decision: Maintainer direction (2026-10-10) retains supporting software capabilities and separates infrastructure from application requirements.
-- Decision: Maintainer decision on 2026-12-12 moves the evidence statements of former criterion 4, on disposal evidence and on what deletion or expiry configuration alone does not establish, to the Verification Plan; the contract is unchanged.
-- Decision: Maintainer decision on 2026-12-12 has the Rationale state the consequence to whoever relies on this requirement instead of its scope or history; the contract is unchanged.
+- [45 CFR 164.310(d), HIPAA Security Rule device and media controls](https://www.ecfr.gov/current/title-45/section-164.310)
+- [HHS FAQ: does HIPAA require covered entities to keep medical records for any period?](https://www.hhs.gov/hipaa/for-professionals/faq/does-hipaa-require-covered-entities-to-keep-medical-records-for-any-period/index.html)
 
 ## Acceptance criteria
 
@@ -36,18 +38,8 @@ Participants and auditors rely on infrastructure copies of a participant's data 
 
 The approved copy retention policy, the approved infrastructure copy scope, and the approved post-restore disposal handling are not yet decided. Infrastructure copy inventory, retention/hold contract and granularity, authorized disposal, deletion failure outcomes, evidence from externally managed storage, and post-restore handling of intervening disposals. Legal/contract retention schedules and physical media sanitization remain deferred operational work; no blanket six-year service-record retention is selected.
 
-## Related requirements
-
-- Separates infrastructure copies from [PREETS-HIPAA-011](../security/PREETS-HIPAA-011.md).
-- Applies during restoration under [PREETS-HIPAA-007](PREETS-HIPAA-007.md).
-- [PREETS-INFRA-003](PREETS-INFRA-003.md) protects retained copies.
-
 ## Verification Plan
 
 Deployed storage/backup evidence demonstrates protection of retained copies, hold and retention enforcement, and authorized eligible disposal, including after application deletion. Restoration evidence demonstrates the approved post-restore disposal handling of intervening disposals before application exposure. Disposal evidence identifies the copy scope and result, and copy-specific results bound the disposal claim. Policy, inventory, granularity, failure, and restore-handling decisions remain conditions; application deletion or expiry configuration alone does not establish copy destruction or physical-media sanitization.
 
-Unresolved verification conditions follow the Open questions and shared context.
-
-## Shared context
-
-The [HIPAA scope, regulatory basis, and software boundaries](../context/hipaa.md) qualify this contract.
+Unresolved verification conditions follow the Open questions.

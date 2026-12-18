@@ -26,23 +26,6 @@ A test seam exists only so a test can observe or set up something, and one can e
 as a tenant's configuration. Infrastructure owns keeping test seams out of production. Application availability does
 not establish that external production access is blocked.
 
-## Sources
-
-- Decision: Maintainer direction on 2026-12-08 retires PREETS-TENANT-006; this requirement still blocks every route
-  under the test seam path prefix, and its acceptance criteria no longer name the diagnostic route.
-- Decision: Maintainer approval on 2026-10-03 authorizes this replacement, preserving the approved behavior from
-  2026-10-02 and 2026-10-03 except for the explicitly revised request scope and static selector clarification.
-- Decision: Maintainer direction on 2026-12-11 moves the deployment gate that this requirement's Verification Plan
-  held, a policy check before infrastructure is applied and deployment success only when the post-deployment ingress
-  check passes, to an operations expectation, because only the team shipping a change notices it.
-- Engineering guidance: the test-seams reference of the `pathable-engineering` plugin's `plan-verification` skill,
-  which this repository adopts, keeps test seams and their paths out of requirements, keeps the list of open test
-  seams in the planning file, and keeps containment in production while any test seam exists. This requirement
-  therefore names neither a test seam nor its path, and still covers every route under the test seam path prefix.
-- Decision: Maintainer decision on 2026-12-12, in review of [#700](https://github.com/PathableAI-org/Pre-ETS/pull/700),
-  classifies this requirement Security as well, and keeps the test seam path prefix and the list of open test seams
-  in the planning file.
-
 ## Acceptance criteria
 
 1. Every request to a test seam or to any path under the test seam path prefix, by any HTTP method and on any host
@@ -53,16 +36,13 @@ not establish that external production access is blocked.
 
 ## Design constraints
 
-- Production ingress rules block the whole test seam path prefix, so a test seam added under it is blocked without an
-  ingress change; application-level environment gating is not the control.
+- A person explicitly approved this constraint: production ingress rules block the whole test seam path prefix, so a
+  test seam added under it is blocked without an ingress change; application-level environment gating is not the
+  control.
 
 ## Open questions
 
 None.
-
-## Related requirements
-
-- Replaces the ingress obligation in [PREETS-TENANT-002](../deprecated/tenant/PREETS-TENANT-002.md).
 
 ## Verification Plan
 

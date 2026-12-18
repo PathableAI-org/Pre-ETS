@@ -16,6 +16,12 @@ env:
   # CI mode: telemetry off. No collector runs here and
   # no job observes telemetry, so every application and test process starts with no OpenTelemetry SDK.
   OTEL_SDK_DISABLED: "true"
+  # Every path `CI / Spec` reads, hashed into the fingerprint that lets a merge group trust a passing pull request run.
+  # Every path in the `spec` filter below must be here too; this list may hold more. A path the job reads but this list
+  # omits could let a skip hide a change, and a path listed too widely only makes a skip rarer.
+  SPEC_INPUTS: >-
+    docs/spec cspell.json package.json pnpm-workspace.yaml pnpm-lock.yaml .node-version
+    .github/actions/setup-node-pnpm .github/workflows/ci.yml
 
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
@@ -29,6 +35,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
+      actions: read
     outputs:
       format: ${{ steps.set.outputs.format }}
       code: ${{ steps.set.outputs.code }}
@@ -36,11 +43,22 @@ jobs:
       fallow: ${{ steps.set.outputs.fallow }}
       spec: ${{ steps.set.outputs.spec }}
     steps:
-      - name: Detect pull request path changes
-        if: github.event_name == 'pull_request'
+      # A merge group has no pull request files API, so the filter diffs the group's head against its base branch in
+      # git. Full history holds both, so the filter never fetches and the checkout keeps no credentials.
+      - name: Check out repository for merge group path changes
+        if: github.event_name == 'merge_group'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Detect pull request and merge group path changes
+        if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
         id: filter
         uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         with:
+          # A merge group's `base_sha` is the head of the entry ahead of it, which may not have passed yet. Diffing from
+          # the base branch covers every entry ahead, so a skip never depends on the queue's grouping strategy.
+          base: ${{ github.event.merge_group.base_ref }}
           filters: |
             format:
               - '*'
@@ -86,17 +104,76 @@ jobs:
               - '.fallowrc.json'
               - '.fallowrc.shared.json'
               - '.github/workflows/ci.yml'
+            # Each of these paths must also be in the workflow's `SPEC_INPUTS`.
             spec:
               - 'docs/spec/**'
               - 'cspell.json'
+              - 'package.json'
+              - 'pnpm-workspace.yaml'
               - 'pnpm-lock.yaml'
               - '.node-version'
               - '.github/workflows/ci.yml'
               - '.github/actions/setup-node-pnpm/**'
+      - name: Fingerprint the spec inputs at the merge group head
+        if: github.event_name == 'merge_group' && steps.filter.outputs.spec == 'true'
+        id: group-fingerprint
+        # `SPEC_INPUTS` is unquoted on purpose: it is a list of paths. Entries hash content, so a pull request merge
+        # commit and a merge group head with the same files give the same value.
+        run: echo "fingerprint=$(git ls-tree -r HEAD -- $SPEC_INPUTS | sha256sum | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+      # Trust a passing spec run of the pull request's current head: its `spec-fingerprint` artifact holds the
+      # fingerprint it checked. Any failure here leaves `matched` false, so the spec job runs in full, and the step
+      # never fails the job. Only runs of this repository count, never a fork's.
+      - name: Look for a passing pull request spec run with the same fingerprint
+        if: github.event_name == 'merge_group' && steps.filter.outputs.spec == 'true'
+        id: trust
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_REF: ${{ github.event.merge_group.head_ref }}
+          GROUP_FINGERPRINT: ${{ steps.group-fingerprint.outputs.fingerprint }}
+        run: |
+          echo "matched=false" >> "$GITHUB_OUTPUT"
+          lookup() {
+            [ -n "$GROUP_FINGERPRINT" ] || return 0
+            [[ "$HEAD_REF" =~ pr-([0-9]+)- ]] || return 0
+            pr="${BASH_REMATCH[1]}"
+            sha=$(gh api "repos/$REPO/pulls/$pr" --jq .head.sha) || return 0
+            [ -n "$sha" ] || return 0
+            runs=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?event=pull_request&head_sha=$sha&per_page=100" \
+              --jq ".workflow_runs[] | select(.head_repository.full_name == \"$REPO\") | .id") || return 0
+            for run in $runs; do
+              artifacts=$(gh api "repos/$REPO/actions/runs/$run/artifacts?name=spec-fingerprint" \
+                --jq '.artifacts[] | select(.expired == false) | .id') || continue
+              for artifact in $artifacts; do
+                gh api "repos/$REPO/actions/artifacts/$artifact/zip" > "$RUNNER_TEMP/record.zip" || continue
+                recorded=$(unzip -p "$RUNNER_TEMP/record.zip" | tr -d '[:space:]') || continue
+                if [ -n "$recorded" ] && [ "$recorded" = "$GROUP_FINGERPRINT" ]; then
+                  echo "matched=true" >> "$GITHUB_OUTPUT"
+                  return 0
+                fi
+              done
+            done
+          }
+          lookup || true
       - name: Set path filter outputs
         id: set
+        # A merge group skips only the spec check: when it changes no path in the `spec` filter since its base branch,
+        # or when a passing pull request run recorded the same spec input fingerprint. Every other job runs on every
+        # merge group.
+        env:
+          TRUSTED_SPEC_RUN: ${{ steps.trust.outputs.matched }}
         run: |
-          if [ "${{ github.event_name }}" != "pull_request" ]; then
+          if [ "${{ github.event_name }}" = "merge_group" ]; then
+            echo "format=true" >> "$GITHUB_OUTPUT"
+            echo "code=true" >> "$GITHUB_OUTPUT"
+            echo "build=true" >> "$GITHUB_OUTPUT"
+            echo "fallow=true" >> "$GITHUB_OUTPUT"
+            if [ "${{ steps.filter.outputs.spec }}" != "true" ] || [ "$TRUSTED_SPEC_RUN" = "true" ]; then
+              echo "spec=false" >> "$GITHUB_OUTPUT"
+            else
+              echo "spec=true" >> "$GITHUB_OUTPUT"
+            fi
+          elif [ "${{ github.event_name }}" != "pull_request" ]; then
             echo "format=true" >> "$GITHUB_OUTPUT"
             echo "code=true" >> "$GITHUB_OUTPUT"
             echo "build=true" >> "$GITHUB_OUTPUT"
@@ -284,6 +361,16 @@ jobs:
         run: pnpm spell:spec
       - name: Check the specifications
         run: pnpm --filter @pathableai/pre-ets-spec check
+      # A merge group run reads this record to skip a repeat of a check that already passed on the same inputs.
+      - name: Record the fingerprint of the checked spec inputs
+        # The same command as the merge group's fingerprint step; `SPEC_INPUTS` is unquoted on purpose.
+        run: git ls-tree -r HEAD -- $SPEC_INPUTS | sha256sum | cut -d ' ' -f 1 > "$RUNNER_TEMP/spec-fingerprint"
+      - name: Upload the fingerprint
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: spec-fingerprint
+          path: ${{ runner.temp }}/spec-fingerprint
+          retention-days: 14
 
   # `CI result` is the one required check on `main`; it passes when every job in `needs` passed or was skipped, so a
   # skipped job still counts as a pass. Do not add another required check: a new pull request CI job goes in this

@@ -22,7 +22,7 @@ and a deployed check covers only the routes it probes.
 
 ## Sources
 
-- Decision: Maintainer approval on 2026-10-03, recorded with
+- Decision: Maintainer approval on 2026-10-03, for
   [PREETS-INFRA-001](../../requirements/infrastructure/PREETS-INFRA-001.md), established this deployment gate in that
   requirement's Verification Plan. Maintainer direction on 2026-12-11 moved it here, unchanged in meaning, because
   only the team shipping a change notices it.
