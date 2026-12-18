@@ -19,11 +19,11 @@ ePHI may be accessed only by a person or program that meets all of the following
 - its user identification is individually traceable.
 
 The approved access-rights policy includes the owner-only ordinary access that
-[PREETS-ONSITE-005](../on-site-job-coaching/PREETS-ONSITE-005.md) defines. An operational need, such as support or supervision, by itself grants a coach, supervisor or support staff
-member no access beyond that ordinary access. A software path that serves such a need grants access only within a scope
-and authorization of its own, such as the approved emergency authorization of
-[PREETS-HIPAA-008](PREETS-HIPAA-008.md), approved before that path is delivered. Infrastructure protections do not
-grant access to ePHI through the application.
+[PREETS-ONSITE-005](../on-site-job-coaching/PREETS-ONSITE-005.md) defines. An operational need, such as support or
+supervision, by itself grants a coach, supervisor or support staff member no access beyond that ordinary access. A
+software path that serves such a need grants access only within its own scope and authorization, approved before the
+path is delivered; the approved emergency authorization of [PREETS-HIPAA-008](PREETS-HIPAA-008.md) is one such
+authorization. Infrastructure protections do not grant access to ePHI through the application.
 
 ## Rationale
 
