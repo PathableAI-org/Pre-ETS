@@ -18,7 +18,7 @@ Frontend request tenant context
 Every tenant-dependent frontend request must select exactly one configured tenant before tenant-dependent behavior
 executes. This includes all authenticated requests and authentication flows that consume tenant configuration. An
 asset or health check need not go through tenant resolution if its behavior is tenant-independent. A framework request
-may be considered tenant-independent only if PREETS-SESSION-001 designates it public. A framework request that is not
+may be considered tenant-independent only if [PREETS-SESSION-001](../session/PREETS-SESSION-001.md) designates it public. A framework request that is not
 designated public is a protected resource, and its admission needs the request's tenant.
 
 Tenant selection in host mode must follow the request host. Two hosts that DNS treats as the same name must select the
