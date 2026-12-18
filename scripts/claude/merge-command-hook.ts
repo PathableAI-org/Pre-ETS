@@ -17,21 +17,19 @@
 // rules decide.
 //
 // After enqueueing, an agent may read the request's status with STATUS_COMMAND: a GET with no method flag and no
-// field, a UUID request id, and optionally one single-quoted `--jq` or `-q` filter. When the whole Bash command is one
-// such read and nothing else, the hook returns an explicit `allow`. Within a compound command, such as a polling loop,
-// a read counts as a status read only where the shell runs it as a command that nothing can add arguments to: outside
-// quotes and heredoc bodies (a `$(` command substitution counts as outside), at the start of the command, after `&&`,
-// `||`, `;`, `|` or an unescaped newline (optionally followed by the keyword `do` or `then`), or right after `$(`, and
-// ending at the end of the command or a shell operator. A command whose every merge-async mention is such a read or an
-// exact queue call is not asked about; the permission rules (or auto mode) decide it.
+// field, a UUID request id, and optionally one `--jq` or `-q` filter that only selects fields, so its output is a
+// status value and never a command. When the whole Bash command is one such read and nothing else, the hook returns an
+// explicit `allow`. It never trusts a read inside a compound command, such as a polling loop: telling a harmless loop
+// from one that quotes, redefines `gh` or runs a read's output with more arguments would take a shell parser. Such a
+// command is asked about like any other merge-async command, so an agent polls with single reads.
 //
 // A Bash command that the hook neither allows nor denies gets an explicit `ask` decision when it could send a
 // merge-async request: outside heredoc bodies, it mentions `merge-async` in any letter case and runs an HTTP client
 // (`gh`, `curl`, `wget` or a GitHub API URL) anywhere, or one heredoc line mentions both. The ask names the exact form
 // and says any other merge-queue or merge-async request needs a person. Prose that only mentions `merge-async`, such
 // as a pull request body written through a heredoc, a `grep` or a commit message in a command that runs no HTTP
-// client, gets no decision, so it never stops a session for a person. A compound command whose every merge-async
-// mention is an exact queue call or a status read is not asked about: it gets no decision, as above.
+// client, gets no decision, so it never stops a session for a person. A compound command whose only merge-async call
+// is the exact form is not asked about: it gets no decision, as above.
 // See .agents/skills/orchestrate/SKILL.md#merge-timing.
 
 import { readFileSync } from "node:fs"
@@ -46,7 +44,7 @@ export const QUEUE_COMMAND =
 
 /** The only form of a merge-async status read the hook lets through. */
 export const STATUS_COMMAND =
-  "gh api repos/PathableAI-org/Pre-ETS/pulls/<number>/merge-async/<request id> [--jq '<expression>' or -q '<expression>']"
+  "gh api repos/PathableAI-org/Pre-ETS/pulls/<number>/merge-async/<request id> [--jq '<field path>' or -q '<field path>']"
 
 const PREFIX = "gh api -X PUT repos/PathableAI-org/Pre-ETS/pulls/"
 const QUEUE_ARGS = " -f merge_action=merge_queue"
@@ -64,17 +62,13 @@ const QUEUE_STRICT = new RegExp(
 const QUEUE_EXACT = new RegExp(
   String.raw`^[ \t]*gh api -X PUT repos/PathableAI-org/Pre-ETS/pulls/[1-9][0-9]*/merge-async${QUEUE_ARGS}[ \t]*$`
 )
-// A status read: the request id is a UUID, and the only other argument allowed is one single-quoted `--jq` or `-q`
-// filter. STATUS_READ is matched against the text from `gh api ` onwards; only trailing spaces, then the end of the
-// command or a shell operator (`)` included, for a command substitution), may follow.
-const STATUS_CALL = String.raw`gh api repos/PathableAI-org/Pre-ETS/pulls/[1-9][0-9]*/merge-async/` +
-  String.raw`[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?: (?:--jq|-q) '[^'\n]*')?[ \t]*`
-const STATUS_READ = new RegExp(String.raw`^${STATUS_CALL}(?:$|[;&|)\n])`)
-const STATUS_EXACT = new RegExp(String.raw`^[ \t]*${STATUS_CALL}$`)
-// Matched against the text before a status read: empty or a shell operator or unescaped newline, then optionally the
-// keyword `do` or `then` (only there is it a keyword, not an argument such as `xargs -E do`), or else `$(`, then spaces.
-// Unlike STARTS this admits `|`: a read takes no input from a pipe.
-const STATUS_STARTS = /(?:(?:^|&&|\|\|?|;|(?<!\\)\n)[ \t]*(?:(?:do|then)[ \t]+)?|\$\()[ \t]*$/
+// A status read: the request id is a UUID, and the only other argument allowed is one `--jq` or `-q` filter of field
+// paths such as `.status` or `.status // .state`, whose output cannot be a command.
+const STATUS_EXACT = new RegExp(
+  String.raw`^[ \t]*gh api repos/PathableAI-org/Pre-ETS/pulls/[1-9][0-9]*/merge-async/` +
+    String.raw`[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}` +
+    String.raw`(?: (?:--jq|-q) '\.[A-Za-z_]+(?: // \.[A-Za-z_]+)*')?[ \t]*$`
+)
 
 // Matched against the text before PREFIX: empty, or ending in `&&`, `||`, `;` or a newline that no backslash escapes
 // (a line continuation would join the call to a wrapper on the line before), then spaces.
@@ -117,7 +111,7 @@ export function hookOutput(payload: Payload | undefined) {
   if (reason !== undefined) return decision("deny", reason)
   const allowed = EXACT_FORMS.find(({ form }) => form.test(command))
   if (allowed) return decision("allow", allowed.reason)
-  if (mayRequestMergeAsync(command) && !onlyAcceptedCalls(command)) return decision("ask", QUEUE_ASK_REASON)
+  if (mayRequestMergeAsync(command) && !onlyExactCalls(command)) return decision("ask", QUEUE_ASK_REASON)
   return undefined
 }
 
@@ -157,19 +151,6 @@ const MERGE_ASYNC = /merge-async/i
 // The start of a heredoc: `<<`, an optional `-`, and its delimiter word, bare or quoted.
 const HEREDOC = /<<(-?)[ \t]*(["']?)([A-Za-z_][\w-]*)\2/g
 
-/** A quoting context the shell can be in, named by the text that opens it; `command` in OPENS is unquoted text. */
-type Context = "$(" | "'" | "\"" | "`"
-
-const CLOSER: Record<Context, string> = { "\"": "\"", "$(": ")", "'": "'", "`": "`" }
-// The contexts each context lets open inside it. A single-quoted string opens nothing and honours no backslash.
-const OPENS: Record<"command" | Context, readonly Context[]> = {
-  "\"": ["$(", "`"],
-  "$(": ["$(", "\"", "'", "`"],
-  "'": [],
-  "`": ["$(", "\"", "'"],
-  command: ["$(", "\"", "'", "`"]
-}
-
 interface Heredoc {
   readonly delimiter: string
   readonly strip: boolean
@@ -177,24 +158,6 @@ interface Heredoc {
 
 function closes(heredoc: Heredoc, line: string): boolean {
   return (heredoc.strip ? line.replace(/^\t+/, "") : line) === heredoc.delimiter
-}
-
-/**
- * For each index of the text, whether the shell reads that character as command text: outside every quote, or inside a
- * `$(` command substitution that is itself in such a position. Backquoted text counts as data, which errs towards asking.
- */
-function commandPositions(text: string): boolean[] {
-  const stack: Context[] = []
-  const positions: boolean[] = []
-  for (let i = 0; i < text.length; i += 1) {
-    const top = stack.at(-1) ?? "command"
-    positions[i] = top === "command" || top === "$("
-    const opened = OPENS[top].find((open) => text.startsWith(open, i))
-    if (top !== "command" && text.startsWith(CLOSER[top], i)) stack.pop()
-    else if (top !== "'" && text.charAt(i) === "\\") i += 1
-    else if (opened !== undefined) stack.push(opened)
-  }
-  return positions
 }
 
 function heredocsOpenedBy(line: string): Heredoc[] {
@@ -211,10 +174,10 @@ function mayRequestMergeAsync(command: string): boolean {
   return bodies.some((line) => MERGE_ASYNC.test(line) && HTTP_CLIENT.test(line))
 }
 
-/** Whether every `merge-async` mention in the command is an exact queue call or a status read. */
-function onlyAcceptedCalls(command: string): boolean {
-  const accepted = queueCalls(command).filter((call) => call.exact).length + statusReads(command)
-  return accepted > 0 && (command.toLowerCase().match(/merge-async/g) ?? []).length === accepted
+/** Whether every `merge-async` mention in the command is part of an exact queue call that the hook already accepts. */
+function onlyExactCalls(command: string): boolean {
+  const exact = queueCalls(command).filter((call) => call.exact).length
+  return exact > 0 && (command.toLowerCase().match(/merge-async/g) ?? []).length === exact
 }
 
 /**
@@ -253,20 +216,6 @@ function splitHeredocs(command: string): { bodies: string[]; outside: string } {
     }
   }
   return { bodies, outside: outside.join("\n") }
-}
-
-/**
- * The number of status reads in the command, each outside quotes and heredoc bodies and in a position where nothing
- * can add arguments to it.
- */
-function statusReads(command: string): number {
-  const text = splitHeredocs(command).outside
-  const positions = commandPositions(text)
-  let count = 0
-  for (let at = text.indexOf("gh api "); at !== -1; at = text.indexOf("gh api ", at + 1)) {
-    if (positions[at] && STATUS_STARTS.test(text.slice(0, at)) && STATUS_READ.test(text.slice(at))) count += 1
-  }
-  return count
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) main()

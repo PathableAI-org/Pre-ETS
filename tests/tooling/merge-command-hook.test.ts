@@ -356,7 +356,7 @@ void describe("merge-queue hook lets a session read a merge-queue request's stat
   const ID = "23b85e1e-38ba-492f-bca3-8f34732b2b54"
   const STATUS = `gh api repos/PathableAI-org/Pre-ETS/pulls/876/merge-async/${ID}`
 
-  void it("allows exactly one status read, with or without a --jq filter", () => {
+  void it("allows exactly one status read, with or without a field-path filter", () => {
     assert.equal(STATUS_COMMAND.replace("<number>", "876").replace("<request id>", ID).replace(/ \[.*\]$/, ""), STATUS)
     for (const command of [STATUS, `${STATUS} `, `${STATUS} --jq '.status'`, `${STATUS} -q '.status // .state'`]) {
       assert.equal(denies(command), false, command)
@@ -368,7 +368,8 @@ void describe("merge-queue hook lets a session read a merge-queue request's stat
     )
   })
 
-  void it("gives a polling loop of status reads no decision", () => {
+  void it("asks about a status read inside any compound command, a polling loop included", () => {
+    const J = `-q '"gh api repos/PathableAI-org/Pre-ETS/pulls/876/merge" + "-async/${ID}"'`
     for (
       const command of [
         `for i in 1 2 3 4 5; do s=$(${STATUS} --jq '.status // .state'); echo "$i $s"; case "$s" in enqueued|merged|failed) break;; esac; sleep 12; done`,
@@ -376,11 +377,18 @@ void describe("merge-queue hook lets a session read a merge-queue request's stat
         `${QUEUE} && sleep 5 && ${STATUS}`,
         `until [ "$(${STATUS} -q '.status')" = merged ]; do sleep 10; done`,
         `${STATUS} | jq .status`,
-        `while true; do\n  ${STATUS}\n  sleep 10\ndone`
+        `while true; do\n  ${STATUS}\n  sleep 10\ndone`,
+        `x=$'\\';${STATUS};'; y=\${x#*;}; \${y%;} -X DELETE`,
+        `x="\${u:-";${STATUS};"}"; \${x//;/} -X DELETE`,
+        `x="$( (:); echo ";${STATUS};" )"; \${x//;/} -X DELETE`,
+        `: # it's\nx='\n;${STATUS};\n'; \${x//;/} -X DELETE`,
+        `gh() { command gh "$@" -X DELETE; }; ${STATUS}`,
+        `for i in 1 2; do c=$(${STATUS} ${J}); $c -X DELETE; done`,
+        `$(${STATUS} ${J}) -X DELETE`
       ]
     ) {
       assert.equal(denies(command), false, command)
-      assert.equal(decide(command), undefined, command)
+      assert.equal(decide(command), "ask", command)
     }
   })
 
@@ -392,6 +400,11 @@ void describe("merge-queue hook lets a session read a merge-queue request's stat
         `${STATUS} --method DELETE`,
         `${STATUS} --input body.json`,
         `${STATUS} --jq '.status' -X PUT`,
+        `${STATUS} --jq '"gh api x"'`,
+        `${STATUS} --jq '.status | ascii_downcase'`,
+        `${STATUS} --jq '.[0]'`,
+        `${STATUS} --jq ".status"`,
+        `${STATUS} --jq '.status' --jq '.state'`,
         `gh api -X DELETE repos/PathableAI-org/Pre-ETS/pulls/876/merge-async/${ID}`,
         `gh api --method POST repos/PathableAI-org/Pre-ETS/pulls/876/merge-async/${ID}`,
         `echo -X PUT | xargs ${STATUS}`,
