@@ -63,6 +63,13 @@ The base hostname is `example.test`, and the static alias is `springfield` in st
 | Static | `riverside.example.test`                                                        | `springfield`  | Static mode ignores the host               |
 | Static | `localhost:3000`                                                                | `springfield`  | A host that selects nothing in host mode   |
 
+The letter case of the base hostname is ignored too. With the base hostname written `Example.Test`:
+
+| Mode | Request host               | Selects       | Why                                          |
+| ---- | -------------------------- | ------------- | -------------------------------------------- |
+| Host | `springfield.example.test` | `springfield` | The base hostname's letter case is ignored   |
+| Host | `SPRINGFIELD.EXAMPLE.TEST` | `springfield` | Neither host's letter case changes the alias |
+
 ## Taking tenant configuration
 
 A request takes its tenant configuration once, from the configuration cache or, when no cached configuration remains,
