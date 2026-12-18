@@ -6,8 +6,6 @@ import { fileURLToPath } from "node:url"
 
 import {
   hookOutput,
-  isExactQueueCommand,
-  isStatusCommand,
   mergeCommandDenial,
   QUEUE_ALLOW_REASON,
   QUEUE_ALLOW_RULE,
@@ -109,7 +107,6 @@ void describe("merge-queue hook", () => {
       ]
     ) {
       assert.equal(denies(command), false, command)
-      assert.equal(isExactQueueCommand(command), true, command)
       assert.equal(decide(command), "allow", command)
     }
     assert.deepEqual(hookOutput({ tool_input: { command: QUEUE }, tool_name: "Bash" }), {
@@ -119,7 +116,6 @@ void describe("merge-queue hook", () => {
         permissionDecisionReason: QUEUE_ALLOW_REASON
       }
     })
-    assert.equal(isExactQueueCommand(undefined), false)
     assert.equal(hookOutput({ tool_input: { command: QUEUE }, tool_name: "Edit" }), undefined)
   })
 
@@ -222,7 +218,6 @@ void describe("merge-queue hook", () => {
       ]
     ) {
       assert.equal(denies(command), false, command)
-      assert.equal(isExactQueueCommand(command), false, command)
       assert.equal(decide(command), undefined, command)
     }
   })
@@ -364,7 +359,6 @@ void describe("merge-queue hook lets a session read a merge-queue request's stat
   void it("allows exactly one status read, with or without a --jq filter", () => {
     assert.equal(STATUS_COMMAND.replace("<number>", "876").replace("<request id>", ID).replace(/ \[.*\]$/, ""), STATUS)
     for (const command of [STATUS, `${STATUS} `, `${STATUS} --jq '.status'`, `${STATUS} -q '.status // .state'`]) {
-      assert.equal(isStatusCommand(command), true, command)
       assert.equal(denies(command), false, command)
       assert.equal(decide(command), "allow", command)
     }
@@ -385,7 +379,6 @@ void describe("merge-queue hook lets a session read a merge-queue request's stat
         `while true; do\n  ${STATUS}\n  sleep 10\ndone`
       ]
     ) {
-      assert.equal(isStatusCommand(command), false, command)
       assert.equal(denies(command), false, command)
       assert.equal(decide(command), undefined, command)
     }
@@ -408,10 +401,18 @@ void describe("merge-queue hook lets a session read a merge-queue request's stat
         `gh api repos/PathableAI-org/Pre-ETS/pulls/876/merge-async/${ID}/../../merge`,
         `gh api repos/PathableAI-org/other/pulls/876/merge-async/${ID}`,
         `${STATUS}; gh api -X PUT repos/{owner}/{repo}/pulls/1/merge-async -f merge_action=direct_merge`,
-        `${STATUS}; curl -X PUT https://api.github.com/repos/PathableAI-org/Pre-ETS/pulls/1/merge-async`
+        `${STATUS}; curl -X PUT https://api.github.com/repos/PathableAI-org/Pre-ETS/pulls/1/merge-async`,
+        `echo -X DELETE | xargs -E do ${STATUS}`,
+        `xargs -a do ${STATUS}`,
+        `xargs -E then ${STATUS}`,
+        `c="\n${STATUS}\n"; $c -X DELETE`,
+        `c='; ${STATUS};'; \${c//;/} -X DELETE`,
+        `eval "${STATUS} -X DELETE"`,
+        `x=\`${STATUS}\`; echo $x`,
+        `while read -r l; do $l -X DELETE; done <<'EOF'\n${STATUS}\nEOF`,
+        `xargs -L1 sh -c '"$0" "$@" -X DELETE' <<'EOF'\n${STATUS}\nEOF`
       ]
     ) {
-      assert.equal(isStatusCommand(command), false, command)
       assert.equal(decide(command), "ask", command)
     }
   })

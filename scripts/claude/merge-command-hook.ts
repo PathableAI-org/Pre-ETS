@@ -17,11 +17,13 @@
 // rules decide.
 //
 // After enqueueing, an agent may read the request's status with STATUS_COMMAND: a GET with no method flag and no
-// field, optionally filtered by one single-quoted `--jq` expression. When the whole Bash command is one such read and
-// nothing else, the hook returns an explicit `allow`. Within a compound command, such as a polling loop, a read that
-// starts the command, follows `&&`, `||`, `;`, `|`, an unescaped newline, a `do`, `then` or `$(`, and ends at the end
-// of the command or a shell operator, counts as a status read: it is never asked about, and the permission rules (or
-// auto mode) decide the command.
+// field, a UUID request id, and optionally one single-quoted `--jq` or `-q` filter. When the whole Bash command is one
+// such read and nothing else, the hook returns an explicit `allow`. Within a compound command, such as a polling loop,
+// a read counts as a status read only where the shell runs it as a command that nothing can add arguments to: outside
+// quotes and heredoc bodies (a `$(` command substitution counts as outside), at the start of the command, after `&&`,
+// `||`, `;`, `|` or an unescaped newline (optionally followed by the keyword `do` or `then`), or right after `$(`, and
+// ending at the end of the command or a shell operator. A command whose every merge-async mention is such a read or an
+// exact queue call is not asked about; the permission rules (or auto mode) decide it.
 //
 // A Bash command that the hook neither allows nor denies gets an explicit `ask` decision when it could send a
 // merge-async request: outside heredoc bodies, it mentions `merge-async` in any letter case and runs an HTTP client
@@ -44,7 +46,7 @@ export const QUEUE_COMMAND =
 
 /** The only form of a merge-async status read the hook lets through. */
 export const STATUS_COMMAND =
-  "gh api repos/PathableAI-org/Pre-ETS/pulls/<number>/merge-async/<request id> [--jq '<expression>']"
+  "gh api repos/PathableAI-org/Pre-ETS/pulls/<number>/merge-async/<request id> [--jq '<expression>' or -q '<expression>']"
 
 const PREFIX = "gh api -X PUT repos/PathableAI-org/Pre-ETS/pulls/"
 const QUEUE_ARGS = " -f merge_action=merge_queue"
@@ -69,9 +71,10 @@ const STATUS_CALL = String.raw`gh api repos/PathableAI-org/Pre-ETS/pulls/[1-9][0
   String.raw`[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?: (?:--jq|-q) '[^'\n]*')?[ \t]*`
 const STATUS_READ = new RegExp(String.raw`^${STATUS_CALL}(?:$|[;&|)\n])`)
 const STATUS_EXACT = new RegExp(String.raw`^[ \t]*${STATUS_CALL}$`)
-// Matched against the text before a status read: empty, or ending in a shell operator, an unescaped newline, a `do`
-// or `then` keyword, or `$(`, then spaces. Unlike STARTS this admits `|`: a read takes no input from a pipe.
-const STATUS_STARTS = /(?:^|&&|\|\|?|;|(?<!\\)\n|(?:^|[\s;])(?:do|then)|\$\()[ \t]*$/
+// Matched against the text before a status read: empty or a shell operator or unescaped newline, then optionally the
+// keyword `do` or `then` (only there is it a keyword, not an argument such as `xargs -E do`), or else `$(`, then spaces.
+// Unlike STARTS this admits `|`: a read takes no input from a pipe.
+const STATUS_STARTS = /(?:(?:^|&&|\|\|?|;|(?<!\\)\n)[ \t]*(?:(?:do|then)[ \t]+)?|\$\()[ \t]*$/
 
 // Matched against the text before PREFIX: empty, or ending in `&&`, `||`, `;` or a newline that no backslash escapes
 // (a line continuation would join the call to a wrapper on the line before), then spaces.
@@ -118,11 +121,6 @@ export function hookOutput(payload: Payload | undefined) {
   return undefined
 }
 
-/** Whether a Bash command is exactly one allowed merge-queue call and nothing else. */
-export function isExactQueueCommand(command: unknown): boolean {
-  return typeof command === "string" && QUEUE_EXACT.test(command)
-}
-
 /**
  * The reason to deny a Bash command, or `undefined` when every `gh api -X PUT` call in it that the allow rule could
  * match is the exact merge-queue form.
@@ -159,18 +157,44 @@ const MERGE_ASYNC = /merge-async/i
 // The start of a heredoc: `<<`, an optional `-`, and its delimiter word, bare or quoted.
 const HEREDOC = /<<(-?)[ \t]*(["']?)([A-Za-z_][\w-]*)\2/g
 
+/** A quoting context the shell can be in, named by the text that opens it; `command` in OPENS is unquoted text. */
+type Context = "$(" | "'" | "\"" | "`"
+
+const CLOSER: Record<Context, string> = { "\"": "\"", "$(": ")", "'": "'", "`": "`" }
+// The contexts each context lets open inside it. A single-quoted string opens nothing and honours no backslash.
+const OPENS: Record<"command" | Context, readonly Context[]> = {
+  "\"": ["$(", "`"],
+  "$(": ["$(", "\"", "'", "`"],
+  "'": [],
+  "`": ["$(", "\"", "'"],
+  command: ["$(", "\"", "'", "`"]
+}
+
 interface Heredoc {
   readonly delimiter: string
   readonly strip: boolean
 }
 
-/** Whether a Bash command is exactly one merge-async status read and nothing else. */
-export function isStatusCommand(command: unknown): boolean {
-  return typeof command === "string" && STATUS_EXACT.test(command)
-}
-
 function closes(heredoc: Heredoc, line: string): boolean {
   return (heredoc.strip ? line.replace(/^\t+/, "") : line) === heredoc.delimiter
+}
+
+/**
+ * For each index of the text, whether the shell reads that character as command text: outside every quote, or inside a
+ * `$(` command substitution that is itself in such a position. Backquoted text counts as data, which errs towards asking.
+ */
+function commandPositions(text: string): boolean[] {
+  const stack: Context[] = []
+  const positions: boolean[] = []
+  for (let i = 0; i < text.length; i += 1) {
+    const top = stack.at(-1) ?? "command"
+    positions[i] = top === "command" || top === "$("
+    const opened = OPENS[top].find((open) => text.startsWith(open, i))
+    if (top !== "command" && text.startsWith(CLOSER[top], i)) stack.pop()
+    else if (top !== "'" && text.charAt(i) === "\\") i += 1
+    else if (opened !== undefined) stack.push(opened)
+  }
+  return positions
 }
 
 function heredocsOpenedBy(line: string): Heredoc[] {
@@ -231,11 +255,16 @@ function splitHeredocs(command: string): { bodies: string[]; outside: string } {
   return { bodies, outside: outside.join("\n") }
 }
 
-/** The number of status reads in the command, each in a position where nothing can add arguments to it. */
-function statusReads(text: string): number {
+/**
+ * The number of status reads in the command, each outside quotes and heredoc bodies and in a position where nothing
+ * can add arguments to it.
+ */
+function statusReads(command: string): number {
+  const text = splitHeredocs(command).outside
+  const positions = commandPositions(text)
   let count = 0
   for (let at = text.indexOf("gh api "); at !== -1; at = text.indexOf("gh api ", at + 1)) {
-    if (STATUS_STARTS.test(text.slice(0, at)) && STATUS_READ.test(text.slice(at))) count += 1
+    if (positions[at] && STATUS_STARTS.test(text.slice(0, at)) && STATUS_READ.test(text.slice(at))) count += 1
   }
   return count
 }
