@@ -154,6 +154,15 @@ or its lifetime passes. It holds the tenant it began under, its start on the sha
 the one-time values that tie the identity provider's answer to it. Only the browser that started it can complete it.
 _Avoid_: Login transaction, authentication attempt
 
+**Sign-in transaction lifetime**:
+How long a sign-in transaction lasts from its start. It is part of the system configuration, the same for every
+tenant, and the default sign-in transaction lifetime unless set.
+_Avoid_: Transaction TTL
+
+**Default sign-in transaction lifetime**:
+The sign-in transaction lifetime of a system configuration that sets none, and the longest one it may set. The spec's
+system configuration rules set its value.
+
 **Callback**:
 The request through which the identity provider's answer to a sign-in transaction returns to Pre-ETS. It ends
 **established**, **denied** or **unavailable**.

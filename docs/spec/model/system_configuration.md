@@ -1,10 +1,57 @@
 # System configuration rules
 
 System configuration is the settings a deployment starts with and keeps for its lifetime, as the root
-[`GLOSSARY.md`](../../../GLOSSARY.md) defines it. These rules say when it is valid, cache lifetime included, and what
-valid system configuration gives the stages after it. The pipeline's Validate system configuration stage applies them.
+[`GLOSSARY.md`](../../../GLOSSARY.md) defines it. These rules say when it is valid, for every feature's settings, what
+valid system configuration gives the stages after it, and what invalid system configuration names. The pipeline's
+Validate system configuration stage applies them. A feature whose stages use a setting of system configuration states
+that setting's rules here, in a section of its own, and links here from its own spec.
+
 They are properties in plain words and tables of named examples, reviewed and not tool-checked, for tests of the code to
 derive from. Each claim's sentence is in the [claim map](../README.md#system-configuration-claims).
+
+## Every setting a stage uses
+
+### Properties
+
+SPEC-CONFIG-004 uses these definitions and follows from these properties:
+
+- A stage **requires** a setting when it cannot apply its rule unless the setting is set, and **uses** a setting when
+  its rule reads the setting's value in this system configuration. A required setting is used. A setting no stage uses
+  is unused, and SPEC-CONFIG-003 keeps an unused setting from ever making system configuration invalid.
+- Each setting belongs to the feature whose stages use it, and its rules are in that feature's section below:
+
+  | Feature                                             | Stage                       | Settings                                                                 |
+  | --------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------ |
+  | [Tenant resolution](../tenant_resolution/README.md) | Select tenant               | Resolution mode, base hostname in host mode, static alias in static mode |
+  | Tenant resolution                                   | Take tenant configuration   | Configuration directory, cache lifetime                                  |
+  | [Sign-in](../sign_in/README.md)                     | Consume sign-in transaction | Sign-in transaction lifetime                                             |
+
+- System configuration is valid only when every setting each stage requires is set and every setting each stage uses
+  is valid, whichever feature owns the stage. A setting that only one feature uses is never left for that feature to
+  refuse on its first request, so invalid system configuration always stops the deployment before it takes traffic, as
+  PREETS-OPS-006 promises.
+- A setting that is present but empty is set, and invalid: no empty value is a valid value for any setting here. An
+  empty value never stands for an unset one, so a half-edited setting is never replaced by its default without the
+  operator knowing. An operator would notice this choice. It is kept free to change, so that a later version may read an
+  empty value as unset where a deployment tool can only write empty values.
+- Whether a setting is valid depends only on its own value and on the settings of its own feature. No setting's validity
+  depends on another feature's setting, so each feature's section here can be read, and changed, on its own. An operator
+  would notice this choice. It is kept free to change, so that a later rule may tie two features' settings together,
+  such as one lifetime that must outlast another.
+
+### Named examples
+
+Each example sets a valid configuration directory and changes only what its row names.
+
+| Resolution mode | Tenant resolution settings                         | Sign-in transaction lifetime | Valid? | Why                                                |
+| --------------- | -------------------------------------------------- | ---------------------------- | ------ | -------------------------------------------------- |
+| Host            | Base hostname `example.test`                       | none                         | Yes    | No stage requires the sign-in transaction lifetime |
+| Host            | Base hostname `example.test`                       | `soon`                       | No     | Sign-in uses its lifetime in every resolution mode |
+| Static          | Static alias `springfield`                         | 0 seconds                    | No     | Sign-in uses its lifetime in every resolution mode |
+| Host            | Base hostname `example..test`                      | 2 minutes                    | No     | A valid lifetime never makes up for an invalid one |
+| Host            | Base hostname empty                                | none                         | No     | Present but empty is invalid                       |
+| Host            | Base hostname `example.test`, cache lifetime empty | none                         | No     | An empty cache lifetime is not the default         |
+| Host            | Base hostname `example.test`, static alias empty   | none                         | Yes    | An unused setting is ignored, even empty           |
 
 ## Valid system configuration
 
@@ -51,6 +98,7 @@ SPEC-TENANT-020 and SPEC-CONFIG-003 use these definitions and properties:
 | none            | named                   | `example.test`      | `springfield`  | No     | A resolution mode must be named               |
 | `subdomain`     | named                   | `example.test`      | none           | No     | Not a known resolution mode                   |
 | Static          | named                   | none                | `north shore`  | No     | The static alias must be a valid tenant alias |
+| Host            | empty                   | `example.test`      | none           | No     | An empty directory is not named               |
 
 ## Cache lifetime
 
@@ -76,6 +124,40 @@ The cache lifetime is independent of the resolution mode, so its examples take a
 | −5 minutes     | No     | A duration must be positive             |
 | `soon`         | No     | Not a duration                          |
 
+## Sign-in transaction lifetime
+
+### Properties
+
+SPEC-CONFIG-005's bound follows from these properties, and what is given from those under
+[what valid system configuration gives](#what-valid-system-configuration-gives):
+
+- The sign-in transaction lifetime is optional in every resolution mode, and the same for every tenant.
+- The default sign-in transaction lifetime is 10 minutes.
+- A sign-in transaction lifetime that is set must be a positive duration no longer than the default sign-in transaction
+  lifetime. System configuration with any other value is not valid. Configuration may shorten a sign-in transaction's
+  life but never extend it, so no sign-in transaction stays open longer than the design was reviewed for.
+- Users would notice the sign-in transaction lifetime: a user who takes longer than it at the identity provider is sent
+  back to sign in again. It is kept free to change, not promised, because its value is tuning and its upper bound is a
+  security choice that may move.
+
+### Named examples
+
+The sign-in transaction lifetime is independent of the resolution mode, so its examples take a configuration that is
+otherwise valid.
+
+| Sign-in transaction lifetime | Valid? | Why                                          |
+| ---------------------------- | ------ | -------------------------------------------- |
+| none                         | Yes    | Not set, it is 10 minutes                    |
+| 10 minutes                   | Yes    | The default, set                             |
+| 2 minutes                    | Yes    | Shorter than the default                     |
+| 1 second                     | Yes    | Any positive duration up to the default      |
+| 10 minutes 1 second          | No     | Never longer than the default, by any amount |
+| 11 minutes                   | No     | Never longer than the default                |
+| 0 seconds                    | No     | A sign-in transaction would never be live    |
+| −1 minute                    | No     | A duration must be positive                  |
+| `soon`                       | No     | Not a duration                               |
+| empty                        | No     | Present but empty is invalid                 |
+
 ## What valid system configuration gives
 
 ### Properties
@@ -87,8 +169,8 @@ deployment from starting, as SPEC-PIPE-002 in the [pipeline](../pipeline.md) req
 SPEC-CONFIG-001 follows from these properties:
 
 - Valid system configuration gives the stages after Validate system configuration its resolution mode, the name of its
-  configuration directory and its cache lifetime, and also its base hostname in host mode and its static alias in
-  static mode.
+  configuration directory, its cache lifetime and its sign-in transaction lifetime, and also its base hostname in host
+  mode and its static alias in static mode.
 - It gives no setting its resolution mode does not use: no static alias in host mode and no base hostname in static
   mode, whatever was set. A stage acts only on what it is given, so an unused setting never changes what a stage does.
   This keeps a leftover static alias from ever standing in for a host that selects no alias in host mode, so a
@@ -100,6 +182,13 @@ SPEC-CONFIG-002 follows from these properties:
   it sets none. Setting 30 minutes and setting none give the same cache lifetime.
 - Every cached configuration lasts the cache lifetime given, counted as
   [tenant resolution's rules](../tenant_resolution/rules.md#taking-tenant-configuration) count it.
+
+SPEC-CONFIG-005 also follows from these properties:
+
+- The sign-in transaction lifetime given is the one the system configuration sets, or the default sign-in transaction
+  lifetime when it sets none. Setting 10 minutes and setting none give the same sign-in transaction lifetime.
+- Every sign-in transaction lasts the sign-in transaction lifetime given, from the start that
+  [sign-in's rules](../sign_in/rules.md#starting-a-sign-in-transaction) record.
 
 ### Named examples
 
@@ -118,6 +207,15 @@ Every example sets a configuration directory, which is given by its name.
 The last row gives the base hostname as it was set. Selecting a tenant alias ignores its letter case, as the
 [named examples](../tenant_resolution/rules.md#named-examples) for a base hostname written `Example.Test` show.
 
+Each example above sets no sign-in transaction lifetime, so each also gives 10 minutes. Whatever the other settings,
+the sign-in transaction lifetime is given like this:
+
+| Sign-in transaction lifetime | Gives      | Why                                      |
+| ---------------------------- | ---------- | ---------------------------------------- |
+| none                         | 10 minutes | The default sign-in transaction lifetime |
+| 10 minutes                   | 10 minutes | The same as setting none                 |
+| 2 minutes                    | 2 minutes  | The sign-in transaction lifetime set     |
+
 ### Behaves the same
 
 SPEC-CONFIG-001: an unused setting changes nothing a later stage does. These requests end the same whether or not the
@@ -130,11 +228,41 @@ unused setting is set.
 | Static          | Static alias `springfield`, base hostname `example.test` | `riverside.example.test` | `springfield` selected              |
 | Static          | Static alias `springfield`                               | `riverside.example.test` | `springfield` selected              |
 
+## What invalid system configuration names
+
+### Properties
+
+SPEC-CONFIG-006 follows from these properties:
+
+- Invalid system configuration names each setting that makes it invalid: each required setting that is not set and
+  each used setting that is invalid. It names no valid setting and no unused one, whatever its value.
+- It names them all at once, not the first one found, so an operator fixes every setting in one change rather than one
+  setting for each failed start, and the names never depend on the order the settings are checked in.
+- It names settings, as PREETS-OPS-010 asks of a failed start. Whether a setting's value appears beside its name is not
+  decided here; PREETS-OPS-010 forbids a credential in that output.
+- With no known resolution mode, no stage can apply its mode's rule, so the base hostname and the static alias are used
+  by no stage and never named. Every setting that no resolution mode decides, such as the configuration directory and
+  both lifetimes, is still named when invalid.
+
+### Named examples
+
+Each example sets only what its row names.
+
+| Resolution mode | Configuration directory | Other settings                                                                                    | Names                                                       | Why                                    |
+| --------------- | ----------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------- |
+| Host            | named                   | Sign-in transaction lifetime 11 minutes                                                           | Base hostname, sign-in transaction lifetime                 | A missing setting and an invalid one   |
+| Host            | named                   | Base hostname `example..test`, cache lifetime 0 seconds, sign-in transaction lifetime `soon`      | Base hostname, cache lifetime, sign-in transaction lifetime | Every invalid setting, not the first   |
+| Host            | named                   | Base hostname `example.test`, static alias `Spring field`, sign-in transaction lifetime 0 seconds | Sign-in transaction lifetime                                | An unused setting is never named       |
+| `subdomain`     | none                    | Base hostname `example..test`                                                                     | Resolution mode, configuration directory                    | No known mode uses the base hostname   |
+| Static          | empty                   | Static alias `springfield`                                                                        | Configuration directory                                     | An empty directory is named as invalid |
+
 ## Limits
 
-- **Rules, not models.** SPEC-TENANT-020, SPEC-TENANT-027 and SPEC-CONFIG-001 to 003 are properties and
+- **Rules, not models.** SPEC-TENANT-020, SPEC-TENANT-027 and SPEC-CONFIG-001 to 006 are properties and
   named examples, reviewed and not tool-checked, for tests of the code to derive from.
 - **Assumed, not modeled:** a deployment keeps the system configuration it started with for its whole lifetime, so no
   two requests to one deployment see different system configuration.
-- **Not covered:** settings that other features rely on, such as the sign-in transaction lifetime; what a deployment
-  that fails to start reports (PREETS-OPS-010); and settings for telemetry and the session store.
+- **Not covered:** settings for telemetry and the session store, and any setting that holds a credential; sign-in's
+  settings other than the sign-in transaction lifetime; where settings come from, and whether a setting no feature knows
+  is refused; and, of what a deployment that fails to start reports (PREETS-OPS-010), anything beyond the settings
+  invalid system configuration names.
