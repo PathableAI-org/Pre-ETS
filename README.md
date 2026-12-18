@@ -536,8 +536,12 @@ install/work when those paths are irrelevant. `CI / Quality`, `CI / Build` and `
 still run and report success when their work is skipped. `CI / Spec` is skipped as a whole job
 when its paths did not change. `CI result` counts both as passing and is the one required
 status check. Merge groups skip `CI / Spec` the same way, comparing the merge group's head with
-its base branch, and run the full work of every other job. Pushes to `main` and `workflow_dispatch`
-always run the full work.
+its base branch. A merge group also skips it when the spec inputs at its head have the same
+fingerprint (`.github/actions/spec-fingerprint`) as the one a passing `CI / Spec` run recorded, as
+the `spec-fingerprint` artifact, on the pull request's current head in this repository's own
+`pull_request` CI. Any failure to find or read that record runs `CI / Spec` in full. Merge groups
+run the full work of every other job. Pushes to `main` and `workflow_dispatch` always run the full
+work.
 
 **CI / BDD** installs Chromium, builds the frontend, and executes
 `pnpm exec cucumber-js --config cucumber.mjs` followed by `pnpm test:bdd:smoke`. After a
