@@ -1,10 +1,10 @@
 # System configuration rules
 
 System configuration is the settings a deployment starts with and keeps for its lifetime, as the root
-[`GLOSSARY.md`](../../../GLOSSARY.md) defines it. These rules say when it is valid, cache lifetime included, and what valid system configuration gives the
-stages after it. The pipeline's Validate system configuration stage applies them. They are properties in plain words and tables of named
-examples, reviewed and not tool-checked, for tests of the code to derive from. Each claim's sentence is in the
-[claim map](../README.md#system-configuration-claims).
+[`GLOSSARY.md`](../../../GLOSSARY.md) defines it. These rules say when it is valid, cache lifetime included, and what
+valid system configuration gives the stages after it. The pipeline's Validate system configuration stage applies them.
+They are properties in plain words and tables of named examples, reviewed and not tool-checked, for tests of the code to
+derive from. Each claim's sentence is in the [claim map](../README.md#system-configuration-claims).
 
 ## Valid system configuration
 
@@ -13,12 +13,15 @@ examples, reviewed and not tool-checked, for tests of the code to derive from. E
 SPEC-TENANT-020 and SPEC-CONFIG-003 use these definitions and properties:
 
 - A base hostname is a hostname, as the glossary defines it. One label is enough: `localhost` is a valid base
-  hostname, as local development's `springfield.localhost` needs. Letter case doesn't matter, because selecting a tenant alias
-  ([tenant resolution's rules](../tenant_resolution/rules.md#selecting-a-tenant-alias)) ignores the base hostname's letter case.
+  hostname, as local development's `springfield.localhost` needs. Letter case doesn't matter, because selecting a tenant
+  alias ([tenant resolution's rules](../tenant_resolution/rules.md#selecting-a-tenant-alias)) ignores the base
+  hostname's letter case.
 - Every mode requires a known resolution mode and a configuration directory; host mode also requires a base
-  hostname, and static mode a static alias. The cache lifetime is never required. Which settings a mode requires is a
-  choice the team shipping a deployment would notice, since a missing one stops it from serving; it is kept free to
-  change as resolution modes change.
+  hostname, and static mode a static alias. The cache lifetime is never required. Each required setting is one Select
+  tenant needs to apply its mode's rule, and each used setting must be valid for that rule to select only hostname
+  labels. So a started deployment never meets a request it has no rule to resolve, as [tenancy.md](tenancy.md)'s
+  `servingDeploymentIsValid` assumes. Which settings a mode requires is a choice an operator would notice; it is kept
+  free to change as resolution modes change.
 - Static mode never needs a base hostname, and host mode never needs a static alias. A static alias set in host mode,
   or a base hostname set in static mode, is ignored, whatever its value, so it never makes system configuration
   invalid (SPEC-CONFIG-003). A setting left over from another resolution mode stays harmless, so changing mode never
@@ -56,10 +59,9 @@ SPEC-TENANT-020 and SPEC-CONFIG-003 use these definitions and properties:
 SPEC-TENANT-027 follows from these properties:
 
 - The cache lifetime is optional in every resolution mode.
-- A cache lifetime that is set must be a positive duration: zero would cache nothing, and a negative or unreadable one has
-  no meaning. System configuration with any other value is not valid. The team shipping a deployment would notice
-  which values are refused; this is kept free to change because the accepted range may widen, for example to let 0
-  turn caching off.
+- A cache lifetime that is set must be a positive duration: zero would cache nothing, and a negative or unreadable one
+  has no meaning. System configuration with any other value is not valid. An operator would notice which values are
+  refused; this is kept free to change because the accepted range may widen, for example to let 0 turn caching off.
 
 ### Named examples
 
@@ -90,8 +92,7 @@ SPEC-CONFIG-001 follows from these properties:
 - It gives no setting its resolution mode does not use: no static alias in host mode and no base hostname in static
   mode, whatever was set. A stage acts only on what it is given, so an unused setting never changes what a stage does.
   This keeps a leftover static alias from ever standing in for a host that selects no alias in host mode, so a
-  request that names no tenant never gets the static tenant's configuration. An operator would notice this choice; it
-  is kept free to change for the same reason as SPEC-CONFIG-003.
+  request that names no tenant never gets the static tenant's configuration, which PREETS-TENANT-003 promises.
 
 SPEC-CONFIG-002 follows from these properties:
 
@@ -119,13 +120,13 @@ The last row gives the base hostname as it was set. Selecting a tenant alias ign
 
 ### Behaves the same
 
-An unused setting changes nothing a later stage does. These requests end the same whether or not the unused setting is
-set.
+SPEC-CONFIG-001: an unused setting changes nothing a later stage does. These requests end the same whether or not the
+unused setting is set.
 
-| Resolution mode | Settings                                                 | Request host             | Ends as                             |
+| Resolution mode | Settings                                                 | Request host             | Outcome                             |
 | --------------- | -------------------------------------------------------- | ------------------------ | ----------------------------------- |
-| Host            | Base hostname `example.test`, static alias `springfield` | `localhost:3000`         | No alias selected: tenant not found |
-| Host            | Base hostname `example.test`                             | `localhost:3000`         | No alias selected: tenant not found |
+| Host            | Base hostname `example.test`, static alias `springfield` | `example.test`           | No alias selected: tenant not found |
+| Host            | Base hostname `example.test`                             | `example.test`           | No alias selected: tenant not found |
 | Static          | Static alias `springfield`, base hostname `example.test` | `riverside.example.test` | `springfield` selected              |
 | Static          | Static alias `springfield`                               | `riverside.example.test` | `springfield` selected              |
 
