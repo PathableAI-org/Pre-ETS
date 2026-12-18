@@ -12,19 +12,14 @@ A coach's own non-deleted on-site service record must be available to the coach 
 times and optional narratives, without a submission or approval lifecycle. Entering, revising, and clearing each
 narrative independently of the others must be available to the coach whether creating or updating a record.
 
+This requirement promises updates to service times and narratives only; participant-association correction and coach
+reassignment need separately scoped requirements. Editing under this requirement is not a substitute for an authorized
+amendment, audit, or retention process, which [PREETS-HIPAA-012](../security/PREETS-HIPAA-012.md),
+[PREETS-HIPAA-004](../security/PREETS-HIPAA-004.md) and [PREETS-HIPAA-011](../security/PREETS-HIPAA-011.md) own.
+
 ## Rationale
 
-The service record can be corrected as understanding develops without importing monthly-report governance.
-
-## Sources
-
-- Source: Handoff steps 7–8. Source labels refer to the shared source context linked below.
-- Refinement: PR #129 review follow-up (2026-10-10) limits the editing promise to service times and narratives; participant correction and coach reassignment remain unresolved.
-- Product direction: the handoff supplies the proposed product direction.
-- Decision: Maintainer direction on 2026-12-12, answering the open questions of [#701](https://github.com/PathableAI-org/Pre-ETS/pull/701),
-  makes this requirement the one owner of editing without lifecycle gates and of editing each narrative independently;
-  PREETS-ONSITE-002 and PREETS-ONSITE-003 refer to it. AC5 states the independent narrative editing that PREETS-ONSITE-003
-  AC3 stated, and AC4 lists the gates it already excluded. No obligation changes.
+The service record can be corrected as understanding develops without importing monthly-report governance. Keeping the regulated amendment, audit and retention processes with their own requirements is a product decision informed by HIPAA.
 
 ## Acceptance criteria
 
@@ -40,14 +35,10 @@ The service record can be corrected as understanding develops without importing 
 
 ## Open questions
 
-Participant-association correction and coach reassignment are not settled. Save, conflict, and failure behavior are undecided.
+Participant-association correction and coach reassignment are not settled. How a successful creation or update is acknowledged, when edits are saved, failed writes and retries, concurrent edits, and the handling of unsaved values and pending writes are undecided. Which approvals or signatures apply to later reports is a discovery question.
 
 ## Verification Plan
 
 Application and browser Gherkin/BDD evidence demonstrates reopening and updating the same non-deleted record’s times and optional narratives, including after end capture, without submission, approval, signatures, or locking, and independent entry, revision, and clearing of each narrative. The claim is bounded by the save, conflict, and failure contracts in Open questions; participant correction and coach reassignment remain outside this claim.
 
-Unresolved verification conditions follow the Open questions and shared context.
-
-## Shared context
-
-The [on-site scope, source review, adoption, and delivery gates](../context/on-site-job-coaching.md) qualify this contract.
+Unresolved verification conditions follow the Open questions.

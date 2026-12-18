@@ -13,17 +13,16 @@ dependencies:
 An authorized user who has just deleted a workflow record they are permitted to delete must be offered an opportunity to
 undo that deletion and restore that record to ordinary views.
 
+This requirement applies only to a workflow that explicitly adopts it, as on-site job-coaching service records do; it
+imposes nothing on another workflow merely because that workflow contains inputs.
+It grants no access beyond the adopting workflow's authorization policy, which for on-site service records is
+[PREETS-ONSITE-005](../on-site-job-coaching/PREETS-ONSITE-005.md). Undo under this requirement is not a substitute for an
+authorized amendment, audit, or retention process, which [PREETS-HIPAA-012](../security/PREETS-HIPAA-012.md),
+[PREETS-HIPAA-004](../security/PREETS-HIPAA-004.md) and [PREETS-HIPAA-011](../security/PREETS-HIPAA-011.md) own.
+
 ## Rationale
 
-An accidental deletion can be reversed in the workflow without introducing a general trash interface.
-
-## Sources
-
-- Source: Handoff step 10. Source labels refer to the source review in [On-site job-coaching service records](../context/on-site-job-coaching.md#sources-and-evidence-limitations).
-- Scope refinement: Maintainer request (2026-10-09) separates shared data-input behavior from on-site policies; the historical ID is retained.
-- Product direction: the handoff supplies the proposed product direction.
-- Decision: Maintainer direction on 2026-12-12, answering the open questions of [#701](https://github.com/PathableAI-org/Pre-ETS/pull/701),
-  lists PREETS-ONSITE-007 as a dependency: the undo restores a deletion that requirement defines.
+An accidental deletion can be reversed in the workflow without introducing a general trash interface. Keeping the regulated amendment, audit and retention processes with their own requirements is a product decision informed by HIPAA.
 
 ## Acceptance criteria
 
@@ -34,18 +33,10 @@ An accidental deletion can be reversed in the workflow without introducing a gen
 
 ## Open questions
 
-Undo duration, interaction and accessibility, navigation/session-expiry behavior, and failed undo outcomes are undecided. A later recovery interface is out of scope.
-
-## Related requirements
-
-Applied by [On-site job-coaching service records](../context/on-site-job-coaching.md#shared-data-input-requirements).
+Undo duration, interaction and accessibility (keyboard, focus, and announcements), navigation/session-expiry behavior, and failed undo outcomes are undecided. A later recovery interface is out of scope.
 
 ## Verification Plan
 
-Browser Gherkin/BDD and application/persistence evidence demonstrates the immediate undo opportunity and restoration of the same record, with associations and values intact and authorized review/editing available again. Duration, accessibility, navigation, session-expiry, and failure decisions remain verification conditions; no later recovery interface is implied.
+Browser Gherkin/BDD and application/persistence evidence demonstrates the immediate undo opportunity and restoration of the same record, with associations and values intact and authorized review/editing available again. Duration, accessibility, navigation, session-expiry, and failure decisions remain verification conditions; no later recovery interface is implied. Evidence is specific to the exercised workflow; verification in one adopting workflow does not by itself verify another.
 
-Unresolved verification conditions follow the Open questions and shared context.
-
-## Shared context
-
-The [shared data-input applicability and delivery decisions](../context/data-input-workflows.md) qualify this contract.
+Unresolved verification conditions follow the Open questions.
