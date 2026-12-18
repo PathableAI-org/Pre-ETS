@@ -7,8 +7,8 @@ description: Independently review Pre-ETS behavioral contracts, sources, depende
 
 Read the [requirements guide](../../../docs/requirements/README.md) and
 [requirement template](../../../docs/requirements/templates/area.md). They own the shared conventions, including
-Git/PR authority and public-source confidentiality. Check identifying prose, examples, quotations, filenames,
-link labels, and URLs. Review requested contracts and search the entire active tree for overlapping obligations;
+Git/PR authority. Check confidentiality against the rule the guide's
+[Public-source attribution](../../../docs/requirements/README.md#public-source-attribution) section points to. Review requested contracts and search the entire active tree for overlapping obligations;
 include deprecated history for ID uniqueness, supersession, and dependencies. Account for the documented legacy
 migration transition rather than treating unchanged area documents as new-format submissions.
 

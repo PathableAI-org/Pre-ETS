@@ -38,7 +38,7 @@ export const ensureAlloyJar = async (): Promise<string> => {
   return alloyJar
 }
 
-/** A command's summary line, such as `00. check noDoubleBooking  0  UNSAT`. */
+/** A command's summary line, such as `00. check exactlyOneOutcome  0  UNSAT`. */
 export interface Outcome {
   readonly line: string
   readonly name: string

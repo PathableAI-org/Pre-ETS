@@ -27,16 +27,6 @@ behavior in words. The repository's rules for specs (claim IDs, spelling, tools,
 - [`tab_coordination/`](tab_coordination/README.md): how the tabs of one session agree on its state, and when each
   hides, shows again or ends its view of it, apart from the tab a logout was sent from, which the sign-in rules set.
 
-[`examples/booking/`](examples/booking/README.md) is one small example of each part, with its own toy domain:
-
-| File          | Holds                                                 | Tool  |
-| ------------- | ----------------------------------------------------- | ----- |
-| `README.md`   | Scope, claim map, glossary, decisions and limits      | none  |
-| `domain.md`   | Domain model and stored state, with `check` and `run` | Alloy |
-| `pipeline.md` | Evidence table for ordering rules, checked in Alloy   | Alloy |
-| `booking.md`  | Behavior model of several actors                      | Quint |
-| `rules.md`    | Properties and named examples                         | none  |
-
 ## Pipeline claims
 
 Claims about the shared [pipeline](pipeline.md) that no single feature owns. Feature claims checked in the pipeline stay
