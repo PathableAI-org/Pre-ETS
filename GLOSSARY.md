@@ -160,8 +160,8 @@ tenant, and the default sign-in transaction lifetime unless set.
 _Avoid_: Transaction TTL
 
 **Default sign-in transaction lifetime**:
-The sign-in transaction lifetime of a system configuration that sets none, and the longest one it may set. The spec's
-system configuration rules set its value.
+The sign-in transaction lifetime of a system configuration that sets none. The spec's system configuration rules set
+its value.
 
 **Callback**:
 The request through which the identity provider's answer to a sign-in transaction returns to Pre-ETS. It ends

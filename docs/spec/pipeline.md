@@ -32,8 +32,8 @@ established.
 | Establish session             | Fresh authentication       | Established session        |
 
 - **Validate system configuration** applies the [system configuration](model/system_configuration.md) rules to every
-  feature's settings, and the deployment stops there when the system configuration is invalid, naming each setting that
-  makes it invalid. What valid system configuration gives the stages after it is in the same rules.
+  feature's settings, and the deployment stops there when the system configuration is invalid, naming the settings SPEC-CONFIG-006
+  says. What valid system configuration gives the stages after it is in the same rules.
 - **Start deployment** starts serving only with valid system configuration, so a deployment with invalid settings
   never takes traffic and the deployment it would replace keeps serving.
 - **Select tenant** selects the tenant alias (SPEC-TENANT-019, SPEC-TENANT-024, SPEC-TENANT-025, SPEC-TENANT-002), or ends the request as tenant not

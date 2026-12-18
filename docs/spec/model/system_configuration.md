@@ -3,8 +3,8 @@
 System configuration is the settings a deployment starts with and keeps for its lifetime, as the root
 [`GLOSSARY.md`](../../../GLOSSARY.md) defines it. These rules say when it is valid, for every feature's settings, what
 valid system configuration gives the stages after it, and what invalid system configuration names. The pipeline's
-Validate system configuration stage applies them. A feature whose stages use a setting of system configuration states
-that setting's rules here, in a section of its own, and links here from its own spec.
+Validate system configuration stage applies them. Every setting a stage uses has its rules here, in a section for the
+part of the system whose stage uses it.
 
 They are properties in plain words and tables of named examples, reviewed and not tool-checked, for tests of the code to
 derive from. Each claim's sentence is in the [claim map](../README.md#system-configuration-claims).
@@ -16,8 +16,14 @@ derive from. Each claim's sentence is in the [claim map](../README.md#system-con
 SPEC-CONFIG-004 uses these definitions and follows from these properties:
 
 - A stage **requires** a setting when it cannot apply its rule unless the setting is set, and **uses** a setting when
-  its rule reads the setting's value in this system configuration. A required setting is used. A setting no stage uses
-  is unused, and SPEC-CONFIG-003 keeps an unused setting from ever making system configuration invalid.
+  its rule reads the setting's value in this system configuration. A required setting is used. A setting in the table
+  below that no stage uses in this system configuration is unused; SPEC-CONFIG-003 keeps such a setting of tenant
+  resolution from making system configuration invalid. Whether a setting the table does not list is refused is not
+  decided here.
+- SPEC-TENANT-020 is tenant resolution's case of SPEC-CONFIG-004.
+- Starting a sign-in transaction is a handler, not a stage, and it writes the transaction with its whole lifetime ahead.
+  Consume sign-in transaction uses the same sign-in transaction lifetime, so the setting is used whichever reads it
+  first.
 - Each setting belongs to the feature whose stages use it, and its rules are in that feature's section below:
 
   | Feature                                             | Stage                       | Settings                                                                 |
@@ -27,9 +33,10 @@ SPEC-CONFIG-004 uses these definitions and follows from these properties:
   | [Sign-in](../sign_in/README.md)                     | Consume sign-in transaction | Sign-in transaction lifetime                                             |
 
 - System configuration is valid only when every setting each stage requires is set and every setting each stage uses
-  is valid, whichever feature owns the stage. A setting that only one feature uses is never left for that feature to
-  refuse on its first request, so invalid system configuration always stops the deployment before it takes traffic, as
-  PREETS-OPS-006 promises.
+  is valid, whichever part of the system owns the stage. A setting that only one stage uses is never left for that
+  stage to refuse on its first request, so invalid system configuration always stops the deployment before it takes
+  traffic. An operator would notice this choice: a bad setting stops a deployment instead of failing requests later. It
+  is kept free to change, not promised, because a later setting may be safe to check on first use instead.
 - A setting that is present but empty is set, and invalid: no empty value is a valid value for any setting here. An
   empty value never stands for an unset one, so a half-edited setting is never replaced by its default without the
   operator knowing. An operator would notice this choice. It is kept free to change, so that a later version may read an
@@ -98,7 +105,7 @@ SPEC-TENANT-020 and SPEC-CONFIG-003 use these definitions and properties:
 | none            | named                   | `example.test`      | `springfield`  | No     | A resolution mode must be named               |
 | `subdomain`     | named                   | `example.test`      | none           | No     | Not a known resolution mode                   |
 | Static          | named                   | none                | `north shore`  | No     | The static alias must be a valid tenant alias |
-| Host            | empty                   | `example.test`      | none           | No     | An empty directory is not named               |
+| Host            | empty                   | `example.test`      | none           | No     | An empty directory is set but invalid         |
 
 ## Cache lifetime
 
@@ -128,7 +135,7 @@ The cache lifetime is independent of the resolution mode, so its examples take a
 
 ### Properties
 
-SPEC-CONFIG-005's bound follows from these properties, and what is given from those under
+SPEC-CONFIG-007 follows from these properties, and SPEC-CONFIG-005 from these and those under
 [what valid system configuration gives](#what-valid-system-configuration-gives):
 
 - The sign-in transaction lifetime is optional in every resolution mode, and the same for every tenant.
@@ -234,10 +241,12 @@ unused setting is set.
 
 SPEC-CONFIG-006 follows from these properties:
 
-- Invalid system configuration names each setting that makes it invalid: each required setting that is not set and
+- For invalid system configuration, Validate system configuration names each setting that makes it invalid: each required setting that is not set and
   each used setting that is invalid. It names no valid setting and no unused one, whatever its value.
 - It names them all at once, not the first one found, so an operator fixes every setting in one change rather than one
-  setting for each failed start, and the names never depend on the order the settings are checked in.
+  setting for each failed start, and the names never depend on the order the settings are checked in. An operator would
+  notice this choice. It is kept free to change, not promised beyond what PREETS-OPS-010 asks, because a later setting
+  may only be checked once another is valid.
 - It names settings, as PREETS-OPS-010 asks of a failed start. Whether a setting's value appears beside its name is not
   decided here; PREETS-OPS-010 forbids a credential in that output.
 - With no known resolution mode, no stage can apply its mode's rule, so the base hostname and the static alias are used
@@ -258,11 +267,11 @@ Each example sets only what its row names.
 
 ## Limits
 
-- **Rules, not models.** SPEC-TENANT-020, SPEC-TENANT-027 and SPEC-CONFIG-001 to 006 are properties and
+- **Rules, not models.** SPEC-TENANT-020, SPEC-TENANT-027 and SPEC-CONFIG-001 to 007 are properties and
   named examples, reviewed and not tool-checked, for tests of the code to derive from.
 - **Assumed, not modeled:** a deployment keeps the system configuration it started with for its whole lifetime, so no
   two requests to one deployment see different system configuration.
 - **Not covered:** settings for telemetry and the session store, and any setting that holds a credential; sign-in's
-  settings other than the sign-in transaction lifetime; where settings come from, and whether a setting no feature knows
-  is refused; and, of what a deployment that fails to start reports (PREETS-OPS-010), anything beyond the settings
+  settings other than the sign-in transaction lifetime; where settings come from, and whether a setting these rules do
+  not list is refused; and, of what a deployment that fails to start reports (PREETS-OPS-010), anything beyond the settings
   invalid system configuration names.
