@@ -14,15 +14,14 @@ it. A workflow record deleted from the normal workflow must meet all of the foll
 - it is absent from ordinary views;
 - its underlying record is preserved.
 
+This requirement applies to each workflow whose requirements adopt it; on-site job-coaching service records adopt it.
+It grants no access beyond the adopting workflow's authorization policy, which for on-site service records is
+[PREETS-ONSITE-005](../on-site-job-coaching/PREETS-ONSITE-005.md). Deletion under this requirement is not a substitute for an
+authorized amendment, audit, or retention process.
+
 ## Rationale
 
 Users can remove unwanted records while preserving the possibility of undo and future recovery decisions.
-
-## Sources
-
-- Source: Handoff step 10. Source labels refer to the source review in [On-site job-coaching service records](../context/on-site-job-coaching.md#sources-and-evidence-limitations).
-- Scope refinement: Maintainer request (2026-10-09) separates shared data-input behavior from on-site policies; the historical ID is retained.
-- Product direction: the handoff supplies the proposed product direction.
 
 ## Acceptance criteria
 
@@ -33,18 +32,10 @@ Users can remove unwanted records while preserving the possibility of undo and f
 
 ## Open questions
 
-Direct access to a deleted record, retention, later recovery, and permanent deletion policy remain unresolved. Immediate undo is specified separately in PREETS-ONSITE-008.
-
-## Related requirements
-
-Applied by [On-site job-coaching service records](../context/on-site-job-coaching.md#shared-data-input-requirements).
+Direct access to a deleted record, retention period, later recovery, purge authority, and permanent deletion policy remain unresolved; no mechanism for any of them is selected. Immediate undo is specified separately in [PREETS-ONSITE-008](PREETS-ONSITE-008.md).
 
 ## Verification Plan
 
-Application/persistence evidence demonstrates that ordinary deletion removes a record from ordinary views across reload and a fresh session while preserving its identity, associations, and values in persistent storage. UI absence alone cannot establish preservation. This evidence does not decide direct deleted-record access, retention duration, later recovery, or final disposal.
+Application/persistence evidence demonstrates that ordinary deletion removes a record from ordinary views across reload and a fresh session while preserving its identity, associations, and values in persistent storage. UI absence alone cannot establish preservation. This evidence does not decide direct deleted-record access, retention duration, later recovery, or final disposal. Evidence is specific to the exercised workflow; verification in one adopting workflow does not by itself verify another.
 
-Unresolved verification conditions follow the Open questions and shared context.
-
-## Shared context
-
-The [shared data-input applicability and delivery decisions](../context/data-input-workflows.md) qualify this contract.
+Unresolved verification conditions follow the Open questions.
