@@ -19,11 +19,12 @@ each resulting audit record available for examination by an authorized reviewer 
 
 HIPAA's audit controls standard requires mechanisms that record and examine activity in systems that contain or use ePHI, and information system activity review depends on those records. If activity goes unrecorded, or its records can be read, altered or deleted without authorization or cannot be retrieved, a reviewer cannot establish who accessed or changed a participant's record, and inappropriate access goes undetected.
 
+These obligations are regulatory requirements: they serve those standards, a direct regulatory duty wherever HIPAA applies to a deployment, as a covered entity or business associate, and to the data concerned, which is assessed apart from this requirement; for the rest of the data the product handles as PHI, they are a product decision informed by the regulation. Each criterion translates them into a software outcome; the regulation does not prescribe each outcome.
+
 ## Sources
 
-- Source: [45 CFR 164.312(b)](https://www.ecfr.gov/current/title-45/section-164.312) and [164.308(a)(1)(ii)(D)](https://www.ecfr.gov/current/title-45/section-164.308). Reviewed 2026-10-09; applicability follows the shared HIPAA scope linked below.
-- Decision: Maintainer PHI-handling assumption supplied 2026-10-09.
-- Decision: Maintainer decision on 2026-12-12 has every audit record identify actor, target, time, action and outcome, dropping "as needed for examination".
+- [HIPAA Security Rule, 45 CFR 164.312(b): audit controls](https://www.ecfr.gov/current/title-45/section-164.312)
+- [HIPAA Security Rule, 45 CFR 164.308(a)(1)(ii)(D): information system activity review](https://www.ecfr.gov/current/title-45/section-164.308)
 
 ## Acceptance criteria
 
@@ -38,10 +39,6 @@ follow-up/escalation are deferred operational work. No event-sourcing architectu
 
 ## Verification Plan
 
-Application and audit-storage evidence demonstrates that activity within the approved risk-based audit coverage produces audit records, that every audit record the software produces identifies actor, target, time, action, and outcome, including a record another requirement requires whatever that coverage selects, and that authorized reviewers can retrieve those records, including after ordinary record deletion. Access and integrity evidence demonstrates protection against unauthorized audit retrieval, alteration, and deletion. Coverage, retention, clock, and failure contracts remain verification conditions; a coverage definition alone does not establish recording, and this evidence does not establish recurring human examination.
+Application and audit-storage evidence demonstrates that activity within the approved risk-based audit coverage produces audit records, that every audit record the software produces identifies actor, target, time, action, and outcome, including a record another requirement requires whatever that coverage selects, and that authorized reviewers can retrieve those records, including after ordinary record deletion. Access and integrity evidence demonstrates protection against unauthorized audit retrieval, alteration, and deletion. Coverage, retention, clock, and failure contracts remain verification conditions; a coverage definition alone does not establish recording, and this evidence does not establish recurring human examination or HIPAA compliance.
 
-Unresolved verification conditions follow the Open questions and shared context.
-
-## Shared context
-
-The [HIPAA scope, regulatory basis, and software boundaries](../context/hipaa.md) qualify this contract.
+Unresolved verification conditions follow the Open questions.

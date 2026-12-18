@@ -18,11 +18,14 @@ ePHI must be protected from improper alteration or destruction, including during
 
 HIPAA's integrity standard requires protecting ePHI from improper alteration or destruction, and its transmission security standard requires guarding ePHI transmitted over a network, with integrity controls for transmissions as an addressable specification. This contract states the software outcomes the product chose to serve those standards. Coaches, participants and auditors rely on a stored record being the record that was entered; a failure leaves a service record silently wrong, lost, or detached from its associations.
 
+An addressable specification, under 45 CFR 164.306(d), is implemented when an assessment finds it reasonable and
+appropriate; otherwise the reason is documented and an equivalent alternative is implemented when reasonable and
+appropriate. Addressable does not mean optional. These obligations are regulatory requirements: they serve those standards, a direct regulatory duty wherever HIPAA applies to a deployment, as a covered entity or business associate, and to the data concerned, which is assessed apart from this requirement; for the rest of the data the product handles as PHI, they are a product decision informed by the regulation. Each criterion translates them into a software outcome; the regulation does not prescribe each outcome.
+
 ## Sources
 
-- Source: [45 CFR 164.312(c), (e)](https://www.ecfr.gov/current/title-45/section-164.312). Reviewed 2026-10-09; applicability follows the shared HIPAA scope linked below.
-- Decision: Maintainer PHI-handling assumption supplied 2026-10-09.
-- Decision: Maintainer decision on 2026-12-12 moves the deferral of addressable-specification assessment from criterion 1 to the Verification Plan and removes the delivery gate on defining write outcomes from this requirement; the contract is unchanged.
+- [HIPAA Security Rule, 45 CFR 164.312(c) and (e): integrity and transmission security](https://www.ecfr.gov/current/title-45/section-164.312)
+- [HIPAA Security Rule, 45 CFR 164.306(d): required and addressable implementation specifications](https://www.ecfr.gov/current/title-45/section-164.306)
 
 ## Acceptance criteria
 
@@ -36,10 +39,6 @@ atomicity, or a conflict-resolution strategy.
 
 ## Verification Plan
 
-Application/persistence and transmission evidence demonstrates that unauthorized writes leave protected records and associations unchanged, and that interrupted and conflicting writes preserve integrity under the approved write-failure and concurrency outcomes. It also demonstrates preservation of intended record state and associations through successful updates, deletion, and undo. Real adapters are needed for claims about their behavior. The atomicity, concurrency, retry, and failure contracts remain unresolved. Operational assessment of addressable specifications is deferred separately, and software evidence does not establish it.
+Application/persistence and transmission evidence demonstrates that unauthorized writes leave protected records and associations unchanged, and that interrupted and conflicting writes preserve integrity under the approved write-failure and concurrency outcomes. It also demonstrates preservation of intended record state and associations through successful updates, deletion, and undo. Real adapters are needed for claims about their behavior. The atomicity, concurrency, retry, and failure contracts remain unresolved. Operational assessment of addressable specifications is deferred separately, and software evidence establishes neither it nor HIPAA compliance.
 
-Unresolved verification conditions follow the Open questions and shared context.
-
-## Shared context
-
-The [HIPAA scope, regulatory basis, and software boundaries](../context/hipaa.md) qualify this contract.
+Unresolved verification conditions follow the Open questions.

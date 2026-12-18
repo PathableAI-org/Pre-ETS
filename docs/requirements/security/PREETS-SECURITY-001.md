@@ -22,20 +22,9 @@ provider credential or a resolved secret value must not be part of tenant config
 
 Returning complete parsed configuration is compatible with confidentiality only if the configuration contains no
 credentials or secret key material. Server-only secret resolution must remain outside this configuration. Each secret a capability depends on is one more
-value that could leak.
-
-## Sources
-
-- Decision: Maintainer approval on 2026-10-03 authorizes recording this security invariant. Maintainer approval of the review
-  refinements the same day accepts the non-secret configuration invariant as a prerequisite for shipping full
-  diagnostic disclosure.
-- Decision: Maintainer direction on 2026-12-08 retires PREETS-TENANT-006, so this requirement no longer constrains a
-  diagnostic response; the former AC 3 on full diagnostic disclosure is removed.
-- Decision: Maintainer direction on 2026-10-03 resolves delivery decision B2: allow non-secret lookup keys in tenant
-  files and express resolution through a vendor-agnostic server-only secrets provider. Selection and integration of
-  a concrete cloud, Kubernetes, or Docker provider are deferred until cloud infrastructure work starts.
-- Decision: Maintainer decision on 2026-12-12, in review of [#700](https://github.com/PathableAI-org/Pre-ETS/pull/700),
-  removes the design constraint to minimize the need for secrets in capabilities that depend on tenant configuration.
+value that could leak. Consumers of tenant configuration, such as [PREETS-TENANT-004](../tenant/PREETS-TENANT-004.md),
+receive it whole, and ingress protection under [PREETS-INFRA-001](../infrastructure/PREETS-INFRA-001.md) does not make
+its content safe.
 
 ## Acceptance criteria
 
@@ -47,6 +36,8 @@ value that could leak.
 
 ## Design constraints
 
+The maintainer explicitly approved these design choices.
+
 - Secret references are lookup keys, not embedded secret values or access credentials.
 - Keep the provider contract vendor-agnostic. Concrete provider selection and integration belong to later cloud
   infrastructure delivery; no vendor SDK, credential scheme, or key format is selected here.
@@ -56,11 +47,6 @@ value that could leak.
 - How will externally managed configuration producers integrate the shared schema validation, and how will
   secret material placed inside otherwise allowed text fields be controlled? The planned runtime and CI checks
   do not establish the safety of all externally supplied content.
-
-## Related requirements
-
-- Constrains [PREETS-TENANT-004](../tenant/PREETS-TENANT-004.md).
-- Complements [PREETS-INFRA-001](../infrastructure/PREETS-INFRA-001.md); ingress protection does not establish safe content.
 
 ## Verification Plan
 

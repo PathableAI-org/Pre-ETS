@@ -19,16 +19,23 @@ The application must support emergency retrieval of ePHI under the approved emer
 - produce an audit record;
 - preserve the accepted session safeguards.
 
+[PREETS-HIPAA-002](PREETS-HIPAA-002.md) and [PREETS-HIPAA-004](PREETS-HIPAA-004.md) state the identity, access and
+audit safeguards in general, and the [session requirements](../session/) state session behavior; this requirement
+applies them to emergency retrieval.
+Emergency retrieval does not expand the owner-only ordinary access that
+[PREETS-ONSITE-005](../on-site-job-coaching/PREETS-ONSITE-005.md) defines.
+
 ## Rationale
 
 Emergency retrieval reaches protected records outside ordinary owner-only access. Participants and auditors rely on it reaching only what an authorized requester may retrieve, and on each retrieval being traceable to that requester. A failure discloses a participant's records to someone without emergency authority, or leaves an emergency disclosure that no one can attribute.
 
+HIPAA's access control standard asks for an emergency access procedure and, as an addressable specification,
+automatic logoff. HIPAA sets no universal idle-timeout value; the session requirements own the product's timeout
+policy, and this requirement adds none. These obligations are regulatory requirements: they serve those specifications, a direct regulatory duty wherever HIPAA applies to a deployment, as a covered entity or business associate, and to the data concerned, which is assessed apart from this requirement; for the rest of the data the product handles as PHI, they are a product decision informed by the regulation. Each criterion translates them into a software outcome; the regulation does not prescribe each outcome.
+
 ## Sources
 
-- Source: [45 CFR 164.312(a)(2)(ii), (iii)](https://www.ecfr.gov/current/title-45/section-164.312). Reviewed 2026-10-09; rechecked 2026-10-10.
-- Scope decision: Maintainer direction (2026-10-10) retains supporting software capabilities and separates infrastructure from application requirements.
-- Decision: Maintainer decision on 2026-12-12 has every emergency retrieval produce an audit record, whatever the approved risk-based audit coverage selects.
-- Decision: Maintainer decision on 2026-12-12 has the Rationale state the consequence to whoever relies on this requirement instead of its scope or history; the contract is unchanged.
+- [HIPAA Security Rule, 45 CFR 164.312(a)(2)(ii) and (iii): emergency access procedure and automatic logoff](https://www.ecfr.gov/current/title-45/section-164.312)
 
 ## Acceptance criteria
 
@@ -47,18 +54,8 @@ Emergency retrieval reaches protected records outside ordinary owner-only access
 
 The approved emergency authorization is not yet decided. Emergency authorization contract, grant/revocation propagation, eligible records including incomplete/deleted records, access to incomplete work after interruption, and the retrieval interface. Human emergency authority, request approval, and automatic-logoff assessment are deferred operational work; no new end-user emergency interface is selected.
 
-## Related requirements
-
-- [PREETS-HIPAA-002](PREETS-HIPAA-002.md) and [PREETS-HIPAA-004](PREETS-HIPAA-004.md) define identity/access and software audit safeguards.
-- [PREETS-ONSITE-005](../on-site-job-coaching/PREETS-ONSITE-005.md) retains owner-only ordinary access.
-- [Session requirements](../session/) remain authoritative for session behavior.
-
 ## Verification Plan
 
-Application/HTTP evidence demonstrates emergency retrieval within the approved emergency authorization, with individually traceable identity and an audit record for every retrieval. It covers out-of-scope, cross-tenant, expired, revoked, and unauthorized requests plus session loss/recovery. Emergency authorization and eligible-record scope remain verification conditions; this evidence neither grants ordinary coach access nor establishes human emergency procedures.
+Application/HTTP evidence demonstrates emergency retrieval within the approved emergency authorization, with individually traceable identity and an audit record for every retrieval. It covers out-of-scope, cross-tenant, expired, revoked, and unauthorized requests plus session loss/recovery. Emergency authorization and eligible-record scope remain verification conditions; recovery of the deployed infrastructure does not establish emergency authorization; and this evidence neither grants ordinary coach access nor establishes human emergency procedures or HIPAA compliance.
 
-Unresolved verification conditions follow the Open questions and shared context.
-
-## Shared context
-
-The [HIPAA scope, regulatory basis, and software boundaries](../context/hipaa.md) qualify this contract.
+Unresolved verification conditions follow the Open questions.

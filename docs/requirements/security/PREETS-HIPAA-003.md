@@ -19,11 +19,12 @@ PHI exposure to the minimum necessary if the minimum necessary standard applies.
 
 The Privacy Rule permits uses and disclosures of PHI only as it allows, and requires limiting them to the minimum necessary where that standard applies. Software outputs such as exports, diagnostics, logs and telemetry reach recipients outside the application's ordinary record views, so a failure discloses a participant's PHI to a recipient or for a purpose that the approved permitted-use policy does not allow, and an auditor finds a use or disclosure the policy does not permit.
 
+These obligations are regulatory requirements: they serve the Privacy Rule's permitted-use and minimum necessary standards, a direct regulatory duty wherever HIPAA applies to a deployment, as a covered entity or business associate, and to the data concerned, which is assessed apart from this requirement; for the rest of the data the product handles as PHI, they are a product decision informed by the regulation. Each criterion translates them into a software outcome; the regulation does not prescribe each outcome.
+
 ## Sources
 
-- Source: [45 CFR 164.502(a), (b)](https://www.ecfr.gov/current/title-45/section-164.502) and [HHS minimum necessary guidance](https://www.hhs.gov/hipaa/for-professionals/privacy/guidance/minimum-necessary-requirement/index.html). Reviewed 2026-10-09; applicability follows the shared HIPAA scope linked below.
-- Decision: Maintainer PHI-handling assumption supplied 2026-10-09.
-- Decision: Maintainer decision on 2026-12-12 moves the statement that software enforcement does not establish legal approval of the policy from criterion 1 to the Verification Plan; the contract is unchanged.
+- [HIPAA Privacy Rule, 45 CFR 164.502(a) and (b): permitted uses and disclosures, and the minimum necessary standard](https://www.ecfr.gov/current/title-45/section-164.502)
+- [HHS guidance: Minimum Necessary Requirement](https://www.hhs.gov/hipaa/for-professionals/privacy/guidance/minimum-necessary-requirement/index.html)
 
 ## Acceptance criteria
 
@@ -45,10 +46,6 @@ The approved permitted-use policy is not yet decided. Software field/recipient m
 
 ## Verification Plan
 
-Application/output evidence with synthetic protected data demonstrates permitted-use and recipient enforcement and minimum-necessary exposure where applicable across the named software outputs. Policy assessment supplies the basis for purposes and exceptions; inspection alone does not establish runtime enforcement. The approved policy and field/recipient mappings are prerequisites to execution, and software evidence does not establish legal approval of that policy.
+Application/output evidence with synthetic protected data demonstrates permitted-use and recipient enforcement and minimum-necessary exposure where applicable across the named software outputs. Policy assessment supplies the basis for purposes and exceptions; inspection alone does not establish runtime enforcement. The approved policy and field/recipient mappings are prerequisites to execution, and software evidence does not establish legal approval of that policy or HIPAA compliance.
 
-Unresolved verification conditions follow the Open questions and shared context.
-
-## Shared context
-
-The [HIPAA scope, regulatory basis, and software boundaries](../context/hipaa.md) qualify this contract.
+Unresolved verification conditions follow the Open questions.
