@@ -33,6 +33,7 @@ export type EventKind =
   | "running_late" |
   "scheduled" |
   "shift_started" |
+  "shift_stopped" |
   "work_absent" |
   "work_late" |
   "worksite_arrived"
@@ -58,6 +59,8 @@ const [east, west] = routes
 const [skills, career, digital] = classes
 const [market, cedar] = worksites
 const starts = { [career]: 525, [cedar]: 585, [digital]: 585, [market]: 510, [skills]: 510 }
+export const shiftMinutes = 240
+export const demoEndMinute = Math.max(...worksites.map((site) => starts[site])) + shiftMinutes
 // Explicit stops allow the presenter to start West Loop while the early group is in session.
 const schedule = [
   ["Maya Chen", east, 465, skills],
@@ -203,7 +206,7 @@ export function attendanceStatus(state: DemoState, person: Participant): string 
   const event = lastEvent(
     state,
     person.id,
-    person.destination === "class" ? classKinds : ["coach_confirmed", "shift_started", "work_absent"]
+    person.destination === "class" ? classKinds : ["coach_confirmed", "shift_started", "shift_stopped", "work_absent"]
   )
   if (event) return eventLabel(event.kind)
   return hasEvent(state, person.id, "cancelled") ? "Cancelled" : "Awaiting destination check-in"
@@ -271,6 +274,7 @@ export function exceptions(state: DemoState, person: Participant): readonly stri
 }
 
 export function record(state: DemoState, event: Omit<DemoEvent, "id" | "minute">): DemoState {
+  if (event.kind === "shift_stopped" && !lastEvent(state, event.participantId, ["shift_started"])) return state
   const prior = eventsFor(state, event.participantId).find((entry) =>
     entry.routeId === event.routeId && statusKinds(event.kind).includes(entry.kind)
   )
@@ -338,6 +342,7 @@ export const eventLabel = (kind: EventKind): string =>
     running_late: "Running late",
     scheduled: "Scheduled",
     shift_started: "Shift started",
+    shift_stopped: "Shift stopped",
     work_absent: "Absent from work",
     work_late: "Late to work",
     worksite_arrived: "Arrived at worksite"

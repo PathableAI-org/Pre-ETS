@@ -5,7 +5,7 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { createContext, type ReactNode, useContext, useState } from "react"
 
-import { type DemoEvent, type DemoState, initialState, record, timeLabel, undo } from "./model.ts"
+import { demoEndMinute, type DemoEvent, type DemoState, initialState, record, timeLabel, undo } from "./model.ts"
 
 export interface DemoContextValue {
   readonly add: (event: Omit<DemoEvent, "id" | "minute">) => void
@@ -35,7 +35,7 @@ export function DemoShell({ children }: { readonly children: ReactNode }) {
       setState((current) => record(current, event))
     },
     advance: (minutes) => {
-      setState((current) => ({ ...current, minute: Math.min(720, current.minute + minutes) }))
+      setState((current) => ({ ...current, minute: Math.min(demoEndMinute, current.minute + minutes) }))
     },
     correct: (eventId, staff) => {
       setState((current) => undo(current, eventId, staff))
@@ -104,7 +104,7 @@ function PresenterControls() {
         <Text variant="small">Changes reset on reload</Text>
         {confirmReset ? <Text role="alert">Reset all mock activity?</Text> : [10, 30].map((minutes) => (
           <Button
-            disabled={state.minute >= 720}
+            disabled={state.minute >= demoEndMinute}
             key={minutes}
             onClick={() => {
               advance(minutes)

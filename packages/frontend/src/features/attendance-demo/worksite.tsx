@@ -10,6 +10,7 @@ import {
   lastEvent,
   type Participant,
   participants,
+  shiftMinutes,
   timeLabel,
   transportStatus,
   worksites
@@ -31,7 +32,7 @@ export function WorksiteScreen() {
   return (
     <Stack gap="lg">
       <SectionTitle
-        description="Job-coach view · confirm actual arrival and shift start. A pickup alone does not count as work attendance."
+        description="Confirm arrival, then start and stop each participant’s shift. A pickup alone does not count as work attendance."
         title="Worksite attendance"
       />
       <FormGroup>
@@ -66,6 +67,37 @@ export function WorksiteScreen() {
   )
 }
 
+function ShiftControls({ person, startMinute }: { readonly person: Participant; readonly startMinute: number }) {
+  const { add, correct, state } = useDemo()
+  const stopped = lastEvent(state, person.id, ["shift_stopped"])
+  if (stopped) {
+    return (
+      <Stack gap="sm">
+        <Text>Actual shift: {timeLabel(startMinute)} – {timeLabel(stopped.minute)}</Text>
+        <Button
+          onClick={() => {
+            correct(stopped.id, staff)
+          }}
+          type="button"
+          variant="outline"
+        >
+          Undo shift stop
+        </Button>
+      </Stack>
+    )
+  }
+  return (
+    <Button
+      onClick={() => {
+        add({ kind: "shift_stopped", participantId: person.id, staff })
+      }}
+      type="button"
+    >
+      Stop shift
+    </Button>
+  )
+}
+
 function WorkCard({ add, person, state }: {
   readonly add: ReturnType<typeof useDemo>["add"]
   readonly person: Participant
@@ -76,7 +108,8 @@ function WorkCard({ add, person, state }: {
       <Stack gap="md">
         <PersonIdentity person={person} />
         <Text>
-          Shift {timeLabel(person.scheduledMinute)} – {timeLabel(person.scheduledMinute + 240)} · Ride:{" "}
+          Scheduled {timeLabel(person.scheduledMinute)} – {timeLabel(person.scheduledMinute + shiftMinutes)} · Ride:
+          {" "}
           {transportStatus(state, person)}
         </Text>
         {hasEvent(state, person.id, "cancelled") ? <Status>Appointment cancelled</Status> : (
@@ -95,7 +128,8 @@ function WorkCard({ add, person, state }: {
 function WorkCheckpoints({ add, person, state }: WorkProps) {
   const arrived = hasEvent(state, person.id, "worksite_arrived")
   const confirmed = hasEvent(state, person.id, "coach_confirmed")
-  const started = hasEvent(state, person.id, "shift_started")
+  const started = lastEvent(state, person.id, ["shift_started"])
+  if (started) return <ShiftControls person={person} startMinute={started.minute} />
   return (
     <div className="attendance-demo-actions">
       <Button
@@ -123,7 +157,7 @@ function WorkCheckpoints({ add, person, state }: WorkProps) {
         Confirm by job coach
       </Button>
       <Button
-        disabled={!confirmed || started}
+        disabled={!confirmed}
         onClick={() => {
           add({ kind: "shift_started", participantId: person.id, staff })
         }}
@@ -225,10 +259,19 @@ function WorkNote({ add, person }: { readonly add: WorkProps["add"]; readonly pe
 
 function WorkStatus({ person, state }: { readonly person: Participant; readonly state: WorkProps["state"] }) {
   const confirmed = hasEvent(state, person.id, "coach_confirmed")
-  const checkpoint = lastEvent(state, person.id, ["worksite_arrived", "coach_confirmed", "shift_started"])
+  const checkpoint = lastEvent(state, person.id, [
+    "worksite_arrived",
+    "coach_confirmed",
+    "shift_started",
+    "shift_stopped"
+  ])
   const label = checkpoint
     ? `${eventLabel(checkpoint.kind)} · ${timeLabel(checkpoint.minute)}`
     : "Arrival not confirmed"
   if (hasEvent(state, person.id, "work_absent")) return null
-  return <Status tone={confirmed ? "good" : "warn"}>{label}</Status>
+  return (
+    <div role="status">
+      <Status tone={confirmed ? "good" : "warn"}>{label}</Status>
+    </div>
+  )
 }
