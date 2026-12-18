@@ -33,7 +33,7 @@ established.
 
 - **Validate system configuration** applies the [system configuration](model/system_configuration.md) rules to every
   feature's settings, and the deployment stops there when the system configuration is invalid, naming the settings
-  SPEC-CONFIG-006 says and no value (SPEC-CONFIG-010). It judges values alone and never asks a service
+  SPEC-CONFIG-006 says and no value (SPEC-CONFIG-010). It judges values alone and never asks what a setting names
   (SPEC-CONFIG-008). What valid system configuration gives the stages after it is in the same rules.
 - **Start deployment** starts serving only with valid system configuration, so a deployment with invalid settings
   never takes traffic and the deployment it would replace keeps serving.

@@ -5,7 +5,7 @@ System configuration is the settings a deployment starts with and keeps for its 
 what valid system configuration gives the stages after it, and what invalid system configuration names. The pipeline's
 Validate system configuration stage applies them. Each setting in the table under
 [every setting a stage uses](#every-setting-a-stage-uses) has its rules here; Limits names the settings these rules do
-not yet list.
+not list.
 
 They are properties in plain words and tables of named examples, reviewed and not tool-checked, for tests of the code to
 derive from. Each claim's sentence is in the [claim map](../README.md#system-configuration-claims).
@@ -26,8 +26,8 @@ SPEC-CONFIG-004 uses these definitions and follows from these properties:
   sign-in transaction lifetime, so the setting is used whichever of them reads it first.
 - Every stage that reads or writes the session store requires the session store address, in every resolution mode, so
   every system configuration requires it. Those stages also use the session store password when it is set. The Sign-in
-  handler and logout reach the session store too, but always after Admit session or alongside the sign-in stages, so
-  they need no setting those stages do not already use.
+  handler and logout reach the session store too, and use only the session store settings, which every system
+  configuration already requires.
 - Each setting belongs to the features whose stages use it. Its rules are in the section below that names it, or, for
   tenant resolution's other settings, under [valid system configuration](#valid-system-configuration):
 
@@ -179,19 +179,21 @@ otherwise valid.
 
 ### Properties
 
-SPEC-CONFIG-009 follows from these properties:
+SPEC-CONFIG-009 follows from the third property; the others are the rules for the session store settings that
+SPEC-CONFIG-004 applies:
 
 - The session store address is required in every resolution mode and has no default: a deployment with no session store
   can admit no session, so a default address would only hide a missing setting.
-- A session store address is a host, as a hostname or an IP address, with an optional port of digits from 1 to 65535,
-  and nothing else. Letter case doesn't matter.
-- A session store address never carries a credential: one with a user or password in it is invalid, as tenant
-  resolution refuses a request host that carries credentials. The session store password is its own setting, so the
-  address is never a credential setting and can be named whatever its value. Operators would notice this choice, since
-  they write the address; it is promised by SPEC-CONFIG-009.
-- How the address is written beyond its host and port, such as a scheme, and the session store's other options are not
-  decided here. They are kept free to change, because they belong to how a deployment reaches its store, not to what an
-  operator relies on.
+- A session store address names a host, as a hostname, an IPv4 address or an IPv6 address, with an optional port. An
+  IPv6 address is written in brackets when a port follows it. A port is digits from 1 to 65535, written without leading
+  zeros. Letter case doesn't matter. How the address is written around its host and port, such as a scheme in front,
+  and the session store's other options are not decided here. Operators would notice which addresses are refused; this
+  is kept free to change, because the form belongs to how a deployment reaches its store.
+- A session store address never carries a user name or password: one that does is invalid, as tenant resolution
+  refuses a request host that carries credentials. The session store password is its own setting, so a credential sits
+  only in a credential setting and the address is never one. Operators would notice this choice, since they write the
+  address. It is kept free to change, not promised, because PREETS-OPS-010 AC4 already promises what operators rely
+  on, no credential in what a failed start reports, and this rule is one way the system keeps that promise.
 - The session store password is optional, so a session store that asks for none needs none. Whether a store asks for a
   password is a deployment's choice, so this is kept free to change. A set password must not be empty, as every set
   setting must not be. These rules never judge a password by whether the session store accepts it (SPEC-CONFIG-008).
@@ -201,34 +203,38 @@ SPEC-CONFIG-009 follows from these properties:
 The session store settings are independent of the resolution mode, so these examples take a configuration that is
 otherwise valid.
 
-| Session store address            | Session store password | Valid? | Why                                      |
-| -------------------------------- | ---------------------- | ------ | ---------------------------------------- |
-| `store.example.test`             | none                   | Yes    | A host, and no password                  |
-| `store.example.test:6379`        | set                    | Yes    | A host and a port                        |
-| `Store.Example.Test`             | none                   | Yes    | Letter case doesn't matter               |
-| `192.0.2.10:6379`                | none                   | Yes    | An IP address is a host                  |
-| none                             | set                    | No     | Every deployment needs its session store |
-| empty                            | none                   | No     | Present but empty is invalid             |
-| `store.example.test:99999`       | none                   | No     | A port is from 1 to 65535                |
-| `store.example.test:port`        | none                   | No     | A port is digits                         |
-| `:6379`                          | none                   | No     | An address names a host                  |
-| `user:secret@store.example.test` | none                   | No     | An address never carries a credential    |
-| `not a host`                     | none                   | No     | Not a host                               |
-| `store.example.test`             | empty                  | No     | A set password must not be empty         |
+| Session store address            | Session store password | Valid? | Why                                              |
+| -------------------------------- | ---------------------- | ------ | ------------------------------------------------ |
+| `store.example.test`             | none                   | Yes    | A host, and no password                          |
+| `store.example.test:6379`        | set                    | Yes    | A host and a port                                |
+| `Store.Example.Test`             | none                   | Yes    | Letter case doesn't matter                       |
+| `192.0.2.10:6379`                | none                   | Yes    | An IPv4 address is a host                        |
+| `[2001:db8::10]:6379`            | none                   | Yes    | An IPv6 address, in brackets before a port       |
+| `2001:db8::10`                   | none                   | Yes    | An IPv6 address with no port                     |
+| none                             | set                    | No     | Every deployment needs its session store         |
+| empty                            | none                   | No     | Present but empty is invalid                     |
+| `store.example.test:99999`       | none                   | No     | A port is from 1 to 65535                        |
+| `store.example.test:port`        | none                   | No     | A port is digits                                 |
+| `store.example.test:0`           | none                   | No     | A port is from 1 to 65535                        |
+| `store.example.test:06379`       | none                   | No     | A port has no leading zeros                      |
+| `:6379`                          | none                   | No     | An address names a host                          |
+| `user:secret@store.example.test` | none                   | No     | An address never carries a user name or password |
+| `not a host`                     | none                   | No     | Not a host                                       |
+| `store.example.test`             | empty                  | No     | A set password must not be empty                 |
 
-## Settings, not services
+## Values, not what they name
 
 ### Properties
 
 SPEC-CONFIG-008 follows from these properties:
 
 - Validate system configuration judges each setting by its value alone. It never asks the session store, the
-  configuration directory or anything else a setting names whether it answers, accepts a credential or exists.
+  configuration directory or anything else a setting names whether it answers, accepts the setting or exists.
 - So a bad setting and a service that cannot answer are always told apart: a deployment that does not start because
   its session store cannot answer started with valid system configuration, and PREETS-OPS-011 AC1 owns that failed
-  start, while invalid system configuration is SPEC-PIPE-001. PREETS-OPS-010 AC3 asks an operator to tell which
-  setting or which service failed; keeping the two apart makes that answer one or the other, never both. Operators
-  would notice this choice, so it is promised by SPEC-CONFIG-008.
+  start, while invalid system configuration is SPEC-PIPE-001. Operators would notice this choice. It is kept free to
+  change, not promised, because PREETS-OPS-010 AC3 already promises what operators rely on, naming which setting or
+  which service failed, and keeping the two apart is one way the system keeps that promise.
 - A configuration directory that is missing at startup is the same case, as
   [what valid system configuration gives](#what-valid-system-configuration-gives) says.
 
@@ -365,6 +371,8 @@ SPEC-CONFIG-010: what is named carries no value. Each example is otherwise valid
   named examples, reviewed and not tool-checked, for tests of the code to derive from.
 - **Assumed, not modeled:** a deployment keeps the system configuration it started with for its whole lifetime, so no
   two requests to one deployment see different system configuration.
+- **Not modeled:** that Start deployment fails, and the deployment takes no traffic, while the session store cannot
+  answer (PREETS-OPS-011 AC1).
 - **Not system configuration here:** telemetry settings, its headers included. PREETS-OPS-010 counts a missing or
   malformed telemetry setting as telemetry failing to start, not as invalid system configuration, and no stage after
   Validate system configuration uses one.

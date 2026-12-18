@@ -231,8 +231,7 @@ deadline and warning lead) and each sign-in transaction. A container keeps no se
 _Avoid_: Session cache
 
 **Session store address**:
-The setting of the system configuration that says where the session store is. It is the same for every tenant and
-never carries a credential.
+The setting of the system configuration that says where the session store is. It is the same for every tenant.
 _Avoid_: Redis URL, store URL
 
 **Session store password**:
