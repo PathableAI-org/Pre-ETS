@@ -13,7 +13,7 @@ behavior in words. The repository's rules for specs (claim IDs, spelling, tools,
   and its admission outcome.
 - [`model/session.md`](model/session.md): the shared model of users and sessions, and the states a session is in.
 - [`model/system_configuration.md`](model/system_configuration.md): the shared rules for when the system
-  configuration a deployment starts with is valid.
+  configuration a deployment starts with is valid, and what valid system configuration gives the stages after it.
 - [`model/response.md`](model/response.md): the shared model of the statuses and responses outcomes map to.
 - [`system.md`](system.md): the claims that span tenant resolution, session admission and the callback, checked with
   every feature's decision tables open together.
@@ -55,12 +55,13 @@ Claims about the system configuration a deployment starts with, held by the shar
 [system configuration](model/system_configuration.md) rules and applied by the pipeline's Validate system configuration
 stage.
 
-| ID              | Claim                                                                                                                                                                                   | Shape       | Serves                 | Held by                       |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ---------------------- | ----------------------------- |
-| SPEC-TENANT-020 | System configuration is never valid while a setting its resolution mode requires is missing or a setting it uses is invalid, and a setting its mode does not use never makes it invalid | Computation | design, visible        | model/system_configuration.md |
-| SPEC-TENANT-027 | System configuration that sets a cache lifetime that is not a positive duration is never valid                                                                                          | Computation | design                 | model/system_configuration.md |
-| SPEC-CONFIG-001 | No stage after Validate system configuration ever behaves differently for two system configurations that differ only in settings their resolution mode does not use                     | Computation | design, visible        | model/system_configuration.md |
-| SPEC-CONFIG-002 | Every cached configuration lasts the cache lifetime the system configuration sets, or the default cache lifetime when it sets none                                                      | Computation | PREETS-TENANT-004 AC11 | model/system_configuration.md |
+| ID              | Claim                                                                                                                                                               | Shape       | Serves                 | Held by                       |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ---------------------- | ----------------------------- |
+| SPEC-TENANT-020 | System configuration is never valid while a setting its resolution mode requires is missing or a setting it uses is invalid                                         | Computation | design, visible        | model/system_configuration.md |
+| SPEC-TENANT-027 | System configuration that sets a cache lifetime that is not a positive duration is never valid                                                                      | Computation | design, visible        | model/system_configuration.md |
+| SPEC-CONFIG-001 | No stage after Validate system configuration ever behaves differently for two system configurations that differ only in settings their resolution mode does not use | Computation | design, visible        | model/system_configuration.md |
+| SPEC-CONFIG-002 | Every cached configuration lasts the cache lifetime the system configuration sets, or the default cache lifetime when it sets none                                  | Computation | PREETS-TENANT-004 AC11 | model/system_configuration.md |
+| SPEC-CONFIG-003 | A setting its resolution mode does not use never makes system configuration invalid                                                                                 | Computation | design, visible        | model/system_configuration.md |
 
 ## System claims
 

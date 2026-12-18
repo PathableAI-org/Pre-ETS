@@ -10,17 +10,20 @@ examples, reviewed and not tool-checked, for tests of the code to derive from. E
 
 ### Properties
 
-SPEC-TENANT-020 uses these definitions and properties:
+SPEC-TENANT-020 and SPEC-CONFIG-003 use these definitions and properties:
 
 - A base hostname is a hostname, as the glossary defines it. One label is enough: `localhost` is a valid base
-  hostname, as local development's `springfield.localhost` needs. Letter case doesn't matter, because SPEC-TENANT-019
-  ([tenant resolution](../tenant_resolution/README.md#claim-map)) compares hosts ignoring it.
+  hostname, as local development's `springfield.localhost` needs. Letter case doesn't matter, because selecting a tenant alias
+  ([tenant resolution's rules](../tenant_resolution/rules.md#selecting-a-tenant-alias)) ignores the base hostname's letter case.
 - Every mode requires a known resolution mode and a configuration directory; host mode also requires a base
-  hostname, and static mode a static alias. The cache lifetime is never required.
+  hostname, and static mode a static alias. The cache lifetime is never required. Which settings a mode requires is a
+  choice the team shipping a deployment would notice, since a missing one stops it from serving; it is kept free to
+  change as resolution modes change.
 - Static mode never needs a base hostname, and host mode never needs a static alias. A static alias set in host mode,
-  or a base hostname set in static mode, is ignored, whatever its value. An operator would notice this choice: a
-  setting left over from another resolution mode stays harmless, so changing mode never needs a cleanup first. It is
-  not promised, because no operations expectation relies on it.
+  or a base hostname set in static mode, is ignored, whatever its value, so it never makes system configuration
+  invalid (SPEC-CONFIG-003). A setting left over from another resolution mode stays harmless, so changing mode never
+  needs a cleanup first. An operator would notice this choice. It is kept free to change, so that a later version may
+  refuse a setting left over from another resolution mode, to catch a mistyped or half-finished change of mode.
 - A static alias is never corrected: `Springfield` is refused, not lowercased.
 - What happens to invalid system configuration is SPEC-PIPE-001, in the [pipeline](../pipeline.md).
 
@@ -53,8 +56,10 @@ SPEC-TENANT-020 uses these definitions and properties:
 SPEC-TENANT-027 follows from these properties:
 
 - The cache lifetime is optional in every resolution mode.
-- A named cache lifetime must be a positive duration: zero would cache nothing, and a negative or unreadable one has
-  no meaning. System configuration with any other value is not valid.
+- A cache lifetime that is set must be a positive duration: zero would cache nothing, and a negative or unreadable one has
+  no meaning. System configuration with any other value is not valid. The team shipping a deployment would notice
+  which values are refused; this is kept free to change because the accepted range may widen, for example to let 0
+  turn caching off.
 
 ### Named examples
 
@@ -62,8 +67,8 @@ The cache lifetime is independent of the resolution mode, so its examples take a
 
 | Cache lifetime | Valid? | Why                                     |
 | -------------- | ------ | --------------------------------------- |
-| none           | Yes    | Unnamed, it is 30 minutes               |
-| 30 minutes     | Yes    | The default, named                      |
+| none           | Yes    | Not set, it is 30 minutes               |
+| 30 minutes     | Yes    | The default, set                        |
 | 1 second       | Yes    | Any positive duration                   |
 | 0 seconds      | No     | A cached configuration would never last |
 | −5 minutes     | No     | A duration must be positive             |
@@ -73,6 +78,10 @@ The cache lifetime is independent of the resolution mode, so its examples take a
 
 ### Properties
 
+The configuration directory is given by its name only. Whether it is usable is decided for each request, as
+[outcomes.md](../tenant_resolution/outcomes.md) decides it, so a directory that is missing at startup never stops a
+deployment from starting, as SPEC-PIPE-002 in the [pipeline](../pipeline.md) requires.
+
 SPEC-CONFIG-001 follows from these properties:
 
 - Valid system configuration gives the stages after Validate system configuration its resolution mode, the name of its
@@ -80,11 +89,9 @@ SPEC-CONFIG-001 follows from these properties:
   static mode.
 - It gives no setting its resolution mode does not use: no static alias in host mode and no base hostname in static
   mode, whatever was set. A stage acts only on what it is given, so an unused setting never changes what a stage does.
-  As with SPEC-TENANT-020, an operator would notice this choice, and it is not promised, because no operations
-  expectation relies on it.
-- The configuration directory is given by its name only. Whether it is usable is decided for each request, as
-  [outcomes.md](../tenant_resolution/outcomes.md) decides it, so a directory that is missing at startup never stops a
-  deployment from starting.
+  This keeps a leftover static alias from ever standing in for a host that selects no alias in host mode, so a
+  request that names no tenant never gets the static tenant's configuration. An operator would notice this choice; it
+  is kept free to change for the same reason as SPEC-CONFIG-003.
 
 SPEC-CONFIG-002 follows from these properties:
 
@@ -105,14 +112,26 @@ Every example sets a configuration directory, which is given by its name.
 | Host            | Base hostname `example.test`, no cache lifetime           | Host mode, base hostname `example.test`, cache lifetime 30 minutes | The default cache lifetime             |
 | Host            | Base hostname `example.test`, cache lifetime 30 minutes   | Host mode, base hostname `example.test`, cache lifetime 30 minutes | The same as setting none               |
 | Host            | Base hostname `example.test`, cache lifetime 1 second     | Host mode, base hostname `example.test`, cache lifetime 1 second   | The cache lifetime set                 |
-| Host            | Base hostname `Example.Test`                              | Host mode, base hostname `Example.Test`, cache lifetime 30 minutes | Letter case never changes the alias    |
+| Host            | Base hostname `Example.Test`                              | Host mode, base hostname `Example.Test`, cache lifetime 30 minutes | The base hostname is given as set      |
 
 The last row gives the base hostname as it was set. Selecting a tenant alias ignores its letter case, as the
 [named examples](../tenant_resolution/rules.md#named-examples) for a base hostname written `Example.Test` show.
 
+### Behaves the same
+
+An unused setting changes nothing a later stage does. These requests end the same whether or not the unused setting is
+set.
+
+| Resolution mode | Settings                                                 | Request host             | Ends as                             |
+| --------------- | -------------------------------------------------------- | ------------------------ | ----------------------------------- |
+| Host            | Base hostname `example.test`, static alias `springfield` | `localhost:3000`         | No alias selected: tenant not found |
+| Host            | Base hostname `example.test`                             | `localhost:3000`         | No alias selected: tenant not found |
+| Static          | Static alias `springfield`, base hostname `example.test` | `riverside.example.test` | `springfield` selected              |
+| Static          | Static alias `springfield`                               | `riverside.example.test` | `springfield` selected              |
+
 ## Limits
 
-- **Rules, not models.** SPEC-TENANT-020, SPEC-TENANT-027, SPEC-CONFIG-001 and SPEC-CONFIG-002 are properties and
+- **Rules, not models.** SPEC-TENANT-020, SPEC-TENANT-027 and SPEC-CONFIG-001 to 003 are properties and
   named examples, reviewed and not tool-checked, for tests of the code to derive from.
 - **Assumed, not modeled:** a deployment keeps the system configuration it started with for its whole lifetime, so no
   two requests to one deployment see different system configuration.

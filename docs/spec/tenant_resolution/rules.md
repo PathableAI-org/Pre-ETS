@@ -16,6 +16,7 @@ the same name, and which select no alias.
 SPEC-TENANT-019, 024 and 025 follow from these properties together:
 
 - Two request hosts that differ only in letter case select the same alias, or both select none.
+- The base hostname's letter case never changes which alias a request host selects.
 - A request host with one final dot selects the same alias as the same host without it.
 - A port is well-formed when it is empty or digits with a value from 0 to 65535, following URL rules; an empty port is
   no port, and leading zeros don't change its value. A request host with a well-formed port selects the same alias as
