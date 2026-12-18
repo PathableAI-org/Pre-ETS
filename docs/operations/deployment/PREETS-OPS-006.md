@@ -23,10 +23,10 @@ earlier and a later deployment may parse tenant configuration differently, so ne
 ## Sources
 
 - Decision: Maintainer decisions on 2026-12-07, made while specifying tenant resolution, tracked in
-  [#644](https://github.com/PathableAI-org/Pre-ETS/issues/644) and recorded with
+  [#644](https://github.com/PathableAI-org/Pre-ETS/issues/644) for
   [PREETS-TENANT-004](../../requirements/tenant/PREETS-TENANT-004.md): startup validates system configuration only, so
   that a deployment can start alongside an earlier one whatever the state of the tenant files.
-- Decision: Maintainer decisions on 2026-12-08, made while specifying tenant configuration caching and recorded with
+- Decision: Maintainer decisions on 2026-12-08, made while specifying tenant configuration caching for
   PREETS-TENANT-004, give each deployment its own configuration cache.
 - Decision: Maintainer direction on 2026-12-11 moved these obligations here from PREETS-TENANT-004, unchanged in
   meaning, because only the team shipping a change notices them.

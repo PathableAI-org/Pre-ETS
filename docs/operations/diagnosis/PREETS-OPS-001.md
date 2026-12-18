@@ -23,7 +23,7 @@ outage goes unnoticed unless the operator can see it.
 
 ## Sources
 
-- Decision: Maintainer decisions on 2026-12-08, made while specifying tenant configuration caching and recorded with
+- Decision: Maintainer decisions on 2026-12-08, made while specifying tenant configuration caching for
   [PREETS-TENANT-004](../../requirements/tenant/PREETS-TENANT-004.md), which established this obligation as that
   requirement's Observability section. It moved here unchanged in meaning when requirements stopped holding operator
   needs.

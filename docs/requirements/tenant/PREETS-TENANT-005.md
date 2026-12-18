@@ -24,7 +24,7 @@ the following are true:
 
 - the configuration directory is usable;
 - the directory has no tenant file for the alias;
-- no cached configuration remains for the alias under PREETS-TENANT-004.
+- no cached configuration remains for the alias under [PREETS-TENANT-004](PREETS-TENANT-004.md).
 
 An alias must not be considered unknown while the configuration directory is unusable; PREETS-TENANT-004's HTTP 500
 applies instead. Invalid-tenant navigation must appear like ordinary navigation to a page that does not exist. A
@@ -36,17 +36,11 @@ Invalid tenant navigation must look like an ordinary missing page and must not e
 
 ## Sources
 
-- Decision: Maintainer approval on 2026-10-03 authorizes this replacement, preserving the approved behavior from
-  2026-10-02 and 2026-10-03 except for the explicitly revised request scope and static selector clarification.
-- Decision: Maintainer decisions on 2026-12-07, made while specifying tenant resolution and tracked in
-  [#644](https://github.com/PathableAI-org/Pre-ETS/issues/644), check the host before the configuration directory and make
-  an unreadable or malformed selected file a configuration failure (HTTP 500) rather than a tenant not found.
-- Decision: Maintainer decisions on 2026-12-08, made while specifying tenant configuration caching, apply these
-  outcomes to a request that finds no cached configuration for its selected alias (PREETS-TENANT-004 AC9).
+- [PREETS-TENANT-001](../deprecated/tenant/PREETS-TENANT-001.md), the retired requirement this one replaces.
 
 ## Acceptance criteria
 
-1. A host that selects no alias under PREETS-TENANT-003 receives HTTP 404 for tenant-dependent requests, including
+1. A host that selects no alias under [PREETS-TENANT-003](PREETS-TENANT-003.md) receives HTTP 404 for tenant-dependent requests, including
    while the configuration directory is unusable.
 2. With a usable configuration directory and no cached configuration for its alias (PREETS-TENANT-004 AC9), a
    matching host whose alias has no tenant file receives HTTP 404 without substituting a configured tenant.
@@ -59,12 +53,6 @@ Invalid tenant navigation must look like an ordinary missing page and must not e
 ## Open questions
 
 None.
-
-## Related requirements
-
-- Replaces [PREETS-TENANT-001](../deprecated/tenant/PREETS-TENANT-001.md).
-- Host selection: [PREETS-TENANT-003](PREETS-TENANT-003.md).
-- Configuration failures: [PREETS-TENANT-004](PREETS-TENANT-004.md).
 
 ## Verification Plan
 

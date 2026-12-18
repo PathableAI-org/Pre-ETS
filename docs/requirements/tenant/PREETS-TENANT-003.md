@@ -40,25 +40,7 @@ accidentally select another tenant.
 
 ## Sources
 
-- Decision: Maintainer approval on 2026-10-03 authorizes this replacement, preserving the approved behavior from
-  2026-10-02 and 2026-10-03 except for the explicitly revised request scope and static selector clarification.
-- Decision: Maintainer direction on 2026-12-08, during review of the session admission spec, makes a framework
-  request tenant-independent only once PREETS-SESSION-001 designates it public. Until then it needs tenant
-  resolution, so on a host that names no tenant it ends as tenant not found.
-- Decision: Maintainer decisions on 2026-12-08 make a host whose port is not digits select no tenant, like an
-  out-of-range port, and an empty port no port, as URL parsing treats it.
-- Decision: Maintainer direction on 2026-12-08 removes the tenant diagnostic test route from the tenant-dependent requests
-  this requirement names, with the retirement of PREETS-TENANT-006.
-- Decision: Maintainer decisions on 2026-12-07, made while specifying tenant resolution and tracked in
-  [#644](https://github.com/PathableAI-org/Pre-ETS/issues/644), make a tenant alias a DNS hostname label (digits allowed) and treat
-  hosts DNS considers the same name as selecting the same tenant, so a valid hostname reaches its tenant and a host
-  whose alias is not a valid label never does. They replace the earlier constraint that no hostname validation is
-  required beyond the literal pattern.
-- Decision: Maintainer decision on 2026-12-12, in review of [#700](https://github.com/PathableAI-org/Pre-ETS/pull/700),
-  removes from this requirement which settings each resolution mode requires and the refusal to start when a setting
-  is missing or invalid: they are internal design decisions, which specs hold, not external product expectations.
-- Decision: Maintainer decision on 2026-12-12, in review of [#700](https://github.com/PathableAI-org/Pre-ETS/pull/700),
-  removes this requirement's design constraints, the resolution settings and their formats, for the same reason.
+- [PREETS-TENANT-001](../deprecated/tenant/PREETS-TENANT-001.md), the retired requirement this one replaces.
 
 ## Acceptance criteria
 
@@ -80,11 +62,6 @@ accidentally select another tenant.
 ## Open questions
 
 None.
-
-## Related requirements
-
-- Replaces [PREETS-TENANT-001](../deprecated/tenant/PREETS-TENANT-001.md).
-- Depends on [PREETS-TENANT-004](PREETS-TENANT-004.md) and [PREETS-TENANT-005](PREETS-TENANT-005.md).
 
 ## Verification Plan
 
