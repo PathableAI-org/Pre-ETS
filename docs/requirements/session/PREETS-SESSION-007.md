@@ -111,8 +111,9 @@ several submissions in flight from one page, evidence shows that each statement 
 Framework-specific rendering and transport behavior must be exercised at the actual
 application boundary; no rendering mechanism is prescribed by this contract.
 
-Evidence assumptions follow the shared session context.
-
-## Shared context
-
-The [session scope, shared limits and verification context](../context/session-management.md) apply to this contract.
+Where this requirement's evidence involves sign-in, application evidence must establish real OIDC redirects, callbacks,
+session creation, tenant binding, and recovery. Controlled authentication seams may support other outcomes only with
+independently established authentication behavior and documented assumptions. Fabricated store records do not establish
+login. Browser observations are needed for user experience; finite application observations do not establish every
+environment. Redis, browser messaging APIs, framework files, component reuse, and local Keycloak are context rather than
+required technologies, and implementation mechanisms and CI scheduling are outside this requirement.

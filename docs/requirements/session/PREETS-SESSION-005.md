@@ -9,7 +9,8 @@ classifications:
 ## Description
 
 A protected request using an authenticated session may be granted access only if its session tenant equals the tenant
-that independent request tenant resolution returns for it. A protected request whose session tenant differs from that
+that independent request tenant resolution, as [PREETS-TENANT-003](../tenant/PREETS-TENANT-003.md) sets, returns
+for it. A protected request whose session tenant differs from that
 tenant must receive a 403 Forbidden page. This contract applies to the result of tenant resolution regardless of how
 that result is obtained. A request whose tenant resolution outcome is tenant not
 found receives [PREETS-TENANT-005](../tenant/PREETS-TENANT-005.md)'s outcome, not this 403.
@@ -33,6 +34,9 @@ Whether the 403 page is rendered directly or reached through navigation remains 
 
 HTTP/application and browser/BDD evidence must establish independent request-tenant resolution, matching-tenant access subject to other checks, and actual HTTP 403 plus the forbidden experience for mismatches. Cookie host isolation alone does not establish independent tenant/session comparison. The 403 navigation/rendering choice remains unresolved without changing required HTTP semantics.
 
-## Shared context
-
-The [session scope, shared limits and verification context](../context/session-management.md) apply to this contract.
+Where this requirement's evidence involves sign-in, application evidence must establish real OIDC redirects, callbacks,
+session creation, tenant binding, and recovery. Controlled authentication seams may support other outcomes only with
+independently established authentication behavior and documented assumptions. Fabricated store records do not establish
+login. Browser observations are needed for user experience; finite application observations do not establish every
+environment. Redis, browser messaging APIs, framework files, component reuse, and local Keycloak are context rather than
+required technologies, and implementation mechanisms and CI scheduling are outside this requirement.

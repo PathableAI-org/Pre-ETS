@@ -86,6 +86,13 @@ that is still signed in. A tab that has not yet ended its view of an expired ses
 browser happens may learn of that event first; the signed-out notice it may then show conceals the page as the expired
 state does, and says neither that the session expired nor that the person is signed out.
 
+[PREETS-SESSION-001](PREETS-SESSION-001.md) AC2 designates logout and the signed-out page public.
+[PREETS-SESSION-007](PREETS-SESSION-007.md) sets what recovery content says after a denied Server Action.
+[PREETS-SESSION-010](PREETS-SESSION-010.md) bounds when each tab ends its view after a logout or expiration, and its
+AC5 sets which tabs a logout logs out. [PREETS-SESSION-011](PREETS-SESSION-011.md) sets the pre-expiration warning,
+which does not open over the logout-incomplete notice. [PREETS-SESSION-012](PREETS-SESSION-012.md) sets what the
+expired state does.
+
 ## Acceptance criteria
 
 1. An open tab ends its view of a session that is no longer valid as the following table sets, by how the session
@@ -234,7 +241,14 @@ the browser carries a valid session of its tenant, after a new sign-in replaced 
 session expired and the person signed in again, shows the view AC1 sets, or the signed-out notice where AC1's exception
 after an expiry allows it.
 
-Evidence assumptions follow the shared session context. Unresolved verification conditions follow the Open questions
+Where this requirement's evidence involves sign-in, application evidence must establish real OIDC redirects, callbacks,
+session creation, tenant binding, and recovery. Controlled authentication seams may support other outcomes only with
+independently established authentication behavior and documented assumptions. Fabricated store records do not establish
+login. Browser observations are needed for user experience; finite application observations do not establish every
+environment. Redis, browser messaging APIs, framework files, component reuse, and local Keycloak are context rather than
+required technologies, and implementation mechanisms and CI scheduling are outside this requirement.
+
+Unresolved verification conditions follow the Open questions
 below.
 
 ## Open questions
@@ -246,17 +260,3 @@ bounds that time only for a renewal, a logout and expiration.
 What the tab a logout was sent from shows when the session store cannot answer the logout, or when the logout's answer
 never reaches that tab while its session stays valid, beyond PREETS-SESSION-006 AC4's rule that the logout does not
 report success, is undecided.
-
-## Related requirements
-
-- [PREETS-SESSION-001](PREETS-SESSION-001.md) AC2 designates logout and the signed-out page public.
-- [PREETS-SESSION-007](PREETS-SESSION-007.md) sets what recovery content says after a denied Server Action.
-- [PREETS-SESSION-010](PREETS-SESSION-010.md) bounds when each tab ends its view after a logout or expiration, and AC5
-  sets which tabs a logout logs out.
-- [PREETS-SESSION-011](PREETS-SESSION-011.md) sets the pre-expiration warning, which does not open over the
-  logout-incomplete notice.
-- [PREETS-SESSION-012](PREETS-SESSION-012.md) sets what the expired state does.
-
-## Shared context
-
-The [session scope, shared limits and verification context](../context/session-management.md) apply to this contract.

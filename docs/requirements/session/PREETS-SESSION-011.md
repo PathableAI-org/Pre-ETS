@@ -66,9 +66,14 @@ is not less than that idle timeout.
 
 ## Open questions
 
-Behavior of the warning in a tab while the server is unreachable is undecided and belongs to a future session
-requirement, not yet written (see PREETS-SESSION-010). Whether a warning already open when a tab was
-suspended stays shown until the server answers on resume is undecided.
+Connection-loss behavior, the behavior while the server is unreachable, is undecided and belongs to a future
+session requirement, not yet written. Connection-loss behavior includes the warning, expiration at a local deadline
+or on resume, concealment of protected content, an offline browser-expiration policy and disabling input outside
+server-dependent data-input forms. This requirement keeps server-authoritative expiration without defining
+connection-loss behavior. [PREETS-ONSITE-009](../data-input/PREETS-ONSITE-009.md) covers heartbeat connectivity and
+disabled inputs for server-dependent data-input forms.
+
+Whether a warning already open when a tab was suspended stays shown until the server answers on resume is undecided.
 
 ## Verification Plan
 
@@ -87,8 +92,11 @@ adoption of a changed warning lead on a renewal, including transitions into
 or out of disabled warnings through explicit `0` and the default for an idle timeout not greater than the default warning lead. Independent sessions may retain
 different settings until their respective renewals, as the Rationale accepts.
 
-Evidence assumptions follow the shared session context. Unresolved verification conditions follow the Open questions above.
+Where this requirement's evidence involves sign-in, application evidence must establish real OIDC redirects, callbacks,
+session creation, tenant binding, and recovery. Controlled authentication seams may support other outcomes only with
+independently established authentication behavior and documented assumptions. Fabricated store records do not establish
+login. Browser observations are needed for user experience; finite application observations do not establish every
+environment. Redis, browser messaging APIs, framework files, component reuse, and local Keycloak are context rather than
+required technologies, and implementation mechanisms and CI scheduling are outside this requirement.
 
-## Shared context
-
-The [session scope, shared limits and verification context](../context/session-management.md) apply to this contract.
+Unresolved verification conditions follow the Open questions above.
