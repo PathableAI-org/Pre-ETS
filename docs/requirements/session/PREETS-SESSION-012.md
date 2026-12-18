@@ -24,6 +24,8 @@ Every running sharing tab must conceal protected content within the synchronizat
 that PREETS-SESSION-010 defines, if the server is reachable. A tab must not enter the expired state before the server
 session ends.
 
+Connection-loss behavior is outside this contract.
+
 ## Rationale
 
 Server rejection alone cannot protect sensitive information already rendered, including PHI.
@@ -63,8 +65,11 @@ Server rejection alone cannot protect sensitive information already rendered, in
 
 ## Open questions
 
-Behavior when the server is unreachable at a local deadline or on resume, including the warning, expiration and
-concealment in a tab, is undecided and belongs to a future session requirement, not yet written.
+Connection-loss behavior, the behavior while the server is unreachable, is undecided and belongs to a future session
+requirement, not yet written. Connection-loss behavior includes the warning, expiration at a local deadline or on
+resume, concealment of protected content, an offline browser-expiration policy and disabling input outside
+server-dependent data-input forms. [PREETS-ONSITE-009](../data-input/PREETS-ONSITE-009.md) covers heartbeat connectivity
+and disabled inputs for server-dependent data-input forms.
 
 ## Verification Plan
 
@@ -77,8 +82,16 @@ show that no protected text remains in the document, inline script content inclu
 cannot establish it. Script memory that cannot be cleared without a new document is a recorded limitation. With controllable time, browser evidence must establish concealment in every running sharing tab within the synchronization bound of expiration while the server is reachable, no expired state in a running tab while the session remains valid (temporary concealment at a local deadline,
 followed by restoration once the server confirms the session, is not the expired state), concealment on resume, once the server confirms the session ended, for tabs suspended across expiration or logout, with the view PREETS-SESSION-014 sets for each, and, for a tab suspended past its local deadline while another tab renewed the session, server confirmation of the renewed session with its content kept or restored and without the expired state. A tab resumed past its local deadline must still be shown to conceal at once, except a tab that, before its confirmation answers, applies cross-tab renewal messages queued while it was suspended: for that tab, concealment before confirmation is best effort under AC8 and not a required observation, and evidence must instead establish that it confirms with the server and that, once its session has ended, it ends its view as PREETS-SESSION-014 sets within the synchronization bound of resuming and obtains no new protected information. Suspension simulated by withholding cross-tab messages cannot produce that case; it needs browser evidence in which a tab of the same browser is frozen through its real lifecycle, and how to produce it reliably is an unresolved verification question. Pre-script paint is a recorded limitation. A tab that PREETS-SESSION-014 AC1's exception after an expiry lets show the signed-out notice instead of the expired state is not required to show the expired state; evidence for AC1 and AC3 accepts that notice in such a tab, concealing as PREETS-SESSION-014 AC3 sets.
 
-Evidence assumptions follow the shared session context. Unresolved verification conditions follow the Open questions above.
+Application evidence must establish real OIDC redirects, callbacks, session creation, tenant binding, and recovery.
+Controlled authentication seams may support other outcomes only with independently established authentication behavior
+and documented assumptions. Fabricated store records do not establish login. Browser observations are needed for user
+experience; finite application observations do not establish every environment.
 
-## Shared context
+Compatibility evidence is provider-neutral, against the repository's Compose Keycloak service and its tracked realm,
+which are the current development and test environment. Passing local Keycloak scenarios does not establish Microsoft
+behavior or universal OIDC-provider compatibility. Microsoft compatibility is not claimed without a real Microsoft
+execution; this limitation is accepted by maintainer decision until a real client is available for discovery of the
+Microsoft product, tenant and any broker topology. A broker chain needs its own freshness evidence before compatibility
+is claimed.
 
-The [session scope, shared limits and verification context](../context/session-management.md) apply to this contract.
+Unresolved verification conditions follow the Open questions above.

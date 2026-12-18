@@ -30,6 +30,8 @@ dismiss the warning in every other running sharing tab within that bound, measur
 
 - The default warning lead must be 5 minutes.
 
+Connection-loss behavior is outside this contract.
+
 ## Rationale
 
 A person reading without interacting needs an opportunity to keep working.
@@ -66,9 +68,13 @@ is not less than that idle timeout.
 
 ## Open questions
 
-Behavior of the warning in a tab while the server is unreachable is undecided and belongs to a future session
-requirement, not yet written (see PREETS-SESSION-010). Whether a warning already open when a tab was
-suspended stays shown until the server answers on resume is undecided.
+Connection-loss behavior, the behavior while the server is unreachable, is undecided and belongs to a future session
+requirement, not yet written. Connection-loss behavior includes the warning, expiration at a local deadline or on
+resume, concealment of protected content, an offline browser-expiration policy and disabling input outside
+server-dependent data-input forms. [PREETS-ONSITE-009](../data-input/PREETS-ONSITE-009.md) covers heartbeat connectivity
+and disabled inputs for server-dependent data-input forms.
+
+Whether a warning already open when a tab was suspended stays shown until the server answers on resume is undecided.
 
 ## Verification Plan
 
@@ -87,8 +93,16 @@ adoption of a changed warning lead on a renewal, including transitions into
 or out of disabled warnings through explicit `0` and the default for an idle timeout not greater than the default warning lead. Independent sessions may retain
 different settings until their respective renewals, as the Rationale accepts.
 
-Evidence assumptions follow the shared session context. Unresolved verification conditions follow the Open questions above.
+Application evidence must establish real OIDC redirects, callbacks, session creation, tenant binding, and recovery.
+Controlled authentication seams may support other outcomes only with independently established authentication behavior
+and documented assumptions. Fabricated store records do not establish login. Browser observations are needed for user
+experience; finite application observations do not establish every environment.
 
-## Shared context
+Compatibility evidence is provider-neutral, against the repository's Compose Keycloak service and its tracked realm,
+which are the current development and test environment. Passing local Keycloak scenarios does not establish Microsoft
+behavior or universal OIDC-provider compatibility. Microsoft compatibility is not claimed without a real Microsoft
+execution; this limitation is accepted by maintainer decision until a real client is available for discovery of the
+Microsoft product, tenant and any broker topology. A broker chain needs its own freshness evidence before compatibility
+is claimed.
 
-The [session scope, shared limits and verification context](../context/session-management.md) apply to this contract.
+Unresolved verification conditions follow the Open questions above.

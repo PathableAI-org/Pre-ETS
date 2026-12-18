@@ -20,6 +20,8 @@ configuration, outside this contract.
 
 - The freshness tolerance must be 30 seconds.
 
+Connection-loss behavior is outside this contract.
+
 ## Rationale
 
 Existing SSO alone provides weak evidence that the authorized user returned to an unattended workstation.
@@ -77,7 +79,11 @@ requests `max_age=0`; fresh authentication is confirmed from the validated, sign
 
 ## Open questions
 
-None.
+Connection-loss behavior, the behavior while the server is unreachable, is undecided and belongs to a future session
+requirement, not yet written. Connection-loss behavior includes the warning, expiration at a local deadline or on
+resume, concealment of protected content, an offline browser-expiration policy and disabling input outside
+server-dependent data-input forms. [PREETS-ONSITE-009](../data-input/PREETS-ONSITE-009.md) covers heartbeat connectivity
+and disabled inputs for server-dependent data-input forms.
 
 ## Verification Plan
 
@@ -95,17 +101,21 @@ insufficient.
 
 Provider behavior must be assessed using the common tenant-configured OIDC contract. The repository
 Compose Keycloak environment supports current development/test evidence; Microsoft is a first-class
-compatibility scenario with the same freshness and failure expectations. Keycloak results do not establish
-Microsoft compatibility. Exercise existing SSO and any relevant broker chain against the actual integration;
-record unexecuted provider scenarios as limitations rather than treating them as passing evidence. Microsoft
-scenarios stay outstanding as the shared session context's verification context says.
+compatibility scenario with the same freshness and failure expectations. Exercise existing SSO and any relevant broker chain against the actual integration;
+record unexecuted provider scenarios as limitations rather than treating them as passing evidence.
 With the local Keycloak, cancellation at the credential step is exercised by leaving the step unanswered while the identity provider holds a
 single sign-on session; a
 cancellation the provider reports from that step is emulated, because the local Keycloak's re-authentication step
 offers no cancel control; this limitation is accepted by maintainer decision.
 
-Evidence assumptions follow the shared session context.
+Application evidence must establish real OIDC redirects, callbacks, session creation, tenant binding, and recovery.
+Controlled authentication seams may support other outcomes only with independently established authentication behavior
+and documented assumptions. Fabricated store records do not establish login. Browser observations are needed for user
+experience; finite application observations do not establish every environment.
 
-## Shared context
-
-The [session scope, shared limits and verification context](../context/session-management.md) apply to this contract.
+Compatibility evidence is provider-neutral, against the repository's Compose Keycloak service and its tracked realm,
+which are the current development and test environment. Passing local Keycloak scenarios does not establish Microsoft
+behavior or universal OIDC-provider compatibility. Microsoft compatibility is not claimed without a real Microsoft
+execution; this limitation is accepted by maintainer decision until a real client is available for discovery of the
+Microsoft product, tenant and any broker topology. A broker chain needs its own freshness evidence before compatibility
+is claimed.

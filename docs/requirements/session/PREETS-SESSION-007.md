@@ -21,6 +21,8 @@ a known denial was not performed, and make no claim about a submission whose out
 This outcome need not use an HTTP redirect or a particular rendering mechanism. A fresh entry to a protected page must
 follow PREETS-SESSION-004's fresh-entry flow instead.
 
+Connection-loss behavior is outside this contract.
+
 ## Rationale
 
 The browser timer normally explains expiration through a modal. Server enforcement must still deny an
@@ -62,6 +64,12 @@ recovery to tell them truthfully why their session ended and whether the work th
    a submission made without page scripts.
 
 ## Open questions
+
+Connection-loss behavior, the behavior while the server is unreachable, is undecided and belongs to a future session
+requirement, not yet written. Connection-loss behavior includes the warning, expiration at a local deadline or on
+resume, concealment of protected content, an offline browser-expiration policy and disabling input outside
+server-dependent data-input forms. [PREETS-ONSITE-009](../data-input/PREETS-ONSITE-009.md) covers heartbeat connectivity
+and disabled inputs for server-dependent data-input forms.
 
 None for expired- or missing-session Server Action recovery. API/backend expiration responses remain deferred.
 Engineering chooses how to render the recovery content while preserving HTTP 401 and preventing protected
@@ -111,8 +119,14 @@ several submissions in flight from one page, evidence shows that each statement 
 Framework-specific rendering and transport behavior must be exercised at the actual
 application boundary; no rendering mechanism is prescribed by this contract.
 
-Evidence assumptions follow the shared session context.
+Application evidence must establish real OIDC redirects, callbacks, session creation, tenant binding, and recovery.
+Controlled authentication seams may support other outcomes only with independently established authentication behavior
+and documented assumptions. Fabricated store records do not establish login. Browser observations are needed for user
+experience; finite application observations do not establish every environment.
 
-## Shared context
-
-The [session scope, shared limits and verification context](../context/session-management.md) apply to this contract.
+Compatibility evidence is provider-neutral, against the repository's Compose Keycloak service and its tracked realm,
+which are the current development and test environment. Passing local Keycloak scenarios does not establish Microsoft
+behavior or universal OIDC-provider compatibility. Microsoft compatibility is not claimed without a real Microsoft
+execution; this limitation is accepted by maintainer decision until a real client is available for discovery of the
+Microsoft product, tenant and any broker topology. A broker chain needs its own freshness evidence before compatibility
+is claimed.
