@@ -26,8 +26,8 @@ SPEC-CONFIG-004 uses these definitions and follows from these properties:
   sign-in transaction lifetime, so the setting is used whichever of them reads it first.
 - Every stage that reads or writes the session store requires the session store address, in every resolution mode, so
   every system configuration requires it. Those stages also use the session store password when it is set. The Sign-in
-  handler and logout reach the session store too, and use only the session store settings, which every system
-  configuration already requires.
+  handler and logout reach the session store too, and use only the session store address, which every system
+  configuration requires, and the session store password when it is set.
 - Each setting belongs to the features whose stages use it. Its rules are in the section below that names it, or, for
   tenant resolution's other settings, under [valid system configuration](#valid-system-configuration):
 
@@ -186,14 +186,17 @@ SPEC-CONFIG-004 applies:
   can admit no session, so a default address would only hide a missing setting.
 - A session store address names a host, as a hostname, an IPv4 address or an IPv6 address, with an optional port. An
   IPv6 address is written in brackets when a port follows it. A port is digits from 1 to 65535, written without leading
-  zeros. Letter case doesn't matter. How the address is written around its host and port, such as a scheme in front,
+  zeros. Letter case doesn't matter. A port of 0 or with leading zeros is refused, because an operator writes the
+  address once and a stray zero is more likely a slip than a choice; a request host is written by clients, so tenant
+  resolution tolerates leading zeros. How the address is written around its host and port, such as a scheme in front,
   and the session store's other options are not decided here. Operators would notice which addresses are refused; this
   is kept free to change, because the form belongs to how a deployment reaches its store.
-- A session store address never carries a user name or password: one that does is invalid, as tenant resolution
-  refuses a request host that carries credentials. The session store password is its own setting, so a credential sits
-  only in a credential setting and the address is never one. Operators would notice this choice, since they write the
-  address. It is kept free to change, not promised, because PREETS-OPS-010 AC4 already promises what operators rely
-  on, no credential in what a failed start reports, and this rule is one way the system keeps that promise.
+- A session store address never carries a user name or password: one that does is invalid, as tenant resolution refuses
+  a request host that carries credentials. The session store password is its own setting, so a credential sits only in a
+  credential setting and the address is never one. Operators would notice this choice, since they write the address. It
+  is kept free to change, not promised, because PREETS-OPS-010 AC4 already promises what operators rely on, no
+  credential in what a failed start reports, and an address that never carries a user name or password can be shown when
+  the session store is the service that failed.
 - The session store password is optional, so a session store that asks for none needs none. Whether a store asks for a
   password is a deployment's choice, so this is kept free to change. A set password must not be empty, as every set
   setting must not be. These rules never judge a password by whether the session store accepts it (SPEC-CONFIG-008).
@@ -211,6 +214,7 @@ otherwise valid.
 | `192.0.2.10:6379`                | none                   | Yes    | An IPv4 address is a host                        |
 | `[2001:db8::10]:6379`            | none                   | Yes    | An IPv6 address, in brackets before a port       |
 | `2001:db8::10`                   | none                   | Yes    | An IPv6 address with no port                     |
+| `2001:db8::10:6379`              | none                   | Yes    | An IPv6 address with no brackets has no port     |
 | none                             | set                    | No     | Every deployment needs its session store         |
 | empty                            | none                   | No     | Present but empty is invalid                     |
 | `store.example.test:99999`       | none                   | No     | A port is from 1 to 65535                        |
@@ -242,7 +246,7 @@ SPEC-CONFIG-008 follows from these properties:
 
 Each example is otherwise valid.
 
-| Setting                                    | Service                                | Valid? | Why                                        |
+| Setting                                    | What it names                          | Valid? | Why                                        |
 | ------------------------------------------ | -------------------------------------- | ------ | ------------------------------------------ |
 | Session store address `store.example.test` | The session store does not answer      | Yes    | Whether a service answers is not a value   |
 | Session store password set                 | The session store refuses the password | Yes    | A refused password is the service's answer |
