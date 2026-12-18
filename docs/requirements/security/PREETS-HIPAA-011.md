@@ -25,7 +25,7 @@ this requirement.
 
 Participants and auditors rely on a retained record, including one hidden by ordinary deletion, staying protected until the approved retention policy permits its disposal, and on each disposal being authorized and traceable. A failure exposes a retained record, destroys one that the policy or a hold still requires, or leaves a disposal that no one can account for.
 
-Each criterion is a product decision informed by HIPAA's device and media controls standard: it translates it into a software outcome and does not claim that the regulation prescribes it. Whether that standard binds a deployment as a direct regulatory duty depends on its covered-entity or business-associate role, which is assessed apart from this requirement.
+These obligations are regulatory requirements: they serve HIPAA's device and media controls standard, a direct regulatory duty wherever HIPAA applies to a deployment as a covered entity or business associate, which is assessed apart from this requirement. Each criterion translates it into a software outcome; the regulation does not prescribe each outcome.
 
 ## Sources
 

@@ -31,9 +31,7 @@ Under the product's assumption that its data is ePHI, a participant's protected 
 HIPAA's encryption and decryption specification, under the access control standard, and its transmission security
 standard ask for this protection; encryption is addressable. An addressable specification, under 45 CFR 164.306(d), is implemented when an assessment finds it reasonable and
 appropriate; otherwise the reason is documented and an equivalent alternative is implemented when reasonable and
-appropriate. Addressable does not mean optional. Each criterion is a product decision informed by those standards: it translates them into a software outcome and
-does not claim that the regulation prescribes it. Whether the standards bind a deployment as a direct regulatory duty
-depends on its covered-entity or business-associate role, which is assessed apart from this requirement.
+appropriate. Addressable does not mean optional. These obligations are regulatory requirements: they serve those standards, a direct regulatory duty wherever HIPAA applies to a deployment as a covered entity or business associate, which is assessed apart from this requirement. Each criterion translates them into a software outcome; the regulation does not prescribe each outcome.
 
 ## Sources
 

@@ -19,16 +19,17 @@ ePHI may be accessed only by a person or program that meets all of the following
 - its user identification is individually traceable.
 
 The approved access-rights policy includes the owner-only ordinary access that
-[PREETS-ONSITE-005](../on-site-job-coaching/PREETS-ONSITE-005.md) defines. An operational need, such as support,
-supervision or an emergency, grants a coach, supervisor or support staff member no access beyond that policy; a software
-path that serves one needs its own approved scope and authorization. Access to the deployed infrastructure grants no
-access to ePHI through the application.
+[PREETS-ONSITE-005](../on-site-job-coaching/PREETS-ONSITE-005.md) defines. An operational need, such as support or supervision, by itself grants a coach, supervisor or support staff
+member no access beyond that ordinary access. A software path that serves such a need grants access only within a scope
+and authorization of its own, such as the approved emergency authorization of
+[PREETS-HIPAA-008](PREETS-HIPAA-008.md), approved before that path is delivered. Infrastructure protections do not
+grant access to ePHI through the application.
 
 ## Rationale
 
 HIPAA's access control standard requires allowing access to ePHI only to authorized people and programs, with unique user identification for identifying and tracking each user, and its person or entity authentication standard requires procedures that verify that whoever seeks access is the one claimed. This contract states the software outcomes the product chose to serve those standards. Under the product's assumption that its data is ePHI, a failure exposes or changes a participant's protected information for someone without the right to it, or leaves an auditor unable to tell which person accessed or changed a record.
 
-Each criterion is a product decision informed by those standards: it translates them into a software outcome and does not claim that the regulation prescribes it. Whether the standards bind a deployment as a direct regulatory duty depends on its covered-entity or business-associate role, which is assessed apart from this requirement.
+These obligations are regulatory requirements: they serve those standards, a direct regulatory duty wherever HIPAA applies to a deployment as a covered entity or business associate, which is assessed apart from this requirement. Each criterion translates them into a software outcome; the regulation does not prescribe each outcome.
 
 ## Sources
 
@@ -52,6 +53,6 @@ The approved authentication assurance, the strength of identity verification tha
 
 ## Verification Plan
 
-Application/HTTP evidence demonstrates enforcement for authorized, unauthorized, cross-tenant, and revoked identities on direct reads and mutations. Identity and activity observations distinguish individual human users within one tenant. The approved access-rights policy and the approved authentication assurance bound the claim; software evidence does not establish operational authorization procedures, the legal sufficiency of either policy, or HIPAA compliance.
+Application/HTTP evidence demonstrates enforcement for authorized, unauthorized, cross-tenant, and revoked identities on direct reads and mutations. Identity and activity observations distinguish individual human users within one tenant. The approved access-rights policy and the approved authentication assurance bound the claim; Denial evidence also covers a support or supervision identity with no approved software path, and an identity that holds only infrastructure access. Software evidence does not establish operational authorization procedures, the legal sufficiency of either policy, or HIPAA compliance.
 
 Unresolved verification conditions follow the Open questions.

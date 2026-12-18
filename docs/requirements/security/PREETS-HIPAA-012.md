@@ -21,17 +21,16 @@ entity. The application must support all of the following under the approved rig
 
 The accounting window must be the period that 45 CFR 164.528(a) sets for an accounting of disclosures.
 
-Access and audit safeguards are those of [PREETS-HIPAA-002](PREETS-HIPAA-002.md) and
-[PREETS-HIPAA-004](PREETS-HIPAA-004.md), and retention and disposal of the records are
-[PREETS-HIPAA-011](PREETS-HIPAA-011.md)'s. These capabilities do not expand the owner-only ordinary access that
-[PREETS-ONSITE-005](../on-site-job-coaching/PREETS-ONSITE-005.md) defines. Recovery of the deployed infrastructure does
-not establish fulfillment of an individual's rights.
+[PREETS-HIPAA-002](PREETS-HIPAA-002.md) and [PREETS-HIPAA-004](PREETS-HIPAA-004.md) state the access and audit
+safeguards in general, and [PREETS-HIPAA-011](PREETS-HIPAA-011.md) states retention and disposal of the records; this
+requirement applies them to these capabilities. These capabilities do not expand the owner-only ordinary access that
+[PREETS-ONSITE-005](../on-site-job-coaching/PREETS-ONSITE-005.md) defines.
 
 ## Rationale
 
 An individual, and the covered entity answering their request, rely on obtaining the individual's records, on an accepted amendment travelling with them, and on learning who received their information. A failure withholds or misstates a record or a disclosure, or exposes records to someone without rights-fulfillment authority.
 
-Each criterion is a product decision informed by HIPAA's individual-rights standards and the business-associate contract terms that carry them: it translates them into a software outcome and does not claim that the regulation prescribes it. Whether they bind a deployment as a direct regulatory duty depends on its covered-entity or business-associate role, which is assessed apart from this requirement.
+These obligations are regulatory requirements: they serve HIPAA's individual-rights standards and the business-associate contract terms that carry them, a direct regulatory duty wherever HIPAA applies to a deployment as a covered entity or business associate, which is assessed apart from this requirement. Each criterion translates them into a software outcome; the regulation does not prescribe each outcome.
 
 ## Sources
 
@@ -53,6 +52,6 @@ The approved rights-fulfillment authorization and the approved designated-record
 
 ## Verification Plan
 
-Application evidence demonstrates authorized record retrieval/copy, accepted amendment linkage in subsequent retrieval, and disclosure-accounting fields for disclosures subject to accounting within the accounting window, including retained ordinarily deleted records, and an audit record for each use of these capabilities. Denial evidence covers unauthorized and out-of-scope access and unchanged state after denied amendments. Designated-record-set, disclosure-category, authorization, and interface decisions remain conditions; this evidence does not establish human rights decisions, response-deadline compliance or HIPAA compliance.
+Application evidence demonstrates authorized record retrieval/copy, accepted amendment linkage in subsequent retrieval, and disclosure-accounting fields for disclosures subject to accounting within the accounting window, including retained ordinarily deleted records, and an audit record for each use of these capabilities. Denial evidence covers unauthorized and out-of-scope access and unchanged state after denied amendments. Designated-record-set, disclosure-category, authorization, and interface decisions remain conditions; recovery of the deployed infrastructure does not establish fulfillment of an individual's rights, and this evidence does not establish human rights decisions, response-deadline compliance or HIPAA compliance.
 
 Unresolved verification conditions follow the Open questions.

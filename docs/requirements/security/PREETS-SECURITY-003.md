@@ -98,6 +98,6 @@ covers local development only where local development shares the local verificat
 - "Local verification mode", "local development", "identity claims", "application log output" and "audit, access and
   activity records" have no glossary entry yet.
 - Which part of a listed value counts as "any part": any fragment, or only one from which the value, or the person,
-  session or machine it belongs to, can be recovered or matched. The maintainer's wording sets no limit.
+  session or machine it belongs to, can be recovered or matched. The Description sets no limit.
 - Whether container-platform and cloud names, such as namespace, deployment, node and container names, a cloud account,
   region or availability zone, count as host identifiers under the exhaustive list.

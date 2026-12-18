@@ -36,6 +36,8 @@ its content safe.
 
 ## Design constraints
 
+The maintainer explicitly approved these design choices.
+
 - Secret references are lookup keys, not embedded secret values or access credentials.
 - Keep the provider contract vendor-agnostic. Concrete provider selection and integration belong to later cloud
   infrastructure delivery; no vendor SDK, credential scheme, or key format is selected here.

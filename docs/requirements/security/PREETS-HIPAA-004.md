@@ -19,9 +19,7 @@ each resulting audit record available for examination by an authorized reviewer 
 
 HIPAA's audit controls standard requires mechanisms that record and examine activity in systems that contain or use ePHI, and information system activity review depends on those records. If activity goes unrecorded, or its records can be read, altered or deleted without authorization or cannot be retrieved, a reviewer cannot establish who accessed or changed a participant's record, and inappropriate access goes undetected.
 
-Each criterion is a product decision informed by those standards: it translates them into a software outcome and
-does not claim that the regulation prescribes it. Whether the standards bind a deployment as a direct regulatory duty
-depends on its covered-entity or business-associate role, which is assessed apart from this requirement.
+These obligations are regulatory requirements: they serve those standards, a direct regulatory duty wherever HIPAA applies to a deployment as a covered entity or business associate, which is assessed apart from this requirement. Each criterion translates them into a software outcome; the regulation does not prescribe each outcome.
 
 ## Sources
 
