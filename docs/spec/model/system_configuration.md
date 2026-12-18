@@ -1,10 +1,11 @@
 # System configuration rules
 
 System configuration is the settings a deployment starts with and keeps for its lifetime, as the root
-[`GLOSSARY.md`](../../../GLOSSARY.md) defines it. These rules say when it is valid, for every feature's settings, what
-valid system configuration gives the stages after it, and what invalid system configuration names. The pipeline's
-Validate system configuration stage applies them. Every setting a stage uses has its rules here, in a section for the
-part of the system whose stage uses it.
+[`GLOSSARY.md`](../../../GLOSSARY.md) defines it. These rules say when it is valid, for each setting they list,
+what valid system configuration gives the stages after it, and what invalid system configuration names. The pipeline's
+Validate system configuration stage applies them. Each setting in the table under
+[every setting a stage uses](#every-setting-a-stage-uses) has its rules here; Limits names the settings these rules do
+not yet list.
 
 They are properties in plain words and tables of named examples, reviewed and not tool-checked, for tests of the code to
 derive from. Each claim's sentence is in the [claim map](../README.md#system-configuration-claims).
@@ -21,10 +22,10 @@ SPEC-CONFIG-004 uses these definitions and follows from these properties:
   resolution from making system configuration invalid. Whether a setting the table does not list is refused is not
   decided here.
 - SPEC-TENANT-020 is tenant resolution's case of SPEC-CONFIG-004.
-- Starting a sign-in transaction is a handler, not a stage, and it writes the transaction with its whole lifetime ahead.
-  Consume sign-in transaction uses the same sign-in transaction lifetime, so the setting is used whichever reads it
-  first.
-- Each setting belongs to the feature whose stages use it, and its rules are in that feature's section below:
+- The Sign-in handler, not a stage, writes the transaction with its lifetime; Consume sign-in transaction uses the same
+  sign-in transaction lifetime, so the setting is used whichever of them reads it first.
+- Each setting belongs to the feature whose stage uses it. Its rules are in the section below that names it, or, for
+  tenant resolution's other settings, under [valid system configuration](#valid-system-configuration):
 
   | Feature                                             | Stage                       | Settings                                                                 |
   | --------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------ |
@@ -32,19 +33,18 @@ SPEC-CONFIG-004 uses these definitions and follows from these properties:
   | Tenant resolution                                   | Take tenant configuration   | Configuration directory, cache lifetime                                  |
   | [Sign-in](../sign_in/README.md)                     | Consume sign-in transaction | Sign-in transaction lifetime                                             |
 
-- System configuration is valid only when every setting each stage requires is set and every setting each stage uses
-  is valid, whichever part of the system owns the stage. A setting that only one stage uses is never left for that
-  stage to refuse on its first request, so invalid system configuration always stops the deployment before it takes
-  traffic. An operator would notice this choice: a bad setting stops a deployment instead of failing requests later. It
-  is kept free to change, not promised, because a later setting may be safe to check on first use instead.
+- No feature is exempt: a setting that only one stage uses is never left for that stage to refuse on its first request,
+  so invalid system configuration always stops the deployment before it takes traffic. An operator would notice this
+  choice: a bad setting stops a deployment instead of failing requests later. It is kept free to change, not promised,
+  because a later setting whose value parses may be safe to refuse on first use instead.
 - A setting that is present but empty is set, and invalid: no empty value is a valid value for any setting here. An
   empty value never stands for an unset one, so a half-edited setting is never replaced by its default without the
   operator knowing. An operator would notice this choice. It is kept free to change, so that a later version may read an
   empty value as unset where a deployment tool can only write empty values.
 - Whether a setting is valid depends only on its own value and on the settings of its own feature. No setting's validity
-  depends on another feature's setting, so each feature's section here can be read, and changed, on its own. An operator
-  would notice this choice. It is kept free to change, so that a later rule may tie two features' settings together,
-  such as one lifetime that must outlast another.
+  depends on another feature's setting, so each feature's settings here can be read, and changed, on their own. An
+  operator would notice this choice. It is kept free to change, so that a later rule may tie two features' settings
+  together, such as one lifetime that must outlast another.
 
 ### Named examples
 
@@ -241,8 +241,9 @@ unused setting is set.
 
 SPEC-CONFIG-006 follows from these properties:
 
-- For invalid system configuration, Validate system configuration names each setting that makes it invalid: each required setting that is not set and
-  each used setting that is invalid. It names no valid setting and no unused one, whatever its value.
+- The settings that make system configuration invalid are each required setting that is not set and each used setting
+  that is invalid. A valid or unused setting is never named, whatever its value, so an operator is never sent to change
+  a setting that needs no change.
 - It names them all at once, not the first one found, so an operator fixes every setting in one change rather than one
   setting for each failed start, and the names never depend on the order the settings are checked in. An operator would
   notice this choice. It is kept free to change, not promised beyond what PREETS-OPS-010 asks, because a later setting
