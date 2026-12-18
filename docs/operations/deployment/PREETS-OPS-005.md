@@ -20,7 +20,7 @@ should not need a restart or a deployment step, which would tie routine tenant c
 
 ## Sources
 
-- Decision: Maintainer decisions on 2026-12-08, made while specifying tenant configuration caching and recorded with
+- Decision: Maintainer decisions on 2026-12-08, made while specifying tenant configuration caching for
   [PREETS-TENANT-004](../../requirements/tenant/PREETS-TENANT-004.md), allow edits to tenant files without a restart.
   Maintainer direction on 2026-12-11 moved this obligation here from PREETS-TENANT-004, unchanged in meaning, because
   only operators notice it. On review the same day, the maintainer kept the cache lifetime bound in PREETS-TENANT-004.

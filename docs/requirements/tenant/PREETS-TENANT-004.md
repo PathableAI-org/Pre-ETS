@@ -21,7 +21,7 @@ does not exist must receive HTTP 500 Internal Server Error without fallback conf
 
 An uncached request that has selected an alias must receive HTTP 500 if the configuration directory is not usable, in
 host mode and in static mode. A host-mode request whose host selects no alias must be considered a tenant not found
-under PREETS-TENANT-005, even if the directory is unusable. An uncached host-mode request whose tenant file is missing
+under [PREETS-TENANT-005](PREETS-TENANT-005.md), even if the directory is unusable. An uncached host-mode request whose tenant file is missing
 from a usable directory must receive ordinary HTTP 404 without fallback, as for a tenant not found. An uncached request
 must receive HTTP 500 without fallback if any of the following is true:
 
@@ -50,37 +50,11 @@ tenant file are system failures, not unknown hosts, and must not silently substi
 mistyped address.
 
 A tenant's configuration can change while requests are served. A change need not apply at once, only within a known time, so configuration can be cached and shared rather than read from disk on every
-request. A request that mixed two versions of a configuration could act on settings that never existed together.
+request. Users and auditors rely on how long a tenant's configuration can lag an edit, so that bound is part of this
+contract. A request that mixed two versions of a configuration could act on settings that never existed together.
 
-## Sources
-
-- Decision: Maintainer approval on 2026-10-03 authorizes this replacement, preserving the approved behavior from
-  2026-10-02 and 2026-10-03 except for the explicitly revised request scope and static selector clarification.
-- Decision: Maintainer direction on 2026-10-03 resolves B1 and replaces the earlier known-configuration-failure
-  distinction with the directory/file outcomes below. The maintainer explicitly preserves static missing-file 500,
-  approves unreadable/malformed file 404 in both modes, and directory configuration/access failures 500 in both modes.
-- Decision: Maintainer decisions on 2026-12-07, made while specifying tenant resolution and tracked in
-  [#644](https://github.com/PathableAI-org/Pre-ETS/issues/644), supersede part of that direction. An unreadable or malformed
-  selected file is HTTP 500 in both modes, because only a request that names no tenant should look like a missing page.
-  The host is checked before the directory, so an unusable directory is HTTP 500 only once an alias is selected.
-- Decision: Maintainer decisions on 2026-12-08, made while specifying tenant configuration caching, apply edits to
-  tenant files within a configurable cache lifetime of 30 minutes by default; cache only
-  parsed configuration, shared by every container of a deployment; and keep one configuration for the whole of a
-  request.
-  They qualify the file failure outcomes of AC2 and AC4 to AC6 by whether a cached configuration remains. A cached
-  configuration's lifetime counts from when the read of its tenant file began, so a read that overlaps an edit can't
-  keep the old configuration longer than one cache lifetime after the edit.
-- Decision: Maintainer direction on 2026-12-11 moves the obligations of this requirement that only operators or a
-  deploying team notice to operations expectations: editing a tenant file without a restart, startup that never reads
-  tenant files, and a separate configuration cache for each deployment. On review the same day, the maintainer kept
-  the cache lifetime bound here, because users and auditors rely on how long a tenant's configuration can lag an edit.
-- Decision: Maintainer decision on 2026-12-12, in review of [#700](https://github.com/PathableAI-org/Pre-ETS/pull/700),
-  removes from this requirement the refusal to start on system configuration that fails to parse, including an
-  invalid cache lifetime, and the name of the cache lifetime setting: they are internal design decisions, which specs
-  hold, not external product expectations.
-- Decision: Maintainer decision on 2026-12-12, in review of [#700](https://github.com/PathableAI-org/Pre-ETS/pull/700),
-  removes this requirement's design constraints, the configuration directory setting, the tenant file name pattern
-  and the shared cache store, for the same reason.
+A consumer can receive the parsed configuration whole because tenant configuration holds no secret material, as
+[PREETS-SECURITY-001](../security/PREETS-SECURITY-001.md) requires.
 
 ## Acceptance criteria
 
@@ -110,14 +84,8 @@ request. A request that mixed two versions of a configuration could act on setti
 
 ## Open questions
 
-None for the directory/file response policies resolved here.
-
-## Related requirements
-
-- Replaces [PREETS-TENANT-001](../deprecated/tenant/PREETS-TENANT-001.md).
-- Used by [PREETS-TENANT-003](PREETS-TENANT-003.md).
-- Required content constraint: [PREETS-SECURITY-001](../security/PREETS-SECURITY-001.md).
+None.
 
 ## Verification Plan
 
-Running-application HTTP and configuration-consuming behavior evidence must establish alias-to-file correspondence and no fallback, including interleaved tenants. Evidence must distinguish directory access failures with a selected alias, static missing-file failures, and unreadable/malformed selected-file failures in both modes (HTTP 500), and those from host missing-file failures and hosts that select no alias, including during a directory outage (ordinary HTTP 404). Running-application evidence with a short cache lifetime and more than one container must show that an edit, a fix, an added file and a broken file each take effect for requests after the lifetime; that failure outcomes are observed once no cached configuration remains; that a request served while its file changes uses one configuration throughout; and that requests succeed from the tenant files while the cache is unavailable. Existing failure-outcome evidence that changes files between requests may no longer hold unless it waits out or empties the cache. Expected configuration must be independent of the application response. An error message alone does not establish status; configuration assessment alone does not establish application behavior. No unresolved verification question is identified for the approved response policies.
+Running-application HTTP and configuration-consuming behavior evidence must establish alias-to-file correspondence and no fallback, including interleaved tenants. Evidence must distinguish directory access failures with a selected alias, static missing-file failures, and unreadable/malformed selected-file failures in both modes (HTTP 500), and those from host missing-file failures and hosts that select no alias, including during a directory outage (ordinary HTTP 404). Running-application evidence with a short cache lifetime and more than one container must show that an edit, a fix, an added file and a broken file each take effect for requests after the lifetime; that failure outcomes are observed once no cached configuration remains; that a request served while its file changes uses one configuration throughout; and that requests succeed from the tenant files while the cache is unavailable. Failure-outcome evidence that changes files between requests holds only if it waits out or empties the cache. Expected configuration must be independent of the application response. An error message alone does not establish status; configuration assessment alone does not establish application behavior. No unresolved verification question is identified.
