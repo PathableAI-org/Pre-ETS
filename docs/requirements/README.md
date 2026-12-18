@@ -74,25 +74,21 @@ dependencies:
 ```
 
 This example illustrates syntax, not a decision to establish a dependency. Keep substantive content in Markdown:
-a human-readable title, Description, Rationale, Acceptance criteria and Verification Plan, plus an optional Sources
-section, each holding what the `formal-specs` plugin's `requirement-writing` skill sets out in its format. Do not duplicate Git-derived
+a human-readable title, Description, Rationale, Acceptance criteria and Verification Plan, plus the optional Sources
+and Open questions sections, each holding what the `formal-specs` plugin's `requirement-writing` skill sets out in its
+format. Do not duplicate Git-derived
 information in metadata. Acceptance criteria need no independent stable IDs; the requirement is the durable
 traceability unit.
 
-A requirement may add only these optional sections:
+Beyond those, a requirement may add only these optional sections, each when a person approves its content:
 
-- **Owner / responsible boundary:** the role or boundary responsible for the contract, as the first section under
-  the title.
+- **Owner / responsible boundary:** the role or boundary responsible for the contract.
 - **Design constraints:** a design choice a person explicitly approved, saying so. Preserve approved design choices;
   do not infer constraints from incidental code.
-- **Open questions:** unresolved decisions or source conflicts.
-- **Related requirements:** links to related contracts that are not hard prerequisites, including the retired
-  requirement this one replaces.
-- **Shared context:** a link to the [`context/`](context/) file whose scope, shared limits and verification context
-  apply. It holds no part of the contract, as the `formal-specs` plugin's `requirement-writing` skill's Sections
-  say.
+- **Replaces:** a link to the retired requirement this one replaces, as [Authority and history](#authority-and-history)
+  says replacements link back.
 
-A requirement has no Delivery references or Implementation dependencies section: spec and child issues own their
+A requirement has no Delivery references or Implementation dependencies section: epics and child issues own their
 links to requirements, and sequencing belongs to the `pathable-engineering` plugin's planning flows. It has no
 Observability section either, as [Operator needs](#operator-needs) says. A retired requirement in `deprecated/` adds
 its deprecation reason and replacements, and keeps its historical content, as [Authority and history](#authority-and-history)
@@ -122,14 +118,10 @@ rules and the review checklist. These three of them apply to every Pre-ETS requi
 
 ## Public-source attribution
 
-Use relative links for repository documents and full URLs for external ones, and name the relevant section where
-useful. Public artifacts and GitHub titles/bodies must never name a specific partner or client, including
-names, abbreviations, identifying filenames, link labels, URLs, examples, and quotations. Use generic attribution
-such as “source provider” or “client-supplied form,” preserving non-identifying titles, sections, dates, limitations,
-and decision boundaries. Keep identifying references outside the public repository and describe the access
-limitation. Do not invent sanitized URLs or claim a reviewed source was unavailable. If a source cannot be
-accessed, preserve its attribution and explain the limitation; supplied material can still support a draft.
-Keep credentials and sensitive client data out of requirements.
+The `formal-specs` plugin's `requirement-writing` skill owns this rule, in its `sources.md` reference: what a link
+holds, linking repository documents with relative links and external documents with full URLs, keeping a link that
+cannot be reached and saying what limits access, and its Confidentiality section, under which public files, issue and
+pull request titles and bodies never name a specific client or partner.
 
 ## Operator needs
 
@@ -211,8 +203,10 @@ a clear contract.
 
 ## Transition and scope
 
-Existing contracts have been migrated to ID-named files. `context/` holds shared scope, limits and verification
-context, not independent requirements; exclude it alongside templates and governance documents from active-contract discovery.
+Existing contracts have been migrated to ID-named files. Shared context files are no longer part of the requirement
+format: a requirement states its whole contract itself and links no context file. The files still in `context/` are
+not requirements; they await being folded into the requirements that rely on them. Exclude them alongside templates
+and governance documents from active-contract discovery.
 New operational observability obligations were deliberately excluded from this migration by maintainer direction. The Observability sections it kept have since been removed, and the operator obligations
 they held moved into operations expectations, as [Operator needs](#operator-needs) describes.
 

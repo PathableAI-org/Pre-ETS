@@ -61,10 +61,10 @@ relays them to its person.
 
    Stop, write nothing and point the person on when the answers show the goal needs:
    - new or changed behavior that no accepted requirement covers: the `requirements-author` skill;
-   - a feature with no spec: `/pathable-engineering:grill-me`, then `/pathable-engineering:to-spec`.
+   - a feature with no spec: `/pathable-engineering:grill-me`, then `/pathable-engineering:to-epic`.
 
    Intake never stands in for the [requirements](../../../docs/requirements/README.md) workflow or the
-   plugin planning flows (`grill-me`, `to-spec`, `to-tickets`).
+   plugin planning flows (`grill-me`, `to-epic`, `to-tickets`).
 
 5. **Confirm once.** Write the file from the answers, show the person the whole file, and ask for one confirmation.
    When the loop will start in a fresh context, ask in the same message which effort the lead runs at, recommending
