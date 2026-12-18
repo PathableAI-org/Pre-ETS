@@ -15,11 +15,11 @@ independently of all of the following in which the record was created or updated
 - the authentication session;
 - the application process.
 
-This requirement applies to each workflow that adopts it, including on-site job-coaching service records.
+This requirement applies only to a workflow that explicitly adopts it, as on-site job-coaching service records do; it
+imposes nothing on another workflow merely because that workflow contains inputs.
 It grants no access beyond the adopting workflow's authorization policy, which for on-site service records is
 [PREETS-ONSITE-005](../on-site-job-coaching/PREETS-ONSITE-005.md). Each adopting workflow defines its field validation
-and its handling of unsaved values and pending writes. Undecided items under Open questions do not exempt these records, including incomplete and deleted ones, from the
-protections the HIPAA requirements set.
+and its handling of unsaved values and pending writes.
 
 ## Rationale
 

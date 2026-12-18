@@ -14,17 +14,17 @@ it. A workflow record deleted from the normal workflow must meet all of the foll
 - it is absent from ordinary views;
 - its underlying record is preserved.
 
-This requirement applies to each workflow that adopts it, including on-site job-coaching service records.
+This requirement applies only to a workflow that explicitly adopts it, as on-site job-coaching service records do; it
+imposes nothing on another workflow merely because that workflow contains inputs.
 It grants no access beyond the adopting workflow's authorization policy, which for on-site service records is
 [PREETS-ONSITE-005](../on-site-job-coaching/PREETS-ONSITE-005.md). Deletion under this requirement is not a substitute for an
 authorized amendment, audit, or retention process, which [PREETS-HIPAA-012](../security/PREETS-HIPAA-012.md),
 [PREETS-HIPAA-004](../security/PREETS-HIPAA-004.md) and [PREETS-HIPAA-011](../security/PREETS-HIPAA-011.md) own; a
-deleted record remains a protected record under PREETS-HIPAA-011. Undecided items under Open questions do not exempt these records, including incomplete and deleted ones, from the
-protections the HIPAA requirements set.
+deleted record remains a protected record under PREETS-HIPAA-011.
 
 ## Rationale
 
-Users can remove unwanted records while preserving the possibility of undo and future recovery decisions.
+Users can remove unwanted records while preserving the possibility of undo and future recovery decisions. Keeping the regulated amendment, audit and retention processes with their own requirements is a product decision informed by HIPAA.
 
 ## Acceptance criteria
 

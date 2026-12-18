@@ -22,11 +22,11 @@ scope that remain open below.
 This requirement covers, for server-dependent data-input forms: detecting connectivity failure and recovery while such a
 form is in use, disabling and re-enabling its inputs, and keeping automatic connection checks from renewing the idle
 deadline. It applies to every server-dependent data-input form, including the on-site service-record form, and grants
-no access beyond the authorization policy of the workflow the form belongs to. It is the requirement the session
-requirements leave heartbeat behavior to, only for heartbeat monitoring and input disabling, and only on
-server-dependent data-input forms. Server-authoritative expiration under the session requirements, including
-[PREETS-SESSION-008](../session/PREETS-SESSION-008.md), continues to apply throughout failure and recovery. Each adopting workflow defines its handling of unsaved values and
-pending writes.
+no access beyond the authorization policy of the workflow the form belongs to. It holds heartbeat monitoring and
+input disabling for server-dependent data-input forms only; other connection-loss behavior is outside it, as Open
+questions says. Server-authoritative expiration under the session requirements, including
+[PREETS-SESSION-008](../session/PREETS-SESSION-008.md), continues to apply throughout failure and recovery. The workflow the form belongs to defines its handling of unsaved
+values and pending writes.
 
 ## Rationale
 
@@ -63,6 +63,6 @@ undecided. Offline editing or queuing is not established by this requirement.
 
 ## Verification Plan
 
-Browser/application Gherkin evidence under controlled heartbeat communication failure and recovery demonstrates detection while the user is not acting on the form, input disabling across pointer, keyboard, and touch interaction, accessible communication, and re-enabling only with valid authenticated access. Browser evidence reads the rendered accessibility tree to establish the programmatic announcement and the disabled-state exposure, and keyboard evidence establishes focus under the selected interaction contract. Screen-reader and other assistive-technology observations are not required, by explicit maintainer decision, because no screen-reader testing capability is available; the accessibility tree does not establish what a particular screen reader announces, and the contract does not claim it. Authoritative session evidence demonstrates that automatic heartbeats do not renew idle expiry; independent write evidence distinguishes heartbeat reachability from successful persistence. Thresholds and failure scope remain unresolved; finite cases do not establish detection of every network or storage failure. Evidence is specific to the exercised form and workflow; verification in one adopting workflow does not by itself verify another.
+Browser/application Gherkin evidence under controlled heartbeat communication failure and recovery demonstrates detection while the user is not acting on the form, input disabling across pointer, keyboard, and touch interaction, accessible communication, and re-enabling only with valid authenticated access. Browser evidence reads the rendered accessibility tree to establish the programmatic announcement and the disabled-state exposure, and keyboard evidence establishes focus under the selected interaction contract. Screen-reader and other assistive-technology observations are not required, by explicit maintainer decision, because no screen-reader testing capability is available; the accessibility tree does not establish what a particular screen reader announces, and the contract does not claim it. Authoritative session evidence demonstrates that automatic heartbeats do not renew idle expiry; independent write evidence distinguishes heartbeat reachability from successful persistence. Thresholds and failure scope remain unresolved; finite cases do not establish detection of every network or storage failure. Evidence is specific to the exercised form and workflow; verification in the workflow of one form does not by itself verify another.
 
 Unresolved verification conditions follow the Open questions.

@@ -18,10 +18,11 @@ of the others, must be available to a coach:
 - interventions;
 - next steps.
 
+This requirement does not require the record to replicate the paper form's layout or structure.
+
 ## Rationale
 
-These fields preserve familiar visit-log meaning without adding unsupported mandatory documentation gates. Familiar
-meaning does not require the record to replicate the paper form's layout or structure.
+These fields preserve familiar visit-log meaning without adding unsupported mandatory documentation gates.
 
 ## Acceptance criteria
 

@@ -19,9 +19,9 @@ Associating a record with its participant does not require an organization to re
 processes. This requirement promises no participant registry, enrollment, intake, or replacement of an existing
 participant system.
 
-Service records replace visit-log entry only. Replacing the whole paper progress report needs separately scoped
-requirements for employment and report context, monthly intervention planning and support fading, visit duration and
-total hours, report generation, and coach and supervisor attestation; these requirements do not establish it.
+This requirement covers visit-log entry only. It does not establish replacing the whole paper progress report, which
+needs separately scoped requirements for employment and report context, monthly intervention planning and support
+fading, visit duration and total hours, report generation, and coach and supervisor attestation.
 
 ## Rationale
 
