@@ -197,58 +197,58 @@ catalogs:
       version: 4.2.1
   opentelemetry:
     '@opentelemetry/api':
-      specifier: '>=1.10.0 <2.0.0'
+      specifier: 1.10.0
       version: 1.10.0
     '@opentelemetry/browser-instrumentation':
-      specifier: '>=0.13.0 <1.0.0'
+      specifier: 0.13.0
       version: 0.13.0
     '@opentelemetry/core':
-      specifier: '>=3.0.0 <4.0.0'
+      specifier: 3.1.2
       version: 3.1.2
     '@opentelemetry/exporter-logs-otlp-proto':
-      specifier: '>=0.301.0 <0.400.0'
+      specifier: 0.302.0
       version: 0.302.0
     '@opentelemetry/exporter-metrics-otlp-proto':
-      specifier: '>=0.301.0 <0.400.0'
+      specifier: 0.302.0
       version: 0.302.0
     '@opentelemetry/exporter-trace-otlp-http':
-      specifier: '>=0.301.0 <0.400.0'
+      specifier: 0.302.0
       version: 0.302.0
     '@opentelemetry/exporter-trace-otlp-proto':
-      specifier: '>=0.301.0 <0.400.0'
+      specifier: 0.302.0
       version: 0.302.0
     '@opentelemetry/instrumentation':
-      specifier: '>=0.301.0 <0.400.0'
+      specifier: 0.302.0
       version: 0.302.0
     '@opentelemetry/instrumentation-document-load':
-      specifier: '>=0.70.0 <0.100.0'
+      specifier: 0.71.1
       version: 0.71.1
     '@opentelemetry/instrumentation-http':
-      specifier: '>=0.301.0 <0.400.0'
+      specifier: 0.302.0
       version: 0.302.0
     '@opentelemetry/instrumentation-redis':
-      specifier: '>=0.73.0 <0.100.0'
+      specifier: 0.74.1
       version: 0.74.1
     '@opentelemetry/instrumentation-runtime-node':
-      specifier: '>=0.38.0 <0.100.0'
+      specifier: 0.39.1
       version: 0.39.1
     '@opentelemetry/resources':
-      specifier: '>=3.0.0 <4.0.0'
+      specifier: 3.1.2
       version: 3.1.2
     '@opentelemetry/sdk-logs':
-      specifier: '>=3.0.0 <4.0.0'
+      specifier: 3.1.2
       version: 3.1.2
     '@opentelemetry/sdk-metrics':
-      specifier: '>=3.0.0 <4.0.0'
+      specifier: 3.1.2
       version: 3.1.2
     '@opentelemetry/sdk-node':
-      specifier: '>=0.301.0 <0.400.0'
+      specifier: 0.302.0
       version: 0.302.0
     '@opentelemetry/sdk-trace':
-      specifier: '>=3.0.0 <4.0.0'
+      specifier: 3.1.2
       version: 3.1.2
     '@opentelemetry/semantic-conventions':
-      specifier: '>=1.33.0 <2.0.0'
+      specifier: 1.45.0
       version: 1.45.0
 
 overrides:
