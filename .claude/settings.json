@@ -5,7 +5,7 @@
       "source": {
         "source": "github",
         "repo": "PathableAI-org/agent-plugins",
-        "ref": "cd2763050831165918f86c2bc6de53752c34e97e"
+        "ref": "60f8e1b9c0633bdec0cee684eb7e74edc58be58f"
       }
     },
     "quint-llm-kit": {

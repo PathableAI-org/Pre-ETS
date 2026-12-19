@@ -365,8 +365,8 @@ Claude Code lead session sends through the reviewers before it pushes. Put perso
 overrides in the gitignored `.claude/settings.local.json`.
 
 The settings pin that marketplace's `ref` to the full 40-character SHA of one agent-plugins release commit, so every
-session resolves the same plugin versions: currently `cd2763050831165918f86c2bc6de53752c34e97e`, which carries
-`formal-specs` 0.11.0 and `pathable-engineering` 1.0.0. To bump the plugins:
+session resolves the same plugin versions: currently `60f8e1b9c0633bdec0cee684eb7e74edc58be58f`, which carries
+`formal-specs` 0.14.0 and `pathable-engineering` 1.1.0. To bump the plugins:
 
 1. Change the `ref` of the `pathable` marketplace in [`.claude/settings.json`](.claude/settings.json) to the full SHA
    of the new release commit, and the SHA and versions in this paragraph.

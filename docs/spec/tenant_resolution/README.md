@@ -35,6 +35,13 @@ while requests run.
 | SPEC-TENANT-030 | The configuration cache never holds anything under a tenant alias but tenant configuration read from a valid tenant file named for that alias                                                        | Actors      | PREETS-TENANT-003 AC1; PREETS-TENANT-004 AC1, AC9; PREETS-TENANT-005 AC2 | rules.md                                         |
 | SPEC-TENANT-031 | A request that finds a cached configuration of its selected alias within its cache lifetime never ends as tenant not found or configuration failure, whatever its tenant file now holds              | Actors      | PREETS-TENANT-004 AC9                                                    | rules.md                                         |
 
+## Retired claims
+
+| Retired         | Replaced by     |
+| --------------- | --------------- |
+| SPEC-TENANT-020 | SPEC-CONFIG-011 |
+| SPEC-TENANT-027 | SPEC-CONFIG-012 |
+
 ## Limits
 
 - **Host parsing and the cache's rules are rules, not models.** rules.md states SPEC-TENANT-002, 019, 024, 025 and
