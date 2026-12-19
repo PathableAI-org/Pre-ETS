@@ -54,7 +54,3 @@ module-testing strategies. For an explicit human exception, record the decision 
 ## Design constraints
 
 <Optional: a design choice a person explicitly approved, and the approval; omit when absent.>
-
-## Replaces
-
-<Optional: a link to the retired requirement this one replaces; omit when absent.>
