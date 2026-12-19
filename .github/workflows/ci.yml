@@ -44,7 +44,8 @@ jobs:
       - name: Check out repository for path changes and the reuse decision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          fetch-depth: ${{ github.event_name == 'merge_group' && 0 || 1 }}
+          # The depth is a string: a bare 0 is falsy in expressions, so `&& 0 || 1` would always give 1.
+          fetch-depth: ${{ github.event_name == 'merge_group' && '0' || '1' }}
           persist-credentials: false
       - name: Detect pull request and merge group path changes
         if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
@@ -150,7 +151,8 @@ jobs:
             echo "code=${{ steps.filter.outputs.code }}" >> "$GITHUB_OUTPUT"
             echo "build=${{ steps.filter.outputs.build }}" >> "$GITHUB_OUTPUT"
             echo "fallow=${{ steps.filter.outputs.fallow }}" >> "$GITHUB_OUTPUT"
-            # A pull request runs the spec job unless its inputs are unchanged; a reused result still runs here.
+            # A pull request runs the spec job unless its inputs are unchanged; a reused result still runs here, so on a
+            # pull request the decision line may read `skip | reused` while `CI / Spec` runs.
             if [ "$SPEC_REASON" = "unchanged" ]; then
               echo "spec=false" >> "$GITHUB_OUTPUT"
             else
