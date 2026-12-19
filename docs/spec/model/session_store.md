@@ -1,0 +1,77 @@
+# The session store's settings
+
+The session store's contribution to the [system configuration](system_configuration.md): the session store address and
+the session store password. Session admission, session lifetime and sign-in all reach the session store, so no one of
+them owns these settings. Their value rules are properties in plain words and tables of named examples, reviewed and
+not tool-checked, for tests of the code to derive from. Each claim's sentence is in the
+[claim map](../README.md#system-configuration-claims).
+
+## The stages that use them
+
+| Stage                       | Settings                                      |
+| --------------------------- | --------------------------------------------- |
+| Admit session               | Session store address, session store password |
+| Match sign-in transaction   | Session store address, session store password |
+| Consume sign-in transaction | Session store address, session store password |
+| Establish session           | Session store address, session store password |
+
+- Every stage that reads or writes the session store requires the session store address, in every resolution mode, so
+  every system configuration requires it. Those stages also use the session store password when it is set. The Sign-in
+  handler and logout reach the session store too, and use only the session store address, which every system
+  configuration requires, and the session store password when it is set.
+
+## Value rules
+
+### Properties
+
+SPEC-CONFIG-009 follows from the third property; the others are the rules for the session store settings that
+SPEC-CONFIG-004 applies:
+
+- The session store address is required in every resolution mode and has no default: a deployment with no session store
+  can admit no session, so a default address would only hide a missing setting.
+- A session store address names a host, as a hostname, an IPv4 address or an IPv6 address, with an optional port. An
+  IPv6 address is written in brackets when a port follows it. A port is digits from 1 to 65535, written without leading
+  zeros. Letter case doesn't matter. A port of 0 or with leading zeros is refused, because an operator writes the
+  address once and a stray zero is more likely a slip than a choice; a request host is written by clients, so tenant
+  resolution tolerates leading zeros. How the address is written around its host and port, such as a scheme in front,
+  and the session store's other options are not decided here. Operators would notice which addresses are refused; this
+  is kept free to change, because the form belongs to how a deployment reaches its store.
+- A session store address never carries a user name or password: one that does is invalid, as tenant resolution refuses
+  a request host that carries credentials. The session store password is its own setting, so a credential sits only in a
+  credential setting and the address is never one. Operators would notice this choice, since they write the address. It
+  is kept free to change, not promised, because PREETS-OPS-010 AC4 already promises what operators rely on, no
+  credential in what a failed start reports, and an address that never carries a user name or password can be shown when
+  the session store is the service that failed.
+- The session store password is optional, so a session store that asks for none needs none. Whether a store asks for a
+  password is a deployment's choice, so this is kept free to change. A set password must not be empty, as every set
+  setting must not be. These rules never judge a password by whether the session store accepts it (SPEC-CONFIG-008).
+
+### Named examples
+
+The session store settings are independent of the resolution mode, so these examples take a configuration that is
+otherwise valid.
+
+| Session store address            | Session store password | Valid? | Why                                              |
+| -------------------------------- | ---------------------- | ------ | ------------------------------------------------ |
+| `store.example.test`             | none                   | Yes    | A host, and no password                          |
+| `store.example.test:6379`        | set                    | Yes    | A host and a port                                |
+| `Store.Example.Test`             | none                   | Yes    | Letter case doesn't matter                       |
+| `192.0.2.10:6379`                | none                   | Yes    | An IPv4 address is a host                        |
+| `[2001:db8::10]:6379`            | none                   | Yes    | An IPv6 address, in brackets before a port       |
+| `2001:db8::10`                   | none                   | Yes    | An IPv6 address with no port                     |
+| `2001:db8::10:6379`              | none                   | Yes    | An IPv6 address with no brackets has no port     |
+| none                             | set                    | No     | Every deployment needs its session store         |
+| empty                            | none                   | No     | Present but empty is invalid                     |
+| `store.example.test:99999`       | none                   | No     | A port is from 1 to 65535                        |
+| `store.example.test:port`        | none                   | No     | A port is digits                                 |
+| `store.example.test:0`           | none                   | No     | A port is from 1 to 65535                        |
+| `store.example.test:06379`       | none                   | No     | A port has no leading zeros                      |
+| `:6379`                          | none                   | No     | An address names a host                          |
+| `user:secret@store.example.test` | none                   | No     | An address never carries a user name or password |
+| `not a host`                     | none                   | No     | Not a host                                       |
+| `store.example.test`             | empty                  | No     | A set password must not be empty                 |
+
+## What valid system configuration gives
+
+- Valid system configuration gives the stages after Validate system configuration its session store address and
+  password.

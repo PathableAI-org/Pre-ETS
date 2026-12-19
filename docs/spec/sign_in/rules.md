@@ -19,7 +19,7 @@ sentence is in the [claim map](README.md#claim-map).
   earlier authentication however recent, whether or not the browser held a session before.
 - SPEC-SESSION-024 and 038: a sign-in transaction records its start as the moment on the shared clock at which it is
   written, which SPEC-SESSION-024's window starts from, and it lasts the sign-in transaction lifetime, as the shared
-  [system configuration rules](../model/system_configuration.md#sign-in-transaction-lifetime) say (SPEC-CONFIG-005).
+  [sign-in settings](settings.md#sign-in-transaction-lifetime) say (SPEC-CONFIG-005).
 - SPEC-SESSION-032: the page to return to is a path on the tenant's own origin. Anything else is replaced by the
   tenant's home page, whether sign-in starts a transaction or, under SPEC-SESSION-035, returns at once.
 

@@ -224,10 +224,13 @@ check consumedOnlyAfterMatch
 ## Settings each stage requires and uses
 
 Each stage after Validate system configuration requires some settings of the
-[system configuration](model/system_configuration.md#every-setting-a-stage-uses) and uses others, as that file's stage
-table says. Here the table hangs off the pipeline's own stages. Select tenant reads the resolution mode in every system
-configuration, whether or not the mode is known, to apply its mode's rule; that file's table does not say so. Each
-stage's other settings are the rows of that table. The configuration model states
+[system configuration](model/system_configuration.md#every-setting-a-stage-uses) and uses others, as each feature's
+contribution lists them in its stage table: [tenant resolution's](tenant_resolution/settings.md#the-stages-that-use-them),
+[sign-in's](sign_in/settings.md#the-stages-that-use-it) and
+[the session store's](model/session_store.md#the-stages-that-use-them). Here the table hangs off the pipeline's own
+stages. Select tenant reads the resolution mode in every system configuration, whether or not the mode is known, to
+apply its mode's rule; tenant resolution's table does not say so. Each stage's other settings are the rows of those
+tables. The configuration model states
 its rules per setting, not per stage, so the checks below compare two encodings of one design, and a wrong row in
 either breaks them.
 
@@ -302,6 +305,54 @@ check unusedSettingIsNeverGiven {
   all c: config/SystemConfiguration | valid[c] implies given[c] in usedByAStage[c]
 } for 2
 ```
+
+## Named examples
+
+These examples combine more than one feature's settings, so they sit here, where every feature's settings meet. Each
+feature's own examples are in its contribution, and the rules they illustrate in the shared
+[system configuration](model/system_configuration.md).
+
+SPEC-CONFIG-004: each example sets a valid configuration directory and session store address, and changes only what its row names.
+
+| Resolution mode | Tenant resolution settings                                 | Sign-in transaction lifetime | Valid? | Why                                                |
+| --------------- | ---------------------------------------------------------- | ---------------------------- | ------ | -------------------------------------------------- |
+| Host            | Base hostname `example.test`                               | none                         | Yes    | No stage requires the sign-in transaction lifetime |
+| Host            | Base hostname `example.test`                               | `soon`                       | No     | Sign-in uses its lifetime in every resolution mode |
+| Static          | Static alias `springfield`                                 | 0 seconds                    | No     | Sign-in uses its lifetime in every resolution mode |
+| Host            | Base hostname `example..test`                              | 2 minutes                    | No     | A valid lifetime never makes up for an invalid one |
+| Host            | Base hostname empty                                        | none                         | No     | Present but empty is invalid                       |
+| Host            | Base hostname `example.test`, cache lifetime empty         | none                         | No     | An empty cache lifetime is not the default         |
+| Host            | Base hostname `example.test`, static alias empty           | none                         | Yes    | An unused setting is ignored, even empty           |
+| Host            | Base hostname `example.test`, session store password empty | none                         | No     | A password that is set must not be empty           |
+
+SPEC-CONFIG-006: each example sets a valid session store address and otherwise only what its row names.
+
+| Resolution mode | Configuration directory | Other settings                                                                                    | Names                                                       | Why                                    |
+| --------------- | ----------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------- |
+| Host            | named                   | Sign-in transaction lifetime 11 minutes                                                           | Base hostname, sign-in transaction lifetime                 | A missing setting and an invalid one   |
+| Host            | named                   | Base hostname `example..test`, cache lifetime 0 seconds, sign-in transaction lifetime `soon`      | Base hostname, cache lifetime, sign-in transaction lifetime | Every invalid setting, not the first   |
+| Host            | named                   | Base hostname `example.test`, static alias `Spring field`, sign-in transaction lifetime 0 seconds | Sign-in transaction lifetime                                | An unused setting is never named       |
+| `subdomain`     | none                    | Base hostname `example..test`                                                                     | Resolution mode, configuration directory                    | No known mode uses the base hostname   |
+| Static          | empty                   | Static alias `springfield`                                                                        | Configuration directory                                     | An empty directory is named as invalid |
+
+SPEC-CONFIG-010: each example shows what is named and the values that never appear beside it. Each example is otherwise
+valid.
+
+| Settings                                                             | Names                        | Never carries                    | Why                                         |
+| -------------------------------------------------------------------- | ---------------------------- | -------------------------------- | ------------------------------------------- |
+| Session store address `user:secret@store.example.test`               | Session store address        | `user:secret@store.example.test` | An invalid value can hold a credential      |
+| Session store password empty                                         | Session store password       | Any value                        | A credential setting's value is never given |
+| Session store password `secret`, sign-in transaction lifetime `soon` | Sign-in transaction lifetime | `soon`, `secret`                 | No value at all, invalid or valid           |
+| Base hostname `example..test`                                        | Base hostname                | `example..test`                  | Not even a value that holds no credential   |
+
+SPEC-CONFIG-008: each example is otherwise valid.
+
+| Setting                                    | What it names                          | Valid? | Why                                        |
+| ------------------------------------------ | -------------------------------------- | ------ | ------------------------------------------ |
+| Session store address `store.example.test` | The session store does not answer      | Yes    | Whether a service answers is not a value   |
+| Session store password set                 | The session store refuses the password | Yes    | A refused password is the service's answer |
+| Session store password set                 | The session store asks for no password | Yes    | An unneeded password is still a value      |
+| Configuration directory named              | The directory does not exist           | Yes    | Usability is decided for each request      |
 
 ## Witnesses
 
