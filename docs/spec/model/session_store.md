@@ -5,8 +5,7 @@ title: Session store settings
 # The session store's settings
 
 The session store's contribution to the [system configuration](system_configuration.md): the session store address and
-the session store password. Session admission, session lifetime and sign-in all reach the session store, so no one of
-them owns these settings. Their value rules are properties in plain words and tables of named examples, reviewed and
+the session store password. Session admission, session lifetime and sign-in all reach the session store, so the session store, not any one of them, is these settings' setting owner. Their value rules are properties in plain words and tables of named examples, reviewed and
 not tool-checked, for tests of the code to derive from. Each claim's sentence is in the
 [claim map](../README.md#system-configuration-claims).
 
@@ -34,13 +33,13 @@ configuration. The model does not tell their values apart.
 module model/session_store
 open model/system_configuration
 
-one sig SessionStoreFeature extends Feature {}
+one sig SessionStoreOwner extends Owner {}
 
 sig SessionStoreAddressValue {}
 sig SessionStorePasswordValue {}
 
 one sig SessionStoreAddress, SessionStorePassword extends Setting {} {
-  owner = SessionStoreFeature and no dependsOn and no default
+  owner = SessionStoreOwner and no dependsOn and no default
 }
 
 -- kept by each setting's value rule: a valid setting holds a value of its type
@@ -92,8 +91,8 @@ SPEC-CONFIG-004 applies:
   a request host that carries credentials. The session store password is its own setting, so a credential sits only in a
   credential setting and the address is never one. Operators would notice this choice, since they write the address. It
   is kept free to change, not promised, because PREETS-OPS-010 AC4 already promises what operators rely on, no
-  credential in what a failed start reports. Keeping credentials out of the address never makes the address fit to show:
-  PREETS-SECURITY-003 AC2 keeps network addresses, the session store's included, out of application log output.
+  credential in what a failed start reports. Keeping credentials out of the address does not make it fit to show: an
+  address may hold an IP address or a port, which PREETS-SECURITY-003 AC2 keeps out of application log output.
 - The session store password is optional, so a session store that asks for none needs none. Whether a store asks for a
   password is a deployment's choice, so this is kept free to change. A set password must not be empty, as every set
   setting must not be. These rules never judge a password by whether the session store accepts it (SPEC-CONFIG-008).
@@ -132,6 +131,6 @@ otherwise valid.
 
 - **Rules, not models.** The value rules and named examples here are reviewed and not tool-checked, for tests of the
   code to derive from. The model tells no two addresses or passwords apart.
-- **Literal forms not decided here:** how the address is written around its host and port: a scheme, TLS, and a
-  database index or the store's other options.
+- **Literal forms not decided here:** how the address is written around its host and port: a scheme, TLS, and
+  the store's other options.
 - **Not covered:** how the session store's records are kept apart from other data in it; each setting's external name.

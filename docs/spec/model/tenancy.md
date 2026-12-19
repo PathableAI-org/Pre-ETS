@@ -26,7 +26,7 @@ aliases, which decide which tenant file a static-mode request selects; it does n
 module model/tenancy
 open model/system_configuration
 
-one sig TenantResolutionFeature extends Feature {}
+one sig TenantResolutionOwner extends Owner {}
 
 abstract sig ResolutionMode {}
 one sig HostMode, StaticMode extends ResolutionMode {}
@@ -38,13 +38,13 @@ sig CacheLifetimeValue {}
 one sig DefaultCacheLifetime extends CacheLifetimeValue {}
 
 one sig Mode, ConfigurationDirectory extends Setting {} {
-  owner = TenantResolutionFeature and no dependsOn and no default
+  owner = TenantResolutionOwner and no dependsOn and no default
 }
 one sig BaseHostname, StaticAlias extends Setting {} {
-  owner = TenantResolutionFeature and dependsOn = Mode and no default
+  owner = TenantResolutionOwner and dependsOn = Mode and no default
 }
 one sig CacheLifetime extends Setting {} {
-  owner = TenantResolutionFeature and no dependsOn and default = DefaultCacheLifetime
+  owner = TenantResolutionOwner and no dependsOn and default = DefaultCacheLifetime
 }
 
 -- kept by each setting's value rule: a valid setting holds a value of its type
@@ -67,7 +67,7 @@ fact tenantResolutionRequiresAndUses {
     BaseHostname in c.required iff mode[c] = HostMode
     StaticAlias in c.required iff mode[c] = StaticMode
     CacheLifetime not in c.required
-    c.used & owner.TenantResolutionFeature = (c.required & owner.TenantResolutionFeature) + CacheLifetime
+    c.used & owner.TenantResolutionOwner = (c.required & owner.TenantResolutionOwner) + CacheLifetime
   }
 }
 ```
@@ -83,6 +83,18 @@ check everyModeHasItsSettings {
     mode[c] = HostMode implies c.state[BaseHostname] = SettingValid
     mode[c] = StaticMode implies c.state[StaticAlias] = SettingValid
   }
+} for 2
+```
+
+With no known resolution mode, neither the base hostname nor the static alias is named, whatever its state, because
+no mode's rule says whether it is needed (SPEC-CONFIG-006, and the producer's rule for a setting that depends on
+another). A resolution mode that is invalid yet still decided which settings are required would name the base hostname
+here.
+
+```alloy
+-- SPEC-CONFIG-006
+check noKnownModeNamesNoModeSetting {
+  all c: SystemConfiguration | c.state[Mode] != SettingValid implies no (BaseHostname + StaticAlias) & named[c]
 } for 2
 ```
 

@@ -275,20 +275,29 @@ this check.
 check contributionsKeepToTheProducer { keepsToTheProducer } for 2
 ```
 
-SPEC-CONFIG-013: every setting depends only on settings its own feature owns, and is required or used according to
+SPEC-CONFIG-013: every setting depends only on settings with its own setting owner, and is required or used according to
 their values alone. Only this file opens every contribution, so only here can a setting that one feature reads from
 another be seen. A base hostname required because of the session store password fails this check, whether or not its
-contribution lists the password among the settings it depends on.
+contribution lists the password among the settings it depends on. Keeping each feature's settings to itself lets each
+be read, and changed, without another feature's: changing a session store setting never makes a tenant resolution
+setting needed. An operator would notice this choice. It is kept free to change, so that a later rule may make one
+feature's setting needed because of another's, such as one lifetime that must outlast another.
+
+Each configuration check here runs for 2: it compares at most two system configurations, and two atoms of each value
+type, such as two tenant aliases, are enough to give two configurations different values for the setting another
+depends on, which is the case SPEC-CONFIG-003, 006 and 013 exist for.
 
 ```alloy
 -- SPEC-CONFIG-013
-check settingsFollowOnlyTheirOwnFeature {
+check settingsFollowOnlyTheirOwnOwner {
   all s: Setting | s.dependsOn.owner in s.owner
   followsWhatItDependsOn
 } for 2
 
 -- SPEC-CONFIG-013
-run aSettingDependsOnAnother { some s: Setting | some s.dependsOn and some s.owner } for 2
+run aDependencyDecidesWhetherRequired {
+  some c, d: config/SystemConfiguration, s: Setting | some s.dependsOn and s in c.required and s not in d.required
+} for 2
 ```
 
 Valid system configuration leaves no stage without a setting it requires or with an invalid setting it uses, and gives
@@ -369,7 +378,7 @@ valid.
 | Settings                                                             | Names                        | Never carries                    | Why                                         |
 | -------------------------------------------------------------------- | ---------------------------- | -------------------------------- | ------------------------------------------- |
 | Session store address `user:secret@store.example.test`               | Session store address        | `user:secret@store.example.test` | An invalid value can hold a credential      |
-| Session store password empty                                         | Session store password       | Any value                        | A credential setting's value is never given |
+| Session store password empty                                         | Session store password       | Any value                        | A credential setting's value is never shown |
 | Session store password `secret`, sign-in transaction lifetime `soon` | Sign-in transaction lifetime | `soon`, `secret`                 | No value at all, invalid or valid           |
 | Base hostname `example..test`                                        | Base hostname                | `example..test`                  | Not even a value that holds no credential   |
 

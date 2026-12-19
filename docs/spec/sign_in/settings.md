@@ -28,13 +28,13 @@ apart.
 module sign_in/settings
 open model/system_configuration
 
-one sig SignInFeature extends Feature {}
+one sig SignInOwner extends Owner {}
 
 sig SignInTransactionLifetimeValue {}
 one sig DefaultSignInTransactionLifetime extends SignInTransactionLifetimeValue {}
 
 one sig SignInTransactionLifetime extends Setting {} {
-  owner = SignInFeature and no dependsOn and default = DefaultSignInTransactionLifetime
+  owner = SignInOwner and no dependsOn and default = DefaultSignInTransactionLifetime
 }
 
 -- kept by the sign-in transaction lifetime's value rule: a valid setting holds a lifetime

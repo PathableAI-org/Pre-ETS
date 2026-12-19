@@ -67,6 +67,14 @@ settings prevent startup. It is not the tenant configuration, which is one tenan
 changeable by an operator while the process runs.
 _Avoid_: Environment configuration, process configuration
 
+**Setting**:
+One named value of the system configuration, such as the resolution mode or the session store address. Each setting has
+one setting owner.
+
+**Setting owner**:
+The one part of the system whose rules decide a setting: tenant resolution, sign-in or the session store. Whether a
+setting is required or used depends only on settings with the same setting owner.
+
 **Credential setting**:
 A setting of the system configuration whose value lets whoever holds it reach a service as the deployment, such as
 the session store password.
@@ -165,7 +173,7 @@ tenant, and the default sign-in transaction lifetime unless set.
 _Avoid_: Transaction TTL
 
 **Default sign-in transaction lifetime**:
-The sign-in transaction lifetime of a system configuration that sets none. The spec's system configuration rules set
+The sign-in transaction lifetime of a system configuration that sets none. Sign-in's settings in the spec set
 its value.
 
 **Callback**:
