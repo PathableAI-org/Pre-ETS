@@ -80,6 +80,9 @@ session, so a new handler added without a designation fails the check below unti
 
 ```alloy
 open model/system_configuration as config
+open model/tenancy
+open sign_in/settings
+open model/session_store
 
 abstract sig Evidence {}
 one sig SystemConfiguration, ValidSystemConfiguration, StartedDeployment, RawRequest, SelectedAlias, ResolvedTenant,
@@ -227,17 +230,16 @@ Each stage after Validate system configuration requires some settings of the
 [system configuration](model/system_configuration.md#every-setting-a-stage-uses) and uses others, as each feature's
 contribution lists them in its stage table: [tenant resolution's](tenant_resolution/settings.md#the-stages-that-use-them),
 [sign-in's](sign_in/settings.md#the-stages-that-use-it) and
-[the session store's](model/session_store.md#the-stages-that-use-them). Here the table hangs off the pipeline's own
-stages. Select tenant reads the resolution mode in every system configuration, whether or not the mode is known, to
-apply its mode's rule; tenant resolution's table does not say so. Each stage's other settings are the rows of those
-tables. The configuration model states
-its rules per setting, not per stage, so the checks below compare two encodings of one design, and a wrong row in
-either breaks them.
+[the session store's](model/session_store.md#the-stages-that-use-them). This file opens every contribution, so it is
+where the hand-over between them and the stages is checked. Here the table hangs off the pipeline's own stages. Select
+tenant requires the resolution mode in every system configuration, and reads it even when it is not a known mode, to
+tell that no mode's rule applies. Each contribution states its rules per setting, not per stage, so the checks below
+compare two encodings of one design, and a wrong row in either breaks them.
 
 ```alloy
 fun stageRequires[c: config/SystemConfiguration, st: Stage]: set Setting {
-  (st = SelectTenant => Mode + (c.mode = HostMode => BaseHostname else none)
-                          + (c.mode = StaticMode => StaticAlias else none) else none)
+  (st = SelectTenant => Mode + (mode[c] = HostMode => BaseHostname else none)
+                          + (mode[c] = StaticMode => StaticAlias else none) else none)
     + (st = TakeTenantConfiguration => ConfigurationDirectory else none)
     + (st in sessionStoreStages => SessionStoreAddress else none)
 }
@@ -258,9 +260,19 @@ fun usedByAStage[c: config/SystemConfiguration]: set Setting {
 }
 
 pred differOnlyInUnused[c, d: config/SystemConfiguration] {
-  c.mode = d.mode
+  mode[c] = mode[d]
   all s: usedByAStage[c] | c.state[s] = d.state[s]
 }
+```
+
+Every contribution keeps to the rules the producer's own checks of SPEC-CONFIG-006 assume: a setting is required or
+used according to the values of the settings it depends on alone, and while one of them gives no value it is neither.
+A contribution whose rule read another setting, or named the base hostname while the resolution mode is unknown, fails
+this check.
+
+```alloy
+-- SPEC-CONFIG-006
+check contributionsKeepToTheProducer { keepsToTheProducer } for 2
 ```
 
 Valid system configuration leaves no stage without a setting it requires or with an invalid setting it uses, and gives
@@ -272,7 +284,7 @@ check everyStageGetsItsSettings {
   all c: config/SystemConfiguration, st: Stage | valid[c] implies {
     all s: stageRequires[c, st] | c.state[s] != SettingUnset
     all s: stageUses[c, st] | c.state[s] != SettingInvalid
-    stageUses[c, st] in given[c]
+    all s: stageUses[c, st] | some c.given[s] or (c.state[s] = SettingUnset and no s.default)
   }
 } for 2
 ```
@@ -302,7 +314,7 @@ gives every setting a stage uses is checked under SPEC-CONFIG-004 above.
 ```alloy
 -- SPEC-CONFIG-001
 check unusedSettingIsNeverGiven {
-  all c: config/SystemConfiguration | valid[c] implies given[c] in usedByAStage[c]
+  all c: config/SystemConfiguration | valid[c] implies c.given.univ in usedByAStage[c]
 } for 2
 ```
 

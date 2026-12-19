@@ -1,3 +1,7 @@
+---
+title: Session store settings
+---
+
 # The session store's settings
 
 The session store's contribution to the [system configuration](system_configuration.md): the session store address and
@@ -19,6 +23,54 @@ not tool-checked, for tests of the code to derive from. Each claim's sentence is
   every system configuration requires it. Those stages also use the session store password when it is set. The Sign-in
   handler and logout reach the session store too, and use only the session store address, which every system
   configuration requires, and the session store password when it is set.
+
+## The settings in the model
+
+The session store owns two settings, neither depending on another and neither with a default. The session store
+address is required in every system configuration; the session store password is optional and used in every system
+configuration. The model does not tell their values apart.
+
+```alloy
+module model/session_store
+open model/system_configuration
+
+one sig SessionStoreFeature extends Feature {}
+
+sig SessionStoreAddressValue {}
+sig SessionStorePasswordValue {}
+
+one sig SessionStoreAddress, SessionStorePassword extends Setting {} {
+  owner = SessionStoreFeature and no dependsOn and no default
+}
+
+-- kept by each setting's value rule: a valid setting holds a value of its type
+fact sessionStoreValues {
+  all c: SystemConfiguration {
+    c.given[SessionStoreAddress] in SessionStoreAddressValue
+    c.given[SessionStorePassword] in SessionStorePasswordValue
+  }
+}
+
+-- kept by every stage that reaches the session store needing its address, and its password when it asks for one
+fact sessionStoreRequiresAndUses {
+  all c: SystemConfiguration {
+    SessionStoreAddress in c.required
+    SessionStorePassword in c.used - c.required
+  }
+}
+```
+
+Valid system configuration with no password, which gives the password as absent, and with a password, show the facts
+are satisfiable and each outcome is reachable.
+
+```alloy
+run validWithoutPassword {
+  some c: SystemConfiguration | valid[c] and c.state[SessionStorePassword] = SettingUnset and no c.given[SessionStorePassword]
+} for 2
+run validWithPassword {
+  some c: SystemConfiguration | valid[c] and some c.given[SessionStorePassword]
+} for 2
+```
 
 ## Value rules
 
@@ -75,3 +127,10 @@ otherwise valid.
 
 - Valid system configuration gives the stages after Validate system configuration its session store address and
   password.
+
+## Limits
+
+- **Rules, not models.** The value rules and named examples here are reviewed and not tool-checked, for tests of the
+  code to derive from. The model tells no two addresses or passwords apart.
+- **Not covered:** how the session store's records are kept apart from other data in it; the session store address's
+  scheme and the store's other options.

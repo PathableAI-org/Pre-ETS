@@ -3,7 +3,9 @@
 Tenant resolution's contribution to the [system configuration](../model/system_configuration.md): the resolution mode,
 the base hostname, the static alias, the configuration directory and the cache lifetime. Each has its value rules here
 as properties in plain words and tables of named examples, reviewed and not tool-checked, for tests of the code to
-derive from. Each claim's sentence is in the [claim map](../README.md#system-configuration-claims).
+derive from. The settings themselves, what each gives and when each is required and used, are Alloy in the shared
+[tenancy model](../model/tenancy.md#tenant-resolutions-settings), because the deployment that model describes reads
+them. Each claim's sentence is in the [claim map](../README.md#system-configuration-claims).
 
 ## The stages that use them
 

@@ -1,3 +1,7 @@
+---
+title: Sign-in settings
+---
+
 # Sign-in's settings
 
 Sign-in's contribution to the [system configuration](../model/system_configuration.md): the sign-in transaction
@@ -13,6 +17,49 @@ for tests of the code to derive from. Each claim's sentence is in the
 
 - The Sign-in handler, not a stage, writes the transaction with its lifetime; Consume sign-in transaction uses the same
   sign-in transaction lifetime, so the setting is used whichever of them reads it first.
+
+## The setting in the model
+
+Sign-in owns one setting, the sign-in transaction lifetime. It depends on no other setting, is optional and used in every
+system configuration, and defaults to the default sign-in transaction lifetime. The model does not tell its values
+apart.
+
+```alloy
+module sign_in/settings
+open model/system_configuration
+
+one sig SignInFeature extends Feature {}
+
+sig SignInTransactionLifetimeValue {}
+one sig DefaultSignInTransactionLifetime extends SignInTransactionLifetimeValue {}
+
+one sig SignInTransactionLifetime extends Setting {} {
+  owner = SignInFeature and no dependsOn and default = DefaultSignInTransactionLifetime
+}
+
+-- kept by the sign-in transaction lifetime's value rule: a valid setting holds a lifetime
+fact signInValues {
+  all c: SystemConfiguration | c.given[SignInTransactionLifetime] in SignInTransactionLifetimeValue
+}
+
+-- kept by Consume sign-in transaction needing the lifetime, which has a default
+fact signInRequiresAndUses {
+  all c: SystemConfiguration | SignInTransactionLifetime in c.used - c.required
+}
+```
+
+Valid system configuration with no lifetime set gives the default, and one with an invalid lifetime names it, so the
+facts are satisfiable and each outcome is reachable.
+
+```alloy
+run defaultLifetimeGiven {
+  some c: SystemConfiguration | valid[c] and c.state[SignInTransactionLifetime] = SettingUnset
+    and c.given[SignInTransactionLifetime] = DefaultSignInTransactionLifetime
+} for 2
+run invalidLifetimeNamed {
+  some c: SystemConfiguration | c.state[SignInTransactionLifetime] = SettingInvalid and SignInTransactionLifetime in named[c]
+} for 2
+```
 
 ## Sign-in transaction lifetime
 
