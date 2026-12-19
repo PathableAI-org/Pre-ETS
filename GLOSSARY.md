@@ -72,8 +72,7 @@ One named value of the system configuration, such as the resolution mode or the 
 one setting owner.
 
 **Setting owner**:
-The one part of the system whose rules decide a setting: tenant resolution, sign-in or the session store. Whether a
-setting is required or used depends only on settings with the same setting owner.
+The one part of the system that declares a setting and its rules: tenant resolution, sign-in or the session store.
 
 **Credential setting**:
 A setting of the system configuration whose value lets whoever holds it reach a service as the deployment, such as

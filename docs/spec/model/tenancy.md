@@ -75,6 +75,10 @@ fact tenantResolutionRequiresAndUses {
 Each mode's rule has what it needs in valid system configuration: host mode a valid base hostname, static mode a valid
 static alias (SPEC-CONFIG-011).
 
+The configuration checks here run for 2, up to two system configurations, which is enough for one resolution mode, one
+of its settings and an atom of each value; the deployment check and witnesses run for 3, enough for more than one
+tenant alias, so that a static deployment holding other than exactly one static alias could be found.
+
 ```alloy
 -- SPEC-CONFIG-011
 check everyModeHasItsSettings {
@@ -89,7 +93,8 @@ check everyModeHasItsSettings {
 With no known resolution mode, neither the base hostname nor the static alias is named, whatever its state, because
 no mode's rule says whether it is needed (SPEC-CONFIG-006, and the producer's rule for a setting that depends on
 another). A resolution mode that is invalid yet still decided which settings are required would name the base hostname
-here.
+here. This is the resolution mode's instance of the producer's check that a setting depending on an unusable one is
+never named.
 
 ```alloy
 -- SPEC-CONFIG-006

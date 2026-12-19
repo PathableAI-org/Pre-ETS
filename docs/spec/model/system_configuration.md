@@ -7,7 +7,7 @@ title: System configuration
 System configuration is the settings a deployment starts with and keeps for its lifetime, as the root
 [`GLOSSARY.md`](../../../GLOSSARY.md) defines it. This shared model is the mechanism every setting follows: when system
 configuration is valid, what valid system configuration gives the stages after Validate system configuration, and what
-invalid system configuration names. It names no setting and no setting owner. Each feature that has settings brings them in
+invalid system configuration names. It names no setting and no setting owner. Each setting owner brings its settings in
 its own **contribution**, which opens this model and declares each setting, its values, when it is required and used,
 its default and its value rules:
 
@@ -75,7 +75,7 @@ SPEC-CONFIG-004 uses these definitions and follows from these properties:
   its rule reads the setting's value in this system configuration. A required setting is used. A setting that no stage
   uses in this system configuration is unused; SPEC-CONFIG-003 keeps such a setting from making system configuration
   invalid. Whether a setting no contribution declares is refused is not decided here.
-- Each feature lists the stages that use its settings, and the settings' rules, in its own contribution.
+- Each setting owner lists the stages that use its settings, and the settings' rules, in its own contribution.
 - Whether a setting is required or used depends only on the values given for the settings it depends on, and a setting
   depends only on settings with the same setting owner (SPEC-CONFIG-013), for the reason the
   [pipeline](../pipeline.md#settings-each-stage-requires-and-uses) gives beside its check.
@@ -83,7 +83,7 @@ SPEC-CONFIG-004 uses these definitions and follows from these properties:
   unset with no default or invalid. So it is never named then: the operator fixes the setting that is named, and the
   setting that depends on it is judged once that one gives a value. A stage that cannot tell which rule applies cannot
   tell whether the setting is needed, and naming it would send the operator to a setting that may need no change.
-- No feature is exempt: a setting that only one stage uses is never left for that stage to refuse on its first request,
+- No setting owner is exempt: a setting that only one stage uses is never left for that stage to refuse on its first request,
   so invalid system configuration always stops the deployment before it takes traffic. An operator would notice this
   choice: a bad setting stops a deployment instead of failing requests later. It is kept free to change, not promised,
   because a later setting whose value parses may be safe to refuse on first use instead.
@@ -144,8 +144,8 @@ SPEC-CONFIG-008 follows from these properties:
 - A configuration directory that is missing at startup is the same case, as
   [tenant resolution's settings](../tenant_resolution/settings.md#what-valid-system-configuration-gives) say.
 
-The [pipeline](../pipeline.md#named-examples) holds this rule's named examples, which combine more than one feature's
-settings.
+The [pipeline](../pipeline.md#named-examples) holds this rule's named examples, which combine more than one setting
+owner's settings.
 
 ## What valid system configuration gives
 
@@ -243,6 +243,19 @@ check unnamedSettingsNeverFixIt {
 Invalid system configuration with a setting that depends on another meets both checks' assumptions, so neither passes
 only because no invalid one does.
 
+A setting that depends on one that is invalid, or unset with no default, is never named, for any contribution that
+keeps to the producer (SPEC-CONFIG-006). An invalid setting that still gave a value would let the setting that depends
+on it be required, and named, in its place.
+
+```alloy
+-- SPEC-CONFIG-006
+check dependentOfUnusableNeverNamed {
+  keepsToTheProducer implies all c: SystemConfiguration, s: Setting |
+    (some t: s.dependsOn | c.state[t] = SettingInvalid or (c.state[t] = SettingUnset and no t.default))
+      implies s not in named[c]
+} for 3 but 2 SystemConfiguration
+```
+
 ```alloy
 -- SPEC-CONFIG-006
 run fixingNamedSettingsFixesIt {
@@ -253,7 +266,7 @@ run fixingNamedSettingsFixesIt {
 ```
 
 The [pipeline](../pipeline.md#named-examples) holds this rule's named examples, and SPEC-CONFIG-010's, which combine
-more than one feature's settings.
+more than one setting owner's settings.
 
 ## Witnesses
 
@@ -276,8 +289,8 @@ run dependentWaits {
   three settings that keep to the producer, one of them depending on another, and no check compares more than two
   configurations. The [pipeline](../pipeline.md#settings-each-stage-requires-and-uses) checks SPEC-CONFIG-001, 003, 004,
   006 and 013 over every contribution's settings, exhaustively within scope 2: two system configurations and two atoms
-  of each value type, such as two tenant aliases and two hostname values. The [tenancy model](tenancy.md) checks
-  SPEC-CONFIG-011 within scope 2 for a system configuration and within scope 3 for a deployment. A setting's value is
+  of each value type. The [tenancy model](tenancy.md) checks SPEC-CONFIG-011, and SPEC-CONFIG-006 for the resolution
+  mode's settings, within scope 2, up to two system configurations, and its deployment checks within scope 3. A setting's value is
   an atom; its contribution's value rules decide whether it is valid.
 - **Rules, not models.** SPEC-CONFIG-002, 005, 007, 008, 009, 010 and 012 are about a setting's value or what is shown,
   so they are properties and named examples in each contribution and the pipeline, reviewed and not tool-checked, for

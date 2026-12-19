@@ -276,16 +276,17 @@ check contributionsKeepToTheProducer { keepsToTheProducer } for 2
 ```
 
 SPEC-CONFIG-013: every setting depends only on settings with its own setting owner, and is required or used according to
-their values alone. Only this file opens every contribution, so only here can a setting that one feature reads from
-another be seen. A base hostname required because of the session store password fails this check, whether or not its
-contribution lists the password among the settings it depends on. Keeping each feature's settings to itself lets each
-be read, and changed, without another feature's: changing a session store setting never makes a tenant resolution
-setting needed. An operator would notice this choice. It is kept free to change, so that a later rule may make one
-feature's setting needed because of another's, such as one lifetime that must outlast another.
+their values alone. Only this file opens every contribution, so only here can a setting that depends on another
+setting owner's setting be seen. A base hostname required because of the session store password fails this check,
+whether or not its contribution lists the password among the settings it depends on. Keeping each setting owner's
+settings to itself lets each be read, and changed, without another's: changing a session store setting never makes a
+tenant resolution setting needed. An operator would notice this choice. It is kept free to change, so that a later rule
+may make one setting owner's setting needed because of another's, such as a session store password required only when
+sign-in's transaction lifetime is set.
 
-Each configuration check here runs for 2: it compares at most two system configurations, and two atoms of each value
-type, such as two tenant aliases, are enough to give two configurations different values for the setting another
-depends on, which is the case SPEC-CONFIG-003, 006 and 013 exist for.
+Each configuration check here runs for 2 because SPEC-CONFIG-001, 003, 006 and 013 compare system configurations in
+pairs: two that differ only in an unused setting, or only in the value of a setting another depends on. One
+configuration cannot show either difference, and no check compares more than two.
 
 ```alloy
 -- SPEC-CONFIG-013
