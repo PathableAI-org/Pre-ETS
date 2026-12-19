@@ -540,12 +540,17 @@ install/work when those paths are irrelevant. `CI / Quality`, `CI / Build` and `
 still run and report success when their work is skipped. `CI / Spec` is skipped as a whole job
 when its paths did not change. `CI result` counts both as passing and is the one required
 status check. Merge groups skip `CI / Spec` the same way, comparing the merge group's head with
-its base branch. A merge group also skips it when the spec inputs at its head have the same
-fingerprint (of the paths in the workflow's `SPEC_INPUTS`) as the one a passing `CI / Spec` run recorded, as
-the `spec-fingerprint` artifact, on the pull request's current head in this repository's own
-`pull_request` CI. Any failure to find or read that record runs `CI / Spec` in full. Merge groups
+its base branch. A merge group also skips it when the shared decision action
+([`reuse-decide`](https://github.com/PathableAI-org/github-workflows/blob/v1.0.0/docs/reuse-decide.md)) finds a
+passing run of the same job with the same fingerprint of the spec inputs, recorded by
+`reuse-record` at the end of `CI / Spec`. A pull request still runs `CI / Spec` whenever its inputs changed, even
+when the decision line reads `skip | reused`. The `spec` filter in `changes` is the one declaration of the spec inputs. Merge groups
 run the full work of every other job. Pushes to `main` and `workflow_dispatch` always run the full
 work.
+
+A job should adopt the decision and record actions when it is slow (roughly over 10 minutes) and its inputs can be
+declared narrowly. `CI / Quality`, `CI / Build` and `CI / Fallow` keep running in every merge group: catching
+interactions between a change and `main` is the merge queue's purpose, and their inputs are nearly the whole repository.
 
 **CI / BDD** installs Chromium, builds the frontend, and executes
 `pnpm exec cucumber-js --config cucumber.mjs` followed by `pnpm test:bdd:smoke`. After a
