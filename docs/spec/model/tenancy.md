@@ -17,12 +17,10 @@ its alias has a tenant file; there is no separate list of tenants.
 
 ```alloy
 module model/tenancy
+open model/system_configuration
 
 sig TenantAlias {}
 sig TenantConfiguration {}
-
-abstract sig ResolutionMode {}
-one sig HostMode, StaticMode extends ResolutionMode {}
 
 abstract sig DirectoryState {}
 one sig Usable, Unusable extends DirectoryState {}
@@ -32,6 +30,7 @@ sig UnreadableFile, MalformedFile extends TenantFile {}
 sig WellFormedFile extends TenantFile { holds: one TenantConfiguration }
 
 one sig Deployment {
+  configuration: one SystemConfiguration,
   mode: one ResolutionMode,
   staticAlias: lone TenantAlias,
   directory: one DirectoryState,
@@ -48,13 +47,29 @@ fact filesNamedByAlias {
 }
 ```
 
-Only a deployment that started with valid system configuration serves requests, and valid static mode names a static
-alias. This fact assumes both claims, SPEC-PIPE-001 in the [pipeline](../pipeline.md) and SPEC-TENANT-020 in
-[system_configuration.md](system_configuration.md); it checks neither.
+Only a deployment that started with valid system configuration serves requests. This fact assumes SPEC-PIPE-001 in
+the [pipeline](../pipeline.md); it does not check it. The deployment's resolution mode and static alias are what its
+valid [system configuration](system_configuration.md) gives: the static alias only in static mode, and only when its
+state is valid. The static alias's value is a tenant alias, which the system configuration model does not hold, so the
+alias itself is chosen here.
 
 ```alloy
--- assumes SPEC-TENANT-020, SPEC-PIPE-001
-fact servingDeploymentIsValid { Deployment.mode = StaticMode implies one Deployment.staticAlias }
+-- assumes SPEC-PIPE-001
+fact servingDeploymentIsValid { valid[Deployment.configuration] }
+
+fact deploymentHasWhatConfigurationGives {
+  Deployment.mode = Deployment.configuration.mode
+  some Deployment.staticAlias iff
+    (StaticAlias in given[Deployment.configuration] and Deployment.configuration.state[StaticAlias] = Valid)
+}
+```
+
+So a serving deployment in static mode always has its static alias (SPEC-TENANT-020), which selecting a tenant alias in
+static mode needs.
+
+```alloy
+-- SPEC-TENANT-020
+check staticDeploymentHasStaticAlias { Deployment.mode = StaticMode implies one Deployment.staticAlias } for 3
 ```
 
 An alias's tenant configuration is what its valid tenant file holds. Two tenant files may hold identical

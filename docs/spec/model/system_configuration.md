@@ -1,4 +1,8 @@
-# System configuration rules
+---
+title: System configuration
+---
+
+# System configuration: when it is valid, what it gives and what it names
 
 System configuration is the settings a deployment starts with and keeps for its lifetime, as the root
 [`GLOSSARY.md`](../../../GLOSSARY.md) defines it. These rules say when it is valid, for each setting they list,
@@ -7,8 +11,44 @@ Validate system configuration stage applies them. Each setting in the table unde
 [every setting a stage uses](#every-setting-a-stage-uses) has its rules here; Limits names the settings these rules do
 not list.
 
-They are properties in plain words and tables of named examples, reviewed and not tool-checked, for tests of the code to
-derive from. Each claim's sentence is in the [claim map](../README.md#system-configuration-claims).
+Which settings each resolution mode requires and uses, what valid system configuration gives and what invalid system
+configuration names are also an Alloy model, which checks SPEC-TENANT-020, SPEC-CONFIG-001, 003, 004 and 006. The
+rules about a setting's value, such as a lifetime's bound or the session store address's form, are properties in plain
+words and tables of named examples, reviewed and not tool-checked, for tests of the code to derive from. Each claim's
+sentence is in the [claim map](../README.md#system-configuration-claims).
+
+## What the model holds
+
+A system configuration has a state for each setting: unset, invalid or valid. A value that is present but empty is
+invalid, as the [properties below](#every-setting-a-stage-uses) say, so the model needs no state for it, and the named
+examples show it. A setting's value is not modeled: the value rules decide whether it is valid, and the model takes
+that state as given. The resolution mode is a setting too; when it is valid, the configuration has a known resolution
+mode, and when it is invalid, the mode is unknown.
+
+Shared models that need the resolution mode open this one, as the [tenancy model](tenancy.md) does.
+
+```alloy
+module model/system_configuration
+
+abstract sig ResolutionMode {}
+one sig HostMode, StaticMode extends ResolutionMode {}
+
+abstract sig SettingState {}
+one sig Unset, Invalid, Valid extends SettingState {}
+
+abstract sig Setting {}
+one sig Mode, BaseHostname, StaticAlias, ConfigurationDirectory, CacheLifetime, SignInTransactionLifetime,
+  SessionStoreAddress, SessionStorePassword extends Setting {}
+
+sig SystemConfiguration {
+  state: Setting -> one SettingState,
+  mode: lone ResolutionMode
+}
+
+fact knownModeIsValidMode {
+  all c: SystemConfiguration | some c.mode iff c.state[Mode] = Valid
+}
+```
 
 ## Every setting a stage uses
 
@@ -53,6 +93,48 @@ SPEC-CONFIG-004 uses these definitions and follows from these properties:
   operator would notice this choice. It is kept free to change, so that a later rule may tie two features' settings
   together, such as one lifetime that must outlast another.
 
+### The stage table in the model
+
+The table above, as the model's stage table. Select tenant reads the resolution mode in every system configuration,
+whether or not the mode is known, to apply its mode's rule.
+
+```alloy
+abstract sig Stage {}
+one sig SelectTenant, TakeTenantConfiguration, AdmitSession, MatchSignInTransaction, ConsumeSignInTransaction,
+  EstablishSession extends Stage {}
+
+fun stageRequires[c: SystemConfiguration, st: Stage]: set Setting {
+  st = SelectTenant => Mode + (c.mode = HostMode => BaseHostname else none)
+                         + (c.mode = StaticMode => StaticAlias else none)
+  else st = TakeTenantConfiguration => ConfigurationDirectory
+  else SessionStoreAddress
+}
+
+fun stageUses[c: SystemConfiguration, st: Stage]: set Setting {
+  stageRequires[c, st]
+    + (st = TakeTenantConfiguration => CacheLifetime else none)
+    + (st in AdmitSession + MatchSignInTransaction + ConsumeSignInTransaction + EstablishSession
+         => SessionStorePassword else none)
+    + (st = ConsumeSignInTransaction => SignInTransactionLifetime else none)
+}
+
+fun usedByAStage[c: SystemConfiguration]: set Setting { { s: Setting | some st: Stage | s in stageUses[c, st] } }
+```
+
+The rules under [valid system configuration](#valid-system-configuration) are written per setting, not per stage.
+SPEC-CONFIG-004 checks that the two agree: valid system configuration leaves no stage without a setting it requires,
+or with an invalid setting it uses.
+
+```alloy
+-- SPEC-CONFIG-004
+check everyStageGetsItsSettings {
+  all c: SystemConfiguration, st: Stage | valid[c] implies {
+    all s: stageRequires[c, st] | c.state[s] != Unset
+    all s: stageUses[c, st] | c.state[s] != Invalid
+  }
+} for 3
+```
+
 ### Named examples
 
 Each example sets a valid configuration directory and session store address, and changes only what its row names.
@@ -78,12 +160,12 @@ SPEC-TENANT-020 and SPEC-CONFIG-003 use these definitions and properties:
   hostname, as local development's `springfield.localhost` needs. Letter case doesn't matter, because selecting a tenant
   alias ([tenant resolution's rules](../tenant_resolution/rules.md#selecting-a-tenant-alias)) ignores the base
   hostname's letter case.
-- Every mode requires a known resolution mode and a configuration directory; host mode also requires a base
-  hostname, and static mode a static alias. The cache lifetime is never required. Each required setting is one Select
-  tenant needs to apply its mode's rule, and each used setting must be valid for that rule to select only hostname
-  labels. So a started deployment never meets a request it has no rule to resolve, as [tenancy.md](tenancy.md)'s
-  `servingDeploymentIsValid` assumes. Which settings a mode requires is a choice an operator would notice; it is kept
-  free to change as resolution modes change.
+- Every mode requires a known resolution mode and a configuration directory; host mode also requires a base hostname,
+  and static mode a static alias. The cache lifetime is never required. Each required setting is one Select tenant needs
+  to apply its mode's rule, and each used setting must be valid for that rule to select only hostname labels. So a
+  started deployment never meets a request it has no rule to resolve, as [tenancy.md](tenancy.md)'s
+  `staticDeploymentHasStaticAlias` checks. Which settings a mode requires is a choice an operator would notice; it is
+  kept free to change as resolution modes change.
 - Static mode never needs a base hostname, and host mode never needs a static alias. A static alias set in host mode,
   or a base hostname set in static mode, is ignored, whatever its value, so it never makes system configuration
   invalid (SPEC-CONFIG-003). A setting left over from another resolution mode stays harmless, so changing mode never
@@ -91,6 +173,60 @@ SPEC-TENANT-020 and SPEC-CONFIG-003 use these definitions and properties:
   refuse a setting left over from another resolution mode, to catch a mistyped or half-finished change of mode.
 - A static alias is never corrected: `Springfield` is refused, not lowercased.
 - What happens to invalid system configuration is SPEC-PIPE-001, in the [pipeline](../pipeline.md).
+
+### The rules in the model
+
+Each setting's rule, as the properties above and the sections below state it. The resolution mode, the configuration
+directory and the session store address are required in every system configuration; the base hostname is required and
+used only in host mode, and the static alias only in static mode; the lifetimes and the session store password are
+optional and used in every resolution mode. What makes system configuration invalid is what Validate system
+configuration names (SPEC-CONFIG-006), so it is defined once.
+
+```alloy
+fun requiredSettings[c: SystemConfiguration]: set Setting {
+  Mode + ConfigurationDirectory + SessionStoreAddress
+    + (c.mode = HostMode => BaseHostname else none)
+    + (c.mode = StaticMode => StaticAlias else none)
+}
+
+fun usedSettings[c: SystemConfiguration]: set Setting {
+  requiredSettings[c] + CacheLifetime + SignInTransactionLifetime + SessionStorePassword
+}
+
+fun named[c: SystemConfiguration]: set Setting {
+  { s: requiredSettings[c] | c.state[s] = Unset } + { s: usedSettings[c] | c.state[s] = Invalid }
+}
+
+pred valid[c: SystemConfiguration] { no named[c] }
+```
+
+Each mode's rule has what it needs in valid system configuration: host mode a valid base hostname, static mode a valid
+static alias (SPEC-TENANT-020).
+
+```alloy
+-- SPEC-TENANT-020
+check everyModeHasItsSettings {
+  all c: SystemConfiguration | valid[c] implies {
+    some c.mode
+    c.mode = HostMode implies c.state[BaseHostname] = Valid
+    c.mode = StaticMode implies c.state[StaticAlias] = Valid
+  }
+} for 3
+```
+
+Two system configurations that differ only in settings no stage uses are both valid or both invalid (SPEC-CONFIG-003).
+
+```alloy
+pred differOnlyInUnused[c, d: SystemConfiguration] {
+  c.mode = d.mode
+  all s: usedByAStage[c] | c.state[s] = d.state[s]
+}
+
+-- SPEC-CONFIG-003
+check unusedSettingNeverMakesInvalid {
+  all c, d: SystemConfiguration | differOnlyInUnused[c, d] implies (valid[c] iff valid[d])
+} for 3
+```
 
 ### Named examples
 
@@ -285,6 +421,33 @@ SPEC-CONFIG-005 also follows from these properties:
 - Every sign-in transaction lasts the sign-in transaction lifetime given, from the start that
   [sign-in's rules](../sign_in/rules.md#starting-a-sign-in-transaction) record.
 
+### What valid system configuration gives, in the model
+
+The settings valid system configuration gives the stages after Validate system configuration, as the properties above
+list them.
+
+```alloy
+fun given[c: SystemConfiguration]: set Setting {
+  Mode + ConfigurationDirectory + CacheLifetime + SignInTransactionLifetime + SessionStoreAddress + SessionStorePassword
+    + (c.mode = HostMode => BaseHostname else none)
+    + (c.mode = StaticMode => StaticAlias else none)
+}
+```
+
+Valid system configuration gives only settings a stage uses, so two that differ only in unused settings give the same
+settings in the same states, and no stage can behave differently for them (SPEC-CONFIG-001).
+
+```alloy
+-- SPEC-CONFIG-001
+check unusedSettingIsNeverGiven {
+  all c: SystemConfiguration | valid[c] implies given[c] in usedByAStage[c]
+  all c, d: SystemConfiguration | valid[c] and valid[d] and differOnlyInUnused[c, d] implies {
+    given[c] = given[d]
+    all s: given[c] | c.state[s] = d.state[s]
+  }
+} for 3
+```
+
 ### Named examples
 
 Every example sets a configuration directory, which is given by its name, and a session store address, which is given
@@ -348,6 +511,23 @@ SPEC-CONFIG-006 and SPEC-CONFIG-010 follow from these properties:
   by no stage and never named. Every setting that no resolution mode decides, such as the configuration directory, both
   lifetimes and the session store settings, is still named when invalid.
 
+### What invalid system configuration names, in the model
+
+What is named is exactly each setting a stage requires that is unset and each setting a stage uses that is invalid,
+read from the stage table, so it never depends on a setting no stage uses. With no known resolution mode, neither the
+base hostname nor the static alias is ever named (SPEC-CONFIG-006).
+
+```alloy
+-- SPEC-CONFIG-006
+check namesExactlyTheOffendingSettings {
+  all c: SystemConfiguration | named[c] =
+    { s: Setting | some st: Stage | s in stageRequires[c, st] and c.state[s] = Unset }
+    + { s: Setting | some st: Stage | s in stageUses[c, st] and c.state[s] = Invalid }
+  all c, d: SystemConfiguration | differOnlyInUnused[c, d] implies named[c] = named[d]
+  all c: SystemConfiguration | no c.mode implies no named[c] & (BaseHostname + StaticAlias)
+} for 3
+```
+
 ### Named examples
 
 Each example sets a valid session store address and otherwise only what its row names.
@@ -369,10 +549,27 @@ SPEC-CONFIG-010: what is named carries no value. Each example is otherwise valid
 | Session store password `secret`, sign-in transaction lifetime `soon` | Sign-in transaction lifetime | `soon`, `secret`                 | No value at all, invalid or valid           |
 | Base hostname `example..test`                                        | Base hostname                | `example..test`                  | Not even a value that holds no credential   |
 
+## Witnesses
+
+Valid system configuration in each mode, invalid system configuration that names several settings at once, and
+system configuration with no known resolution mode show the facts are satisfiable and each outcome is reachable.
+
+```alloy
+run validInHostMode { some c: SystemConfiguration | valid[c] and c.mode = HostMode } for 3
+run validInStaticMode { some c: SystemConfiguration | valid[c] and c.mode = StaticMode } for 3
+run namesSeveralSettings { some c: SystemConfiguration | #named[c] >= 3 } for 3
+run noKnownMode { some c: SystemConfiguration | c.state[Mode] = Invalid and some named[c] - Mode } for 3
+```
+
 ## Limits
 
-- **Rules, not models.** SPEC-TENANT-020, SPEC-TENANT-027 and SPEC-CONFIG-001 to 010 are properties and
-  named examples, reviewed and not tool-checked, for tests of the code to derive from.
+- **Alloy checks are exhaustive within scope 3.** SPEC-TENANT-020, SPEC-CONFIG-001, 003, 004 and 006 are checked over
+  every system configuration up to three at once: every setting's state is a one-atom signature, so three configurations
+  hold every pair a check compares and one more. A setting's value is not modeled; the model takes each setting's state
+  as given.
+- **Rules, not models.** SPEC-TENANT-027 and SPEC-CONFIG-002, 005, 007, 008, 009 and 010 are about a setting's value or
+  what is shown, so they are properties and named examples, reviewed and not tool-checked, for tests of the code to
+  derive from. So are the named examples for the checked claims.
 - **Assumed, not modeled:** a deployment keeps the system configuration it started with for its whole lifetime, so no
   two requests to one deployment see different system configuration.
 - **Not modeled:** that Start deployment fails, and the deployment takes no traffic, while the session store cannot
