@@ -3,7 +3,7 @@
 One pure computation, which tenant alias a request selects, and the rules for taking tenant configuration through the
 configuration cache. Each has its properties in plain words and a table of named examples, and property tests derive
 from them. When system configuration is valid, cache lifetime included, is in the shared
-[system configuration](../model/system_configuration.md) rules.
+[system configuration](../model/system_configuration.md) rules and [tenant resolution's settings](settings.md).
 Each claim's sentence is in the [claim map](README.md#claim-map).
 
 ## Selecting a tenant alias

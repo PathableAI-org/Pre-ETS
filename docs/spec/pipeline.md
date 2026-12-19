@@ -80,6 +80,9 @@ session, so a new handler added without a designation fails the check below unti
 
 ```alloy
 open model/system_configuration as config
+open model/tenancy
+open sign_in/settings
+open model/session_store
 
 abstract sig Evidence {}
 one sig SystemConfiguration, ValidSystemConfiguration, StartedDeployment, RawRequest, SelectedAlias, ResolvedTenant,
@@ -224,17 +227,19 @@ check consumedOnlyAfterMatch
 ## Settings each stage requires and uses
 
 Each stage after Validate system configuration requires some settings of the
-[system configuration](model/system_configuration.md#every-setting-a-stage-uses) and uses others, as that file's stage
-table says. Here the table hangs off the pipeline's own stages. Select tenant reads the resolution mode in every system
-configuration, whether or not the mode is known, to apply its mode's rule; that file's table does not say so. Each
-stage's other settings are the rows of that table. The configuration model states
-its rules per setting, not per stage, so the checks below compare two encodings of one design, and a wrong row in
-either breaks them.
+[system configuration](model/system_configuration.md#every-setting-a-stage-uses) and uses others, as each feature's
+contribution lists them in its stage table: [tenant resolution's](tenant_resolution/settings.md#the-stages-that-use-them),
+[sign-in's](sign_in/settings.md#the-stages-that-use-it) and
+[the session store's](model/session_store.md#the-stages-that-use-them). This file opens every contribution, so it is
+where the hand-over between them and the stages is checked. Here the table hangs off the pipeline's own stages. Select
+tenant requires the resolution mode in every system configuration, and reads it even when it is not a known mode, to
+tell that no mode's rule applies. Each contribution states its rules per setting, not per stage, so the checks below
+compare two encodings of one design, and a wrong row in either breaks them.
 
 ```alloy
 fun stageRequires[c: config/SystemConfiguration, st: Stage]: set Setting {
-  (st = SelectTenant => Mode + (c.mode = HostMode => BaseHostname else none)
-                          + (c.mode = StaticMode => StaticAlias else none) else none)
+  (st = SelectTenant => Mode + (mode[c] = HostMode => BaseHostname else none)
+                          + (mode[c] = StaticMode => StaticAlias else none) else none)
     + (st = TakeTenantConfiguration => ConfigurationDirectory else none)
     + (st in sessionStoreStages => SessionStoreAddress else none)
 }
@@ -255,9 +260,45 @@ fun usedByAStage[c: config/SystemConfiguration]: set Setting {
 }
 
 pred differOnlyInUnused[c, d: config/SystemConfiguration] {
-  c.mode = d.mode
+  mode[c] = mode[d]
   all s: usedByAStage[c] | c.state[s] = d.state[s]
 }
+```
+
+Every contribution keeps to the rules the producer's own checks of SPEC-CONFIG-006 assume: a setting is required or
+used according to the values of the settings it depends on alone, and while one of them gives no value it is neither.
+A contribution whose rule read another setting, or named the base hostname while the resolution mode is unknown, fails
+this check.
+
+```alloy
+-- SPEC-CONFIG-006
+check contributionsKeepToTheProducer { keepsToTheProducer } for 2
+```
+
+SPEC-CONFIG-013: every setting depends only on settings with its own setting owner, and is required or used according to
+their values alone. Only this file opens every contribution, so only here can a setting that depends on another
+setting owner's setting be seen. A base hostname required because of the session store password fails this check,
+whether or not its contribution lists the password among the settings it depends on. Keeping each setting owner's
+settings to itself lets each be read, and changed, without another's: changing a session store setting never makes a
+tenant resolution setting needed. An operator would notice this choice. It is kept free to change, so that a later rule
+may make one setting owner's setting needed because of another's, such as a session store password required only when
+sign-in's transaction lifetime is set.
+
+Each configuration check here runs for 2 because SPEC-CONFIG-001, 003, 006 and 013 compare system configurations in
+pairs: two that differ only in an unused setting, or only in the value of a setting another depends on. One
+configuration cannot show either difference, and no check compares more than two.
+
+```alloy
+-- SPEC-CONFIG-013
+check settingsFollowOnlyTheirOwnOwner {
+  all s: Setting | s.dependsOn.owner in s.owner
+  followsWhatItDependsOn
+} for 2
+
+-- SPEC-CONFIG-013
+run aDependencyDecidesWhetherRequired {
+  some c, d: config/SystemConfiguration, s: Setting | some s.dependsOn and s in c.required and s not in d.required
+} for 2
 ```
 
 Valid system configuration leaves no stage without a setting it requires or with an invalid setting it uses, and gives
@@ -269,7 +310,7 @@ check everyStageGetsItsSettings {
   all c: config/SystemConfiguration, st: Stage | valid[c] implies {
     all s: stageRequires[c, st] | c.state[s] != SettingUnset
     all s: stageUses[c, st] | c.state[s] != SettingInvalid
-    stageUses[c, st] in given[c]
+    all s: stageUses[c, st] | some c.given[s] or (c.state[s] = SettingUnset and no s.default)
   }
 } for 2
 ```
@@ -299,9 +340,57 @@ gives every setting a stage uses is checked under SPEC-CONFIG-004 above.
 ```alloy
 -- SPEC-CONFIG-001
 check unusedSettingIsNeverGiven {
-  all c: config/SystemConfiguration | valid[c] implies given[c] in usedByAStage[c]
+  all c: config/SystemConfiguration | valid[c] implies c.given.univ in usedByAStage[c]
 } for 2
 ```
+
+## Named examples
+
+These examples combine more than one feature's settings, so they sit here, where every feature's settings meet. Each
+feature's own examples are in its contribution, and the rules they illustrate in the shared
+[system configuration](model/system_configuration.md).
+
+SPEC-CONFIG-004: each example sets a valid configuration directory and session store address, and changes only what its row names.
+
+| Resolution mode | Tenant resolution settings                                 | Sign-in transaction lifetime | Valid? | Why                                                |
+| --------------- | ---------------------------------------------------------- | ---------------------------- | ------ | -------------------------------------------------- |
+| Host            | Base hostname `example.test`                               | none                         | Yes    | No stage requires the sign-in transaction lifetime |
+| Host            | Base hostname `example.test`                               | `soon`                       | No     | Sign-in uses its lifetime in every resolution mode |
+| Static          | Static alias `springfield`                                 | 0 seconds                    | No     | Sign-in uses its lifetime in every resolution mode |
+| Host            | Base hostname `example..test`                              | 2 minutes                    | No     | A valid lifetime never makes up for an invalid one |
+| Host            | Base hostname empty                                        | none                         | No     | Present but empty is invalid                       |
+| Host            | Base hostname `example.test`, cache lifetime empty         | none                         | No     | An empty cache lifetime is not the default         |
+| Host            | Base hostname `example.test`, static alias empty           | none                         | Yes    | An unused setting is ignored, even empty           |
+| Host            | Base hostname `example.test`, session store password empty | none                         | No     | A password that is set must not be empty           |
+
+SPEC-CONFIG-006: each example sets a valid session store address and otherwise only what its row names.
+
+| Resolution mode | Configuration directory | Other settings                                                                                    | Names                                                       | Why                                    |
+| --------------- | ----------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------- |
+| Host            | named                   | Sign-in transaction lifetime 11 minutes                                                           | Base hostname, sign-in transaction lifetime                 | A missing setting and an invalid one   |
+| Host            | named                   | Base hostname `example..test`, cache lifetime 0 seconds, sign-in transaction lifetime `soon`      | Base hostname, cache lifetime, sign-in transaction lifetime | Every invalid setting, not the first   |
+| Host            | named                   | Base hostname `example.test`, static alias `Spring field`, sign-in transaction lifetime 0 seconds | Sign-in transaction lifetime                                | An unused setting is never named       |
+| `subdomain`     | none                    | Base hostname `example..test`                                                                     | Resolution mode, configuration directory                    | No known mode uses the base hostname   |
+| Static          | empty                   | Static alias `springfield`                                                                        | Configuration directory                                     | An empty directory is named as invalid |
+
+SPEC-CONFIG-010: each example shows what is named and the values that never appear beside it. Each example is otherwise
+valid.
+
+| Settings                                                             | Names                        | Never carries                    | Why                                         |
+| -------------------------------------------------------------------- | ---------------------------- | -------------------------------- | ------------------------------------------- |
+| Session store address `user:secret@store.example.test`               | Session store address        | `user:secret@store.example.test` | An invalid value can hold a credential      |
+| Session store password empty                                         | Session store password       | Any value                        | A credential setting's value is never shown |
+| Session store password `secret`, sign-in transaction lifetime `soon` | Sign-in transaction lifetime | `soon`, `secret`                 | No value at all, invalid or valid           |
+| Base hostname `example..test`                                        | Base hostname                | `example..test`                  | Not even a value that holds no credential   |
+
+SPEC-CONFIG-008: each example is otherwise valid.
+
+| Setting                                    | What it names                          | Valid? | Why                                        |
+| ------------------------------------------ | -------------------------------------- | ------ | ------------------------------------------ |
+| Session store address `store.example.test` | The session store does not answer      | Yes    | Whether a service answers is not a value   |
+| Session store password set                 | The session store refuses the password | Yes    | A refused password is the service's answer |
+| Session store password set                 | The session store asks for no password | Yes    | An unneeded password is still a value      |
+| Configuration directory named              | The directory does not exist           | Yes    | Usability is decided for each request      |
 
 ## Witnesses
 
