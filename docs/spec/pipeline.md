@@ -10,8 +10,9 @@ to these tables in the same pull request as its spec, and the whole table is che
 
 The pipeline's own claims, such as SPEC-PIPE-001, are in the [spec index](README.md#pipeline-claims). The claims about
 the tenant rows are in [tenant_resolution/README.md](tenant_resolution/README.md), those about the admission rows in
-[session_admission/README.md](session_admission/README.md), and those about the sign-in rows in
-[sign_in/README.md](sign_in/README.md).
+[session_admission/README.md](session_admission/README.md), those about the sign-in rows in
+[sign_in/README.md](sign_in/README.md), and those about the settings each stage uses in the
+[system configuration claims](README.md#system-configuration-claims).
 
 These tables define their own words. A **stage** is one step of the pipeline; it needs one piece of **evidence** and
 gives one. A **handler** answers a request and accepts one piece of evidence. Each evidence name, such as raw request,
@@ -225,9 +226,8 @@ check consumedOnlyAfterMatch
 Each stage after Validate system configuration requires some settings of the
 [system configuration](model/system_configuration.md#every-setting-a-stage-uses) and uses others, as that file's stage
 table says. Here the table hangs off the pipeline's own stages. Select tenant reads the resolution mode in every system
-configuration, whether or not the mode is known, to apply its mode's rule. The stages that read or write the session
-store require its address and use its password; Take tenant configuration also uses the cache lifetime, and Consume
-sign-in transaction the sign-in transaction lifetime. The other stages use no setting. The configuration model states
+configuration, whether or not the mode is known, to apply its mode's rule; that file's table does not say so. Each
+stage's other settings are the rows of that table. The configuration model states
 its rules per setting, not per stage, so the checks below compare two encodings of one design, and a wrong row in
 either breaks them.
 
@@ -293,21 +293,13 @@ check namesReadFromTheStageTable {
 } for 2
 ```
 
-Valid system configuration gives exactly the settings some stage uses, so no stage is given a setting it does not use.
+Valid system configuration gives only settings some stage uses, so no stage is given a setting it does not use. That it
+gives every setting a stage uses is checked under SPEC-CONFIG-004 above.
 
 ```alloy
 -- SPEC-CONFIG-001
 check unusedSettingIsNeverGiven {
-  all c: config/SystemConfiguration | valid[c] implies given[c] = usedByAStage[c]
-} for 2
-```
-
-Two different system configurations that differ only in an unused setting exist, so the checks that assume it are not
-vacuous.
-
-```alloy
-run twoConfigurationsDifferOnlyInUnused {
-  some disj c, d: config/SystemConfiguration | differOnlyInUnused[c, d] and c.state != d.state and valid[c]
+  all c: config/SystemConfiguration | valid[c] implies given[c] in usedByAStage[c]
 } for 2
 ```
 
@@ -319,4 +311,14 @@ that serves nothing.
 ```alloy
 -- SPEC-TENANT-007, SPEC-PIPE-001, SPEC-PIPE-002, SPEC-TENANT-010, SPEC-SESSION-001, SPEC-SESSION-002, SPEC-SESSION-021, SPEC-SESSION-040
 run everyHandlerReachable { all h: Handler | h.accepts in this/SystemConfiguration.^flow }
+```
+
+Two different system configurations that differ only in an unused setting exist, so the checks of SPEC-CONFIG-001, 003
+and 006 that assume it are not vacuous.
+
+```alloy
+-- SPEC-CONFIG-001, SPEC-CONFIG-003, SPEC-CONFIG-006
+run twoConfigurationsDifferOnlyInUnused {
+  some disj c, d: config/SystemConfiguration | differOnlyInUnused[c, d] and c.state != d.state and valid[c]
+} for 2
 ```

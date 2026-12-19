@@ -12,7 +12,9 @@ Validate system configuration stage applies them. Each setting in the table unde
 not list.
 
 Which settings each resolution mode requires and uses, what valid system configuration gives and what invalid system
-configuration names are also an Alloy model, which checks SPEC-CONFIG-001, 003, 004, 006 and 011. The
+configuration names are also an Alloy model. This file checks SPEC-CONFIG-006 and 011; the
+[pipeline](../pipeline.md#settings-each-stage-requires-and-uses) checks SPEC-CONFIG-001, 003, 004 and 006 against its
+stage table. The
 rules about a setting's value, such as a lifetime's bound or the session store address's form, are properties in plain
 words and tables of named examples, reviewed and not tool-checked, for tests of the code to derive from. Each claim's
 sentence is in the [claim map](../README.md#system-configuration-claims).
@@ -183,6 +185,7 @@ A valid unused setting is harmless, and so is an invalid one: valid host mode wi
 outcome SPEC-CONFIG-003 exists for. The pipeline checks the claim itself against its stage table.
 
 ```alloy
+-- SPEC-CONFIG-003
 run invalidUnusedSettingIsHarmless {
   some c: SystemConfiguration | valid[c] and c.mode = HostMode and c.state[StaticAlias] = SettingInvalid
 } for 2
@@ -394,7 +397,7 @@ fun given[c: SystemConfiguration]: set Setting {
 }
 ```
 
-Valid system configuration gives exactly the settings a stage uses, which the pipeline checks against its stage table
+Valid system configuration gives only settings some stage uses, which the pipeline checks against its stage table
 (SPEC-CONFIG-001). That no stage then behaves differently for two configurations that differ only in an unused setting
 rests on a stage acting only on what it is given, which Limits lists as assumed.
 
@@ -481,6 +484,16 @@ check fixingNamedSettingsIsEnough {
 check unnamedSettingsNeverFixIt {
   all c, d: SystemConfiguration |
     (d.mode = c.mode and (all s: named[c] | d.state[s] = c.state[s])) implies named[c] in named[d]
+} for 2
+```
+
+Invalid system configuration meets both checks' assumptions, so neither passes only because no invalid one does.
+
+```alloy
+-- SPEC-CONFIG-006
+run fixingNamedSettingsFixesIt {
+  some disj c, d: SystemConfiguration | some c.mode and some named[c] and d.mode = c.mode
+    and (all s: named[c] | d.state[s] = SettingValid) and (all s: Setting - named[c] | d.state[s] = c.state[s])
 } for 2
 ```
 
