@@ -193,6 +193,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers()
+  vi.unstubAllEnvs()
   vi.clearAllMocks()
 })
 
@@ -271,6 +272,40 @@ const headerSubset = fc.record(
 )
 
 describe("createProtectionProxy designation [PREETS-SESSION-001]", () => {
+  it.each([
+    "/demo/arrival",
+    "/demo/classroom",
+    "/demo/mobility",
+    "/demo/overview",
+    "/demo/transportation",
+    "/demo/worksite"
+  ])("passes only the exact development demo document %s without session state", async (path) => {
+    vi.stubEnv("NODE_ENV", "development")
+    install(sessionDouble(() => Effect.succeed(noUsableSession)))
+    for (const method of ["GET", "HEAD"]) {
+      expect(passedThrough(await protect(request(path, { method })))).toBe(true)
+    }
+    expect(runtime.runPromise).not.toHaveBeenCalled()
+    for (const nearMiss of [`${path}/`, `${path}/extra`]) {
+      await expectEmptyDenial(await protect(request(nearMiss)), 401)
+    }
+    await expectEmptyDenial(await protect(request(path, { method: "POST" })), 401)
+    await expectActionDenial(
+      await protect(request(path, {
+        headers: { ...rscFetch, "next-action": "0123456789abcdef" },
+        method: "POST"
+      })),
+      "unknown"
+    )
+    expect(runtime.runPromise).toHaveBeenCalled()
+  })
+
+  it("protects a demo path outside development", async () => {
+    vi.stubEnv("NODE_ENV", "production")
+    install(sessionDouble(() => Effect.succeed(noUsableSession)))
+    await expectEmptyDenial(await protect(request("/demo/overview")), 401)
+  })
+
   it.prop([pathname, anyMethod, headerSubset], { numRuns: 500 })(
     "passes a request without a usable session through iff it is designated and invokes no Server Action",
     async (path, method, headers) => {
