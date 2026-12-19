@@ -1,0 +1,158 @@
+# Tenant resolution's settings
+
+Tenant resolution's contribution to the [system configuration](../model/system_configuration.md): the resolution mode,
+the base hostname, the static alias, the configuration directory and the cache lifetime. Each has its value rules here
+as properties in plain words and tables of named examples, reviewed and not tool-checked, for tests of the code to
+derive from. The settings themselves, what each gives and when each is required and used, are Alloy in the shared
+[tenancy model](../model/tenancy.md#tenant-resolutions-settings), because the deployment that model describes reads
+them. Each claim's sentence is in the [claim map](../README.md#system-configuration-claims).
+
+## The stages that use them
+
+| Stage                     | Settings                                                                 |
+| ------------------------- | ------------------------------------------------------------------------ |
+| Select tenant             | Resolution mode, base hostname in host mode, static alias in static mode |
+| Take tenant configuration | Configuration directory, cache lifetime                                  |
+
+- SPEC-CONFIG-011 is what SPEC-CONFIG-004 means for Select tenant, tenant resolution's stage.
+
+## Valid system configuration
+
+### Properties
+
+SPEC-CONFIG-011 and SPEC-CONFIG-003 use these definitions and properties:
+
+- A base hostname is a hostname, as the glossary defines it. One label is enough: `localhost` is a valid base
+  hostname, as local development's `springfield.localhost` needs. Letter case doesn't matter, because selecting a tenant
+  alias ([tenant resolution's rules](rules.md#selecting-a-tenant-alias)) ignores the base
+  hostname's letter case.
+- Every mode requires a known resolution mode and a configuration directory; host mode also requires a base hostname,
+  and static mode a static alias. The cache lifetime is never required. Each required setting is one Select tenant needs
+  to apply its mode's rule, and each used setting must be valid for that rule to select only hostname labels. So a
+  started deployment never meets a request it has no rule to resolve, as [tenancy.md](../model/tenancy.md)'s
+  `staticDeploymentHasStaticAlias` checks. Which settings a mode requires is a choice an operator would notice; it is
+  kept free to change as resolution modes change.
+- Static mode never needs a base hostname, and host mode never needs a static alias. A static alias set in host mode,
+  or a base hostname set in static mode, is ignored, whatever its value, so it never makes system configuration
+  invalid (SPEC-CONFIG-003). A setting left over from another resolution mode stays harmless, so changing mode never
+  needs a cleanup first. An operator would notice this choice. It is kept free to change, so that a later version may
+  refuse a setting left over from another resolution mode, to catch a mistyped or half-finished change of mode.
+- A static alias is never corrected: `Springfield` is refused, not lowercased.
+- With no known resolution mode, no stage can apply its mode's rule, so the base hostname and the static alias are used
+  by no stage and never named. Every setting that no resolution mode decides, such as the configuration directory, both
+  lifetimes and the session store settings, is still named when invalid.
+
+### Named examples
+
+Each example also sets a valid session store address.
+
+| Resolution mode | Configuration directory | Base hostname       | Static alias   | Valid? | Why                                           |
+| --------------- | ----------------------- | ------------------- | -------------- | ------ | --------------------------------------------- |
+| Host            | named                   | `example.test`      | none           | Yes    | Host mode with its base hostname              |
+| Host            | named                   | none                | none           | No     | Host mode needs a base hostname               |
+| Host            | named                   | `example.test`      | `springfield`  | Yes    | An unused static alias is harmless            |
+| Host            | named                   | `example.test`      | `Spring field` | Yes    | An unused static alias is ignored             |
+| Host            | named                   | `example..test`     | none           | No     | The base hostname must be valid               |
+| Host            | named                   | `localhost`         | none           | Yes    | One label is a hostname                       |
+| Host            | named                   | `Example.Test`      | none           | Yes    | Letter case doesn't matter                    |
+| Host            | named                   | `example.test.`     | none           | No     | A base hostname has no final dot              |
+| Host            | named                   | `example.test:3000` | none           | No     | A base hostname has no port                   |
+| Static          | named                   | `example..test`     | `springfield`  | Yes    | An unused base hostname is ignored            |
+| Static          | named                   | none                | `Springfield`  | No     | A static alias is never lowercased            |
+| Static          | named                   | none                | `springfield`  | Yes    | Static mode needs no base hostname            |
+| Static          | named                   | `example.test`      | none           | No     | Static mode needs a static alias              |
+| Host            | none                    | `example.test`      | none           | No     | Every mode needs a directory                  |
+| none            | named                   | `example.test`      | `springfield`  | No     | A resolution mode must be named               |
+| `subdomain`     | named                   | `example.test`      | none           | No     | Not a known resolution mode                   |
+| Static          | named                   | none                | `north shore`  | No     | The static alias must be a valid tenant alias |
+| Host            | empty                   | `example.test`      | none           | No     | An empty directory is set but invalid         |
+
+## Cache lifetime
+
+### Properties
+
+SPEC-CONFIG-012 follows from these properties:
+
+- The cache lifetime is optional in every resolution mode.
+- A cache lifetime that is set must be a positive duration: zero would cache nothing, and a negative or unreadable one
+  has no meaning. System configuration with any other value is not valid. An operator would notice which values are
+  refused; this is kept free to change because the accepted range may widen, for example to let 0 turn caching off.
+
+### Named examples
+
+The cache lifetime is independent of the resolution mode, so its examples take a configuration that is otherwise valid.
+
+| Cache lifetime | Valid? | Why                                     |
+| -------------- | ------ | --------------------------------------- |
+| none           | Yes    | Not set, it is 30 minutes               |
+| 30 minutes     | Yes    | The default, set                        |
+| 1 second       | Yes    | Any positive duration                   |
+| 0 seconds      | No     | A cached configuration would never last |
+| −5 minutes     | No     | A duration must be positive             |
+| `soon`         | No     | Not a duration                          |
+
+## What valid system configuration gives
+
+### Properties
+
+The configuration directory is given by its name only. Whether it is usable is decided for each request, as
+[outcomes.md](outcomes.md) decides it, so a directory that is missing at startup never stops a
+deployment from starting, as SPEC-PIPE-002 in the [pipeline](../pipeline.md) requires.
+
+SPEC-CONFIG-001 follows from these properties:
+
+- Valid system configuration gives the stages after Validate system configuration its resolution mode, the name of its
+  configuration directory and its cache lifetime, and also its base hostname in host mode and its static alias in
+  static mode.
+- It gives no setting its resolution mode does not use: no static alias in host mode and no base hostname in static
+  mode, whatever was set. A stage acts only on what it is given, so an unused setting never changes what a stage does.
+  This keeps a leftover static alias from ever standing in for a host that selects no alias in host mode, so a
+  request that names no tenant never gets the static tenant's configuration, which PREETS-TENANT-003 promises.
+
+SPEC-CONFIG-002 follows from these properties:
+
+- The cache lifetime given is the one the system configuration sets, or the default cache lifetime, 30 minutes as
+  PREETS-TENANT-004 sets it, when it sets none. Setting 30 minutes and setting none give the same cache lifetime.
+- Every cached configuration lasts the cache lifetime given, counted as
+  [tenant resolution's rules](rules.md#taking-tenant-configuration) count it.
+
+### Named examples
+
+Every example sets a configuration directory, which is given by its name, and a session store address, which is given
+as set.
+
+| Resolution mode | Settings                                                  | Gives                                                              | Why                                    |
+| --------------- | --------------------------------------------------------- | ------------------------------------------------------------------ | -------------------------------------- |
+| Host            | Base hostname `example.test`, static alias `springfield`  | Host mode, base hostname `example.test`, cache lifetime 30 minutes | An unused static alias is not given    |
+| Host            | Base hostname `example.test`, static alias `Spring field` | Host mode, base hostname `example.test`, cache lifetime 30 minutes | An unused invalid static alias neither |
+| Static          | Static alias `springfield`, base hostname `example..test` | Static mode, static alias `springfield`, cache lifetime 30 minutes | An unused base hostname is not given   |
+| Host            | Base hostname `example.test`, no cache lifetime           | Host mode, base hostname `example.test`, cache lifetime 30 minutes | The default cache lifetime             |
+| Host            | Base hostname `example.test`, cache lifetime 30 minutes   | Host mode, base hostname `example.test`, cache lifetime 30 minutes | The same as setting none               |
+| Host            | Base hostname `example.test`, cache lifetime 1 second     | Host mode, base hostname `example.test`, cache lifetime 1 second   | The cache lifetime set                 |
+| Host            | Base hostname `Example.Test`                              | Host mode, base hostname `Example.Test`, cache lifetime 30 minutes | The base hostname is given as set      |
+
+The last row gives the base hostname as it was set. Selecting a tenant alias ignores its letter case, as the
+[named examples](rules.md#named-examples) for a base hostname written `Example.Test` show.
+
+### Behaves the same
+
+SPEC-CONFIG-001: each pair of rows differs only in an unused setting, and its requests end the same.
+
+| Resolution mode | Settings                                                 | Request host             | Outcome                             |
+| --------------- | -------------------------------------------------------- | ------------------------ | ----------------------------------- |
+| Host            | Base hostname `example.test`, static alias `springfield` | `example.test`           | No alias selected: tenant not found |
+| Host            | Base hostname `example.test`                             | `example.test`           | No alias selected: tenant not found |
+| Static          | Static alias `springfield`, base hostname `example.test` | `riverside.example.test` | `springfield` selected              |
+| Static          | Static alias `springfield`                               | `riverside.example.test` | `springfield` selected              |
+
+## Limits
+
+- **Rules, not models.** The value rules and named examples here are reviewed and not tool-checked, for tests of the
+  code to derive from. The [tenancy model](../model/tenancy.md#tenant-resolutions-settings) tells apart the two
+  resolution modes and the tenant aliases, and no other values.
+- **Literal forms not decided here:** how each value is written. The resolution mode's literals, their letter case and
+  whether surrounding whitespace is trimmed; the configuration directory's value rule beyond not being empty; the
+  syntax of a duration and its smallest unit; and an upper bound for the cache lifetime, within which PREETS-OPS-005
+  and PREETS-TENANT-004 promise an edit reaches every request. The named examples write durations in words, such as
+  "30 minutes", and say nothing of how a deployment writes them.
+- **Not covered:** each setting's external name, and whether a setting no contribution declares is refused.
