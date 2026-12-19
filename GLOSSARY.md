@@ -67,6 +67,11 @@ settings prevent startup. It is not the tenant configuration, which is one tenan
 changeable by an operator while the process runs.
 _Avoid_: Environment configuration, process configuration
 
+**Credential setting**:
+A setting of the system configuration whose value lets whoever holds it reach a service as the deployment, such as
+the session store password.
+_Avoid_: Secret setting, secret
+
 **Base hostname**:
 The host suffix, in host mode, that every tenant's host ends with after its tenant alias label. It is part of the
 system configuration.
@@ -154,6 +159,15 @@ or its lifetime passes. It holds the tenant it began under, its start on the sha
 the one-time values that tie the identity provider's answer to it. Only the browser that started it can complete it.
 _Avoid_: Login transaction, authentication attempt
 
+**Sign-in transaction lifetime**:
+How long a sign-in transaction lasts from its start. It is part of the system configuration, the same for every
+tenant, and the default sign-in transaction lifetime unless set.
+_Avoid_: Transaction TTL
+
+**Default sign-in transaction lifetime**:
+The sign-in transaction lifetime of a system configuration that sets none. The spec's system configuration rules set
+its value.
+
 **Callback**:
 The request through which the identity provider's answer to a sign-in transaction returns to Pre-ETS. It ends
 **established**, **denied** or **unavailable**.
@@ -215,6 +229,15 @@ The store, shared by every container of a deployment, and by the deployments of 
 environment, whether they run side by side or one after the other, that holds each session's record (its user, tenant,
 deadline and warning lead) and each sign-in transaction. A container keeps no session of its own between requests.
 _Avoid_: Session cache
+
+**Session store address**:
+The setting of the system configuration that says where the session store is. It is the same for every tenant.
+_Avoid_: Redis URL, store URL
+
+**Session store password**:
+The credential setting the session store asks for, when it asks for one. It is part of the system configuration and
+the same for every tenant.
+_Avoid_: Redis password
 
 **Shared clock**:
 The session store's clock. Every deadline, and whether a moment is before one, is judged on it, never on a container's
