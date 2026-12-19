@@ -92,8 +92,8 @@ SPEC-CONFIG-004 applies:
   a request host that carries credentials. The session store password is its own setting, so a credential sits only in a
   credential setting and the address is never one. Operators would notice this choice, since they write the address. It
   is kept free to change, not promised, because PREETS-OPS-010 AC4 already promises what operators rely on, no
-  credential in what a failed start reports, and an address that never carries a user name or password can be shown when
-  the session store is the service that failed.
+  credential in what a failed start reports. Keeping credentials out of the address never makes the address fit to show:
+  PREETS-SECURITY-003 AC2 keeps network addresses, the session store's included, out of application log output.
 - The session store password is optional, so a session store that asks for none needs none. Whether a store asks for a
   password is a deployment's choice, so this is kept free to change. A set password must not be empty, as every set
   setting must not be. These rules never judge a password by whether the session store accepts it (SPEC-CONFIG-008).

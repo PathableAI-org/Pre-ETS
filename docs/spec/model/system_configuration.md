@@ -195,10 +195,12 @@ SPEC-CONFIG-006 and SPEC-CONFIG-010 follow from these properties:
 - It names settings, as PREETS-OPS-010 asks of a failed start, and never gives any setting's value, valid or invalid,
   credential setting or not. An invalid value can hold a credential where no credential setting is, such as a session
   store address with a password in it, so leaving every value out is what keeps a credential out of that output, as
-  PREETS-OPS-010 AC4 asks, without recognizing one inside a malformed value. An operator would notice this choice: the
+  PREETS-OPS-010 AC4 asks, without recognizing one inside a malformed value. It also keeps out a network address, which
+  a value such as a session store address may hold and PREETS-SECURITY-003 AC2 keeps out of application log output,
+  whatever reports the failed start. An operator would notice this choice: the
   output says which settings to fix, not what they hold, and the operator reads the values in the deployment's own
-  configuration. It is kept free to change, not promised beyond what PREETS-OPS-010 asks, because a later version may
-  show a value that can never hold a credential.
+  configuration. It is kept free to change, not promised beyond what PREETS-OPS-010 and PREETS-SECURITY-003 ask,
+  because a later version may show a value that can hold neither a credential nor a network address.
 
 ### What invalid system configuration names, in the model
 
@@ -277,8 +279,11 @@ run dependentWaits {
 - **Rules, not models.** SPEC-CONFIG-002, 005, 007, 008, 009, 010 and 012 are about a setting's value or what is shown,
   so they are properties and named examples in each contribution and the pipeline, reviewed and not tool-checked, for
   tests of the code to derive from. So are the named examples for the checked claims.
-- **Assumed, not modeled:** a stage acts only on what valid system configuration gives it, so a setting it is not given
-  never changes what it does (SPEC-CONFIG-001).
+- **SPEC-CONFIG-001 is held in two halves.** The pipeline's Alloy check holds that valid system configuration never
+  gives a setting no stage uses. That no stage then behaves differently is held by the named examples in
+  [tenant resolution's settings](../tenant_resolution/settings.md#behaves-the-same), and rests on an assumption, not
+  modeled: a stage acts only on what valid system configuration gives it, so a setting it is not given never changes
+  what it does.
 - **Assumed, not modeled:** a deployment keeps the system configuration it started with for its whole lifetime, so no
   two requests to one deployment see different system configuration.
 - **Reviewed, not checked:** that no consumer model holds a field of its own for a configuration value. Alloy ties a
