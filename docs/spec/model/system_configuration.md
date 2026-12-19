@@ -34,7 +34,7 @@ abstract sig ResolutionMode {}
 one sig HostMode, StaticMode extends ResolutionMode {}
 
 abstract sig SettingState {}
-one sig Unset, Invalid, Valid extends SettingState {}
+one sig SettingUnset, SettingInvalid, SettingValid extends SettingState {}
 
 abstract sig Setting {}
 one sig Mode, BaseHostname, StaticAlias, ConfigurationDirectory, CacheLifetime, SignInTransactionLifetime,
@@ -45,8 +45,9 @@ sig SystemConfiguration {
   mode: lone ResolutionMode
 }
 
+-- kept by the resolution mode's value rule: only a known mode is a valid mode
 fact knownModeIsValidMode {
-  all c: SystemConfiguration | some c.mode iff c.state[Mode] = Valid
+  all c: SystemConfiguration | some c.mode iff c.state[Mode] = SettingValid
 }
 ```
 
@@ -129,8 +130,8 @@ or with an invalid setting it uses.
 -- SPEC-CONFIG-004
 check everyStageGetsItsSettings {
   all c: SystemConfiguration, st: Stage | valid[c] implies {
-    all s: stageRequires[c, st] | c.state[s] != Unset
-    all s: stageUses[c, st] | c.state[s] != Invalid
+    all s: stageRequires[c, st] | c.state[s] != SettingUnset
+    all s: stageUses[c, st] | c.state[s] != SettingInvalid
   }
 } for 3
 ```
@@ -194,7 +195,7 @@ fun usedSettings[c: SystemConfiguration]: set Setting {
 }
 
 fun named[c: SystemConfiguration]: set Setting {
-  { s: requiredSettings[c] | c.state[s] = Unset } + { s: usedSettings[c] | c.state[s] = Invalid }
+  { s: requiredSettings[c] | c.state[s] = SettingUnset } + { s: usedSettings[c] | c.state[s] = SettingInvalid }
 }
 
 pred valid[c: SystemConfiguration] { no named[c] }
@@ -208,8 +209,8 @@ static alias (SPEC-TENANT-020).
 check everyModeHasItsSettings {
   all c: SystemConfiguration | valid[c] implies {
     some c.mode
-    c.mode = HostMode implies c.state[BaseHostname] = Valid
-    c.mode = StaticMode implies c.state[StaticAlias] = Valid
+    c.mode = HostMode implies c.state[BaseHostname] = SettingValid
+    c.mode = StaticMode implies c.state[StaticAlias] = SettingValid
   }
 } for 3
 ```
@@ -370,11 +371,11 @@ SPEC-CONFIG-008 follows from these properties:
 
 - Validate system configuration judges each setting by its value alone. It never asks the session store, the
   configuration directory or anything else a setting names whether it answers, accepts the setting or exists.
-- So a bad setting and a service that cannot answer are always told apart: a deployment that does not start because
-  its session store cannot answer started with valid system configuration, and PREETS-OPS-011 AC1 owns that failed
-  start, while invalid system configuration is SPEC-PIPE-001. Operators would notice this choice. It is kept free to
-  change, not promised, because PREETS-OPS-010 AC3 already promises what operators rely on, naming which setting or
-  which service failed, and keeping the two apart is one way the system keeps that promise.
+- So a bad setting and a service that cannot answer are always told apart: a container that does not start because its
+  session store cannot answer started with valid system configuration, and PREETS-OPS-011 AC1 owns that failed start,
+  while invalid system configuration is SPEC-PIPE-001. Operators would notice this choice. It is kept free to change,
+  not promised, because PREETS-OPS-010 AC3 already promises what operators rely on, naming which setting or which
+  service failed, and keeping the two apart is one way the system keeps that promise.
 - A configuration directory that is missing at startup is the same case, as
   [what valid system configuration gives](#what-valid-system-configuration-gives) says.
 
@@ -409,8 +410,8 @@ SPEC-CONFIG-001 follows from these properties:
 
 SPEC-CONFIG-002 follows from these properties:
 
-- The cache lifetime given is the one the system configuration sets, or the default cache lifetime, 30 minutes, when
-  it sets none. Setting 30 minutes and setting none give the same cache lifetime.
+- The cache lifetime given is the one the system configuration sets, or the default cache lifetime, 30 minutes as
+  PREETS-TENANT-004 sets it, when it sets none. Setting 30 minutes and setting none give the same cache lifetime.
 - Every cached configuration lasts the cache lifetime given, counted as
   [tenant resolution's rules](../tenant_resolution/rules.md#taking-tenant-configuration) count it.
 
@@ -477,8 +478,7 @@ the sign-in transaction lifetime is given like this:
 
 ### Behaves the same
 
-SPEC-CONFIG-001: an unused setting changes nothing a later stage does. These requests end the same whether or not the
-unused setting is set.
+SPEC-CONFIG-001: each pair of rows differs only in an unused setting, and its requests end the same.
 
 | Resolution mode | Settings                                                 | Request host             | Outcome                             |
 | --------------- | -------------------------------------------------------- | ------------------------ | ----------------------------------- |
@@ -496,10 +496,10 @@ SPEC-CONFIG-006 and SPEC-CONFIG-010 follow from these properties:
 - The settings that make system configuration invalid are each required setting that is not set and each used setting
   that is invalid. A valid or unused setting is never named, whatever its value, so an operator is never sent to change
   a setting that needs no change.
-- It names them all at once, not the first one found, so an operator fixes every setting in one change rather than one
-  setting for each failed start, and the names never depend on the order the settings are checked in. An operator would
-  notice this choice. It is kept free to change, not promised beyond what PREETS-OPS-010 asks, because a later setting
-  may only be checked once another is valid.
+- It names them all at once, not the first one found, so once the resolution mode is known an operator fixes every
+  setting in one change rather than one setting for each failed start, and the names never depend on the order the
+  settings are checked in. An operator would notice this choice. It is kept free to change, not promised beyond what
+  PREETS-OPS-010 asks, because a later setting may only be checked once another is valid.
 - It names settings, as PREETS-OPS-010 asks of a failed start, and never gives any setting's value, valid or invalid,
   credential setting or not. An invalid value can hold a credential where no credential setting is, such as a session
   store address with a password in it, so leaving every value out is what keeps a credential out of that output, as
@@ -521,8 +521,8 @@ base hostname nor the static alias is ever named (SPEC-CONFIG-006).
 -- SPEC-CONFIG-006
 check namesExactlyTheOffendingSettings {
   all c: SystemConfiguration | named[c] =
-    { s: Setting | some st: Stage | s in stageRequires[c, st] and c.state[s] = Unset }
-    + { s: Setting | some st: Stage | s in stageUses[c, st] and c.state[s] = Invalid }
+    { s: Setting | some st: Stage | s in stageRequires[c, st] and c.state[s] = SettingUnset }
+    + { s: Setting | some st: Stage | s in stageUses[c, st] and c.state[s] = SettingInvalid }
   all c, d: SystemConfiguration | differOnlyInUnused[c, d] implies named[c] = named[d]
   all c: SystemConfiguration | no c.mode implies no named[c] & (BaseHostname + StaticAlias)
 } for 3
@@ -540,7 +540,8 @@ Each example sets a valid session store address and otherwise only what its row 
 | `subdomain`     | none                    | Base hostname `example..test`                                                                     | Resolution mode, configuration directory                    | No known mode uses the base hostname   |
 | Static          | empty                   | Static alias `springfield`                                                                        | Configuration directory                                     | An empty directory is named as invalid |
 
-SPEC-CONFIG-010: what is named carries no value. Each example is otherwise valid.
+SPEC-CONFIG-010: each example shows what is named and the values that never appear beside it. Each example is otherwise
+valid.
 
 | Settings                                                             | Names                        | Never carries                    | Why                                         |
 | -------------------------------------------------------------------- | ---------------------------- | -------------------------------- | ------------------------------------------- |
@@ -558,7 +559,7 @@ system configuration with no known resolution mode show the facts are satisfiabl
 run validInHostMode { some c: SystemConfiguration | valid[c] and c.mode = HostMode } for 3
 run validInStaticMode { some c: SystemConfiguration | valid[c] and c.mode = StaticMode } for 3
 run namesSeveralSettings { some c: SystemConfiguration | #named[c] >= 3 } for 3
-run noKnownMode { some c: SystemConfiguration | c.state[Mode] = Invalid and some named[c] - Mode } for 3
+run noKnownMode { some c: SystemConfiguration | c.state[Mode] = SettingInvalid and some named[c] - Mode } for 3
 ```
 
 ## Limits
@@ -572,8 +573,8 @@ run noKnownMode { some c: SystemConfiguration | c.state[Mode] = Invalid and some
   derive from. So are the named examples for the checked claims.
 - **Assumed, not modeled:** a deployment keeps the system configuration it started with for its whole lifetime, so no
   two requests to one deployment see different system configuration.
-- **Not modeled:** that Start deployment fails, and the deployment takes no traffic, while the session store cannot
-  answer (PREETS-OPS-011 AC1).
+- **Not modeled:** that a container whose session store cannot answer when it starts fails that start and takes no
+  traffic from it (PREETS-OPS-011 AC1).
 - **Not system configuration here:** telemetry settings, its headers included. PREETS-OPS-010 counts a missing or
   malformed telemetry setting as telemetry failing to start, not as invalid system configuration, and no stage after
   Validate system configuration uses one.

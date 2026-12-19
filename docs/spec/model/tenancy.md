@@ -57,10 +57,11 @@ alias itself is chosen here.
 -- assumes SPEC-PIPE-001
 fact servingDeploymentIsValid { valid[Deployment.configuration] }
 
+-- kept by Validate system configuration's hand-over of what valid system configuration gives
 fact deploymentHasWhatConfigurationGives {
   Deployment.mode = Deployment.configuration.mode
   some Deployment.staticAlias iff
-    (StaticAlias in given[Deployment.configuration] and Deployment.configuration.state[StaticAlias] = Valid)
+    (StaticAlias in given[Deployment.configuration] and Deployment.configuration.state[StaticAlias] = SettingValid)
 }
 ```
 
