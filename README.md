@@ -543,8 +543,8 @@ status check. Merge groups skip `CI / Spec` the same way, comparing the merge gr
 its base branch. A merge group also skips it when the shared decision action
 ([`reuse-decide`](https://github.com/PathableAI-org/github-workflows/blob/v1.0.0/docs/reuse-decide.md)) finds a
 passing run of the same job with the same fingerprint of the spec inputs, recorded by
-`reuse-record` at the end of `CI / Spec`. Any failure to find or read that record runs `CI / Spec` in full. The `spec`
-filter in `changes` is the one declaration of the spec inputs. Merge groups
+`reuse-record` at the end of `CI / Spec`. A pull request still runs `CI / Spec` whenever its inputs changed, even
+when the decision line reads `skip | reused`. The `spec` filter in `changes` is the one declaration of the spec inputs. Merge groups
 run the full work of every other job. Pushes to `main` and `workflow_dispatch` always run the full
 work.
 
