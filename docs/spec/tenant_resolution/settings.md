@@ -144,3 +144,15 @@ SPEC-CONFIG-001: each pair of rows differs only in an unused setting, and its re
 | Host            | Base hostname `example.test`                             | `example.test`           | No alias selected: tenant not found |
 | Static          | Static alias `springfield`, base hostname `example.test` | `riverside.example.test` | `springfield` selected              |
 | Static          | Static alias `springfield`                               | `riverside.example.test` | `springfield` selected              |
+
+## Limits
+
+- **Rules, not models.** The value rules and named examples here are reviewed and not tool-checked, for tests of the
+  code to derive from. The [tenancy model](../model/tenancy.md#tenant-resolutions-settings) tells apart the two
+  resolution modes and the tenant aliases, and no other values.
+- **Literal forms not decided here:** how each value is written. The resolution mode's literals, their letter case and
+  whether surrounding whitespace is trimmed; the configuration directory's value rule beyond not being empty; the
+  syntax of a duration and its smallest unit; and an upper bound for the cache lifetime, within which PREETS-OPS-005
+  and PREETS-TENANT-004 promise an edit reaches every request. The named examples write durations in words, such as
+  "30 minutes", and say nothing of how a deployment writes them.
+- **Not covered:** each setting's external name, and whether a setting no contribution declares is refused.

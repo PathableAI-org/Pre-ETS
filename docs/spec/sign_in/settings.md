@@ -117,3 +117,11 @@ Whatever the other settings, the sign-in transaction lifetime is given like this
 | none                         | 10 minutes | The default sign-in transaction lifetime |
 | 10 minutes                   | 10 minutes | The same as setting none                 |
 | 2 minutes                    | 2 minutes  | The sign-in transaction lifetime set     |
+
+## Limits
+
+- **Rules, not models.** The value rules and named examples here are reviewed and not tool-checked, for tests of the
+  code to derive from. The model tells no two lifetimes apart.
+- **Literal forms not decided here:** the syntax of a duration and its smallest unit. The named examples write durations
+  in words, such as "10 minutes", and say nothing of how a deployment writes them.
+- **Not covered:** the setting's external name.

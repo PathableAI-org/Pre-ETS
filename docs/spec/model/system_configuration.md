@@ -77,7 +77,10 @@ SPEC-CONFIG-004 uses these definitions and follows from these properties:
   invalid. Whether a setting no contribution declares is refused is not decided here.
 - Each feature lists the stages that use its settings, and the settings' rules, in its own contribution.
 - Whether a setting is required or used depends only on the values given for the settings it depends on, and a setting
-  depends only on settings of its own feature.
+  depends only on settings of its own feature (SPEC-CONFIG-013). So each feature's settings can be read, and changed,
+  without another feature's: changing a session store setting never makes a tenant resolution setting needed. An
+  operator would notice this choice. It is kept free to change, so that a later rule may make one feature's setting
+  needed because of another's.
 - A setting that depends on another is neither required nor used while that setting gives no value, because it is
   unset with no default or invalid. So it is never named then: the operator fixes the setting that is named, and the
   setting that depends on it is judged once that one gives a value. A stage that cannot tell which rule applies cannot
@@ -273,8 +276,8 @@ run dependentWaits {
 
 - **Alloy checks are exhaustive within scope 3, and 2 system configurations.** SPEC-CONFIG-006 is checked here for any
   three settings that keep to the producer, one of them depending on another, and no check compares more than two
-  configurations. The [pipeline](../pipeline.md#settings-each-stage-requires-and-uses) checks SPEC-CONFIG-001, 003, 004
-  and 006 over every contribution's settings, and the [tenancy model](tenancy.md) SPEC-CONFIG-011. A setting's value is
+  configurations. The [pipeline](../pipeline.md#settings-each-stage-requires-and-uses) checks SPEC-CONFIG-001, 003, 004,
+  006 and 013 over every contribution's settings, and the [tenancy model](tenancy.md) SPEC-CONFIG-011. A setting's value is
   an atom; its contribution's value rules decide whether it is valid.
 - **Rules, not models.** SPEC-CONFIG-002, 005, 007, 008, 009, 010 and 012 are about a setting's value or what is shown,
   so they are properties and named examples in each contribution and the pipeline, reviewed and not tool-checked, for

@@ -275,6 +275,22 @@ this check.
 check contributionsKeepToTheProducer { keepsToTheProducer } for 2
 ```
 
+SPEC-CONFIG-013: every setting depends only on settings its own feature owns, and is required or used according to
+their values alone. Only this file opens every contribution, so only here can a setting that one feature reads from
+another be seen. A base hostname required because of the session store password fails this check, whether or not its
+contribution lists the password among the settings it depends on.
+
+```alloy
+-- SPEC-CONFIG-013
+check settingsFollowOnlyTheirOwnFeature {
+  all s: Setting | s.dependsOn.owner in s.owner
+  followsWhatItDependsOn
+} for 2
+
+-- SPEC-CONFIG-013
+run aSettingDependsOnAnother { some s: Setting | some s.dependsOn and some s.owner } for 2
+```
+
 Valid system configuration leaves no stage without a setting it requires or with an invalid setting it uses, and gives
 every stage each setting it uses.
 

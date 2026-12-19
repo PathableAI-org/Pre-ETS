@@ -132,5 +132,6 @@ otherwise valid.
 
 - **Rules, not models.** The value rules and named examples here are reviewed and not tool-checked, for tests of the
   code to derive from. The model tells no two addresses or passwords apart.
-- **Not covered:** how the session store's records are kept apart from other data in it; the session store address's
-  scheme and the store's other options.
+- **Literal forms not decided here:** how the address is written around its host and port: a scheme, TLS, and a
+  database index or the store's other options.
+- **Not covered:** how the session store's records are kept apart from other data in it; each setting's external name.
