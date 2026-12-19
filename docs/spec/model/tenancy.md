@@ -65,11 +65,11 @@ fact deploymentHasWhatConfigurationGives {
 }
 ```
 
-So a serving deployment in static mode always has its static alias (SPEC-TENANT-020), which selecting a tenant alias in
+So a serving deployment in static mode always has its static alias (SPEC-CONFIG-011), which selecting a tenant alias in
 static mode needs.
 
 ```alloy
--- SPEC-TENANT-020
+-- SPEC-CONFIG-011
 check staticDeploymentHasStaticAlias { Deployment.mode = StaticMode implies one Deployment.staticAlias } for 3
 ```
 

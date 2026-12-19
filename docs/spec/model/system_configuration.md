@@ -12,7 +12,7 @@ Validate system configuration stage applies them. Each setting in the table unde
 not list.
 
 Which settings each resolution mode requires and uses, what valid system configuration gives and what invalid system
-configuration names are also an Alloy model, which checks SPEC-TENANT-020, SPEC-CONFIG-001, 003, 004 and 006. The
+configuration names are also an Alloy model, which checks SPEC-CONFIG-001, 003, 004, 006 and 011. The
 rules about a setting's value, such as a lifetime's bound or the session store address's form, are properties in plain
 words and tables of named examples, reviewed and not tool-checked, for tests of the code to derive from. Each claim's
 sentence is in the [claim map](../README.md#system-configuration-claims).
@@ -62,7 +62,7 @@ SPEC-CONFIG-004 uses these definitions and follows from these properties:
   below that no stage uses in this system configuration is unused; SPEC-CONFIG-003 keeps such a setting of tenant
   resolution from making system configuration invalid. Whether a setting the table does not list is refused is not
   decided here.
-- SPEC-TENANT-020 is tenant resolution's case of SPEC-CONFIG-004.
+- SPEC-CONFIG-011 is what SPEC-CONFIG-004 means for Select tenant, tenant resolution's stage.
 - The Sign-in handler, not a stage, writes the transaction with its lifetime; Consume sign-in transaction uses the same
   sign-in transaction lifetime, so the setting is used whichever of them reads it first.
 - Every stage that reads or writes the session store requires the session store address, in every resolution mode, so
@@ -96,45 +96,9 @@ SPEC-CONFIG-004 uses these definitions and follows from these properties:
 
 ### The stage table in the model
 
-The table above, as the model's stage table. Select tenant reads the resolution mode in every system configuration,
-whether or not the mode is known, to apply its mode's rule.
-
-```alloy
-abstract sig Stage {}
-one sig SelectTenant, TakeTenantConfiguration, AdmitSession, MatchSignInTransaction, ConsumeSignInTransaction,
-  EstablishSession extends Stage {}
-
-fun stageRequires[c: SystemConfiguration, st: Stage]: set Setting {
-  st = SelectTenant => Mode + (c.mode = HostMode => BaseHostname else none)
-                         + (c.mode = StaticMode => StaticAlias else none)
-  else st = TakeTenantConfiguration => ConfigurationDirectory
-  else SessionStoreAddress
-}
-
-fun stageUses[c: SystemConfiguration, st: Stage]: set Setting {
-  stageRequires[c, st]
-    + (st = TakeTenantConfiguration => CacheLifetime else none)
-    + (st in AdmitSession + MatchSignInTransaction + ConsumeSignInTransaction + EstablishSession
-         => SessionStorePassword else none)
-    + (st = ConsumeSignInTransaction => SignInTransactionLifetime else none)
-}
-
-fun usedByAStage[c: SystemConfiguration]: set Setting { { s: Setting | some st: Stage | s in stageUses[c, st] } }
-```
-
-The rules under [valid system configuration](#valid-system-configuration) are written per setting, not per stage.
-SPEC-CONFIG-004 checks that the two agree: valid system configuration leaves no stage without a setting it requires,
-or with an invalid setting it uses.
-
-```alloy
--- SPEC-CONFIG-004
-check everyStageGetsItsSettings {
-  all c: SystemConfiguration, st: Stage | valid[c] implies {
-    all s: stageRequires[c, st] | c.state[s] != SettingUnset
-    all s: stageUses[c, st] | c.state[s] != SettingInvalid
-  }
-} for 3
-```
+The [pipeline](../pipeline.md#settings-each-stage-requires-and-uses) holds this table on its own stages, and checks it
+against the rules per setting under [valid system configuration](#valid-system-configuration): SPEC-CONFIG-004, and the
+parts of SPEC-CONFIG-001, 003 and 006 that read which stage uses which setting.
 
 ### Named examples
 
@@ -155,7 +119,7 @@ Each example sets a valid configuration directory and session store address, and
 
 ### Properties
 
-SPEC-TENANT-020 and SPEC-CONFIG-003 use these definitions and properties:
+SPEC-CONFIG-011 and SPEC-CONFIG-003 use these definitions and properties:
 
 - A base hostname is a hostname, as the glossary defines it. One label is enough: `localhost` is a valid base
   hostname, as local development's `springfield.localhost` needs. Letter case doesn't matter, because selecting a tenant
@@ -202,31 +166,26 @@ pred valid[c: SystemConfiguration] { no named[c] }
 ```
 
 Each mode's rule has what it needs in valid system configuration: host mode a valid base hostname, static mode a valid
-static alias (SPEC-TENANT-020).
+static alias (SPEC-CONFIG-011).
 
 ```alloy
--- SPEC-TENANT-020
+-- SPEC-CONFIG-011
 check everyModeHasItsSettings {
   all c: SystemConfiguration | valid[c] implies {
     some c.mode
     c.mode = HostMode implies c.state[BaseHostname] = SettingValid
     c.mode = StaticMode implies c.state[StaticAlias] = SettingValid
   }
-} for 3
+} for 2
 ```
 
-Two system configurations that differ only in settings no stage uses are both valid or both invalid (SPEC-CONFIG-003).
+A valid unused setting is harmless, and so is an invalid one: valid host mode with an invalid static alias shows the
+outcome SPEC-CONFIG-003 exists for. The pipeline checks the claim itself against its stage table.
 
 ```alloy
-pred differOnlyInUnused[c, d: SystemConfiguration] {
-  c.mode = d.mode
-  all s: usedByAStage[c] | c.state[s] = d.state[s]
-}
-
--- SPEC-CONFIG-003
-check unusedSettingNeverMakesInvalid {
-  all c, d: SystemConfiguration | differOnlyInUnused[c, d] implies (valid[c] iff valid[d])
-} for 3
+run invalidUnusedSettingIsHarmless {
+  some c: SystemConfiguration | valid[c] and c.mode = HostMode and c.state[StaticAlias] = SettingInvalid
+} for 2
 ```
 
 ### Named examples
@@ -258,7 +217,7 @@ Each example also sets a valid session store address.
 
 ### Properties
 
-SPEC-TENANT-027 follows from these properties:
+SPEC-CONFIG-012 follows from these properties:
 
 - The cache lifetime is optional in every resolution mode.
 - A cache lifetime that is set must be a positive duration: zero would cache nothing, and a negative or unreadable one
@@ -435,19 +394,9 @@ fun given[c: SystemConfiguration]: set Setting {
 }
 ```
 
-Valid system configuration gives only settings a stage uses, so two that differ only in unused settings give the same
-settings in the same states, and no stage can behave differently for them (SPEC-CONFIG-001).
-
-```alloy
--- SPEC-CONFIG-001
-check unusedSettingIsNeverGiven {
-  all c: SystemConfiguration | valid[c] implies given[c] in usedByAStage[c]
-  all c, d: SystemConfiguration | valid[c] and valid[d] and differOnlyInUnused[c, d] implies {
-    given[c] = given[d]
-    all s: given[c] | c.state[s] = d.state[s]
-  }
-} for 3
-```
+Valid system configuration gives exactly the settings a stage uses, which the pipeline checks against its stage table
+(SPEC-CONFIG-001). That no stage then behaves differently for two configurations that differ only in an unused setting
+rests on a stage acting only on what it is given, which Limits lists as assumed.
 
 ### Named examples
 
@@ -513,19 +462,26 @@ SPEC-CONFIG-006 and SPEC-CONFIG-010 follow from these properties:
 
 ### What invalid system configuration names, in the model
 
-What is named is exactly each setting a stage requires that is unset and each setting a stage uses that is invalid,
-read from the stage table, so it never depends on a setting no stage uses. With no known resolution mode, neither the
-base hostname nor the static alias is ever named (SPEC-CONFIG-006).
+Naming exactly the settings that make system configuration invalid means two things an operator relies on, once the
+resolution mode is known. Fixing every named setting, and nothing else, makes it valid; and leaving a named setting as
+it is keeps it invalid, whatever else changes. The pipeline also checks that what is named is read from its stage
+table (SPEC-CONFIG-006).
 
 ```alloy
 -- SPEC-CONFIG-006
-check namesExactlyTheOffendingSettings {
-  all c: SystemConfiguration | named[c] =
-    { s: Setting | some st: Stage | s in stageRequires[c, st] and c.state[s] = SettingUnset }
-    + { s: Setting | some st: Stage | s in stageUses[c, st] and c.state[s] = SettingInvalid }
-  all c, d: SystemConfiguration | differOnlyInUnused[c, d] implies named[c] = named[d]
-  all c: SystemConfiguration | no c.mode implies no named[c] & (BaseHostname + StaticAlias)
-} for 3
+check fixingNamedSettingsIsEnough {
+  all c, d: SystemConfiguration |
+    (some c.mode and d.mode = c.mode
+      and (all s: named[c] | d.state[s] = SettingValid)
+      and (all s: Setting - named[c] | d.state[s] = c.state[s]))
+    implies valid[d]
+} for 2
+
+-- SPEC-CONFIG-006
+check unnamedSettingsNeverFixIt {
+  all c, d: SystemConfiguration |
+    (d.mode = c.mode and (all s: named[c] | d.state[s] = c.state[s])) implies named[c] in named[d]
+} for 2
 ```
 
 ### Named examples
@@ -556,21 +512,23 @@ Valid system configuration in each mode, invalid system configuration that names
 system configuration with no known resolution mode show the facts are satisfiable and each outcome is reachable.
 
 ```alloy
-run validInHostMode { some c: SystemConfiguration | valid[c] and c.mode = HostMode } for 3
-run validInStaticMode { some c: SystemConfiguration | valid[c] and c.mode = StaticMode } for 3
-run namesSeveralSettings { some c: SystemConfiguration | #named[c] >= 3 } for 3
-run noKnownMode { some c: SystemConfiguration | c.state[Mode] = SettingInvalid and some named[c] - Mode } for 3
+run validInHostMode { some c: SystemConfiguration | valid[c] and c.mode = HostMode } for 2
+run validInStaticMode { some c: SystemConfiguration | valid[c] and c.mode = StaticMode } for 2
+run namesSeveralSettings { some c: SystemConfiguration | #named[c] >= 3 } for 2
+run noKnownMode { some c: SystemConfiguration | c.state[Mode] = SettingInvalid and some named[c] - Mode } for 2
 ```
 
 ## Limits
 
-- **Alloy checks are exhaustive within scope 3.** SPEC-TENANT-020, SPEC-CONFIG-001, 003, 004 and 006 are checked over
-  every system configuration up to three at once: every setting's state is a one-atom signature, so three configurations
-  hold every pair a check compares and one more. A setting's value is not modeled; the model takes each setting's state
-  as given.
-- **Rules, not models.** SPEC-TENANT-027 and SPEC-CONFIG-002, 005, 007, 008, 009 and 010 are about a setting's value or
-  what is shown, so they are properties and named examples, reviewed and not tool-checked, for tests of the code to
-  derive from. So are the named examples for the checked claims.
+- **Alloy checks are exhaustive within scope 2.** SPEC-CONFIG-001, 003, 004, 006 and 011 are checked here and in the
+  [pipeline](../pipeline.md#settings-each-stage-requires-and-uses) over every pair of system configurations: every
+  setting's state is a one-atom signature, and no check compares more than two configurations. A setting's value is not
+  modeled; the model takes each setting's state as given.
+- **Rules, not models.** SPEC-CONFIG-002, 005, 007, 008, 009, 010 and 012 are about a setting's value or what is shown,
+  so they are properties and named examples, reviewed and not tool-checked, for tests of the code to derive from. So
+  are the named examples for the checked claims.
+- **Assumed, not modeled:** a stage acts only on what valid system configuration gives it, so a setting it is not given
+  never changes what it does (SPEC-CONFIG-001).
 - **Assumed, not modeled:** a deployment keeps the system configuration it started with for its whole lifetime, so no
   two requests to one deployment see different system configuration.
 - **Not modeled:** that a container whose session store cannot answer when it starts fails that start and takes no

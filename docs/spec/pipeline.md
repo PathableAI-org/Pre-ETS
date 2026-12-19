@@ -78,12 +78,14 @@ session, so a new handler added without a designation fails the check below unti
 [session_admission/rules.md](session_admission/rules.md) names the resources each public handler stands for.
 
 ```alloy
+open model/system_configuration as config
+
 abstract sig Evidence {}
 one sig SystemConfiguration, ValidSystemConfiguration, StartedDeployment, RawRequest, SelectedAlias, ResolvedTenant,
   AdmittedSession, MatchedTransaction, ConsumedTransaction, FreshAuthentication, EstablishedSession extends Evidence {}
 
 abstract sig Stage { needs: one Evidence, gives: one Evidence }
-one sig ValidateSystemConfiguration extends Stage {} { needs = SystemConfiguration and gives = ValidSystemConfiguration }
+one sig ValidateSystemConfiguration extends Stage {} { needs = this/SystemConfiguration and gives = ValidSystemConfiguration }
 one sig StartDeployment extends Stage {} { needs = ValidSystemConfiguration and gives = StartedDeployment }
 one sig ReceiveRequest extends Stage {} { needs = StartedDeployment and gives = RawRequest }
 one sig SelectTenant extends Stage {} { needs = RawRequest and gives = SelectedAlias }
@@ -141,7 +143,7 @@ what it still reaches from system configuration is reachable without validating 
 ```alloy
 -- SPEC-PIPE-001
 assert servedOnlyAfterStart {
-  all h: Handler | h.accepts not in SystemConfiguration.^(flow - (Evidence -> ValidSystemConfiguration))
+  all h: Handler | h.accepts not in this/SystemConfiguration.^(flow - (Evidence -> ValidSystemConfiguration))
 }
 -- SPEC-PIPE-001
 check servedOnlyAfterStart
@@ -218,6 +220,97 @@ assert consumedOnlyAfterMatch {
 check consumedOnlyAfterMatch
 ```
 
+## Settings each stage requires and uses
+
+Each stage after Validate system configuration requires some settings of the
+[system configuration](model/system_configuration.md#every-setting-a-stage-uses) and uses others, as that file's stage
+table says. Here the table hangs off the pipeline's own stages. Select tenant reads the resolution mode in every system
+configuration, whether or not the mode is known, to apply its mode's rule. The stages that read or write the session
+store require its address and use its password; Take tenant configuration also uses the cache lifetime, and Consume
+sign-in transaction the sign-in transaction lifetime. The other stages use no setting. The configuration model states
+its rules per setting, not per stage, so the checks below compare two encodings of one design, and a wrong row in
+either breaks them.
+
+```alloy
+fun stageRequires[c: config/SystemConfiguration, st: Stage]: set Setting {
+  (st = SelectTenant => Mode + (c.mode = HostMode => BaseHostname else none)
+                          + (c.mode = StaticMode => StaticAlias else none) else none)
+    + (st = TakeTenantConfiguration => ConfigurationDirectory else none)
+    + (st in sessionStoreStages => SessionStoreAddress else none)
+}
+
+fun stageUses[c: config/SystemConfiguration, st: Stage]: set Setting {
+  stageRequires[c, st]
+    + (st = TakeTenantConfiguration => CacheLifetime else none)
+    + (st in sessionStoreStages => SessionStorePassword else none)
+    + (st = ConsumeSignInTransaction => SignInTransactionLifetime else none)
+}
+
+fun sessionStoreStages: set Stage {
+  AdmitSession + MatchSignInTransaction + ConsumeSignInTransaction + EstablishSession
+}
+
+fun usedByAStage[c: config/SystemConfiguration]: set Setting {
+  { s: Setting | some st: Stage | s in stageUses[c, st] }
+}
+
+pred differOnlyInUnused[c, d: config/SystemConfiguration] {
+  c.mode = d.mode
+  all s: usedByAStage[c] | c.state[s] = d.state[s]
+}
+```
+
+Valid system configuration leaves no stage without a setting it requires or with an invalid setting it uses, and gives
+every stage each setting it uses.
+
+```alloy
+-- SPEC-CONFIG-004
+check everyStageGetsItsSettings {
+  all c: config/SystemConfiguration, st: Stage | valid[c] implies {
+    all s: stageRequires[c, st] | c.state[s] != SettingUnset
+    all s: stageUses[c, st] | c.state[s] != SettingInvalid
+    stageUses[c, st] in given[c]
+  }
+} for 2
+```
+
+Two system configurations that differ only in settings no stage uses are both valid or both invalid, and name the same
+settings. What is named is read from this table: each setting a stage requires that is unset, and each setting a stage
+uses that is invalid.
+
+```alloy
+-- SPEC-CONFIG-003
+check unusedSettingNeverMakesInvalid {
+  all c, d: config/SystemConfiguration | differOnlyInUnused[c, d] implies (valid[c] iff valid[d])
+} for 2
+
+-- SPEC-CONFIG-006
+check namesReadFromTheStageTable {
+  all c: config/SystemConfiguration | named[c] =
+    { s: Setting | some st: Stage | s in stageRequires[c, st] and c.state[s] = SettingUnset }
+    + { s: Setting | some st: Stage | s in stageUses[c, st] and c.state[s] = SettingInvalid }
+  all c, d: config/SystemConfiguration | differOnlyInUnused[c, d] implies named[c] = named[d]
+} for 2
+```
+
+Valid system configuration gives exactly the settings some stage uses, so no stage is given a setting it does not use.
+
+```alloy
+-- SPEC-CONFIG-001
+check unusedSettingIsNeverGiven {
+  all c: config/SystemConfiguration | valid[c] implies given[c] = usedByAStage[c]
+} for 2
+```
+
+Two different system configurations that differ only in an unused setting exist, so the checks that assume it are not
+vacuous.
+
+```alloy
+run twoConfigurationsDifferOnlyInUnused {
+  some disj c, d: config/SystemConfiguration | differOnlyInUnused[c, d] and c.state != d.state and valid[c]
+} for 2
+```
+
 ## Witnesses
 
 Every handler accepts evidence some path from system configuration produces, so the claims are not true of a pipeline
@@ -225,5 +318,5 @@ that serves nothing.
 
 ```alloy
 -- SPEC-TENANT-007, SPEC-PIPE-001, SPEC-PIPE-002, SPEC-TENANT-010, SPEC-SESSION-001, SPEC-SESSION-002, SPEC-SESSION-021, SPEC-SESSION-040
-run everyHandlerReachable { all h: Handler | h.accepts in SystemConfiguration.^flow }
+run everyHandlerReachable { all h: Handler | h.accepts in this/SystemConfiguration.^flow }
 ```
