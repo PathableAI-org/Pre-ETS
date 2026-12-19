@@ -103,8 +103,7 @@ What Pre-ETS adds to the shared issue rules of `to-epic`, `to-tickets`, `to-mile
 - A "spec issue" is the plugin's epic, the GitHub issue `to-epic` writes from its epic template; a "formal spec" is a literate Alloy or Quint spec under `docs/spec/`,
   see [Specs](#specs).
 - The requirement area tokens (`TENANT`, `SESSION`, `SECURITY`, `HIPAA`, `INFRA`, `ONSITE`, and any other token
-  already allocated) and the wording of accepted requirements under `docs/requirements/`, including the shared scope,
-  limits and verification context still held in `docs/requirements/context/`. Read the [requirements guide](../docs/requirements/README.md) for how they
+  already allocated) and the wording of accepted requirements under `docs/requirements/`. Read the [requirements guide](../docs/requirements/README.md) for how they
   are organized.
 - The wording of accepted operations expectations under `docs/operations/`, as [Operations](#operations) organizes
   them.

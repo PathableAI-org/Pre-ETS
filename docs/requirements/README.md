@@ -15,7 +15,8 @@ Evidence relationships and execution results may eventually yield derived verifi
 manual requirement-file updates. No such tooling is introduced here.
 
 Retire a requirement by moving it to `deprecated/`, preserving its ID and historical content. Record the
-reason and replacement requirement IDs when applicable; replacements should link back to the retired ID.
+reason and replacement requirement IDs when applicable. A replacement does not link back to the retired ID: this
+guide departs there from the `formal-specs` plugin's `requirement-writing` lifecycle, and wins for this repository.
 Exclude deprecated files from ordinary active discovery, but include them for history, ID uniqueness,
 supersession, and dependency review. Never reuse an ID. Agents may propose deprecation; only humans may
 explicitly authorize permanent deletion of requirement files.
@@ -53,7 +54,7 @@ revised, or retired independently. Multiple acceptance criteria, evidence types,
 boundaries alone do not justify splitting. A distinct obligation receives a new ID.
 
 Optional frontmatter `dependencies` lists requirement IDs that are hard prerequisites, including across
-domains. Related behavior, replacement links, and unresolved product questions are not automatically hard
+domains. Related behavior and unresolved product questions are not automatically hard
 dependencies. Check missing prerequisites, cycles, and dependencies on deprecated requirements. Cross-domain
 implications and potential duplication require review, not automatic splitting or relocation.
 
@@ -85,8 +86,6 @@ Beyond those, a requirement may add only these optional sections, each when a pe
 - **Owner / responsible boundary:** the role or boundary responsible for the contract.
 - **Design constraints:** a design choice a person explicitly approved, saying so. Preserve approved design choices;
   do not infer constraints from incidental code.
-- **Replaces:** a link to the retired requirement this one replaces, as [Authority and history](#authority-and-history)
-  says replacements link back.
 
 A requirement has no Delivery references or Implementation dependencies section: epics and child issues own their
 links to requirements, and sequencing belongs to the `pathable-engineering` plugin's planning flows. It has no
@@ -201,16 +200,7 @@ existing evidence, and other domains before editing an existing requirement. Gro
 a PR; do not bundle unrelated changes just because they share a domain. Missing implementation or evidence is a legitimate gap, not a defect in
 a clear contract.
 
-## Transition and scope
-
-Existing contracts have been migrated to ID-named files. Shared context files are no longer part of the requirement
-format: a requirement states its whole contract itself and links no context file. The files still in `context/` are
-not requirements; they await being folded into the requirements that rely on them. Exclude them alongside templates
-and governance documents from active-contract discovery. An active requirement that still has a Related
-requirements or Shared context section keeps it until the issue for its area moves what it holds into the
-requirement; a review allows for it as part of this transition.
-New operational observability obligations were deliberately excluded from this migration by maintainer direction. The Observability sections it kept have since been removed, and the operator obligations
-they held moved into operations expectations, as [Operator needs](#operator-needs) describes.
+## Review scope
 
 Assess structure, IDs, dependencies, and organization through human review assisted by agents. Do not introduce
 structural CI validators, lint scripts, schemas, indexes, RTMs, evidence adapters, result aggregation, verification
