@@ -131,17 +131,19 @@ assert tenantIndependentSkipsResolution {
 check tenantIndependentSkipsResolution
 ```
 
-SPEC-PIPE-001: the first line says every handler accepts a started deployment or something only it leads to, so no
-handler serves a request before the deployment started, such as one accepting valid system configuration. In the second,
-`flow - (Evidence -> ValidSystemConfiguration)` removes every step into valid system configuration, so what it still
-reaches from system configuration is reachable without validating it, and no handler may accept any of it. The flow joins the startup stages in [startup.md](startup.md) and the request stages here, so a handler that
-accepted something reachable without valid system configuration fails the check. [startup.md](startup.md) holds the
-check that a started deployment itself is not among it.
+SPEC-PIPE-001: `flow - (Evidence -> StartedDeployment)` removes every step into a started deployment, so what it still
+reaches from system configuration, system configuration included, is reachable without starting the deployment, and the
+first line says no handler accepts any of it. A handler that accepts valid system configuration, or a stage that gives a
+raw request straight from valid system configuration, fails it. In the second line, `flow - (Evidence ->
+ValidSystemConfiguration)` removes every step into valid system configuration, so what it still reaches from system
+configuration is reachable without validating it, and no handler may accept any of it. The flow joins the startup
+stages in [startup.md](startup.md) and the request stages here. [startup.md](startup.md) holds the check that a started
+deployment itself is not reachable without valid system configuration.
 
 ```alloy
 -- SPEC-PIPE-001
 assert servedOnlyAfterValidation {
-  all h: Handler | h.accepts in StartedDeployment.*flow
+  all h: Handler | h.accepts not in SystemConfiguration.*(flow - (Evidence -> StartedDeployment))
   all h: Handler | h.accepts not in SystemConfiguration.^(flow - (Evidence -> ValidSystemConfiguration))
 }
 -- SPEC-PIPE-001

@@ -162,7 +162,7 @@ claim for the setting it bridges: SPEC-CONFIG-011 for the resolution mode, whose
 [tenancy model](../model/tenancy.md), SPEC-CONFIG-002 for the cache lifetime and SPEC-CONFIG-005 for the sign-in
 transaction lifetime, whose claims this is the given half of, and SPEC-CONFIG-004 for every other consumer need.
 
-The bridges citing SPEC-CONFIG-004 conclude a given value, which [Limits](#limits) says how SPEC-CONFIG-004 holds.
+The bridges citing SPEC-CONFIG-004 conclude a given value; [Limits](#limits) says how that follows from SPEC-CONFIG-004.
 
 Valid system configuration is the hand-over from Validate system configuration to Select tenant, and tenancy's need
 `hasModeRule` is what Select tenant takes from it: a known resolution mode and the setting that mode's rule applies.
