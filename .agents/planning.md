@@ -214,7 +214,14 @@ of these rules; the [spec README](../docs/spec/README.md) and [spec AGENTS.md](.
 - **System claims:** `SPEC-SYS` is the area for claims that span features, held in `docs/spec/system.md`, which opens
   every feature's decision tables.
 - **Check command:** `pnpm --filter @pathableai/pre-ets-spec check`, which needs JDK 21 or later (Alloy needs 17,
-  `quint verify` needs 21); spelling: `pnpm spell:spec`.
+  `quint verify` needs 21); spelling: `pnpm spell:spec`. The check skips a tangled Quint model as one unit
+  when a pass marker exists for its key in `${XDG_CACHE_HOME:-~/.cache}/pre-ets-spec/passes`, and writes the marker
+  only when every step for the model passed. The key is a SHA-256 over the model's bytes and those of the tangled
+  files it imports, the Quint version, the Java major version and the exact commands the check runs for it.
+  `--force` ignores markers. Spec folder names, given with or without `--force` and in any order, restrict the Quint
+  models (everything is still tangled, and Alloy always runs in full). It prints a skip line per skipped model and a
+  final count of Quint models run and skipped. How `CI / Spec` keeps the markers is in the
+  [README's continuous integration section](../README.md#continuous-integration).
 - **Tools:** Alloy 6.2.0, fetched on first use into `${XDG_CACHE_HOME:-~/.cache}/pre-ets-spec` and checked against a
   pinned SHA-256; Quint 0.35.0, an exact dev dependency of `@pathableai/pre-ets-spec`, which downloads TLC and
   Apalache to `~/.quint` on first use. Run Quint as `pnpm --filter @pathableai/pre-ets-spec exec quint <command>`,

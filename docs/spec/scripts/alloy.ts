@@ -9,12 +9,11 @@ const sha256 = "6b8c1cb5bc93bedfc7c61435c4e1ab6e688a242dc702a394628d9a9801edb78d
 const url =
   `https://github.com/AlloyTools/org.alloytools.alloy/releases/download/v${alloyVersion}/org.alloytools.alloy.dist.jar`
 
-/** Where the jar is cached; CI caches this path. */
-const alloyJar = join(
-  process.env.XDG_CACHE_HOME ?? join(homedir(), ".cache"),
-  "pre-ets-spec",
-  `alloy-${alloyVersion}.jar`
-)
+/** The folder for everything the check caches: the Alloy jar and the Quint pass markers. */
+export const specCache = join(process.env.XDG_CACHE_HOME ?? join(homedir(), ".cache"), "pre-ets-spec")
+
+/** Where the jar is cached; CI caches this folder except the pass markers. */
+const alloyJar = join(specCache, `alloy-${alloyVersion}.jar`)
 
 const digest = (path: string): string => createHash("sha256").update(readFileSync(path)).digest("hex")
 

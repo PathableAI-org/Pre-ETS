@@ -328,12 +328,32 @@ jobs:
       - name: Cache the Alloy jar
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ~/.cache/pre-ets-spec
+          path: |
+            ~/.cache/pre-ets-spec
+            !~/.cache/pre-ets-spec/passes
           key: alloy-${{ hashFiles('docs/spec/scripts/alloy.ts') }}
+      # Markers of Quint models that passed on an earlier run; the check skips a model whose key has one.
+      - name: Restore the Quint pass markers
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/pre-ets-spec/passes
+          key: spec-passes-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: spec-passes-
       - name: Check spelling
         run: pnpm spell:spec
+      # Pushes and manual runs ignore the markers and check every model.
       - name: Check the specifications
-        run: pnpm --filter @pathableai/pre-ets-spec check
+        id: spec-check
+        env:
+          FORCE: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
+        run: pnpm --filter @pathableai/pre-ets-spec check $([ "$FORCE" = true ] && echo --force)
+      # Save the markers even when another model failed.
+      - name: Save the Quint pass markers
+        if: always() && steps.spec-check.outcome != 'skipped'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/pre-ets-spec/passes
+          key: spec-passes-${{ github.run_id }}-${{ github.run_attempt }}
       # A later run reads this record to reuse the pass instead of repeating the check.
       - name: Record the passing result
         if: needs.changes.outputs.spec-fingerprint != ''
