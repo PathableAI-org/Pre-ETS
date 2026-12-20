@@ -23,8 +23,9 @@ telemetry has started, leaves nothing there to look at. A process that does not 
 telemetry goes nowhere, looks to the operator like a deployment that is silent. Each case needs a different fix: a
 telemetry failure to start is fixed in telemetry itself, a failed start with another cause is fixed in the setting or
 service that failed, whichever part of the system the setting belongs to, and a collector that cannot be reached is
-fixed where the collector runs, while the application goes on serving unobserved. An operator who cannot tell the three apart, or which setting or service failed, cannot
-say what to change. Naming what failed must not expose the secrets used to reach it.
+fixed where the collector runs, while the application goes on serving unobserved. An operator who cannot tell the three
+apart, or which setting or service failed, cannot say what to change. Naming what failed must not expose the secrets
+used to reach it.
 
 [PREETS-OPS-006](../deployment/PREETS-OPS-006.md) keeps a deployment whose system configuration fails to parse from
 taking traffic; this expectation adds that the operator can tell that this was the cause.
@@ -41,18 +42,17 @@ this expectation covers a session store that stops the application from starting
   against carrying over the historical rule that deployed environments never use immediate telemetry export, because
   export timing is a tuning choice, not something an operator relies on.
 - Decision: Maintainer decisions on 2026-12-13, made while delivering this expectation for
-  [#713](https://github.com/PathableAI-org/Pre-ETS/issues/713), in answer to its operations review. The output names
-  the setting or the service that failed, rather than one of a fixed list of causes, and the verification plan stages
-  two causes other than telemetry. A missing or malformed telemetry setting is a failure of telemetry to start, and a
-  collector unreachable from process start is telemetry that started but cannot deliver. When no setting or service
-  is at fault, the output names which part of telemetry, or of the start, failed. The output that tells these outcomes
-  apart or names what failed carries no credential, such as a telemetry header value or a session store password; the
-  rule covers that diagnostic output only.
-- Decision: Maintainer decision on 2026-12-20, made while specifying telemetry's settings as part of the system
-  configuration. A missing or malformed telemetry setting, such as the collector's address, is invalid system
-  configuration and is named like any other setting, with no separate telemetry outcome. Telemetry failing to start
-  means a part of telemetry could not start although its settings are valid. This replaces the 2026-12-13 decision that
-  a missing or malformed telemetry setting is a failure of telemetry to start.
+  [#713](https://github.com/PathableAI-org/Pre-ETS/issues/713), in answer to its operations review. The output names the
+  setting or the service that failed, rather than one of a fixed list of causes, and the verification plan stages two
+  causes other than telemetry. A missing or malformed telemetry setting is a failure of telemetry to start (replaced on
+  2026-12-20, below), and a collector unreachable from process start is telemetry that started but cannot deliver. When
+  no setting or service is at fault, the output names which part of telemetry, or of the start, failed. The output that
+  tells these outcomes apart or names what failed carries no credential, such as a telemetry header value or a session
+  store password; the rule covers that diagnostic output only.
+- Decision: Maintainer decision on 2026-12-20. A missing or malformed telemetry setting, such as the collector's
+  address, is invalid system configuration and is named like any other setting, with no separate telemetry outcome.
+  Telemetry failing to start means a part of telemetry could not start although its settings are valid. This replaces
+  the 2026-12-13 decision that a missing or malformed telemetry setting is a failure of telemetry to start.
 
 ## Acceptance criteria
 
