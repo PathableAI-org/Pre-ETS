@@ -153,8 +153,32 @@ const passKey = (model: string, steps: readonly Step[]): string =>
 
 const counts = { run: 0, skipped: 0 }
 
+/**
+ * Runs one unit unless a pass marker exists for its key (`--force` ignores markers), and marks the key when the run
+ * added no failure. No key means the unit always runs and is never marked.
+ */
+const checked = async (
+  key: string | undefined,
+  label: string,
+  tally: typeof counts,
+  run: () => Promise<void> | void
+): Promise<void> => {
+  if (key !== undefined && !options.force && existsSync(join(passes, key))) {
+    tally.skipped += 1
+    process.stdout.write(`\n== skip ${label} (pass ${key.slice(0, 12)})\n`)
+    return
+  }
+  tally.run += 1
+  const before = failures.length
+  await run()
+  if (key !== undefined && failures.length === before) {
+    mkdirSync(passes, { recursive: true })
+    writeFileSync(join(passes, key), "")
+  }
+}
+
 /** Checks one tangled model as one unit: skipped when a pass marker exists for its key, marked when every step passes. */
-const checkModel = (model: string): void => {
+const checkModel = async (model: string): Promise<void> => {
   const label = relative(join(scratch, "quint"), model)
   const steps = planFor(model)
   if (steps === undefined) {
@@ -164,40 +188,29 @@ const checkModel = (model: string): void => {
     }
     return
   }
-  const key = passKey(model, steps)
-  const marker = join(passes, key)
-  if (!options.force && existsSync(marker)) {
-    counts.skipped += 1
-    process.stdout.write(`\n== skip ${label} (pass ${key.slice(0, 12)})\n`)
-    return
-  }
-  counts.run += 1
-  const before = failures.length
-  for (const step of steps) {
-    if (!quint(step.args, step.label) && step.args[0] === "typecheck") {
-      return
+  await checked(passKey(model, steps), label, counts, () => {
+    for (const step of steps) {
+      if (!quint(step.args, step.label) && step.args[0] === "typecheck") {
+        return
+      }
     }
-  }
-  if (failures.length === before) {
-    mkdirSync(passes, { recursive: true })
-    writeFileSync(marker, "")
-  }
+  })
 }
 
-const checkQuint = (): void => {
+const checkQuint = async (): Promise<void> => {
   const { models, rejected } = tangle(workspace, join(scratch, "quint"))
   failures.push(...rejected)
   const folder = (model: string): string => relative(join(scratch, "quint"), model).split(sep)[0] ?? ""
   const unknown = folders.filter((name) => !models.some((model) => folder(model) === name))
-  const alloyFolders = alloyFiles().map((file) => file.split("/")[0])
+  const alloyFolders = alloyFiles().map(alloyFolder)
   failures.push(
     ...unknown.filter((name) => !alloyFolders.includes(name)).map((name) =>
       `${name}: no tangled Quint model or Alloy file in this spec folder`
     )
   )
-  models
-    .filter((model) => folders.length === 0 || folders.includes(folder(model)))
-    .forEach(checkModel)
+  for (const model of models.filter((model) => folders.length === 0 || folders.includes(folder(model)))) {
+    await checkModel(model)
+  }
   if (models.length === 0 && rejected.length === 0) {
     failures.push("no literate Quint found under docs/spec")
   }
@@ -209,11 +222,15 @@ const alloyFiles = (): readonly string[] =>
     /^```alloy\s*$/m.test(readFileSync(join(workspace, file), "utf8"))
   )
 
+/** A file's spec folder: its first directory, and "" for a file at the root of docs/spec. */
+const alloyFolder = (file: string): string => (file.includes("/") ? (file.split("/")[0] ?? "") : "")
+
 const hasHeader = (file: string): boolean => readFileSync(join(workspace, file), "utf8").startsWith("---")
 
 /**
  * The file and every spec file it opens, transitively, as workspace-relative path and text. `undefined` when an
- * `open` names neither a spec file nor Alloy's `util/` library, so the file has no key.
+ * `open` names neither a spec file nor Alloy's `util/` library, or a file's `module` does not root it at docs/spec,
+ * so the file has no key.
  */
 const alloySources = (file: string): Map<string, string> | undefined => {
   const seen = new Map<string, string>()
@@ -224,11 +241,14 @@ const alloySources = (file: string): Map<string, string> | undefined => {
     }
     const text = readFileSync(join(workspace, next), "utf8")
     seen.set(next, text)
-    const opened = [...text.matchAll(/^```alloy\s*$([\s\S]*?)^```/gm)]
-      .flatMap(([, block = ""]) => [...block.matchAll(/^[ \t]*open\s+([^\s[]+)/gm)].map(([, name = ""]) => name))
+    const code = [...text.matchAll(/^```alloy\s*$([\s\S]*?)^```/gm)].map(([, block = ""]) => block).join("\n")
+    const root = next.slice(0, -".md".length)
+    const module = /^[ \t]*module\s+([^\s[]+)/m.exec(code)?.[1] ?? (next.includes("/") ? "" : root)
+    const opened = [...code.matchAll(/\bopen\s+([^\s[]+)/g)]
+      .map(([, name = ""]) => name)
       .filter((name) => !name.startsWith("util/"))
       .map((name) => `${name}.md`)
-    if (opened.some((path) => !existsSync(join(workspace, path)))) {
+    if (module !== root || opened.some((path) => !existsSync(join(workspace, path)))) {
       return undefined
     }
     pending.push(...opened)
@@ -285,30 +305,20 @@ const checkAlloy = async (): Promise<void> => {
     return
   }
   let jar: string | undefined
-  for (const file of files.filter((name) => folders.length === 0 || folders.includes(name.split("/")[0] ?? ""))) {
+  for (const file of files.filter((name) => folders.length === 0 || folders.includes(alloyFolder(name)))) {
     if (!hasHeader(file)) {
       failures.push(`${file}: alloy block without YAML header; Alloy would not read it`)
       continue
     }
-    const key = alloyKey(file)
-    if (key !== undefined && !options.force && existsSync(join(passes, key))) {
-      alloyCounts.skipped += 1
-      process.stdout.write(`\n== skip ${file} (pass ${key.slice(0, 12)})\n`)
-      continue
-    }
-    alloyCounts.run += 1
-    jar ??= await ensureAlloyJar()
-    const before = failures.length
-    runAlloy(jar, file)
-    if (key !== undefined && failures.length === before) {
-      mkdirSync(passes, { recursive: true })
-      writeFileSync(join(passes, key), "")
-    }
+    await checked(alloyKey(file), file, alloyCounts, async () => {
+      jar ??= await ensureAlloyJar()
+      runAlloy(jar, file)
+    })
   }
 }
 
 try {
-  checkQuint()
+  await checkQuint()
   await checkAlloy()
 } catch (error) {
   failures.push(error instanceof Error ? error.message : String(error))
