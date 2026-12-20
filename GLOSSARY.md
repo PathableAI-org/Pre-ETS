@@ -388,7 +388,7 @@ _Avoid_: Observability data, monitoring
 
 **Collector**:
 The service outside Pre-ETS that receives its telemetry.
-_Avoid_: OTLP endpoint, telemetry backend
+_Avoid_: Telemetry backend
 
 **Collector endpoint**:
 The setting of the system configuration that says where a container sends its telemetry.

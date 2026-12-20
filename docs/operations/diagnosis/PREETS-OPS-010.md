@@ -52,7 +52,9 @@ this expectation covers a session store that stops the application from starting
 - Decision: Maintainer decision on 2026-12-20. A missing or malformed telemetry setting, such as the collector's
   address, is invalid system configuration and is named like any other setting, with no separate telemetry outcome.
   Telemetry failing to start means a part of telemetry could not start although its settings are valid. This replaces
-  the 2026-12-13 decision that a missing or malformed telemetry setting is a failure of telemetry to start.
+  the 2026-12-13 decision that a missing or malformed telemetry setting is a failure of telemetry to start. The
+  maintainer accepted that the verification plan then stages no case of telemetry failing to start, so the second
+  criterion and that outcome of the first have no planned evidence until such a case can be staged.
 
 ## Acceptance criteria
 
@@ -72,10 +74,11 @@ this expectation covers a session store that stops the application from starting
 
 Check in the local verification mode that reads the process's own output alone. Evidence covers a start with a malformed
 telemetry setting, a start with another setting invalid, a start with the session store unreachable, and a running
-process whose collector is then stopped. It shows that an operator can tell the three outcomes apart from that output
-alone, that the output names the setting or service that failed for each failed start, the malformed telemetry setting
-among the settings named as invalid system configuration, and that no credential configured for the process appears in
-that output. The check is one-off, with its result recorded in the pull request that delivers it. Limits: it does not
-show what a deployed environment captures from process output; a collector unreachable from process start, telemetry
-failing to start, and a failed start for another cause that is neither a setting nor a service are not staged; and it is
-not a durable test suite.
+process whose collector is then stopped. It shows that an operator can tell apart, from that output alone, the two
+failed starts it stages from telemetry that started but cannot deliver, that the output names the setting or service
+that failed for each failed start, the malformed telemetry setting among the settings named as invalid system
+configuration, and that no credential configured for the process appears in that output. The check is one-off, with its
+result recorded in the pull request that delivers it. Limits: it does not show what a deployed environment captures from
+process output; telemetry failing to start is not staged, so the evidence does not show that outcome told apart from the
+others and gives nothing for the second criterion; a collector unreachable from process start, and a failed start for
+another cause that is neither a setting nor a service, are not staged; and it is not a durable test suite.

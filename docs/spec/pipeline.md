@@ -40,7 +40,7 @@ established.
 - **Start deployment** starts serving only with valid system configuration, so a deployment with invalid settings
   never takes traffic and the deployment it would replace keeps serving.
 - **Start telemetry** starts sending telemetry to the collector with what valid system configuration gives, as
-  [telemetry's settings](model/telemetry.md) say. When it runs relative to Start deployment and Receive request, and
+  [telemetry's settings](model/telemetry.md) say (SPEC-TELEMETRY-004). When it runs relative to Start deployment and Receive request, and
   what needs the started telemetry it gives, is not decided here.
 - **Select tenant** selects the tenant alias (SPEC-TENANT-019, SPEC-TENANT-024, SPEC-TENANT-025, SPEC-TENANT-002), or ends the request as tenant not
   found.
@@ -391,14 +391,14 @@ row names.
 SPEC-CONFIG-010: each example shows what is named and the values that never appear beside it. Each example is otherwise
 valid.
 
-| Settings                                                             | Names                        | Never carries                    | Why                                         |
-| -------------------------------------------------------------------- | ---------------------------- | -------------------------------- | ------------------------------------------- |
-| Session store address `user:secret@store.example.test`               | Session store address        | `user:secret@store.example.test` | An invalid value can hold a credential      |
-| Session store password empty                                         | Session store password       | Any value                        | A credential setting's value is never shown |
-| Session store password `secret`, sign-in transaction lifetime `soon` | Sign-in transaction lifetime | `soon`, `secret`                 | No value at all, invalid or valid           |
-| Base hostname `example..test`                                        | Base hostname                | `example..test`                  | Not even a value that holds no credential   |
-| Collector endpoint `https://user:secret@collector.example.test`      | Collector endpoint           | `user:secret`, `secret`          | An invalid value can hold a credential      |
-| Collector headers set, sign-in transaction lifetime `soon`           | Sign-in transaction lifetime | The headers, `soon`              | No value at all, invalid or valid           |
+| Settings                                                             | Names                        | Never carries                                                                    | Why                                         |
+| -------------------------------------------------------------------- | ---------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------- |
+| Session store address `user:secret@store.example.test`               | Session store address        | `user:secret@store.example.test`                                                 | An invalid value can hold a credential      |
+| Session store password empty                                         | Session store password       | Any value                                                                        | A credential setting's value is never shown |
+| Session store password `secret`, sign-in transaction lifetime `soon` | Sign-in transaction lifetime | `soon`, `secret`                                                                 | No value at all, invalid or valid           |
+| Base hostname `example..test`                                        | Base hostname                | `example..test`                                                                  | Not even a value that holds no credential   |
+| Collector endpoint `https://user:secret@collector.example.test`      | Collector endpoint           | `https://user:secret@collector.example.test`, `collector.example.test`, `secret` | An invalid value can hold a credential      |
+| Collector headers set, sign-in transaction lifetime `soon`           | Sign-in transaction lifetime | The headers, `soon`                                                              | No value at all, invalid or valid           |
 
 SPEC-CONFIG-008: each example is otherwise valid.
 
