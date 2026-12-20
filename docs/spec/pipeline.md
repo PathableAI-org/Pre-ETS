@@ -131,15 +131,16 @@ assert tenantIndependentSkipsResolution {
 check tenantIndependentSkipsResolution
 ```
 
-SPEC-PIPE-001: the first line says every handler accepts something a started deployment leads to. In the second,
-`Evidence - Stage.gives` is every root evidence, the evidence no stage gives, and `flow - (Evidence -> StartedDeployment)`
-removes every step into a started deployment, so what it still reaches from a root, the root included, is reachable
-without starting the deployment, and no handler may accept any of it. A handler that accepts valid system configuration
-or evidence no stage gives, or a stage that gives a raw request from anything but a started deployment, fails the first
-two lines. In the third line, `flow - (Evidence -> ValidSystemConfiguration)` removes every step into valid system
-configuration, so what it still reaches from system configuration is reachable without validating it, and no handler
-may accept any of it. The flow joins the startup stages in [startup.md](startup.md) and the request stages here.
-[startup.md](startup.md) holds the check that a started deployment itself is not reachable without valid system
+SPEC-PIPE-001: in the second line, `Evidence - Stage.gives` is every root evidence, the evidence no stage gives, and
+`flow - (Evidence -> StartedDeployment)` removes every step into a started deployment, so what it still reaches from a
+root, the root included, is reachable without starting the deployment, and no handler may accept any of it. A handler
+that accepts valid system configuration or evidence no stage gives, or a stage that gives a raw request from anything
+but a started deployment, fails the second line. The first line adds that a handler accepts nothing a started
+deployment does not lead to, so a handler on a stage cycle no root reaches, or one that accepts a started deployment
+itself, fails it. In the third line, `flow - (Evidence -> ValidSystemConfiguration)` removes every step into valid
+system configuration, so what it still reaches from system configuration is reachable without validating it, and no
+handler may accept any of it. The flow joins the startup stages in [startup.md](startup.md) and the request stages
+here. [startup.md](startup.md) holds the check that a started deployment itself is not reachable without valid system
 configuration.
 
 ```alloy
