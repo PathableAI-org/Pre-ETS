@@ -32,9 +32,12 @@ const passes = join(specCache, "passes")
 const failures: string[] = []
 const scratch = mkdtempSync(join(tmpdir(), "pre-ets-spec-"))
 
+const relativeArgs = (args: readonly string[]): readonly string[] =>
+  args.map((arg) => (arg.startsWith(scratch) ? relative(scratch, arg) : arg))
+
 /** Runs one Quint command with its output shown, away from the repository so Apalache leaves no files in it. */
 const quint = (args: readonly string[], label: string): boolean => {
-  const command = `quint ${args.map((arg) => (arg.startsWith(scratch) ? relative(scratch, arg) : arg)).join(" ")}`
+  const command = `quint ${relativeArgs(args).join(" ")}`
   process.stdout.write(`\n== ${command}\n`)
   const result = spawnSync(quintBin, [...args], { cwd: scratch, stdio: "inherit" })
   const ok = result.status === 0
@@ -55,12 +58,18 @@ interface Declared {
 /**
  * What the file's main module can see, from `quint parse`: the module defined in the file (the only one, else the one
  * named after it), with the names its own declarations and its `.*` imports and instances bring in. `tests` is true
- * only for a `run` the main module declares itself. Returns `undefined` when there is no main module.
+ * only for a `run` the main module declares itself. Returns `undefined` when the file does not parse or has no main module.
  */
 const declared = (path: string): Declared | undefined => {
   const out = join(scratch, `${basename(path)}.json`)
   const map = join(scratch, `${basename(path)}.map.json`)
-  spawnSync(quintBin, ["parse", path, "--out", out, "--source-map", map], { cwd: scratch, stdio: "ignore" })
+  const parsed = spawnSync(quintBin, ["parse", path, "--out", out, "--source-map", map], {
+    cwd: scratch,
+    stdio: "ignore"
+  })
+  if (parsed.status !== 0) {
+    return undefined
+  }
   const ir = JSON.parse(readFileSync(out, "utf8")) as ParseOutput
   const sources = JSON.parse(readFileSync(map, "utf8")) as SourceMap
   const main = mainModule(ir, sources, path)
@@ -84,12 +93,7 @@ interface Step {
 /** The steps the check runs for one model, from what its main module declares; `undefined` when there is no plan. */
 const planFor = (model: string): readonly Step[] | undefined => {
   const label = relative(join(scratch, "quint"), model)
-  let main: Declared | undefined
-  try {
-    main = declared(model)
-  } catch {
-    return undefined
-  }
+  const main = declared(model)
   if (main === undefined) {
     return undefined
   }
@@ -134,9 +138,6 @@ const toolchain = {
   java: toolVersion("java", ["-version"], /version "(?:1\.)?(\d+)/, "none"),
   quint: toolVersion(quintBin, ["--version"], /(\S+)\s*$/, "unknown")
 }
-
-const relativeArgs = (args: readonly string[]): readonly string[] =>
-  args.map((arg) => (arg.startsWith(scratch) ? relative(scratch, arg) : arg))
 
 const passKey = (model: string, steps: readonly Step[]): string =>
   createHash("sha256")
