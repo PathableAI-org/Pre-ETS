@@ -218,9 +218,14 @@ of these rules; the [spec README](../docs/spec/README.md) and [spec AGENTS.md](.
   when a pass marker exists for its key in `${XDG_CACHE_HOME:-~/.cache}/pre-ets-spec/passes`, and writes the marker
   only when every step for the model passed. The key is a SHA-256 over the model's bytes and those of the tangled
   files it imports, the Quint version, the Java major version and the exact commands the check runs for it.
-  `--force` ignores markers. Spec folder names, given with or without `--force` and in any order, restrict the Quint
-  models (everything is still tangled, and Alloy always runs in full). It prints a skip line per skipped model and a
-  final count of Quint models run and skipped. How `CI / Spec` keeps the markers is in the
+  It skips an Alloy file the same way, with a key over the file, every spec file it opens directly or transitively
+  (`open model/tenancy` maps to `model/tenancy.md`), the pinned Alloy jar's SHA-256 and the Java major version, and
+  writes its marker only when every command of the file gave its expected result. An `open` that maps to no spec file
+  and is not Alloy's built-in `util` library makes the file run on every check, and so does a file whose `module`
+  name is not its path under `docs/spec` without `.md` (a file at the root may have no `module` line). `--force` ignores markers. Spec folder
+  names, given with or without `--force` and in any order, restrict the Quint models and the Alloy files to those
+  folders (everything is still tangled, and an Alloy file at the root of `docs/spec` runs only without names). It
+  prints a skip line per skipped model or file and final counts of Quint models and Alloy files run and skipped. How `CI / Spec` keeps the markers is in the
   [README's continuous integration section](../README.md#continuous-integration).
 - **Tools:** Alloy 6.2.0, fetched on first use into `${XDG_CACHE_HOME:-~/.cache}/pre-ets-spec` and checked against a
   pinned SHA-256; Quint 0.35.0, an exact dev dependency of `@pathableai/pre-ets-spec`, which downloads TLC and
