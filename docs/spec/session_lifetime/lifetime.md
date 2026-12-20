@@ -31,6 +31,7 @@ that never happened.
 
 ```quint session_lifetime/lifetime.qnt +=
 module lifetime {
+  // CI probe for #920: a comment-only edit that changes this model's pass key.
   pure val Containers: Set[int] = Set(1, 2)
   pure val Sessions: Set[int] = Set(1)
   pure val IdleTimeouts: Set[int] = Set(1, 2)
