@@ -53,12 +53,6 @@ one session agree on its state.
 | SPEC-SESSION-055 | A tab whose session reached its deadline while no unresolved logout of it existed never shows the signed-out notice unless, after that deadline and before the tab ends its view, it sent a logout itself, a logout of its tenant was sent from another tab, or a new session of its tenant was established for the same browser                                                                   | Actors      | PREETS-SESSION-014 AC1, AC2; 012 AC3                   | tabs.md  |
 | SPEC-SESSION-059 | A tab never shows the expired state unless either its session reached its deadline while no unresolved logout of it existed, or all of these hold: its session's record was removed or became unrecognized state before the session's deadline, neither a logout nor a new sign-in removed it or made it so, and the tab's first confirmation after that was answered after the session's deadline | Actors      | PREETS-SESSION-012 AC2; 007 AC2; 010 AC5; 014 AC1, AC2 | tabs.md  |
 
-## Retired claims
-
-| Retired          | Replaced by      |
-| ---------------- | ---------------- |
-| SPEC-SESSION-047 | SPEC-SESSION-059 |
-
 ## Limits
 
 - **Sampled and exhaustive.** tabs.md is checked exhaustively by TLC within its bounds, which its header gives with the

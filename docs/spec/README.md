@@ -70,10 +70,12 @@ configuration stage.
 
 A retired claim ID is never reused. Each row names the claims that replaced it, because its meaning changed.
 
-| ID              | Replaced by     |
-| --------------- | --------------- |
-| SPEC-TENANT-020 | SPEC-CONFIG-011 |
-| SPEC-TENANT-027 | SPEC-CONFIG-012 |
+| ID               | Replaced by      |
+| ---------------- | ---------------- |
+| SPEC-SESSION-037 | SPEC-SESSION-056 |
+| SPEC-SESSION-047 | SPEC-SESSION-059 |
+| SPEC-TENANT-020  | SPEC-CONFIG-011  |
+| SPEC-TENANT-027  | SPEC-CONFIG-012  |
 
 ## System claims
 

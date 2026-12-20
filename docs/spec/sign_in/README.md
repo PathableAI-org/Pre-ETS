@@ -49,12 +49,6 @@ logout cutoff, and when the signed-out page tells the person they are signed out
 A logout is a designated public resource, and what it answers is in [rules.md](rules.md#logout). SPEC-SESSION-056 is
 checked in the session lifetime model, where logouts race with renewals and the shared clock.
 
-## Retired claims
-
-| Retired          | Replaced by      |
-| ---------------- | ---------------- |
-| SPEC-SESSION-037 | SPEC-SESSION-056 |
-
 ## Limits
 
 - **Sampled and exhaustive.** callback.md is checked exhaustively by Alloy within its scope, and pipeline.md is a fixed
