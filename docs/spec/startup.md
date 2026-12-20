@@ -9,7 +9,8 @@ is stated as evidence like the [request pipeline](pipeline.md): a stage that mus
 only the earlier stage gives. Its final evidence, started deployment, is the root evidence of the request pipeline, so a
 request is served only by a deployment this pipeline started.
 
-The claim about it, SPEC-PIPE-001, is in the [spec index](README.md#pipeline-claims). The claims about the system
+Its root evidence is system configuration and its final evidence is started deployment. The claims about it,
+SPEC-PIPE-001 and SPEC-PIPE-002, are in the [spec index](README.md#pipeline-claims). The claims about the system
 configuration it validates are in the [system configuration claims](README.md#system-configuration-claims) and the
 [process start claims](README.md#process-start-claims).
 
@@ -20,8 +21,11 @@ configuration it validates are in the [system configuration claims](README.md#sy
 | Held open: session store      |                            |                            | Session store unavailable, naming the service                                         | Limits: the session store answering at start (PREETS-OPS-011 AC1) is not modeled |
 | Start deployment              | Valid system configuration | Started deployment         |                                                                                       |                                                                                  |
 
-Failure policy: every independent failure. Stages that do not need each other's evidence all run and every failure is
-reported, so a failed start names every failing cause at once, as PREETS-OPS-010 AC1 asks.
+Failure policy: every independent failure. PREETS-OPS-010 AC1 asks that telemetry failing to start and the application
+failing for another cause are each reported, so stages that do not need each other's evidence all run and every failure
+is reported. The held-open session store stage needs valid system configuration (PREETS-OPS-011 AC1: a container whose
+session store cannot answer started with valid system configuration), so it is not independent of Validate system
+configuration, and only the held-open telemetry stage is independent of it.
 
 - **Validate system configuration** applies the [system configuration](model/system_configuration.md) rules to every
   setting, and the deployment stops there when the system configuration is invalid, naming the settings SPEC-CONFIG-006
@@ -46,15 +50,11 @@ fun flow: Evidence -> Evidence { ~needs.gives }
 
 ## Claims
 
-SPEC-PIPE-001 is two halves, one in each pipeline. Here, `flow - (Evidence -> ValidSystemConfiguration)` removes every
-step into valid system configuration, so what it still reaches from system configuration is reachable without
-validating it, and a started deployment must not be among it. The [request pipeline](pipeline.md) holds the other half:
-every handler accepts what a started deployment leads to.
-
-SPEC-PIPE-002: every startup stage needs only evidence that system configuration leads to within this table, so
-starting never waits on anything a request stage gives. A startup stage that needed evidence no startup stage gives,
-such as a selected alias, fails the check. The [request pipeline](pipeline.md) holds the other half: no request stage
-gives a started deployment.
+SPEC-PIPE-001: here, `flow - (Evidence -> ValidSystemConfiguration)` removes every step into valid system
+configuration, so what it still reaches from system configuration is reachable without validating it, and a started
+deployment must not be among it. The [request pipeline](pipeline.md) opens this file, adds its stages to this table's,
+and holds the claims over the joined flow: no handler accepts evidence reachable without valid system configuration
+(SPEC-PIPE-001), and a started deployment is not reachable from a selected alias (SPEC-PIPE-002).
 
 ```alloy
 -- SPEC-PIPE-001
@@ -63,11 +63,6 @@ assert startedOnlyAfterValidation {
 }
 -- SPEC-PIPE-001
 check startedOnlyAfterValidation
-
--- SPEC-PIPE-002
-assert startNeedsOnlyStartEvidence { all s: Stage | s.needs in SystemConfiguration.*flow }
--- SPEC-PIPE-002
-check startNeedsOnlyStartEvidence
 ```
 
 ## Witnesses
@@ -75,7 +70,7 @@ check startNeedsOnlyStartEvidence
 A started deployment is reachable from system configuration, so the claim is not true of a pipeline that starts nothing.
 
 ```alloy
--- SPEC-PIPE-001, SPEC-PIPE-002
+-- SPEC-PIPE-001
 run startedDeploymentReachable { StartedDeployment in SystemConfiguration.^flow }
 ```
 
@@ -86,10 +81,10 @@ run startedDeploymentReachable { StartedDeployment in SystemConfiguration.^flow 
   declares one, and no stage after Validate system configuration uses one. Its stage is held open and needs nothing
   from Validate system configuration.
 - **Held open: the session store at start.** That a container whose session store cannot answer when it starts fails
-  that start and takes no traffic from it (PREETS-OPS-011 AC1) is not modeled here. It fails as session store
+  that start and takes no traffic from it (PREETS-OPS-011 AC1) is not modeled here. Its stage needs valid system
+  configuration. It fails as session store
   unavailable, naming the service, and is told apart from invalid system configuration (SPEC-CONFIG-008).
-- **Two modules.** This pipeline and the [request pipeline](pipeline.md) are separate modules joined by the evidence
-  name started deployment, which each declares. No check composes them. Every signature is `one`, so the checks are
-  exhaustive at any scope.
+- **Two modules, one flow.** The [request pipeline](pipeline.md) opens this module and extends its evidence and stages,
+  so the checks in pipeline.md see both tables. Every signature is `one`, so the checks are exhaustive at any scope.
 - **Assumed, not modeled:** a deployment keeps the system configuration it started with, as the
   [system configuration limits](model/system_configuration.md#limits) say.

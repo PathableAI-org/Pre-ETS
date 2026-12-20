@@ -19,7 +19,9 @@ the tenant rows are in [tenant_resolution/README.md](tenant_resolution/README.md
 These tables define their own words. A **stage** is one step of the pipeline; it needs one piece of **evidence** and
 gives one. A **handler** answers a request and accepts one piece of evidence. Each evidence name, such as raw request,
 selected alias, resolved tenant, admitted session or started deployment, means what the stage that gives it has
-established. Started deployment is the root evidence: no stage here gives it, because [startup.md](startup.md) does.
+established. Started deployment is this pipeline's root evidence: no stage here gives it, because [startup.md](startup.md) does,
+and this file opens that one and adds its evidence and stages to startup's, so the checks here see both tables. A
+request's final evidence is the evidence its handler accepts.
 
 | Stage                        | Needs                | Gives                | Fails with                                        |
 | ---------------------------- | -------------------- | -------------------- | ------------------------------------------------- |
@@ -30,7 +32,7 @@ established. Started deployment is the root evidence: no stage here gives it, be
 | Match sign-in transaction    | Resolved tenant      | Matched transaction  | Denied or unavailable                             |
 | Consume sign-in transaction  | Matched transaction  | Consumed transaction | Denied or unavailable                             |
 | Confirm fresh authentication | Consumed transaction | Fresh authentication | Denied or unavailable                             |
-| Establish session            | Fresh authentication | Established session  | none                                              |
+| Establish session            | Fresh authentication | Established session  | Unavailable                                       |
 
 Failure policy: first failure. Each failing stage ends the request there, as the bullets below say.
 
@@ -76,12 +78,11 @@ session, so a new handler added without a designation fails the check below unti
 
 ```alloy
 module pipeline
+open startup
 
-abstract sig Evidence {}
-one sig StartedDeployment, RawRequest, SelectedAlias, ResolvedTenant,
+one sig RawRequest, SelectedAlias, ResolvedTenant,
   AdmittedSession, MatchedTransaction, ConsumedTransaction, FreshAuthentication, EstablishedSession extends Evidence {}
 
-abstract sig Stage { needs: one Evidence, gives: one Evidence }
 one sig ReceiveRequest extends Stage {} { needs = StartedDeployment and gives = RawRequest }
 one sig SelectTenant extends Stage {} { needs = RawRequest and gives = SelectedAlias }
 one sig TakeTenantConfiguration extends Stage {} { needs = SelectedAlias and gives = ResolvedTenant }
@@ -99,8 +100,6 @@ one sig SignInCompletion extends TenantDependent {} { accepts = EstablishedSessi
 one sig Assets, HealthChecks extends TenantIndependent {} { accepts = RawRequest }
 
 fun designatedPublic: set Handler { SignIn + SignInCompletion + Recovery + TestRoutes + Logout + Assets + HealthChecks }
-
-fun flow: Evidence -> Evidence { ~needs.gives }
 ```
 
 ## Claims
@@ -132,26 +131,28 @@ assert tenantIndependentSkipsResolution {
 check tenantIndependentSkipsResolution
 ```
 
-SPEC-PIPE-001 is two halves, one in each pipeline. Here, every handler accepts what a started deployment leads to, so
-no handler serves anything a started deployment does not lead to. [startup.md](startup.md) holds the other half: a
-started deployment is not reachable without valid system configuration.
+SPEC-PIPE-001: `flow - (Evidence -> ValidSystemConfiguration)` removes every step into valid system configuration, so
+what it still reaches from system configuration is reachable without validating it, and no handler may accept any of
+it. The flow joins the startup stages in [startup.md](startup.md) and the request stages here, so a handler that
+accepted something reachable without valid system configuration fails the check. [startup.md](startup.md) holds the
+check that a started deployment itself is not among it.
 
 ```alloy
 -- SPEC-PIPE-001
-assert servedOnlyAfterStart {
-  all h: Handler | h.accepts in StartedDeployment.*flow
+assert servedOnlyAfterValidation {
+  all h: Handler | h.accepts not in SystemConfiguration.^(flow - (Evidence -> ValidSystemConfiguration))
 }
 -- SPEC-PIPE-001
-check servedOnlyAfterStart
+check servedOnlyAfterValidation
 ```
 
-SPEC-PIPE-002: no request stage gives a started deployment, so starting cannot wait on a request stage, and so never
-needs anything tenant resolution gives. [startup.md](startup.md) holds the other half: every startup stage needs only
-evidence startup gives.
+SPEC-PIPE-002: a started deployment is not reachable from a selected alias, so no stage that needs anything tenant
+resolution gives is on the way to it. A startup stage that needed a selected alias, or anything after it, fails the
+check, because starting would then wait on a request.
 
 ```alloy
 -- SPEC-PIPE-002
-assert startNeedsNoTenant { no gives.StartedDeployment }
+assert startNeedsNoTenant { StartedDeployment not in SelectedAlias.*flow }
 -- SPEC-PIPE-002
 check startNeedsNoTenant
 ```
@@ -218,10 +219,10 @@ check consumedOnlyAfterMatch
 
 ## Witnesses
 
-Every handler accepts evidence some path from a started deployment produces, so the claims are not true of a pipeline
+Every handler accepts evidence some path from system configuration produces, so the claims are not true of a pipeline
 that serves nothing.
 
 ```alloy
 -- SPEC-TENANT-007, SPEC-PIPE-001, SPEC-PIPE-002, SPEC-TENANT-010, SPEC-SESSION-001, SPEC-SESSION-002, SPEC-SESSION-021, SPEC-SESSION-040
-run everyHandlerReachable { all h: Handler | h.accepts in StartedDeployment.^flow }
+run everyHandlerReachable { all h: Handler | h.accepts in SystemConfiguration.^flow }
 ```

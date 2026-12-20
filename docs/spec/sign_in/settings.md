@@ -6,8 +6,8 @@ title: Sign-in settings
 
 Sign-in's contribution to the [system configuration](../model/system_configuration.md): the sign-in transaction
 lifetime. Its value rules are properties in plain words and tables of named examples, reviewed and not tool-checked,
-for tests of the code to derive from. This contribution constrains `required`, `used` and `given` of the system
-configuration for its own setting only. Each claim's sentence is in the [claim map](README.md#claim-map).
+for tests of the code to derive from.
+Each claim's sentence is in the [claim map](README.md#claim-map).
 
 ## The stages that use it
 
@@ -25,7 +25,8 @@ The checked encoding of this table is `stageRequires` and `stageUses` in
 
 Sign-in owns one setting, the sign-in transaction lifetime. It depends on no other setting, is optional and used in every
 system configuration, and defaults to the default sign-in transaction lifetime. The model does not tell its values
-apart.
+apart. This contribution constrains `required`, `used` and `given` of the system configuration for its own setting
+only.
 
 ```alloy
 module sign_in/settings

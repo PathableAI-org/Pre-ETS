@@ -8,8 +8,8 @@ This composition file proves the hand-over at process start. It opens the
 [system configuration](../model/system_configuration.md) mechanism, the [request pipeline](../pipeline.md) and every
 contribution to the mechanism: [tenant resolution's settings](../model/tenancy.md) with the deployment that reads them,
 [sign-in's](../sign_in/settings.md) and [the session store's](../model/session_store.md). The stages that use settings
-are request stages, so it does not open the [startup pipeline](../startup.md), which holds Validate system configuration
-and Start deployment. A claim about the whole set of settings is here, because a contribution checked alone sees only its
+are request stages, so it takes them from the [request pipeline](../pipeline.md), which opens the
+[startup pipeline](../startup.md) that holds Validate system configuration and Start deployment. A claim about the whole set of settings is here, because a contribution checked alone sees only its
 own settings. Each claim's sentence is in the [process start claims](../README.md#process-start-claims) and the
 [system configuration claims](../README.md#system-configuration-claims).
 
@@ -76,7 +76,7 @@ this check.
 
 ```alloy
 -- SPEC-CONFIG-006
-check contributionsKeepToTheProducer { keepsToTheProducer } for 2 but 8 Setting, 3 Owner, 2 SystemConfiguration
+check contributionsKeepToTheProducer { keepsToTheProducer } for 2 but 8 Setting, 3 Owner, 2 config/SystemConfiguration
 ```
 
 SPEC-CONFIG-013: every setting depends only on settings with its own setting owner, and is required or used according to
@@ -93,12 +93,12 @@ sign-in's transaction lifetime is set.
 check settingsFollowOnlyTheirOwnOwner {
   all s: Setting | s.dependsOn.owner in s.owner
   followsWhatItDependsOn
-} for 2 but 8 Setting, 3 Owner, 2 SystemConfiguration
+} for 2 but 8 Setting, 3 Owner, 2 config/SystemConfiguration
 
 -- SPEC-CONFIG-013
 run aDependencyDecidesWhetherRequired {
   some c, d: config/SystemConfiguration, s: Setting | some s.dependsOn and s in c.required and s not in d.required
-} for 2 but 8 Setting, 3 Owner, 2 SystemConfiguration
+} for 2 but 8 Setting, 3 Owner, 2 config/SystemConfiguration
 ```
 
 Valid system configuration leaves no stage without a setting it requires or with an invalid setting it uses, and gives
@@ -112,31 +112,34 @@ check everyStageGetsItsSettings {
     all s: stageUses[c, st] | c.state[s] != SettingInvalid
     all s: stageUses[c, st] | some c.given[s] or (c.state[s] = SettingUnset and no s.default)
   }
-} for 2 but 8 Setting, 3 Owner, 2 SystemConfiguration
+} for 2 but 8 Setting, 3 Owner, 2 config/SystemConfiguration
 ```
 
 Two system configurations that differ only in settings no stage uses are both valid or both invalid, and name the same
 settings. What is named is read from this table: each setting a stage requires that is unset, and each setting a stage
 uses that is invalid.
 
-With no known resolution mode, no stage can apply its mode's rule, so the base hostname and the static alias are used
-by no stage and never named. Every setting that no resolution mode decides, such as the configuration directory, both
-lifetimes and the session store settings, is still named when invalid. This claim is about the whole set of settings, so
-it is held here and not in tenant resolution's contribution, which sees only its own settings.
-
 ```alloy
 -- SPEC-CONFIG-003
 check unusedSettingNeverMakesInvalid {
   all c, d: config/SystemConfiguration | differOnlyInUnused[c, d] implies (valid[c] iff valid[d])
-} for 2 but 8 Setting, 3 Owner, 2 SystemConfiguration
+} for 2 but 8 Setting, 3 Owner, 2 config/SystemConfiguration
+```
 
+SPEC-CONFIG-006: what is named is read from the stage table, as above. With no known resolution mode, no stage can
+apply its mode's rule, so the base hostname and the static alias are used by no stage and never named. Every setting
+that no resolution mode decides, such as the configuration directory, both lifetimes and the session store settings, is
+still named when invalid. This claim is about the whole set of settings, so it is held here and not in tenant
+resolution's contribution, which sees only its own settings.
+
+```alloy
 -- SPEC-CONFIG-006
 check namesReadFromTheStageTable {
   all c: config/SystemConfiguration | named[c] =
     { s: Setting | some st: Stage | s in stageRequires[c, st] and c.state[s] = SettingUnset }
     + { s: Setting | some st: Stage | s in stageUses[c, st] and c.state[s] = SettingInvalid }
   all c, d: config/SystemConfiguration | differOnlyInUnused[c, d] implies named[c] = named[d]
-} for 2 but 8 Setting, 3 Owner, 2 SystemConfiguration
+} for 2 but 8 Setting, 3 Owner, 2 config/SystemConfiguration
 ```
 
 Valid system configuration gives only settings some stage uses, so no stage is given a setting it does not use. That it
@@ -146,7 +149,7 @@ gives every setting a stage uses is checked under SPEC-CONFIG-004 above.
 -- SPEC-CONFIG-001
 check unusedSettingIsNeverGiven {
   all c: config/SystemConfiguration | valid[c] implies c.given.univ in usedByAStage[c]
-} for 2 but 8 Setting, 3 Owner, 2 SystemConfiguration
+} for 2 but 8 Setting, 3 Owner, 2 config/SystemConfiguration
 ```
 
 ## What each consumer takes as given
@@ -158,6 +161,10 @@ claim for the setting it bridges: SPEC-CONFIG-011 for the resolution mode, whose
 [tenancy model](../model/tenancy.md), SPEC-CONFIG-002 for the cache lifetime and SPEC-CONFIG-005 for the sign-in
 transaction lifetime, whose claims this is the given half of, and SPEC-CONFIG-004 for every other consumer need.
 
+That a stage is given a value, in the bridges citing SPEC-CONFIG-004 and the third line of `everyStageGetsItsSettings`,
+follows from SPEC-CONFIG-004 and the mechanism's `givenIsWhatUsedSettingsHold` (a used valid setting gives a value),
+not from a sentence of its own.
+
 Valid system configuration is the hand-over from Validate system configuration to Select tenant, and tenancy's need
 `hasModeRule` is what Select tenant takes from it: a known resolution mode and the setting that mode's rule applies.
 
@@ -165,27 +172,27 @@ Valid system configuration is the hand-over from Validate system configuration t
 -- SPEC-CONFIG-011
 check everyModeHasItsSettings {
   all c: config/SystemConfiguration | valid[c] implies hasModeRule[c]
-} for 2 but 8 Setting, 3 Owner, 2 SystemConfiguration
+} for 2 but 8 Setting, 3 Owner, 2 config/SystemConfiguration
 
 -- SPEC-CONFIG-004
 check startGivesConfigurationDirectory {
   all c: config/SystemConfiguration | valid[c] implies hasDirectory[c]
-} for 2 but 8 Setting, 3 Owner, 2 SystemConfiguration
+} for 2 but 8 Setting, 3 Owner, 2 config/SystemConfiguration
 
 -- SPEC-CONFIG-002
 check startGivesCacheLifetime {
   all c: config/SystemConfiguration | valid[c] implies hasCacheLifetime[c]
-} for 2 but 8 Setting, 3 Owner, 2 SystemConfiguration
+} for 2 but 8 Setting, 3 Owner, 2 config/SystemConfiguration
 
 -- SPEC-CONFIG-005
 check startGivesSignInTransactionLifetime {
   all c: config/SystemConfiguration | valid[c] implies hasSignInTransactionLifetime[c]
-} for 2 but 8 Setting, 3 Owner, 2 SystemConfiguration
+} for 2 but 8 Setting, 3 Owner, 2 config/SystemConfiguration
 
 -- SPEC-CONFIG-004
 check startGivesSessionStoreAddress {
   all c: config/SystemConfiguration | valid[c] implies hasSessionStoreAddress[c]
-} for 2 but 8 Setting, 3 Owner, 2 SystemConfiguration
+} for 2 but 8 Setting, 3 Owner, 2 config/SystemConfiguration
 ```
 
 ## Named examples
@@ -245,19 +252,28 @@ and 006 that assume it are not vacuous.
 -- SPEC-CONFIG-001, SPEC-CONFIG-003, SPEC-CONFIG-004, SPEC-CONFIG-006
 run twoConfigurationsDifferOnlyInUnused {
   some disj c, d: config/SystemConfiguration | differOnlyInUnused[c, d] and c.state != d.state and valid[c]
-} for 2 but 8 Setting, 3 Owner, 2 SystemConfiguration
+} for 2 but 8 Setting, 3 Owner, 2 config/SystemConfiguration
 ```
 
-A valid system configuration in each known resolution mode exists, so the bridge for the resolution mode is not vacuous.
+A valid system configuration in each known resolution mode exists, so the bridges are not vacuous.
 
 ```alloy
--- SPEC-CONFIG-004, SPEC-CONFIG-011
-run validInHostMode {
+-- SPEC-CONFIG-002, SPEC-CONFIG-004, SPEC-CONFIG-005, SPEC-CONFIG-011
+run validStartInHostMode {
   some c: config/SystemConfiguration | valid[c] and mode[c] = HostMode
-} for 2 but 8 Setting, 3 Owner, 2 SystemConfiguration
+} for 2 but 8 Setting, 3 Owner, 2 config/SystemConfiguration
 
--- SPEC-CONFIG-004, SPEC-CONFIG-011
-run validInStaticMode {
+-- SPEC-CONFIG-002, SPEC-CONFIG-004, SPEC-CONFIG-005, SPEC-CONFIG-011
+run validStartInStaticMode {
   some c: config/SystemConfiguration | valid[c] and mode[c] = StaticMode
-} for 2 but 8 Setting, 3 Owner, 2 SystemConfiguration
+} for 2 but 8 Setting, 3 Owner, 2 config/SystemConfiguration
 ```
+
+## Limits
+
+- **A given value follows from the mechanism.** The bridges citing SPEC-CONFIG-004 for the configuration directory and
+  the session store address, and the third line of `everyStageGetsItsSettings`, conclude that a stage is given a value.
+  That follows from SPEC-CONFIG-004 and the mechanism's `givenIsWhatUsedSettingsHold`: a used valid setting gives a
+  value.
+- **The session store password needs no bridge.** It is optional with no default, so no stage takes it as given, and
+  when it is set and valid the mechanism gives it.

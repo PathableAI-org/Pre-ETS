@@ -58,7 +58,7 @@ sig SystemConfiguration {
 ```
 
 A consumer model never holds a field of its own for a configuration value. It reads the value only through a function
-over `given`, as a function that returns one setting's value does, so the value a stage takes is by construction the value
+over `given`, as `fun x[c] { c.given[XSetting] }` does, so the value a stage takes is by construction the value
 valid system configuration gives, and removing or renaming a setting breaks the consumer's typecheck. Review holds every
 model that opens this one to that rule.
 
@@ -288,7 +288,8 @@ run dependentWaits {
   valid.
 - **Rules, not models.** SPEC-CONFIG-002, 005, 007, 008, 009, 010 and 012 are about a setting's value or what is shown,
   so they are properties and named examples in each contribution and the composition file, reviewed and not
-  tool-checked, for tests of the code to derive from. So are the named examples for the checked claims.
+  tool-checked, for tests of the code to derive from. SPEC-CONFIG-002 and 005 are also checked in
+  [system/start.md](../system/start.md) for their given half. So are the named examples for the checked claims.
 - **SPEC-CONFIG-001 is held in two halves.** The composition file's Alloy check holds that valid system configuration
   never gives a setting no stage uses. That no stage then behaves differently is held by the named examples in each
   contribution that has them, and rests on an assumption, not modeled: a stage acts only on what valid system
@@ -298,13 +299,13 @@ run dependentWaits {
 - **Reviewed, not checked:** that no consumer model holds a field of its own for a configuration value. Alloy ties a
   consumer to the settings it reads through `given`; it cannot show that a stage reads only the settings its table
   lists, which the code must show.
-- **Not modeled here:** that a container whose session store cannot answer when it starts fails that start and takes no
-  traffic from it (PREETS-OPS-011 AC1), and telemetry settings. The [startup pipeline](../startup.md) holds both open.
+- **Not modeled here:** that a container whose service a setting names cannot answer when it starts fails that start and
+  takes no traffic from it (PREETS-OPS-011 AC1), and settings that telemetry judges for itself. The
+  [startup pipeline](../startup.md) holds both open.
 - **Process output only here:** what invalid system configuration names is held to the rules for application log
   output (PREETS-SECURITY-003 AC2). Whether a failed start is also exported as telemetry, which PREETS-SECURITY-003 AC1
   would govern, is not decided here.
-- **Not covered:** identity provider client secrets, and where a tenant's secret lives; the identity provider switch
-  for local development; where settings come from,
+- **Not covered:** secrets a setting would hold, and where a secret lives; switches for local development; where settings come from,
   each setting's external name, and whether a setting no contribution declares is refused; the literal form of each
   value, which each contribution's Limits name; and, of what a deployment that fails to start reports
   (PREETS-OPS-010), anything beyond the settings invalid system configuration names and that it gives no value.
