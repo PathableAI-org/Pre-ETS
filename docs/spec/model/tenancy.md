@@ -5,12 +5,16 @@ title: Tenancy model
 # Tenancy: the tenants a deployment serves
 
 This shared model declares what a deployment holds: its resolution mode, its configuration directory and the tenant
-files in it. Feature files that reason about tenants open it, as [outcomes.md](../tenant_resolution/outcomes.md) does.
-It is also where tenant resolution contributes its settings to the [system configuration](system_configuration.md),
-because the deployment reads them; their value rules and named examples are in
-[tenant resolution's settings](../tenant_resolution/settings.md).
+files in it. Feature files that reason about tenants open it.
 
-## Tenant resolution's settings
+## The deployment's settings
+
+This model contributes the deployment's settings to the [system configuration](system_configuration.md), an exception
+to keeping every contribution in a feature file. The deployment this model describes reads its resolution mode and
+static alias through `given`, and the shared request model reads them, so the settings are contributed here, not in the
+file that states their value rules. Their value rules and named examples are in
+[tenant resolution's settings](../tenant_resolution/settings.md), which holds no Alloy. This contribution constrains
+`required`, `used` and `given` of the system configuration for its own settings only.
 
 Tenant resolution owns five settings. The resolution mode and the configuration directory are required in every system
 configuration. The base hostname and the static alias depend on the resolution mode: the base hostname is required and
@@ -73,22 +77,25 @@ fact tenantResolutionRequiresAndUses {
 ```
 
 Each mode's rule has what it needs in valid system configuration: host mode a valid base hostname, static mode a valid
-static alias (SPEC-CONFIG-011).
+static alias (SPEC-CONFIG-011). The model states that need as a predicate over its own names, which the
+[composition file](../system/start.md) proves valid system configuration meets. A valid setting is one the
+configuration gives, so the predicate reads the setting through `given`.
+
+```alloy
+pred hasModeRule[c: SystemConfiguration] {
+  some mode[c]
+  mode[c] = HostMode implies some c.given[BaseHostname]
+  mode[c] = StaticMode implies some c.given[StaticAlias]
+}
+
+pred hasDirectory[c: SystemConfiguration] { one c.given[ConfigurationDirectory] }
+
+pred hasCacheLifetime[c: SystemConfiguration] { one c.given[CacheLifetime] }
+```
 
 The configuration checks here run for 2, up to two system configurations, which is enough for one resolution mode, one
 of its settings and an atom of each value; the deployment check and witnesses run for 3, enough for more than one
 tenant alias, so that a static deployment holding other than exactly one static alias could be found.
-
-```alloy
--- SPEC-CONFIG-011
-check everyModeHasItsSettings {
-  all c: SystemConfiguration | valid[c] implies {
-    some mode[c]
-    mode[c] = HostMode implies c.state[BaseHostname] = SettingValid
-    mode[c] = StaticMode implies c.state[StaticAlias] = SettingValid
-  }
-} for 2
-```
 
 With no known resolution mode, neither the base hostname nor the static alias is named, whatever its state, because
 no mode's rule says whether it is needed (SPEC-CONFIG-006, and the producer's rule for a setting that depends on
@@ -104,7 +111,7 @@ check noKnownModeNamesNoModeSetting {
 ```
 
 A valid unused setting is harmless, and so is an invalid one: valid host mode with an invalid static alias shows the
-outcome SPEC-CONFIG-003 exists for. The pipeline checks the claim itself against its stage table.
+outcome SPEC-CONFIG-003 exists for. The [composition file](../system/start.md) checks the claim itself against its stage table.
 
 ```alloy
 -- SPEC-CONFIG-003
@@ -157,7 +164,7 @@ fact filesNamedByAlias {
 ```
 
 Only a deployment that started with valid system configuration serves requests. This fact assumes SPEC-PIPE-001 in
-the [pipeline](../pipeline.md); it does not check it. The deployment's resolution mode and static alias are what its
+the [startup pipeline](../startup.md); it does not check it. The deployment's resolution mode and static alias are what its
 valid system configuration gives, read through `given` and never held by a field of the deployment's own.
 
 ```alloy

@@ -4,10 +4,13 @@ Tenant resolution's contribution to the [system configuration](../model/system_c
 the base hostname, the static alias, the configuration directory and the cache lifetime. Each has its value rules here
 as properties in plain words and tables of named examples, reviewed and not tool-checked, for tests of the code to
 derive from. The settings themselves, what each gives and when each is required and used, are Alloy in the shared
-[tenancy model](../model/tenancy.md#tenant-resolutions-settings), because the deployment that model describes reads
-them. Each claim's sentence is in the [claim map](../README.md#system-configuration-claims).
+[tenancy model](../model/tenancy.md#the-deployments-settings), because the deployment that model describes reads
+them. Each claim's sentence is in the [claim map](README.md#claim-map).
 
 ## The stages that use them
+
+The checked encoding of this table is `stageRequires` and `stageUses` in
+[system/start.md](../system/start.md#settings-each-stage-requires-and-uses).
 
 | Stage                     | Settings                                                                 |
 | ------------------------- | ------------------------------------------------------------------------ |
@@ -39,8 +42,8 @@ SPEC-CONFIG-011 and SPEC-CONFIG-003 use these definitions and properties:
   refuse a setting left over from another resolution mode, to catch a mistyped or half-finished change of mode.
 - A static alias is never corrected: `Springfield` is refused, not lowercased.
 - With no known resolution mode, no stage can apply its mode's rule, so the base hostname and the static alias are used
-  by no stage and never named. Every setting that no resolution mode decides, such as the configuration directory, both
-  lifetimes and the session store settings, is still named when invalid.
+  by no stage and never named. The [process start](../system/start.md#settings-each-stage-requires-and-uses) composition
+  says which other settings are still named when invalid.
 
 ### Named examples
 
@@ -107,7 +110,7 @@ SPEC-CONFIG-001 follows from these properties:
 - It gives no setting its resolution mode does not use: no static alias in host mode and no base hostname in static
   mode, whatever was set. A stage acts only on what it is given, so an unused setting never changes what a stage does.
   This keeps a leftover static alias from ever standing in for a host that selects no alias in host mode, so a
-  request that names no tenant never gets the static tenant's configuration, which PREETS-TENANT-003 promises.
+  request that names no tenant never gets the static tenant's configuration, which PREETS-TENANT-005 AC3 promises.
 
 SPEC-CONFIG-002 follows from these properties:
 
@@ -148,7 +151,7 @@ SPEC-CONFIG-001: each pair of rows differs only in an unused setting, and its re
 ## Limits
 
 - **Rules, not models.** The value rules and named examples here are reviewed and not tool-checked, for tests of the
-  code to derive from. The [tenancy model](../model/tenancy.md#tenant-resolutions-settings) tells apart the two
+  code to derive from. The [tenancy model](../model/tenancy.md#the-deployments-settings) tells apart the two
   resolution modes and the tenant aliases, and no other values.
 - **Literal forms not decided here:** how each value is written. The resolution mode's literals, their letter case and
   whether surrounding whitespace is trimmed; the configuration directory's value rule beyond not being empty; the
