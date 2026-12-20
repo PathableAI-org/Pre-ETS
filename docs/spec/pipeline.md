@@ -131,15 +131,17 @@ assert tenantIndependentSkipsResolution {
 check tenantIndependentSkipsResolution
 ```
 
-SPEC-PIPE-001: `flow - (Evidence -> ValidSystemConfiguration)` removes every step into valid system configuration, so
-what it still reaches from system configuration is reachable without validating it, and no handler may accept any of
-it. The flow joins the startup stages in [startup.md](startup.md) and the request stages here, so a handler that
+SPEC-PIPE-001: the first line says every handler accepts a started deployment or something only it leads to, so no
+handler serves a request before the deployment started, such as one accepting valid system configuration. In the second,
+`flow - (Evidence -> ValidSystemConfiguration)` removes every step into valid system configuration, so what it still
+reaches from system configuration is reachable without validating it, and no handler may accept any of it. The flow joins the startup stages in [startup.md](startup.md) and the request stages here, so a handler that
 accepted something reachable without valid system configuration fails the check. [startup.md](startup.md) holds the
 check that a started deployment itself is not among it.
 
 ```alloy
 -- SPEC-PIPE-001
 assert servedOnlyAfterValidation {
+  all h: Handler | h.accepts in StartedDeployment.*flow
   all h: Handler | h.accepts not in SystemConfiguration.^(flow - (Evidence -> ValidSystemConfiguration))
 }
 -- SPEC-PIPE-001

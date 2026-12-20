@@ -288,8 +288,8 @@ run dependentWaits {
   valid.
 - **Rules, not models.** SPEC-CONFIG-002, 005, 007, 008, 009, 010 and 012 are about a setting's value or what is shown,
   so they are properties and named examples in each contribution and the composition file, reviewed and not
-  tool-checked, for tests of the code to derive from. SPEC-CONFIG-002 and 005 are also checked in
-  [system/start.md](../system/start.md) for their given half. So are the named examples for the checked claims.
+  tool-checked, for tests of the code to derive from. So are the named examples for the checked claims. SPEC-CONFIG-002
+  and 005 are also checked in [system/start.md](../system/start.md) for their given half.
 - **SPEC-CONFIG-001 is held in two halves.** The composition file's Alloy check holds that valid system configuration
   never gives a setting no stage uses. That no stage then behaves differently is held by the named examples in each
   contribution that has them, and rests on an assumption, not modeled: a stage acts only on what valid system

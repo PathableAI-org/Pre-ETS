@@ -31,7 +31,8 @@ sign-in transaction lifetime, session store address and session store password),
 and `2 SystemConfiguration`, because SPEC-CONFIG-001, 003, 006 and 013 compare system configurations in pairs: two that
 differ only in an unused setting, or only in the value of a setting another depends on. One configuration cannot show
 either difference, and no check compares more than two. Values are not one signature, so each value type gets the 2 atoms
-of `for 2`.
+of `for 2`. The scopes name `config/SystemConfiguration`, the mechanism's configuration, because the startup
+pipeline, which this file opens through the request pipeline, also names its root evidence system configuration.
 
 ```alloy
 module system/start
@@ -161,9 +162,7 @@ claim for the setting it bridges: SPEC-CONFIG-011 for the resolution mode, whose
 [tenancy model](../model/tenancy.md), SPEC-CONFIG-002 for the cache lifetime and SPEC-CONFIG-005 for the sign-in
 transaction lifetime, whose claims this is the given half of, and SPEC-CONFIG-004 for every other consumer need.
 
-That a stage is given a value, in the bridges citing SPEC-CONFIG-004 and the third line of `everyStageGetsItsSettings`,
-follows from SPEC-CONFIG-004 and the mechanism's `givenIsWhatUsedSettingsHold` (a used valid setting gives a value),
-not from a sentence of its own.
+The bridges citing SPEC-CONFIG-004 conclude a given value, which [Limits](#limits) says how SPEC-CONFIG-004 holds.
 
 Valid system configuration is the hand-over from Validate system configuration to Select tenant, and tenancy's need
 `hasModeRule` is what Select tenant takes from it: a known resolution mode and the setting that mode's rule applies.

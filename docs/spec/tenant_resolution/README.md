@@ -78,8 +78,9 @@ while requests run.
   tenant file whole, so each read sees one whole file.
 - **Data lookups are not a pipeline row.** Any data lookup is tenant-dependent, but the pipeline's handlers name only
   protected and public resources, so SPEC-TENANT-007 is checked for those.
-- **The pipeline proves order only.** The [startup pipeline](../startup.md)'s checks show that serving needs
-  valid system configuration, and the request pipeline's that tenant-dependent handlers need a resolved tenant. What makes system configuration valid is the shared
+- **The pipeline proves order only.** The [request pipeline](../pipeline.md)'s checks, over the joined
+  [startup](../startup.md) and request flow, show that serving needs valid system configuration and that
+  tenant-dependent handlers need a resolved tenant. What makes system configuration valid is the shared
   [system configuration](../model/system_configuration.md) rules, and that each real handler accepts the evidence the table gives it is for the code to show.
 - **Not covered:** the operations expectation PREETS-OPS-001, that operators can tell whether a request's
   configuration came from the cache or its tenant file; secrets in tenant configuration (PREETS-SECURITY-001), ingress
