@@ -32,6 +32,17 @@ const passes = join(specCache, "passes")
 const failures: string[] = []
 const scratch = mkdtempSync(join(tmpdir(), "pre-ets-spec-"))
 
+/**
+ * TLC's throughput collector, for the Java processes Quint starts; part of every pass key. The Apalache launcher picks
+ * G1 unless `JVM_GC_ARGS` is set, and Java refuses two collectors, so it gets the same one.
+ */
+const javaOptions = "-XX:+UseParallelGC"
+const quintEnv = {
+  ...process.env,
+  JDK_JAVA_OPTIONS: [process.env.JDK_JAVA_OPTIONS, javaOptions].filter(Boolean).join(" "),
+  JVM_GC_ARGS: javaOptions
+}
+
 const relativeArgs = (args: readonly string[]): readonly string[] =>
   args.map((arg) => (arg.startsWith(scratch) ? relative(scratch, arg) : arg))
 
@@ -39,7 +50,7 @@ const relativeArgs = (args: readonly string[]): readonly string[] =>
 const quint = (args: readonly string[], label: string): boolean => {
   const command = `quint ${relativeArgs(args).join(" ")}`
   process.stdout.write(`\n== ${command}\n`)
-  const result = spawnSync(quintBin, [...args], { cwd: scratch, stdio: "inherit" })
+  const result = spawnSync(quintBin, [...args], { cwd: scratch, env: quintEnv, stdio: "inherit" })
   const ok = result.status === 0
   if (!ok) {
     failures.push(`${label}: ${command}${result.error === undefined ? "" : ` (${result.error.message})`}`)
@@ -145,7 +156,8 @@ const passKey = (model: string, steps: readonly Step[]): string =>
       JSON.stringify({
         sources: [...sourcesOf(model)].sort(([a], [b]) => a.localeCompare(b)),
         ...toolchain,
-        commands: steps.map((step) => relativeArgs(step.args))
+        commands: steps.map((step) => relativeArgs(step.args)),
+        javaOptions
       })
     )
     .digest("hex")
