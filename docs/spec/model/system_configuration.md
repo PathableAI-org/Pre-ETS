@@ -5,53 +5,65 @@ title: System configuration
 # System configuration: when it is valid, what it gives and what it names
 
 System configuration is the settings a deployment starts with and keeps for its lifetime, as the root
-[`GLOSSARY.md`](../../../GLOSSARY.md) defines it. These rules say when it is valid, for each setting they list,
-what valid system configuration gives the stages after it, and what invalid system configuration names. The pipeline's
-Validate system configuration stage applies them. Each setting in the table under
-[every setting a stage uses](#every-setting-a-stage-uses) has its rules here; Limits names the settings these rules do
-not list.
+[`GLOSSARY.md`](../../../GLOSSARY.md) defines it. This shared model is the mechanism every setting follows: when system
+configuration is valid, what valid system configuration gives the stages after Validate system configuration, and what
+invalid system configuration names. It names no setting and no setting owner. Each setting owner brings its settings in
+its own **contribution**, which opens this model and declares each setting, its values, when it is required and used,
+its default and its value rules:
 
-Which settings each resolution mode requires and uses, what valid system configuration gives and what invalid system
-configuration names are also an Alloy model. This file checks SPEC-CONFIG-006 and 011; the
-[pipeline](../pipeline.md#settings-each-stage-requires-and-uses) checks SPEC-CONFIG-001, 003, 004 and 006 against its
-stage table. The
-rules about a setting's value, such as a lifetime's bound or the session store address's form, are properties in plain
-words and tables of named examples, reviewed and not tool-checked, for tests of the code to derive from. Each claim's
-sentence is in the [claim map](../README.md#system-configuration-claims).
+- [tenant resolution's](../tenant_resolution/settings.md), with its Alloy in the shared [tenancy model](tenancy.md),
+  because the deployment that model describes reads its settings;
+- [sign-in's](../sign_in/settings.md);
+- [the session store's](session_store.md), whose settings several features use.
+
+The pipeline's Validate system configuration stage applies these rules to every contribution's settings. The
+[pipeline](../pipeline.md#settings-each-stage-requires-and-uses) opens every contribution, so it is where the hand-over
+is checked: each stage's settings against each contribution's rules. This file checks SPEC-CONFIG-006 for every
+setting a contribution may declare. Each claim's sentence is in the
+[claim map](../README.md#system-configuration-claims).
 
 ## What the model holds
 
 A system configuration has a state for each setting: unset, invalid or valid. A value that is present but empty is
-invalid, as the [properties below](#every-setting-a-stage-uses) say, so the model needs no state for it, and the named
-examples show it. A setting's value is not modeled: the value rules decide whether it is valid, and the model takes
-that state as given. The resolution mode is a setting too; when it is valid, the configuration has a known resolution
-mode, and when it is invalid, the mode is unknown.
+invalid, as the [properties below](#every-setting-a-stage-uses) say, so the model needs no state for it. Whether a
+value is valid is the value rule its contribution states; the model takes that state as given.
 
-Shared models that need the resolution mode open this one, as the [tenancy model](tenancy.md) does.
+Each setting has one **setting owner**, as the glossary defines it. It also lists the settings it **depends on**: the other settings
+whose values decide whether it is required or used, such as the resolution mode for the base hostname. A setting may
+have a **default**, the value given when it is unset. A setting's values are atoms of any signature its contribution
+names, such as a resolution mode or a tenant alias, rather than of one signature this model declares. Values of one
+shared signature would share one scope, so a check run for 3 atoms could hold only one tenant alias beside the
+resolution modes, and a model that needs two would have no instance.
+
+A system configuration holds which settings are **required** and **used**, which each contribution decides for its own
+settings, and what it **gives** each setting: the value a stage after Validate system configuration takes.
 
 ```alloy
 module model/system_configuration
 
-abstract sig ResolutionMode {}
-one sig HostMode, StaticMode extends ResolutionMode {}
+abstract sig Owner {}
 
 abstract sig SettingState {}
 one sig SettingUnset, SettingInvalid, SettingValid extends SettingState {}
 
-abstract sig Setting {}
-one sig Mode, BaseHostname, StaticAlias, ConfigurationDirectory, CacheLifetime, SignInTransactionLifetime,
-  SessionStoreAddress, SessionStorePassword extends Setting {}
+abstract sig Setting {
+  owner: one Owner,
+  dependsOn: set Setting,
+  default: lone univ
+}
 
 sig SystemConfiguration {
   state: Setting -> one SettingState,
-  mode: lone ResolutionMode
-}
-
--- kept by the resolution mode's value rule: only a known mode is a valid mode
-fact knownModeIsValidMode {
-  all c: SystemConfiguration | some c.mode iff c.state[Mode] = SettingValid
+  required: set Setting,
+  used: set Setting,
+  given: Setting -> lone univ
 }
 ```
+
+A consumer model never holds a field of its own for a configuration value. It reads the value only through a function
+over `given`, as the tenancy model's `mode` and `staticAlias` do, so the value a stage takes is by construction the value
+valid system configuration gives, and removing or renaming a setting breaks the consumer's typecheck. Review holds every
+model that opens this one to that rule.
 
 ## Every setting a stage uses
 
@@ -60,270 +72,61 @@ fact knownModeIsValidMode {
 SPEC-CONFIG-004 uses these definitions and follows from these properties:
 
 - A stage **requires** a setting when it cannot apply its rule unless the setting is set, and **uses** a setting when
-  its rule reads the setting's value in this system configuration. A required setting is used. A setting in the table
-  below that no stage uses in this system configuration is unused; SPEC-CONFIG-003 keeps such a setting of tenant
-  resolution from making system configuration invalid. Whether a setting the table does not list is refused is not
-  decided here.
-- SPEC-CONFIG-011 is what SPEC-CONFIG-004 means for Select tenant, tenant resolution's stage.
-- The Sign-in handler, not a stage, writes the transaction with its lifetime; Consume sign-in transaction uses the same
-  sign-in transaction lifetime, so the setting is used whichever of them reads it first.
-- Every stage that reads or writes the session store requires the session store address, in every resolution mode, so
-  every system configuration requires it. Those stages also use the session store password when it is set. The Sign-in
-  handler and logout reach the session store too, and use only the session store address, which every system
-  configuration requires, and the session store password when it is set.
-- Each setting belongs to the features whose stages use it. Its rules are in the section below that names it, or, for
-  tenant resolution's other settings, under [valid system configuration](#valid-system-configuration):
-
-  | Feature                                             | Stage                       | Settings                                                                    |
-  | --------------------------------------------------- | --------------------------- | --------------------------------------------------------------------------- |
-  | [Tenant resolution](../tenant_resolution/README.md) | Select tenant               | Resolution mode, base hostname in host mode, static alias in static mode    |
-  | Tenant resolution                                   | Take tenant configuration   | Configuration directory, cache lifetime                                     |
-  | [Session admission](../session_admission/README.md) | Admit session               | Session store address, session store password                               |
-  | [Sign-in](../sign_in/README.md)                     | Match sign-in transaction   | Session store address, session store password                               |
-  | Sign-in                                             | Consume sign-in transaction | Sign-in transaction lifetime, session store address, session store password |
-  | Sign-in                                             | Establish session           | Session store address, session store password                               |
-
-- No feature is exempt: a setting that only one stage uses is never left for that stage to refuse on its first request,
+  its rule reads the setting's value in this system configuration. A required setting is used. A setting that no stage
+  uses in this system configuration is unused; SPEC-CONFIG-003 keeps such a setting from making system configuration
+  invalid. Whether a setting no contribution declares is refused is not decided here.
+- Each setting owner lists the stages that use its settings, and the settings' rules, in its own contribution.
+- Whether a setting is required or used depends only on the values given for the settings it depends on, and a setting
+  depends only on settings with the same setting owner (SPEC-CONFIG-013), for the reason the
+  [pipeline](../pipeline.md#settings-each-stage-requires-and-uses) gives beside its check.
+- A setting that depends on another is neither required nor used while that setting gives no value, because it is
+  unset with no default or invalid. So it is never named then: the operator fixes the setting that is named, and the
+  setting that depends on it is judged once that one gives a value. A stage that cannot tell which rule applies cannot
+  tell whether the setting is needed, and naming it would send the operator to a setting that may need no change.
+- No setting owner is exempt: a setting that only one stage uses is never left for that stage to refuse on its first request,
   so invalid system configuration always stops the deployment before it takes traffic. An operator would notice this
   choice: a bad setting stops a deployment instead of failing requests later. It is kept free to change, not promised,
   because a later setting whose value parses may be safe to refuse on first use instead.
-- A setting that is present but empty is set, and invalid: no empty value is a valid value for any setting here. An
-  empty value never stands for an unset one, so a half-edited setting is never replaced by its default without the
-  operator knowing. An operator would notice this choice. It is kept free to change, so that a later version may read an
-  empty value as unset where a deployment tool can only write empty values.
-- Whether a setting is valid depends only on its own value and on the settings of its own feature. No setting's validity
-  depends on another feature's setting, so each feature's settings here can be read, and changed, on their own. An
-  operator would notice this choice. It is kept free to change, so that a later rule may tie two features' settings
-  together, such as one lifetime that must outlast another.
-
-### The stage table in the model
-
-The [pipeline](../pipeline.md#settings-each-stage-requires-and-uses) holds this table on its own stages, and checks it
-against the rules per setting under [valid system configuration](#valid-system-configuration): SPEC-CONFIG-004, and the
-parts of SPEC-CONFIG-001, 003 and 006 that read which stage uses which setting.
-
-### Named examples
-
-Each example sets a valid configuration directory and session store address, and changes only what its row names.
-
-| Resolution mode | Tenant resolution settings                                 | Sign-in transaction lifetime | Valid? | Why                                                |
-| --------------- | ---------------------------------------------------------- | ---------------------------- | ------ | -------------------------------------------------- |
-| Host            | Base hostname `example.test`                               | none                         | Yes    | No stage requires the sign-in transaction lifetime |
-| Host            | Base hostname `example.test`                               | `soon`                       | No     | Sign-in uses its lifetime in every resolution mode |
-| Static          | Static alias `springfield`                                 | 0 seconds                    | No     | Sign-in uses its lifetime in every resolution mode |
-| Host            | Base hostname `example..test`                              | 2 minutes                    | No     | A valid lifetime never makes up for an invalid one |
-| Host            | Base hostname empty                                        | none                         | No     | Present but empty is invalid                       |
-| Host            | Base hostname `example.test`, cache lifetime empty         | none                         | No     | An empty cache lifetime is not the default         |
-| Host            | Base hostname `example.test`, static alias empty           | none                         | Yes    | An unused setting is ignored, even empty           |
-| Host            | Base hostname `example.test`, session store password empty | none                         | No     | A password that is set must not be empty           |
-
-## Valid system configuration
-
-### Properties
-
-SPEC-CONFIG-011 and SPEC-CONFIG-003 use these definitions and properties:
-
-- A base hostname is a hostname, as the glossary defines it. One label is enough: `localhost` is a valid base
-  hostname, as local development's `springfield.localhost` needs. Letter case doesn't matter, because selecting a tenant
-  alias ([tenant resolution's rules](../tenant_resolution/rules.md#selecting-a-tenant-alias)) ignores the base
-  hostname's letter case.
-- Every mode requires a known resolution mode and a configuration directory; host mode also requires a base hostname,
-  and static mode a static alias. The cache lifetime is never required. Each required setting is one Select tenant needs
-  to apply its mode's rule, and each used setting must be valid for that rule to select only hostname labels. So a
-  started deployment never meets a request it has no rule to resolve, as [tenancy.md](tenancy.md)'s
-  `staticDeploymentHasStaticAlias` checks. Which settings a mode requires is a choice an operator would notice; it is
-  kept free to change as resolution modes change.
-- Static mode never needs a base hostname, and host mode never needs a static alias. A static alias set in host mode,
-  or a base hostname set in static mode, is ignored, whatever its value, so it never makes system configuration
-  invalid (SPEC-CONFIG-003). A setting left over from another resolution mode stays harmless, so changing mode never
-  needs a cleanup first. An operator would notice this choice. It is kept free to change, so that a later version may
-  refuse a setting left over from another resolution mode, to catch a mistyped or half-finished change of mode.
-- A static alias is never corrected: `Springfield` is refused, not lowercased.
+- A setting that is present but empty is set, and invalid: no empty value is a valid value for any setting. An empty
+  value never stands for an unset one, so a half-edited setting is never replaced by its default without the operator
+  knowing. An operator would notice this choice. It is kept free to change, so that a later version may read an empty
+  value as unset where a deployment tool can only write empty values.
+- Whether a setting is valid depends only on its own value and on the settings with the same setting owner. No
+  setting's validity depends on a setting with another setting owner, so each setting owner's settings can be read, and
+  changed, on their own. An operator would notice this choice. It is kept free to change, so that a later rule may tie
+  two setting owners' settings together, such as one lifetime that must outlast another.
 - What happens to invalid system configuration is SPEC-PIPE-001, in the [pipeline](../pipeline.md).
 
-### The rules in the model
+### Every setting a stage uses, in the model
 
-Each setting's rule, as the properties above and the sections below state it. The resolution mode, the configuration
-directory and the session store address are required in every system configuration; the base hostname is required and
-used only in host mode, and the static alias only in static mode; the lifetimes and the session store password are
-optional and used in every resolution mode. What makes system configuration invalid is what Validate system
-configuration names (SPEC-CONFIG-006), so it is defined once.
+A required setting is used, by the definitions above.
 
 ```alloy
-fun requiredSettings[c: SystemConfiguration]: set Setting {
-  Mode + ConfigurationDirectory + SessionStoreAddress
-    + (c.mode = HostMode => BaseHostname else none)
-    + (c.mode = StaticMode => StaticAlias else none)
-}
-
-fun usedSettings[c: SystemConfiguration]: set Setting {
-  requiredSettings[c] + CacheLifetime + SignInTransactionLifetime + SessionStorePassword
-}
-
-fun named[c: SystemConfiguration]: set Setting {
-  { s: requiredSettings[c] | c.state[s] = SettingUnset } + { s: usedSettings[c] | c.state[s] = SettingInvalid }
-}
-
-pred valid[c: SystemConfiguration] { no named[c] }
+-- kept by the definitions of required and used
+fact requiredIsUsed { all c: SystemConfiguration | c.required in c.used }
 ```
 
-Each mode's rule has what it needs in valid system configuration: host mode a valid base hostname, static mode a valid
-static alias (SPEC-CONFIG-011).
+Each contribution's facts decide which of its settings are required and used. The two properties above about the
+settings a setting depends on are what every contribution keeps to. They are predicates, not facts, so that a
+contribution that breaks them fails a check rather than leaving the model with fewer instances: the checks here assume
+them, and the [pipeline](../pipeline.md#settings-each-stage-requires-and-uses) checks that the contributions keep to them.
 
 ```alloy
--- SPEC-CONFIG-011
-check everyModeHasItsSettings {
-  all c: SystemConfiguration | valid[c] implies {
-    some c.mode
-    c.mode = HostMode implies c.state[BaseHostname] = SettingValid
-    c.mode = StaticMode implies c.state[StaticAlias] = SettingValid
-  }
-} for 2
+pred followsWhatItDependsOn {
+  no s: Setting | s in s.^dependsOn
+  all c, d: SystemConfiguration, s: Setting | (all t: s.dependsOn | c.given[t] = d.given[t]) implies
+    ((s in c.required iff s in d.required) and (s in c.used iff s in d.used))
+}
+
+pred waitsForWhatItDependsOn {
+  all c: SystemConfiguration, s: Setting | (some t: s.dependsOn | no c.given[t]) implies s not in c.used
+}
+
+pred keepsToTheProducer { followsWhatItDependsOn and waitsForWhatItDependsOn }
 ```
 
-A valid unused setting is harmless, and so is an invalid one: valid host mode with an invalid static alias shows the
-outcome SPEC-CONFIG-003 exists for. The pipeline checks the claim itself against its stage table.
-
-```alloy
--- SPEC-CONFIG-003
-run invalidUnusedSettingIsHarmless {
-  some c: SystemConfiguration | valid[c] and c.mode = HostMode and c.state[StaticAlias] = SettingInvalid
-} for 2
-```
-
-### Named examples
-
-Each example also sets a valid session store address.
-
-| Resolution mode | Configuration directory | Base hostname       | Static alias   | Valid? | Why                                           |
-| --------------- | ----------------------- | ------------------- | -------------- | ------ | --------------------------------------------- |
-| Host            | named                   | `example.test`      | none           | Yes    | Host mode with its base hostname              |
-| Host            | named                   | none                | none           | No     | Host mode needs a base hostname               |
-| Host            | named                   | `example.test`      | `springfield`  | Yes    | An unused static alias is harmless            |
-| Host            | named                   | `example.test`      | `Spring field` | Yes    | An unused static alias is ignored             |
-| Host            | named                   | `example..test`     | none           | No     | The base hostname must be valid               |
-| Host            | named                   | `localhost`         | none           | Yes    | One label is a hostname                       |
-| Host            | named                   | `Example.Test`      | none           | Yes    | Letter case doesn't matter                    |
-| Host            | named                   | `example.test.`     | none           | No     | A base hostname has no final dot              |
-| Host            | named                   | `example.test:3000` | none           | No     | A base hostname has no port                   |
-| Static          | named                   | `example..test`     | `springfield`  | Yes    | An unused base hostname is ignored            |
-| Static          | named                   | none                | `Springfield`  | No     | A static alias is never lowercased            |
-| Static          | named                   | none                | `springfield`  | Yes    | Static mode needs no base hostname            |
-| Static          | named                   | `example.test`      | none           | No     | Static mode needs a static alias              |
-| Host            | none                    | `example.test`      | none           | No     | Every mode needs a directory                  |
-| none            | named                   | `example.test`      | `springfield`  | No     | A resolution mode must be named               |
-| `subdomain`     | named                   | `example.test`      | none           | No     | Not a known resolution mode                   |
-| Static          | named                   | none                | `north shore`  | No     | The static alias must be a valid tenant alias |
-| Host            | empty                   | `example.test`      | none           | No     | An empty directory is set but invalid         |
-
-## Cache lifetime
-
-### Properties
-
-SPEC-CONFIG-012 follows from these properties:
-
-- The cache lifetime is optional in every resolution mode.
-- A cache lifetime that is set must be a positive duration: zero would cache nothing, and a negative or unreadable one
-  has no meaning. System configuration with any other value is not valid. An operator would notice which values are
-  refused; this is kept free to change because the accepted range may widen, for example to let 0 turn caching off.
-
-### Named examples
-
-The cache lifetime is independent of the resolution mode, so its examples take a configuration that is otherwise valid.
-
-| Cache lifetime | Valid? | Why                                     |
-| -------------- | ------ | --------------------------------------- |
-| none           | Yes    | Not set, it is 30 minutes               |
-| 30 minutes     | Yes    | The default, set                        |
-| 1 second       | Yes    | Any positive duration                   |
-| 0 seconds      | No     | A cached configuration would never last |
-| −5 minutes     | No     | A duration must be positive             |
-| `soon`         | No     | Not a duration                          |
-
-## Sign-in transaction lifetime
-
-### Properties
-
-SPEC-CONFIG-007 follows from these properties, and SPEC-CONFIG-005 from these and those under
-[what valid system configuration gives](#what-valid-system-configuration-gives):
-
-- The sign-in transaction lifetime is optional in every resolution mode, and the same for every tenant.
-- The default sign-in transaction lifetime is 10 minutes.
-- A sign-in transaction lifetime that is set must be a positive duration no longer than the default sign-in transaction
-  lifetime. System configuration with any other value is not valid. Configuration may shorten a sign-in transaction's
-  life but never extend it, so no sign-in transaction stays open longer than the design was reviewed for.
-- Users would notice the sign-in transaction lifetime: a user who takes longer than it at the identity provider is sent
-  back to sign in again. It is kept free to change, not promised, because its value is tuning and its upper bound is a
-  security choice that may move.
-
-### Named examples
-
-The sign-in transaction lifetime is independent of the resolution mode, so its examples take a configuration that is
-otherwise valid.
-
-| Sign-in transaction lifetime | Valid? | Why                                          |
-| ---------------------------- | ------ | -------------------------------------------- |
-| none                         | Yes    | Not set, it is 10 minutes                    |
-| 10 minutes                   | Yes    | The default, set                             |
-| 2 minutes                    | Yes    | Shorter than the default                     |
-| 1 second                     | Yes    | Any positive duration up to the default      |
-| 10 minutes 1 second          | No     | Never longer than the default, by any amount |
-| 11 minutes                   | No     | Never longer than the default                |
-| 0 seconds                    | No     | A sign-in transaction would never be live    |
-| −1 minute                    | No     | A duration must be positive                  |
-| `soon`                       | No     | Not a duration                               |
-| empty                        | No     | Present but empty is invalid                 |
-
-## Session store address and password
-
-### Properties
-
-SPEC-CONFIG-009 follows from the third property; the others are the rules for the session store settings that
-SPEC-CONFIG-004 applies:
-
-- The session store address is required in every resolution mode and has no default: a deployment with no session store
-  can admit no session, so a default address would only hide a missing setting.
-- A session store address names a host, as a hostname, an IPv4 address or an IPv6 address, with an optional port. An
-  IPv6 address is written in brackets when a port follows it. A port is digits from 1 to 65535, written without leading
-  zeros. Letter case doesn't matter. A port of 0 or with leading zeros is refused, because an operator writes the
-  address once and a stray zero is more likely a slip than a choice; a request host is written by clients, so tenant
-  resolution tolerates leading zeros. How the address is written around its host and port, such as a scheme in front,
-  and the session store's other options are not decided here. Operators would notice which addresses are refused; this
-  is kept free to change, because the form belongs to how a deployment reaches its store.
-- A session store address never carries a user name or password: one that does is invalid, as tenant resolution refuses
-  a request host that carries credentials. The session store password is its own setting, so a credential sits only in a
-  credential setting and the address is never one. Operators would notice this choice, since they write the address. It
-  is kept free to change, not promised, because PREETS-OPS-010 AC4 already promises what operators rely on, no
-  credential in what a failed start reports, and an address that never carries a user name or password can be shown when
-  the session store is the service that failed.
-- The session store password is optional, so a session store that asks for none needs none. Whether a store asks for a
-  password is a deployment's choice, so this is kept free to change. A set password must not be empty, as every set
-  setting must not be. These rules never judge a password by whether the session store accepts it (SPEC-CONFIG-008).
-
-### Named examples
-
-The session store settings are independent of the resolution mode, so these examples take a configuration that is
-otherwise valid.
-
-| Session store address            | Session store password | Valid? | Why                                              |
-| -------------------------------- | ---------------------- | ------ | ------------------------------------------------ |
-| `store.example.test`             | none                   | Yes    | A host, and no password                          |
-| `store.example.test:6379`        | set                    | Yes    | A host and a port                                |
-| `Store.Example.Test`             | none                   | Yes    | Letter case doesn't matter                       |
-| `192.0.2.10:6379`                | none                   | Yes    | An IPv4 address is a host                        |
-| `[2001:db8::10]:6379`            | none                   | Yes    | An IPv6 address, in brackets before a port       |
-| `2001:db8::10`                   | none                   | Yes    | An IPv6 address with no port                     |
-| `2001:db8::10:6379`              | none                   | Yes    | An IPv6 address with no brackets has no port     |
-| none                             | set                    | No     | Every deployment needs its session store         |
-| empty                            | none                   | No     | Present but empty is invalid                     |
-| `store.example.test:99999`       | none                   | No     | A port is from 1 to 65535                        |
-| `store.example.test:port`        | none                   | No     | A port is digits                                 |
-| `store.example.test:0`           | none                   | No     | A port is from 1 to 65535                        |
-| `store.example.test:06379`       | none                   | No     | A port has no leading zeros                      |
-| `:6379`                          | none                   | No     | An address names a host                          |
-| `user:secret@store.example.test` | none                   | No     | An address never carries a user name or password |
-| `not a host`                     | none                   | No     | Not a host                                       |
-| `store.example.test`             | empty                  | No     | A set password must not be empty                 |
+The pipeline holds the stage table on its own stages, and checks it against each contribution's rules:
+SPEC-CONFIG-004, and the parts of SPEC-CONFIG-001, 003 and 006 that read which stage uses which setting.
 
 ## Values, not what they name
 
@@ -331,113 +134,51 @@ otherwise valid.
 
 SPEC-CONFIG-008 follows from these properties:
 
-- Validate system configuration judges each setting by its value alone. It never asks the session store, the
-  configuration directory or anything else a setting names whether it answers, accepts the setting or exists.
+- Validate system configuration judges each setting by its value alone. It never asks anything a setting names, such as
+  a service or a directory, whether it answers, accepts the setting or exists.
 - So a bad setting and a service that cannot answer are always told apart: a container that does not start because its
   session store cannot answer started with valid system configuration, and PREETS-OPS-011 AC1 owns that failed start,
   while invalid system configuration is SPEC-PIPE-001. Operators would notice this choice. It is kept free to change,
   not promised, because PREETS-OPS-010 AC3 already promises what operators rely on, naming which setting or which
   service failed, and keeping the two apart is one way the system keeps that promise.
 - A configuration directory that is missing at startup is the same case, as
-  [what valid system configuration gives](#what-valid-system-configuration-gives) says.
+  [tenant resolution's settings](../tenant_resolution/settings.md#what-valid-system-configuration-gives) say.
 
-### Named examples
-
-Each example is otherwise valid.
-
-| Setting                                    | What it names                          | Valid? | Why                                        |
-| ------------------------------------------ | -------------------------------------- | ------ | ------------------------------------------ |
-| Session store address `store.example.test` | The session store does not answer      | Yes    | Whether a service answers is not a value   |
-| Session store password set                 | The session store refuses the password | Yes    | A refused password is the service's answer |
-| Session store password set                 | The session store asks for no password | Yes    | An unneeded password is still a value      |
-| Configuration directory named              | The directory does not exist           | Yes    | Usability is decided for each request      |
+The [pipeline](../pipeline.md#named-examples) holds this rule's named examples, which combine more than one setting
+owner's settings.
 
 ## What valid system configuration gives
 
 ### Properties
 
-The configuration directory is given by its name only. Whether it is usable is decided for each request, as
-[outcomes.md](../tenant_resolution/outcomes.md) decides it, so a directory that is missing at startup never stops a
-deployment from starting, as SPEC-PIPE-002 in the [pipeline](../pipeline.md) requires.
-
-SPEC-CONFIG-001 follows from these properties:
-
-- Valid system configuration gives the stages after Validate system configuration its resolution mode, the name of its
-  configuration directory, its cache lifetime, its sign-in transaction lifetime and its session store address and
-  password, and also its base hostname in host mode and its static alias in static mode.
-- It gives no setting its resolution mode does not use: no static alias in host mode and no base hostname in static
-  mode, whatever was set. A stage acts only on what it is given, so an unused setting never changes what a stage does.
-  This keeps a leftover static alias from ever standing in for a host that selects no alias in host mode, so a
-  request that names no tenant never gets the static tenant's configuration, which PREETS-TENANT-003 promises.
-
-SPEC-CONFIG-002 follows from these properties:
-
-- The cache lifetime given is the one the system configuration sets, or the default cache lifetime, 30 minutes as
-  PREETS-TENANT-004 sets it, when it sets none. Setting 30 minutes and setting none give the same cache lifetime.
-- Every cached configuration lasts the cache lifetime given, counted as
-  [tenant resolution's rules](../tenant_resolution/rules.md#taking-tenant-configuration) count it.
-
-SPEC-CONFIG-005 also follows from these properties:
-
-- The sign-in transaction lifetime given is the one the system configuration sets, or the default sign-in transaction
-  lifetime when it sets none. Setting 10 minutes and setting none give the same sign-in transaction lifetime.
-- Every sign-in transaction lasts the sign-in transaction lifetime given, from the start that
-  [sign-in's rules](../sign_in/rules.md#starting-a-sign-in-transaction) record.
+- Valid system configuration gives each setting some stage uses: its value when it is set, or its default when it is
+  unset. An optional setting that is unset and has no default is given as absent.
+- It gives no setting that no stage uses, whatever was set. A stage acts only on what it is given, so an unused setting
+  never changes what a stage does.
+- Each contribution says what its settings give and what they default to, SPEC-CONFIG-001, 002 and 005 among them:
+  [tenant resolution's](../tenant_resolution/settings.md#what-valid-system-configuration-gives),
+  [sign-in's](../sign_in/settings.md#what-valid-system-configuration-gives) and
+  [the session store's](session_store.md#what-valid-system-configuration-gives).
 
 ### What valid system configuration gives, in the model
 
-The settings valid system configuration gives the stages after Validate system configuration, as the properties above
-list them.
+What a configuration gives is defined for every configuration, valid or not, so that a contribution can decide from it
+whether a setting that depends on another is required. Only what valid system configuration gives reaches a stage.
 
 ```alloy
-fun given[c: SystemConfiguration]: set Setting {
-  Mode + ConfigurationDirectory + CacheLifetime + SignInTransactionLifetime + SessionStoreAddress + SessionStorePassword
-    + (c.mode = HostMode => BaseHostname else none)
-    + (c.mode = StaticMode => StaticAlias else none)
+-- kept by Validate system configuration's hand-over of what valid system configuration gives
+fact givenIsWhatUsedSettingsHold {
+  all c: SystemConfiguration, s: Setting {
+    some c.given[s] implies s in c.used
+    (s in c.used and c.state[s] = SettingValid) implies some c.given[s]
+    (s in c.used and c.state[s] = SettingUnset) implies c.given[s] = s.default
+    c.state[s] = SettingInvalid implies no c.given[s]
+  }
 }
 ```
 
-Valid system configuration gives only settings some stage uses, which the pipeline checks against its stage table
-(SPEC-CONFIG-001). That no stage then behaves differently for two configurations that differ only in an unused setting
-rests on a stage acting only on what it is given, which Limits lists as assumed.
-
-### Named examples
-
-Every example sets a configuration directory, which is given by its name, and a session store address, which is given
-as set.
-
-| Resolution mode | Settings                                                  | Gives                                                              | Why                                    |
-| --------------- | --------------------------------------------------------- | ------------------------------------------------------------------ | -------------------------------------- |
-| Host            | Base hostname `example.test`, static alias `springfield`  | Host mode, base hostname `example.test`, cache lifetime 30 minutes | An unused static alias is not given    |
-| Host            | Base hostname `example.test`, static alias `Spring field` | Host mode, base hostname `example.test`, cache lifetime 30 minutes | An unused invalid static alias neither |
-| Static          | Static alias `springfield`, base hostname `example..test` | Static mode, static alias `springfield`, cache lifetime 30 minutes | An unused base hostname is not given   |
-| Host            | Base hostname `example.test`, no cache lifetime           | Host mode, base hostname `example.test`, cache lifetime 30 minutes | The default cache lifetime             |
-| Host            | Base hostname `example.test`, cache lifetime 30 minutes   | Host mode, base hostname `example.test`, cache lifetime 30 minutes | The same as setting none               |
-| Host            | Base hostname `example.test`, cache lifetime 1 second     | Host mode, base hostname `example.test`, cache lifetime 1 second   | The cache lifetime set                 |
-| Host            | Base hostname `Example.Test`                              | Host mode, base hostname `Example.Test`, cache lifetime 30 minutes | The base hostname is given as set      |
-
-The last row gives the base hostname as it was set. Selecting a tenant alias ignores its letter case, as the
-[named examples](../tenant_resolution/rules.md#named-examples) for a base hostname written `Example.Test` show.
-
-Each example above sets no sign-in transaction lifetime, so each also gives 10 minutes. Whatever the other settings,
-the sign-in transaction lifetime is given like this:
-
-| Sign-in transaction lifetime | Gives      | Why                                      |
-| ---------------------------- | ---------- | ---------------------------------------- |
-| none                         | 10 minutes | The default sign-in transaction lifetime |
-| 10 minutes                   | 10 minutes | The same as setting none                 |
-| 2 minutes                    | 2 minutes  | The sign-in transaction lifetime set     |
-
-### Behaves the same
-
-SPEC-CONFIG-001: each pair of rows differs only in an unused setting, and its requests end the same.
-
-| Resolution mode | Settings                                                 | Request host             | Outcome                             |
-| --------------- | -------------------------------------------------------- | ------------------------ | ----------------------------------- |
-| Host            | Base hostname `example.test`, static alias `springfield` | `example.test`           | No alias selected: tenant not found |
-| Host            | Base hostname `example.test`                             | `example.test`           | No alias selected: tenant not found |
-| Static          | Static alias `springfield`, base hostname `example.test` | `riverside.example.test` | `springfield` selected              |
-| Static          | Static alias `springfield`                               | `riverside.example.test` | `springfield` selected              |
+The pipeline checks against its stage table that valid system configuration gives only settings some stage uses, and
+every setting a stage uses (SPEC-CONFIG-001, 004).
 
 ## What invalid system configuration names
 
@@ -446,112 +187,135 @@ SPEC-CONFIG-001: each pair of rows differs only in an unused setting, and its re
 SPEC-CONFIG-006 and SPEC-CONFIG-010 follow from these properties:
 
 - The settings that make system configuration invalid are each required setting that is not set and each used setting
-  that is invalid. A valid or unused setting is never named, whatever its value, so an operator is never sent to change
-  a setting that needs no change.
-- It names them all at once, not the first one found, so once the resolution mode is known an operator fixes every
-  setting in one change rather than one setting for each failed start, and the names never depend on the order the
-  settings are checked in. An operator would notice this choice. It is kept free to change, not promised beyond what
-  PREETS-OPS-010 asks, because a later setting may only be checked once another is valid.
+  that is invalid, optional ones included. A valid or unused setting is never named, whatever its value, so an operator
+  is never sent to change a setting that needs no change.
+- It names them all at once, not the first one found, so once every setting another depends on gives a value an
+  operator fixes every setting in one change rather than one setting for each failed start, and the names never depend
+  on the order the settings are checked in. An operator would notice this choice. It is kept free to change, not
+  promised beyond what PREETS-OPS-010 asks, because a later setting may only be checked once another is valid.
 - It names settings, as PREETS-OPS-010 asks of a failed start, and never gives any setting's value, valid or invalid,
   credential setting or not. An invalid value can hold a credential where no credential setting is, such as a session
   store address with a password in it, so leaving every value out is what keeps a credential out of that output, as
-  PREETS-OPS-010 AC4 asks, without recognizing one inside a malformed value. An operator would notice this choice: the
+  PREETS-OPS-010 AC4 asks, without recognizing one inside a malformed value. It also keeps out a network address, which
+  a value such as a session store address may hold and PREETS-SECURITY-003 AC2 keeps out of application log output,
+  whatever reports the failed start. An operator would notice this choice: the
   output says which settings to fix, not what they hold, and the operator reads the values in the deployment's own
-  configuration. It is kept free to change, not promised beyond what PREETS-OPS-010 asks, because a later version may
-  show a value that can never hold a credential.
-- With no known resolution mode, no stage can apply its mode's rule, so the base hostname and the static alias are used
-  by no stage and never named. Every setting that no resolution mode decides, such as the configuration directory, both
-  lifetimes and the session store settings, is still named when invalid.
+  configuration. It is kept free to change, not promised beyond what PREETS-OPS-010 and PREETS-SECURITY-003 ask,
+  because a later version may show a value that can hold neither a credential nor a network address.
 
 ### What invalid system configuration names, in the model
 
-Naming exactly the settings that make system configuration invalid means two things an operator relies on, once the
-resolution mode is known. Fixing every named setting, and nothing else, makes it valid; and leaving a named setting as
-it is keeps it invalid, whatever else changes. The pipeline also checks that what is named is read from its stage
-table (SPEC-CONFIG-006).
+What makes system configuration invalid is what Validate system configuration names (SPEC-CONFIG-006), so it is defined
+once.
+
+```alloy
+fun named[c: SystemConfiguration]: set Setting {
+  { s: c.required | c.state[s] = SettingUnset } + { s: c.used | c.state[s] = SettingInvalid }
+}
+
+pred valid[c: SystemConfiguration] { no named[c] }
+
+pred sameDependedOn[c, d: SystemConfiguration] { all t: Setting.dependsOn | c.given[t] = d.given[t] }
+```
+
+Naming exactly the settings that make system configuration invalid means two things an operator relies on, once every
+setting another depends on gives the same value. Fixing every named setting, and nothing else, makes it valid; and
+leaving a named setting as it is keeps it invalid, whatever else changes. Both hold for any settings that keep to the
+producer. The pipeline also checks that what is named is read from its stage table (SPEC-CONFIG-006).
 
 ```alloy
 -- SPEC-CONFIG-006
 check fixingNamedSettingsIsEnough {
-  all c, d: SystemConfiguration |
-    (some c.mode and d.mode = c.mode
+  keepsToTheProducer implies all c, d: SystemConfiguration |
+    (sameDependedOn[c, d]
       and (all s: named[c] | d.state[s] = SettingValid)
       and (all s: Setting - named[c] | d.state[s] = c.state[s]))
     implies valid[d]
-} for 2
+} for 3 but 2 SystemConfiguration
 
 -- SPEC-CONFIG-006
 check unnamedSettingsNeverFixIt {
-  all c, d: SystemConfiguration |
-    (d.mode = c.mode and (all s: named[c] | d.state[s] = c.state[s])) implies named[c] in named[d]
-} for 2
+  keepsToTheProducer implies all c, d: SystemConfiguration |
+    (sameDependedOn[c, d] and (all s: named[c] | d.state[s] = c.state[s])) implies named[c] in named[d]
+} for 3 but 2 SystemConfiguration
 ```
 
-Invalid system configuration meets both checks' assumptions, so neither passes only because no invalid one does.
+Invalid system configuration with a setting that depends on another meets both checks' assumptions, so neither passes
+only because no invalid one does.
+
+A setting that depends on one that is invalid, or unset with no default, is never named, for any contribution that
+keeps to the producer (SPEC-CONFIG-006). An invalid setting that still gave a value would let the setting that depends
+on it be required, and named, in its place.
+
+```alloy
+-- SPEC-CONFIG-006
+check dependentOfUnusableNeverNamed {
+  keepsToTheProducer implies all c: SystemConfiguration, s: Setting |
+    (some t: s.dependsOn | c.state[t] = SettingInvalid or (c.state[t] = SettingUnset and no t.default))
+      implies s not in named[c]
+} for 3 but 2 SystemConfiguration
+```
 
 ```alloy
 -- SPEC-CONFIG-006
 run fixingNamedSettingsFixesIt {
-  some disj c, d: SystemConfiguration | some c.mode and some named[c] and d.mode = c.mode
+  keepsToTheProducer and some Setting.dependsOn
+  some disj c, d: SystemConfiguration | sameDependedOn[c, d] and some named[c]
     and (all s: named[c] | d.state[s] = SettingValid) and (all s: Setting - named[c] | d.state[s] = c.state[s])
-} for 2
+} for 3 but 2 SystemConfiguration
 ```
 
-### Named examples
-
-Each example sets a valid session store address and otherwise only what its row names.
-
-| Resolution mode | Configuration directory | Other settings                                                                                    | Names                                                       | Why                                    |
-| --------------- | ----------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------- |
-| Host            | named                   | Sign-in transaction lifetime 11 minutes                                                           | Base hostname, sign-in transaction lifetime                 | A missing setting and an invalid one   |
-| Host            | named                   | Base hostname `example..test`, cache lifetime 0 seconds, sign-in transaction lifetime `soon`      | Base hostname, cache lifetime, sign-in transaction lifetime | Every invalid setting, not the first   |
-| Host            | named                   | Base hostname `example.test`, static alias `Spring field`, sign-in transaction lifetime 0 seconds | Sign-in transaction lifetime                                | An unused setting is never named       |
-| `subdomain`     | none                    | Base hostname `example..test`                                                                     | Resolution mode, configuration directory                    | No known mode uses the base hostname   |
-| Static          | empty                   | Static alias `springfield`                                                                        | Configuration directory                                     | An empty directory is named as invalid |
-
-SPEC-CONFIG-010: each example shows what is named and the values that never appear beside it. Each example is otherwise
-valid.
-
-| Settings                                                             | Names                        | Never carries                    | Why                                         |
-| -------------------------------------------------------------------- | ---------------------------- | -------------------------------- | ------------------------------------------- |
-| Session store address `user:secret@store.example.test`               | Session store address        | `user:secret@store.example.test` | An invalid value can hold a credential      |
-| Session store password empty                                         | Session store password       | Any value                        | A credential setting's value is never given |
-| Session store password `secret`, sign-in transaction lifetime `soon` | Sign-in transaction lifetime | `soon`, `secret`                 | No value at all, invalid or valid           |
-| Base hostname `example..test`                                        | Base hostname                | `example..test`                  | Not even a value that holds no credential   |
+The [pipeline](../pipeline.md#named-examples) holds this rule's named examples, and SPEC-CONFIG-010's, which combine
+more than one setting owner's settings.
 
 ## Witnesses
 
-Valid system configuration in each mode, invalid system configuration that names several settings at once, and
-system configuration with no known resolution mode show the facts are satisfiable and each outcome is reachable.
+Valid system configuration, invalid system configuration that names several settings at once, and a setting that
+depends on an invalid one and is not named show the facts are satisfiable and each outcome is reachable.
 
 ```alloy
-run validInHostMode { some c: SystemConfiguration | valid[c] and c.mode = HostMode } for 2
-run validInStaticMode { some c: SystemConfiguration | valid[c] and c.mode = StaticMode } for 2
-run namesSeveralSettings { some c: SystemConfiguration | #named[c] >= 3 } for 2
-run noKnownMode { some c: SystemConfiguration | c.state[Mode] = SettingInvalid and some named[c] - Mode } for 2
+run validConfiguration { keepsToTheProducer and some c: SystemConfiguration | valid[c] and some c.used } for 3
+run namesSeveralSettings { keepsToTheProducer and some c: SystemConfiguration | #named[c] >= 3 } for 3
+run dependentWaits {
+  keepsToTheProducer
+  some c: SystemConfiguration, s: Setting |
+    some s.dependsOn and c.state[s.dependsOn] = SettingInvalid and c.state[s] = SettingInvalid and s not in named[c]
+} for 3
 ```
 
 ## Limits
 
-- **Alloy checks are exhaustive within scope 2.** SPEC-CONFIG-001, 003, 004, 006 and 011 are checked here and in the
-  [pipeline](../pipeline.md#settings-each-stage-requires-and-uses) over every pair of system configurations: every
-  setting's state is a one-atom signature, and no check compares more than two configurations. A setting's value is not
-  modeled; the model takes each setting's state as given.
+- **Alloy checks are exhaustive within scope 3, and 2 system configurations.** SPEC-CONFIG-006 is checked here for any
+  three settings that keep to the producer, one of them depending on another, and no check compares more than two
+  configurations. The [pipeline](../pipeline.md#settings-each-stage-requires-and-uses) checks SPEC-CONFIG-001, 003, 004,
+  006 and 013 over every contribution's settings, exhaustively within scope 2: two system configurations and two atoms
+  of each value type. The [tenancy model](tenancy.md) checks SPEC-CONFIG-011, and SPEC-CONFIG-006 for the resolution
+  mode's settings, within scope 2, up to two system configurations, and its deployment checks within scope 3. A setting's value is
+  an atom; its contribution's value rules decide whether it is valid.
 - **Rules, not models.** SPEC-CONFIG-002, 005, 007, 008, 009, 010 and 012 are about a setting's value or what is shown,
-  so they are properties and named examples, reviewed and not tool-checked, for tests of the code to derive from. So
-  are the named examples for the checked claims.
-- **Assumed, not modeled:** a stage acts only on what valid system configuration gives it, so a setting it is not given
-  never changes what it does (SPEC-CONFIG-001).
+  so they are properties and named examples in each contribution and the pipeline, reviewed and not tool-checked, for
+  tests of the code to derive from. So are the named examples for the checked claims.
+- **SPEC-CONFIG-001 is held in two halves.** The pipeline's Alloy check holds that valid system configuration never
+  gives a setting no stage uses. That no stage then behaves differently is held by the named examples in
+  [tenant resolution's settings](../tenant_resolution/settings.md#behaves-the-same), and rests on an assumption, not
+  modeled: a stage acts only on what valid system configuration gives it, so a setting it is not given never changes
+  what it does.
 - **Assumed, not modeled:** a deployment keeps the system configuration it started with for its whole lifetime, so no
   two requests to one deployment see different system configuration.
+- **Reviewed, not checked:** that no consumer model holds a field of its own for a configuration value. Alloy ties a
+  consumer to the settings it reads through `given`; it cannot show that a stage reads only the settings its table
+  lists, which the code must show.
 - **Not modeled:** that a container whose session store cannot answer when it starts fails that start and takes no
   traffic from it (PREETS-OPS-011 AC1).
-- **Not system configuration here:** telemetry settings, its headers included. PREETS-OPS-010 counts a missing or
-  malformed telemetry setting as telemetry failing to start, not as invalid system configuration, and no stage after
-  Validate system configuration uses one.
+- **Not judged here:** telemetry settings, its headers included. PREETS-OPS-010 reports a missing or malformed
+  telemetry setting as telemetry failing to start, apart from the application's other system configuration, so
+  telemetry judges its own settings, no contribution here declares one, and no stage after Validate system configuration
+  uses one.
+- **Process output only here:** what invalid system configuration names is held to the rules for application log
+  output (PREETS-SECURITY-003 AC2). Whether a failed start is also exported as telemetry, which PREETS-SECURITY-003 AC1
+  would govern, is not decided here.
 - **Not covered:** identity provider client secrets, and where a tenant's secret lives; the identity provider switch
-  for local development; how the session store's records are kept apart from other data in it; the session store
-  address's scheme and the store's other options; sign-in's settings other than the sign-in transaction lifetime;
-  where settings come from, and whether a setting these rules do not list is refused; and, of what a deployment that
-  fails to start reports (PREETS-OPS-010), anything beyond the settings invalid system configuration names and that
-  it gives no value.
+  for local development; sign-in's settings other than the sign-in transaction lifetime; where settings come from,
+  each setting's external name, and whether a setting no contribution declares is refused; the literal form of each
+  value, which each contribution's Limits name; and, of what a deployment that fails to start reports
+  (PREETS-OPS-010), anything beyond the settings invalid system configuration names and that it gives no value.

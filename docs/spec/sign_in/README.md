@@ -79,7 +79,7 @@ checked in the session lifetime model, where logouts race with renewals and the 
   starts a sign-in transaction ([rules.md](rules.md#a-sign-in-start-that-is-not-a-navigation)).
 - **Assumed, not modeled:** the identity provider's own clock may differ from the shared clock by no more than the
   30-second tolerance. The sign-in transaction lifetime is taken as given; its rules are in the shared
-  [system configuration rules](../model/system_configuration.md#sign-in-transaction-lifetime).
+  [sign-in settings](settings.md#sign-in-transaction-lifetime).
 - **Known gap, not designed:** an operator who changes a tenant's identity provider settings while a sign-in
   transaction of that tenant is in flight. Its callback is checked against the identity provider the transaction
   started with (SPEC-SESSION-039); whether the change should deny that callback is left open.
