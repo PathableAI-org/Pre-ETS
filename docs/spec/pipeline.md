@@ -354,27 +354,6 @@ check unusedSettingIsNeverGiven {
 } for 2
 ```
 
-SPEC-TELEMETRY-004: valid system configuration gives Start telemetry, through its row of the stage table, the
-collector endpoint, and the collector headers exactly when they are set. A stage table that left the headers out of
-Start telemetry, a contribution that gave the headers a default, or one that dropped headers that are set, fails this
-check.
-
-```alloy
--- SPEC-TELEMETRY-004
-check startTelemetryGivenWhatIsSet {
-  all c: config/SystemConfiguration | valid[c] implies {
-    CollectorEndpoint + CollectorHeaders in stageUses[c, StartTelemetry]
-    some c.given[CollectorEndpoint]
-    c.state[CollectorHeaders] = SettingValid iff some c.given[CollectorHeaders]
-  }
-} for 2
-
--- SPEC-TELEMETRY-004
-run startTelemetryGivenHeaders {
-  some c: config/SystemConfiguration | valid[c] and c.state[CollectorHeaders] = SettingValid
-} for 2
-```
-
 ## Named examples
 
 These examples combine more than one feature's settings, so they sit here, where every feature's settings meet. Each

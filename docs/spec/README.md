@@ -70,15 +70,15 @@ configuration stage.
 
 ## Telemetry claims
 
-Claims about telemetry's settings, held by its contribution to the system configuration, and checked with every other
-contribution in the [pipeline](pipeline.md#settings-each-stage-requires-and-uses).
+Claims about telemetry's settings, held by its contribution to the system configuration. The
+[pipeline](pipeline.md#settings-each-stage-requires-and-uses) checks that contribution with every other one.
 
-| ID                 | Claim                                                                                                                                                    | Shape       | Serves          | Held by                                               |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | --------------- | ----------------------------------------------------- |
-| SPEC-TELEMETRY-001 | System configuration that leaves the collector endpoint unset is never valid                                                                             | Computation | design, visible | [model/telemetry.md](model/telemetry.md)              |
-| SPEC-TELEMETRY-002 | A collector endpoint that is not an absolute URL with a host, or that carries a user name or password, is never valid                                    | Computation | design, visible | [model/telemetry.md](model/telemetry.md)              |
-| SPEC-TELEMETRY-003 | Collector headers that are set but are not a list of one or more name and value pairs, each with a non-empty name, are never valid                       | Computation | design, visible | [model/telemetry.md](model/telemetry.md)              |
-| SPEC-TELEMETRY-004 | Start telemetry is always given the collector endpoint the system configuration sets, and the collector headers it sets, or no headers when it sets none | Computation | design          | [model/telemetry.md](model/telemetry.md); pipeline.md |
+| ID                 | Claim                                                                                                                                                    | Shape       | Serves                              | Held by                                  |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ----------------------------------- | ---------------------------------------- |
+| SPEC-TELEMETRY-001 | System configuration that leaves the collector endpoint unset is never valid                                                                             | Computation | PREETS-OPS-010 AC1; design, visible | [model/telemetry.md](model/telemetry.md) |
+| SPEC-TELEMETRY-002 | A collector endpoint that is not an absolute URL with a host, or that carries a user name or password, is never valid                                    | Computation | PREETS-OPS-010 AC1; design, visible | [model/telemetry.md](model/telemetry.md) |
+| SPEC-TELEMETRY-003 | Collector headers that are set but are not a list of one or more name and value pairs, each with a non-empty name, are never valid                       | Computation | PREETS-OPS-010 AC1; design, visible | [model/telemetry.md](model/telemetry.md) |
+| SPEC-TELEMETRY-004 | Start telemetry is always given the collector endpoint the system configuration sets, and the collector headers it sets, or no headers when it sets none | Computation | design                              | [model/telemetry.md](model/telemetry.md) |
 
 ## Retired claims
 

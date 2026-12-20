@@ -309,9 +309,10 @@ run dependentWaits {
   lists, which the code must show.
 - **Not modeled:** that a container whose session store cannot answer when it starts fails that start and takes no
   traffic from it (PREETS-OPS-011 AC1).
-- **Not decided here:** how what invalid system configuration names lets an operator tell telemetry failing to start
-  from the application failing to start for another reason (PREETS-OPS-010 AC1). Telemetry's settings are judged with
-  every other setting owner's, and what is named says which settings, not which setting owner they belong to.
+- **Telemetry's settings are system configuration.** A missing or malformed telemetry setting makes system
+  configuration invalid and is named like any other setting, as PREETS-OPS-010 says; what is named says which settings,
+  not which setting owner they belong to. What a deployment reports when telemetry fails to start with valid settings is
+  not covered.
 - **Process output only here:** what invalid system configuration names is held to the rules for application log
   output (PREETS-SECURITY-003 AC2). Whether a failed start is also exported as telemetry, which PREETS-SECURITY-003 AC1
   would govern, is not decided here.
