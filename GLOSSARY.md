@@ -72,7 +72,8 @@ One named value of the system configuration, such as the resolution mode or the 
 one setting owner.
 
 **Setting owner**:
-The one part of the system that declares a setting and its rules: tenant resolution, sign-in or the session store.
+The one part of the system that declares a setting and its rules: tenant resolution, sign-in, the session store or
+telemetry.
 
 **Credential setting**:
 A setting of the system configuration whose value lets whoever holds it reach a service as the deployment, such as
@@ -377,6 +378,26 @@ _Avoid_: Authorization, auth check, protection gate
 How admission ends for one request: **admitted**, when the request runs as the session's user in the request's tenant;
 **forbidden**, when its valid session belongs to another tenant; **unauthenticated**, when it has no valid session; or
 **session unavailable**, when the session store cannot answer for its session.
+
+## Telemetry
+
+**Telemetry**:
+The traces, metrics and logs Pre-ETS exports so operators can observe it, from the server and from the browser.
+Application log output, such as the console, is not telemetry.
+_Avoid_: Observability data, monitoring
+
+**Collector**:
+The service outside Pre-ETS that receives its telemetry.
+_Avoid_: OTLP endpoint, telemetry backend
+
+**Collector endpoint**:
+The setting of the system configuration that says where a container sends its telemetry.
+_Avoid_: OTLP endpoint, exporter URL
+
+**Collector headers**:
+The credential setting that holds the name and value pairs a container sends the collector with its telemetry, when the
+collector asks for them.
+_Avoid_: OTLP headers
 
 ## Service records
 

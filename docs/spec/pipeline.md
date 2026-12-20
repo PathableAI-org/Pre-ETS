@@ -23,6 +23,7 @@ established.
 | ----------------------------- | -------------------------- | -------------------------- |
 | Validate system configuration | System configuration       | Valid system configuration |
 | Start deployment              | Valid system configuration | Started deployment         |
+| Start telemetry               | Valid system configuration | Started telemetry          |
 | Receive request               | Started deployment         | Raw request                |
 | Select tenant                 | Raw request                | Selected alias             |
 | Take tenant configuration     | Selected alias             | Resolved tenant            |
@@ -38,6 +39,9 @@ established.
   (SPEC-CONFIG-008). What valid system configuration gives the stages after it is in the same rules.
 - **Start deployment** starts serving only with valid system configuration, so a deployment with invalid settings
   never takes traffic and the deployment it would replace keeps serving.
+- **Start telemetry** starts sending telemetry to the collector with what valid system configuration gives, as
+  [telemetry's settings](model/telemetry.md) say. When it runs relative to Start deployment and Receive request, and
+  what needs the started telemetry it gives, is not decided here.
 - **Select tenant** selects the tenant alias (SPEC-TENANT-019, SPEC-TENANT-024, SPEC-TENANT-025, SPEC-TENANT-002), or ends the request as tenant not
   found.
 - **Take tenant configuration** takes the selected alias's tenant configuration from the configuration cache, or
@@ -83,14 +87,17 @@ open model/system_configuration as config
 open model/tenancy
 open sign_in/settings
 open model/session_store
+open model/telemetry
 
 abstract sig Evidence {}
-one sig SystemConfiguration, ValidSystemConfiguration, StartedDeployment, RawRequest, SelectedAlias, ResolvedTenant,
-  AdmittedSession, MatchedTransaction, ConsumedTransaction, FreshAuthentication, EstablishedSession extends Evidence {}
+one sig SystemConfiguration, ValidSystemConfiguration, StartedDeployment, StartedTelemetry, RawRequest, SelectedAlias,
+  ResolvedTenant, AdmittedSession, MatchedTransaction, ConsumedTransaction, FreshAuthentication, EstablishedSession
+  extends Evidence {}
 
 abstract sig Stage { needs: one Evidence, gives: one Evidence }
 one sig ValidateSystemConfiguration extends Stage {} { needs = this/SystemConfiguration and gives = ValidSystemConfiguration }
 one sig StartDeployment extends Stage {} { needs = ValidSystemConfiguration and gives = StartedDeployment }
+one sig StartTelemetry extends Stage {} { needs = ValidSystemConfiguration and gives = StartedTelemetry }
 one sig ReceiveRequest extends Stage {} { needs = StartedDeployment and gives = RawRequest }
 one sig SelectTenant extends Stage {} { needs = RawRequest and gives = SelectedAlias }
 one sig TakeTenantConfiguration extends Stage {} { needs = SelectedAlias and gives = ResolvedTenant }
@@ -229,8 +236,9 @@ check consumedOnlyAfterMatch
 Each stage after Validate system configuration requires some settings of the
 [system configuration](model/system_configuration.md#every-setting-a-stage-uses) and uses others, as each feature's
 contribution lists them in its stage table: [tenant resolution's](tenant_resolution/settings.md#the-stages-that-use-them),
-[sign-in's](sign_in/settings.md#the-stages-that-use-it) and
-[the session store's](model/session_store.md#the-stages-that-use-them). This file opens every contribution, so it is
+[sign-in's](sign_in/settings.md#the-stages-that-use-it),
+[the session store's](model/session_store.md#the-stages-that-use-them) and
+[telemetry's](model/telemetry.md#the-stage-that-uses-them). This file opens every contribution, so it is
 where the hand-over between them and the stages is checked. Here the table hangs off the pipeline's own stages. Select
 tenant requires the resolution mode in every system configuration, and reads it even when it is not a known mode, to
 tell that no mode's rule applies. Each contribution states its rules per setting, not per stage, so the checks below
@@ -242,6 +250,7 @@ fun stageRequires[c: config/SystemConfiguration, st: Stage]: set Setting {
                           + (mode[c] = StaticMode => StaticAlias else none) else none)
     + (st = TakeTenantConfiguration => ConfigurationDirectory else none)
     + (st in sessionStoreStages => SessionStoreAddress else none)
+    + (st = StartTelemetry => CollectorEndpoint else none)
 }
 
 fun stageUses[c: config/SystemConfiguration, st: Stage]: set Setting {
@@ -249,6 +258,7 @@ fun stageUses[c: config/SystemConfiguration, st: Stage]: set Setting {
     + (st = TakeTenantConfiguration => CacheLifetime else none)
     + (st in sessionStoreStages => SessionStorePassword else none)
     + (st = ConsumeSignInTransaction => SignInTransactionLifetime else none)
+    + (st = StartTelemetry => CollectorHeaders else none)
 }
 
 fun sessionStoreStages: set Stage {
@@ -344,15 +354,37 @@ check unusedSettingIsNeverGiven {
 } for 2
 ```
 
+SPEC-TELEMETRY-004: valid system configuration gives Start telemetry, through its row of the stage table, the
+collector endpoint, and the collector headers exactly when they are set. A stage table that left the headers out of
+Start telemetry, a contribution that gave the headers a default, or one that dropped headers that are set, fails this
+check.
+
+```alloy
+-- SPEC-TELEMETRY-004
+check startTelemetryGivenWhatIsSet {
+  all c: config/SystemConfiguration | valid[c] implies {
+    CollectorEndpoint + CollectorHeaders in stageUses[c, StartTelemetry]
+    some c.given[CollectorEndpoint]
+    c.state[CollectorHeaders] = SettingValid iff some c.given[CollectorHeaders]
+  }
+} for 2
+
+-- SPEC-TELEMETRY-004
+run startTelemetryGivenHeaders {
+  some c: config/SystemConfiguration | valid[c] and c.state[CollectorHeaders] = SettingValid
+} for 2
+```
+
 ## Named examples
 
 These examples combine more than one feature's settings, so they sit here, where every feature's settings meet. Each
 feature's own examples are in its contribution, and the rules they illustrate in the shared
 [system configuration](model/system_configuration.md).
 
-SPEC-CONFIG-004: each example sets a valid configuration directory and session store address, and changes only what its row names.
+SPEC-CONFIG-004: each example sets a valid configuration directory, session store address and collector endpoint, and
+changes only what its row names.
 
-| Resolution mode | Tenant resolution settings                                 | Sign-in transaction lifetime | Valid? | Why                                                |
+| Resolution mode | Other settings                                             | Sign-in transaction lifetime | Valid? | Why                                                |
 | --------------- | ---------------------------------------------------------- | ---------------------------- | ------ | -------------------------------------------------- |
 | Host            | Base hostname `example.test`                               | none                         | Yes    | No stage requires the sign-in transaction lifetime |
 | Host            | Base hostname `example.test`                               | `soon`                       | No     | Sign-in uses its lifetime in every resolution mode |
@@ -362,8 +394,11 @@ SPEC-CONFIG-004: each example sets a valid configuration directory and session s
 | Host            | Base hostname `example.test`, cache lifetime empty         | none                         | No     | An empty cache lifetime is not the default         |
 | Host            | Base hostname `example.test`, static alias empty           | none                         | Yes    | An unused setting is ignored, even empty           |
 | Host            | Base hostname `example.test`, session store password empty | none                         | No     | A password that is set must not be empty           |
+| Static          | Static alias `springfield`, collector endpoint unset       | none                         | No     | Telemetry needs its collector in every mode        |
+| Static          | Static alias `springfield`, collector headers empty        | none                         | No     | Headers that are set must not be empty             |
 
-SPEC-CONFIG-006: each example sets a valid session store address and otherwise only what its row names.
+SPEC-CONFIG-006: each example sets a valid session store address and collector endpoint, and otherwise only what its
+row names.
 
 | Resolution mode | Configuration directory | Other settings                                                                                    | Names                                                       | Why                                    |
 | --------------- | ----------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------- |
@@ -372,6 +407,7 @@ SPEC-CONFIG-006: each example sets a valid session store address and otherwise o
 | Host            | named                   | Base hostname `example.test`, static alias `Spring field`, sign-in transaction lifetime 0 seconds | Sign-in transaction lifetime                                | An unused setting is never named       |
 | `subdomain`     | none                    | Base hostname `example..test`                                                                     | Resolution mode, configuration directory                    | No known mode uses the base hostname   |
 | Static          | empty                   | Static alias `springfield`                                                                        | Configuration directory                                     | An empty directory is named as invalid |
+| Host            | named                   | Base hostname `example..test`, collector endpoint `collector.example.test:4318`                   | Base hostname, collector endpoint                           | Telemetry's settings are named too     |
 
 SPEC-CONFIG-010: each example shows what is named and the values that never appear beside it. Each example is otherwise
 valid.
@@ -382,6 +418,8 @@ valid.
 | Session store password empty                                         | Session store password       | Any value                        | A credential setting's value is never shown |
 | Session store password `secret`, sign-in transaction lifetime `soon` | Sign-in transaction lifetime | `soon`, `secret`                 | No value at all, invalid or valid           |
 | Base hostname `example..test`                                        | Base hostname                | `example..test`                  | Not even a value that holds no credential   |
+| Collector endpoint `https://user:secret@collector.example.test`      | Collector endpoint           | `user:secret`, `secret`          | An invalid value can hold a credential      |
+| Collector headers set, sign-in transaction lifetime `soon`           | Sign-in transaction lifetime | The headers, `soon`              | No value at all, invalid or valid           |
 
 SPEC-CONFIG-008: each example is otherwise valid.
 
@@ -391,6 +429,8 @@ SPEC-CONFIG-008: each example is otherwise valid.
 | Session store password set                 | The session store refuses the password | Yes    | A refused password is the service's answer |
 | Session store password set                 | The session store asks for no password | Yes    | An unneeded password is still a value      |
 | Configuration directory named              | The directory does not exist           | Yes    | Usability is decided for each request      |
+| Collector endpoint valid                   | The collector does not answer          | Yes    | Whether a service answers is not a value   |
+| Collector headers set                      | The collector refuses the headers      | Yes    | A refused header is the collector's answer |
 
 ## Witnesses
 

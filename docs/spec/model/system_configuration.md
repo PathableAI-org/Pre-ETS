@@ -14,7 +14,8 @@ its default and its value rules:
 - [tenant resolution's](../tenant_resolution/settings.md), with its Alloy in the shared [tenancy model](tenancy.md),
   because the deployment that model describes reads its settings;
 - [sign-in's](../sign_in/settings.md);
-- [the session store's](session_store.md), whose settings several features use.
+- [the session store's](session_store.md), whose settings several features use;
+- [telemetry's](telemetry.md), whose settings the Start telemetry stage uses.
 
 The pipeline's Validate system configuration stage applies these rules to every contribution's settings. The
 [pipeline](../pipeline.md#settings-each-stage-requires-and-uses) opens every contribution, so it is where the hand-over
@@ -157,8 +158,9 @@ owner's settings.
   never changes what a stage does.
 - Each contribution says what its settings give and what they default to, SPEC-CONFIG-001, 002 and 005 among them:
   [tenant resolution's](../tenant_resolution/settings.md#what-valid-system-configuration-gives),
-  [sign-in's](../sign_in/settings.md#what-valid-system-configuration-gives) and
-  [the session store's](session_store.md#what-valid-system-configuration-gives).
+  [sign-in's](../sign_in/settings.md#what-valid-system-configuration-gives),
+  [the session store's](session_store.md#what-valid-system-configuration-gives) and
+  [telemetry's](telemetry.md#what-valid-system-configuration-gives).
 
 ### What valid system configuration gives, in the model
 
@@ -307,10 +309,9 @@ run dependentWaits {
   lists, which the code must show.
 - **Not modeled:** that a container whose session store cannot answer when it starts fails that start and takes no
   traffic from it (PREETS-OPS-011 AC1).
-- **Not judged here:** telemetry settings, its headers included. PREETS-OPS-010 reports a missing or malformed
-  telemetry setting as telemetry failing to start, apart from the application's other system configuration, so
-  telemetry judges its own settings, no contribution here declares one, and no stage after Validate system configuration
-  uses one.
+- **Not decided here:** how what invalid system configuration names lets an operator tell telemetry failing to start
+  from the application failing to start for another reason (PREETS-OPS-010 AC1). Telemetry's settings are judged with
+  every other setting owner's, and what is named says which settings, not which setting owner they belong to.
 - **Process output only here:** what invalid system configuration names is held to the rules for application log
   output (PREETS-SECURITY-003 AC2). Whether a failed start is also exported as telemetry, which PREETS-SECURITY-003 AC1
   would govern, is not decided here.
