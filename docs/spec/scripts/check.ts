@@ -3,7 +3,8 @@
  *
  * Literate Quint is tangled into a temporary folder and checked with Quint; every literate Alloy file runs all of its
  * commands. Every step runs even after a failure, and the exit code is non-zero when any step failed. A Quint model
- * with a pass marker for its key is skipped; `--force` ignores markers, and spec folder names restrict the Quint models.
+ * or Alloy file with a pass marker for its key is skipped; `--force` ignores markers, and spec folder names restrict
+ * the Quint models and the Alloy files.
  */
 import { spawnSync } from "node:child_process"
 import { createHash } from "node:crypto"
@@ -12,7 +13,7 @@ import { tmpdir } from "node:os"
 import { basename, dirname, join, relative, resolve, sep } from "node:path"
 import { parseArgs } from "node:util"
 
-import { ensureAlloyJar, failed, outcomes, specCache } from "./alloy.ts"
+import { sha256 as alloyJarSha256, ensureAlloyJar, failed, outcomes, specCache } from "./alloy.ts"
 import { mainModule, type ParseOutput, type SourceMap, visibleNames } from "./modules.ts"
 import { tangle } from "./tangle.ts"
 
@@ -188,7 +189,12 @@ const checkQuint = (): void => {
   failures.push(...rejected)
   const folder = (model: string): string => relative(join(scratch, "quint"), model).split(sep)[0] ?? ""
   const unknown = folders.filter((name) => !models.some((model) => folder(model) === name))
-  failures.push(...unknown.map((name) => `${name}: no tangled Quint model in this spec folder`))
+  const alloyFolders = alloyFiles().map((file) => file.split("/")[0])
+  failures.push(
+    ...unknown.filter((name) => !alloyFolders.includes(name)).map((name) =>
+      `${name}: no tangled Quint model or Alloy file in this spec folder`
+    )
+  )
   models
     .filter((model) => folders.length === 0 || folders.includes(folder(model)))
     .forEach(checkModel)
@@ -204,6 +210,49 @@ const alloyFiles = (): readonly string[] =>
   )
 
 const hasHeader = (file: string): boolean => readFileSync(join(workspace, file), "utf8").startsWith("---")
+
+/**
+ * The file and every spec file it opens, transitively, as workspace-relative path and text. `undefined` when an
+ * `open` names neither a spec file nor Alloy's `util/` library, so the file has no key.
+ */
+const alloySources = (file: string): Map<string, string> | undefined => {
+  const seen = new Map<string, string>()
+  const pending = [file]
+  for (let next = pending.pop(); next !== undefined; next = pending.pop()) {
+    if (seen.has(next)) {
+      continue
+    }
+    const text = readFileSync(join(workspace, next), "utf8")
+    seen.set(next, text)
+    const opened = [...text.matchAll(/^```alloy\s*$([\s\S]*?)^```/gm)]
+      .flatMap(([, block = ""]) => [...block.matchAll(/^[ \t]*open\s+([^\s[]+)/gm)].map(([, name = ""]) => name))
+      .filter((name) => !name.startsWith("util/"))
+      .map((name) => `${name}.md`)
+    if (opened.some((path) => !existsSync(join(workspace, path)))) {
+      return undefined
+    }
+    pending.push(...opened)
+  }
+  return seen
+}
+
+const alloyKey = (file: string): string | undefined => {
+  const sources = alloySources(file)
+  return sources === undefined
+    ? undefined
+    : createHash("sha256")
+      .update(
+        JSON.stringify({
+          alloy: alloyJarSha256,
+          java: toolchain.java,
+          kind: "alloy",
+          sources: [...sources].sort(([a], [b]) => a.localeCompare(b))
+        })
+      )
+      .digest("hex")
+}
+
+const alloyCounts = { run: 0, skipped: 0 }
 
 /** Runs every command of one Alloy file; a check must be UNSAT and a witness run must be SAT. */
 const runAlloy = (jar: string, file: string): void => {
@@ -235,12 +284,25 @@ const checkAlloy = async (): Promise<void> => {
     failures.push("no literate Alloy found under docs/spec")
     return
   }
-  const jar = await ensureAlloyJar()
-  for (const file of files) {
-    if (hasHeader(file)) {
-      runAlloy(jar, file)
-    } else {
+  let jar: string | undefined
+  for (const file of files.filter((name) => folders.length === 0 || folders.includes(name.split("/")[0] ?? ""))) {
+    if (!hasHeader(file)) {
       failures.push(`${file}: alloy block without YAML header; Alloy would not read it`)
+      continue
+    }
+    const key = alloyKey(file)
+    if (key !== undefined && !options.force && existsSync(join(passes, key))) {
+      alloyCounts.skipped += 1
+      process.stdout.write(`\n== skip ${file} (pass ${key.slice(0, 12)})\n`)
+      continue
+    }
+    alloyCounts.run += 1
+    jar ??= await ensureAlloyJar()
+    const before = failures.length
+    runAlloy(jar, file)
+    if (key !== undefined && failures.length === before) {
+      mkdirSync(passes, { recursive: true })
+      writeFileSync(join(passes, key), "")
     }
   }
 }
@@ -258,4 +320,5 @@ process.stdout.write(
   failures.length === 0 ? "\nPASS\n" : `\nFAIL:\n${failures.map((failure) => `  ${failure}`).join("\n")}\n`
 )
 process.stdout.write(`Quint models: ${String(counts.run)} run, ${String(counts.skipped)} skipped\n`)
+process.stdout.write(`Alloy files: ${String(alloyCounts.run)} run, ${String(alloyCounts.skipped)} skipped\n`)
 process.exitCode = failures.length === 0 ? 0 : 1

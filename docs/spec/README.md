@@ -101,8 +101,9 @@ feature files pass.
 ## Commands
 
 - `pnpm --filter @pathableai/pre-ets-spec check` runs the Quint and Alloy checks on every spec here and exits non-zero
-  if any step failed. It skips a Quint model that already passed unchanged; `--force` checks every model, and spec
-  folder names restrict the Quint models (see [the check command](../../.agents/planning.md#specs)).
+  if any step failed. It skips a Quint model or Alloy file that already passed unchanged; `--force` checks everything,
+  and spec folder names restrict the Quint models and Alloy files (see
+  [the check command](../../.agents/planning.md#specs)).
 - `pnpm spell:spec` spell checks the Markdown here; add a project word to [`cspell.json`](../../cspell.json). The
   pre-commit hook and CI run it.
 
