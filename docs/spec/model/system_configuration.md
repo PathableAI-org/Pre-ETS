@@ -122,7 +122,7 @@ pred waitsForWhatItDependsOn {
 pred keepsToTheProducer { followsWhatItDependsOn and waitsForWhatItDependsOn }
 ```
 
-The [composition file](../system/start.md) holds the stage table on the request pipeline's stages, and checks it against each contribution's rules:
+The [composition file](../system/start.md) holds the stage table on the pipelines' stages, and checks it against each contribution's rules:
 SPEC-CONFIG-004, and the parts of SPEC-CONFIG-001, 003 and 006 that read which stage uses which setting.
 
 ## Values, not what they name
@@ -300,8 +300,10 @@ run dependentWaits {
   consumer to the settings it reads through `given`; it cannot show that a stage reads only the settings its table
   lists, which the code must show.
 - **Not modeled here:** that a container whose service a setting names cannot answer when it starts fails that start and
-  takes no traffic from it (PREETS-OPS-011 AC1), and settings that telemetry judges for itself. The
-  [startup pipeline](../startup.md) holds both open.
+  takes no traffic from it (PREETS-OPS-011 AC1). The [startup pipeline](../startup.md) holds it open.
+- **Every contribution's settings are judged here.** A missing or malformed setting makes system configuration invalid
+  and is named like any other, whichever contribution declares it; what is named says which settings, not which setting
+  owner they belong to.
 - **Process output only here:** what invalid system configuration names is held to the rules for application log
   output (PREETS-SECURITY-003 AC2). Whether a failed start is also exported as telemetry, which PREETS-SECURITY-003 AC1
   would govern, is not decided here.

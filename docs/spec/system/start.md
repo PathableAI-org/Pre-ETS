@@ -7,9 +7,9 @@ title: Process start
 This composition file proves the hand-over at process start. It opens the
 [system configuration](../model/system_configuration.md) mechanism, the [request pipeline](../pipeline.md) and every
 contribution to the mechanism: [tenant resolution's settings](../model/tenancy.md) with the deployment that reads them,
-[sign-in's](../sign_in/settings.md) and [the session store's](../model/session_store.md). The stages that use settings
-are request stages, so it takes them from the [request pipeline](../pipeline.md), which opens the
-[startup pipeline](../startup.md) that holds Validate system configuration and Start deployment. A claim about the whole set of settings is here, because a contribution checked alone sees only its
+[sign-in's](../sign_in/settings.md), [the session store's](../model/session_store.md) and
+[telemetry's](../model/telemetry.md). It takes the stages that use settings from the [request pipeline](../pipeline.md),
+which opens the [startup pipeline](../startup.md): the request stages, and Start telemetry from the startup pipeline. A claim about the whole set of settings is here, because a contribution checked alone sees only its
 own settings. Each claim's sentence is in the [process start claims](../README.md#process-start-claims) and the
 [system configuration claims](../README.md#system-configuration-claims).
 
@@ -18,16 +18,18 @@ own settings. Each claim's sentence is in the [process start claims](../README.m
 Each stage after Validate system configuration requires some settings of the
 [system configuration](../model/system_configuration.md#every-setting-a-stage-uses) and uses others, as each contribution
 lists them in its stage table: [tenant resolution's](../tenant_resolution/settings.md#the-stages-that-use-them),
-[sign-in's](../sign_in/settings.md#the-stages-that-use-it) and
-[the session store's](../model/session_store.md#the-stages-that-use-them). This file opens every contribution, so it is
-where the hand-over between them and the stages is checked. Here the table hangs off the request pipeline's own stages.
+[sign-in's](../sign_in/settings.md#the-stages-that-use-it),
+[the session store's](../model/session_store.md#the-stages-that-use-them) and
+[telemetry's](../model/telemetry.md#the-stage-that-uses-them). This file opens every contribution, so it is where the
+hand-over between them and the stages is checked. Here the table hangs off the pipelines' own stages.
 Select tenant requires the resolution mode in every system configuration, and reads it even when it is not a known mode,
 to tell that no mode's rule applies. Each contribution states its rules per setting, not per stage, so the checks below
 compare two encodings of one design, and a wrong row in either breaks them.
 
-Every command here runs with an explicit scope for each extension point: `8 Setting` for the eight settings the
+Every command here runs with an explicit scope for each extension point: `10 Setting` for the ten settings the
 contributions declare (the resolution mode, base hostname, static alias, configuration directory, cache lifetime,
-sign-in transaction lifetime, session store address and session store password), `3 Owner` for their three setting owners
+sign-in transaction lifetime, session store address, session store password, collector endpoint and collector headers),
+`4 Owner` for their four setting owners
 and `2 SystemConfiguration`, because SPEC-CONFIG-001, 003, 006 and 013 compare system configurations in pairs: two that
 differ only in an unused setting, or only in the value of a setting another depends on. One configuration cannot show
 either difference, and no check compares more than two. Values are not one signature, so each value type gets the 2 atoms
@@ -41,12 +43,14 @@ open pipeline
 open model/tenancy
 open sign_in/settings
 open model/session_store
+open model/telemetry
 
 fun stageRequires[c: config/SystemConfiguration, st: Stage]: set Setting {
   (st = SelectTenant => Mode + (mode[c] = HostMode => BaseHostname else none)
                           + (mode[c] = StaticMode => StaticAlias else none) else none)
     + (st = TakeTenantConfiguration => ConfigurationDirectory else none)
     + (st in sessionStoreStages => SessionStoreAddress else none)
+    + (st = StartTelemetry => CollectorEndpoint else none)
 }
 
 fun stageUses[c: config/SystemConfiguration, st: Stage]: set Setting {
@@ -54,6 +58,7 @@ fun stageUses[c: config/SystemConfiguration, st: Stage]: set Setting {
     + (st = TakeTenantConfiguration => CacheLifetime else none)
     + (st in sessionStoreStages => SessionStorePassword else none)
     + (st = ConsumeSignInTransaction => SignInTransactionLifetime else none)
+    + (st = StartTelemetry => CollectorHeaders else none)
 }
 
 fun sessionStoreStages: set Stage {
@@ -77,7 +82,7 @@ this check.
 
 ```alloy
 -- SPEC-CONFIG-006
-check contributionsKeepToTheProducer { keepsToTheProducer } for 2 but 8 Setting, 3 Owner, 2 config/SystemConfiguration
+check contributionsKeepToTheProducer { keepsToTheProducer } for 2 but 10 Setting, 4 Owner, 2 config/SystemConfiguration
 ```
 
 SPEC-CONFIG-013: every setting depends only on settings with its own setting owner, and is required or used according to
@@ -94,12 +99,12 @@ sign-in's transaction lifetime is set.
 check settingsFollowOnlyTheirOwnOwner {
   all s: Setting | s.dependsOn.owner in s.owner
   followsWhatItDependsOn
-} for 2 but 8 Setting, 3 Owner, 2 config/SystemConfiguration
+} for 2 but 10 Setting, 4 Owner, 2 config/SystemConfiguration
 
 -- SPEC-CONFIG-013
 run aDependencyDecidesWhetherRequired {
   some c, d: config/SystemConfiguration, s: Setting | some s.dependsOn and s in c.required and s not in d.required
-} for 2 but 8 Setting, 3 Owner, 2 config/SystemConfiguration
+} for 2 but 10 Setting, 4 Owner, 2 config/SystemConfiguration
 ```
 
 Valid system configuration leaves no stage without a setting it requires or with an invalid setting it uses, and gives
@@ -113,7 +118,7 @@ check everyStageGetsItsSettings {
     all s: stageUses[c, st] | c.state[s] != SettingInvalid
     all s: stageUses[c, st] | some c.given[s] or (c.state[s] = SettingUnset and no s.default)
   }
-} for 2 but 8 Setting, 3 Owner, 2 config/SystemConfiguration
+} for 2 but 10 Setting, 4 Owner, 2 config/SystemConfiguration
 ```
 
 Two system configurations that differ only in settings no stage uses are both valid or both invalid, and name the same
@@ -124,12 +129,12 @@ uses that is invalid.
 -- SPEC-CONFIG-003
 check unusedSettingNeverMakesInvalid {
   all c, d: config/SystemConfiguration | differOnlyInUnused[c, d] implies (valid[c] iff valid[d])
-} for 2 but 8 Setting, 3 Owner, 2 config/SystemConfiguration
+} for 2 but 10 Setting, 4 Owner, 2 config/SystemConfiguration
 ```
 
 SPEC-CONFIG-006: what is named is read from the stage table, as above. With no known resolution mode, no stage can
 apply its mode's rule, so the base hostname and the static alias are used by no stage and never named. Every setting
-that no resolution mode decides, such as the configuration directory, both lifetimes and the session store settings, is
+that no resolution mode decides, such as the configuration directory, both lifetimes, the session store settings and telemetry's settings, is
 still named when invalid. This claim is about the whole set of settings, so it is held here and not in tenant
 resolution's contribution, which sees only its own settings.
 
@@ -140,7 +145,7 @@ check namesReadFromTheStageTable {
     { s: Setting | some st: Stage | s in stageRequires[c, st] and c.state[s] = SettingUnset }
     + { s: Setting | some st: Stage | s in stageUses[c, st] and c.state[s] = SettingInvalid }
   all c, d: config/SystemConfiguration | differOnlyInUnused[c, d] implies named[c] = named[d]
-} for 2 but 8 Setting, 3 Owner, 2 config/SystemConfiguration
+} for 2 but 10 Setting, 4 Owner, 2 config/SystemConfiguration
 ```
 
 Valid system configuration gives only settings some stage uses, so no stage is given a setting it does not use. That it
@@ -150,7 +155,7 @@ gives every setting a stage uses is checked under SPEC-CONFIG-004 above.
 -- SPEC-CONFIG-001
 check unusedSettingIsNeverGiven {
   all c: config/SystemConfiguration | valid[c] implies c.given.univ in usedByAStage[c]
-} for 2 but 8 Setting, 3 Owner, 2 config/SystemConfiguration
+} for 2 but 10 Setting, 4 Owner, 2 config/SystemConfiguration
 ```
 
 ## What each consumer takes as given
@@ -160,7 +165,8 @@ Each bridge claim assumes valid system configuration and concludes one consumer'
 consumer forgot to require what it takes, or accepts a value the system configuration never gives it. Each cites the
 claim for the setting it bridges: SPEC-CONFIG-011 for the resolution mode, whose rule is in the
 [tenancy model](../model/tenancy.md), SPEC-CONFIG-002 for the cache lifetime and SPEC-CONFIG-005 for the sign-in
-transaction lifetime, whose claims this is the given half of, and SPEC-CONFIG-004 for every other consumer need.
+transaction lifetime, whose claims this is the given half of, SPEC-TELEMETRY-004 for the collector endpoint, whose claim
+this is the stage half of, and SPEC-CONFIG-004 for every other consumer need.
 
 The bridges citing SPEC-CONFIG-004 conclude a given value; [Limits](#limits) says how that follows from SPEC-CONFIG-004.
 
@@ -171,27 +177,32 @@ Valid system configuration is the hand-over from Validate system configuration t
 -- SPEC-CONFIG-011
 check everyModeHasItsSettings {
   all c: config/SystemConfiguration | valid[c] implies hasModeRule[c]
-} for 2 but 8 Setting, 3 Owner, 2 config/SystemConfiguration
+} for 2 but 10 Setting, 4 Owner, 2 config/SystemConfiguration
 
 -- SPEC-CONFIG-004
 check startGivesConfigurationDirectory {
   all c: config/SystemConfiguration | valid[c] implies hasDirectory[c]
-} for 2 but 8 Setting, 3 Owner, 2 config/SystemConfiguration
+} for 2 but 10 Setting, 4 Owner, 2 config/SystemConfiguration
 
 -- SPEC-CONFIG-002
 check startGivesCacheLifetime {
   all c: config/SystemConfiguration | valid[c] implies hasCacheLifetime[c]
-} for 2 but 8 Setting, 3 Owner, 2 config/SystemConfiguration
+} for 2 but 10 Setting, 4 Owner, 2 config/SystemConfiguration
 
 -- SPEC-CONFIG-005
 check startGivesSignInTransactionLifetime {
   all c: config/SystemConfiguration | valid[c] implies hasSignInTransactionLifetime[c]
-} for 2 but 8 Setting, 3 Owner, 2 config/SystemConfiguration
+} for 2 but 10 Setting, 4 Owner, 2 config/SystemConfiguration
 
 -- SPEC-CONFIG-004
 check startGivesSessionStoreAddress {
   all c: config/SystemConfiguration | valid[c] implies hasSessionStoreAddress[c]
-} for 2 but 8 Setting, 3 Owner, 2 config/SystemConfiguration
+} for 2 but 10 Setting, 4 Owner, 2 config/SystemConfiguration
+
+-- SPEC-TELEMETRY-004
+check startGivesCollectorEndpoint {
+  all c: config/SystemConfiguration | valid[c] implies hasCollectorEndpoint[c]
+} for 2 but 10 Setting, 4 Owner, 2 config/SystemConfiguration
 ```
 
 ## Named examples
@@ -200,9 +211,10 @@ These examples combine more than one setting owner's settings, so they sit here,
 setting owner's own examples are in its contribution, and the rules they illustrate in the
 [system configuration](../model/system_configuration.md).
 
-SPEC-CONFIG-004: each example sets a valid configuration directory and session store address, and changes only what its row names.
+SPEC-CONFIG-004: each example sets a valid configuration directory, session store address and collector endpoint, and
+changes only what its row names.
 
-| Resolution mode | Tenant resolution settings                                 | Sign-in transaction lifetime | Valid? | Why                                                |
+| Resolution mode | Other settings                                             | Sign-in transaction lifetime | Valid? | Why                                                |
 | --------------- | ---------------------------------------------------------- | ---------------------------- | ------ | -------------------------------------------------- |
 | Host            | Base hostname `example.test`                               | none                         | Yes    | No stage requires the sign-in transaction lifetime |
 | Host            | Base hostname `example.test`                               | `soon`                       | No     | Sign-in uses its lifetime in every resolution mode |
@@ -212,8 +224,11 @@ SPEC-CONFIG-004: each example sets a valid configuration directory and session s
 | Host            | Base hostname `example.test`, cache lifetime empty         | none                         | No     | An empty cache lifetime is not the default         |
 | Host            | Base hostname `example.test`, static alias empty           | none                         | Yes    | An unused setting is ignored, even empty           |
 | Host            | Base hostname `example.test`, session store password empty | none                         | No     | A password that is set must not be empty           |
+| Static          | Static alias `springfield`, collector endpoint unset       | none                         | No     | Telemetry needs its collector in every mode        |
+| Static          | Static alias `springfield`, collector headers empty        | none                         | No     | Headers that are set must not be empty             |
 
-SPEC-CONFIG-006: each example sets a valid session store address and otherwise only what its row names.
+SPEC-CONFIG-006: each example sets a valid session store address and collector endpoint, and otherwise only what its
+row names.
 
 | Resolution mode | Configuration directory | Other settings                                                                                    | Names                                                       | Why                                    |
 | --------------- | ----------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------- |
@@ -222,16 +237,19 @@ SPEC-CONFIG-006: each example sets a valid session store address and otherwise o
 | Host            | named                   | Base hostname `example.test`, static alias `Spring field`, sign-in transaction lifetime 0 seconds | Sign-in transaction lifetime                                | An unused setting is never named       |
 | `subdomain`     | none                    | Base hostname `example..test`                                                                     | Resolution mode, configuration directory                    | No known mode uses the base hostname   |
 | Static          | empty                   | Static alias `springfield`                                                                        | Configuration directory                                     | An empty directory is named as invalid |
+| Host            | named                   | Base hostname `example..test`, collector endpoint `collector.example.test:4318`                   | Base hostname, collector endpoint                           | Telemetry's settings are named too     |
 
 SPEC-CONFIG-010: each example shows what is named and the values that never appear beside it. Each example is otherwise
 valid.
 
-| Settings                                                             | Names                        | Never carries                    | Why                                         |
-| -------------------------------------------------------------------- | ---------------------------- | -------------------------------- | ------------------------------------------- |
-| Session store address `user:secret@store.example.test`               | Session store address        | `user:secret@store.example.test` | An invalid value can hold a credential      |
-| Session store password empty                                         | Session store password       | Any value                        | A credential setting's value is never shown |
-| Session store password `secret`, sign-in transaction lifetime `soon` | Sign-in transaction lifetime | `soon`, `secret`                 | No value at all, invalid or valid           |
-| Base hostname `example..test`                                        | Base hostname                | `example..test`                  | Not even a value that holds no credential   |
+| Settings                                                             | Names                        | Never carries                                                                    | Why                                         |
+| -------------------------------------------------------------------- | ---------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------- |
+| Session store address `user:secret@store.example.test`               | Session store address        | `user:secret@store.example.test`                                                 | An invalid value can hold a credential      |
+| Session store password empty                                         | Session store password       | Any value                                                                        | A credential setting's value is never shown |
+| Session store password `secret`, sign-in transaction lifetime `soon` | Sign-in transaction lifetime | `soon`, `secret`                                                                 | No value at all, invalid or valid           |
+| Base hostname `example..test`                                        | Base hostname                | `example..test`                                                                  | Not even a value that holds no credential   |
+| Collector endpoint `https://user:secret@collector.example.test`      | Collector endpoint           | `https://user:secret@collector.example.test`, `collector.example.test`, `secret` | An invalid value can hold a credential      |
+| Collector headers set, sign-in transaction lifetime `soon`           | Sign-in transaction lifetime | The headers, `soon`                                                              | No value at all, invalid or valid           |
 
 SPEC-CONFIG-008: each example is otherwise valid.
 
@@ -241,6 +259,8 @@ SPEC-CONFIG-008: each example is otherwise valid.
 | Session store password set                 | The session store refuses the password | Yes    | A refused password is the service's answer |
 | Session store password set                 | The session store asks for no password | Yes    | An unneeded password is still a value      |
 | Configuration directory named              | The directory does not exist           | Yes    | Usability is decided for each request      |
+| Collector endpoint valid                   | The collector does not answer          | Yes    | Whether a service answers is not a value   |
+| Collector headers set                      | The collector refuses the headers      | Yes    | A refused header is the collector's answer |
 
 ## Witnesses
 
@@ -251,21 +271,21 @@ and 006 that assume it are not vacuous.
 -- SPEC-CONFIG-001, SPEC-CONFIG-003, SPEC-CONFIG-004, SPEC-CONFIG-006
 run twoConfigurationsDifferOnlyInUnused {
   some disj c, d: config/SystemConfiguration | differOnlyInUnused[c, d] and c.state != d.state and valid[c]
-} for 2 but 8 Setting, 3 Owner, 2 config/SystemConfiguration
+} for 2 but 10 Setting, 4 Owner, 2 config/SystemConfiguration
 ```
 
 A valid system configuration in each known resolution mode exists, so the bridges are not vacuous.
 
 ```alloy
--- SPEC-CONFIG-002, SPEC-CONFIG-004, SPEC-CONFIG-005, SPEC-CONFIG-011
+-- SPEC-CONFIG-002, SPEC-CONFIG-004, SPEC-CONFIG-005, SPEC-CONFIG-011, SPEC-TELEMETRY-004
 run validStartInHostMode {
   some c: config/SystemConfiguration | valid[c] and mode[c] = HostMode
-} for 2 but 8 Setting, 3 Owner, 2 config/SystemConfiguration
+} for 2 but 10 Setting, 4 Owner, 2 config/SystemConfiguration
 
--- SPEC-CONFIG-002, SPEC-CONFIG-004, SPEC-CONFIG-005, SPEC-CONFIG-011
+-- SPEC-CONFIG-002, SPEC-CONFIG-004, SPEC-CONFIG-005, SPEC-CONFIG-011, SPEC-TELEMETRY-004
 run validStartInStaticMode {
   some c: config/SystemConfiguration | valid[c] and mode[c] = StaticMode
-} for 2 but 8 Setting, 3 Owner, 2 config/SystemConfiguration
+} for 2 but 10 Setting, 4 Owner, 2 config/SystemConfiguration
 ```
 
 ## Limits

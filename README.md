@@ -544,7 +544,10 @@ its base branch. A merge group also skips it when the shared decision action
 ([`reuse-decide`](https://github.com/PathableAI-org/github-workflows/blob/v1.0.0/docs/reuse-decide.md)) finds a
 passing run of the same job with the same fingerprint of the spec inputs, recorded by
 `reuse-record` at the end of `CI / Spec`. A pull request still runs `CI / Spec` whenever its inputs changed, even
-when the decision line reads `skip | reused`. The `spec` filter in `changes` is the one declaration of the spec inputs. Merge groups
+when the decision line reads `skip | reused`. Within a run, `CI / Spec` skips each Quint model and Alloy file whose
+pass marker the run restored with `actions/cache`, as [the check command](.agents/planning.md#specs) describes, and saves a new
+marker set keyed by the run ID; pushes to `main` and `workflow_dispatch` pass `--force`, so they check every model and
+seed the markers. The `spec` filter in `changes` is the one declaration of the spec inputs. Merge groups
 run the full work of every other job. Pushes to `main` and `workflow_dispatch` always run the full
 work.
 

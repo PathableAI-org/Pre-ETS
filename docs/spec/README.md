@@ -18,6 +18,8 @@ behavior in words. The repository's rules for specs (claim IDs, spelling, tools,
   contributes its own settings by opening it.
 - [`model/session_store.md`](model/session_store.md): the session store's settings, which several features use, as a
   contribution to the system configuration.
+- [`model/telemetry.md`](model/telemetry.md): telemetry's settings, the collector endpoint and collector headers, as a
+  contribution to the system configuration, and what valid system configuration gives the Start telemetry stage.
 - [`model/response.md`](model/response.md): the shared model of the statuses and responses outcomes map to.
 - [`system.md`](system.md): the claims that span tenant resolution, session admission and the callback, checked with
   every feature's decision tables open together.
@@ -61,6 +63,18 @@ holds SPEC-CONFIG-002 and 012, and [sign-in](sign_in/README.md#claim-map) holds 
 | SPEC-CONFIG-009 | A session store address that carries a user name or password is never valid                                                                                 | Computation | design, visible                                              | [model/session_store.md](model/session_store.md)                 |
 | SPEC-CONFIG-010 | What Validate system configuration names for invalid system configuration never carries any setting's value                                                 | Computation | PREETS-OPS-010 AC4; PREETS-SECURITY-003 AC2; design, visible | model/system_configuration.md; system/start.md                   |
 
+## Telemetry claims
+
+Claims about telemetry's settings, held by its contribution to the system configuration. The
+[composition file](system/start.md#settings-each-stage-requires-and-uses) checks that contribution with every other one.
+
+| ID                 | Claim                                                                                                                                                    | Shape       | Serves                              | Held by                                                   |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ----------------------------------- | --------------------------------------------------------- |
+| SPEC-TELEMETRY-001 | System configuration that leaves the collector endpoint unset is never valid                                                                             | Computation | PREETS-OPS-010 AC1; design, visible | [model/telemetry.md](model/telemetry.md)                  |
+| SPEC-TELEMETRY-002 | A collector endpoint that is not an absolute URL with a host, or that carries a user name or password, is never valid                                    | Computation | PREETS-OPS-010 AC1; design, visible | [model/telemetry.md](model/telemetry.md)                  |
+| SPEC-TELEMETRY-003 | Collector headers that are set but are not a list of one or more name and value pairs, each with a non-empty name, are never valid                       | Computation | PREETS-OPS-010 AC1; design, visible | [model/telemetry.md](model/telemetry.md)                  |
+| SPEC-TELEMETRY-004 | Start telemetry is always given the collector endpoint the system configuration sets, and the collector headers it sets, or no headers when it sets none | Computation | design                              | [model/telemetry.md](model/telemetry.md); system/start.md |
+
 ## Process start claims
 
 Claims about the settings a deployment starts with taken as a whole, held by the composition file
@@ -99,7 +113,9 @@ feature files pass.
 ## Commands
 
 - `pnpm --filter @pathableai/pre-ets-spec check` runs the Quint and Alloy checks on every spec here and exits non-zero
-  if any step failed.
+  if any step failed. It skips a Quint model or Alloy file that already passed unchanged; `--force` checks everything,
+  and spec folder names restrict the Quint models and Alloy files (see
+  [the check command](../../.agents/planning.md#specs)).
 - `pnpm spell:spec` spell checks the Markdown here; add a project word to [`cspell.json`](../../cspell.json). The
   pre-commit hook and CI run it.
 
