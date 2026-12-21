@@ -5,7 +5,7 @@ can reach different containers at the same time, while the shared clock runs and
 transactions and sessions stops answering or loses an answer. A callback may also come from another browser or reach
 another tenant, by mistake or by a stranger replaying it. This file models those actors and checks SPEC-SESSION-027
 and 038, from the [claim map](README.md#claim-map), across every interleaving within its bounds. That a foreign
-callback is matched and denied before consumption is SPEC-SESSION-040, held in [pipeline.md](../pipeline.md); this
+callback is matched and denied before consumption is SPEC-SESSION-040, held in [pipeline.md](../request/pipeline.md); this
 model follows it so that foreign callbacks are among the actors. Which
 answers confirm fresh authentication is in the outcome table of [callback.md](callback.md); this model takes that
 result as one choice.

@@ -17,8 +17,8 @@ while requests run.
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------- |
 | SPEC-TENANT-002 | In static mode, every request selects the static alias, whatever its host                                                                                                                            | Computation | PREETS-TENANT-003 AC3, PREETS-TENANT-005 AC5                             | rules.md                                                          |
 | SPEC-TENANT-003 | Every request that tenant resolution runs for has exactly one resolution outcome: resolved, tenant not found or configuration failure                                                                | Computation | PREETS-TENANT-004 AC2, AC4, AC6; PREETS-TENANT-005 AC1, AC2; design      | outcomes.md                                                       |
-| SPEC-TENANT-007 | No tenant-dependent behavior runs for a request before tenant resolution has resolved that request                                                                                                   | Order       | PREETS-TENANT-003 AC2, AC4; PREETS-TENANT-005 AC3                        | [pipeline.md](../pipeline.md)                                     |
-| SPEC-TENANT-010 | No request for tenant-independent behavior ever waits on tenant resolution                                                                                                                           | Order       | PREETS-TENANT-003 AC4                                                    | [pipeline.md](../pipeline.md)                                     |
+| SPEC-TENANT-007 | No tenant-dependent behavior runs for a request before tenant resolution has resolved that request                                                                                                   | Order       | PREETS-TENANT-003 AC2, AC4; PREETS-TENANT-005 AC3                        | [pipeline.md](../request/pipeline.md)                             |
+| SPEC-TENANT-010 | No request for tenant-independent behavior ever waits on tenant resolution                                                                                                                           | Order       | PREETS-TENANT-003 AC4                                                    | [pipeline.md](../request/pipeline.md)                             |
 | SPEC-TENANT-011 | A request whose selected alias has a tenant file never ends as tenant not found                                                                                                                      | Computation | PREETS-TENANT-004 AC4, AC6; PREETS-TENANT-005 AC5                        | outcomes.md                                                       |
 | SPEC-TENANT-013 | A request with a selected alias never ends as tenant not found while the configuration directory is unusable                                                                                         | Computation | PREETS-TENANT-004 AC2, AC5; PREETS-TENANT-005 AC2                        | outcomes.md                                                       |
 | SPEC-TENANT-014 | In static mode, no request ever ends as tenant not found                                                                                                                                             | Computation | PREETS-TENANT-004 AC4, AC6; PREETS-TENANT-005 AC5                        | outcomes.md                                                       |
@@ -78,10 +78,11 @@ while requests run.
   tenant file whole, so each read sees one whole file.
 - **Data lookups are not a pipeline row.** Any data lookup is tenant-dependent, but the pipeline's handlers name only
   protected and public resources, so SPEC-TENANT-007 is checked for those.
-- **The pipeline proves order only.** The [request pipeline](../pipeline.md)'s checks, over the joined
-  [startup](../startup.md) and request flow, show that serving needs valid system configuration and that
-  tenant-dependent handlers need a resolved tenant. What makes system configuration valid is the shared
-  [system configuration](../model/system_configuration.md) rules, and that each real handler accepts the evidence the table gives it is for the code to show.
+- **The pipeline proves order only.** The [request pipeline](../request/pipeline.md)'s checks show that
+  tenant-dependent handlers need a resolved tenant; the [boundary](../system/start.md)'s checks, over the startup and
+  request flows joined, show that serving needs valid system configuration. What makes system configuration valid is the
+  shared [system configuration](../startup/system_configuration.md) rules, and that each real handler accepts the
+  evidence the table gives it is for the code to show.
 - **Not covered:** the operations expectation PREETS-OPS-001, that operators can tell whether a request's
   configuration came from the cache or its tenant file; secrets in tenant configuration (PREETS-SECURITY-001), ingress
   protection (PREETS-INFRA-001), and secrets typed into allowed text fields.

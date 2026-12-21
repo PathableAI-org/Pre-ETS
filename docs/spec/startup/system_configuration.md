@@ -15,7 +15,7 @@ The startup pipeline's Validate system configuration stage applies these rules t
 [composition file](../system/start.md#settings-each-stage-requires-and-uses) opens every contribution, so it is where
 the hand-over is checked: each stage's settings against each contribution's rules. This file checks SPEC-CONFIG-006 for
 every setting a contribution may declare. Each claim's sentence is in the
-[claim map](../README.md#system-configuration-claims).
+[claim map](README.md#claim-map).
 
 ## What the model holds
 
@@ -36,7 +36,7 @@ A system configuration holds which settings are **required** and **used**, which
 settings, and what it **gives** each setting: the value a stage after Validate system configuration takes.
 
 ```alloy
-module model/system_configuration
+module startup/system_configuration
 
 abstract sig Owner {}
 
@@ -92,7 +92,7 @@ SPEC-CONFIG-004 uses these definitions and follows from these properties:
   setting's validity depends on a setting with another setting owner, so each setting owner's settings can be read, and
   changed, on their own. An operator would notice this choice. It is kept free to change, so that a later rule may tie
   two setting owners' settings together, such as one lifetime that must outlast another.
-- What happens to invalid system configuration is SPEC-PIPE-001, in the [startup pipeline](../startup.md).
+- What happens to invalid system configuration is SPEC-PIPE-001, in the [startup pipeline](pipeline.md).
 
 ### Every setting a stage uses, in the model
 
@@ -301,7 +301,7 @@ run dependentWaits {
   lists, which the code must show.
 - **Not decided here:** what a start does when a service a setting names cannot answer. That a container whose session
   store cannot answer when it starts fails that start (PREETS-OPS-011 AC1) is held open in the
-  [startup pipeline](../startup.md#limits).
+  [startup pipeline](pipeline.md#limits).
 - **Every contribution's settings are judged here.** A setting some stage requires that is missing, or a setting some
   stage uses that is invalid, makes system configuration invalid and is named like any other, whichever contribution
   declares it; what is named says which settings, not which setting owner they belong to. A setting no stage uses never

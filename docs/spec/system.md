@@ -14,7 +14,7 @@ so the facts of each hold at once, and checks the two claims about that hand-ove
 
 ## What the model holds
 
-The model is the shared [tenancy](model/tenancy.md), [session](model/session.md) and [request](model/request.md) models,
+The model is the shared [tenancy](request/tenancy.md), [session](request/session.md) and [request](request/request.md) models,
 with the outcome tables of [outcomes.md](tenant_resolution/outcomes.md) and [admission.md](session_admission/admission.md)
 as facts over one set of requests: resolution sets each request's `outcome` and `configuration`, the shared request
 model sets a resolved request's `resolvedTenant` to its selected alias, and admission then sets its `admissionOutcome`.
@@ -25,9 +25,9 @@ one file's.
 
 ```alloy
 module system
-open model/tenancy
-open model/session
-open model/request
+open request/tenancy
+open request/session
+open request/request
 open tenant_resolution/outcomes as resolution
 open session_admission/admission as admission
 open session_admission/responses as responses

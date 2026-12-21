@@ -10,8 +10,8 @@ design as an outcome table and checks SPEC-TENANT-003, 011, 013, 014, 018, 021 t
 
 ## What the model holds
 
-The deployment, tenant files, resolution mode and directory state come from the shared [tenancy model](../model/tenancy.md),
-and the request, its outcome and the selected alias and file from the shared [request model](../model/request.md). The
+The deployment, tenant files, resolution mode and directory state come from the shared [tenancy model](../request/tenancy.md),
+and the request, its outcome and the selected alias and file from the shared [request model](../request/request.md). The
 outcome table below sets two of the request's shared fields, `outcome` and `configuration`; `resolvedTenant` follows
 from the shared fact that a resolved request's tenant is its selected alias. The configuration a request carries is
 its selected alias's configuration, which the tenancy model derives once, in `configurationOf`, from the alias's valid
@@ -26,8 +26,8 @@ given: each request carries the alias its host selects, or none.
 
 ```alloy
 module tenant_resolution/outcomes
-open model/tenancy
-open model/request
+open request/tenancy
+open request/request
 ```
 
 ## The outcome table
@@ -89,11 +89,12 @@ Each check quantifies over every request in every deployment within scope, in bo
 None of them names a row: each states what a reader expects of the outcomes, so a wrong row fails it.
 
 SPEC-TENANT-003: `one r.outcome` holds only if exactly one row's condition matches each request, so the rows never miss
-a case and never overlap.
+a case and never overlap. The rows name each known resolution mode, so the check takes a well-formed environment, which
+has one.
 
 ```alloy
 -- SPEC-TENANT-003
-assert exactlyOneOutcome { all r: Request | one r.outcome }
+assert exactlyOneOutcome { wellFormed[Deployment.environment] implies (all r: Request | one r.outcome) }
 -- SPEC-TENANT-003
 check exactlyOneOutcome for 3 but 1 Request
 ```

@@ -12,8 +12,8 @@ SPEC-SESSION-003 to 007, from the [claim map](README.md#claim-map), and SPEC-SES
 ## What the model holds
 
 A request carries the tenant alias tenant resolution gave it, and at most one session, whose states the shared
-[session](../model/session.md) model holds. These come from the shared [tenancy](../model/tenancy.md),
-[request](../model/request.md) and session models, which this file opens. Each tenant alias has
+[session](../request/session.md) model holds. These come from the shared [tenancy](../request/tenancy.md),
+[request](../request/request.md) and session models, which this file opens. Each tenant alias has
 the tenant configuration its valid tenant file holds, and two tenants may hold identical configuration, so a comparison
 that read configuration instead of aliases could mistake one tenant for another.
 
@@ -22,9 +22,9 @@ request, one tenant resolution resolved to a tenant; an unresolved request has n
 
 ```alloy
 module session_admission/admission
-open model/tenancy
-open model/request
-open model/session
+open request/tenancy
+open request/request
+open request/session
 
 pred resolved[r: Request] { Resolved in r.outcome and some r.resolvedTenant }
 

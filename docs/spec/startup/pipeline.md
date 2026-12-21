@@ -5,15 +5,16 @@ title: Startup pipeline
 # Startup pipeline: which evidence each stage needs and gives when a deployment starts
 
 This is the one pipeline every deployment passes through once, before it takes traffic, shared by every spec here. It
-is stated as evidence like the [request pipeline](pipeline.md): a stage that must come after another needs something
-only the earlier stage gives. Its final evidence, started deployment, is the root evidence of the request pipeline, so a
-request is served only by a deployment this pipeline started.
+is stated as evidence like the [request pipeline](../request/pipeline.md): a stage that must come after another needs
+something only the earlier stage gives. Its final evidence, started deployment, is what the
+[boundary](../system/start.md) hands to the request phase: it gives the request phase an environment, and the request
+pipeline's own root evidence is the raw request. A request is served only by a deployment this pipeline started, as the
+boundary checks.
 
 Its root evidence is system configuration and its final evidence is started deployment. Start telemetry also gives
-started telemetry, which no stage needs, as [Limits](#limits) says. The claims about it,
-SPEC-PIPE-001 and SPEC-PIPE-002, are in the [spec index](README.md#pipeline-claims). The claims about the system
-configuration it validates are in the [system configuration claims](README.md#system-configuration-claims) and the
-[process start claims](README.md#process-start-claims).
+started telemetry, which no stage needs, as [Limits](#limits) says. The claim about it that this file holds,
+SPEC-PIPE-001's half, and the claims about the system configuration it validates are in the
+[claim map](README.md#claim-map).
 
 | Stage                         | Needs                      | Gives                      | Fails with                                                                            | Note                                                                             |
 | ----------------------------- | -------------------------- | -------------------------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
@@ -30,18 +31,18 @@ failure is reported. The held-open session store stage needs valid system config
 store at the address only valid system configuration gives (SPEC-CONFIG-004). Invalid system configuration, a missing or
 malformed telemetry setting included, stops the start at Validate system configuration (PREETS-OPS-010).
 
-- **Validate system configuration** applies the [system configuration](model/system_configuration.md) rules to every
+- **Validate system configuration** applies the [system configuration](system_configuration.md) rules to every
   setting, and the deployment stops there when the system configuration is invalid, naming the settings SPEC-CONFIG-006
   says and no value (SPEC-CONFIG-010). It judges values alone and never asks what a setting names (SPEC-CONFIG-008).
   What valid system configuration gives the stages after it is in the same rules. The composition file
-  [system/start.md](system/start.md) checks each stage's settings against every contribution's rules.
+  [system/start.md](../system/start.md) checks each stage's settings against every contribution's rules.
 - **Start deployment** starts serving only with valid system configuration, so a deployment with invalid settings
   never takes traffic and the deployment it would replace keeps serving.
 - **Start telemetry** starts sending telemetry to the collector with what valid system configuration gives, as
-  [telemetry's settings](model/telemetry.md) say (SPEC-TELEMETRY-004).
+  [telemetry's settings](telemetry.md) say (SPEC-TELEMETRY-004).
 
 ```alloy
-module startup
+module startup/pipeline
 
 abstract sig Evidence {}
 one sig SystemConfiguration, ValidSystemConfiguration, StartedDeployment, StartedTelemetry extends Evidence {}
@@ -56,7 +57,7 @@ fun flow: Evidence -> Evidence { ~needs.gives }
 
 ## Claims
 
-SPEC-PIPE-001: here, `Evidence - Stage.gives` is every root evidence, the evidence no stage gives, and
+SPEC-PIPE-001's startup half: here, `Evidence - Stage.gives` is every root evidence, the evidence no stage gives, and
 `flow - (Evidence -> ValidSystemConfiguration)` removes every step into valid system configuration, so what it still
 reaches from any root is reachable without validating it, and a started deployment must not be among it. A stage that
 gives a started deployment from a root other than system configuration fails it.
@@ -92,4 +93,4 @@ run startedDeploymentReachable { StartedDeployment in SystemConfiguration.^flow 
   unavailable, naming the service, and is told apart from invalid system configuration (SPEC-CONFIG-008).
 - **Exhaustive.** Every signature is `one`, so the checks are exhaustive at any scope.
 - **Assumed, not modeled:** a deployment keeps the system configuration it started with, as the
-  [system configuration limits](model/system_configuration.md#limits) say.
+  [system configuration limits](system_configuration.md#limits) say.

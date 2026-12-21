@@ -1,11 +1,16 @@
+---
+title: Tenant resolution's settings
+---
+
 # Tenant resolution's settings
 
-Tenant resolution's contribution to the [system configuration](../model/system_configuration.md): the resolution mode,
+Tenant resolution's contribution to the [system configuration](../startup/system_configuration.md): the resolution mode,
 the base hostname, the static alias, the configuration directory and the cache lifetime. Each has its value rules here
 as properties in plain words and tables of named examples, reviewed and not tool-checked, for tests of the code to
-derive from. The settings themselves, what each gives and when each is required and used, are Alloy in the shared
-[tenancy model](../model/tenancy.md#the-deployments-settings), because the deployment that model describes reads
-them. Each claim's sentence is in the [claim map](README.md#claim-map).
+derive from. The settings themselves, what each gives and when each is required and used, are Alloy in
+[the settings in the model](#the-settings-in-the-model). The values they hold are the value types of the
+[request environment](../request/environment.md), so what a start gives and what a request reads are the same atoms.
+Each claim's sentence is in the [claim map](README.md#claim-map).
 
 ## The stages that use them
 
@@ -18,6 +23,101 @@ The checked encoding of this table is `stageRequires` and `stageUses` in
 | Take tenant configuration | Configuration directory, cache lifetime                                  |
 
 - SPEC-CONFIG-011 is what SPEC-CONFIG-004 means for Select tenant, tenant resolution's stage.
+
+## The settings in the model
+
+Tenant resolution owns five settings. The resolution mode and the configuration directory are required in every system
+configuration. The base hostname and the static alias depend on the resolution mode: the base hostname is required and
+used only in host mode, and the static alias only in static mode, so with no known resolution mode neither is required
+or used. The cache lifetime is optional and used in every system configuration, and defaults to the default cache
+lifetime.
+
+Each setting gives a value of its own type: a resolution mode, a hostname, a tenant alias, a directory name or a cache
+lifetime. The model tells apart the two resolution modes, which decide which settings are required, and the tenant
+aliases, which decide which tenant file a static-mode request selects; it does not tell values of the other types apart.
+
+```alloy
+module tenant_resolution/settings
+open startup/system_configuration
+open request/environment
+
+one sig TenantResolutionOwner extends Owner {}
+
+one sig DefaultCacheLifetime extends CacheLifetimeValue {}
+
+one sig Mode, ConfigurationDirectory extends Setting {} {
+  owner = TenantResolutionOwner and no dependsOn and no default
+}
+one sig BaseHostname, StaticAlias extends Setting {} {
+  owner = TenantResolutionOwner and dependsOn = Mode and no default
+}
+one sig CacheLifetime extends Setting {} {
+  owner = TenantResolutionOwner and no dependsOn and default = DefaultCacheLifetime
+}
+
+-- kept by each setting's value rule: a valid setting holds a value of its type
+fact tenantResolutionValues {
+  all c: SystemConfiguration {
+    c.given[Mode] in ResolutionMode
+    c.given[BaseHostname] in Hostname
+    c.given[StaticAlias] in TenantAlias
+    c.given[ConfigurationDirectory] in DirectoryName
+    c.given[CacheLifetime] in CacheLifetimeValue
+  }
+}
+
+fun resolutionMode[c: SystemConfiguration]: lone ResolutionMode { c.given[Mode] }
+
+-- kept by Select tenant and Take tenant configuration needing these settings to apply their rules
+fact tenantResolutionRequiresAndUses {
+  all c: SystemConfiguration {
+    Mode + ConfigurationDirectory in c.required
+    BaseHostname in c.required iff resolutionMode[c] = HostMode
+    StaticAlias in c.required iff resolutionMode[c] = StaticMode
+    CacheLifetime not in c.required
+    c.used & owner.TenantResolutionOwner = (c.required & owner.TenantResolutionOwner) + CacheLifetime
+  }
+}
+```
+
+Each mode's rule has what it needs in valid system configuration: host mode a valid base hostname, static mode a valid
+static alias (SPEC-CONFIG-011). The [boundary](../system/start.md#what-each-built-environment-holds) proves that valid
+system configuration builds a request environment that holds them.
+
+The checks and witnesses here run for 2, up to two system configurations, which is enough for one resolution mode, one
+of its settings and an atom of each value.
+
+With no known resolution mode, neither the base hostname nor the static alias is named, whatever its state, because
+no mode's rule says whether it is needed (SPEC-CONFIG-006, and the producer's rule for a setting that depends on
+another). A resolution mode that is invalid yet still decided which settings are required would name the base hostname
+here. This is the resolution mode's instance of the producer's check that a setting depending on an unusable one is
+never named.
+
+```alloy
+-- SPEC-CONFIG-006
+check noKnownModeNamesNoModeSetting {
+  all c: SystemConfiguration | c.state[Mode] != SettingValid implies no (BaseHostname + StaticAlias) & named[c]
+} for 2
+```
+
+A valid unused setting is harmless, and so is an invalid one: valid host mode with an invalid static alias shows the
+outcome SPEC-CONFIG-003 exists for. The [composition file](../system/start.md) checks the claim itself against its stage table.
+
+```alloy
+-- SPEC-CONFIG-003
+run invalidUnusedSettingIsHarmless {
+  some c: SystemConfiguration | valid[c] and resolutionMode[c] = HostMode and c.state[StaticAlias] = SettingInvalid
+} for 2
+```
+
+Valid system configuration in each mode, and system configuration with no known resolution mode that still names
+other settings, show tenant resolution's settings keep to the producer's rules with each outcome reachable.
+
+```alloy
+run validInHostMode { some c: SystemConfiguration | valid[c] and resolutionMode[c] = HostMode } for 2
+run validInStaticMode { some c: SystemConfiguration | valid[c] and resolutionMode[c] = StaticMode } for 2
+run noKnownMode { some c: SystemConfiguration | c.state[Mode] = SettingInvalid and some named[c] - Mode } for 2
+```
 
 ## Valid system configuration
 
@@ -32,7 +132,7 @@ SPEC-CONFIG-011 and SPEC-CONFIG-003 use these definitions and properties:
 - Every mode requires a known resolution mode and a configuration directory; host mode also requires a base hostname,
   and static mode a static alias. The cache lifetime is never required. Each required setting is one Select tenant needs
   to apply its mode's rule, and each used setting must be valid for that rule to select only hostname labels. So a
-  started deployment never meets a request it has no rule to resolve, as [tenancy.md](../model/tenancy.md)'s
+  started deployment never meets a request it has no rule to resolve, as [tenancy.md](../request/tenancy.md)'s
   `staticDeploymentHasStaticAlias` checks. Which settings a mode requires is a choice an operator would notice; it is
   kept free to change as resolution modes change.
 - Static mode never needs a base hostname, and host mode never needs a static alias. A static alias set in host mode,
@@ -100,7 +200,7 @@ The cache lifetime is independent of the resolution mode, so its examples take a
 
 The configuration directory is given by its name only. Whether it is usable is decided for each request, as
 [outcomes.md](outcomes.md) decides it, so a directory that is missing at startup never stops a
-deployment from starting, as SPEC-PIPE-002 in the [pipeline](../pipeline.md) requires.
+deployment from starting, as SPEC-PIPE-002 in the [boundary](../system/start.md) requires.
 
 SPEC-CONFIG-001 follows from these properties:
 
@@ -151,7 +251,7 @@ SPEC-CONFIG-001: each pair of rows differs only in an unused setting, and its re
 ## Limits
 
 - **Rules, not models.** The value rules and named examples here are reviewed and not tool-checked, for tests of the
-  code to derive from. The [tenancy model](../model/tenancy.md#the-deployments-settings) tells apart the two
+  code to derive from. The [settings in the model](#the-settings-in-the-model) tell apart the two
   resolution modes and the tenant aliases, and no other values.
 - **Literal forms not decided here:** how each value is written. The resolution mode's literals, their letter case and
   whether surrounding whitespace is trimmed; the configuration directory's value rule beyond not being empty; the

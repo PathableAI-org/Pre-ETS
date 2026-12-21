@@ -11,14 +11,14 @@ say which requests are document entries. This file states the design as a respon
 to 010, 041 and 042, from the [claim map](README.md#claim-map), and SPEC-SESSION-019, from the
 [session lifetime claim map](../session_lifetime/README.md#claim-map), against it. Every signature the table uses is `one`, so the table has
 exactly one instance and every check reads every cell. The admission outcomes are the four of the shared
-[request model](../model/request.md), and the responses are those of the shared [response model](../model/response.md),
+[request model](../request/request.md), and the responses are those of the shared [response model](../request/response.md),
 which this file opens. Every request to a protected resource is of exactly one kind, as the rules say, so a check
 over every kind is a check over every resource that reaches admission.
 
 ```alloy
 module session_admission/responses
-open model/request
-open model/response
+open request/request
+open request/response
 
 abstract sig RequestKind {}
 one sig DocumentEntry, Action, OtherApplicationRequest extends RequestKind {}

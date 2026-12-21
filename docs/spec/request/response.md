@@ -14,7 +14,7 @@ A response has one status. Serving the handler has its own status, and starting 
 signature is `one`, so each response is a single instance.
 
 ```alloy
-module model/response
+module request/response
 
 abstract sig Status {}
 one sig HandlerStatus, Http401, Http403, Http500, Redirect extends Status {}
