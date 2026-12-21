@@ -33,5 +33,4 @@ file is not read as holding a claim only because it declares a model.
 
 - **Scopes.** The request files that hold checks run for 3 or the scope their file states, enough for more than one
   tenant alias; the environment's witnesses state theirs beside them.
-- **Exhaustive pipeline checks.** Every signature of the request pipeline is `one`, so its checks are exhaustive at any
-  scope.
+- Only pipeline.md holds checks, and they are exhaustive at any scope; each witness states its scope beside it.

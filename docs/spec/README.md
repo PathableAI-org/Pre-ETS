@@ -16,8 +16,8 @@ subject and result, with its claim map. Feature folders are cross-cutting and st
 - [`startup/`](startup/README.md): the startup phase, one run for each deployment start.
   - [`startup/pipeline.md`](startup/pipeline.md): the one startup pipeline a deployment passes through before it takes
     traffic, which gives the started deployment.
-  - [`startup/result.md`](startup/result.md): what a completed start gives, and the outcome of a start as a function of
-    the system configuration.
+  - [`startup/result.md`](startup/result.md): what a completed start gives, and the outcome of Validate system
+    configuration (as a function of the system configuration).
   - [`startup/system_configuration.md`](startup/system_configuration.md): the shared mechanism every setting follows,
     which names no setting: when the system configuration a deployment starts with is valid, what valid system
     configuration gives the stages after it, and what invalid system configuration names, without any value. Each

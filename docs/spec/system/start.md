@@ -59,8 +59,6 @@ open startup/telemetry
 -- Receive request hands a started deployment to the request phase as a raw request; it belongs to neither pipeline
 one sig ReceiveRequest extends Stage {} { needs = startPipeline/StartedDeployment and gives = requestPipeline/RawRequest }
 
-fun stages: set Stage { Stage }
-
 fun stageRequires[c: config/SystemConfiguration, st: Stage]: set Setting {
   (st = SelectTenant => Mode + (resolutionMode[c] = HostMode => BaseHostname else none)
                           + (resolutionMode[c] = StaticMode => StaticAlias else none) else none)
@@ -82,7 +80,7 @@ fun sessionStoreStages: set Stage {
 }
 
 fun usedByAStage[c: config/SystemConfiguration]: set Setting {
-  { s: Setting | some st: stages | s in stageUses[c, st] }
+  { s: Setting | some st: Stage | s in stageUses[c, st] }
 }
 
 pred differOnlyInUnused[c, d: config/SystemConfiguration] {
@@ -129,7 +127,7 @@ every stage each setting it uses.
 ```alloy
 -- SPEC-CONFIG-004
 check everyStageGetsItsSettings {
-  all c: config/SystemConfiguration, st: stages | valid[c] implies {
+  all c: config/SystemConfiguration, st: Stage | valid[c] implies {
     all s: stageRequires[c, st] | c.state[s] != SettingUnset
     all s: stageUses[c, st] | c.state[s] != SettingInvalid
     all s: stageUses[c, st] | some c.given[s] or (c.state[s] = SettingUnset and no s.default)
@@ -158,8 +156,8 @@ resolution's contribution, which sees only its own settings.
 -- SPEC-CONFIG-006
 check namesReadFromTheStageTable {
   all c: config/SystemConfiguration | named[c] =
-    { s: Setting | some st: stages | s in stageRequires[c, st] and c.state[s] = SettingUnset }
-    + { s: Setting | some st: stages | s in stageUses[c, st] and c.state[s] = SettingInvalid }
+    { s: Setting | some st: Stage | s in stageRequires[c, st] and c.state[s] = SettingUnset }
+    + { s: Setting | some st: Stage | s in stageUses[c, st] and c.state[s] = SettingInvalid }
   all c, d: config/SystemConfiguration | differOnlyInUnused[c, d] implies named[c] = named[d]
 } for 2 but 10 Setting, 4 Owner, 2 config/SystemConfiguration
 ```
@@ -209,10 +207,11 @@ pred builds[r: Result, e: Environment] {
 
 Every environment a result builds is well-formed. A well-formed environment is what the request phase's claims assume, so a
 request phase claim never rests on an environment no start builds. Being well-formed is the conjunction of what the
-bridges below conclude, a setting at a time, so this check cites them.
+bridges below conclude, a setting at a time, plus the other resolution mode's setting never being given
+(SPEC-CONFIG-001), so this check cites them and SPEC-CONFIG-001.
 
 ```alloy
--- SPEC-CONFIG-002, SPEC-CONFIG-004, SPEC-CONFIG-005, SPEC-CONFIG-011
+-- SPEC-CONFIG-001, SPEC-CONFIG-002, SPEC-CONFIG-004, SPEC-CONFIG-005, SPEC-CONFIG-011
 check everyBuiltEnvironmentIsWellFormed {
   all r: Result, e: Environment | builds[r, e] implies wellFormed[e]
 } for 2 but 10 Setting, 4 Owner, 2 config/SystemConfiguration
@@ -260,6 +259,10 @@ request is received only when a deployment started. The hand-over is one stage, 
 a started deployment and gives a raw request, and it is held here because it belongs to neither phase. The one `flow` over
 both tables and that stage is the joined flow.
 
+| Stage           | Needs              | Gives       | Fails with |
+| --------------- | ------------------ | ----------- | ---------- |
+| Receive request | Started deployment | Raw request | none       |
+
 SPEC-PIPE-001: in the second line, `Evidence - Stage.gives` is every root evidence of the joined flow, the evidence no
 stage gives, and `flow - (Evidence -> StartedDeployment)` removes every step into a started deployment, so what it still
 reaches from a root, the root included, is reachable without starting the deployment, and no handler may accept any of
@@ -278,10 +281,10 @@ assert servedOnlyAfterValidation {
   all h: Handler | h.accepts not in (Evidence - Stage.gives).*(flow - (Evidence -> startPipeline/ValidSystemConfiguration))
 }
 -- SPEC-PIPE-001
-check servedOnlyAfterValidation
+check servedOnlyAfterValidation for 2 but 10 Setting, 4 Owner, 2 config/SystemConfiguration
 ```
 
-SPEC-PIPE-002: a started deployment is not reachable from a selected alias, so no stage that needs anything tenant
+SPEC-PIPE-002: a started deployment is not reachable from a selected alias or anything after it, so no stage that needs anything tenant
 resolution gives is on the way to it. A stage that gives a started deployment from a selected alias fails the check,
 because starting would then wait on a request.
 
@@ -289,7 +292,7 @@ because starting would then wait on a request.
 -- SPEC-PIPE-002
 assert startNeedsNoTenant { startPipeline/StartedDeployment not in requestPipeline/SelectedAlias.*flow }
 -- SPEC-PIPE-002
-check startNeedsNoTenant
+check startNeedsNoTenant for 2 but 10 Setting, 4 Owner, 2 config/SystemConfiguration
 ```
 
 ## Named examples
@@ -385,11 +388,11 @@ run invalidStartNamesSettings {
 ```
 
 A request is received after a deployment starts, from system configuration through to every handler, so the checks of
-SPEC-PIPE-001 are not true of a joined flow that reaches no handler.
+SPEC-PIPE-001 and SPEC-PIPE-002 are not true of a joined flow that reaches no handler.
 
 ```alloy
--- SPEC-PIPE-001
-run everyHandlerReachableThroughReceiveRequest { all h: Handler | h.accepts in startPipeline/SystemConfiguration.^flow } for 2
+-- SPEC-PIPE-001, SPEC-PIPE-002
+run everyHandlerReachableThroughReceiveRequest { all h: Handler | h.accepts in startPipeline/SystemConfiguration.^flow } for 2 but 10 Setting, 4 Owner, 2 config/SystemConfiguration
 ```
 
 ## Limits
@@ -405,3 +408,6 @@ run everyHandlerReachableThroughReceiveRequest { all h: Handler | h.accepts in s
   configuration gives it, since no other setting owner's setting bears on it. That Start telemetry is the stage it
   reaches is this file's stage table, reviewed against telemetry's: no check here fails if Start telemetry's row is
   moved to another stage, since every check reads the settings the table names, not which stage names them.
+- **Startup stages and SPEC-PIPE-002.** For the stages of the startup pipeline, SPEC-PIPE-002 is held by the dependency
+  rule, reviewed and not checked: no file under `startup/` opens a request file, so no startup stage can need what
+  tenant resolution gives. The check here catches a cross-phase stage the boundary declares.

@@ -2,7 +2,7 @@
 title: Startup result
 ---
 
-# Startup result: what a start gives, and the outcome of a start
+# Startup result: what a completed start gives, and the outcome of Validate system configuration
 
 A start takes the [system configuration](system_configuration.md) a deployment is given and either completes or stops. A
 completed start gives a **result**: the valid system configuration it started with, and the values that configuration
@@ -39,17 +39,18 @@ fun givenValue[r: Result, s: Setting]: lone univ { r.configuration.given[s] }
 
 ## Witness
 
-A start that completes gives a result, so the fact is satisfiable. A single result and its configuration suffice, so
-the witness runs for 3, which is also enough for a value of each type. The invalid outcome needs settings to be invalid,
+A start that completes gives a result, so the fact is satisfiable and the Validated outcome is reachable. One result
+and its configuration show the fact is satisfiable, so the witness runs for 1. The invalid outcome needs settings to be invalid,
 so the [boundary](../system/start.md#witnesses) shows it is reachable, where every contribution's settings are open.
 
 ```alloy
--- SPEC-CONFIG-004
-run aCompletedStartGivesAResult { some Result } for 3
+-- the fact is satisfiable: the Validated outcome is reachable
+run aCompletedStartGivesAResult { some Result } for 1
 ```
 
 ## Limits
 
+- **Scope:** the witness runs for 1: one result and its configuration show the fact is satisfiable.
 - **Assumed, not modeled:** only a start that passed Validate system configuration gives a result.
 - **Not modeled:** that a start from valid system configuration can still fail. It fails as session store unavailable,
   naming the service (PREETS-OPS-011 AC1, held open), or, not decided, as telemetry failed to start, as the

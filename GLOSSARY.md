@@ -78,22 +78,23 @@ telemetry.
 **Phase**:
 One kind of run of a deployment, with its own subject, environment and result: startup, one run for each deployment
 start, and request, one run for each request. The startup phase hands a result to the request phase only through the
-boundary.
+phase boundary. The spec files that follow this split are in [the spec rules](.agents/planning.md#specs).
 
 **Request environment**:
 What every request assumes of a started deployment: the resolution mode and the setting its rule applies, the
-configuration directory, the cache lifetime, the sign-in transaction lifetime, the session store and, when telemetry
-started, the collector. It is well-formed when a request has what it needs. It is not a deployed environment, where a
+configuration directory, the cache lifetime, the sign-in transaction lifetime, the session store and the collector. It is well-formed when a request has what it needs. It is not a deployed environment, where a
 release is deployed.
 _Avoid_: Environment, when a deployed environment could be meant
 
 **Startup result**:
 What a completed start gives: the valid system configuration the deployment started with and the values it gives each
-setting a stage uses. A start that stops at invalid system configuration gives none.
+setting a stage uses. A start that does not complete gives none.
 
-**Boundary**:
-The one spec file that joins the startup phase and the request phase: it says when a startup result builds a
-well-formed request environment and holds the claims that span both phases.
+**Phase boundary**:
+Where the startup phase hands over to the request phase: it says when a startup result builds a well-formed request
+environment and holds the claims that span both phases. The spec file that holds it is in
+[the spec rules](.agents/planning.md#specs).
+_Avoid_: Boundary, when the phase boundary could be meant
 
 **Credential setting**:
 A setting of the system configuration whose value lets whoever holds it reach a service as the deployment, such as

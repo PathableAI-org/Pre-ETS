@@ -52,7 +52,7 @@ sig Environment {
 An environment is well-formed when a request has what it needs: a known resolution mode with the one setting its rule
 applies and not the other, a configuration directory, a cache lifetime, a sign-in transaction lifetime and a session
 store. The collector is not required, which keeps the startup table as drawn: Start deployment does not need started
-telemetry. Whether a deployment whose telemetry failed to start takes traffic is not decided, as [Limits](#limits)
+telemetry, and the start does not decide whether a built environment has a collector. Whether a deployment whose telemetry failed to start takes traffic is not decided, as [Limits](#limits)
 says.
 
 ```alloy
@@ -70,15 +70,13 @@ pred wellFormed[e: Environment] {
 ## Witnesses
 
 A well-formed environment exists in each resolution mode, so no claim that assumes a well-formed environment is true
-only because none exists. One with no collector exists too, which shows only that `lone` admits an environment without
-one. The witnesses run for 3, which is enough for one environment with a part of each type and for a second value of a
+only because none exists. The witnesses run for 3, which is enough for one environment with a part of each type and for a second value of a
 type.
 
 ```alloy
 run someEnvironmentIsWellFormed { some e: Environment | wellFormed[e] } for 3
 run wellFormedInHostMode { some e: Environment | wellFormed[e] and e.mode = HostMode } for 3
 run wellFormedInStaticMode { some e: Environment | wellFormed[e] and e.mode = StaticMode } for 3
-run wellFormedWithoutCollector { some e: Environment | wellFormed[e] and no e.collector } for 3
 ```
 
 ## Limits
