@@ -39,6 +39,8 @@ export const template = [
   ["D-106", "Robin King", "Ride", "Green Line", "8:40 AM", "Class", "Career Lab", "9:30 AM", "No"]
 ] as const
 
+export const onsiteTemplate = template.map(([code, name, , , , , group, start]) => [code, name, group, start])
+
 export function clockText(value: string): number {
   const military = /^(\d{1,2}):([0-5]\d)(?::00)?$/u.exec(value)
   if (military) return Number(military[1]) * 60 + Number(military[2])

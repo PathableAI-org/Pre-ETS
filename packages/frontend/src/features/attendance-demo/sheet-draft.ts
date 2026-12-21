@@ -20,12 +20,15 @@ const aliases: Record<MatchField, readonly string[]> = {
 }
 
 export const matchFields: readonly MatchField[] = ["Name", "Last name", ...headers.filter((key) => key !== "Name")]
+export const onsiteFields = ["Name", "Participant ID", "Destination", "Start time"] as const
+export const onsiteMatches = ["Name", "Last name", "Participant ID", "Destination", "Start time"] as const
 
-export function guessColumns(titles: readonly string[]): Mapping {
+export function guessColumns(titles: readonly string[], onsite = false): Mapping {
   const result: Mapping = {}
   const names = titles.map(normalize)
-  for (const key of matchFields) {
+  for (const key of onsite ? onsiteMatches : matchFields) {
     const candidates = [key, ...aliases[key]].map(normalize)
+    if (onsite && key === "Destination") candidates.push("group", "session", "class")
     const matches = names.flatMap((name, index) => candidates.includes(name) ? [index] : [])
     if (matches.length === 1) result[key] = matches[0]
   }
@@ -33,7 +36,7 @@ export function guessColumns(titles: readonly string[]): Mapping {
   return result
 }
 
-export function makeDraft(data: readonly Row[], mapping: Mapping, offset: number): DraftRow[] {
+export function makeDraft(data: readonly Row[], mapping: Mapping, offset: number, onsite = false): DraftRow[] {
   return data.slice(offset).flatMap((cells, index) => {
     if (!cells.some((cell) => String(cell ?? "").trim())) return []
     const row = index + offset + 1
@@ -47,8 +50,8 @@ export function makeDraft(data: readonly Row[], mapping: Mapping, offset: number
       "Pickup time": value("Pickup time"),
       Route: value("Route"),
       "Start time": value("Start time"),
-      Travel: value("Travel"),
-      Type: value("Type")
+      Travel: onsite ? "Independent" : value("Travel"),
+      Type: onsite ? "Class" : value("Type")
     }
     return [{ row, suggested: code ? [] : ["Participant ID" as const], values }]
   })

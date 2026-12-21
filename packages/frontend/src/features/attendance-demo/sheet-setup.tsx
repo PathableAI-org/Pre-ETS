@@ -1,7 +1,7 @@
 import { Button, FormGroup, Heading, Input, Label, Select, Stack, Text } from "@pathableai/react"
 import { useState } from "react"
 
-import { suggestAssignments } from "./sheet-draft.ts"
+import { onsiteFields, suggestAssignments } from "./sheet-draft.ts"
 import {
   type Column,
   type DraftRow,
@@ -14,6 +14,7 @@ import {
 export interface SetupProps {
   readonly back: () => void
   readonly initial: readonly DraftRow[]
+  readonly mode: "full" | "onsite"
   readonly needsSetup: boolean
   readonly start: StartDay
 }
@@ -27,14 +28,29 @@ const choices: Partial<Record<Column, readonly string[]>> = {
 }
 const placeholders: Partial<Record<Column, string>> = { "Pickup time": "8:15 AM", "Start time": "9:00 AM" }
 
+const reviews = {
+  full: {
+    columns: headers,
+    instructions: "Work shifts last four hours. Blank mobility means no assignment.",
+    summary: summaryText
+  },
+  onsite: {
+    columns: onsiteFields,
+    instructions: "Destination is the first group. Everyone then joins Practice Lab.",
+    summary: ({ values }: DraftRow) => `${values.Destination} · ${values["Start time"]}`
+  }
+}
+
 interface EditorProps {
   readonly entry: DraftRow
   readonly problem: string | undefined
+  readonly review: typeof reviews[SetupProps["mode"]]
   readonly update: (row: DraftRow) => void
 }
 
-export function ScheduleReview({ back, initial, needsSetup, start }: SetupProps) {
+export function ScheduleReview({ back, initial, mode, needsSetup, start }: SetupProps) {
   const [rows, setRows] = useState<null | readonly DraftRow[]>(needsSetup ? null : initial)
+  const review = reviews[mode]
   if (!rows) {
     return (
       <Stack gap="md">
@@ -75,21 +91,21 @@ export function ScheduleReview({ back, initial, needsSetup, start }: SetupProps)
         <Heading level={2}>Review your demo day</Heading>
       </div>
       <Text>
-        Expand a row to edit it. Times are Eastern (ET). Work shifts last four hours. Blank mobility means no
-        assignment.
+        Expand a row to edit it. Times are Eastern (ET). {review.instructions}
       </Text>
       {hasSuggestions && (
         <p className="sheet-suggestion">
           Demo values are fictional suggestions, added only where your file had blanks.
         </p>
       )}
-      <ReviewSummary result={result} total={rows.length} />
+      <ReviewSummary onsite={mode === "onsite"} result={result} total={rows.length} />
       <div className="sheet-rows">
         {rows.map((entry) => (
           <EditRow
             entry={entry}
             key={entry.row}
             problem={result.errors.get(entry.row)}
+            review={review}
             update={(next) => {
               setRows((current) => current?.map((item) => item.row === entry.row ? next : item) ?? null)
             }}
@@ -152,7 +168,7 @@ function EditCell(
   )
 }
 
-function EditRow({ entry, problem, update }: EditorProps) {
+function EditRow({ entry, problem, review, update }: EditorProps) {
   const { row, suggested, values } = entry
   const [expanded, setExpanded] = useState(false)
   function edit(key: Column, input: string) {
@@ -178,13 +194,15 @@ function EditRow({ entry, problem, update }: EditorProps) {
         <span>
           Row {row} · <strong>{values.Name}</strong>
         </span>
-        <small>{values["Participant ID"]} · {summaryText(entry)}</small>
+        <small>
+          {values["Participant ID"]} · {review.summary(entry)}
+        </small>
         {suggested.length > 0 && <small className="sheet-source">Demo values: {suggested.join(", ")}</small>}
         {problem && <small className="sheet-problem">{problem}</small>}
       </summary>
       {expanded && (
         <div className="sheet-fields">
-          {headers.map((key) => <EditCell column={key} edit={edit} entry={entry} key={key} />)}
+          {review.columns.map((key) => <EditCell column={key} edit={edit} entry={entry} key={key} />)}
         </div>
       )}
     </details>
@@ -195,7 +213,9 @@ function focusStep(element: HTMLDivElement | null): void {
   element?.focus()
 }
 
-function ReviewSummary({ result, total }: { readonly result: Review; readonly total: number }) {
+function ReviewSummary(
+  { onsite, result, total }: { readonly onsite: boolean; readonly result: Review; readonly total: number }
+) {
   const { errors, people } = result
   if (errors.size) {
     return (
@@ -214,8 +234,14 @@ function ReviewSummary({ result, total }: { readonly result: Review; readonly to
   }
   return (
     <p className="mini-feedback" role="status">
-      {total} ready · {people.filter((person) => person.routeId).length} riding ·{" "}
-      {people.filter((person) => person.mobility).length} with mobility assistance
+      {total} ready
+      {!onsite && (
+        <>
+          {" "}
+          · {people.filter((person) => person.routeId).length} riding ·{" "}
+          {people.filter((person) => person.mobility).length} with mobility assistance
+        </>
+      )}
     </p>
   )
 }

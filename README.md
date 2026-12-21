@@ -153,6 +153,29 @@ The browser reads the file locally and never writes attendance back. Reload or
 reset to clear the imported day and restore the sample. Stop with Ctrl+C and
 use a fresh shell for normal development.
 
+### CVR on-site attendance walkthrough
+
+Use `git switch feat/cvr-attendance-flow` in place of the branch switch in the
+[spreadsheet setup](#cvr-spreadsheet-demo). Follow the same install, build and
+local server commands. Open either link on that computer:
+
+- [Sample day](http://127.0.0.1:3031/_test/cvr-flow/sample) opens with six fictional
+  participants at different stages. Follow Riley Park from start to finish.
+- [Empty roster](http://127.0.0.1:3031/_test/cvr-flow/empty) opens with zero
+  participants. Select **Import roster** and try the Excel or CSV example, or
+  choose a fictional names-only file. Check the columns and schedule, then select
+  **Start new demo day**. Everyone starts with no attendance recorded.
+
+1. **Arrival:** Renee checks Riley in at the front desk.
+2. **Group:** Select **Next: Group**. Alex marks Riley present in Office Skills.
+3. **Practice:** Jordan verifies Riley again at Practice Lab.
+4. **Departure:** Renee checks Riley out when they leave the property. Select
+   Riley’s name to review the staff and times or undo the latest entry.
+
+Use fictional data only. Times are simulated from each group’s start time (ET).
+Files are read locally; attendance stays in tab memory. Canceling an import keeps
+your place. Reset or reload restores the starting state for that link.
+
 ### Local external services
 
 Docker Compose provides Redis, Keycloak, and Postgres while the application

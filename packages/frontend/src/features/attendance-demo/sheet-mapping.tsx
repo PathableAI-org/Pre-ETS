@@ -5,17 +5,28 @@ import { useState } from "react"
 
 import type { DraftRow } from "./sheet-roster.ts"
 
-import { guessColumns, makeDraft, type Mapping, type MatchField, matchFields, missingSchedule } from "./sheet-draft.ts"
+import {
+  guessColumns,
+  makeDraft,
+  type Mapping,
+  type MatchField,
+  matchFields,
+  missingSchedule,
+  onsiteMatches
+} from "./sheet-draft.ts"
 import { ScheduleReview, type StartDay } from "./sheet-setup.tsx"
 
 interface ColumnProps {
   readonly offset: number
+  readonly onsite: boolean
   readonly sheet: Sheet
   readonly start: StartDay
   readonly titles: readonly string[]
 }
 
-export function SheetMapping({ sheets, start }: { readonly sheets: readonly Sheet[]; readonly start: StartDay }) {
+export function SheetMapping(
+  { onsite, sheets, start }: { readonly onsite: boolean; readonly sheets: readonly Sheet[]; readonly start: StartDay }
+) {
   const [index, setIndex] = useState(0)
   const sheet = sheets[index]
   if (!sheet) return <Text role="alert">Choose a file containing a worksheet.</Text>
@@ -35,7 +46,7 @@ export function SheetMapping({ sheets, start }: { readonly sheets: readonly Shee
           </Select>
         </FormGroup>
       )}
-      <SheetColumns key={index} sheet={sheet} start={start} />
+      <SheetColumns key={index} onsite={onsite} sheet={sheet} start={start} />
     </Stack>
   )
 }
@@ -77,8 +88,10 @@ function mappingProblem(mapping: Mapping): string {
   return ""
 }
 
-function MatchColumns({ offset, sheet, start, titles }: ColumnProps) {
-  const [mapping, setMapping] = useState<Mapping>(() => guessColumns(titles))
+function MatchColumns({ offset, onsite, sheet, start, titles }: ColumnProps) {
+  const mode = onsite ? "onsite" : "full"
+  const fields = { full: matchFields, onsite: onsiteMatches }[mode]
+  const [mapping, setMapping] = useState<Mapping>(() => guessColumns(titles, onsite))
   const [draft, setDraft] = useState<DraftRow[] | null>(null)
   const [error, setError] = useState("")
   function match(key: MatchField, value: string) {
@@ -91,7 +104,7 @@ function MatchColumns({ offset, sheet, start, titles }: ColumnProps) {
       setError(problem)
       return
     }
-    const rows = makeDraft(sheet.data, mapping, offset)
+    const rows = makeDraft(sheet.data, mapping, offset, onsite)
     if (!rows.length) {
       setError("No participant rows found. Check the worksheet and heading row.")
       return
@@ -109,6 +122,7 @@ function MatchColumns({ offset, sheet, start, titles }: ColumnProps) {
           setDraft(null)
         }}
         initial={draft}
+        mode={mode}
         needsSetup={draft.some(missingSchedule)}
         start={start}
       />
@@ -124,12 +138,12 @@ function MatchColumns({ offset, sheet, start, titles }: ColumnProps) {
         Only a name is required. Use one full name or choose first and last names separately. Missing IDs get temporary
         demo IDs.
       </Text>
-      <div className="sheet-fields">{matchFields.slice(0, 3).map(field)}</div>
+      <div className="sheet-fields">{fields.slice(0, 3).map(field)}</div>
       <details className="sheet-more">
         <summary>
-          Schedule columns · {matchFields.slice(3).filter((key) => mapping[key] !== undefined).length} matched
+          Schedule columns · {fields.slice(3).filter((key) => mapping[key] !== undefined).length} matched
         </summary>
-        <div className="sheet-fields">{matchFields.slice(3).map(field)}</div>
+        <div className="sheet-fields">{fields.slice(3).map(field)}</div>
       </details>
       <Text variant="small">Unmatched columns are ignored. You can add missing times and destinations next.</Text>
       {error && <p className="sheet-errors" role="alert">{error}</p>}
@@ -138,7 +152,7 @@ function MatchColumns({ offset, sheet, start, titles }: ColumnProps) {
   )
 }
 
-function SheetColumns({ sheet, start }: { readonly sheet: Sheet; readonly start: StartDay }) {
+function SheetColumns({ onsite, sheet, start }: Pick<ColumnProps, "onsite" | "sheet" | "start">) {
   const [offset, setOffset] = useState(1)
   const first = sheet.data[Math.max(0, offset - 1)] ?? []
   const titles = first.map((cell) => offset ? String(cell ?? "").trim() : "")
@@ -160,7 +174,7 @@ function SheetColumns({ sheet, start }: { readonly sheet: Sheet; readonly start:
           ))}
         </Select>
       </FormGroup>
-      <MatchColumns key={offset} offset={offset} sheet={sheet} start={start} titles={titles} />
+      <MatchColumns key={offset} offset={offset} onsite={onsite} sheet={sheet} start={start} titles={titles} />
     </Stack>
   )
 }
