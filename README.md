@@ -168,7 +168,7 @@ local server commands. Open either link on that computer:
 
 1. **Arrival:** Renee checks Riley in at the front desk.
 2. **Group:** Select **Next: Group**. Alex marks Riley present in Office Skills.
-3. **Practice:** Jordan verifies Riley again at Practice Lab.
+3. **Work:** Jordan verifies Riley again in the Work group.
 4. **Departure:** Renee checks Riley out when they leave the property. Select
    Riley’s name to review the staff and times or undo the latest entry.
 

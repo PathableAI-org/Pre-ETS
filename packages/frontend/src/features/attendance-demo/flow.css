@@ -12,7 +12,7 @@
 .cvr-flow .mini-next { text-align: center; }
 .cvr-flow .mini-next [data-step] { color: white; background: var(--ink); }
 .cvr-flow .mini-next [data-step="Group"] { background: #16624b; }
-.cvr-flow .mini-next [data-step="Practice"] { background: #524687; }
+.cvr-flow .mini-next [data-step="Work"] { background: #524687; }
 .cvr-flow .mini-next [data-step="Departure"] { background: #894112; }
 .cvr-flow .mini-next [data-step]:hover { filter: brightness(.85); }
 .cvr-flow .mini-history .attendance-demo-status { display: inline-block; margin-top: .25rem; }

@@ -36,7 +36,7 @@ const reviews = {
   },
   onsite: {
     columns: onsiteFields,
-    instructions: "Destination is the first group. Everyone then joins Practice Lab.",
+    instructions: "Destination is the first group. Everyone then joins the Work group.",
     summary: ({ values }: DraftRow) => `${values.Destination} · ${values["Start time"]}`
   }
 }

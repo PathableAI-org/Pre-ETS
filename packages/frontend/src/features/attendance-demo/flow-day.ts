@@ -1,7 +1,7 @@
 import { guessColumns, makeDraft } from "./sheet-draft.ts"
 import { onsiteTemplate, previewRoster, type SheetParticipant } from "./sheet-roster.ts"
 
-export const steps = ["Arrival", "Group", "Practice", "Departure"] as const
+export const steps = ["Arrival", "Group", "Work", "Departure"] as const
 export type Step = typeof steps[number]
 
 const desk = "Renee · Front desk"
@@ -27,12 +27,12 @@ export const checkpoints = {
     staff: "Alex · Instructor",
     status: "Present in group"
   },
-  Practice: {
+  Work: {
     action: "Verify again",
-    guide: "Verify attendance again at the handoff to Practice Lab.",
+    guide: "Verify attendance again when the Work group starts.",
     offset: 60,
     staff: "Jordan · Job coach",
-    status: "In Practice Lab"
+    status: "In Work group"
   }
 } as const
 

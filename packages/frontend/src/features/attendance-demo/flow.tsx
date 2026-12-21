@@ -251,7 +251,7 @@ function Walkthrough({ rows, update }: RosterProps) {
   return (
     <>
       <nav aria-label="Attendance steps" className="mini-nav flow-nav">
-        {steps.map((item, index) => (
+        {steps.map((item) => (
           <Button
             aria-pressed={item === step}
             key={item}
@@ -261,7 +261,7 @@ function Walkthrough({ rows, update }: RosterProps) {
             type="button"
             variant="low-emphasis"
           >
-            {index + 1}. {item}
+            {item}
           </Button>
         ))}
       </nav>
