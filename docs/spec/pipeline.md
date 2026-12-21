@@ -138,8 +138,9 @@ that accepts valid system configuration or evidence no stage gives, or a stage t
 but a started deployment, fails the second line. The first line adds that a handler accepts nothing a started
 deployment does not lead to, so a handler on a stage cycle no root reaches, or one that accepts a started deployment
 itself, fails it. In the third line, `flow - (Evidence -> ValidSystemConfiguration)` removes every step into valid
-system configuration, so what it still reaches from system configuration is reachable without validating it, and no
-handler may accept any of it. The flow joins the startup stages in [startup.md](startup.md) and the request stages
+system configuration, so what it still reaches from any root, the root included, is reachable without validating it,
+and no handler may accept any of it. A stage that gives a started deployment from a root other than system
+configuration fails the third line. The flow joins the startup stages in [startup.md](startup.md) and the request stages
 here. [startup.md](startup.md) holds the check that a started deployment itself is not reachable without valid system
 configuration.
 
@@ -148,7 +149,7 @@ configuration.
 assert servedOnlyAfterValidation {
   all h: Handler | h.accepts in StartedDeployment.^flow
   all h: Handler | h.accepts not in (Evidence - Stage.gives).*(flow - (Evidence -> StartedDeployment))
-  all h: Handler | h.accepts not in SystemConfiguration.^(flow - (Evidence -> ValidSystemConfiguration))
+  all h: Handler | h.accepts not in (Evidence - Stage.gives).*(flow - (Evidence -> ValidSystemConfiguration))
 }
 -- SPEC-PIPE-001
 check servedOnlyAfterValidation

@@ -299,11 +299,13 @@ run dependentWaits {
 - **Reviewed, not checked:** that no consumer model holds a field of its own for a configuration value. Alloy ties a
   consumer to the settings it reads through `given`; it cannot show that a stage reads only the settings its table
   lists, which the code must show.
-- **Not modeled here:** that a container whose service a setting names cannot answer when it starts fails that start and
-  takes no traffic from it (PREETS-OPS-011 AC1). The [startup pipeline](../startup.md) holds it open.
-- **Every contribution's settings are judged here.** A missing or malformed setting makes system configuration invalid
-  and is named like any other, whichever contribution declares it; what is named says which settings, not which setting
-  owner they belong to.
+- **Not decided here:** what a start does when a service a setting names cannot answer. That a container whose session
+  store cannot answer when it starts fails that start (PREETS-OPS-011 AC1) is held open in the
+  [startup pipeline](../startup.md#limits).
+- **Every contribution's settings are judged here.** A setting some stage requires that is missing, or a setting some
+  stage uses that is invalid, makes system configuration invalid and is named like any other, whichever contribution
+  declares it; what is named says which settings, not which setting owner they belong to. A setting no stage uses never
+  makes it invalid (SPEC-CONFIG-003).
 - **Process output only here:** what invalid system configuration names is held to the rules for application log
   output (PREETS-SECURITY-003 AC2). Whether a failed start is also exported as telemetry, which PREETS-SECURITY-003 AC1
   would govern, is not decided here.

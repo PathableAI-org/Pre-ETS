@@ -56,14 +56,15 @@ fun flow: Evidence -> Evidence { ~needs.gives }
 
 ## Claims
 
-SPEC-PIPE-001: here, `flow - (Evidence -> ValidSystemConfiguration)` removes every step into valid system
-configuration, so what it still reaches from system configuration is reachable without validating it, and a started
-deployment must not be among it.
+SPEC-PIPE-001: here, `Evidence - Stage.gives` is every root evidence, the evidence no stage gives, and
+`flow - (Evidence -> ValidSystemConfiguration)` removes every step into valid system configuration, so what it still
+reaches from any root is reachable without validating it, and a started deployment must not be among it. A stage that
+gives a started deployment from a root other than system configuration fails it.
 
 ```alloy
 -- SPEC-PIPE-001
 assert startedOnlyAfterValidation {
-  StartedDeployment not in SystemConfiguration.^(flow - (Evidence -> ValidSystemConfiguration))
+  StartedDeployment not in (Evidence - Stage.gives).*(flow - (Evidence -> ValidSystemConfiguration))
 }
 -- SPEC-PIPE-001
 check startedOnlyAfterValidation
