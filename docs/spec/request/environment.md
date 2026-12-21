@@ -6,7 +6,8 @@ title: Request environment
 
 This file declares the environment every request runs in: what a started deployment holds that a request reads and never
 changes. A request reads the resolution mode and the setting its rule applies, the configuration directory, the cache
-lifetime, the sign-in transaction lifetime, the session store and telemetry's collector. The request phase owns this
+lifetime, the sign-in transaction lifetime and the session store. The environment may also hold telemetry's collector,
+which no request reads. The request phase owns this
 environment because the request phase is what assumes it. It declares the value types its parts hold, so a value is the
 same atom wherever it is read.
 
@@ -21,7 +22,7 @@ The [request README](README.md#claim-map) says which claims assume a well-formed
 An environment holds, as parts, the resolution mode, the base hostname and the static alias, the name of the
 configuration directory, the cache lifetime, the sign-in transaction lifetime, the session store and the collector.
 Each part is `lone` so that an environment that lacks a part is a value the model can draw. The session store and the
-collector are abstract parts: a request reaches them, and no value of theirs matters here.
+collector are abstract parts: no value of theirs matters here.
 
 ```alloy
 module request/environment
