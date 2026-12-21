@@ -214,7 +214,7 @@ of these rules; the [spec README](../docs/spec/README.md) and [spec AGENTS.md](.
     configuration).
   - **Pipeline** (`<phase>/pipeline.md`): the phase's evidence table. The environment is a parameter, not a node.
   - **Result** (`startup/result.md`): what a completed run gives, in the phase's own words.
-  - **Boundary** (`system/start.md`): the one composition file that opens the startup result, the request environment
+  - **Phase boundary** (`system/start.md`): the one composition file that opens the startup result, the request environment
     and every settings contribution. It holds `builds[r, e]`, a check that `builds[r, e] implies wellFormed[e]`, a
     witness that every startup result builds an environment, and every claim that spans both phases.
   - **Dependency rule:** no file under one phase opens a file under another phase. The boundary opens both. Feature
