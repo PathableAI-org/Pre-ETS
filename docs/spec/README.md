@@ -18,6 +18,8 @@ behavior in words. The repository's rules for specs (claim IDs, spelling, tools,
   its own settings by opening it.
 - [`model/session_store.md`](model/session_store.md): the session store's settings, which several features use, as a
   contribution to the system configuration.
+- [`model/telemetry.md`](model/telemetry.md): telemetry's settings, the collector endpoint and collector headers, as a
+  contribution to the system configuration, and what valid system configuration gives the Start telemetry stage.
 - [`model/response.md`](model/response.md): the shared model of the statuses and responses outcomes map to.
 - [`system.md`](system.md): the claims that span tenant resolution, session admission and the callback, checked with
   every feature's decision tables open together.
@@ -65,6 +67,18 @@ configuration stage.
 | SPEC-CONFIG-011 | Every system configuration that is valid in static mode has a valid static alias, and every one that is valid in host mode has a valid base hostname                           | Computation | design, visible                                              | [model/tenancy.md](model/tenancy.md); [tenant_resolution/settings.md](tenant_resolution/settings.md)                        |
 | SPEC-CONFIG-012 | System configuration that sets a cache lifetime that is not a positive duration is never valid                                                                                 | Computation | design, visible                                              | [tenant_resolution/settings.md](tenant_resolution/settings.md)                                                              |
 | SPEC-CONFIG-013 | No setting is ever required or used because of the value of a setting that has another setting owner                                                                           | Computation | design, visible                                              | pipeline.md                                                                                                                 |
+
+## Telemetry claims
+
+Claims about telemetry's settings, held by its contribution to the system configuration. The
+[pipeline](pipeline.md#settings-each-stage-requires-and-uses) checks that contribution with every other one.
+
+| ID                 | Claim                                                                                                                                                    | Shape       | Serves                              | Held by                                                             |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ----------------------------------- | ------------------------------------------------------------------- |
+| SPEC-TELEMETRY-001 | System configuration that leaves the collector endpoint unset is never valid                                                                             | Computation | PREETS-OPS-010 AC1; design, visible | [model/telemetry.md](model/telemetry.md)                            |
+| SPEC-TELEMETRY-002 | A collector endpoint that is not an absolute URL with a host, or that carries a user name or password, is never valid                                    | Computation | PREETS-OPS-010 AC1; design, visible | [model/telemetry.md](model/telemetry.md)                            |
+| SPEC-TELEMETRY-003 | Collector headers that are set but are not a list of one or more name and value pairs, each with a non-empty name, are never valid                       | Computation | PREETS-OPS-010 AC1; design, visible | [model/telemetry.md](model/telemetry.md)                            |
+| SPEC-TELEMETRY-004 | Start telemetry is always given the collector endpoint the system configuration sets, and the collector headers it sets, or no headers when it sets none | Computation | design                              | [model/telemetry.md](model/telemetry.md); pipeline.md (stage table) |
 
 ## Retired claims
 
