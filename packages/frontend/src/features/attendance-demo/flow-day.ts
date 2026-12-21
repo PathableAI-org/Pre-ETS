@@ -22,17 +22,17 @@ export const checkpoints = {
   },
   Group: {
     action: "Mark present",
-    guide: "Confirm who is in their first group.",
+    guide: "Mark participants present as they join group counseling.",
     offset: 0,
-    staff: "Alex · Instructor",
-    status: "Present in group"
+    staff: "Alex · Counselor",
+    status: "Present at group counseling"
   },
   Work: {
-    action: "Verify again",
-    guide: "Verify attendance again when the Work group starts.",
+    action: "Mark at work",
+    guide: "Verify attendance when participants start work.",
     offset: 60,
     staff: "Jordan · Job coach",
-    status: "In Work group"
+    status: "At work"
   }
 } as const
 

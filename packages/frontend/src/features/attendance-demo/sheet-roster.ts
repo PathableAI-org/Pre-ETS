@@ -39,7 +39,15 @@ export const template = [
   ["D-106", "Robin King", "Ride", "Green Line", "8:40 AM", "Class", "Career Lab", "9:30 AM", "No"]
 ] as const
 
-export const onsiteTemplate = template.map(([code, name, , , , , group, start]) => [code, name, group, start])
+export const onsiteTemplate = [
+  ["Participant ID", "Name", "Counseling group", "Start time"],
+  ["D-101", "Riley Park", "Peer Support", "9:00 AM"],
+  ["D-102", "Jules Moreno", "Peer Support", "9:00 AM"],
+  ["D-103", "Morgan Ellis", "Coping Skills", "9:15 AM"],
+  ["D-104", "Emery Shah", "Coping Skills", "9:15 AM"],
+  ["D-105", "Arden Bell", "Stress Management", "9:30 AM"],
+  ["D-106", "Robin King", "Stress Management", "9:30 AM"]
+]
 
 export function clockText(value: string): number {
   const military = /^(\d{1,2}):([0-5]\d)(?::00)?$/u.exec(value)

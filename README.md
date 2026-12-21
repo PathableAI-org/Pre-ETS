@@ -167,8 +167,9 @@ local server commands. Open either link on that computer:
   **Start new demo day**. Everyone starts with no attendance recorded.
 
 1. **Arrival:** Renee checks Riley in at the front desk.
-2. **Group:** Select **Next: Group**. Alex marks Riley present in Office Skills.
-3. **Work:** Jordan verifies Riley again in the Work group.
+2. **Group:** Select the **Group** tab. Alex, the counselor, marks Riley present
+   at the Peer Support counseling session.
+3. **Work:** Jordan, the job coach, verifies attendance when Riley starts work.
 4. **Departure:** Renee checks Riley out when they leave the property. Select
    Riley’s name to review the staff and times or undo the latest entry.
 

@@ -206,7 +206,8 @@ function Templates({ onsite }: { readonly onsite: boolean }) {
       <Stack gap="sm">
         <Heading level={2}>Need an example?</Heading>
         <Text>
-          These templates include six fictional participants with {onsite ? "groups" : "routes, destinations"}{" "}
+          These templates include six fictional participants with{" "}
+          {onsite ? "counseling groups" : "routes, destinations"}{" "}
           and start times. You can also use your own column names.
         </Text>
         <div className="mini-actions">

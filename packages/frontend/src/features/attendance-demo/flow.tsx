@@ -127,10 +127,14 @@ function FlowPerson({ record, row, step }: {
       <details className="mini-history">
         <summary>
           <Portrait person={person} />
-          <span>
+          <span data-step={latest}>
             <strong>{person.name}</strong>
-            <small>{person.code} · {person.destinationName} · {timeLabel(person.scheduledMinute)}</small>
-            <Status tone={latest ? "good" : "neutral"}>{latest ? checkpoints[latest].status : "Expected"}</Status>
+            <small>
+              {person.code} · {step === "Work"
+                ? `Work · ${timeLabel(checkpointMinute(person, step))}`
+                : `Counseling: ${person.destinationName} · ${timeLabel(person.scheduledMinute)}`}
+            </small>
+            <Status>{latest ? checkpoints[latest].status : "Expected"}</Status>
           </span>
         </summary>
         <PersonHistory
@@ -175,7 +179,7 @@ function PersonHistory({ row, undo }: { readonly row: FlowRow; readonly undo: ()
       {!latest && <small>No attendance recorded.</small>}
       <ol className="mini-timeline">
         {history.map((item) => (
-          <li key={item}>
+          <li data-step={item} key={item}>
             <strong>{timeLabel(checkpointMinute(person, item))} · {checkpoints[item].status}</strong>
             <small>{checkpoints[item].staff}</small>
           </li>
@@ -224,7 +228,9 @@ function RosterSource(
 }
 
 function StepStatus({ row, step }: { readonly row: FlowRow; readonly step: Step }) {
-  if (row.history.includes(step)) return <small>✓ {timeLabel(checkpointMinute(row.person, step))}</small>
+  if (row.history.includes(step)) {
+    return <small data-step={step}>✓ {timeLabel(checkpointMinute(row.person, step))}</small>
+  }
   if (row.history.includes("Departure")) return <small>Already left</small>
   return <small>Needs {steps[row.history.length]}</small>
 }
@@ -232,21 +238,24 @@ function StepStatus({ row, step }: { readonly row: FlowRow; readonly step: Step 
 function Walkthrough({ rows, update }: RosterProps) {
   const [step, setStep] = useState<Step>("Arrival")
   const [query, setQuery] = useState("")
-  const [message, setMessage] = useState("")
+  const [message, setMessage] = useState<{ step?: Step | undefined; text: string }>({ text: "" })
   const checkpoint = checkpoints[step]
-  const next = steps[steps.indexOf(step) + 1]
   const visible = rows.filter(({ person }) =>
     `${person.name} ${person.code} ${person.destinationName}`.toLowerCase().includes(query.toLowerCase().trim())
   )
   const onSite = rows.filter(({ history }) => history.length && !history.includes("Departure"))
   function open(target: Step) {
     setStep(target)
-    setMessage("")
+    setMessage({ text: "" })
     focus("flow-step")
   }
   function record(row: FlowRow, action: "Undo" | Step) {
     update(rows.map((current) => current === row ? changeFlow(row, action) : current))
-    setMessage(`${row.person.name} · ${action === "Undo" ? "Last entry undone" : checkpoints[action].status}`)
+    setMessage(
+      action === "Undo"
+        ? { step: row.history.at(-1), text: `${row.person.name} · Last entry undone` }
+        : { step: action, text: `${row.person.name} · ${checkpoints[action].status}` }
+    )
   }
   return (
     <>
@@ -254,6 +263,7 @@ function Walkthrough({ rows, update }: RosterProps) {
         {steps.map((item) => (
           <Button
             aria-pressed={item === step}
+            data-step={item}
             key={item}
             onClick={() => {
               open(item)
@@ -273,23 +283,9 @@ function Walkthrough({ rows, update }: RosterProps) {
           </strong>
         </div>
         <Text>{checkpoint.guide}</Text>
-        <small>
-          Demo times follow each participant’s schedule (ET). Select a name to review or undo the latest entry.
-        </small>
-        {next && (
-          <Button
-            onClick={() => {
-              open(next)
-            }}
-            type="button"
-            variant="outline"
-          >
-            Next: {next}
-          </Button>
-        )}
       </section>
       <Search query={query} setQuery={setQuery} />
-      <div className="mini-feedback" role="status">{message}</div>
+      <div className="mini-feedback" data-step={message.step} role="status">{message.text}</div>
       {visible.length === 0 && <Text>No matches. Try another name or clear the search.</Text>}
       <ul aria-label="Participant roster" className="mini-roster">
         {visible.map((row) => (

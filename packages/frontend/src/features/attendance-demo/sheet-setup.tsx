@@ -1,7 +1,7 @@
 import { Button, FormGroup, Heading, Input, Label, Select, Stack, Text } from "@pathableai/react"
 import { useState } from "react"
 
-import { onsiteFields, suggestAssignments } from "./sheet-draft.ts"
+import { onsiteFields, suggestAssignments, suggestCounseling } from "./sheet-draft.ts"
 import {
   type Column,
   type DraftRow,
@@ -32,11 +32,13 @@ const reviews = {
   full: {
     columns: headers,
     instructions: "Work shifts last four hours. Blank mobility means no assignment.",
+    suggest: suggestAssignments,
     summary: summaryText
   },
   onsite: {
     columns: onsiteFields,
-    instructions: "Destination is the first group. Everyone then joins the Work group.",
+    instructions: "Destination is the counseling group. Work attendance is recorded separately afterward.",
+    suggest: suggestCounseling,
     summary: ({ values }: DraftRow) => `${values.Destination} · ${values["Start time"]}`
   }
 }
@@ -64,7 +66,7 @@ export function ScheduleReview({ back, initial, mode, needsSetup, start }: Setup
         </Text>
         <Button
           onClick={() => {
-            setRows(initial.map(suggestAssignments))
+            setRows(initial.map(review.suggest))
           }}
           type="button"
         >
