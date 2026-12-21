@@ -9,18 +9,12 @@ System configuration is the settings a deployment starts with and keeps for its 
 configuration is valid, what valid system configuration gives the stages after Validate system configuration, and what
 invalid system configuration names. It names no setting and no setting owner. Each setting owner brings its settings in
 its own **contribution**, which opens this model and declares each setting, its values, when it is required and used,
-its default and its value rules:
+its default and its value rules.
 
-- [tenant resolution's](../tenant_resolution/settings.md), with its Alloy in the shared [tenancy model](tenancy.md),
-  because the deployment that model describes reads its settings;
-- [sign-in's](../sign_in/settings.md);
-- [the session store's](session_store.md), whose settings several features use;
-- [telemetry's](telemetry.md), whose settings the Start telemetry stage uses.
-
-The pipeline's Validate system configuration stage applies these rules to every contribution's settings. The
-[pipeline](../pipeline.md#settings-each-stage-requires-and-uses) opens every contribution, so it is where the hand-over
-is checked: each stage's settings against each contribution's rules. This file checks SPEC-CONFIG-006 for every
-setting a contribution may declare. Each claim's sentence is in the
+The startup pipeline's Validate system configuration stage applies these rules to every contribution's settings. The
+[composition file](../system/start.md#settings-each-stage-requires-and-uses) opens every contribution, so it is where
+the hand-over is checked: each stage's settings against each contribution's rules. This file checks SPEC-CONFIG-006 for
+every setting a contribution may declare. Each claim's sentence is in the
 [claim map](../README.md#system-configuration-claims).
 
 ## What the model holds
@@ -30,11 +24,13 @@ invalid, as the [properties below](#every-setting-a-stage-uses) say, so the mode
 value is valid is the value rule its contribution states; the model takes that state as given.
 
 Each setting has one **setting owner**, as the glossary defines it. It also lists the settings it **depends on**: the other settings
-whose values decide whether it is required or used, such as the resolution mode for the base hostname. A setting may
+whose values decide whether it is required or used, such as a switch setting for a setting that only one of its positions needs. A setting may
 have a **default**, the value given when it is unset. A setting's values are atoms of any signature its contribution
-names, such as a resolution mode or a tenant alias, rather than of one signature this model declares. Values of one
-shared signature would share one scope, so a check run for 3 atoms could hold only one tenant alias beside the
-resolution modes, and a model that needs two would have no instance.
+names, rather than of one signature this model declares. This departs from the `formal-specs` mechanism rule, an
+`abstract sig Value` that consumers extend, for a reason: values of one shared signature would share one scope, so a
+check run for 3 atoms could hold only one atom of one kind beside the atoms of another, and a model that needs two atoms
+of that kind would have no instance. The values are therefore `univ`, and each contribution declares its own value
+signatures, each with its own scope.
 
 A system configuration holds which settings are **required** and **used**, which each contribution decides for its own
 settings, and what it **gives** each setting: the value a stage after Validate system configuration takes.
@@ -62,7 +58,7 @@ sig SystemConfiguration {
 ```
 
 A consumer model never holds a field of its own for a configuration value. It reads the value only through a function
-over `given`, as the tenancy model's `mode` and `staticAlias` do, so the value a stage takes is by construction the value
+over `given`, as `fun x[c] { c.given[XSetting] }` does, so the value a stage takes is by construction the value
 valid system configuration gives, and removing or renaming a setting breaks the consumer's typecheck. Review holds every
 model that opens this one to that rule.
 
@@ -79,7 +75,7 @@ SPEC-CONFIG-004 uses these definitions and follows from these properties:
 - Each setting owner lists the stages that use its settings, and the settings' rules, in its own contribution.
 - Whether a setting is required or used depends only on the values given for the settings it depends on, and a setting
   depends only on settings with the same setting owner (SPEC-CONFIG-013), for the reason the
-  [pipeline](../pipeline.md#settings-each-stage-requires-and-uses) gives beside its check.
+  [composition file](../system/start.md#settings-each-stage-requires-and-uses) gives beside its check.
 - A setting that depends on another is neither required nor used while that setting gives no value, because it is
   unset with no default or invalid. So it is never named then: the operator fixes the setting that is named, and the
   setting that depends on it is judged once that one gives a value. A stage that cannot tell which rule applies cannot
@@ -96,7 +92,7 @@ SPEC-CONFIG-004 uses these definitions and follows from these properties:
   setting's validity depends on a setting with another setting owner, so each setting owner's settings can be read, and
   changed, on their own. An operator would notice this choice. It is kept free to change, so that a later rule may tie
   two setting owners' settings together, such as one lifetime that must outlast another.
-- What happens to invalid system configuration is SPEC-PIPE-001, in the [pipeline](../pipeline.md).
+- What happens to invalid system configuration is SPEC-PIPE-001, in the [startup pipeline](../startup.md).
 
 ### Every setting a stage uses, in the model
 
@@ -110,7 +106,7 @@ fact requiredIsUsed { all c: SystemConfiguration | c.required in c.used }
 Each contribution's facts decide which of its settings are required and used. The two properties above about the
 settings a setting depends on are what every contribution keeps to. They are predicates, not facts, so that a
 contribution that breaks them fails a check rather than leaving the model with fewer instances: the checks here assume
-them, and the [pipeline](../pipeline.md#settings-each-stage-requires-and-uses) checks that the contributions keep to them.
+them, and the [composition file](../system/start.md#settings-each-stage-requires-and-uses) checks that the contributions keep to them.
 
 ```alloy
 pred followsWhatItDependsOn {
@@ -126,7 +122,7 @@ pred waitsForWhatItDependsOn {
 pred keepsToTheProducer { followsWhatItDependsOn and waitsForWhatItDependsOn }
 ```
 
-The pipeline holds the stage table on its own stages, and checks it against each contribution's rules:
+The [composition file](../system/start.md) holds the stage table on the pipelines' stages, and checks it against each contribution's rules:
 SPEC-CONFIG-004, and the parts of SPEC-CONFIG-001, 003 and 006 that read which stage uses which setting.
 
 ## Values, not what they name
@@ -142,11 +138,10 @@ SPEC-CONFIG-008 follows from these properties:
   while invalid system configuration is SPEC-PIPE-001. Operators would notice this choice. It is kept free to change,
   not promised, because PREETS-OPS-010 AC3 already promises what operators rely on, naming which setting or which
   service failed, and keeping the two apart is one way the system keeps that promise.
-- A configuration directory that is missing at startup is the same case, as
-  [tenant resolution's settings](../tenant_resolution/settings.md#what-valid-system-configuration-gives) say.
+- A directory that a setting names and that is missing at startup is the same case: the setting is given by its name only.
 
-The [pipeline](../pipeline.md#named-examples) holds this rule's named examples, which combine more than one setting
-owner's settings.
+The [composition file](../system/start.md#named-examples) holds this rule's named examples, which combine more than one
+setting owner's settings.
 
 ## What valid system configuration gives
 
@@ -156,11 +151,8 @@ owner's settings.
   unset. An optional setting that is unset and has no default is given as absent.
 - It gives no setting that no stage uses, whatever was set. A stage acts only on what it is given, so an unused setting
   never changes what a stage does.
-- Each contribution says what its settings give and what they default to, SPEC-CONFIG-001, 002 and 005 among them:
-  [tenant resolution's](../tenant_resolution/settings.md#what-valid-system-configuration-gives),
-  [sign-in's](../sign_in/settings.md#what-valid-system-configuration-gives),
-  [the session store's](session_store.md#what-valid-system-configuration-gives) and
-  [telemetry's](telemetry.md#what-valid-system-configuration-gives).
+- Each contribution says what its settings give and what they default to, SPEC-CONFIG-001, 002 and 005 among them, in
+  its own file.
 
 ### What valid system configuration gives, in the model
 
@@ -179,7 +171,7 @@ fact givenIsWhatUsedSettingsHold {
 }
 ```
 
-The pipeline checks against its stage table that valid system configuration gives only settings some stage uses, and
+The [composition file](../system/start.md) checks against its stage table that valid system configuration gives only settings some stage uses, and
 every setting a stage uses (SPEC-CONFIG-001, 004).
 
 ## What invalid system configuration names
@@ -223,7 +215,7 @@ pred sameDependedOn[c, d: SystemConfiguration] { all t: Setting.dependsOn | c.gi
 Naming exactly the settings that make system configuration invalid means two things an operator relies on, once every
 setting another depends on gives the same value. Fixing every named setting, and nothing else, makes it valid; and
 leaving a named setting as it is keeps it invalid, whatever else changes. Both hold for any settings that keep to the
-producer. The pipeline also checks that what is named is read from its stage table (SPEC-CONFIG-006).
+producer. The composition file also checks that what is named is read from its stage table (SPEC-CONFIG-006).
 
 ```alloy
 -- SPEC-CONFIG-006
@@ -267,8 +259,8 @@ run fixingNamedSettingsFixesIt {
 } for 3 but 2 SystemConfiguration
 ```
 
-The [pipeline](../pipeline.md#named-examples) holds this rule's named examples, and SPEC-CONFIG-010's, which combine
-more than one setting owner's settings.
+The [composition file](../system/start.md#named-examples) holds this rule's named examples, and SPEC-CONFIG-010's, which
+combine more than one setting owner's settings.
 
 ## Witnesses
 
@@ -289,35 +281,35 @@ run dependentWaits {
 
 - **Alloy checks are exhaustive within scope 3, and 2 system configurations.** SPEC-CONFIG-006 is checked here for any
   three settings that keep to the producer, one of them depending on another, and no check compares more than two
-  configurations. The [pipeline](../pipeline.md#settings-each-stage-requires-and-uses) checks SPEC-CONFIG-001, 003, 004,
-  006 and 013 over every contribution's settings, exhaustively within scope 2: two system configurations and two atoms
-  of each value type. The [tenancy model](tenancy.md) checks SPEC-CONFIG-011, and SPEC-CONFIG-006 for the resolution
-  mode's settings, within scope 2, up to two system configurations, and its deployment checks within scope 3. A setting's value is
-  an atom; its contribution's value rules decide whether it is valid.
+  configurations. The [composition file](../system/start.md) checks SPEC-CONFIG-001, 003, 004, 006 and 013 over every
+  contribution's settings, exhaustively within scope 2: two system configurations and two atoms of each value type,
+  with room for every setting and setting owner the contributions declare. A contribution's own file checks its own
+  settings within its stated scope. A setting's value is an atom; its contribution's value rules decide whether it is
+  valid.
 - **Rules, not models.** SPEC-CONFIG-002, 005, 007, 008, 009, 010 and 012 are about a setting's value or what is shown,
-  so they are properties and named examples in each contribution and the pipeline, reviewed and not tool-checked, for
-  tests of the code to derive from. So are the named examples for the checked claims.
-- **SPEC-CONFIG-001 is held in two halves.** The pipeline's Alloy check holds that valid system configuration never
-  gives a setting no stage uses. That no stage then behaves differently is held by the named examples in
-  [tenant resolution's settings](../tenant_resolution/settings.md#behaves-the-same), and rests on an assumption, not
-  modeled: a stage acts only on what valid system configuration gives it, so a setting it is not given never changes
-  what it does.
+  so they are properties and named examples in each contribution and the composition file, reviewed and not
+  tool-checked, for tests of the code to derive from. So are the named examples for the checked claims. SPEC-CONFIG-002
+  and 005 are also checked in [system/start.md](../system/start.md) for their given half.
+- **SPEC-CONFIG-001 is held in two halves.** The composition file's Alloy check holds that valid system configuration
+  never gives a setting no stage uses. That no stage then behaves differently is held by the named examples in each
+  contribution that has them, and rests on an assumption, not modeled: a stage acts only on what valid system
+  configuration gives it, so a setting it is not given never changes what it does.
 - **Assumed, not modeled:** a deployment keeps the system configuration it started with for its whole lifetime, so no
   two requests to one deployment see different system configuration.
 - **Reviewed, not checked:** that no consumer model holds a field of its own for a configuration value. Alloy ties a
   consumer to the settings it reads through `given`; it cannot show that a stage reads only the settings its table
   lists, which the code must show.
-- **Not modeled:** that a container whose session store cannot answer when it starts fails that start and takes no
-  traffic from it (PREETS-OPS-011 AC1).
-- **Telemetry's settings are system configuration.** A missing or malformed telemetry setting makes system
-  configuration invalid and is named like any other setting, as PREETS-OPS-010 says; what is named says which settings,
-  not which setting owner they belong to. What a deployment reports when telemetry fails to start with valid settings is
-  not covered.
+- **Not decided here:** what a start does when a service a setting names cannot answer. That a container whose session
+  store cannot answer when it starts fails that start (PREETS-OPS-011 AC1) is held open in the
+  [startup pipeline](../startup.md#limits).
+- **Every contribution's settings are judged here.** A setting some stage requires that is missing, or a setting some
+  stage uses that is invalid, makes system configuration invalid and is named like any other, whichever contribution
+  declares it; what is named says which settings, not which setting owner they belong to. A setting no stage uses never
+  makes it invalid (SPEC-CONFIG-003).
 - **Process output only here:** what invalid system configuration names is held to the rules for application log
   output (PREETS-SECURITY-003 AC2). Whether a failed start is also exported as telemetry, which PREETS-SECURITY-003 AC1
   would govern, is not decided here.
-- **Not covered:** identity provider client secrets, and where a tenant's secret lives; the identity provider switch
-  for local development; sign-in's settings other than the sign-in transaction lifetime; where settings come from,
+- **Not covered:** secrets a setting would hold, and where a secret lives; switches for local development; where settings come from,
   each setting's external name, and whether a setting no contribution declares is refused; the literal form of each
   value, which each contribution's Limits name; and, of what a deployment that fails to start reports
   (PREETS-OPS-010), anything beyond the settings invalid system configuration names and that it gives no value.

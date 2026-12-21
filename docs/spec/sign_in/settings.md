@@ -6,10 +6,13 @@ title: Sign-in settings
 
 Sign-in's contribution to the [system configuration](../model/system_configuration.md): the sign-in transaction
 lifetime. Its value rules are properties in plain words and tables of named examples, reviewed and not tool-checked,
-for tests of the code to derive from. Each claim's sentence is in the
-[claim map](../README.md#system-configuration-claims).
+for tests of the code to derive from.
+Each claim's sentence is in the [claim map](README.md#claim-map).
 
 ## The stages that use it
+
+The checked encoding of this table is `stageRequires` and `stageUses` in
+[system/start.md](../system/start.md#settings-each-stage-requires-and-uses).
 
 | Stage                       | Settings                     |
 | --------------------------- | ---------------------------- |
@@ -22,7 +25,8 @@ for tests of the code to derive from. Each claim's sentence is in the
 
 Sign-in owns one setting, the sign-in transaction lifetime. It depends on no other setting, is optional and used in every
 system configuration, and defaults to the default sign-in transaction lifetime. The model does not tell its values
-apart.
+apart. This contribution constrains `required`, `used` and `given` of the system configuration for its own setting
+only.
 
 ```alloy
 module sign_in/settings
@@ -46,6 +50,13 @@ fact signInValues {
 fact signInRequiresAndUses {
   all c: SystemConfiguration | SignInTransactionLifetime in c.used - c.required
 }
+```
+
+The model states what it takes as given as a predicate over its own names, which the
+[composition file](../system/start.md) proves valid system configuration meets.
+
+```alloy
+pred hasSignInTransactionLifetime[c: SystemConfiguration] { one c.given[SignInTransactionLifetime] }
 ```
 
 Valid system configuration with no lifetime set gives the default, and one with an invalid lifetime names it, so the
@@ -124,4 +135,4 @@ Whatever the other settings, the sign-in transaction lifetime is given like this
   code to derive from. The model tells no two lifetimes apart.
 - **Literal forms not decided here:** the syntax of a duration and its smallest unit. The named examples write durations
   in words, such as "10 minutes", and say nothing of how a deployment writes them.
-- **Not covered:** the setting's external name.
+- **Not covered:** the setting's external name; sign-in's settings other than the sign-in transaction lifetime.

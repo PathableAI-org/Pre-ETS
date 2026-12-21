@@ -45,9 +45,17 @@ logout cutoff, and when the signed-out page tells the person they are signed out
 | SPEC-SESSION-056 | A logout that carries a session never gets the signed-out page unless the session store answered, and either it carries no valid session of its own tenant, or the logout was sent from a page that has no page's session and reached the session store at or after its logout cutoff              | Actors      | PREETS-SESSION-010 AC5; 006 AC4; 014 AC6, AC7 | [lifetime.md](../session_lifetime/lifetime.md); rules.md            |
 | SPEC-SESSION-057 | A logout that reaches the session store at or after its logout cutoff never changes any session                                                                                                                                                                                                    | Computation | PREETS-SESSION-014 AC7                        | rules.md                                                            |
 | SPEC-SESSION-058 | A logout that ended nothing, while the session it carries is still a valid session of its own tenant when the tab it was sent from ends, never leaves that tab on a view that says a session ended or that the person is signed out, when that tab's page's session is that session or it has none | Computation | PREETS-SESSION-014 AC6, AC9                   | rules.md                                                            |
+| SPEC-CONFIG-005  | Every sign-in transaction lasts the sign-in transaction lifetime the system configuration sets, or the default sign-in transaction lifetime when it sets none                                                                                                                                      | Computation | design, visible                               | [settings.md](settings.md); [system/start.md](../system/start.md)   |
+| SPEC-CONFIG-007  | System configuration that sets a sign-in transaction lifetime that is not a positive duration, or that is longer than the default sign-in transaction lifetime, is never valid                                                                                                                     | Computation | design, visible                               | [settings.md](settings.md)                                          |
 
 A logout is a designated public resource, and what it answers is in [rules.md](rules.md#logout). SPEC-SESSION-056 is
 checked in the session lifetime model, where logouts race with renewals and the shared clock.
+
+## Retired claims
+
+| Retired          | Replaced by      |
+| ---------------- | ---------------- |
+| SPEC-SESSION-037 | SPEC-SESSION-056 |
 
 ## Limits
 
@@ -72,8 +80,8 @@ checked in the session lifetime model, where logouts race with renewals and the 
 - **Accepted:** a background request that the browser marks as a navigation, or sends with no Fetch Metadata, still
   starts a sign-in transaction ([rules.md](rules.md#a-sign-in-start-that-is-not-a-navigation)).
 - **Assumed, not modeled:** the identity provider's own clock may differ from the shared clock by no more than the
-  30-second tolerance. The sign-in transaction lifetime is taken as given; its rules are in the shared
-  [sign-in settings](settings.md#sign-in-transaction-lifetime).
+  30-second tolerance. The sign-in transaction lifetime is taken as given; its rules are in
+  sign-in's [settings](settings.md#sign-in-transaction-lifetime).
 - **Known gap, not designed:** an operator who changes a tenant's identity provider settings while a sign-in
   transaction of that tenant is in flight. Its callback is checked against the identity provider the transaction
   started with (SPEC-SESSION-039); whether the change should deny that callback is left open.

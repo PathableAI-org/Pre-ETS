@@ -7,10 +7,14 @@ title: Telemetry settings
 Telemetry's contribution to the [system configuration](system_configuration.md): the collector endpoint and the
 collector headers. Every feature emits telemetry, so telemetry, not any one feature, is these settings' setting owner,
 and its contribution is a shared model. Valid system configuration gives them to the Start telemetry stage of the
-[pipeline](../pipeline.md). When that stage runs relative to the other stages of a start is not decided here. Each
+[startup pipeline](../startup.md). Each
 claim's sentence is in the [claim map](../README.md#telemetry-claims).
 
 ## The stage that uses them
+
+[system/start.md](../system/start.md#settings-each-stage-requires-and-uses) encodes this table as `stageRequires` and
+`stageUses` and checks the settings it names against every contribution's rules; which stage they reach is
+[reviewed](#limits).
 
 | Stage           | Settings                                       |
 | --------------- | ---------------------------------------------- |
@@ -23,7 +27,8 @@ claim's sentence is in the [claim map](../README.md#telemetry-claims).
 
 Telemetry owns two settings, neither depending on another and neither with a default. The collector endpoint is
 required in every system configuration. The collector headers are optional, and used in every system configuration.
-The model does not tell their values apart.
+The model does not tell their values apart. This contribution constrains `required`, `used` and `given` of the system
+configuration for its own settings only.
 
 ```alloy
 module model/telemetry
@@ -61,7 +66,7 @@ optional, with or without a default, fails this check. A default on the endpoint
 here, because the producer names every required setting that is unset whatever its default.
 
 ```alloy
--- SPEC-TELEMETRY-001
+-- SPEC-TELEMETRY-001, SPEC-TELEMETRY-004
 check unsetEndpointNeverValid {
   all c: SystemConfiguration | c.state[CollectorEndpoint] = SettingUnset implies not valid[c]
   all c: SystemConfiguration | valid[c] implies some c.given[CollectorEndpoint]
@@ -71,9 +76,8 @@ check unsetEndpointNeverValid {
 SPEC-TELEMETRY-004: telemetry sends a collector only what an operator set, so a collector that asks for no headers is
 never sent any, and headers an operator set always reach it. The check holds that valid system configuration gives
 collector headers exactly when they are set; that it always gives the endpoint is held by SPEC-TELEMETRY-001's check
-above. A contribution that gave the headers a default, or dropped headers that are set, fails this check. That Start
-telemetry is the stage these settings reach is its row of the pipeline's stage table, reviewed against this file's
-[table](#the-stage-that-uses-them): no check looks at which stage uses a setting.
+above, whose second line is this claim's endpoint half. A contribution that gave the headers a default, or dropped
+headers that are set, fails this check. Which stage these settings reach is [reviewed, not checked](#limits).
 
 ```alloy
 -- SPEC-TELEMETRY-004
@@ -188,12 +192,13 @@ SPEC-TELEMETRY-004 follows from these properties, checked [above](#the-settings-
 - **Alloy checks are exhaustive within scope 1,** one system configuration and one value of each value type, as
   [Scope](#scope) says.
 - **Reviewed, not checked:** that Start telemetry is the stage telemetry's settings reach (SPEC-TELEMETRY-004), which
-  rests on Start telemetry's row of the pipeline's stage table.
+  rests on Start telemetry's row of the [composition file](../system/start.md)'s stage table.
 - **Not decided here:** which schemes a collector endpoint may use, and so whether telemetry reaches its collector
   encrypted; whether an endpoint may carry a query string or fragment; the literal form of the collector headers, such
   as how pairs and a name from its value are separated, and how a value is encoded; whether an endpoint's host may be an
   IP address as well as a name; and each setting's external name.
-- **Not covered:** when Start telemetry runs relative to Start deployment and Receive request, and what needs the
-  started telemetry it gives; where the browser sends its telemetry, and which settings it uses; what a deployment
+- **Not decided:** when Start telemetry runs and what needs the started telemetry it gives, as the
+  [startup pipeline's limits](../startup.md#limits) say.
+- **Not covered:** where the browser sends its telemetry, and which settings it uses; what a deployment
   reports when telemetry started but cannot deliver to its collector (PREETS-OPS-010), and what an orderly stop delivers
   (PREETS-OPS-012); and what a signal may carry (PREETS-SECURITY-003).

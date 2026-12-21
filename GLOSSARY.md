@@ -63,7 +63,7 @@ _Avoid_: Subdomain
 
 **System configuration**:
 The process-level settings a deployment starts with and keeps for its lifetime, such as the resolution mode; invalid
-settings prevent startup. It is not the tenant configuration, which is one tenant's settings, read through the configuration cache and
+system configuration prevents startup. It is not the tenant configuration, which is one tenant's settings, read through the configuration cache and
 changeable by an operator while the process runs.
 _Avoid_: Environment configuration, process configuration
 

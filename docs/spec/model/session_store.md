@@ -6,10 +6,14 @@ title: Session store settings
 
 The session store's contribution to the [system configuration](system_configuration.md): the session store address and
 the session store password. Session admission, session lifetime and sign-in all reach the session store, so the session store, not any one of them, is these settings' setting owner. Their value rules are properties in plain words and tables of named examples, reviewed and
-not tool-checked, for tests of the code to derive from. Each claim's sentence is in the
+not tool-checked, for tests of the code to derive from.
+Each claim's sentence is in the
 [claim map](../README.md#system-configuration-claims).
 
 ## The stages that use them
+
+The checked encoding of this table is `stageRequires` and `stageUses` in
+[system/start.md](../system/start.md#settings-each-stage-requires-and-uses).
 
 | Stage                       | Settings                                      |
 | --------------------------- | --------------------------------------------- |
@@ -27,7 +31,8 @@ not tool-checked, for tests of the code to derive from. Each claim's sentence is
 
 The session store owns two settings, neither depending on another and neither with a default. The session store
 address is required in every system configuration; the session store password is optional and used in every system
-configuration. The model does not tell their values apart.
+configuration. The model does not tell their values apart. This contribution constrains `required`, `used` and `given`
+of the system configuration for its own settings only.
 
 ```alloy
 module model/session_store
@@ -57,6 +62,13 @@ fact sessionStoreRequiresAndUses {
     SessionStorePassword in c.used - c.required
   }
 }
+```
+
+The model states what it takes as given as a predicate over its own names, which the
+[composition file](../system/start.md) proves valid system configuration meets.
+
+```alloy
+pred hasSessionStoreAddress[c: SystemConfiguration] { one c.given[SessionStoreAddress] }
 ```
 
 Valid system configuration with no password, which gives the password as absent, and with a password, show the facts
