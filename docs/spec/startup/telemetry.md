@@ -7,8 +7,8 @@ title: Telemetry settings
 Telemetry's contribution to the [system configuration](system_configuration.md): the collector endpoint and the
 collector headers. Every feature emits telemetry, so telemetry, not any one feature, is these settings' setting owner,
 and its contribution is a shared model. Valid system configuration gives them to the Start telemetry stage of the
-[startup pipeline](../startup.md). Each
-claim's sentence is in the [claim map](../README.md#telemetry-claims).
+[startup pipeline](pipeline.md). Each
+claim's sentence is in the [claim map](README.md#claim-map).
 
 ## The stage that uses them
 
@@ -31,8 +31,8 @@ The model does not tell their values apart. This contribution constrains `requir
 configuration for its own settings only.
 
 ```alloy
-module model/telemetry
-open model/system_configuration
+module startup/telemetry
+open startup/system_configuration
 
 one sig TelemetryOwner extends Owner {}
 
@@ -198,7 +198,7 @@ SPEC-TELEMETRY-004 follows from these properties, checked [above](#the-settings-
   as how pairs and a name from its value are separated, and how a value is encoded; whether an endpoint's host may be an
   IP address as well as a name; and each setting's external name.
 - **Not decided:** when Start telemetry runs and what needs the started telemetry it gives, as the
-  [startup pipeline's limits](../startup.md#limits) say.
+  [startup pipeline's limits](pipeline.md#limits) say.
 - **Not covered:** where the browser sends its telemetry, and which settings it uses; what a deployment
   reports when telemetry started but cannot deliver to its collector (PREETS-OPS-010), and what an orderly stop delivers
   (PREETS-OPS-012); and what a signal may carry (PREETS-SECURITY-003).

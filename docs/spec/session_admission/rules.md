@@ -2,7 +2,7 @@
 
 What an admitted request's handler runs with, which resources are designated public, and which requests are document
 entries. The
-[pipeline](../pipeline.md) checks that every handler outside the designated list needs an admitted session
+[pipeline](../request/pipeline.md) checks that every handler outside the designated list needs an admitted session
 (SPEC-SESSION-001); this file names what each public handler stands for, so code and its tests can derive the list. Each claim's sentence is in the [claim map](README.md#claim-map).
 
 ## What an admitted request runs with

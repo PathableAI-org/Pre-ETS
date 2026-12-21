@@ -16,9 +16,9 @@ Each request carries the alias its host selects, or none; how a host selects an 
 session admission feature, [admission.md](../session_admission/admission.md), sets `admissionOutcome`.
 
 ```alloy
-module model/request
-open model/tenancy
-open model/session
+module request/request
+open request/tenancy
+open request/session
 
 abstract sig ResolutionOutcome {}
 one sig Resolved, TenantNotFound, ConfigurationFailure extends ResolutionOutcome {}

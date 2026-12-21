@@ -15,7 +15,7 @@ The startup pipeline's Validate system configuration stage applies these rules t
 [composition file](../system/start.md#settings-each-stage-requires-and-uses) opens every contribution, so it is where
 the hand-over is checked: each stage's settings against each contribution's rules. This file checks SPEC-CONFIG-006 for
 every setting a contribution may declare. Each claim's sentence is in the
-[claim map](../README.md#system-configuration-claims).
+[claim map](README.md#claim-map).
 
 ## What the model holds
 
@@ -36,7 +36,7 @@ A system configuration holds which settings are **required** and **used**, which
 settings, and what it **gives** each setting: the value a stage after Validate system configuration takes.
 
 ```alloy
-module model/system_configuration
+module startup/system_configuration
 
 abstract sig Owner {}
 
@@ -57,10 +57,11 @@ sig SystemConfiguration {
 }
 ```
 
-A consumer model never holds a field of its own for a configuration value. It reads the value only through a function
-over `given`, as `fun x[c] { c.given[XSetting] }` does, so the value a stage takes is by construction the value
-valid system configuration gives, and removing or renaming a setting breaks the consumer's typecheck. Review holds every
-model that opens this one to that rule.
+A startup-phase consumer model never holds a field of its own for a configuration value. It reads the value only
+through a function over `given`, as `fun x[c] { c.given[XSetting] }` does, so removing or renaming a setting breaks the
+consumer's typecheck. The request-phase models read these values from the request environment, which the
+[phase boundary](../system/start.md)'s `builds` ties to `given`, so a copy that disagrees fails a phase boundary check. Review holds
+every model that opens this one to that rule.
 
 ## Every setting a stage uses
 
@@ -92,7 +93,7 @@ SPEC-CONFIG-004 uses these definitions and follows from these properties:
   setting's validity depends on a setting with another setting owner, so each setting owner's settings can be read, and
   changed, on their own. An operator would notice this choice. It is kept free to change, so that a later rule may tie
   two setting owners' settings together, such as one lifetime that must outlast another.
-- What happens to invalid system configuration is SPEC-PIPE-001, in the [startup pipeline](../startup.md).
+- What happens to invalid system configuration is SPEC-PIPE-001, in the [startup pipeline](pipeline.md).
 
 ### Every setting a stage uses, in the model
 
@@ -296,12 +297,12 @@ run dependentWaits {
   configuration gives it, so a setting it is not given never changes what it does.
 - **Assumed, not modeled:** a deployment keeps the system configuration it started with for its whole lifetime, so no
   two requests to one deployment see different system configuration.
-- **Reviewed, not checked:** that no consumer model holds a field of its own for a configuration value. Alloy ties a
-  consumer to the settings it reads through `given`; it cannot show that a stage reads only the settings its table
-  lists, which the code must show.
+- **Reviewed, not checked:** that no startup-phase consumer model holds a field of its own for a configuration value.
+  Request-phase models read the request environment, whose fields the [phase boundary](../system/start.md)'s `builds` ties to
+  `given`. Alloy cannot show that a stage reads only the settings its table lists, which the code must show.
 - **Not decided here:** what a start does when a service a setting names cannot answer. That a container whose session
   store cannot answer when it starts fails that start (PREETS-OPS-011 AC1) is held open in the
-  [startup pipeline](../startup.md#limits).
+  [startup pipeline](pipeline.md#limits).
 - **Every contribution's settings are judged here.** A setting some stage requires that is missing, or a setting some
   stage uses that is invalid, makes system configuration invalid and is named like any other, whichever contribution
   declares it; what is named says which settings, not which setting owner they belong to. A setting no stage uses never

@@ -31,7 +31,7 @@ earlier and a later deployment may parse tenant configuration differently, so ne
 - Decision: Maintainer direction on 2026-12-11 moved these obligations here from PREETS-TENANT-004, unchanged in
   meaning, because only the team shipping a change notices them.
 - Decision: Maintainer decision on 2026-12-11 adds that the deployment a failed one would replace keeps serving. Before
-  it, only the design narrative of the [request pipeline](../../spec/pipeline.md) stated this; no requirement did.
+  it, only the design narrative of the [request pipeline](../../spec/request/pipeline.md) stated this; no requirement did.
 
 ## Acceptance criteria
 

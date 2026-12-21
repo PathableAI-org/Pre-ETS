@@ -8,7 +8,7 @@ The session store's contribution to the [system configuration](system_configurat
 the session store password. Session admission, session lifetime and sign-in all reach the session store, so the session store, not any one of them, is these settings' setting owner. Their value rules are properties in plain words and tables of named examples, reviewed and
 not tool-checked, for tests of the code to derive from.
 Each claim's sentence is in the
-[claim map](../README.md#system-configuration-claims).
+[claim map](README.md#claim-map).
 
 ## The stages that use them
 
@@ -35,8 +35,8 @@ configuration. The model does not tell their values apart. This contribution con
 of the system configuration for its own settings only.
 
 ```alloy
-module model/session_store
-open model/system_configuration
+module startup/session_store
+open startup/system_configuration
 
 one sig SessionStoreOwner extends Owner {}
 
@@ -64,12 +64,9 @@ fact sessionStoreRequiresAndUses {
 }
 ```
 
-The model states what it takes as given as a predicate over its own names, which the
-[composition file](../system/start.md) proves valid system configuration meets.
-
-```alloy
-pred hasSessionStoreAddress[c: SystemConfiguration] { one c.given[SessionStoreAddress] }
-```
+The request phase takes a session store, not an address, as the [request environment](../request/environment.md) holds
+it. The [phase boundary](../system/start.md#what-each-built-environment-holds) checks that every environment a valid result
+builds has one, and runs a witness that a result builds an environment.
 
 Valid system configuration with no password, which gives the password as absent, and with a password, show the facts
 are satisfiable and each outcome is reachable.

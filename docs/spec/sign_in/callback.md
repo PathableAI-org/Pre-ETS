@@ -19,13 +19,13 @@ comes with an ID token whose checks pass or fail, and whose authentication time 
 [rules.md](rules.md) computes it. A callback also notes whether every store and the identity provider it called
 answered. Two tenants may hold identical tenant configuration, so a comparison that read configuration instead of
 aliases could mistake one tenant for another. The tenant aliases and tenant configuration come from the shared
-[tenancy](../model/tenancy.md) model, and the statuses from the shared [response](../model/response.md) model, which
+[tenancy](../request/tenancy.md) model, and the statuses from the shared [response](../request/response.md) model, which
 this file opens.
 
 ```alloy
 module sign_in/callback
-open model/tenancy
-open model/response
+open request/tenancy
+open request/response
 
 abstract sig TransactionState {}
 one sig Live, Missing, OtherBrowser, PastLifetime extends TransactionState {}
@@ -166,7 +166,7 @@ check exactlyOneOutcome for 2
 SPEC-SESSION-021, in part: an established callback always had a live sign-in transaction to consume, an authentication
 from the identity provider, an ID token that passed its checks and a fresh authentication time. The check names each of
 these rather than the predicate the table uses, so a table that let a cancellation, a failed token or a stale time
-through would fail it. [pipeline.md](../pipeline.md) checks that no stage establishes a session without a consumed
+through would fail it. [pipeline.md](../request/pipeline.md) checks that no stage establishes a session without a consumed
 transaction and fresh authentication.
 
 ```alloy
@@ -221,7 +221,7 @@ check failedTokenNeverEstablished for 2
 ```
 
 SPEC-SESSION-030: the denied response has status 401, offers a Login action and changes no session. That no denied
-callback writes a session also follows from SPEC-SESSION-021's check in [pipeline.md](../pipeline.md): a session is
+callback writes a session also follows from SPEC-SESSION-021's check in [pipeline.md](../request/pipeline.md): a session is
 established only after fresh authentication, which a denied callback never has.
 
 ```alloy

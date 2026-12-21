@@ -203,6 +203,30 @@ of these rules; the [spec README](../docs/spec/README.md) and [spec AGENTS.md](.
 
 - **Spec root:** `docs/spec`. A spec is a folder of literate Markdown files, such as
   `docs/spec/tenant_resolution/`.
+- **Layout:** the spec is organized by phase, one folder per kind of run: `docs/spec/startup/` and
+  `docs/spec/request/`. A phase is `Subject -> Reader Environment (Either Failure Result)`, and its `README.md` states
+  its kind of run, environment, subject and result in one line each, with its claim map. Its parts:
+  - **Environment** (`request/environment.md`): what every run of the phase assumes, owned by the phase that assumes it.
+    It is a signature and a `wellFormed` predicate, never a fact, with a witness that some environment is well-formed.
+    A claim of the phase takes `wellFormed[e]` in its antecedent.
+  - **Subject:** the raw input of one run, invalid states included. Claims quantify over it and check validity. It is
+    the pipeline's root evidence (`request/pipeline.md` starts at the raw request; `startup/pipeline.md` at the system
+    configuration).
+  - **Pipeline** (`<phase>/pipeline.md`): the phase's evidence table. The environment is a parameter, not a node.
+  - **Result** (`startup/result.md`): what a completed run gives, in the phase's own words.
+  - **Phase boundary** (`system/start.md`): the one composition file that opens the startup result, the request environment
+    and every settings contribution. It holds `builds[r, e]`, a check that `builds[r, e] implies wellFormed[e]`, a
+    witness that every startup result builds an environment, and every claim that spans both phases.
+  - **Dependency rule:** no file under one phase opens a file under another phase. The phase boundary opens both. Feature
+    folders are cross-cutting and stay where they are; a feature file may open files of both phases.
+    Both pipelines extend one shared vocabulary of evidence and stages in `model/pipeline.md`, the one file kept under
+    `model/` because both phases need it.
+    This layout overrides the `formal-specs` layout, pipeline and producers rules it conflicts with ("each pipeline is
+    one file at the spec root"; "a later pipeline takes an earlier one's final evidence as given"; "no free field for a
+    produced value", for the request environment, whose fields hold the values the system configuration gives, because
+    the phase boundary's `builds` ties each field a request reads to what valid system configuration gives, apart from the
+    collector, which no request claim reads, and its checks catch a copy that disagrees) until the plugin adopts it
+    ([PathableAI-org/agent-plugins#88](https://github.com/PathableAI-org/agent-plugins/issues/88)).
 - **Requirements:** `docs/requirements`, as the [requirements guide](../docs/requirements/README.md) describes. A claim's
   `Serves` column holds a requirement ID, an operations expectation ID (`PREETS-OPS-NNN`, [Operations](#operations)),
   or `design`.
@@ -212,14 +236,15 @@ of these rules; the [spec README](../docs/spec/README.md) and [spec AGENTS.md](.
 - **Claim IDs:** `SPEC-<AREA>-NNN`, such as `SPEC-TENANT-002`. Cite the ID on the line before the Alloy fact, assertion or
   `check`, or the Quint invariant or observation, that holds the claim.
 - **System claims:** `SPEC-SYS` is the area for claims that span features, held in `docs/spec/system.md`, which opens
-  every feature's decision tables.
+  every feature's decision tables. Claims that span the startup and request phases are held in the phase boundary file
+  `docs/spec/system/start.md` (the [layout](#specs) bullet above).
 - **Check command:** `pnpm --filter @pathableai/pre-ets-spec check`, which needs JDK 21 or later (Alloy needs 17,
   `quint verify` needs 21); spelling: `pnpm spell:spec`. The check skips a tangled Quint model as one unit
   when a pass marker exists for its key in `${XDG_CACHE_HOME:-~/.cache}/pre-ets-spec/passes`, and writes the marker
   only when every step for the model passed. The key is a SHA-256 over the model's bytes and those of the tangled
   files it imports, the Quint version, the Java major version and the exact commands the check runs for it.
   It skips an Alloy file the same way, with a key over the file, every spec file it opens directly or transitively
-  (`open model/tenancy` maps to `model/tenancy.md`), the pinned Alloy jar's SHA-256 and the Java major version, and
+  (`open request/tenancy` maps to `request/tenancy.md`), the pinned Alloy jar's SHA-256 and the Java major version, and
   writes its marker only when every command of the file gave its expected result. An `open` that maps to no spec file
   and is not Alloy's built-in `util` library makes the file run on every check, and so does a file whose `module`
   name is not its path under `docs/spec` without `.md` (a file at the root may have no `module` line). `--force` ignores markers. Spec folder

@@ -15,8 +15,8 @@ cannot answer for it. A request whose session record is gone carries no session;
 session in some state.
 
 ```alloy
-module model/session
-open model/tenancy
+module request/session
+open request/tenancy
 
 sig User {}
 

@@ -4,7 +4,7 @@ title: Sign-in settings
 
 # Sign-in's settings
 
-Sign-in's contribution to the [system configuration](../model/system_configuration.md): the sign-in transaction
+Sign-in's contribution to the [system configuration](../startup/system_configuration.md): the sign-in transaction
 lifetime. Its value rules are properties in plain words and tables of named examples, reviewed and not tool-checked,
 for tests of the code to derive from.
 Each claim's sentence is in the [claim map](README.md#claim-map).
@@ -30,11 +30,11 @@ only.
 
 ```alloy
 module sign_in/settings
-open model/system_configuration
+open startup/system_configuration
+open request/environment
 
 one sig SignInOwner extends Owner {}
 
-sig SignInTransactionLifetimeValue {}
 one sig DefaultSignInTransactionLifetime extends SignInTransactionLifetimeValue {}
 
 one sig SignInTransactionLifetime extends Setting {} {
@@ -52,12 +52,9 @@ fact signInRequiresAndUses {
 }
 ```
 
-The model states what it takes as given as a predicate over its own names, which the
-[composition file](../system/start.md) proves valid system configuration meets.
-
-```alloy
-pred hasSignInTransactionLifetime[c: SystemConfiguration] { one c.given[SignInTransactionLifetime] }
-```
+The request phase takes the sign-in transaction lifetime from the [request environment](../request/environment.md). The
+[phase boundary](../system/start.md#what-each-built-environment-holds) checks that every environment a valid result builds
+holds one (SPEC-CONFIG-005), and runs a witness that a result builds an environment.
 
 Valid system configuration with no lifetime set gives the default, and one with an invalid lifetime names it, so the
 facts are satisfiable and each outcome is reachable.
