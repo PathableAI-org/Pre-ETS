@@ -10,7 +10,7 @@ only the earlier stage gives. Its final evidence, started deployment, is the roo
 request is served only by a deployment this pipeline started.
 
 Its root evidence is system configuration and its final evidence is started deployment. Start telemetry also gives
-started telemetry, which no stage needs yet, as [Limits](#limits) says. The claims about it,
+started telemetry, which no stage needs, as [Limits](#limits) says. The claims about it,
 SPEC-PIPE-001 and SPEC-PIPE-002, are in the [spec index](README.md#pipeline-claims). The claims about the system
 configuration it validates are in the [system configuration claims](README.md#system-configuration-claims) and the
 [process start claims](README.md#process-start-claims).
@@ -83,7 +83,8 @@ run startedDeploymentReachable { StartedDeployment in SystemConfiguration.^flow 
 - **Not decided:** what needs started telemetry, and so whether a deployment whose telemetry failed to start, with
   valid settings, takes traffic. As drawn, Start deployment does not need it, so nothing here makes that start fail.
   When Start telemetry runs relative to Start deployment and Receive request is not decided either.
-- **Not covered:** what a failed Start telemetry names, and that it carries no credential (PREETS-OPS-010 AC4).
+- **Not modeled:** that a failed Start telemetry names which part failed (PREETS-OPS-010 AC2), and that it carries no
+  credential (AC4); the table states it, and no check holds it.
 - **Held open: the session store at start.** That a container whose session store cannot answer when it starts fails
   that start and takes no traffic from it (PREETS-OPS-011 AC1) is not modeled here. Its stage needs valid system
   configuration. It fails as session store

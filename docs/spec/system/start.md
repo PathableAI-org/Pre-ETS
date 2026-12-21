@@ -294,5 +294,5 @@ run validStartInStaticMode {
   headers half of SPEC-TELEMETRY-004.
 - **The collector endpoint needs no bridge here.** Telemetry's own check of SPEC-TELEMETRY-001 holds that valid system
   configuration gives it, since no other setting owner's setting bears on it. That Start telemetry is the stage it
-  reaches is this file's stage table, reviewed against telemetry's, not checked: no check here looks at which stage uses
-  a setting it does not also name.
+  reaches is this file's stage table, reviewed against telemetry's: no check here fails if Start telemetry's row is
+  moved to another stage, since every check reads the settings the table names, not which stage names them.
