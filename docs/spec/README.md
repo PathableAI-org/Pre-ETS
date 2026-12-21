@@ -84,10 +84,12 @@ Claims about telemetry's settings, held by its contribution to the system config
 
 A retired claim ID is never reused. Each row names the claims that replaced it, because its meaning changed.
 
-| ID              | Replaced by     |
-| --------------- | --------------- |
-| SPEC-TENANT-020 | SPEC-CONFIG-011 |
-| SPEC-TENANT-027 | SPEC-CONFIG-012 |
+| ID               | Replaced by      |
+| ---------------- | ---------------- |
+| SPEC-SESSION-037 | SPEC-SESSION-056 |
+| SPEC-SESSION-047 | SPEC-SESSION-059 |
+| SPEC-TENANT-020  | SPEC-CONFIG-011  |
+| SPEC-TENANT-027  | SPEC-CONFIG-012  |
 
 ## System claims
 
@@ -113,7 +115,9 @@ feature files pass.
 ## Commands
 
 - `pnpm --filter @pathableai/pre-ets-spec check` runs the Quint and Alloy checks on every spec here and exits non-zero
-  if any step failed.
+  if any step failed. It skips a Quint model or Alloy file that already passed unchanged; `--force` checks everything,
+  and spec folder names restrict the Quint models and Alloy files (see
+  [the check command](../../.agents/planning.md#specs)).
 - `pnpm spell:spec` spell checks the Markdown here; add a project word to [`cspell.json`](../../cspell.json). The
   pre-commit hook and CI run it.
 

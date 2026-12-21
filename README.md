@@ -365,8 +365,8 @@ Claude Code lead session sends through the reviewers before it pushes. Put perso
 overrides in the gitignored `.claude/settings.local.json`.
 
 The settings pin that marketplace's `ref` to the full 40-character SHA of one agent-plugins release commit, so every
-session resolves the same plugin versions: currently `cd2763050831165918f86c2bc6de53752c34e97e`, which carries
-`formal-specs` 0.11.0 and `pathable-engineering` 1.0.0. To bump the plugins:
+session resolves the same plugin versions: currently `1bf62d4f471b1f905737a61a795df2954b6ebf3f`, which carries
+`formal-specs` 0.15.0 and `pathable-engineering` 1.2.0. To bump the plugins:
 
 1. Change the `ref` of the `pathable` marketplace in [`.claude/settings.json`](.claude/settings.json) to the full SHA
    of the new release commit, and the SHA and versions in this paragraph.
@@ -544,7 +544,10 @@ its base branch. A merge group also skips it when the shared decision action
 ([`reuse-decide`](https://github.com/PathableAI-org/github-workflows/blob/v1.0.0/docs/reuse-decide.md)) finds a
 passing run of the same job with the same fingerprint of the spec inputs, recorded by
 `reuse-record` at the end of `CI / Spec`. A pull request still runs `CI / Spec` whenever its inputs changed, even
-when the decision line reads `skip | reused`. The `spec` filter in `changes` is the one declaration of the spec inputs. Merge groups
+when the decision line reads `skip | reused`. Within a run, `CI / Spec` skips each Quint model and Alloy file whose
+pass marker the run restored with `actions/cache`, as [the check command](.agents/planning.md#specs) describes, and saves a new
+marker set keyed by the run ID; pushes to `main` and `workflow_dispatch` pass `--force`, so they check every model and
+seed the markers. The `spec` filter in `changes` is the one declaration of the spec inputs. Merge groups
 run the full work of every other job. Pushes to `main` and `workflow_dispatch` always run the full
 work.
 
