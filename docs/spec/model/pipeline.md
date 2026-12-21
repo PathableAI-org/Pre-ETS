@@ -6,7 +6,7 @@ title: Pipeline vocabulary
 
 This is the one model both phases need, so it is the one file kept under `model/`: the [startup
 pipeline](../startup/pipeline.md), the [request pipeline](../request/pipeline.md) and the
-[boundary](../system/start.md) all state their ordering as evidence, and one vocabulary lets the boundary check a flow
+[phase boundary](../system/start.md) all state their ordering as evidence, and one vocabulary lets the phase boundary check a flow
 that crosses from one phase to the other. A stage needs one piece of evidence and gives one. Each pipeline extends
 `Evidence` and `Stage` with its own, and neither opens the other, so no phase depends on another through this file.
 

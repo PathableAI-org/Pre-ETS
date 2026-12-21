@@ -79,7 +79,7 @@ while requests run.
 - **Data lookups are not a pipeline row.** Any data lookup is tenant-dependent, but the pipeline's handlers name only
   protected and public resources, so SPEC-TENANT-007 is checked for those.
 - **The pipeline proves order only.** The [request pipeline](../request/pipeline.md)'s checks show that
-  tenant-dependent handlers need a resolved tenant; the [boundary](../system/start.md)'s checks, over the startup and
+  tenant-dependent handlers need a resolved tenant; the [phase boundary](../system/start.md)'s checks, over the startup and
   request flows joined, show that serving needs valid system configuration. What makes system configuration valid is the
   shared [system configuration](../startup/system_configuration.md) rules, and that each real handler accepts the
   evidence the table gives it is for the code to show.

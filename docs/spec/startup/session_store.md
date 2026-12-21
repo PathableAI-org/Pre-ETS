@@ -65,7 +65,7 @@ fact sessionStoreRequiresAndUses {
 ```
 
 The request phase takes a session store, not an address, as the [request environment](../request/environment.md) holds
-it. The [boundary](../system/start.md#what-each-built-environment-holds) checks that every environment a valid result
+it. The [phase boundary](../system/start.md#what-each-built-environment-holds) checks that every environment a valid result
 builds has one, and runs a witness that a result builds an environment.
 
 Valid system configuration with no password, which gives the password as absent, and with a password, show the facts

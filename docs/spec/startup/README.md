@@ -14,7 +14,7 @@ The startup phase: what a deployment does once, before it takes traffic. The glo
   with and the values it gives each setting a stage uses, and the outcome of Validate system configuration as a function
   of the system configuration.
 
-The request phase takes a startup result only through the [boundary](../system/start.md), which opens this phase's
+The request phase takes a startup result only through the [phase boundary](../system/start.md), which opens this phase's
 result and the request phase's [environment](../request/environment.md). No file here opens a file under `request/`.
 
 Files: [pipeline.md](pipeline.md), [result.md](result.md), [system_configuration.md](system_configuration.md),
@@ -29,7 +29,7 @@ a deployment starts with taken as a whole are in the [process start claims](../R
 ### System configuration claims
 
 Claims about the system configuration a deployment starts with that its mechanism and the session store's contribution
-hold, which the [boundary](../system/start.md) checks together with every contribution. The claims of tenant
+hold, which the [phase boundary](../system/start.md) checks together with every contribution. The claims of tenant
 resolution's and sign-in's settings are in their claim maps: [tenant resolution](../tenant_resolution/README.md#claim-map)
 holds SPEC-CONFIG-002 and 012, and [sign-in](../sign_in/README.md#claim-map) holds SPEC-CONFIG-005 and 007.
 
@@ -43,7 +43,7 @@ holds SPEC-CONFIG-002 and 012, and [sign-in](../sign_in/README.md#claim-map) hol
 ### Telemetry claims
 
 Claims about telemetry's settings, held by its contribution to the system configuration. The
-[boundary](../system/start.md#settings-each-stage-requires-and-uses) checks that contribution with every other one.
+[phase boundary](../system/start.md#settings-each-stage-requires-and-uses) checks that contribution with every other one.
 
 | ID                 | Claim                                                                                                                                                    | Shape       | Serves                              | Held by                                                                                                                 |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |

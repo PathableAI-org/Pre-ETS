@@ -10,7 +10,7 @@ The request phase: what a deployment does for each request it serves.
   request gets, which the features' decision tables decide.
 
 Every claim of the request phase that depends on the environment takes `wellFormed[e]` in its antecedent. No file here
-opens a file under `startup/`; the [boundary](../system/start.md) joins the phases.
+opens a file under `startup/`; the [phase boundary](../system/start.md) joins the phases.
 
 Files: [environment.md](environment.md), [pipeline.md](pipeline.md), [tenancy.md](tenancy.md),
 [request.md](request.md), [response.md](response.md), [session.md](session.md).
@@ -31,6 +31,7 @@ file is not read as holding a claim only because it declares a model.
 
 ## Limits
 
-- **Scopes.** The request files that hold checks run for 3 or the scope their file states, enough for more than one
-  tenant alias; the environment's witnesses state theirs beside them.
-- Only pipeline.md holds checks, and they are exhaustive at any scope; each witness states its scope beside it.
+- **Scopes.** Only pipeline.md holds checks. Every signature it declares is `one`, or abstract over `one`
+  signatures, so its checks and its witness are exhaustive at any scope. The other request files hold only witnesses.
+  They run for 3, or the scope stated beside them, which is enough for more than one tenant alias where a file
+  declares one.

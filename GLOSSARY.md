@@ -82,8 +82,9 @@ phase boundary. The spec files that follow this split are in [the spec rules](.a
 
 **Request environment**:
 What every request assumes of a started deployment: the resolution mode and the setting its rule applies, the
-configuration directory, the cache lifetime, the sign-in transaction lifetime, the session store and the collector. It is well-formed when a request has what it needs. It is not a deployed environment, where a
-release is deployed.
+configuration directory, the cache lifetime, the sign-in transaction lifetime and the session store. It may also hold a
+collector, which no request needs. It is well-formed when a request has what it needs. It is not a deployed
+environment, where a release is deployed.
 _Avoid_: Environment, when a deployed environment could be meant
 
 **Startup result**:

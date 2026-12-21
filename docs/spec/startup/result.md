@@ -11,7 +11,7 @@ system configuration, naming every setting that makes it invalid and no value (S
 [startup pipeline](pipeline.md) orders the stages; this file says what comes out of them, in startup's own words and
 without naming any request.
 
-How a request phase takes what a result gives is not here. The [boundary](../system/start.md) opens this file and the
+How a request phase takes what a result gives is not here. The [phase boundary](../system/start.md) opens this file and the
 request phase's environment and holds that hand-over, so this file opens only files under `startup/`.
 
 ## What the model holds
@@ -41,7 +41,7 @@ fun givenValue[r: Result, s: Setting]: lone univ { r.configuration.given[s] }
 
 A start that completes gives a result, so the fact is satisfiable and the Validated outcome is reachable. One result
 and its configuration show the fact is satisfiable, so the witness runs for 1. The invalid outcome needs settings to be invalid,
-so the [boundary](../system/start.md#witnesses) shows it is reachable, where every contribution's settings are open.
+so the [phase boundary](../system/start.md#witnesses) shows it is reachable, where every contribution's settings are open.
 
 ```alloy
 -- the fact is satisfiable: the Validated outcome is reachable

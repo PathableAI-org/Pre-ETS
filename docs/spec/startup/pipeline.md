@@ -7,9 +7,9 @@ title: Startup pipeline
 This is the one pipeline every deployment passes through once, before it takes traffic, shared by every spec here. It
 is stated as evidence like the [request pipeline](../request/pipeline.md): a stage that must come after another needs
 something only the earlier stage gives. Its final evidence, started deployment, is what the
-[boundary](../system/start.md) takes from this phase. Started deployment joins the raw request through Receive request, a
-stage the boundary declares because it belongs to neither phase. Separately, the boundary builds the request environment
-from a startup result. A request is served only by a deployment this pipeline started, as the boundary checks.
+[phase boundary](../system/start.md) takes from this phase. Started deployment joins the raw request through Receive request, a
+stage the phase boundary declares because it belongs to neither phase. Separately, the phase boundary builds the request environment
+from a startup result. A request is served only by a deployment this pipeline started, as the phase boundary checks.
 
 Its root evidence is system configuration and its final evidence is started deployment. Start telemetry also gives
 started telemetry, which no stage needs, as [Limits](#limits) says. The claim about it that this file holds,

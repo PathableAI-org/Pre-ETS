@@ -53,7 +53,7 @@ fact signInRequiresAndUses {
 ```
 
 The request phase takes the sign-in transaction lifetime from the [request environment](../request/environment.md). The
-[boundary](../system/start.md#what-each-built-environment-holds) checks that every environment a valid result builds
+[phase boundary](../system/start.md#what-each-built-environment-holds) checks that every environment a valid result builds
 holds one (SPEC-CONFIG-005), and runs a witness that a result builds an environment.
 
 Valid system configuration with no lifetime set gives the default, and one with an invalid lifetime names it, so the

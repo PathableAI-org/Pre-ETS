@@ -217,14 +217,14 @@ of these rules; the [spec README](../docs/spec/README.md) and [spec AGENTS.md](.
   - **Phase boundary** (`system/start.md`): the one composition file that opens the startup result, the request environment
     and every settings contribution. It holds `builds[r, e]`, a check that `builds[r, e] implies wellFormed[e]`, a
     witness that every startup result builds an environment, and every claim that spans both phases.
-  - **Dependency rule:** no file under one phase opens a file under another phase. The boundary opens both. Feature
+  - **Dependency rule:** no file under one phase opens a file under another phase. The phase boundary opens both. Feature
     folders are cross-cutting and stay where they are; a feature file may open files of both phases.
     Both pipelines extend one shared vocabulary of evidence and stages in `model/pipeline.md`, the one file kept under
     `model/` because both phases need it.
     This layout overrides the `formal-specs` layout, pipeline and producers rules it conflicts with ("each pipeline is
     one file at the spec root"; "a later pipeline takes an earlier one's final evidence as given"; "no free field for a
     produced value", for the request environment, whose fields hold the values the system configuration gives, because
-    the boundary's `builds` ties each field a request reads to what valid system configuration gives, apart from the
+    the phase boundary's `builds` ties each field a request reads to what valid system configuration gives, apart from the
     collector, which no request claim reads, and its checks catch a copy that disagrees) until the plugin adopts it
     ([PathableAI-org/agent-plugins#88](https://github.com/PathableAI-org/agent-plugins/issues/88)).
 - **Requirements:** `docs/requirements`, as the [requirements guide](../docs/requirements/README.md) describes. A claim's
@@ -236,7 +236,7 @@ of these rules; the [spec README](../docs/spec/README.md) and [spec AGENTS.md](.
 - **Claim IDs:** `SPEC-<AREA>-NNN`, such as `SPEC-TENANT-002`. Cite the ID on the line before the Alloy fact, assertion or
   `check`, or the Quint invariant or observation, that holds the claim.
 - **System claims:** `SPEC-SYS` is the area for claims that span features, held in `docs/spec/system.md`, which opens
-  every feature's decision tables. Claims that span the startup and request phases are held in the boundary file
+  every feature's decision tables. Claims that span the startup and request phases are held in the phase boundary file
   `docs/spec/system/start.md` (the [layout](#specs) bullet above).
 - **Check command:** `pnpm --filter @pathableai/pre-ets-spec check`, which needs JDK 21 or later (Alloy needs 17,
   `quint verify` needs 21); spelling: `pnpm spell:spec`. The check skips a tangled Quint model as one unit

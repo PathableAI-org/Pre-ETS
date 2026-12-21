@@ -2,7 +2,7 @@
 title: Process start
 ---
 
-# Process start: the boundary between startup and request
+# Process start: the phase boundary between startup and request
 
 This is the one file that joins the two phases. It opens the [startup result](../startup/result.md), the
 [request environment](../request/environment.md), every contribution to the
@@ -410,4 +410,4 @@ run everyHandlerReachableThroughReceiveRequest { all h: Handler | h.accepts in s
   moved to another stage, since every check reads the settings the table names, not which stage names them.
 - **Startup stages and SPEC-PIPE-002.** For the stages of the startup pipeline, SPEC-PIPE-002 is held by the dependency
   rule, reviewed and not checked: no file under `startup/` opens a request file, so no startup stage can need what
-  tenant resolution gives. The check here catches a cross-phase stage the boundary declares.
+  tenant resolution gives. The check here catches a cross-phase stage the phase boundary declares.

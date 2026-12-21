@@ -12,7 +12,7 @@ The spec is organized by phase, one folder per kind of run, as
 subject and result, with its claim map. Feature folders are cross-cutting and stay at the top level.
 
 - [`model/pipeline.md`](model/pipeline.md): the one model both phases need, the evidence and stage vocabulary both
-  pipelines and the boundary extend.
+  pipelines and the phase boundary extend.
 - [`startup/`](startup/README.md): the startup phase, one run for each deployment start.
   - [`startup/pipeline.md`](startup/pipeline.md): the one startup pipeline a deployment passes through before it takes
     traffic, which gives the started deployment.
@@ -37,7 +37,7 @@ subject and result, with its claim map. Feature folders are cross-cutting and st
     session and its admission outcome.
   - [`request/session.md`](request/session.md): the shared model of users and sessions, and the states a session is in.
   - [`request/response.md`](request/response.md): the shared model of the statuses and responses outcomes map to.
-- [`system/start.md`](system/start.md): the boundary between the phases. It opens the startup result, the request
+- [`system/start.md`](system/start.md): the phase boundary between startup and request. It opens the startup result, the request
   environment, every settings contribution and both pipelines; it holds `builds`, the check that a built environment is
   well-formed, a witness that every startup result builds one, Receive request, the claims that span both pipelines, and the stage
   table that says which stage uses which setting.
@@ -58,7 +58,7 @@ subject and result, with its claim map. Feature folders are cross-cutting and st
 ## Pipeline claims
 
 Claims about the [startup pipeline](startup/pipeline.md) and the [request pipeline](request/pipeline.md) that no single
-feature owns. They span both phases, so the [boundary](system/start.md) holds them. Feature claims checked in the request
+feature owns. They span both phases, so the [phase boundary](system/start.md) holds them. Feature claims checked in the request
 pipeline stay in their feature's claim map.
 
 | ID            | Claim                                                                                        | Shape | Serves                 | Held by                                                                        |
@@ -68,7 +68,7 @@ pipeline stay in their feature's claim map.
 
 ## Process start claims
 
-Claims about the settings a deployment starts with taken as a whole, held by the boundary file
+Claims about the settings a deployment starts with taken as a whole, held by the phase boundary file
 [system/start.md](system/start.md), which opens the mechanism and every contribution, with the contribution files that
 state each setting's own part. The claims about the system configuration's mechanism and about telemetry's and the
 session store's settings are in the [startup claim map](startup/README.md#claim-map).

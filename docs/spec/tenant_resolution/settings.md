@@ -81,7 +81,7 @@ fact tenantResolutionRequiresAndUses {
 ```
 
 Each mode's rule has what it needs in valid system configuration: host mode a valid base hostname, static mode a valid
-static alias (SPEC-CONFIG-011). The [boundary](../system/start.md#what-each-built-environment-holds) checks that every
+static alias (SPEC-CONFIG-011). The [phase boundary](../system/start.md#what-each-built-environment-holds) checks that every
 request environment a valid result builds holds them (`everyBuiltEnvironmentHasItsModeSettings`), and runs a witness
 that a result builds an environment in each mode.
 
@@ -133,7 +133,7 @@ SPEC-CONFIG-011 and SPEC-CONFIG-003 use these definitions and properties:
 - Every mode requires a known resolution mode and a configuration directory; host mode also requires a base hostname,
   and static mode a static alias. The cache lifetime is never required. Each required setting is one Select tenant needs
   to apply its mode's rule, and each used setting must be valid for that rule to select only hostname labels. So a
-  started deployment never meets a request it has no rule to resolve, as the boundary's
+  started deployment never meets a request it has no rule to resolve, as the phase boundary's
   `everyBuiltEnvironmentHasItsModeSettings` checks. Which settings a mode requires is a choice an operator would notice; it is
   kept free to change as resolution modes change.
 - Static mode never needs a base hostname, and host mode never needs a static alias. A static alias set in host mode,
@@ -201,7 +201,7 @@ The cache lifetime is independent of the resolution mode, so its examples take a
 
 The configuration directory is given by its name only. Whether it is usable is decided for each request, as
 [outcomes.md](outcomes.md) decides it, so a directory that is missing at startup never stops a
-deployment from starting, as SPEC-PIPE-002 in the [boundary](../system/start.md) requires.
+deployment from starting, as SPEC-PIPE-002 in the [phase boundary](../system/start.md) requires.
 
 SPEC-CONFIG-001 follows from these properties:
 
