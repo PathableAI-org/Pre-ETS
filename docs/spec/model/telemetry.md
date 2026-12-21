@@ -12,8 +12,9 @@ claim's sentence is in the [claim map](../README.md#telemetry-claims).
 
 ## The stage that uses them
 
-The checked encoding of this table is `stageRequires` and `stageUses` in
-[system/start.md](../system/start.md#settings-each-stage-requires-and-uses).
+[system/start.md](../system/start.md#settings-each-stage-requires-and-uses) encodes this table as `stageRequires` and
+`stageUses` and checks the settings it names against every contribution's rules. Which stage the settings reach is
+reviewed against this table, not checked.
 
 | Stage           | Settings                                       |
 | --------------- | ---------------------------------------------- |
@@ -87,13 +88,6 @@ check givenOnlyWhatIsSet {
     c.state[CollectorHeaders] = SettingValid implies some c.given[CollectorHeaders]
   }
 } for 1
-```
-
-The model states what Start telemetry takes as given as a predicate over its own names, which the
-[composition file](../system/start.md) proves valid system configuration meets.
-
-```alloy
-pred hasCollectorEndpoint[c: SystemConfiguration] { one c.given[CollectorEndpoint] }
 ```
 
 Valid system configuration with no headers, which gives the headers as absent, and with headers, show the facts are
@@ -204,7 +198,7 @@ SPEC-TELEMETRY-004 follows from these properties, checked [above](#the-settings-
   encrypted; whether an endpoint may carry a query string or fragment; the literal form of the collector headers, such
   as how pairs and a name from its value are separated, and how a value is encoded; whether an endpoint's host may be an
   IP address as well as a name; and each setting's external name.
-- **Not covered:** when Start telemetry runs relative to Start deployment and Receive request, and what needs the
-  started telemetry it gives; where the browser sends its telemetry, and which settings it uses; what a deployment
+- **Not covered:** when Start telemetry runs relative to the other stages of a start, which the
+  [startup pipeline's limits](../startup.md#limits) hold open; where the browser sends its telemetry, and which settings it uses; what a deployment
   reports when telemetry started but cannot deliver to its collector (PREETS-OPS-010), and what an orderly stop delivers
   (PREETS-OPS-012); and what a signal may carry (PREETS-SECURITY-003).

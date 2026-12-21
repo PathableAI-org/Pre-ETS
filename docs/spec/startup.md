@@ -9,8 +9,8 @@ is stated as evidence like the [request pipeline](pipeline.md): a stage that mus
 only the earlier stage gives. Its final evidence, started deployment, is the root evidence of the request pipeline, so a
 request is served only by a deployment this pipeline started.
 
-Its root evidence is system configuration. Its final evidence is started deployment, and started telemetry, which no
-stage here needs. The claims about it,
+Its root evidence is system configuration and its final evidence is started deployment. Start telemetry also gives
+started telemetry, which no stage needs yet, as [Limits](#limits) says. The claims about it,
 SPEC-PIPE-001 and SPEC-PIPE-002, are in the [spec index](README.md#pipeline-claims). The claims about the system
 configuration it validates are in the [system configuration claims](README.md#system-configuration-claims) and the
 [process start claims](README.md#process-start-claims).
@@ -20,7 +20,7 @@ configuration it validates are in the [system configuration claims](README.md#sy
 | Validate system configuration | System configuration       | Valid system configuration | Invalid system configuration, naming every setting that makes it invalid and no value |                                                                                  |
 | Held open: session store      | Valid system configuration |                            | Session store unavailable, naming the service                                         | Limits: the session store answering at start (PREETS-OPS-011 AC1) is not modeled |
 | Start deployment              | Valid system configuration | Started deployment         |                                                                                       |                                                                                  |
-| Start telemetry               | Valid system configuration | Started telemetry          | Telemetry failed to start, naming which part of telemetry failed                      | Limits: when it runs relative to Start deployment is not covered                 |
+| Start telemetry               | Valid system configuration | Started telemetry          | Telemetry failed to start, naming which part of telemetry failed                      | Limits: what needs started telemetry is not decided                              |
 
 Failure policy: every independent failure. PREETS-OPS-010 AC1 asks that telemetry failing to start and the application
 failing for another cause are each reported, so stages that do not need each other's evidence all run and every failure
@@ -80,8 +80,10 @@ run startedDeploymentReachable { StartedDeployment in SystemConfiguration.^flow 
 
 ## Limits
 
-- **Not covered:** when Start telemetry runs relative to Start deployment and Receive request, and what needs the
-  started telemetry it gives, as [telemetry's limits](model/telemetry.md#limits) say.
+- **Not decided:** what needs started telemetry, and so whether a deployment whose telemetry failed to start, with
+  valid settings, takes traffic. As drawn, Start deployment does not need it, so nothing here makes that start fail.
+  When Start telemetry runs relative to Start deployment and Receive request is not decided either.
+- **Not covered:** what a failed Start telemetry names, and that it carries no credential (PREETS-OPS-010 AC4).
 - **Held open: the session store at start.** That a container whose session store cannot answer when it starts fails
   that start and takes no traffic from it (PREETS-OPS-011 AC1) is not modeled here. Its stage needs valid system
   configuration. It fails as session store
