@@ -7,9 +7,9 @@ title: Startup pipeline
 This is the one pipeline every deployment passes through once, before it takes traffic, shared by every spec here. It
 is stated as evidence like the [request pipeline](../request/pipeline.md): a stage that must come after another needs
 something only the earlier stage gives. Its final evidence, started deployment, is what the
-[boundary](../system/start.md) hands to the request phase: it gives the request phase an environment, and the request
-pipeline's own root evidence is the raw request. A request is served only by a deployment this pipeline started, as the
-boundary checks.
+[boundary](../system/start.md) takes from this phase. Started deployment joins the raw request through Receive request, a
+stage the boundary declares because it belongs to neither phase. Separately, the boundary builds the request environment
+from a startup result. A request is served only by a deployment this pipeline started, as the boundary checks.
 
 Its root evidence is system configuration and its final evidence is started deployment. Start telemetry also gives
 started telemetry, which no stage needs, as [Limits](#limits) says. The claim about it that this file holds,
@@ -43,16 +43,13 @@ malformed telemetry setting included, stops the start at Validate system configu
 
 ```alloy
 module startup/pipeline
+open model/pipeline
 
-abstract sig Evidence {}
 one sig SystemConfiguration, ValidSystemConfiguration, StartedDeployment, StartedTelemetry extends Evidence {}
 
-abstract sig Stage { needs: one Evidence, gives: one Evidence }
 one sig ValidateSystemConfiguration extends Stage {} { needs = SystemConfiguration and gives = ValidSystemConfiguration }
 one sig StartDeployment extends Stage {} { needs = ValidSystemConfiguration and gives = StartedDeployment }
 one sig StartTelemetry extends Stage {} { needs = ValidSystemConfiguration and gives = StartedTelemetry }
-
-fun flow: Evidence -> Evidence { ~needs.gives }
 ```
 
 ## Claims

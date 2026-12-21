@@ -3,7 +3,7 @@
 The startup phase: what a deployment does once, before it takes traffic. The glossary's terms are in the root
 [`GLOSSARY.md`](../../../GLOSSARY.md).
 
-- **Kind of run:** one deployment start, from the first Validate system configuration stage to a started deployment or a
+- **Kind of run:** one deployment start, from the Validate system configuration stage to a started deployment or a
   stopped start.
 - **Environment:** the process a start runs in, which no claim here constrains; the phase assumes nothing of it, so it
   has no environment file.
@@ -11,7 +11,8 @@ The startup phase: what a deployment does once, before it takes traffic. The glo
   [startup pipeline](pipeline.md)'s root evidence, and each setting owner contributes its settings to
   [the mechanism](system_configuration.md).
 - **Result:** what a completed start gives, in [`result.md`](result.md): the valid system configuration it started
-  with, and the outcome of a start as a function of the system configuration.
+  with and the values it gives each setting a stage uses, and the outcome of Validate system configuration as a function
+  of the system configuration.
 
 The request phase takes a startup result only through the [boundary](../system/start.md), which opens this phase's
 result and the request phase's [environment](../request/environment.md). No file here opens a file under `request/`.

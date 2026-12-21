@@ -12,9 +12,8 @@ The claims about the tenant rows are in [tenant_resolution/README.md](../tenant_
 admission rows in [session_admission/README.md](../session_admission/README.md), and those about the sign-in rows in
 [sign_in/README.md](../sign_in/README.md); the claims this file holds itself are in the [claim map](README.md#claim-map).
 The pipeline's root evidence is the raw request, and the environment every stage runs in is a parameter, not a node: it
-is the [request environment](environment.md). That a request is served only in an environment built from a valid system
-configuration, and that starting needs nothing tenant resolution gives, are the [boundary](../system/start.md)'s claims
-(SPEC-PIPE-001, SPEC-PIPE-002), because they span the startup pipeline and this one. The settings each stage uses are
+is the [request environment](environment.md). SPEC-PIPE-001 and SPEC-PIPE-002 span the startup pipeline and this one, so the
+[boundary](../system/start.md) holds them. The settings each stage uses are
 checked in the boundary too, where every feature's settings meet, and its claims are in the
 [process start claims](../README.md#process-start-claims).
 
@@ -78,9 +77,7 @@ session, so a new handler added without a designation fails the check below unti
 
 ```alloy
 module request/pipeline
-
-abstract sig Evidence {}
-abstract sig Stage { needs: one Evidence, gives: one Evidence }
+open model/pipeline
 
 one sig RawRequest, SelectedAlias, ResolvedTenant,
   AdmittedSession, MatchedTransaction, ConsumedTransaction, FreshAuthentication, EstablishedSession extends Evidence {}
@@ -100,8 +97,6 @@ one sig SignIn, Recovery, TestRoutes, Logout extends TenantDependent {} { accept
 one sig SignInCompletion extends TenantDependent {} { accepts = EstablishedSession }
 one sig Assets, HealthChecks extends TenantIndependent {} { accepts = RawRequest }
 
-fun flow: Evidence -> Evidence { ~needs.gives }
-
 fun designatedPublic: set Handler { SignIn + SignInCompletion + Recovery + TestRoutes + Logout + Assets + HealthChecks }
 ```
 
@@ -109,13 +104,13 @@ fun designatedPublic: set Handler { SignIn + SignInCompletion + Recovery + TestR
 
 SPEC-TENANT-007 is two conditions on the table. The second line says every tenant-dependent handler accepts a
 resolved tenant or something only it leads to. The first line makes a resolved tenant mean one tenant resolution gave:
-no path from a raw request reaches it without selecting a tenant, so a stage that hands one out some other way fails
+no path from a root evidence reaches it without selecting a tenant, so a stage that hands one out some other way fails
 the check.
 
 ```alloy
 -- SPEC-TENANT-007
 assert tenantDependentNeedsResolvedTenant {
-  ResolvedTenant not in RawRequest.^(flow - (Evidence -> SelectedAlias))
+  ResolvedTenant not in (Evidence - Stage.gives).^(flow - (Evidence -> SelectedAlias))
   all h: TenantDependent | h.accepts in ResolvedTenant.*flow
 }
 -- SPEC-TENANT-007
@@ -149,13 +144,13 @@ check protectedNeedsAdmission
 ```
 
 SPEC-SESSION-002: `flow - (Evidence -> ResolvedTenant)` removes every step into a resolved tenant, so no admitted
-session is reachable from a raw request without one. A resolved tenant means tenant resolution gave it by the first
+session is reachable from any root evidence without one. A resolved tenant means tenant resolution gave it by the first
 line of SPEC-TENANT-007's check, so together they say admission always follows tenant resolution.
 
 ```alloy
 -- SPEC-SESSION-002
 assert admissionNeedsResolvedTenant {
-  AdmittedSession not in RawRequest.^(flow - (Evidence -> ResolvedTenant))
+  AdmittedSession not in (Evidence - Stage.gives).^(flow - (Evidence -> ResolvedTenant))
 }
 -- SPEC-SESSION-002
 check admissionNeedsResolvedTenant
@@ -163,7 +158,7 @@ check admissionNeedsResolvedTenant
 
 SPEC-SESSION-021: an established session is what establishing gave only if establish session is the one stage that
 gives it, and likewise for a consumed transaction and fresh authentication. `flow - (Evidence -> ConsumedTransaction)`
-removes every step into a consumed transaction, so no established session is reachable from a raw request without
+removes every step into a consumed transaction, so no established session is reachable from any root evidence without
 one, and the same for fresh authentication. A stage that established a session straight from a resolved tenant, or
 from a consumed transaction without confirming fresh authentication, fails the check.
 
@@ -173,22 +168,22 @@ assert establishedNeedsConsumedTransactionAndFreshness {
   gives.EstablishedSession = EstablishSession
   gives.ConsumedTransaction = ConsumeSignInTransaction
   gives.FreshAuthentication = ConfirmFreshAuthentication
-  EstablishedSession not in RawRequest.^(flow - (Evidence -> ConsumedTransaction))
-  EstablishedSession not in RawRequest.^(flow - (Evidence -> FreshAuthentication))
+  EstablishedSession not in (Evidence - Stage.gives).^(flow - (Evidence -> ConsumedTransaction))
+  EstablishedSession not in (Evidence - Stage.gives).^(flow - (Evidence -> FreshAuthentication))
 }
 -- SPEC-SESSION-021
 check establishedNeedsConsumedTransactionAndFreshness
 ```
 
 SPEC-SESSION-040: match sign-in transaction is the one stage that gives a matched transaction, and no consumed
-transaction is reachable from a raw request without one, so a stage that consumed a transaction before checking its
+transaction is reachable from any root evidence without one, so a stage that consumed a transaction before checking its
 browser and tenant fails the check.
 
 ```alloy
 -- SPEC-SESSION-040
 assert consumedOnlyAfterMatch {
   gives.MatchedTransaction = MatchSignInTransaction
-  ConsumedTransaction not in RawRequest.^(flow - (Evidence -> MatchedTransaction))
+  ConsumedTransaction not in (Evidence - Stage.gives).^(flow - (Evidence -> MatchedTransaction))
 }
 -- SPEC-SESSION-040
 check consumedOnlyAfterMatch

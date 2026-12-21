@@ -216,6 +216,7 @@ configurations differ, so the checks are not true only of a world with one tenan
 ```alloy
 -- SPEC-TENANT-003, SPEC-TENANT-022, SPEC-TENANT-023
 run twoTenantsResolved {
+  wellFormed[Deployment.environment]
   Deployment.mode = HostMode
   distinctConfigurations
   some disj r1, r2: Request {

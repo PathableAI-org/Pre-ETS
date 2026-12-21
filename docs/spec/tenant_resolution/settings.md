@@ -81,8 +81,9 @@ fact tenantResolutionRequiresAndUses {
 ```
 
 Each mode's rule has what it needs in valid system configuration: host mode a valid base hostname, static mode a valid
-static alias (SPEC-CONFIG-011). The [boundary](../system/start.md#what-each-built-environment-holds) proves that valid
-system configuration builds a request environment that holds them.
+static alias (SPEC-CONFIG-011). The [boundary](../system/start.md#what-each-built-environment-holds) checks that every
+request environment a valid result builds holds them (`everyBuiltEnvironmentHasItsModeSettings`), and runs a witness
+that a result builds an environment in each mode.
 
 The checks and witnesses here run for 2, up to two system configurations, which is enough for one resolution mode, one
 of its settings and an atom of each value.
@@ -132,8 +133,8 @@ SPEC-CONFIG-011 and SPEC-CONFIG-003 use these definitions and properties:
 - Every mode requires a known resolution mode and a configuration directory; host mode also requires a base hostname,
   and static mode a static alias. The cache lifetime is never required. Each required setting is one Select tenant needs
   to apply its mode's rule, and each used setting must be valid for that rule to select only hostname labels. So a
-  started deployment never meets a request it has no rule to resolve, as [tenancy.md](../request/tenancy.md)'s
-  `staticDeploymentHasStaticAlias` checks. Which settings a mode requires is a choice an operator would notice; it is
+  started deployment never meets a request it has no rule to resolve, as the boundary's
+  `everyBuiltEnvironmentHasItsModeSettings` checks. Which settings a mode requires is a choice an operator would notice; it is
   kept free to change as resolution modes change.
 - Static mode never needs a base hostname, and host mode never needs a static alias. A static alias set in host mode,
   or a base hostname set in static mode, is ignored, whatever its value, so it never makes system configuration

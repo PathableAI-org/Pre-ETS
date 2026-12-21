@@ -11,6 +11,8 @@ The spec is organized by phase, one folder per kind of run, as
 [`.agents/planning.md`](../../.agents/planning.md#specs) says. Each phase's README states its kind of run, environment,
 subject and result, with its claim map. Feature folders are cross-cutting and stay at the top level.
 
+- [`model/pipeline.md`](model/pipeline.md): the one model both phases need, the evidence and stage vocabulary both
+  pipelines and the boundary extend.
 - [`startup/`](startup/README.md): the startup phase, one run for each deployment start.
   - [`startup/pipeline.md`](startup/pipeline.md): the one startup pipeline a deployment passes through before it takes
     traffic, which gives the started deployment.
@@ -37,7 +39,7 @@ subject and result, with its claim map. Feature folders are cross-cutting and st
   - [`request/response.md`](request/response.md): the shared model of the statuses and responses outcomes map to.
 - [`system/start.md`](system/start.md): the boundary between the phases. It opens the startup result, the request
   environment, every settings contribution and both pipelines; it holds `builds`, the check that a built environment is
-  well-formed, the witness that every startup result builds one, the claims that span both pipelines, and the stage
+  well-formed, a witness that every startup result builds one, Receive request, the claims that span both pipelines, and the stage
   table that says which stage uses which setting.
 - [`system.md`](system.md): the claims that span tenant resolution, session admission and the callback, checked with
   every feature's decision tables open together.
@@ -76,7 +78,7 @@ session store's settings are in the [startup claim map](startup/README.md#claim-
 | SPEC-CONFIG-001 | No stage after Validate system configuration ever behaves differently for two system configurations that differ only in settings no such stage uses                         | Computation | PREETS-TENANT-003 AC3, AC5; PREETS-TENANT-005 AC3 | system/start.md, never given; [tenant_resolution/settings.md](tenant_resolution/settings.md#behaves-the-same), behaves the same |
 | SPEC-CONFIG-003 | No setting that no stage after Validate system configuration uses ever makes system configuration invalid                                                                   | Computation | design, visible                                   | system/start.md; [tenant_resolution/settings.md](tenant_resolution/settings.md)                                                 |
 | SPEC-CONFIG-004 | System configuration is never valid while a setting that some stage after Validate system configuration requires is missing, or a setting that such a stage uses is invalid | Computation | design, visible                                   | startup/system_configuration.md, properties; system/start.md                                                                    |
-| SPEC-CONFIG-011 | Every system configuration that is valid in static mode has a valid static alias, and every one that is valid in host mode has a valid base hostname                        | Computation | design, visible                                   | [request/tenancy.md](request/tenancy.md); system/start.md; [tenant_resolution/settings.md](tenant_resolution/settings.md)       |
+| SPEC-CONFIG-011 | Every system configuration that is valid in static mode has a valid static alias, and every one that is valid in host mode has a valid base hostname                        | Computation | design, visible                                   | system/start.md; [tenant_resolution/settings.md](tenant_resolution/settings.md)                                                 |
 | SPEC-CONFIG-013 | No setting is ever required or used because of the value of a setting that has another setting owner                                                                        | Computation | design, visible                                   | system/start.md                                                                                                                 |
 
 ## System claims

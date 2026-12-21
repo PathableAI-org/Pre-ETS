@@ -5,10 +5,8 @@ title: Tenancy model
 # Tenancy: the tenants a deployment serves
 
 This request-phase model declares what a deployment holds that requests read: the environment it runs in, its
-configuration directory's state and the tenant files in it. Feature files that reason about tenants open it. The
-deployment's settings are not here: tenant resolution's [settings](../tenant_resolution/settings.md) contribute them to
-the startup phase's system configuration, and the [request environment](environment.md) holds what a request reads of
-them.
+configuration directory's state and the tenant files in it. The deployment's settings are not here: the
+[request environment](environment.md) holds what a request reads of them.
 
 ## What the model holds
 
@@ -57,16 +55,6 @@ fun mode[d: Deployment]: lone ResolutionMode { d.environment.mode }
 fun staticAlias[d: Deployment]: lone TenantAlias { d.environment.staticAlias }
 ```
 
-So a well-formed environment in static mode always has its static alias (SPEC-CONFIG-011), which selecting a tenant
-alias in static mode needs.
-
-```alloy
--- SPEC-CONFIG-011
-check staticDeploymentHasStaticAlias {
-  wellFormed[Deployment.environment] implies (Deployment.mode = StaticMode implies one Deployment.staticAlias)
-} for 3
-```
-
 An alias's tenant configuration is what its valid tenant file holds. Two tenant files may hold identical
 configuration, so two aliases may have the same one; a comparison of configuration cannot tell them apart.
 
@@ -87,7 +75,8 @@ pred distinctConfigurations { all disj f, g: WellFormedFile | f.holds != g.holds
 
 ## Witness
 
-A deployment in each mode, each with a valid tenant file in a usable directory, shows the facts are satisfiable.
+A deployment in each mode, each with a valid tenant file in a usable directory, shows the facts are satisfiable. The
+witnesses run for 3, enough for more than one tenant alias.
 
 ```alloy
 run hostDeploymentWithValidFile {

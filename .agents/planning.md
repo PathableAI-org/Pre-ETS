@@ -219,8 +219,13 @@ of these rules; the [spec README](../docs/spec/README.md) and [spec AGENTS.md](.
     witness that every startup result builds an environment, and every claim that spans both phases.
   - **Dependency rule:** no file under one phase opens a file under another phase. The boundary opens both. Feature
     folders are cross-cutting and stay where they are; a feature file may open files of both phases.
-    This layout overrides the `formal-specs` layout and pipeline rules it conflicts with ("each pipeline is one file at
-    the spec root"; "a later pipeline takes an earlier one's final evidence as given") until the plugin adopts it
+    Both pipelines extend one shared vocabulary of evidence and stages in `model/pipeline.md`, the one file kept under
+    `model/` because both phases need it.
+    This layout overrides the `formal-specs` layout, pipeline and producers rules it conflicts with ("each pipeline is
+    one file at the spec root"; "a later pipeline takes an earlier one's final evidence as given"; "no free field for a
+    produced value", for the request environment, whose fields hold the values the system configuration gives, because
+    the boundary's `builds` ties each field to what valid system configuration gives and its checks catch a copy that
+    disagrees) until the plugin adopts it
     ([PathableAI-org/agent-plugins#88](https://github.com/PathableAI-org/agent-plugins/issues/88)).
 - **Requirements:** `docs/requirements`, as the [requirements guide](../docs/requirements/README.md) describes. A claim's
   `Serves` column holds a requirement ID, an operations expectation ID (`PREETS-OPS-NNN`, [Operations](#operations)),
