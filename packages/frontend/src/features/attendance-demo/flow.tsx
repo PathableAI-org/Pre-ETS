@@ -1,19 +1,21 @@
 "use client"
 
 import { Button, Heading, Page, Stack, Text } from "@pathableai/react"
-import { useState } from "react"
+import { useState, useSyncExternalStore } from "react"
 
 import {
+  activeEntries,
   canRecord,
   changeFlow,
   checkpointMinute,
   checkpoints,
+  type FlowEntry,
   type FlowRow,
   initialFlow,
   type Step,
   steps
 } from "./flow-day.ts"
-import { Search } from "./mini-controls.tsx"
+import { Filter, Search } from "./mini-controls.tsx"
 import { timeLabel } from "./model.ts"
 import { Portrait, Status } from "./shared.tsx"
 import { ImportPanel } from "./spreadsheet.tsx"
@@ -24,6 +26,10 @@ interface RosterProps {
   readonly rows: readonly FlowRow[]
   readonly update: (next: readonly FlowRow[]) => void
 }
+
+const eastern = { timeStyle: "short", timeZone: "America/New_York" } as const
+const clock = new Intl.DateTimeFormat("en-US", eastern)
+const calendar = new Intl.DateTimeFormat("en-US", { ...eastern, dateStyle: "medium" })
 
 export function AttendanceFlow({ sample }: { readonly sample: boolean }) {
   const [rows, setRows] = useState(() => initialFlow(sample))
@@ -78,6 +84,11 @@ export function AttendanceFlow({ sample }: { readonly sample: boolean }) {
   )
 }
 
+function DayClock() {
+  const now = useSyncExternalStore(subscribeClock, () => calendar.format(Date.now()), () => "")
+  return <div className="flow-clock">{now && `${now} ET`}</div>
+}
+
 function DayHeader(
   { initialSource, reset, showReset }: {
     readonly initialSource: string
@@ -91,6 +102,7 @@ function DayHeader(
       <div id="flow-title" tabIndex={-1}>
         <small>PathAble AI · CVR staff demo</small>
         <Heading level={1}>On-site attendance</Heading>
+        <DayClock />
       </div>
       {showReset && (
         <div className="mini-actions">
@@ -120,8 +132,8 @@ function FlowPerson({ record, row, step }: {
   readonly row: FlowRow
   readonly step: Step
 }) {
-  const { history, person } = row
-  const latest = history.at(-1)
+  const { person } = row
+  const latest = latestStep(row)
   return (
     <article aria-label={person.name} className="mini-row">
       <details className="mini-history">
@@ -131,7 +143,7 @@ function FlowPerson({ record, row, step }: {
             <strong>{person.name}</strong>
             <small>
               {person.code} · {step === "Work"
-                ? `Work · ${timeLabel(checkpointMinute(person, step))}`
+                ? `Work scheduled · ${timeLabel(checkpointMinute(person, step))}`
                 : `Counseling: ${person.destinationName} · ${timeLabel(person.scheduledMinute)}`}
             </small>
             <Status>{latest ? checkpoints[latest].status : "Expected"}</Status>
@@ -170,18 +182,26 @@ function focus(id: string) {
   })
 }
 
+function latestStep(row: FlowRow) {
+  return activeEntries(row).at(-1)?.step
+}
+
 function PersonHistory({ row, undo }: { readonly row: FlowRow; readonly undo: () => void }) {
   const { history, person } = row
-  const latest = history.at(-1)
+  const latest = latestStep(row)
   return (
     <div className="mini-review">
       <strong>History · {person.name}</strong>
-      {!latest && <small>No attendance recorded.</small>}
+      {!history.length && <small>No attendance recorded.</small>}
       <ol className="mini-timeline">
-        {history.map((item) => (
-          <li data-step={item} key={item}>
-            <strong>{timeLabel(checkpointMinute(person, item))} · {checkpoints[item].status}</strong>
-            <small>{checkpoints[item].staff}</small>
+        {history.map((entry, index) => (
+          <li data-step={entry.step} key={index}>
+            <strong>{entry.step} · {checkpoints[entry.step].status}</strong>
+            <small>{recordedTime(row, entry, true)}</small>
+            <small>Recorded by {entry.staff}</small>
+            {entry.undoneBy && (
+              <small>Undone by {entry.undoneBy.staff} · {calendar.format(entry.undoneBy.at)} ET</small>
+            )}
           </li>
         ))}
       </ol>
@@ -196,6 +216,11 @@ function PersonHistory({ row, undo }: { readonly row: FlowRow; readonly undo: ()
       )}
     </div>
   )
+}
+
+function recordedTime(row: FlowRow, entry: FlowEntry, full: boolean) {
+  if (entry.at === null) return `Sample · ${timeLabel(checkpointMinute(row.person, entry.step))}`
+  return full ? `${calendar.format(entry.at)} ET` : clock.format(entry.at)
 }
 
 function RosterSource(
@@ -228,32 +253,51 @@ function RosterSource(
 }
 
 function StepStatus({ row, step }: { readonly row: FlowRow; readonly step: Step }) {
-  if (row.history.includes(step)) {
-    return <small data-step={step}>✓ {timeLabel(checkpointMinute(row.person, step))}</small>
+  const entries = activeEntries(row)
+  const mark = entries.find((entry) => entry.step === step)
+  if (mark) {
+    return (
+      <small data-step={step}>
+        ✓ {recordedTime(row, mark, false)}
+        <br />
+        {mark.staff.split(" · ")[0]}
+      </small>
+    )
   }
-  if (row.history.includes("Departure")) return <small>Already left</small>
-  return <small>Needs {steps[row.history.length]}</small>
+  if (entries.some((entry) => entry.step === "Departure")) return <small>Already left</small>
+  return <small>Needs Arrival</small>
+}
+
+function subscribeClock(refresh: () => void) {
+  const timer = window.setInterval(refresh, 1000)
+  return () => {
+    window.clearInterval(timer)
+  }
 }
 
 function Walkthrough({ rows, update }: RosterProps) {
   const [step, setStep] = useState<Step>("Arrival")
   const [query, setQuery] = useState("")
+  const [recorders, setRecorders] = useState<Partial<Record<Step, string>>>({})
   const [message, setMessage] = useState<{ step?: Step | undefined; text: string }>({ text: "" })
   const checkpoint = checkpoints[step]
+  const staff = recorders[step] ?? checkpoint.staff[0]
   const visible = rows.filter(({ person }) =>
     `${person.name} ${person.code} ${person.destinationName}`.toLowerCase().includes(query.toLowerCase().trim())
   )
-  const onSite = rows.filter(({ history }) => history.length && !history.includes("Departure"))
+  const latest = rows.map(latestStep)
+  const onSite = latest.filter((item) => item && item !== "Departure")
   function open(target: Step) {
     setStep(target)
     setMessage({ text: "" })
     focus("flow-step")
   }
   function record(row: FlowRow, action: "Undo" | Step) {
-    update(rows.map((current) => current === row ? changeFlow(row, action) : current))
+    const recording = { at: Date.now(), staff }
+    update(rows.map((current) => current === row ? changeFlow(row, action, recording) : current))
     setMessage(
       action === "Undo"
-        ? { step: row.history.at(-1), text: `${row.person.name} · Last entry undone` }
+        ? { step: latestStep(row), text: `${row.person.name} · Last entry undone` }
         : { step: action, text: `${row.person.name} · ${checkpoints[action].status}` }
     )
   }
@@ -277,9 +321,19 @@ function Walkthrough({ rows, update }: RosterProps) {
       </nav>
       <section className="mini-review" id="flow-step" tabIndex={-1}>
         <div className="mini-head">
-          <Heading level={2}>{checkpoint.staff}</Heading>
+          <div className="flow-recorder">
+            <strong>Recording as</strong>
+            <Filter
+              label="Recording as"
+              options={checkpoint.staff}
+              select={(name) => {
+                setRecorders({ ...recorders, [step]: name })
+              }}
+              value={staff}
+            />
+          </div>
           <strong>
-            {onSite.length} on site · {rows.filter(({ history }) => history.includes("Departure")).length} checked out
+            {onSite.length} on site · {latest.filter((item) => item === "Departure").length} checked out
           </strong>
         </div>
         <Text>{checkpoint.guide}</Text>

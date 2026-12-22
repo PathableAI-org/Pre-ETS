@@ -37,7 +37,7 @@ const reviews = {
   },
   onsite: {
     columns: onsiteFields,
-    instructions: "Destination is the counseling group. Work attendance is recorded separately afterward.",
+    instructions: "Destination is the counseling group. Participants can go straight to work after arrival.",
     suggest: suggestCounseling,
     summary: ({ values }: DraftRow) => `${values.Destination} · ${values["Start time"]}`
   }

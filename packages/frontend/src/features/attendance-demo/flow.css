@@ -1,3 +1,6 @@
+.cvr-flow .flow-clock { min-height: 1.4em; font-variant-numeric: tabular-nums; }
+.cvr-flow .flow-recorder { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; min-width: 0; }
+.cvr-flow .flow-recorder select { margin: 0; min-width: 0; }
 .cvr-flow .flow-source {
   display: flex;
   align-items: center;

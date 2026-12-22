@@ -170,10 +170,14 @@ local server commands. Open either link on that computer:
 2. **Group:** Select the **Group** tab. Alex, the counselor, marks Riley present
    at the Peer Support counseling session.
 3. **Work:** Jordan, the job coach, verifies attendance when Riley starts work.
+   After arrival, Group and Work can be recorded independently, in either order.
 4. **Departure:** Renee checks Riley out when they leave the property. Select
    Riley’s name to review the staff and times or undo the latest entry.
 
-Use fictional data only. Times are simulated from each group’s start time (ET).
+Choose **Recording as** in each area to switch fictional staff. Expand a name to
+see who recorded each entry or correction. New entries use the current date and
+time in Eastern time (ET). Prefilled examples are labeled **Sample**.
+Use fictional data only. Staff selections are for demonstration, not verified logins.
 Files are read locally; attendance stays in tab memory. Canceling an import keeps
 your place. Reset or reload restores the starting state for that link.
 

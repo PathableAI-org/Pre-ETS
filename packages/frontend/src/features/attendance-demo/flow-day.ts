@@ -4,7 +4,7 @@ import { onsiteTemplate, previewRoster, type SheetParticipant } from "./sheet-ro
 export const steps = ["Arrival", "Group", "Work", "Departure"] as const
 export type Step = typeof steps[number]
 
-const desk = "Renee · Front desk"
+const desk = ["Renee · Front desk", "Sam · Front desk"] as const
 export const checkpoints = {
   Arrival: {
     action: "Check in",
@@ -24,32 +24,53 @@ export const checkpoints = {
     action: "Mark present",
     guide: "Mark participants present as they join group counseling.",
     offset: 0,
-    staff: "Alex · Counselor",
+    staff: ["Alex · Counselor", "Dana · Counselor"],
     status: "Present at group counseling"
   },
   Work: {
     action: "Mark at work",
     guide: "Verify attendance when participants start work.",
     offset: 60,
-    staff: "Jordan · Job coach",
+    staff: ["Jordan · Job coach", "Casey · Job coach"],
     status: "At work"
   }
 } as const
 
+export interface FlowEntry {
+  readonly at: null | number
+  readonly staff: string
+  readonly step: Step
+  readonly undoneBy?: Recording | undefined
+}
+
 export interface FlowRow {
-  readonly history: readonly Step[]
+  readonly history: readonly FlowEntry[]
   readonly person: SheetParticipant
 }
 
-export function canRecord({ history }: FlowRow, step: Step): boolean {
-  if (history.includes("Departure")) return false
-  if (step === "Departure") return history.includes("Arrival")
-  return steps[history.length] === step
+export interface Recording {
+  readonly at: number
+  readonly staff: string
 }
 
-export function changeFlow(row: FlowRow, action: "Undo" | Step): FlowRow {
-  if (action === "Undo") return { ...row, history: row.history.slice(0, -1) }
-  return canRecord(row, action) ? { ...row, history: [...row.history, action] } : row
+export function activeEntries({ history }: FlowRow): readonly FlowEntry[] {
+  return history.filter((entry) => !entry.undoneBy)
+}
+
+export function canRecord(row: FlowRow, step: Step): boolean {
+  const completed = activeEntries(row).map((entry) => entry.step)
+  if (completed.includes("Departure") || completed.includes(step)) return false
+  return step === "Arrival" || completed.includes("Arrival")
+}
+
+export function changeFlow(row: FlowRow, action: "Undo" | Step, recording: Recording): FlowRow {
+  if (action === "Undo") {
+    const latest = activeEntries(row).at(-1)
+    const history = row.history.map((entry) => entry === latest ? { ...entry, undoneBy: recording } : entry)
+    return { ...row, history }
+  }
+  if (!canRecord(row, action)) return row
+  return { ...row, history: [...row.history, { ...recording, step: action }] }
 }
 
 export function checkpointMinute(person: SheetParticipant, step: Step): number {
@@ -62,5 +83,8 @@ export function initialFlow(sample: boolean): readonly FlowRow[] {
   const { people } = previewRoster(makeDraft(onsiteTemplate, mapping, 1, true))
   // Leave Riley ready to walk through every step, with examples of the other stages below.
   const progress = [0, 1, 2, 3, 4, 0]
-  return people.map((person, index) => ({ history: steps.slice(0, progress[index]), person }))
+  return people.map((person, index) => ({
+    history: steps.slice(0, progress[index]).map((step) => ({ at: null, staff: checkpoints[step].staff[0], step })),
+    person
+  }))
 }
