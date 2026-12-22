@@ -18,11 +18,12 @@ invalid system configuration, named like any other setting, not a failure of tel
 neither setting makes system configuration invalid, and no collector is needed to start.
 
 Telemetry fails to start only when its settings are valid and a part of it, other than the collector, still cannot
-start. With telemetry on, a collector that does not answer when the process starts fails the start, and the output names
-the collector as the service that failed. Telemetry that started but cannot deliver is therefore only a collector lost
-after the start. When a service made the start fail, the output also gives the reason: the service gave no answer before
-its check ended, refused the credentials, or gave an answer that cannot be read. The output that tells these outcomes
-apart, names what failed or gives the reason never carries a credential.
+start. With telemetry on, a collector that does not answer when the process starts fails the start, and the output
+names the collector as the service that failed. Telemetry that started but cannot deliver is therefore only a collector
+lost after the start. When a service made the start fail, the output also gives the reason: the service gave no answer
+before its check ended, refused the credentials, gave an answer that cannot be read, or answered but did not accept the
+request for another cause. The output that tells these outcomes apart, names what failed or gives the reason never
+carries a credential.
 
 ## Rationale
 
@@ -35,9 +36,10 @@ where the collector runs, while the application goes on serving unobserved. A co
 start is the same as any other service the start needs: a new deployment that cannot reach it would serve unobserved
 from its first request, so it does not start, and the operator is told which service to look at. An operator who cannot
 tell the three apart, or which setting or service failed, cannot say what to change. The reason a service failed
-matters as much as its name: no answer points to the network, refused credentials to the credentials, and an unreadable
-answer to the wrong service. A deployment with telemetry turned off is silent too, so an operator who cannot tell that
-it is off takes it for one whose telemetry is broken. Naming what failed must not expose the secrets used to reach it.
+matters as much as its name: no answer points to the network, refused credentials to the credentials, an unreadable
+answer to the wrong service, and a request not accepted to the state of the service itself. A deployment with telemetry
+turned off is silent too, so an operator who cannot tell that it is off takes it for one whose telemetry is broken.
+Naming what failed must not expose the secrets used to reach it.
 
 [PREETS-OPS-006](../deployment/PREETS-OPS-006.md) keeps a container whose system configuration fails to parse, or that
 fails a startup health check, from taking traffic; this expectation adds that the operator can tell which was the cause.
@@ -74,7 +76,8 @@ this expectation covers a session store that stops the application from starting
   2026-12-13 decision that a collector unreachable from process start is telemetry that started but cannot deliver. A
   missing collector endpoint is invalid system configuration only when telemetry is on, which narrows the 2026-12-20
   decision; with telemetry off, the collector endpoint and the collector headers are ignored. When a service made the
-  start fail, the output gives one of three reasons as well as its name.
+  start fail, the output gives one of four reasons as well as its name: no answer in time, refused credentials, an
+  unreadable answer, or a request not accepted for another cause.
 
 ## Acceptance criteria
 
@@ -89,9 +92,9 @@ this expectation covers a session store that stops the application from starting
    setting or service failed, the collector included, or, when neither is at fault, which part of the start failed.
 4. No output that tells these outcomes apart, names what failed or gives the reason carries a credential, such as a
    telemetry header value or a session store password.
-5. When a service made the start fail, an operator can tell from the process's own output which one of the following was
-   the reason: the service gave no answer before its check ended; it refused the credentials; or it gave an answer that
-   cannot be read.
+5. When a service made the start fail, an operator can tell from the process's own output which one of the following
+   was the reason: the service gave no answer before its check ended; it refused the credentials; it gave an answer
+   that cannot be read; or it answered but did not accept the request for another cause.
 6. An operator can tell from the process's own output when a deployment runs with telemetry off. A deployment whose
    operator has not turned telemetry off runs with it on.
 
@@ -114,6 +117,7 @@ application log output. The check is one-off, with its result recorded in the pu
 
 Limits: it does not show what a deployed environment captures from process output; telemetry failing to start is not
 staged, so the evidence does not show that outcome told apart from the others and gives nothing for the second
-criterion; a service that refuses the credentials or gives an answer that cannot be read is not staged, so the evidence
-shows neither those two reasons nor that the output for them carries no credential; a failed start for another cause
-that is neither a setting nor a service is not staged; and it is not a durable test suite.
+criterion; a service that refuses the credentials, gives an answer that cannot be read or does not accept the request
+for another cause is not staged, so the evidence shows neither those three reasons nor that the output for them carries
+no credential; a failed start for another cause that is neither a setting nor a service is not staged; and it is not a
+durable test suite.

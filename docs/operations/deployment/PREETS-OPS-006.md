@@ -13,9 +13,10 @@ A team shipping a change starts the new deployment while the earlier one still r
 checks two things at each of its own starts, including the start of a container added or restarted later: system
 configuration, and the startup health checks. The startup health checks are, with telemetry on, that telemetry has
 started and its collector answers, and that every other external service the deployment is configured to use, such as
-its session store, answers. With telemetry off, neither telemetry nor a collector is checked. A service that gives no
-answer before its check ends, refuses the deployment's credentials or gives an answer that cannot be read has not
-answered.
+its session store, answers. With telemetry off, neither telemetry nor a collector is checked. A service has answered
+only when it accepts a harmless request made with the container's own settings and credentials. One that gives no
+answer before its check ends, refuses the credentials, gives an answer that cannot be read or does not accept the
+request for any other cause has not answered.
 
 Starting never checks tenant files, so a missing or broken tenant file never prevents a container from starting. A
 container whose system configuration fails to parse, or that fails a startup health check, takes no traffic from that
@@ -33,7 +34,7 @@ configuration differently, so neither may use what the other cached.
 
 [PREETS-OPS-011](../health/PREETS-OPS-011.md) has a container whose session store cannot answer at its start fail that
 start, and [PREETS-OPS-010](../diagnosis/PREETS-OPS-010.md) lets an operator tell why a start failed; this expectation
-adds that a failed start leaves the earlier deployment serving.
+adds that a deployment none of whose containers starts leaves the earlier deployment serving.
 
 ## Sources
 
@@ -62,22 +63,24 @@ adds that a failed start leaves the earlier deployment serving.
 2. A deployment none of whose containers starts, because system configuration fails to parse or because each container
    fails a startup health check, never takes traffic, and the deployment it would replace keeps serving.
 3. Two deployments running side by side, such as an earlier and a later one, never use configuration the other cached.
-4. A container that fails a startup health check, at its first start or a later one, takes no traffic from that start
-   and does not stop the deployment's other containers from starting or serving.
+4. A container whose system configuration fails to parse, or that fails a startup health check, at its first start or a
+   later one, takes no traffic from that start and does not stop the deployment's other containers from starting or
+   serving.
 
 ## Verification Plan
 
 Startup check in the local verification mode must show that a container with missing, unreadable or malformed tenant
-files still starts when its system configuration is valid and its startup health checks pass; that each of the following
-prevents a container from starting: invalid system configuration, a session store that cannot be reached, and, with
-telemetry on, a collector that cannot be reached from the start; and that a second container of the same deployment
-keeps serving while one fails its start. A deployed-environment check must show that a deployment that fails to start,
-once for invalid system configuration and once for a failed startup health check in every container, leaves the earlier
-deployment serving, and that two deployments running side by side with different configuration for one alias each serve
-their own. The deployed check covers the aliases and the deployment environment it exercises; a local startup check
-does not show how a deployed environment replaces one deployment with another. Telemetry that fails to start for a
-cause other than its collector, and a service that refuses the deployment's credentials or gives an answer that cannot
-be read, are not staged.
+files still starts when its system configuration is valid and its startup health checks pass; that each of the
+following prevents a container from starting: invalid system configuration, a session store that cannot be reached,
+and, with telemetry on, a collector that cannot be reached from the start; and that a container of a deployment keeps
+serving while another, added to it later, fails its start. A deployed-environment check must show that a deployment
+that fails to start, once for invalid system configuration and once for a failed startup health check in every
+container, leaves the earlier deployment serving, and that two deployments running side by side with different
+configuration for one alias each serve their own. The deployed check covers the aliases and the deployment environment
+it exercises; a local startup check does not show how a deployed environment replaces one deployment with another.
+Telemetry that fails to start for a cause other than its collector, a service that refuses the deployment's
+credentials, gives an answer that cannot be read or does not accept the request for another cause, and a container that
+fails when it is restarted, are not staged.
 
 ## Open questions
 
