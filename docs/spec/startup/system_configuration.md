@@ -30,8 +30,9 @@ names, rather than of one signature this model declares. This departs from the `
 `abstract sig Value` that consumers extend, for a reason: the [request environment](../request/environment.md) declares
 the value types a request reads, and they could extend a signature this model declares only if a request-phase file
 opened this startup-phase file, which the dependency rule in the
-[planning file](../../../.agents/planning.md#specs) forbids. The values are therefore `univ`, and each contribution
-declares its own value signatures, apart from those the request environment declares.
+[planning file](../../../.agents/planning.md#specs) forbids. The values are therefore `univ`: a setting whose value a
+request reads takes a value type the request environment declares, and each contribution declares its own value
+signatures for its other settings.
 
 A system configuration holds which settings are **required** and **used**, which each contribution decides for its own
 settings, and what it **gives** each setting: the value a stage after Validate system configuration takes.
