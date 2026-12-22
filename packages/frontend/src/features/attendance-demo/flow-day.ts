@@ -1,7 +1,7 @@
 import { guessColumns, makeDraft } from "./sheet-draft.ts"
 import { onsiteTemplate, previewRoster, type SheetParticipant } from "./sheet-roster.ts"
 
-export const steps = ["Arrival", "Group", "Work", "Departure"] as const
+const steps = ["Arrival", "Group", "Work", "Departure"] as const
 export type Step = typeof steps[number]
 
 const desk = ["Renee · Front desk", "Sam · Front desk"] as const
@@ -50,26 +50,36 @@ export interface FlowRow {
 
 export interface Recording {
   readonly at: number
-  readonly staff: string
+  readonly staff: Staff
 }
+
+export type Staff = typeof checkpoints[Step]["staff"][number]
+
+export const profiles = [...new Set(steps.flatMap((step) => [...checkpoints[step].staff]))]
 
 export function activeEntries({ history }: FlowRow): readonly FlowEntry[] {
   return history.filter((entry) => !entry.undoneBy)
 }
 
-export function canRecord(row: FlowRow, step: Step): boolean {
+export function areasFor(staff: Staff): Step[] {
+  return steps.filter((step) => assignedTo(staff, step))
+}
+
+export function canRecord(row: FlowRow, step: "Undo" | Step, staff: Staff): boolean {
   const completed = activeEntries(row).map((entry) => entry.step)
-  if (completed.includes("Departure") || completed.includes(step)) return false
-  return step === "Arrival" || completed.includes("Arrival")
+  if (step === "Undo") return assignedTo(staff, completed.at(-1))
+  if (!assignedTo(staff, step)) return false
+  if (!completed.length) return step === "Arrival"
+  return !completed.some((item) => item === "Departure" || item === step)
 }
 
 export function changeFlow(row: FlowRow, action: "Undo" | Step, recording: Recording): FlowRow {
+  if (!canRecord(row, action, recording.staff)) return row
   if (action === "Undo") {
     const latest = activeEntries(row).at(-1)
     const history = row.history.map((entry) => entry === latest ? { ...entry, undoneBy: recording } : entry)
     return { ...row, history }
   }
-  if (!canRecord(row, action)) return row
   return { ...row, history: [...row.history, { ...recording, step: action }] }
 }
 
@@ -87,4 +97,8 @@ export function initialFlow(sample: boolean): readonly FlowRow[] {
     history: steps.slice(0, progress[index]).map((step) => ({ at: null, staff: checkpoints[step].staff[0], step })),
     person
   }))
+}
+
+function assignedTo(staff: Staff, step: Step | undefined): boolean {
+  return step !== undefined && checkpoints[step].staff.some((name) => name === staff)
 }

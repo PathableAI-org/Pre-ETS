@@ -5,6 +5,7 @@ import { useState, useSyncExternalStore } from "react"
 
 import {
   activeEntries,
+  areasFor,
   canRecord,
   changeFlow,
   checkpointMinute,
@@ -12,10 +13,11 @@ import {
   type FlowEntry,
   type FlowRow,
   initialFlow,
-  type Step,
-  steps
+  profiles,
+  type Staff,
+  type Step
 } from "./flow-day.ts"
-import { Filter, Search } from "./mini-controls.tsx"
+import { Search } from "./mini-controls.tsx"
 import { timeLabel } from "./model.ts"
 import { Portrait, Status } from "./shared.tsx"
 import { ImportPanel } from "./spreadsheet.tsx"
@@ -24,6 +26,7 @@ import "./flow.css"
 
 interface RosterProps {
   readonly rows: readonly FlowRow[]
+  readonly staff: Staff
   readonly update: (next: readonly FlowRow[]) => void
 }
 
@@ -33,54 +36,32 @@ const calendar = new Intl.DateTimeFormat("en-US", { ...eastern, dateStyle: "medi
 
 export function AttendanceFlow({ sample }: { readonly sample: boolean }) {
   const [rows, setRows] = useState(() => initialFlow(sample))
-  const [choosing, setChoosing] = useState(false)
-  const [run, setRun] = useState(0)
+  const [staff, setStaff] = useState<Staff>()
   const initialSource = sample ? "Sample day" : "Empty roster"
   const [source, setSource] = useState(initialSource)
-  function replace(next: readonly FlowRow[], label: string) {
-    setRows(next)
-    setSource(label)
-    setRun((current) => current + 1)
-    setChoosing(false)
+  function switchStaff(next?: Staff) {
+    setStaff(next)
     focus("flow-title")
   }
+  if (!staff) return <StaffSignIn signIn={switchStaff} source={source} />
   return (
-    <>
-      {choosing && (
-        <ImportPanel
-          cancel={() => {
-            setChoosing(false)
-            focus("flow-import")
-          }}
-          onsite
-          start={(people) => {
-            replace(people.map((person) => ({ history: [], person })), "Imported roster")
-          }}
-        />
-      )}
-      <div hidden={choosing}>
-        <Page className="cvr-mini cvr-flow">
-          <Stack gap="md">
-            <DayHeader
-              initialSource={initialSource}
-              key={`${String(run)}-${String(choosing)}`}
-              reset={() => {
-                replace(initialFlow(sample), initialSource)
-              }}
-              showReset={rows.length > 0}
-            />
-            <RosterSource
-              count={rows.length}
-              open={() => {
-                setChoosing(true)
-              }}
-              source={source}
-            />
-            {rows.length > 0 && <Walkthrough key={`day-${String(run)}`} rows={rows} update={setRows} />}
-          </Stack>
-        </Page>
-      </div>
-    </>
+    <StaffDay
+      initialSource={initialSource}
+      onImport={() => {
+        setSource("Imported roster")
+      }}
+      reset={() => {
+        setRows(initialFlow(sample))
+        setSource(initialSource)
+      }}
+      rows={rows}
+      signOut={() => {
+        switchStaff()
+      }}
+      source={source}
+      staff={staff}
+      update={setRows}
+    />
   )
 }
 
@@ -127,9 +108,10 @@ function DayHeader(
   )
 }
 
-function FlowPerson({ record, row, step }: {
+function FlowPerson({ record, row, staff, step }: {
   readonly record: (row: FlowRow, action: "Undo" | Step) => void
   readonly row: FlowRow
+  readonly staff: Staff
   readonly step: Step
 }) {
   const { person } = row
@@ -151,13 +133,14 @@ function FlowPerson({ record, row, step }: {
         </summary>
         <PersonHistory
           row={row}
+          step={step}
           undo={() => {
             record(row, "Undo")
           }}
         />
       </details>
       <div className="mini-next">
-        {canRecord(row, step) ?
+        {canRecord(row, step, staff) ?
           (
             <Button
               aria-label={`${checkpoints[step].action} ${person.name} · ${person.code}`}
@@ -186,7 +169,7 @@ function latestStep(row: FlowRow) {
   return activeEntries(row).at(-1)?.step
 }
 
-function PersonHistory({ row, undo }: { readonly row: FlowRow; readonly undo: () => void }) {
+function PersonHistory({ row, step, undo }: { readonly row: FlowRow; readonly step: Step; readonly undo: () => void }) {
   const { history, person } = row
   const latest = latestStep(row)
   return (
@@ -205,7 +188,7 @@ function PersonHistory({ row, undo }: { readonly row: FlowRow; readonly undo: ()
           </li>
         ))}
       </ol>
-      {latest && (
+      {latest === step && (
         <Button
           onClick={undo}
           type="button"
@@ -252,6 +235,105 @@ function RosterSource(
   )
 }
 
+function StaffDay({ initialSource, onImport, reset, rows, signOut, source, staff, update }: RosterProps & {
+  readonly initialSource: string
+  readonly onImport: () => void
+  readonly reset: () => void
+  readonly signOut: () => void
+  readonly source: string
+}) {
+  const [choosing, setChoosing] = useState(false)
+  const [run, setRun] = useState(0)
+  function restart() {
+    setRun((current) => current + 1)
+    setChoosing(false)
+    focus("flow-title")
+  }
+  return (
+    <>
+      {choosing && (
+        <ImportPanel
+          cancel={() => {
+            setChoosing(false)
+            focus("flow-import")
+          }}
+          onsite
+          start={(people) => {
+            update(people.map((person) => ({ history: [], person })))
+            onImport()
+            restart()
+          }}
+        />
+      )}
+      <div hidden={choosing}>
+        <Page className="cvr-mini cvr-flow">
+          <Stack gap="md">
+            <DayHeader
+              initialSource={initialSource}
+              key={`${String(run)}-${String(choosing)}`}
+              reset={() => {
+                reset()
+                restart()
+              }}
+              showReset={rows.length > 0}
+            />
+            <div className="mini-head flow-session">
+              <span>
+                Signed in as <strong>{staff}</strong>
+              </span>
+              <Button onClick={signOut} type="button" variant="outline">Sign out</Button>
+            </div>
+            <RosterSource
+              count={rows.length}
+              open={() => {
+                setChoosing(true)
+              }}
+              source={source}
+            />
+            {rows.length > 0 && <Walkthrough key={`day-${String(run)}`} rows={rows} staff={staff} update={update} />}
+          </Stack>
+        </Page>
+      </div>
+    </>
+  )
+}
+
+function StaffSignIn({ signIn, source }: { readonly signIn: (staff: Staff) => void; readonly source: string }) {
+  return (
+    <Page className="cvr-mini cvr-flow flow-login">
+      <Stack gap="md">
+        <header id="flow-title" tabIndex={-1}>
+          <small>PathAble AI · CVR staff demo · {source}</small>
+          <Heading level={1}>Staff sign-in</Heading>
+          <DayClock />
+        </header>
+        <Text>Choose a fictional profile to sign in. No password is needed.</Text>
+        <div className="flow-profiles">
+          {profiles.map((name) => {
+            const areas = areasFor(name)
+            return (
+              <Button
+                aria-label={`Sign in as ${name}`}
+                data-step={areas[0]}
+                key={name}
+                onClick={() => {
+                  signIn(name)
+                }}
+                type="button"
+                variant="low-emphasis"
+              >
+                <strong>{name}</strong>
+                <small>{areas.join(" & ")}</small>
+              </Button>
+            )
+          })}
+        </div>
+        <small>Sign out to switch staff in this tab. Reloading clears the demo day and signs you out.</small>
+      </Stack>
+    </Page>
+  )
+}
+
 function StepStatus({ row, step }: { readonly row: FlowRow; readonly step: Step }) {
   const entries = activeEntries(row)
   const mark = entries.find((entry) => entry.step === step)
@@ -275,13 +357,12 @@ function subscribeClock(refresh: () => void) {
   }
 }
 
-function Walkthrough({ rows, update }: RosterProps) {
-  const [step, setStep] = useState<Step>("Arrival")
+function Walkthrough({ rows, staff, update }: RosterProps) {
+  const areas = areasFor(staff)
+  const [step, setStep] = useState<Step>(areas[0] ?? "Arrival")
   const [query, setQuery] = useState("")
-  const [recorders, setRecorders] = useState<Partial<Record<Step, string>>>({})
   const [message, setMessage] = useState<{ step?: Step | undefined; text: string }>({ text: "" })
   const checkpoint = checkpoints[step]
-  const staff = recorders[step] ?? checkpoint.staff[0]
   const visible = rows.filter(({ person }) =>
     `${person.name} ${person.code} ${person.destinationName}`.toLowerCase().includes(query.toLowerCase().trim())
   )
@@ -304,7 +385,7 @@ function Walkthrough({ rows, update }: RosterProps) {
   return (
     <>
       <nav aria-label="Attendance steps" className="mini-nav flow-nav">
-        {steps.map((item) => (
+        {areas.map((item) => (
           <Button
             aria-pressed={item === step}
             data-step={item}
@@ -321,17 +402,7 @@ function Walkthrough({ rows, update }: RosterProps) {
       </nav>
       <section className="mini-review" id="flow-step" tabIndex={-1}>
         <div className="mini-head">
-          <div className="flow-recorder">
-            <strong>Recording as</strong>
-            <Filter
-              label="Recording as"
-              options={checkpoint.staff}
-              select={(name) => {
-                setRecorders({ ...recorders, [step]: name })
-              }}
-              value={staff}
-            />
-          </div>
+          <Heading level={2}>{step} attendance</Heading>
           <strong>
             {onSite.length} on site · {latest.filter((item) => item === "Departure").length} checked out
           </strong>
@@ -344,7 +415,7 @@ function Walkthrough({ rows, update }: RosterProps) {
       <ul aria-label="Participant roster" className="mini-roster">
         {visible.map((row) => (
           <li key={row.person.code}>
-            <FlowPerson record={record} row={row} step={step} />
+            <FlowPerson record={record} row={row} staff={staff} step={step} />
           </li>
         ))}
       </ul>
