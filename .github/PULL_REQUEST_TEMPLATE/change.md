@@ -35,6 +35,7 @@ above the floor. An R3 line names the irreversible change. -->
 <!-- Fixed format, line for line: .agents/skills/orchestrate/pull-request.md, "Evidence section". The lead fills it from the final round. -->
 
 Risk: floors R? B? D?, required: <reviewers>
+Specialists: <each profile `builders` and `reviewers` entry that applied, the path or `when` reason it matched, and who built the part; or none applied>
 Checks: final `pnpm check:task` pass green on <short SHA>
 Procedure: <verifier, UX reviewer or checker> <result>, or none
 Reviews: <reviewers run>; <n> rounds
