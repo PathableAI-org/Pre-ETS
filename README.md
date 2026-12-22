@@ -155,7 +155,7 @@ use a fresh shell for normal development.
 
 ### CVR on-site attendance walkthrough
 
-Use `git switch feat/cvr-attendance-flow` in place of the branch switch in the
+Use `git switch feat/cvr-staff-sign-in` in place of the branch switch in the
 [spreadsheet setup](#cvr-spreadsheet-demo). Follow the same install, build and
 local server commands. Open either link on that computer:
 
@@ -166,20 +166,22 @@ local server commands. Open either link on that computer:
   choose a fictional names-only file. Check the columns and schedule, then select
   **Start new demo day**. Everyone starts with no attendance recorded.
 
-1. **Arrival:** Renee checks Riley in at the front desk.
-2. **Group:** Select the **Group** tab. Alex, the counselor, marks Riley present
-   at the Peer Support counseling session.
-3. **Work:** Jordan, the job coach, verifies attendance when Riley starts work.
-   After arrival, Group and Work can be recorded independently, in either order.
-4. **Departure:** Renee checks Riley out when they leave the property. Select
-   Riley’s name to review the staff and times or undo the latest entry.
+Both links open **Staff sign-in**. Choose a fictional profile, then use **Sign out**
+to hand the same day to the next staff member in this tab. No password is needed.
 
-Choose **Recording as** in each area to switch fictional staff. Expand a name to
-see who recorded each entry or correction. New entries use the current date and
-time in Eastern time (ET). Prefilled examples are labeled **Sample**.
-Use fictional data only. Staff selections are for demonstration, not verified logins.
-Files are read locally; attendance stays in tab memory. Canceling an import keeps
-your place. Reset or reload restores the starting state for that link.
+1. **Arrival:** Choose Renee or Sam at the front desk. Check Riley in.
+2. **Group:** Sign out and choose Alex or Dana, a counselor. Mark Riley present
+   at the Peer Support counseling session.
+3. **Work:** Switch to Jordan or Casey, a job coach. Select **Mark at work**.
+   After arrival, Group and Work can be recorded independently, in either order.
+4. **Departure:** Switch back to the front desk and select **Departure** to check Riley out.
+
+Expand a participant’s name to review who recorded each entry or correction.
+Undo is available in the area of the latest active entry. New entries use the
+current Eastern date and time (ET). Prefilled examples are labeled **Sample**.
+Use fictional data only. Profiles simulate roles without verifying identity.
+Files are read locally. Signing out keeps the roster and history in tab memory.
+Reset restores the starting roster. Reload also signs out.
 
 ### Local external services
 
