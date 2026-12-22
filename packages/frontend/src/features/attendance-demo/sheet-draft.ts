@@ -20,12 +20,15 @@ const aliases: Record<MatchField, readonly string[]> = {
 }
 
 export const matchFields: readonly MatchField[] = ["Name", "Last name", ...headers.filter((key) => key !== "Name")]
+export const onsiteFields = ["Name", "Participant ID", "Destination", "Start time"] as const
+export const onsiteMatches = ["Name", "Last name", "Participant ID", "Destination", "Start time"] as const
 
-export function guessColumns(titles: readonly string[]): Mapping {
+export function guessColumns(titles: readonly string[], onsite = false): Mapping {
   const result: Mapping = {}
   const names = titles.map(normalize)
-  for (const key of matchFields) {
+  for (const key of onsite ? onsiteMatches : matchFields) {
     const candidates = [key, ...aliases[key]].map(normalize)
+    if (onsite && key === "Destination") candidates.push("counselinggroup", "group", "session", "class")
     const matches = names.flatMap((name, index) => candidates.includes(name) ? [index] : [])
     if (matches.length === 1) result[key] = matches[0]
   }
@@ -33,7 +36,7 @@ export function guessColumns(titles: readonly string[]): Mapping {
   return result
 }
 
-export function makeDraft(data: readonly Row[], mapping: Mapping, offset: number): DraftRow[] {
+export function makeDraft(data: readonly Row[], mapping: Mapping, offset: number, onsite = false): DraftRow[] {
   return data.slice(offset).flatMap((cells, index) => {
     if (!cells.some((cell) => String(cell ?? "").trim())) return []
     const row = index + offset + 1
@@ -47,8 +50,8 @@ export function makeDraft(data: readonly Row[], mapping: Mapping, offset: number
       "Pickup time": value("Pickup time"),
       Route: value("Route"),
       "Start time": value("Start time"),
-      Travel: value("Travel"),
-      Type: value("Type")
+      Travel: onsite ? "Independent" : value("Travel"),
+      Type: onsite ? "Class" : value("Type")
     }
     return [{ row, suggested: code ? [] : ["Participant ID" as const], values }]
   })
@@ -61,6 +64,20 @@ export function missingSchedule({ values }: DraftRow): boolean {
 }
 
 export function suggestAssignments(entry: DraftRow, index: number): DraftRow {
+  return proposeSchedule(entry, index, "Office Skills")
+}
+
+export function suggestCounseling(entry: DraftRow, index: number): DraftRow {
+  return proposeSchedule(entry, index, "Peer Support")
+}
+
+function displayTime(cell: CellValue | null | undefined, value: string): string {
+  if (cell instanceof Date) return timeLabel(cell.getUTCHours() * 60 + cell.getUTCMinutes())
+  const minute = typeof cell === "number" ? Math.round(cell * 1440) : clockText(value)
+  return validMinute(minute) ? timeLabel(minute) : value
+}
+
+function proposeSchedule(entry: DraftRow, index: number, group: string): DraftRow {
   const values = { ...entry.values }
   const suggested = [...entry.suggested]
   const fill = (key: Column, value: string) => {
@@ -70,19 +87,13 @@ export function suggestAssignments(entry: DraftRow, index: number): DraftRow {
   }
   fill("Travel", travelSuggestion(values, index))
   fill("Type", index % 2 === 0 ? "Class" : "Work")
-  fill("Destination", values.Type.toLowerCase() === "class" ? "Office Skills" : "Harbor Cafe")
+  fill("Destination", values.Type.toLowerCase() === "class" ? group : "Harbor Cafe")
   fill("Start time", suggestedStart(values))
   if (values.Travel.toLowerCase() === "ride") {
     fill("Route", "Blue Line")
     fill("Pickup time", suggestedPickup(values))
   }
   return { ...entry, suggested, values }
-}
-
-function displayTime(cell: CellValue | null | undefined, value: string): string {
-  if (cell instanceof Date) return timeLabel(cell.getUTCHours() * 60 + cell.getUTCMinutes())
-  const minute = typeof cell === "number" ? Math.round(cell * 1440) : clockText(value)
-  return validMinute(minute) ? timeLabel(minute) : value
 }
 
 function validMinute(minute: number): boolean {

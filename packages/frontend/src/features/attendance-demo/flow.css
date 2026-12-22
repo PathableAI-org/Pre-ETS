@@ -1,0 +1,50 @@
+.cvr-flow .flow-clock { min-height: 1.4em; font-variant-numeric: tabular-nums; }
+.cvr-flow .flow-recorder { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; min-width: 0; }
+.cvr-flow .flow-recorder select { margin: 0; min-width: 0; }
+.cvr-flow .flow-source {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .75rem;
+  border-block: 1px solid var(--rule);
+  padding-block: .875rem;
+}
+.cvr-flow .flow-source p { margin-block: .6rem; max-width: 52ch; }
+.cvr-flow .flow-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .375rem; }
+.cvr-flow [data-step="Arrival"] { --step-color: var(--ink); }
+.cvr-flow [data-step="Group"] { --step-color: #16624b; }
+.cvr-flow [data-step="Work"] { --step-color: #524687; }
+.cvr-flow [data-step="Departure"] { --step-color: #894112; }
+.cvr-flow .flow-nav [data-step],
+.cvr-flow [data-step] .attendance-demo-status,
+.cvr-flow .mini-feedback[data-step],
+.cvr-flow .mini-next small[data-step] {
+  color: var(--step-color);
+  background: color-mix(in srgb, var(--step-color) 12%, white);
+}
+.cvr-flow .flow-nav [aria-pressed="false"]:hover {
+  background: color-mix(in srgb, var(--step-color) 18%, white);
+}
+.cvr-flow .flow-nav [aria-pressed="true"], .cvr-flow .mini-next button[data-step] {
+  color: white;
+  background: var(--step-color);
+}
+.cvr-flow .flow-nav [aria-pressed="true"] {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+.cvr-flow .mini-next { text-align: center; }
+.cvr-flow .mini-next button[data-step]:hover { filter: brightness(.85); }
+.cvr-flow .mini-next small[data-step] { border-radius: .55rem; padding: .5rem .125rem; font-weight: 600; }
+.cvr-flow .mini-timeline [data-step] { color: var(--step-color); }
+.cvr-flow .mini-history .attendance-demo-status { display: inline-block; margin-top: .25rem; }
+.cvr-flow .mini-history summary > span:first-of-type { flex: 1 1 0; min-width: 0; }
+.cvr-flow .mini-history .mini-review { padding: .625rem; }
+@media (max-width: 32rem) {
+  .cvr-flow .flow-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cvr-flow .mini-history summary { padding-right: 1rem; gap: .4rem; }
+  .cvr-flow .mini-history .attendance-demo-portrait { display: none; }
+  .cvr-flow .mini-history .mini-review button { width: 100%; padding-inline: .25rem; }
+}

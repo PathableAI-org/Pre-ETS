@@ -1,14 +1,17 @@
 import type { Sheet } from "read-excel-file/browser"
 
-import { template } from "./sheet-roster.ts"
+import { onsiteTemplate, template } from "./sheet-roster.ts"
 
 export type Format = "csv" | "xlsx"
 
-export async function downloadTemplate(format: Format): Promise<void> {
-  const file = format === "xlsx" ? await workbook() : csvTemplate()
+type Table = readonly (readonly string[])[]
+
+export async function downloadTemplate(format: Format, onsite = false): Promise<void> {
+  const data = onsite ? onsiteTemplate : template
+  const file = format === "xlsx" ? await workbook(data) : csvTemplate(data)
   const link = document.createElement("a")
   link.href = URL.createObjectURL(file)
-  link.download = `CVR-fictional-roster.${format}`
+  link.download = `CVR-${onsite ? "onsite" : "fictional"}-roster.${format}`
   link.click()
   window.setTimeout(() => {
     URL.revokeObjectURL(link.href)
@@ -24,8 +27,8 @@ export async function readRoster(file: File): Promise<Sheet[]> {
   throw new Error("Choose an Excel .xlsx or UTF-8 .csv file.")
 }
 
-function csvTemplate(): Blob {
-  const lines = template.map((row) => row.map((value) => `"${value.replaceAll("\"", "\"\"")}"`).join(","))
+function csvTemplate(data: Table): Blob {
+  const lines = data.map((row) => row.map((value) => `"${value.replaceAll("\"", "\"\"")}"`).join(","))
   return new Blob(["\uFEFF", lines.join("\r\n"), "\r\n"], { type: "text/csv;charset=utf-8" })
 }
 
@@ -58,11 +61,12 @@ async function readExcel(file: File): Promise<Sheet[]> {
   throw new Error("No worksheets found. Choose another workbook.")
 }
 
-async function workbook(): Promise<Blob> {
+async function workbook(data: Table): Promise<Blob> {
   const { default: write } = await import("write-excel-file/browser")
-  const rows = template.map((row, index) =>
+  const rows = data.map((row, index) =>
     row.map((value) => index === 0 ? { fontWeight: "bold" as const, value } : value)
   )
-  return write(rows, { columns: [18, 24, 19, 20, 17, 14, 26, 17, 14].map((width) => ({ width })), sheet: "Attendance" })
+  const widths = [18, 24, 19, 20, 17, 14, 26, 17, 14].slice(0, data[0]?.length)
+  return write(rows, { columns: widths.map((width) => ({ width })), sheet: "Attendance" })
     .toBlob()
 }

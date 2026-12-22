@@ -13,9 +13,61 @@ import { downloadTemplate, type Format, readRoster } from "./sheet-files.ts"
 import { SheetMapping } from "./sheet-mapping.tsx"
 import "./spreadsheet.css"
 
-interface ImportProps {
+export interface ImportProps {
   readonly cancel: () => void
+  readonly onsite?: boolean | undefined
   readonly start: StartDay
+}
+
+export function ImportPanel({ cancel, onsite = false, start }: ImportProps) {
+  const [busy, setBusy] = useState(false)
+  const [sheets, setSheets] = useState<Sheet[]>([])
+  const [error, setError] = useState("")
+  async function choose(file: File) {
+    setSheets([])
+    setError("")
+    setBusy(true)
+    try {
+      setSheets(await readRoster(file))
+    } catch (problem) {
+      setError(problem instanceof Error ? problem.message : "Choose another Excel or CSV file.")
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <Page className="cvr-mini sheet-import">
+      <header className="mini-head" ref={focusSection} tabIndex={-1}>
+        <Heading level={1}>Import roster</Heading>
+        <Button onClick={cancel} type="button" variant="low-emphasis">Cancel import</Button>
+      </header>
+      <Text>
+        Start with just names, or include a schedule. Use fictional data only. This file is read in your browser.
+      </Text>
+      <FormGroup>
+        <Label htmlFor="sheet-file">Choose a spreadsheet</Label>
+        <small id="sheet-help">Excel (.xlsx) or UTF-8 CSV · Up to 1 MB and 200 people</small>
+        <Input
+          accept=".xlsx,.csv"
+          aria-describedby="sheet-help sheet-error"
+          aria-invalid={Boolean(error)}
+          disabled={busy}
+          id="sheet-file"
+          onChange={(event) => {
+            const file = event.currentTarget.files?.[0]
+            if (file) void choose(file)
+          }}
+          type="file"
+        />
+        <div id="sheet-error" role="alert">{error}</div>
+      </FormGroup>
+      <div role="status">{busy ? "Reading file…" : fileStatus(sheets)}</div>
+      {sheets.length > 0
+        ? <SheetMapping onsite={onsite} sheets={sheets} start={start} />
+        : <Templates onsite={onsite} />}
+      <Button onClick={cancel} type="button" variant="low-emphasis">Cancel and keep current day</Button>
+    </Page>
+  )
 }
 
 export function SpreadsheetAttendance() {
@@ -86,55 +138,6 @@ function focusSection(element: HTMLElement | null): void {
   element?.focus()
 }
 
-function ImportPanel({ cancel, start }: ImportProps) {
-  const [busy, setBusy] = useState(false)
-  const [sheets, setSheets] = useState<Sheet[]>([])
-  const [error, setError] = useState("")
-  async function choose(file: File) {
-    setSheets([])
-    setError("")
-    setBusy(true)
-    try {
-      setSheets(await readRoster(file))
-    } catch (problem) {
-      setError(problem instanceof Error ? problem.message : "Choose another Excel or CSV file.")
-    } finally {
-      setBusy(false)
-    }
-  }
-  return (
-    <Page className="cvr-mini sheet-import">
-      <header className="mini-head" ref={focusSection} tabIndex={-1}>
-        <Heading level={1}>Import roster</Heading>
-        <Button onClick={cancel} type="button" variant="low-emphasis">Cancel import</Button>
-      </header>
-      <Text>
-        Start with just names, or include a schedule. Use fictional data only. This file is read in your browser.
-      </Text>
-      <FormGroup>
-        <Label htmlFor="sheet-file">Choose a spreadsheet</Label>
-        <small id="sheet-help">Excel (.xlsx) or UTF-8 CSV · Up to 1 MB and 200 people</small>
-        <Input
-          accept=".xlsx,.csv"
-          aria-describedby="sheet-help sheet-error"
-          aria-invalid={Boolean(error)}
-          disabled={busy}
-          id="sheet-file"
-          onChange={(event) => {
-            const file = event.currentTarget.files?.[0]
-            if (file) void choose(file)
-          }}
-          type="file"
-        />
-        <div id="sheet-error" role="alert">{error}</div>
-      </FormGroup>
-      <div role="status">{busy ? "Reading file…" : fileStatus(sheets)}</div>
-      {sheets.length > 0 ? <SheetMapping sheets={sheets} start={start} /> : <Templates />}
-      <Button onClick={cancel} type="button" variant="low-emphasis">Cancel and keep current day</Button>
-    </Page>
-  )
-}
-
 function RestoreSample({ restore }: { readonly restore: () => void }) {
   const [confirm, setConfirm] = useState(false)
   if (!confirm) {
@@ -188,11 +191,11 @@ function RosterBar(
   )
 }
 
-function Templates() {
+function Templates({ onsite }: { readonly onsite: boolean }) {
   const [notice, setNotice] = useState("")
   function download(format: Format) {
     setNotice("Preparing template…")
-    void downloadTemplate(format).then(() => {
+    void downloadTemplate(format, onsite).then(() => {
       setNotice("Download started. Choose the downloaded file above to preview its six participants.")
     }).catch(() => {
       setNotice("Template download failed. Try again or choose the other format.")
@@ -203,8 +206,9 @@ function Templates() {
       <Stack gap="sm">
         <Heading level={2}>Need an example?</Heading>
         <Text>
-          These templates include six fictional participants with routes, destinations and start times. You can also use
-          your own column names.
+          These templates include six fictional participants with{" "}
+          {onsite ? "counseling groups" : "routes, destinations"}{" "}
+          and start times. You can also use your own column names.
         </Text>
         <div className="mini-actions">
           <Button
