@@ -36,6 +36,7 @@ branch: <checked-out branch>
 task: <bounded behavior to implement>
 files: <files to change or add>
 constraints: <owning docs, public contracts and explicit exclusions>
+skills: <the skills of every profile `builders` entry that applies to the work in this brief; or none>
 build: <build command to run before replying, or none>
 context: <path to the digest for this task>
 quick checks: <fast, targeted commands the implementer may run before replying, or none>

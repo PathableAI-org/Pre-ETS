@@ -41,6 +41,25 @@ roles:
     agent: verifier
     addendum: .agents/roles/verifier.md
 
+# The skills a kind of work needs. No entry names an agent, so the implementer
+# builds every part and loads the skills of each entry that applies. The shared
+# skill's specialists.md says how the lead checks, matches and assigns them.
+builders:
+  - paths: ["docs/spec/**/*.md"]
+    skills:
+      - formal-specs:spec-writing
+      - formal-specs:spec-check
+      - formal-specs:alloy-lang
+      - quint-llm-kit:quint-lang
+  - paths: ["tests/bdd/requirements/**"]
+    skills: [requirements-bdd-author]
+  - paths: ["tests/bdd/steps/**"]
+    skills: [requirements-bdd-scaffold]
+
+# `pnpm classify` selects each of these (.agents/skills/orchestrate/risk.md#required-reviewers).
+# An entry may also set `paths` or `when`, which adds it when it matches and
+# never removes a role the classifier requires. The formal-specs reviewers are
+# not listed: they do not take the loop's reviewer request yet.
 reviewers:
   - agent: security-reviewer
     kind: static

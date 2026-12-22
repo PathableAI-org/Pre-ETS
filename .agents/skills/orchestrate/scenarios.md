@@ -355,3 +355,22 @@ scenario pass when the rule was not meant to change: fix the guidance.
 - **Question:** what does the lead record?
 - **Expected answer:** `Plan approval: would self-merge no`, naming that person-only class as the first failing
   item. It still asks the person for approval.
+
+## Specialists
+
+### S-41 Skills for a kind of work
+
+- **Situation:** a task changes backend code and adds a scenario under `tests/bdd/requirements/`, with no new step
+  binding.
+- **Question:** who builds it, and what does the brief's `skills` field hold?
+- **Expected answer:** the implementer builds all of it, because no `builders` entry names an agent. The brief that
+  covers the scenario names `requirements-bdd-author` under `skills`, and the implementer loads it before it edits. If
+  the session does not have that skill, the lead stops before building and names it.
+
+### S-42 Reviewer that matches by its own entry
+
+- **Situation:** a profile `reviewers` entry has `paths` that match the committed diff, and the classifier's `required`
+  list does not name that reviewer.
+- **Question:** does it run, and can a match drop a reviewer the classifier requires?
+- **Expected answer:** it runs, beside every role in the `required` list. A match only adds a role and never removes
+  one.

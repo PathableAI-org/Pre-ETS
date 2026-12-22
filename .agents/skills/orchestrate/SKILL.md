@@ -99,8 +99,8 @@ it under:
   delivery-scope or requirement discovery (`profile`), even when it also leaves a criterion unable to hold.
 - A check that still fails after the implementer worked on it at the ceiling of
   [the ladder](models-and-effort.md#the-ladder) and you took it back (`ladder`). Send your check report and what you tried.
-- A subagent that failed or hit a usage limit twice running, or replied twice running without its `core:` line
-  (`subagent`).
+- A subagent that failed or hit a usage limit twice running, or replied twice running without its `core:` line, or a
+  `builders` or `reviewers` entry that is malformed or names an agent or skill this session does not have (`subagent`).
 - A forbidden-data finding (`profile`).
 
 A correction, a delivery-scope or requirement discovery and a forbidden-data finding have no category in the shared
@@ -162,12 +162,15 @@ moves it on its own.
    the person the predicted roles it lists and that the diff may add more at the first review round; the diff-based
    run each round stays the authority. When `expected-paths` is `none`, run the classifier as Round step 2 does, with
    `--head` at the branch's head, instead.
+6. Check and match the profile's `builders` entries, and any `reviewers` entry with `paths` or `when`, and assign the
+   parts, as the shared skill's `specialists.md` says. Tell the person which entries apply.
 
 ## Round
 
 1. **Build.** Implement only the task. [What you keep](build.md#what-you-keep) says what you write yourself:
-   - Keep the [digest](build.md#digest). Start the `implementer` with the [brief](build.md#implementer-brief). When it
-     replies, run the [check step](build.md#check-step) yourself. Name each check pass in the round summary, and the
+   - Keep the [digest](build.md#digest). Start the `implementer` with the [brief](build.md#implementer-brief), or each
+     part's builder in turn when a `builders` entry names an agent, as the shared skill's `specialists.md` says. When the
+     last one replies, run the [check step](build.md#check-step) yourself. Name each check pass in the round summary, and the
      tokens each reviewer, verifier or checker completion in the round reported, in one short clause.
    - If anything fails, see [When a check fails](check-fails.md).
    - Read and own the diff. Commit locally only when your check report shows every check passed, apart from checks
@@ -175,9 +178,10 @@ moves it on its own.
      and nothing changed by checks on the tree you commit, and commit all of it: send a change you do not accept back to the implementer
      as a failure.
 2. **Review round.** Run `pnpm classify --base <base SHA> --head <local head SHA> --task <task file>`, adding `--raise <value>,...` for each
-   value you raised above its floor, and paste its output in the round summary. Start exactly the roles in its
-   `required` list in the first round, and the roles step 3 names in a later round, each in a fresh context with only
-   its [request fields](review.md#requests):
+   value you raised above its floor, and paste its output in the round summary. In the first round, start exactly the
+   roles in its `required` list plus each profile `reviewers` entry whose `paths` or `when` matches the committed diff,
+   as the shared skill's `specialists.md` says; a match never removes a role. In a later round, start the roles step 3
+   names. Start each in a fresh context with only its [request fields](review.md#requests):
    - the code, scope, security and architecture reviewers among them, in parallel;
    - the `verifier`, the `ux-reviewer` and a procedure's checker, when required, not alongside them: start them in the
      first round, whichever it is, in which every code, security and architecture reviewer that the latest classifier
@@ -201,7 +205,8 @@ moves it on its own.
      security or architecture finding open. The verifier and the UX reviewer re-establish only what the change since
      they last observed could affect; a procedure checker runs the whole procedure again.
    - Rerun the classifier on the new head as step 2 does, and paste it in the round summary for the Evidence section.
-     When its `required` list gains a role, run that role on the whole diff.
+     Match the profile's `reviewers` entries again too. When the `required` list or the matches gain a role, run that
+     role on the whole diff.
 
    Repeat steps 2 and 3 until [the loop is clean](review.md#clean-loop). At a stop point, send the person the open
    findings, your options and your recommendation.
