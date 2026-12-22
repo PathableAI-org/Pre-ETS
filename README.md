@@ -366,7 +366,10 @@ overrides in the gitignored `.claude/settings.local.json`.
 
 The settings pin that marketplace's `ref` to the full 40-character SHA of one agent-plugins release commit, so every
 session resolves the same plugin versions: currently `35937e5e1e40a5ebb839807c5672ee5277dca203`, which carries
-`formal-specs` 0.17.0 and `pathable-engineering` 1.3.0. To bump the plugins:
+`formal-specs` 0.17.0 and `pathable-engineering` 1.3.0. A cloud session starts from a cached environment that a new
+commit does not rebuild, so a SessionStart hook, `scripts/claude/plugin-pin-hook.ts`, compares the installed plugins
+with the pin, reinstalls them at the pinned commit when they differ, and warns when that fails. It does nothing outside
+a cloud session. To bump the plugins:
 
 1. Change the `ref` of the `pathable` marketplace in [`.claude/settings.json`](.claude/settings.json) to the full SHA
    of the new release commit, and the SHA and versions in this paragraph.
