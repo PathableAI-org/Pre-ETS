@@ -9,13 +9,19 @@ serves:
 
 ## Description
 
-A team shipping a change starts the new deployment while the earlier one still runs. Starting checks two things: system
-configuration, and the startup health checks. A startup health check asks whether one external service the deployment
-is configured to use, such as its session store or its collector, answers when the deployment starts. A service that
-refuses the deployment's credentials has not answered. Starting never checks tenant files, so a missing or broken
-tenant file never prevents a deployment from starting. A deployment whose system configuration fails to parse, or that
-fails a startup health check, never takes traffic, and the deployment it would replace keeps serving. Two deployments
-running side by side never share cached tenant configuration.
+A team shipping a change starts the new deployment while the earlier one still runs. Each container of the deployment
+checks two things at each of its own starts, including the start of a container added or restarted later: system
+configuration, and the startup health checks. The startup health checks are, with telemetry on, that telemetry has
+started and its collector answers, and that every other external service the deployment is configured to use, such as
+its session store, answers. With telemetry off, neither telemetry nor a collector is checked. A service that gives no
+answer before its check ends, refuses the deployment's credentials or gives an answer that cannot be read has not
+answered.
+
+Starting never checks tenant files, so a missing or broken tenant file never prevents a container from starting. A
+container whose system configuration fails to parse, or that fails a startup health check, takes no traffic from that
+start and does not stop the deployment's other containers from starting or serving. A deployment starts when at least
+one of its containers does. A deployment that does not start never takes traffic, and the deployment it would replace
+keeps serving. Two deployments running side by side never share cached tenant configuration.
 
 ## Rationale
 
@@ -40,30 +46,40 @@ adds that a failed start leaves the earlier deployment serving.
   PREETS-TENANT-004, give each deployment its own configuration cache.
 - Decision: Maintainer direction on 2026-12-11 moved these obligations here from PREETS-TENANT-004, unchanged in
   meaning, because only the team shipping a change notices them.
-- Decision: Maintainer decision on 2026-12-11 adds that the deployment a failed one would replace keeps serving. Before
-  it, only the design narrative of the [request pipeline](../../spec/request/pipeline.md) stated this; no requirement
-  did.
-- Decision: Maintainer decisions on 2026-12-22. Starting checks system configuration and the startup health checks, one
-  for every external service the deployment is configured to use, and still never tenant files. A deployment that fails
-  a startup health check never takes traffic, and the deployment it would replace keeps serving. This replaces the
-  2026-12-07 decision that startup validates system configuration only; what that decision says of tenant files stands.
+- Decision: Maintainer decision on 2026-12-11 adds that the deployment a failed one would replace keeps serving.
+- Decision: Maintainer decisions on 2026-12-22. Starting checks system configuration and the startup health checks,
+  which cover telemetry and every external service the deployment is configured to use, and still never tenant files.
+  Each container runs them at each of its own starts, and one that fails does not stop the others. A deployment that
+  does not start never takes traffic, and the deployment it would replace keeps serving. The maintainer decided that
+  this last promise holds only when none of the new deployment's containers starts, and left a deployment that starts
+  only some of its containers as an open question. This replaces the 2026-12-07 decision that startup validates system
+  configuration only; what that decision says of tenant files stands.
 
 ## Acceptance criteria
 
-1. A deployment whose system configuration is valid and whose startup health checks all pass starts whatever its tenant
+1. A container whose system configuration is valid and whose startup health checks all pass starts whatever the tenant
    files hold, including when a selected tenant file is missing, unreadable or malformed.
-2. A deployment that does not start, because its system configuration fails to parse or because it fails a startup
-   health check, never takes traffic, and the deployment it would replace keeps serving.
+2. A deployment none of whose containers starts, because system configuration fails to parse or because each container
+   fails a startup health check, never takes traffic, and the deployment it would replace keeps serving.
 3. Two deployments running side by side, such as an earlier and a later one, never use configuration the other cached.
+4. A container that fails a startup health check, at its first start or a later one, takes no traffic from that start
+   and does not stop the deployment's other containers from starting or serving.
 
 ## Verification Plan
 
-Startup check in the local verification mode must show that a deployment with missing, unreadable or malformed tenant
-files still starts when its system configuration is valid and its startup health checks pass, and that each of the
-following prevents startup: invalid system configuration, a session store that cannot be reached, and, with telemetry
-on, a collector that cannot be reached from the start. A deployed-environment check must show that a deployment that
-fails to start, once for invalid system configuration and once for a failed startup health check, leaves the earlier
+Startup check in the local verification mode must show that a container with missing, unreadable or malformed tenant
+files still starts when its system configuration is valid and its startup health checks pass; that each of the following
+prevents a container from starting: invalid system configuration, a session store that cannot be reached, and, with
+telemetry on, a collector that cannot be reached from the start; and that a second container of the same deployment
+keeps serving while one fails its start. A deployed-environment check must show that a deployment that fails to start,
+once for invalid system configuration and once for a failed startup health check in every container, leaves the earlier
 deployment serving, and that two deployments running side by side with different configuration for one alias each serve
 their own. The deployed check covers the aliases and the deployment environment it exercises; a local startup check
-does not show how a deployed environment replaces one deployment with another. A service that answers but refuses the
-deployment's credentials is not staged.
+does not show how a deployed environment replaces one deployment with another. Telemetry that fails to start for a
+cause other than its collector, and a service that refuses the deployment's credentials or gives an answer that cannot
+be read, are not staged.
+
+## Open questions
+
+- Whether the earlier deployment keeps serving when only some of the new deployment's containers start. It is left
+  open until a deployment platform is chosen.
