@@ -66,9 +66,16 @@ void describe("plugin pin hook", () => {
     assert.deepEqual(pinsOf({}), [])
   })
 
-  void it("reads the repository's own pin", () => {
+  void it("is registered in the repository's settings, which pin the shared marketplace", () => {
     const text = readFileSync(new URL("../../.claude/settings.json", import.meta.url), "utf8")
-    assert.deepEqual(pinsOf(JSON.parse(text) as Settings).map(({ marketplace }) => marketplace), ["pathable"])
+    const settings = JSON.parse(text) as Settings & {
+      readonly hooks: {
+        readonly SessionStart: readonly { readonly hooks: readonly { readonly command: string }[] }[]
+      }
+    }
+    const commands = settings.hooks.SessionStart.flatMap(({ hooks }) => hooks.map(({ command }) => command))
+    assert.ok(commands.includes("node \"$CLAUDE_PROJECT_DIR/scripts/claude/plugin-pin-hook.ts\""))
+    assert.deepEqual(pinsOf(settings).map(({ marketplace }) => marketplace), ["pathable"])
   })
 
   void it("changes nothing when the installed plugins match the pin", () => {
