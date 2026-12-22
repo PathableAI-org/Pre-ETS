@@ -4,11 +4,11 @@ title: Telemetry settings
 
 # Telemetry's settings
 
-Telemetry's contribution to the [system configuration](system_configuration.md): the collector endpoint and the
-collector headers. Every feature emits telemetry, so telemetry, not any one feature, is these settings' setting owner,
-and its contribution is a shared model. Valid system configuration gives them to the Start telemetry stage of the
-[startup pipeline](pipeline.md). Each
-claim's sentence is in the [claim map](README.md#claim-map).
+Telemetry's contribution to the [system configuration](system_configuration.md): the telemetry switch, the collector
+endpoint and the collector headers. Every feature emits telemetry, so telemetry, not any one feature, is these settings'
+setting owner, and its contribution is a shared model. Valid system configuration gives them to the Start telemetry
+stage of the [startup pipeline](pipeline.md). Telemetry also contributes the collector to the
+[startup health checks](health_checks.md). Each claim's sentence is in the [claim map](README.md#telemetry-claims).
 
 ## The stage that uses them
 
@@ -16,118 +16,223 @@ claim's sentence is in the [claim map](README.md#claim-map).
 `stageUses` and checks the settings it names against every contribution's rules; which stage they reach is
 [reviewed](#limits).
 
-| Stage           | Settings                                       |
-| --------------- | ---------------------------------------------- |
-| Start telemetry | Collector endpoint, collector headers when set |
+| Stage           | Settings                                                                                |
+| --------------- | --------------------------------------------------------------------------------------- |
+| Start telemetry | Telemetry switch; with telemetry on, collector endpoint, and collector headers when set |
 
-- Start telemetry requires the collector endpoint in every system configuration, because there is nowhere to send
-  telemetry without one. It uses the collector headers when they are set.
+- Start telemetry reads the telemetry switch in every system configuration. With telemetry on it requires the collector
+  endpoint, because there is nowhere to send telemetry without one, and uses the collector headers when they are set.
+  With telemetry off it uses neither.
 
 ## The settings in the model
 
-Telemetry owns two settings, neither depending on another and neither with a default. The collector endpoint is
-required in every system configuration. The collector headers are optional, and used in every system configuration.
-The model does not tell their values apart. This contribution constrains `required`, `used` and `given` of the system
-configuration for its own settings only.
+Telemetry owns three settings. The telemetry switch is optional and used in every system configuration, and defaults to
+on. The collector endpoint and the collector headers depend on it and have no default: with telemetry on, the endpoint
+is
+required and the headers are optional and used; with telemetry off, or while the switch gives no value, neither is
+required or used. The model tells apart the switch's two values, which decide what is required, and no two values of the
+other settings. This contribution constrains `required`, `used` and `given` of the system configuration for its own
+settings only.
 
 ```alloy
 module startup/telemetry
 open startup/system_configuration
+open startup/health_checks
 
 one sig TelemetryOwner extends Owner {}
 
+abstract sig TelemetrySwitchValue {}
+one sig SwitchedOn, SwitchedOff extends TelemetrySwitchValue {}
 sig CollectorEndpointValue {}
 sig CollectorHeadersValue {}
 
-one sig CollectorEndpoint, CollectorHeaders extends Setting {} {
-  owner = TelemetryOwner and no dependsOn and no default
+one sig TelemetrySwitch extends Setting {} {
+  owner = TelemetryOwner and no dependsOn and default = SwitchedOn
 }
+one sig CollectorEndpoint, CollectorHeaders extends Setting {} {
+  owner = TelemetryOwner and dependsOn = TelemetrySwitch and no default
+}
+
+pred telemetryOn[c: SystemConfiguration] { c.given[TelemetrySwitch] = SwitchedOn }
+pred telemetryOff[c: SystemConfiguration] { c.given[TelemetrySwitch] = SwitchedOff }
 
 -- kept by each setting's value rule: a valid setting holds a value of its type
 fact telemetryValues {
   all c: SystemConfiguration {
+    c.given[TelemetrySwitch] in TelemetrySwitchValue
     c.given[CollectorEndpoint] in CollectorEndpointValue
     c.given[CollectorHeaders] in CollectorHeadersValue
   }
 }
 
--- kept by Start telemetry needing where to send telemetry, and the headers when they are set
+-- kept by Start telemetry reading the switch and, with telemetry on, needing where to send telemetry, and the headers
+-- when they are set
 fact telemetryRequiresAndUses {
   all c: SystemConfiguration {
-    CollectorEndpoint in c.required
-    CollectorHeaders in c.used - c.required
+    TelemetrySwitch in c.used - c.required
+    CollectorEndpoint in c.required iff telemetryOn[c]
+    CollectorEndpoint in c.used iff telemetryOn[c]
+    CollectorHeaders not in c.required
+    CollectorHeaders in c.used iff telemetryOn[c]
   }
 }
+
+-- the collector, as an external service a start checks: it is configured exactly when telemetry is on
+one sig CollectorService extends ExternalService {} { address = CollectorEndpoint }
 ```
 
-SPEC-TELEMETRY-001: no deployment starts with nowhere to send its telemetry. The check holds that an unset endpoint
-makes the configuration invalid, and that valid configuration always gives one. A contribution that made the endpoint
-optional, with or without a default, fails this check. A default on the endpoint while it stays required changes nothing
-here, because the producer names every required setting that is unset whatever its default.
+SPEC-TELEMETRY-005: only an operator who turned telemetry off runs a deployment with nowhere to send its telemetry. The
+check reads the state the operator left the settings in, so it fails for a contribution that made the endpoint optional,
+one that defaulted the switch to off, and one that read an invalid switch as off.
 
 ```alloy
--- SPEC-TELEMETRY-001, SPEC-TELEMETRY-004
-check unsetEndpointNeverValid {
-  all c: SystemConfiguration | c.state[CollectorEndpoint] = SettingUnset implies not valid[c]
-  all c: SystemConfiguration | valid[c] implies some c.given[CollectorEndpoint]
+-- SPEC-TELEMETRY-005
+check unsetEndpointOnlyWhenSwitchedOff {
+  all c: SystemConfiguration | (valid[c] and c.state[CollectorEndpoint] = SettingUnset)
+    implies (c.state[TelemetrySwitch] = SettingValid and telemetryOff[c])
 } for 1
 ```
 
-SPEC-TELEMETRY-004: telemetry sends a collector only what an operator set, so a collector that asks for no headers is
-never sent any, and headers an operator set always reach it. The check holds that valid system configuration gives
-collector headers exactly when they are set; that it always gives the endpoint is held by SPEC-TELEMETRY-001's check
-above, whose second line is this claim's endpoint half. A contribution that gave the headers a default, or dropped
-headers that are set, fails this check. Which stage these settings reach is [reviewed, not checked](#limits).
+SPEC-TELEMETRY-006: telemetry sends a collector only what an operator set, so a collector that asks for no headers is
+never sent any, and headers an operator set always reach it. The check holds that valid system configuration with
+telemetry on always gives the endpoint, and gives collector headers exactly when they are set. A contribution that gave
+the headers a default, or dropped headers that are set, fails this check. Which stage these settings reach is
+[reviewed, not checked](#limits).
 
 ```alloy
--- SPEC-TELEMETRY-004
+-- SPEC-TELEMETRY-006
 check givenOnlyWhatIsSet {
-  all c: SystemConfiguration | valid[c] implies {
-    some c.given[CollectorHeaders] implies c.state[CollectorHeaders] = SettingValid
-    c.state[CollectorHeaders] = SettingValid implies some c.given[CollectorHeaders]
+  all c: SystemConfiguration | (valid[c] and telemetryOn[c]) implies {
+    c.state[CollectorEndpoint] = SettingValid and some c.given[CollectorEndpoint]
+    some c.given[CollectorHeaders] iff c.state[CollectorHeaders] = SettingValid
   }
 } for 1
 ```
 
-Valid system configuration with no headers, which gives the headers as absent, and with headers, show the facts are
-satisfiable and each outcome is reachable, so neither check passes only because no system configuration is valid. Unset
-collector endpoint meets SPEC-TELEMETRY-001's assumption, so that check does not pass only because no system
-configuration leaves it unset.
+SPEC-TELEMETRY-007: with telemetry off, whatever the collector's settings hold is ignored, so an operator turns
+telemetry
+off by changing one setting and leaves the others as they are. A contribution that still judged a malformed endpoint, or
+still gave the headers, fails this check.
 
 ```alloy
--- SPEC-TELEMETRY-001
-run unsetEndpointReachable {
-  some c: SystemConfiguration | c.state[CollectorEndpoint] = SettingUnset
+-- SPEC-TELEMETRY-007
+check switchedOffIgnoresTheCollectorSettings {
+  all c: SystemConfiguration | telemetryOff[c] implies {
+    no (CollectorEndpoint + CollectorHeaders) & named[c]
+    no c.given[CollectorEndpoint + CollectorHeaders]
+  }
 } for 1
--- SPEC-TELEMETRY-001, SPEC-TELEMETRY-004
+```
+
+SPEC-TELEMETRY-008: telemetry is never off by accident, because a deployment that runs unobserved looks like one whose
+telemetry is broken. A contribution that defaulted the switch to off, or read an unusable one as off, fails this check.
+
+```alloy
+-- SPEC-TELEMETRY-008
+check neverOffUnlessSwitchedOff {
+  all c: SystemConfiguration | c.state[TelemetrySwitch] != SettingValid implies not telemetryOff[c]
+} for 1
+```
+
+An invalid telemetry switch is the one telemetry setting named, even with the collector endpoint unset or invalid,
+because whether the endpoint is needed is not known until the switch gives a value (SPEC-CONFIG-006).
+
+```alloy
+-- SPEC-CONFIG-006
+check invalidSwitchIsNamedAlone {
+  all c: SystemConfiguration | c.state[TelemetrySwitch] = SettingInvalid implies
+    named[c] & owner.TelemetryOwner = TelemetrySwitch
+} for 1
+```
+
+Valid system configuration with telemetry on, without headers and with them, and with telemetry off while the
+collector's
+settings are unset or invalid, show the facts are satisfiable and each outcome is reachable, so no check passes only
+because no system configuration meets its assumption.
+
+```alloy
+-- SPEC-TELEMETRY-006, SPEC-TELEMETRY-008
 run validWithoutHeaders {
-  some c: SystemConfiguration | valid[c] and c.state[CollectorHeaders] = SettingUnset and no c.given[CollectorHeaders]
+  some c: SystemConfiguration | valid[c] and c.state[TelemetrySwitch] = SettingUnset and telemetryOn[c]
+    and c.state[CollectorHeaders] = SettingUnset and no c.given[CollectorHeaders]
 } for 1
--- SPEC-TELEMETRY-004
+-- SPEC-TELEMETRY-006
 run validWithHeaders {
   some c: SystemConfiguration | valid[c] and some c.given[CollectorHeaders]
+} for 1
+-- SPEC-TELEMETRY-005
+run validWithNoEndpoint {
+  some c: SystemConfiguration | valid[c] and c.state[CollectorEndpoint] = SettingUnset
+} for 1
+-- SPEC-TELEMETRY-007
+run validWithIgnoredCollectorSettings {
+  some c: SystemConfiguration | valid[c] and telemetryOff[c]
+    and c.state[CollectorEndpoint] = SettingInvalid and c.state[CollectorHeaders] = SettingInvalid
+} for 1
+-- SPEC-CONFIG-006
+run invalidSwitchWithNoEndpoint {
+  some c: SystemConfiguration | c.state[TelemetrySwitch] = SettingInvalid and c.state[CollectorEndpoint] = SettingUnset
 } for 1
 ```
 
 ## Scope
 
-Every check and witness here runs for 1: one system configuration, and one value of each value type. Each check reads
-one system configuration at a time and compares it with no other, so a second one adds no case. The model tells no two
-values of a setting apart, and every check asks only whether a value is given, so a second value adds no case either.
-Every check is exhaustive within this scope.
+Every check and witness here runs for 1: one system configuration, both values of the telemetry switch, and one value of
+each other value type. Each check reads one system configuration at a time and compares it with no other, so a second
+one
+adds no case. The model tells no two endpoints or headers apart, and every check asks only whether one is given, so a
+second value adds no case either. Every check is exhaustive within this scope.
+
+## The collector's health check
+
+The rules every check follows are the [startup health checks](health_checks.md)' properties. These are the collector's
+own:
+
+- The harmless request is a real span that records this container's start, sent to the collector endpoint with the
+  collector headers valid system configuration gives. The collector has answered when it accepts that span. A real span,
+  rather than a made-up one, leaves nothing in the telemetry an operator has to tell apart from what the container did.
+- An accepted span shows that the collector takes this container's telemetry. It never shows that anything behind the
+  collector stored the span.
+- With telemetry off, no collector is configured, so none is checked (SPEC-START-003).
+- When a part of telemetry other than its collector cannot start, the process output names that part alone, never what
+  it
+  was given, which may hold the collector headers (PREETS-OPS-010 AC2 and AC4).
+
+SPEC-START-005: each example is a failed start with telemetry on and the collector headers set.
+
+| Collector endpoint                    | What fails          | Output names              | Never carries                                 |
+| ------------------------------------- | ------------------- | ------------------------- | --------------------------------------------- |
+| `https://collector.example.test:4318` | The collector       | Collector, and the reason | `collector.example.test`, `4318`, the headers |
+| `https://collector.example.test`      | A part of telemetry | That part of telemetry    | `collector.example.test`, the headers         |
+
+## Telemetry of a failed start
+
+- When a check after Start telemetry fails, the container sends the spans it holds before it exits, and waits at most
+  the
+  **failed start send limit**, 3 seconds, for the collector to accept them. A trace of the failed start is why telemetry
+  starts first, and the limit keeps a collector lost in between from holding up the exit.
+- Operators would notice whether a failed start has a trace. It is kept free to change, not promised, because they rely
+  on
+  the process output, which works without telemetry (PREETS-OPS-010).
+- What those spans carry is held to PREETS-SECURITY-003, as every signal is.
 
 ## Value rules
 
 ### Properties
 
-SPEC-TELEMETRY-001 follows from the first property, SPEC-TELEMETRY-002 from the second and third, and SPEC-TELEMETRY-003
-from the fourth. SPEC-CONFIG-004 applies them:
+SPEC-TELEMETRY-005 and SPEC-TELEMETRY-008 follow from the first two properties, SPEC-TELEMETRY-009 from the third,
+SPEC-TELEMETRY-002 from the fourth and fifth, and SPEC-TELEMETRY-003 from the sixth. SPEC-CONFIG-004 applies them:
 
-- The collector endpoint is required in every system configuration and has no default. Telemetry is how an operator
-  usually sees a running deployment, so a deployment never starts with nowhere to send it, and a default endpoint would
-  only hide a missing setting. Operators would notice this choice: no deployment can run with telemetry off. It is kept
-  free to change, not promised, because whether a deployment may run unobserved is a decision for an operations
-  expectation, and no operations expectation makes it.
+- The telemetry switch holds one of two values, on and off, and is on unless it is set to off. Any other set value is
+  invalid, an empty one included, so a mistyped switch stops the start rather than leaving the operator to guess which
+  way it was read. Like every setting, it is fixed for the deployment's lifetime.
+- The collector endpoint is required with telemetry on and has no default. Telemetry is how an operator
+  usually sees a running deployment, so a deployment never starts with nowhere to send it unless its operator chose
+  that, and a default endpoint would only hide a missing setting.
+- Telemetry off is meant for local development and test environments, which may have no collector. Nothing stops a
+  deployment that serves real users from running with it off, so the process output of every start with telemetry off
+  says that it is off, and an operator never takes a silent deployment for one whose telemetry is broken
+  (PREETS-OPS-010 AC6).
 - A collector endpoint is an absolute URL that names a host. A value with no host, such as a path alone, or with no
   scheme in front of its host, is invalid. Which schemes are valid is not decided here.
 - A collector endpoint never carries a user name or password: one that does is invalid, as a session store address that
@@ -142,12 +247,13 @@ from the fourth. SPEC-CONFIG-004 applies them:
   refused, since they write the headers. It is kept free to change, not promised, because the literal form of the
   headers is not decided here.
 - The collector headers are a credential setting, so what Validate system configuration names never carries their
-  value (SPEC-CONFIG-010). Neither setting is judged by whether the collector answers or accepts it (SPEC-CONFIG-008).
+  value (SPEC-CONFIG-010). None of telemetry's settings is judged by whether the collector answers or accepts it
+  (SPEC-CONFIG-008).
 
 ### Named examples
 
 SPEC-TELEMETRY-002: telemetry's settings are independent of every other setting owner's, so these examples take a
-configuration that is otherwise valid, with collector headers unset.
+configuration that is otherwise valid, with the telemetry switch and the collector headers unset.
 
 | Collector endpoint                           | Valid? | Why                                               |
 | -------------------------------------------- | ------ | ------------------------------------------------- |
@@ -161,44 +267,64 @@ configuration that is otherwise valid, with collector headers unset.
 | `https://user@collector.example.test`        | No     | Not even a user name alone                        |
 | `not a url`                                  | No     | Not a URL                                         |
 
-SPEC-TELEMETRY-001 and SPEC-TELEMETRY-003: each example takes a configuration that is otherwise valid, with a valid
-collector endpoint unless its row says otherwise.
+SPEC-TELEMETRY-003: each example takes a configuration that is otherwise valid, with telemetry on and a valid collector
+endpoint.
 
-| Collector endpoint | Collector headers                     | Valid? | Why                                  |
-| ------------------ | ------------------------------------- | ------ | ------------------------------------ |
-| none               | none                                  | No     | Every deployment needs its collector |
-| empty              | none                                  | No     | Present but empty is invalid         |
-| valid              | none                                  | Yes    | Headers are optional                 |
-| valid              | One pair, named `x-api-key`           | Yes    | A list of one pair                   |
-| valid              | Two pairs, each with a name           | Yes    | A list of pairs                      |
-| valid              | empty                                 | No     | Set headers must not be empty        |
-| valid              | One pair with an empty name           | No     | Each pair has a name                 |
-| valid              | Text that is not name and value pairs | No     | Headers are a list of pairs          |
+| Collector endpoint | Collector headers                     | Valid? | Why                           |
+| ------------------ | ------------------------------------- | ------ | ----------------------------- |
+| valid              | none                                  | Yes    | Headers are optional          |
+| valid              | One pair, named `x-api-key`           | Yes    | A list of one pair            |
+| valid              | Two pairs, each with a name           | Yes    | A list of pairs               |
+| valid              | empty                                 | No     | Set headers must not be empty |
+| valid              | One pair with an empty name           | No     | Each pair has a name          |
+| valid              | Text that is not name and value pairs | No     | Headers are a list of pairs   |
+
+SPEC-TELEMETRY-005, SPEC-TELEMETRY-007 and SPEC-TELEMETRY-008: each example takes a configuration that is otherwise
+valid.
+
+| Telemetry switch | Collector endpoint            | Collector headers | Valid? | Telemetry | Why                                              |
+| ---------------- | ----------------------------- | ----------------- | ------ | --------- | ------------------------------------------------ |
+| none             | valid                         | none              | Yes    | On        | On unless it is turned off                       |
+| On               | valid                         | none              | Yes    | On        | The default, set                                 |
+| none             | none                          | none              | No     |           | Telemetry is on, so it needs its collector       |
+| On               | empty                         | none              | No     |           | Present but empty is invalid                     |
+| Off              | none                          | none              | Yes    | Off       | No collector is needed                           |
+| Off              | `collector.example.test:4318` | empty             | Yes    | Off       | The collector's settings are ignored             |
+| `maybe`          | none                          | none              | No     |           | Names the telemetry switch, and not the endpoint |
+| empty            | valid                         | none              | No     |           | An empty switch is not the default               |
+
+SPEC-TELEMETRY-009: each example is a completed start.
+
+| Telemetry switch | Process output                |
+| ---------------- | ----------------------------- |
+| Off              | Says that telemetry is off    |
+| none             | Does not say telemetry is off |
 
 ## What valid system configuration gives
 
-SPEC-TELEMETRY-004 follows from these properties, checked [above](#the-settings-in-the-model):
+SPEC-TELEMETRY-006 follows from these properties, checked [above](#the-settings-in-the-model):
 
 - What Start telemetry is given for each of telemetry's settings is what the producer gives every used setting: the
-  value that is set, or the default when it is unset. Neither setting has a default, so an unset endpoint is never
-  given, and unset headers are given as absent.
+  value that is set, or the default when it is unset. An unset telemetry switch is given as on. The collector's settings
+  have no default, so an unset endpoint is never given, and unset headers are given as absent.
+- With telemetry off, neither of the collector's settings is given, whatever was set (SPEC-TELEMETRY-007).
 - Telemetry never makes up headers, so a collector that asks for none is never sent any.
 
 ## Limits
 
-- **Rules, not models.** The value rules and named examples here, SPEC-TELEMETRY-002 and SPEC-TELEMETRY-003, are
+- **Rules, not models.** The value rules and named examples here, SPEC-TELEMETRY-002, SPEC-TELEMETRY-003 and
+  SPEC-TELEMETRY-009, and the rules for the collector's health check and the telemetry of a failed start are
   reviewed and not tool-checked, for tests of the code to derive from. The model tells no two endpoints or headers
-  apart, so SPEC-TELEMETRY-004 is checked for whether a value is given, not for which one.
-- **Alloy checks are exhaustive within scope 1,** one system configuration and one value of each value type, as
+  apart, so SPEC-TELEMETRY-006 is checked for whether a value is given, not for which one.
+- **Alloy checks are exhaustive within scope 1,** one system configuration, as
   [Scope](#scope) says.
-- **Reviewed, not checked:** that Start telemetry is the stage telemetry's settings reach (SPEC-TELEMETRY-004), which
+- **Reviewed, not checked:** that Start telemetry is the stage telemetry's settings reach (SPEC-TELEMETRY-006), which
   rests on Start telemetry's row of the [composition file](../system/start.md)'s stage table.
-- **Not decided here:** which schemes a collector endpoint may use, and so whether telemetry reaches its collector
+- **Not decided here:** the literal values of the telemetry switch; which schemes a collector endpoint may use, and so
+  whether telemetry reaches its collector
   encrypted; whether an endpoint may carry a query string or fragment; the literal form of the collector headers, such
   as how pairs and a name from its value are separated, and how a value is encoded; whether an endpoint's host may be an
   IP address as well as a name; and each setting's external name.
-- **Not decided:** when Start telemetry runs and what needs the started telemetry it gives, as the
-  [startup pipeline's limits](pipeline.md#limits) say.
 - **Not covered:** where the browser sends its telemetry, and which settings it uses; what a deployment
   reports when telemetry started but cannot deliver to its collector (PREETS-OPS-010), and what an orderly stop delivers
   (PREETS-OPS-012); and what a signal may carry (PREETS-SECURITY-003).

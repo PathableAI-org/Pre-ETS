@@ -5,7 +5,10 @@ title: Session store settings
 # The session store's settings
 
 The session store's contribution to the [system configuration](system_configuration.md): the session store address and
-the session store password. Session admission, session lifetime and sign-in all reach the session store, so the session store, not any one of them, is these settings' setting owner. Their value rules are properties in plain words and tables of named examples, reviewed and
+the session store password. Session admission, session lifetime and sign-in all reach the session store, so the session
+store, not any one of them, is these settings' setting owner. It also contributes the session store to the
+[startup health checks](health_checks.md). Their value rules are properties in plain words and tables of named examples,
+reviewed and
 not tool-checked, for tests of the code to derive from.
 Each claim's sentence is in the
 [claim map](README.md#claim-map).
@@ -17,12 +20,14 @@ The checked encoding of this table is `stageRequires` and `stageUses` in
 
 | Stage                       | Settings                                      |
 | --------------------------- | --------------------------------------------- |
+| Check session store         | Session store address, session store password |
 | Admit session               | Session store address, session store password |
 | Match sign-in transaction   | Session store address, session store password |
 | Consume sign-in transaction | Session store address, session store password |
 | Establish session           | Session store address, session store password |
 
-- Every stage that reads or writes the session store requires the session store address, in every resolution mode, so
+- Every stage that reads or writes the session store, or checks that it answers, requires the session store address, in
+  every resolution mode, so
   every system configuration requires it. Those stages also use the session store password when it is set. The Sign-in
   handler and logout reach the session store too, and use only the session store address, which every system
   configuration requires, and the session store password when it is set.
@@ -37,6 +42,7 @@ of the system configuration for its own settings only.
 ```alloy
 module startup/session_store
 open startup/system_configuration
+open startup/health_checks
 
 one sig SessionStoreOwner extends Owner {}
 
@@ -62,6 +68,19 @@ fact sessionStoreRequiresAndUses {
     SessionStorePassword in c.used - c.required
   }
 }
+
+-- the session store, as an external service a start checks
+one sig SessionStoreService extends ExternalService {} { address = SessionStoreAddress }
+```
+
+Every system configuration requires the session store address, so every deployment is configured to use its session
+store, and every container's start checks it, in every resolution mode and with telemetry on or off (SPEC-START-002).
+
+```alloy
+-- SPEC-START-002
+check everyDeploymentConfiguresItsSessionStore {
+  all c: SystemConfiguration | valid[c] implies SessionStoreService in configuredServices[c]
+} for 2
 ```
 
 The request phase takes a session store, not an address, as the [request environment](../request/environment.md) holds
@@ -79,6 +98,24 @@ run validWithPassword {
   some c: SystemConfiguration | valid[c] and some c.given[SessionStorePassword]
 } for 2
 ```
+
+## The session store's health check
+
+The rules every check follows are the [startup health checks](health_checks.md)' properties. These are the session
+store's own:
+
+- The harmless request only reads. It never writes, changes or removes the record of a session or a sign-in transaction,
+  because a new deployment starts beside one whose sessions are in the same store, and no step of a deployment touches
+  them (PREETS-OPS-013 AC3).
+- It is made at the session store address, with the session store password when valid system configuration gives one. A
+  store that refuses the password, or asks for one when none is set, has not answered.
+
+SPEC-START-005: each example is a failed check with the settings shown.
+
+| Session store address | Session store password | Output names  | Never carries                  |
+| --------------------- | ---------------------- | ------------- | ------------------------------ |
+| `192.0.2.10:6379`     | `secret`               | Session store | `192.0.2.10`, `6379`, `secret` |
+| `store.example.test`  | none                   | Session store | `store.example.test`           |
 
 ## Value rules
 
@@ -138,7 +175,8 @@ otherwise valid.
 
 ## Limits
 
-- **Rules, not models.** The value rules and named examples here are reviewed and not tool-checked, for tests of the
+- **Rules, not models.** The value rules, the named examples and the rules for the session store's health check here are
+  reviewed and not tool-checked, for tests of the
   code to derive from. The model tells no two addresses or passwords apart.
 - **Literal forms not decided here:** how the address is written around its host and port: a scheme, TLS, and
   the store's other options.

@@ -13,19 +13,23 @@ subject and result, with its claim map. Feature folders are cross-cutting and st
 
 - [`model/pipeline.md`](model/pipeline.md): the one model both phases need, the evidence and stage vocabulary both
   pipelines and the phase boundary extend.
-- [`startup/`](startup/README.md): the startup phase, one run for each deployment start.
-  - [`startup/pipeline.md`](startup/pipeline.md): the one startup pipeline a deployment passes through before it takes
-    traffic, which gives the started deployment.
-  - [`startup/result.md`](startup/result.md): what a completed start gives, and the outcome of Validate system
-    configuration (as a function of the system configuration).
+- [`startup/`](startup/README.md): the startup phase, one run for each container's start.
+  - [`startup/pipeline.md`](startup/pipeline.md): the one startup pipeline each container passes through at each of its
+    starts before it takes traffic, which gives the started deployment.
+  - [`startup/result.md`](startup/result.md): how a container's start ends, what a failed one names and what a
+    completed one gives.
+  - [`startup/health_checks.md`](startup/health_checks.md): the rules every startup health check shares, which name no
+    service: which external services a start checks, what counts as an answer, the time limit and what a failed check
+    reports.
   - [`startup/system_configuration.md`](startup/system_configuration.md): the shared mechanism every setting follows,
     which names no setting: when the system configuration a deployment starts with is valid, what valid system
     configuration gives the stages after it, and what invalid system configuration names, without any value. Each
     setting owner contributes its own settings by opening it.
   - [`startup/session_store.md`](startup/session_store.md): the session store's settings, which several features use,
-    as a contribution to the system configuration.
-  - [`startup/telemetry.md`](startup/telemetry.md): telemetry's settings, the collector endpoint and collector headers,
-    as a contribution to the system configuration, and what valid system configuration gives the Start telemetry stage.
+    as a contribution to the system configuration, and its startup health check.
+  - [`startup/telemetry.md`](startup/telemetry.md): telemetry's settings, the telemetry switch, collector endpoint and
+    collector headers, as a contribution to the system configuration, what valid system configuration gives the Start
+    telemetry stage, and the collector's startup health check.
 - [`request/`](request/README.md): the request phase, one run for each request.
   - [`request/pipeline.md`](request/pipeline.md): the one request pipeline every spec adds its rows to, checked in
     Alloy, rooted at the raw request.
@@ -61,10 +65,12 @@ Claims about the [startup pipeline](startup/pipeline.md) and the [request pipeli
 feature owns. They span both phases, so the [phase boundary](system/start.md) holds them. Feature claims checked in the request
 pipeline stay in their feature's claim map.
 
-| ID            | Claim                                                                                        | Shape | Serves                 | Held by                                                                        |
-| ------------- | -------------------------------------------------------------------------------------------- | ----- | ---------------------- | ------------------------------------------------------------------------------ |
-| SPEC-PIPE-001 | No request is ever served by a deployment that did not start with valid system configuration | Order | PREETS-OPS-006; design | [startup/pipeline.md](startup/pipeline.md); [system/start.md](system/start.md) |
-| SPEC-PIPE-002 | Starting a deployment never needs anything tenant resolution gives                           | Order | PREETS-OPS-006         | [system/start.md](system/start.md)                                             |
+| ID            | Claim                                                                                        | Shape | Serves                                 | Held by                                                                        |
+| ------------- | -------------------------------------------------------------------------------------------- | ----- | -------------------------------------- | ------------------------------------------------------------------------------ |
+| SPEC-PIPE-001 | No request is ever served by a deployment that did not start with valid system configuration | Order | PREETS-OPS-006; design                 | [startup/pipeline.md](startup/pipeline.md); [system/start.md](system/start.md) |
+| SPEC-PIPE-002 | Starting a deployment never needs anything tenant resolution gives                           | Order | PREETS-OPS-006                         | [system/start.md](system/start.md)                                             |
+| SPEC-PIPE-003 | No request is ever served by a container whose session store did not answer when it started  | Order | PREETS-OPS-011 AC1; PREETS-OPS-006 AC4 | [startup/pipeline.md](startup/pipeline.md); [system/start.md](system/start.md) |
+| SPEC-PIPE-004 | No request is ever served by a container that started without telemetry ready                | Order | PREETS-OPS-006 AC4                     | [startup/pipeline.md](startup/pipeline.md); [system/start.md](system/start.md) |
 
 ## Process start claims
 

@@ -1,30 +1,44 @@
 # Startup
 
-The startup phase: what a deployment does once, before it takes traffic. The glossary's terms are in the root
+The startup phase: what each container of a deployment does at each of its starts, before it takes traffic. The
+glossary's terms are in the root
 [`GLOSSARY.md`](../../../GLOSSARY.md).
 
-- **Kind of run:** one deployment start, from the Validate system configuration stage to a started deployment or a
-  stopped start.
-- **Environment:** the process a start runs in, which no claim here constrains; the phase assumes nothing of it, so it
-  has no environment file.
+- **Kind of run:** one container's start, from the Validate system configuration stage to a started deployment or a
+  failed start. A deployment starts when at least one of its containers does, as the
+  [pipeline](pipeline.md#each-containers-start) says.
+- **Environment:** the process a start runs in and the external services it reaches, which no claim here constrains: any
+  service may reply in any way, or not at all. The phase assumes nothing of them, so it has no environment file.
 - **Subject:** the system configuration a deployment is given, invalid states included; it is the
   [startup pipeline](pipeline.md)'s root evidence, and each setting owner contributes its settings to
   [the mechanism](system_configuration.md).
 - **Result:** what a completed start gives, in [`result.md`](result.md): the valid system configuration it started
-  with and the values it gives each setting a stage uses, and the outcome of Validate system configuration as a function
-  of the system configuration.
+  with and the values it gives each setting a stage uses, and the outcome of every start, with what a failed one names.
 
 The request phase takes a startup result only through the [phase boundary](../system/start.md), which opens this phase's
 result and the request phase's [environment](../request/environment.md). No file here opens a file under `request/`.
 
 Files: [pipeline.md](pipeline.md), [result.md](result.md), [system_configuration.md](system_configuration.md),
-[session_store.md](session_store.md), [telemetry.md](telemetry.md).
+[health_checks.md](health_checks.md), [session_store.md](session_store.md), [telemetry.md](telemetry.md).
 
 ## Claim map
 
-Claims the startup files hold. SPEC-PIPE-001's startup half (`startedOnlyAfterValidation` in
-[pipeline.md](pipeline.md)) is in the [root pipeline claims](../README.md#pipeline-claims); the claims about the settings
+Claims the startup files hold. SPEC-PIPE-001, SPEC-PIPE-003 and SPEC-PIPE-004, whose startup halves
+[pipeline.md](pipeline.md) holds, are in the [root pipeline claims](../README.md#pipeline-claims); the claims about the
+settings
 a deployment starts with taken as a whole are in the [process start claims](../README.md#process-start-claims).
+
+### Container start claims
+
+Claims about how one container's start runs its startup health checks, and how it ends.
+
+| ID             | Claim                                                                                                                                                                                 | Shape       | Serves                                                       | Held by                                                                                            |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| SPEC-START-001 | No external service other than the collector is ever checked before telemetry is ready                                                                                                | Order       | design, visible                                              | [pipeline.md](pipeline.md)                                                                         |
+| SPEC-START-002 | No container's start ever completes while an external service its system configuration configures has not accepted that start's request, or while telemetry is on and has not started | Computation | PREETS-OPS-006 AC4; PREETS-OPS-011 AC1                       | [result.md](result.md); [session_store.md](session_store.md); [health_checks.md](health_checks.md) |
+| SPEC-START-003 | No container's start with telemetry off ever fails because of telemetry or its collector                                                                                              | Computation | PREETS-OPS-006 AC1                                           | [result.md](result.md)                                                                             |
+| SPEC-START-004 | A failed start always names every external service whose startup health check failed, each with one reason, and no other external service                                             | Computation | PREETS-OPS-010 AC3, AC5; design, visible                     | [result.md](result.md); [health_checks.md](health_checks.md)                                       |
+| SPEC-START-005 | The process output about a startup health check never carries a credential or the address of the external service it checked                                                          | Computation | PREETS-OPS-010 AC4; PREETS-SECURITY-003 AC2; design, visible | [health_checks.md](health_checks.md)                                                               |
 
 ### System configuration claims
 
@@ -45,9 +59,12 @@ holds SPEC-CONFIG-002 and 012, and [sign-in](../sign_in/README.md#claim-map) hol
 Claims about telemetry's settings, held by its contribution to the system configuration. The
 [phase boundary](../system/start.md#settings-each-stage-requires-and-uses) checks that contribution with every other one.
 
-| ID                 | Claim                                                                                                                                                    | Shape       | Serves                              | Held by                                                                                                                 |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| SPEC-TELEMETRY-001 | System configuration that leaves the collector endpoint unset is never valid                                                                             | Computation | PREETS-OPS-010 AC1; design, visible | [telemetry.md](telemetry.md)                                                                                            |
-| SPEC-TELEMETRY-002 | A collector endpoint that is not an absolute URL with a host, or that carries a user name or password, is never valid                                    | Computation | PREETS-OPS-010 AC1; design, visible | [telemetry.md](telemetry.md)                                                                                            |
-| SPEC-TELEMETRY-003 | Collector headers that are set but are not a list of one or more name and value pairs, each with a non-empty name, are never valid                       | Computation | PREETS-OPS-010 AC1; design, visible | [telemetry.md](telemetry.md)                                                                                            |
-| SPEC-TELEMETRY-004 | Start telemetry is always given the collector endpoint the system configuration sets, and the collector headers it sets, or no headers when it sets none | Computation | design                              | [telemetry.md](telemetry.md); [system/start.md](../system/start.md#settings-each-stage-requires-and-uses) (stage table) |
+| ID                 | Claim                                                                                                                                                                        | Shape       | Serves                              | Held by                                                                                                                 |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| SPEC-TELEMETRY-002 | A collector endpoint that is not an absolute URL with a host, or that carries a user name or password, is never valid                                                        | Computation | PREETS-OPS-010 AC1; design, visible | [telemetry.md](telemetry.md)                                                                                            |
+| SPEC-TELEMETRY-003 | Collector headers that are set but are not a list of one or more name and value pairs, each with a non-empty name, are never valid                                           | Computation | PREETS-OPS-010 AC1; design, visible | [telemetry.md](telemetry.md)                                                                                            |
+| SPEC-TELEMETRY-005 | System configuration that leaves the collector endpoint unset is never valid unless the telemetry switch is set to off                                                       | Computation | PREETS-OPS-010 AC3, AC6             | [telemetry.md](telemetry.md)                                                                                            |
+| SPEC-TELEMETRY-006 | Start telemetry is always given, with telemetry on, the collector endpoint the system configuration sets, and the collector headers it sets, or no headers when it sets none | Computation | design                              | [telemetry.md](telemetry.md); [system/start.md](../system/start.md#settings-each-stage-requires-and-uses) (stage table) |
+| SPEC-TELEMETRY-007 | With telemetry off, neither the collector endpoint nor the collector headers ever makes system configuration invalid or is given to a stage                                  | Computation | PREETS-OPS-010; design              | [telemetry.md](telemetry.md)                                                                                            |
+| SPEC-TELEMETRY-008 | Telemetry is never off unless the telemetry switch is set to off                                                                                                             | Computation | PREETS-OPS-010 AC6                  | [telemetry.md](telemetry.md)                                                                                            |
+| SPEC-TELEMETRY-009 | The process output of a start with telemetry off always says that telemetry is off                                                                                           | Computation | PREETS-OPS-010 AC6                  | [telemetry.md](telemetry.md)                                                                                            |

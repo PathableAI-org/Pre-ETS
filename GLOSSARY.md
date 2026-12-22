@@ -76,7 +76,7 @@ The one part of the system that declares a setting and its rules: tenant resolut
 telemetry.
 
 **Phase**:
-One kind of run of a deployment, with its own subject, environment and result: startup, one run for each deployment
+One kind of run of a deployment, with its own subject, environment and result: startup, one run for each container's
 start, and request, one run for each request. The startup phase hands a result to the request phase only through the
 phase boundary. The spec files that follow this split are in [the spec rules](.agents/planning.md#specs).
 
@@ -88,8 +88,18 @@ environment, where a release is deployed.
 _Avoid_: Environment, when a deployed environment could be meant
 
 **Startup result**:
-What a completed start gives: the valid system configuration the deployment started with and the values it gives each
+What a container's completed start gives: the valid system configuration it started with and the values it gives each
 setting a stage uses. A start that does not complete gives none.
+
+**External service**:
+A service outside Pre-ETS that a setting of the system configuration says how to reach: the session store or the
+collector. An identity provider is not one, because a tenant configuration names it.
+
+**Startup health check**:
+A check each container makes at each of its own starts, after its system configuration is valid, that an external
+service the deployment is configured to use answers and, with telemetry on, that telemetry has started. A container that
+fails one takes no traffic from that start. PREETS-OPS-006 sets what counts as an answer.
+_Avoid_: Health check, which is the public route a running container answers; readiness check
 
 **Phase boundary**:
 Where the startup phase hands over to the request phase: it says when a startup result builds a well-formed request
@@ -412,13 +422,18 @@ _Avoid_: Observability data, monitoring
 The service outside Pre-ETS that receives its telemetry.
 _Avoid_: Telemetry backend
 
+**Telemetry switch**:
+The setting of the system configuration that turns telemetry on or off. Telemetry is on unless it is set to off.
+_Avoid_: Telemetry toggle, telemetry flag
+
 **Collector endpoint**:
-The setting of the system configuration that says where a container sends its telemetry.
+The setting of the system configuration that says where a container sends its telemetry. It is ignored with telemetry
+off.
 _Avoid_: OTLP endpoint, exporter URL
 
 **Collector headers**:
 The credential setting that holds the name and value pairs a container sends the collector with its telemetry, when the
-collector asks for them.
+collector asks for them. It is ignored with telemetry off.
 _Avoid_: OTLP headers
 
 ## Service records
