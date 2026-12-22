@@ -50,11 +50,13 @@ adds that a deployment none of whose containers starts leaves the earlier deploy
 - Decision: Maintainer decision on 2026-12-11 adds that the deployment a failed one would replace keeps serving.
 - Decision: Maintainer decisions on 2026-12-22. Starting checks system configuration and the startup health checks,
   which cover telemetry and every external service the deployment is configured to use, and still never tenant files.
-  Each container runs them at each of its own starts, and one that fails does not stop the others. A deployment that
-  does not start never takes traffic, and the deployment it would replace keeps serving. The maintainer decided that
-  this last promise holds only when none of the new deployment's containers starts, and left a deployment that starts
-  only some of its containers as an open question. This replaces the 2026-12-07 decision that startup validates system
-  configuration only; what that decision says of tenant files stands.
+  Each container runs them at each of its own starts, and one that fails does not stop the others. A service has
+  answered only when it accepts a harmless request, so refused credentials, an unreadable answer and a request not
+  accepted for any other cause each fail the check. A deployment that does not start never takes traffic, and the
+  deployment it would replace keeps serving. The maintainer decided that this last promise holds only when none of the
+  new deployment's containers starts, and left a deployment that starts only some of its containers as an open
+  question. This replaces the 2026-12-07 decision that startup validates system configuration only; what that decision
+  says of tenant files stands.
 
 ## Acceptance criteria
 

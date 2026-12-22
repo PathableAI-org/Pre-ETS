@@ -18,12 +18,13 @@ invalid system configuration, named like any other setting, not a failure of tel
 neither setting makes system configuration invalid, and no collector is needed to start.
 
 Telemetry fails to start only when its settings are valid and a part of it, other than the collector, still cannot
-start. With telemetry on, a collector that does not answer when the process starts fails the start, and the output
-names the collector as the service that failed. Telemetry that started but cannot deliver is therefore only a collector
-lost after the start. When a service made the start fail, the output also gives the reason: the service gave no answer
-before its check ended, refused the credentials, gave an answer that cannot be read, or answered but did not accept the
-request for another cause. The output that tells these outcomes apart, names what failed or gives the reason never
-carries a credential.
+start. A service that the start checks answers only when it accepts the harmless request the start makes of it, as
+[PREETS-OPS-006](../deployment/PREETS-OPS-006.md) says. With telemetry on, a collector that does not answer when the
+process starts fails the start, and the output names the collector as the service that failed. Telemetry that started
+but cannot deliver is therefore only a collector lost after the start. When a service made the start fail, the output
+also gives the reason: the service gave no answer before its check ended, refused the credentials, gave an answer that
+cannot be read, or replied but did not accept that request for another cause. The output that tells these outcomes
+apart, names what failed or gives the reason never carries a credential.
 
 ## Rationale
 
@@ -37,9 +38,9 @@ start is the same as any other service the start needs: a new deployment that ca
 from its first request, so it does not start, and the operator is told which service to look at. An operator who cannot
 tell the three apart, or which setting or service failed, cannot say what to change. The reason a service failed
 matters as much as its name: no answer points to the network, refused credentials to the credentials, an unreadable
-answer to the wrong service, and a request not accepted to the state of the service itself. A deployment with telemetry
-turned off is silent too, so an operator who cannot tell that it is off takes it for one whose telemetry is broken.
-Naming what failed must not expose the secrets used to reach it.
+answer to the wrong service, and a request not accepted to the service's own state or to what it was sent. A deployment
+with telemetry turned off is silent too, so an operator who cannot tell that it is off takes it for one whose telemetry
+is broken. Naming what failed must not expose the secrets used to reach it.
 
 [PREETS-OPS-006](../deployment/PREETS-OPS-006.md) keeps a container whose system configuration fails to parse, or that
 fails a startup health check, from taking traffic; this expectation adds that the operator can tell which was the cause.
@@ -94,7 +95,7 @@ this expectation covers a session store that stops the application from starting
    telemetry header value or a session store password.
 5. When a service made the start fail, an operator can tell from the process's own output which one of the following
    was the reason: the service gave no answer before its check ended; it refused the credentials; it gave an answer
-   that cannot be read; or it answered but did not accept the request for another cause.
+   that cannot be read; or it replied but did not accept the start's request for another cause.
 6. An operator can tell from the process's own output when a deployment runs with telemetry off. A deployment whose
    operator has not turned telemetry off runs with it on.
 
