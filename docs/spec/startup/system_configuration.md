@@ -27,10 +27,12 @@ Each setting has one **setting owner**, as the glossary defines it. It also list
 whose values decide whether it is required or used, such as a switch setting for a setting that only one of its positions needs. A setting may
 have a **default**, the value given when it is unset. A setting's values are atoms of any signature its contribution
 names, rather than of one signature this model declares. This departs from the `formal-specs` mechanism rule, an
-`abstract sig Value` that consumers extend, for a reason: values of one shared signature would share one scope, so a
-check run for 3 atoms could hold only one atom of one kind beside the atoms of another, and a model that needs two atoms
-of that kind would have no instance. The values are therefore `univ`, and each contribution declares its own value
-signatures, each with its own scope.
+`abstract sig Value` that consumers extend, for a reason: the [request environment](../request/environment.md) declares
+the value types a request reads, and they could extend a signature this model declares only if a request-phase file
+opened this startup-phase file, which the dependency rule in the
+[planning file](../../../.agents/planning.md#specs) forbids. The values are therefore `univ`: a setting whose value a
+request reads takes a value type the request environment declares, and each contribution declares its own value
+signatures for its other settings.
 
 A system configuration holds which settings are **required** and **used**, which each contribution decides for its own
 settings, and what it **gives** each setting: the value a stage after Validate system configuration takes.
