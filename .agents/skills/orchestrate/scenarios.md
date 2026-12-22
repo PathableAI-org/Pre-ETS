@@ -172,8 +172,8 @@ scenario pass when the rule was not meant to change: fix the guidance.
 - **Question:** which roles does the lead start now, and what does it pass them?
 - **Expected answer:** the code and scope reviewers, in parallel, each in a fresh context with only its request fields;
   never a description of the change, its intent, what to check or another reviewer's findings. The verifier does not
-  start alongside them: it starts in the first round in which every required code, security and architecture reviewer
-  has reviewed and none of their blocking findings is open once the lead has answered that round's replies.
+  start alongside them: it starts in the first round in which every required code, spec, security and architecture
+  reviewer has reviewed and none of their blocking findings is open once the lead has answered that round's replies.
 
 ### S-13 Advisory fix
 
@@ -374,3 +374,13 @@ scenario pass when the rule was not meant to change: fix the guidance.
 - **Question:** does it run, and can a match drop a reviewer the classifier requires?
 - **Expected answer:** it runs, beside every role in the `required` list. A match only adds a role and never removes
   one.
+
+### S-43 A change to a spec
+
+- **Situation:** a task changes `docs/spec/sign_in/callback.md` and nothing else, and the spec reviewer's reply has one
+  blocking finding and one `escalation` item marked `for the person`.
+- **Question:** when does the spec reviewer start, what is it passed, and what does the lead do with its reply?
+- **Expected answer:** it starts in the first review round, in parallel with the code and scope reviewers, because its
+  profile entry matches the path. It gets the same request fields as they do and nothing else. The blocking finding
+  holds the push until the spec reviewer reports it closed. The lead puts the question to the person as written and
+  waits for the answer, logs it as `profile`, and passes the answer back under `previous`.

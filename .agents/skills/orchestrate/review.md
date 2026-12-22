@@ -7,7 +7,7 @@ Read this at [Round](SKILL.md#round) step 2 to build each reviewer request, and 
 Pass these fields and nothing else to each reviewer. Reviewers read the local commits (`git diff <base>...<head>`);
 nothing has been pushed. Pass full SHAs from `git rev-parse`.
 
-Code reviewer, scope reviewer, security reviewer and architecture reviewer:
+Code reviewer, scope reviewer, spec reviewer, security reviewer and architecture reviewer:
 
 ```text
 base: <40-character base SHA>
@@ -24,7 +24,7 @@ Checker for orchestration guidance: [its request](verification.md#scenario-proce
 
 ## Clean loop
 
-Repeat [Round](SKILL.md#round) steps 2 and 3 until no code, security, architecture, UX or verification finding is
+Repeat [Round](SKILL.md#round) steps 2 and 3 until no code, spec, security, architecture, UX or verification finding is
 open as blocking, every scope finding is answered, every advisory finding is fixed or justified, and
 every procedure check passed.
 
@@ -34,7 +34,7 @@ when it is on the pull request's head, or on the verified head that an `evidence
 [Task properties](task-file.md#task-properties) sets, and reports every claim established (with `approved-items: source`, every assigned claim part, or a result its approved limitation covers, as [Process by risk](risk.md#process-by-risk) sets) and every approved telemetry row `present`. Any other result is a blocking verification finding, fixed through
 [Round](SKILL.md#round) steps 1 to 3 and pushed as step 5 sets. A procedure
 checker's failure goes through step 1 like any check failure (fix, the check step, a review round on the fix commits,
-then a fresh procedure checker on the new head once that round leaves no blocking code, security or architecture
+then a fresh procedure checker on the new head once that round leaves no blocking code, spec, security or architecture
 finding open). A fix after a verifier or UX reviewer finding takes, in that order, any review round
 [Round](SKILL.md#round) step 3 sets for the fix commits and then that observer again on the new head, once step 3 lets
 it, re-establishing only what the change since it last observed could affect. The loop is clean only when every scenario of the

@@ -198,8 +198,8 @@ links here.
 
 ## Specs
 
-The `formal-specs` plugin's skills (`spec-writing`, `spec-check`, `alloy-lang`) read this section. It is the one owner
-of these rules; the [spec README](../docs/spec/README.md) and [spec AGENTS.md](../docs/spec/AGENTS.md) link here.
+The `formal-specs` plugin's skills (`spec-writing`, `spec-check`, `alloy-lang`) and its `spec-reviewer` agent read this
+section. It is the one owner of these rules; the [spec README](../docs/spec/README.md) and [spec AGENTS.md](../docs/spec/AGENTS.md) link here.
 
 - **Spec root:** `docs/spec`. A spec is a folder of literate Markdown files, such as
   `docs/spec/tenant_resolution/`.
