@@ -56,10 +56,9 @@ builders:
   - paths: ["tests/bdd/steps/**"]
     skills: [requirements-bdd-scaffold]
 
-# `pnpm classify` selects each of these (.agents/skills/orchestrate/risk.md#required-reviewers).
-# An entry may also set `paths` or `when`, which adds it when it matches and
-# never removes a role the classifier requires. The formal-specs reviewers are
-# not listed: they do not take the loop's reviewer request yet.
+# `pnpm classify` selects each entry with no `paths` or `when`
+# (.agents/skills/orchestrate/risk.md#required-reviewers). An entry with either
+# is added when it matches, and never removes a role the classifier requires.
 reviewers:
   - agent: security-reviewer
     kind: static
@@ -71,6 +70,9 @@ reviewers:
   - agent: checker
     kind: observer
     extra-fields: [procedure, app, tenant, credentials]
+  - agent: formal-specs:spec-reviewer
+    kind: static
+    paths: ["docs/spec/**/*.md"]
 
 brief-extras: [app]
 request-extras:
@@ -102,6 +104,7 @@ size-limit: about 20 counted files; hand-written files count, mechanical edits s
 stop-points:
   - A correction (.agents/skills/orchestrate/SKILL.md#corrections)
   - A delivery-scope or requirement discovery (.agents/skills/orchestrate/SKILL.md#corrections)
+  - A spec reviewer's question for the person (.agents/skills/orchestrate/SKILL.md#round)
   - A forbidden-data finding (.agents/verification-harness.md#observation)
 
 evidence-extras:
