@@ -311,8 +311,8 @@ run dependentWaits {
 - **Process output only here:** what invalid system configuration names is held to the rules for application log
   output (PREETS-SECURITY-003 AC2). A start that fails on its system configuration exports no telemetry, because Start
   telemetry needs valid system configuration.
-- **Not covered:** secrets a setting would hold, and where a secret lives; switches for local development; where
-  settings come from, each setting's external name, and whether a setting no contribution declares is refused; the
-  literal form of each value, which each contribution's Limits name; and, of what a deployment that fails to start
-  reports (PREETS-OPS-010), anything beyond the settings invalid system configuration names and that it gives no value:
-  the [startup result](result.md) says what a start that fails later names.
+- **Not covered:** secrets a setting would hold, and where a secret lives; switches for local development that no
+  contribution declares; where settings come from, each setting's external name, and whether a setting no contribution
+  declares is refused; the literal form of each value, which each contribution's Limits name; and, of what a deployment
+  that fails to start reports (PREETS-OPS-010), anything beyond the settings invalid system configuration names and that
+  it gives no value: the [startup result](result.md) says what a start that fails later names.

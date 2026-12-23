@@ -106,11 +106,10 @@ store's own:
   them (PREETS-OPS-013 AC3).
 - It is made at the session store address, with the session store password when valid system configuration gives one. A
   store that refuses the password, or asks for one when none is set, has not answered, and the reason is refused
-  credentials. That holds too for a store that asks for no password and refuses the one it is given: its operator set a
-  password, so a store running without one is not the store they meant, and serving from it would leave every session
-  unprotected with no sign of it. The check knows only what the store replies, so a store that accepts a password it
-  does not ask for has answered. Operators would notice that an unneeded password can stop a start. It is kept free to
-  change, not promised, because it follows from what the store replies.
+  credentials. That holds too for a store that asks for no password and refuses the one it is given, because a service
+  that refuses the container's own credentials has not answered (PREETS-OPS-006), and refused credentials is the reason
+  PREETS-OPS-010 AC5 gives for it. The check knows only what the store replies, so a store that accepts a password it
+  does not ask for has answered.
 
 SPEC-START-005 and SPEC-START-007: each example is a failed check with the settings shown.
 
