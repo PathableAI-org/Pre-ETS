@@ -474,9 +474,10 @@ overrides. Run a package independently with
 `pnpm --filter @pathableai/pre-ets-frontend format:check`.
 
 The shared style follows Effect: two spaces, 120 columns, LF newlines, double
-quotes, no optional semicolons, and no TypeScript trailing commas. oxlint and
-Perfectionist own sorting, except that no tool sorts import statements; dprint
-preserves import and export order. Keep shared formatting policy at the root. After code
+quotes, no optional semicolons, and no TypeScript trailing commas. dprint sorts
+import and export declarations and named imports and exports, case-insensitively and
+by path, without groups; a blank line still separates runs that dprint sorts apart.
+oxlint and Perfectionist own every other sorting rule. Keep shared formatting policy at the root. After code
 changes, run `pnpm lint:fix`, then `pnpm format:write`, and verify both checks.
 
 On Windows, Git's `core.autocrlf=true` may check out tracked LF files with CRLF

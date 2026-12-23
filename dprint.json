@@ -9,10 +9,10 @@
     "trailingCommas": "never",
     "operatorPosition": "maintain",
     "arrowFunction.useParentheses": "force",
-    "module.sortImportDeclarations": "maintain",
-    "module.sortExportDeclarations": "maintain",
-    "importDeclaration.sortNamedImports": "maintain",
-    "exportDeclaration.sortNamedExports": "maintain"
+    "module.sortImportDeclarations": "caseInsensitive",
+    "module.sortExportDeclarations": "caseInsensitive",
+    "importDeclaration.sortNamedImports": "caseInsensitive",
+    "exportDeclaration.sortNamedExports": "caseInsensitive"
   },
   "excludes": [
     "**/node_modules/**",
