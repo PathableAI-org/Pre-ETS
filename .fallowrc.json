@@ -4,6 +4,7 @@
   "entry": [
     "cucumber.mjs",
     "cucumber.smoke.mjs",
+    "lint/effect-diagnostics.ts",
     "tests/tooling/*.test.ts",
     "tests/bdd/steps/*.ts",
     "tests/bdd/support/hooks.ts",
@@ -73,15 +74,15 @@
       ]
     },
     {
-      "name": "effect-language-service-schema",
+      "name": "effect-tsgo-schema",
       "enablers": [
-        "@effect/language-service"
+        "@effect/tsgo"
       ],
       "configPatterns": [
         "tsconfig.effect.json"
       ],
       "toolingDependencies": [
-        "@effect/language-service"
+        "@effect/tsgo"
       ]
     }
   ]

@@ -12,6 +12,8 @@
     ]
   },
   "include": [
+    "oxlint.config.ts",
+    "lint/**/*.ts",
     "scripts/**/*.ts",
     "tests/**/*.ts"
   ]

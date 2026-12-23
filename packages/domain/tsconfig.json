@@ -7,17 +7,15 @@
       {
         "name": "@effect/language-service",
         "ignoreEffectWarningsInTscExitCode": true,
-        // Effect language-service diagnostics are enforced by `lint:effect` (`--strict`), not by `tsc`, which never loads
-        // the plugin. Each rule below is an opt-in rule raised to error after confirming it reports a deliberate
-        // violation. Deliberately left off: `effectFnOpportunity`, `unsafeEffectTypeAssertion` and `schemaSyncInEffect`
-        // report nothing in this Effect version (ESLint selectors in eslint.effect.js cover the first and last), and
-        // `cryptoRandomUUIDInEffect` is off because bearer references and telemetry IDs must come from `crypto` inside
-        // `Effect.sync`, not Effect's seeded `Random`. Re-probe the inert rules when the language service is upgraded.
-        // `ignoreEffectWarningsInTscExitCode` keeps a patched `tsc`'s exit code unchanged by warnings.
+        // Lint enforces the Effect rules through lint/effect-diagnostics.ts, which holds the reasons for these settings.
+        // This entry stays for editors and must list the same settings. `@effect/tsgo` reads it only under the name
+        // `@effect/language-service`, so keep that name. `ignoreEffectWarningsInTscExitCode` keeps the exit code of a
+        // `tsc` patched by `effect-tsgo patch --typescript` unchanged by warnings.
         "diagnosticSeverity": {
           "catchAllToMapError": "error",
           "effectFnIife": "error",
           "effectMapVoid": "error",
+          "effectSucceedWithUndefined": "error",
           "effectSucceedWithVoid": "error",
           "globalDateInEffect": "error",
           "globalRandomInEffect": "error",
@@ -27,7 +25,8 @@
           "runEffectInsideEffect": "error",
           "tryCatchInEffectGen": "error",
           "unnecessaryEffectGen": "error",
-          "unnecessaryPipe": "error"
+          "unnecessaryPipe": "error",
+          "unstableApiUsage": "off"
         }
       }
     ]

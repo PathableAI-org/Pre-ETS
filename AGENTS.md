@@ -68,11 +68,13 @@ These hold in every TypeScript workspace under `packages/`. Each workspace's `AG
 
 ## No check suppressions
 
-`pnpm lint` refuses ESLint inline configuration comments and `@ts-ignore`,
-`@ts-expect-error`, `@ts-nocheck`, `fallow-ignore` and `@effect-diagnostics`
-comments, and `pnpm check:task` names every changed file that configures a check.
+`pnpm lint` and the pre-commit hook (lint-staged) run `scripts/check-suppressions.ts`,
+which refuses every `oxlint-disable`, `eslint-disable`, `@ts-ignore`, `@ts-expect-error`,
+`@ts-nocheck`, `fallow-ignore` and `@effect-diagnostics` comment in tracked source.
+oxlint also ignores `eslint-disable` comments and reports an unused `oxlint-disable` comment as an error,
+and `pnpm check:task` names every changed file that configures a check.
 No tool refuses the rest, so agents MUST NOT lower an Effect rule in
-`diagnosticSeverity` or add Fallow ignore patterns, baselines, `allowUnmatched`
+`lint/effect-diagnostics.ts` or in a tsconfig `diagnosticSeverity`, or add Fallow ignore patterns, baselines, `allowUnmatched`
 entries, `@expected-unused` tags, or weaker severities or complexity thresholds. Fix the underlying error or
 warning. Only a person may disable a check, by changing its configuration in the same
 pull request; an agent that believes a finding needs that stops and asks.
@@ -95,9 +97,9 @@ a person.
 Run from the repository root, plus any feature-specific checks, and investigate
 findings:
 
-1. `pnpm typecheck`, `pnpm build`, and `pnpm lint`. In Effect workspaces `lint`
-   includes `lint:effect`, the Effect language-service diagnostics that `tsc` does not
-   report; run it while editing Effect code.
+1. `pnpm typecheck`, `pnpm build`, and `pnpm lint`. In Effect workspaces `lint` runs
+   oxlint through `effect-tsgo oxlint --type-aware`, which also reports the Effect
+   diagnostics that `tsc` does not; run that workspace's `lint` while editing Effect code.
 2. `pnpm format:check`. Apply lint fixes before `pnpm format:write`, then verify lint
    and formatting both pass.
 3. `pnpm check:unused` and `pnpm check:health` for every scope, then

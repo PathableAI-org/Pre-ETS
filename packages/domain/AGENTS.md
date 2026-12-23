@@ -20,6 +20,7 @@ import of an application workspace or a break of the root
 From the repository root, run:
 
 - `pnpm --filter @pathableai/pre-ets-domain test`
-- `pnpm --filter @pathableai/pre-ets-domain lint`
+- `pnpm --filter @pathableai/pre-ets-domain lint` (oxlint with the Effect diagnostics, through
+  `effect-tsgo oxlint --type-aware`; plain `oxlint` cannot load this workspace's configuration)
 - `pnpm --filter @pathableai/pre-ets-domain typecheck`
 - `pnpm --filter @pathableai/pre-ets-domain build`

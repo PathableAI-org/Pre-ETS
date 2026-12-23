@@ -63,7 +63,8 @@ here; the Next app owns Bulletproof feature folders.
 
 From the repository root, run:
 
-- `pnpm --filter @pathableai/pre-ets-frontend-services lint`
+- `pnpm --filter @pathableai/pre-ets-frontend-services lint` (oxlint with the Effect diagnostics, through
+  `effect-tsgo oxlint --type-aware`; plain `oxlint` cannot load this workspace's configuration)
 - `pnpm --filter @pathableai/pre-ets-frontend-services typecheck`
 - `pnpm --filter @pathableai/pre-ets-frontend-services test` (session scenarios need Redis at `REDIS_URL`,
   default `redis://127.0.0.1:6379`)

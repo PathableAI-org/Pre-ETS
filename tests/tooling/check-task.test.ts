@@ -129,6 +129,12 @@ const eslintOutput = [
   "\u001b[0m"
 ].join("\n")
 
+const oxlintOutput = [
+  "scripts/zz.ts:2:7: error eslint(no-unused-vars): Variable 'x' is declared but never used. Unused variables should start with a '_'. help: Consider removing this declaration.",
+  "scripts/zz.ts:2:3: error eslint(no-var): Unexpected var, use let or const instead. help: Replace var with let or const",
+  "Finished in 3ms on 1 file with 93 rules using 4 threads."
+].join("\n")
+
 const nodeOutput = [
   "$ node --test --test-reporter=spec tests/tooling/zz.test.ts",
   "\u001b[32m✔ passes fail \u001b[90m(0.963612ms)\u001b[39m\u001b[39m",
@@ -192,6 +198,13 @@ void describe("identifying lines", () => {
     assert.match(shown, /\/repo\/scripts\/zz\.ts$/m)
     assert.match(shown, /3:1 +error +Unexpected var/)
     assert.match(shown, /3 problems/)
+  })
+
+  void it("shows the file path in oxlint's non-interactive problems", () => {
+    const shown = failedLines(oxlintOutput).join("\n")
+    assert.match(shown, /scripts\/zz\.ts:2:3: error eslint\(no-var\): Unexpected var/)
+    assert.match(shown, /scripts\/zz\.ts:2:7: error eslint\(no-unused-vars\)/)
+    assert.doesNotMatch(shown, /Finished in/)
   })
 
   void it("shows node:test's failing location, and not passing lines or pnpm's echo", () => {
@@ -514,9 +527,9 @@ void describe("check:task command", () => {
 void describe("approval notice", () => {
   void it("picks the paths that configure a check and ignores the rest", () => {
     const configuring = [
-      "eslint.config.js",
-      "packages/x/eslint.config.js",
-      "eslint.effect.js",
+      "oxlint.config.ts",
+      "packages/x/oxlint.config.ts",
+      "lint/selectors.ts",
       "tsconfig.json",
       "packages/x/tsconfig.build.json",
       ".fallowrc.json",

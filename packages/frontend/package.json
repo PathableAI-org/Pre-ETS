@@ -7,8 +7,8 @@
     "build": "pnpm --filter @pathableai/pre-ets-frontend-services build && next build",
     "typecheck": "pnpm --filter @pathableai/pre-ets-frontend-services build && next typegen && tsc --noEmit -p tsconfig.json",
     "start": "pnpm --filter @pathableai/pre-ets-frontend-services build && NEXT_MANUAL_SIG_HANDLE=true next start",
-    "lint": "pnpm --filter @pathableai/pre-ets-frontend-services build && eslint . --max-warnings=0",
-    "lint:fix": "pnpm --filter @pathableai/pre-ets-frontend-services build && eslint . --max-warnings=0 --fix",
+    "lint": "pnpm --filter @pathableai/pre-ets-frontend-services build && oxlint .",
+    "lint:fix": "pnpm --filter @pathableai/pre-ets-frontend-services build && oxlint --fix .",
     "format:check": "dprint check",
     "format:write": "dprint fmt",
     "test:unit": "pnpm --filter @pathableai/pre-ets-frontend-services build && vitest run --config vitest.config.ts",
@@ -38,7 +38,7 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "eslint-plugin-react-hooks": "7.1.1",
-    "globals": "17.15.0",
+    "oxlint": "1.98.0",
     "vitest": "5.1.2"
   }
 }
