@@ -1,0 +1,13 @@
+{
+  "name": "@pathableai/pre-ets-acceptance",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dry": "node support/check-steps.ts",
+    "scenarios": "node support/check-steps.ts && cucumber-js --config cucumber.mjs"
+  },
+  "devDependencies": {
+    "@cucumber/cucumber": "13.3.0",
+    "testcontainers": "12.2.3"
+  }
+}

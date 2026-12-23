@@ -1,6 +1,7 @@
 packages:
   - "packages/*"
   - "docs/spec"
+  - "tests/acceptance"
 
 # One reviewed Effect dependency set shared by every importer.
 catalogs:
@@ -49,3 +50,6 @@ allowBuilds:
   core-js: false
   protobufjs: false
   dprint: true
+  # Testcontainers reaches Docker over a local socket; the SSH transport works without its optional native builds.
+  cpu-features: false
+  ssh2: false
