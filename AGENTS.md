@@ -74,7 +74,7 @@ which refuses every `oxlint-disable`, `eslint-disable`, `@ts-ignore`, `@ts-expec
 oxlint also ignores `eslint-disable` comments and reports an unused `oxlint-disable` comment as an error,
 and `pnpm check:task` names every changed file that configures a check.
 No tool refuses the rest, so agents MUST NOT lower an Effect rule in
-`diagnosticSeverity` or add Fallow ignore patterns, baselines, `allowUnmatched`
+`lint/effect-diagnostics.ts` or in a tsconfig `diagnosticSeverity`, or add Fallow ignore patterns, baselines, `allowUnmatched`
 entries, `@expected-unused` tags, or weaker severities or complexity thresholds. Fix the underlying error or
 warning. Only a person may disable a check, by changing its configuration in the same
 pull request; an agent that believes a finding needs that stops and asks.
