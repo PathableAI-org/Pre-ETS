@@ -64,10 +64,10 @@ SPEC-START-002, SPEC-START-004, SPEC-START-005 and SPEC-START-007 use these prop
 - **What a failed check reports.** The process output names the service by its glossary term and gives the one reason.
   It is made of those two things alone and never repeats what the service sent, what the request held or where the
   service is, because each can hold a credential or a network address. That keeps out the credentials PREETS-OPS-010 AC4
-  names and the network addresses PREETS-SECURITY-003 AC2 names (SPEC-START-005), and a plain host name too
-  (SPEC-START-007). Operators would notice that the host name is missing. Leaving it out is kept free to change, not
-  promised, because the service's name and the reason already say where to look, and a later version may show a host
-  name.
+  names and the network addresses PREETS-SECURITY-003 AC2 names (SPEC-START-005), and a plain hostname too
+  (SPEC-START-007). Operators would notice that the hostname is missing. Leaving it out is kept free to change, not
+  promised, because the service's name and the reason already say where to look, and a later version may show a
+  hostname.
 - **A start is judged once.** The checks say whether a service answered when the container started, never that it still
   answers.
 
