@@ -1,6 +1,6 @@
-import { defineConfig } from "eslint/config"
+import { defineConfig } from "oxlint"
 
-import rootConfig from "../../eslint.config.js"
+import rootConfig from "../../oxlint.config.ts"
 
 const configMessage =
   "Only src/config and src/runtime.ts read configuration. Take the decoded settings as a layer factory argument."
@@ -26,33 +26,29 @@ const nextHost = {
 const configAndRuntime = ["src/config.ts", "src/config/**", "src/runtime.ts"]
 const nextAdapters = ["src/next.ts", "src/next/**"]
 
-export default defineConfig([
-  ...rootConfig,
-  {
-    files: ["**/*.{ts,tsx}"],
-    languageOptions: {
-      parserOptions: { tsconfigRootDir: import.meta.dirname }
+export default defineConfig({
+  extends: [rootConfig],
+  overrides: [
+    {
+      excludeFiles: [...configAndRuntime, ...nextAdapters],
+      files: ["src/**/*.ts"],
+      rules: {
+        "no-restricted-imports": ["error", {
+          paths: [...configReads.paths, ...nextHost.paths],
+          patterns: configReads.patterns
+        }]
+      }
+    },
+    { files: configAndRuntime, rules: { "no-restricted-imports": ["error", nextHost] } },
+    { files: nextAdapters, rules: { "no-restricted-imports": ["error", configReads] } },
+    {
+      files: ["src/authentication/provider.ts"],
+      rules: {
+        // Maintainer-approved local HTTP opt-in; the adapter still enforces loopback-only URLs.
+        "typescript/no-deprecated": ["error", {
+          allow: [{ from: "package", name: "allowInsecureRequests", package: "openid-client" }]
+        }]
+      }
     }
-  },
-  {
-    files: ["src/**/*.ts"],
-    ignores: [...configAndRuntime, ...nextAdapters],
-    rules: {
-      "no-restricted-imports": ["error", {
-        paths: [...configReads.paths, ...nextHost.paths],
-        patterns: configReads.patterns
-      }]
-    }
-  },
-  { files: configAndRuntime, rules: { "no-restricted-imports": ["error", nextHost] } },
-  { files: nextAdapters, rules: { "no-restricted-imports": ["error", configReads] } },
-  {
-    files: ["src/authentication/provider.ts"],
-    rules: {
-      // Maintainer-approved local HTTP opt-in; the adapter still enforces loopback-only URLs.
-      "@typescript-eslint/no-deprecated": ["error", {
-        allow: [{ from: "package", name: "allowInsecureRequests", package: "openid-client" }]
-      }]
-    }
-  }
-])
+  ]
+})

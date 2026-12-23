@@ -514,9 +514,9 @@ void describe("check:task command", () => {
 void describe("approval notice", () => {
   void it("picks the paths that configure a check and ignores the rest", () => {
     const configuring = [
-      "eslint.config.js",
-      "packages/x/eslint.config.js",
-      "eslint.effect.js",
+      "oxlint.config.ts",
+      "packages/x/oxlint.config.ts",
+      "lint/selectors.ts",
       "tsconfig.json",
       "packages/x/tsconfig.build.json",
       ".fallowrc.json",

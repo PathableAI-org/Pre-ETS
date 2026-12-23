@@ -49,3 +49,18 @@ allowBuilds:
   core-js: false
   protobufjs: false
   dprint: true
+
+# oxlint loads these ESLint plugins as JS plugins without ESLint itself, so their `eslint` peer is optional.
+packageExtensions:
+  "@eslint-community/eslint-utils":
+    peerDependenciesMeta:
+      eslint:
+        optional: true
+  "@typescript-eslint/utils":
+    peerDependenciesMeta:
+      eslint:
+        optional: true
+  eslint-plugin-react-hooks:
+    peerDependenciesMeta:
+      eslint:
+        optional: true

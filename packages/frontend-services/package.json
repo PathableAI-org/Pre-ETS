@@ -16,8 +16,8 @@
     "test": "vitest run --config vitest.config.ts",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "test:integration:outage": "vitest run --config vitest.outage.config.ts",
-    "lint": "eslint . --max-warnings=0 && pnpm run lint:effect",
-    "lint:fix": "eslint . --max-warnings=0 --fix",
+    "lint": "oxlint . && pnpm run lint:effect",
+    "lint:fix": "oxlint --fix .",
     "lint:effect": "effect-language-service diagnostics --project tsconfig.json --strict --format text",
     "format:check": "dprint check",
     "format:write": "dprint fmt",
@@ -53,6 +53,7 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "next": "16.5.3",
+    "oxlint": "1.98.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "vitest": "5.1.2"

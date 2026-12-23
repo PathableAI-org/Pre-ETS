@@ -269,23 +269,28 @@ Next.js plugin. It does not enable the Effect language-service plugin.
 Frontend-services, domain, and backend build configs enable emission and source
 maps without weakening type checks.
 
-## ESLint
+## oxlint
 
 `pnpm lint` runs the suppression-comment check
 (`scripts/check-suppressions.ts`, see [No check suppressions](AGENTS.md#no-check-suppressions))
-first, then checks the root JavaScript files, then delegates to each
+first, then [oxlint](https://oxc.rs/docs/guide/usage/linter.html) checks the root
+JavaScript files, scripts, tests and lint configuration, then delegates to each
 workspace’s `lint` script. `pnpm lint:fix` follows the same sequence with automatic
 fixes. Run a package independently with, for example,
 `pnpm --filter @pathableai/pre-ets-frontend lint`.
 
-Each package’s `eslint.config.js` imports the root configuration and sets its own
-TypeScript project directory. Shared rules include strict and stylistic typed
-checks, natural sorting, and consistent type imports. JavaScript configuration
-files are checked without a TypeScript project. The frontend workspace adds
-React Hooks and Next.js plugin rules plus browser globals for `*.tsx`. Add
-package-specific extensions in the owning workspace; keep common rules at the
-root. The root config includes the Effect conventions in `eslint.effect.js`, so every workspace
-inherits them.
+The root `oxlint.config.ts` holds the shared rules: strict and stylistic typed
+checks (type information comes from `oxlint-tsgolint`), natural sorting other
+than import statements, and consistent type imports. Warnings fail, `eslint-disable`
+comments are not honoured, and an unused `oxlint-disable` comment is an error.
+`packages/frontend-services` and `packages/frontend` have their own
+`oxlint.config.ts` that extends the root one: restricted imports in the first;
+React Hooks and Next.js rules and browser globals for `*.tsx` in the second. Keep
+common rules at the root. Rules that oxlint lacks run as JavaScript plugins: the
+local ones in `lint/` (the restricted-syntax selectors and the Effect conventions)
+and, from their ESLint packages, Perfectionist, React Hooks and Next.js. oxlint's
+JavaScript plugin support is alpha, so `oxlint` and `oxlint-tsgolint` are pinned to
+exact versions.
 
 ## Fallow
 
@@ -382,7 +387,7 @@ a cloud session. To bump the plugins:
 ## Renovate
 
 `renovate.json` follows the update policy in `next-level-preets`, including groups
-for Effect, React/Next, PathAble, ESLint, dprint, Prettier, Git hooks,
+for Effect, React/Next, PathAble, lint tooling, dprint, Prettier, Git hooks,
 OpenTelemetry, tests, Docker, and GitHub Actions dependencies. Rules for tools not
 yet installed remain inactive until
 those dependencies exist. Node pins, Node types, and package engines are grouped.
@@ -398,10 +403,10 @@ one-day minimum release age, whose `renovate/stability-days` status never passes
 without a release timestamp; pnpm's `minimumReleaseAge` enforces the same
 cooldown when it regenerates the lockfile.
 
-Non-major ESLint updates include TypeScript, `typescript-eslint`, ESLint plugins,
-and `globals` so the compiler and lint integrations can be reviewed together.
-The `typescript-eslint` umbrella package owns its matching parser and plugin
-versions. dprint and its plugins, Prettier and its plugins, and Git hook tooling
+Non-major lint updates include TypeScript, `oxlint`, `oxlint-tsgolint` and the
+ESLint plugins that oxlint loads, so the compiler and lint integrations can be
+reviewed together. dprint and its plugins, Prettier and its plugins, and Git hook
+tooling
 have separate update groups. OpenTelemetry API, SDK, experimental packages,
 instrumentation, and semantic conventions share one group, including majors, so
 a single release line is updated together. `@effect/opentelemetry` remains in
@@ -469,8 +474,9 @@ overrides. Run a package independently with
 `pnpm --filter @pathableai/pre-ets-frontend format:check`.
 
 The shared style follows Effect: two spaces, 120 columns, LF newlines, double
-quotes, no optional semicolons, and no TypeScript trailing commas. ESLint and
-Perfectionist own sorting; dprint preserves import and export order. Keep shared formatting policy at the root. After code
+quotes, no optional semicolons, and no TypeScript trailing commas. oxlint and
+Perfectionist own sorting, except that no tool sorts import statements; dprint
+preserves import and export order. Keep shared formatting policy at the root. After code
 changes, run `pnpm lint:fix`, then `pnpm format:write`, and verify both checks.
 
 On Windows, Git's `core.autocrlf=true` may check out tracked LF files with CRLF
@@ -496,13 +502,13 @@ needed. No global Git configuration is changed.
 The pre-commit hook runs `pnpm exec lint-staged` once from the repository root.
 Each workspace’s `lint-staged.config.js` imports the root defaults. lint-staged
 selects the nearest configuration for each staged file and runs tasks in that
-configuration’s directory, so ESLint and dprint use the owning workspace’s settings.
+configuration’s directory, so oxlint and dprint use the owning workspace’s settings.
 Do not force a root `--config` or `--cwd`, or run separate lint-staged processes
 per workspace.
 
 Staged JavaScript and TypeScript files run through the
 [suppression-comment check](AGENTS.md#no-check-suppressions)
-(`scripts/check-suppressions.ts`) first, then ESLint fixes, then dprint.
+(`scripts/check-suppressions.ts`) first, then oxlint fixes, then dprint.
 JSON/JSONC, Markdown, and YAML files run through dprint only; the generated pnpm
 lockfile is excluded. The patterns do not overlap, so different tasks cannot edit
 the same file concurrently. Tools receive staged filenames directly rather than
