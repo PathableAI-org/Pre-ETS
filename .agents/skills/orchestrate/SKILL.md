@@ -116,12 +116,9 @@ risk value, or a floor that rises between rounds. A delivery-scope or requiremen
 
 When an epic session coordinates you, follow the shared skill's `parallel-delivery.md` Standing decisions section. A
 record it tells you to apply is the person's answer at the stops above, so do not stop for it; a record never approves
-a pull request. Pre-ETS adds two things:
-
-- When the record changes what the task file says, it is also the person's confirmation of that change: write the
-  record's words and its link into the section it changes, and update `confirmed` as [task-file.md](task-file.md) sets.
-- Log each record you apply on the `Stops for the person` line, as [pull-request.md](pull-request.md#evidence-section)
-  sets.
+a pull request. Pre-ETS adds one thing: when the record changes what the task file says, it is also the person's
+confirmation of that change, so write the record's words and its link into the section it changes, and update
+`confirmed` as [task-file.md](task-file.md) sets.
 
 ### Approval
 
@@ -164,7 +161,8 @@ moves it on its own.
    changes the loop. Never build on a file whose `confirmed` is empty,
    and never add to it or reword it yourself: when a round shows it needs scope, a claim or a plan-held item it does
    not hold, stop, and the person confirms the change in the file (with `approved-items: source` that is a
-   [correction](#corrections) instead). When you resume and the file
+   [correction](#corrections) instead), unless a
+   [standing decision](#standing-decisions) already confirms it. When you resume and the file
    is gone, restore it from the pull request body, or run intake again when nothing was pushed.
 2. Apply each front-matter key as [Task properties](task-file.md#task-properties) sets it.
 3. Estimate the counted files by the profile's `size-limit` rule. Use a stack

@@ -2,8 +2,7 @@
 
 Turn what the person handed you into a confirmed [task file](task-file.md). Intake runs in the session the person is
 talking to, before the loop, and only when you were not handed a confirmed task file. It builds nothing. When a
-[caller](fresh-context.md#callers) started you, send your interview questions to it; it
-relays them to its person.
+caller started you, send your interview questions where [Callers](fresh-context.md#callers) says.
 
 1. **Fill from the source.** Copy text word for word, or name the document that holds it. Never summarize or reword.
    - **A task file whose `confirmed` is empty:** keep its sections and front matter as the draft, fill only what is
