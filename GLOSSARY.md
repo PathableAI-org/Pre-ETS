@@ -257,7 +257,7 @@ _Avoid_: Redirect, return
 **Refused sign-in**:
 A sign-in that stops because the deployment, to meet PREETS-SECURITY-004, refuses to use a connection the sign-in
 needs, or to send a service credential over one, before the browser is sent to the identity provider or at the callback.
-The connection may be to the tenant's identity provider or to a learned address that provider gave. A callback at which
+The connection is one to the tenant's identity provider or to a learned address that provider gave. A callback at which
 the sign-in is refused ends unavailable. An identity provider that does not answer does not make a refused sign-in.
 PREETS-SESSION-015 sets what the person gets.
 _Avoid_: Denied sign-in, blocked sign-in

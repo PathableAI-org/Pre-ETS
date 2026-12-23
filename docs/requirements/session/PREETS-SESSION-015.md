@@ -13,8 +13,8 @@ dependencies:
 A person signing in must be told that the sign-in did not succeed, and be offered a way to try again, when the
 deployment itself refuses the connection to their tenant's identity provider. A sign-in must be considered a refused
 sign-in if it stops because the deployment, to meet [PREETS-SECURITY-004](../security/PREETS-SECURITY-004.md), refuses
-to use a connection the sign-in needs, or to send a service credential over one. The connection may be to the tenant's
-identity provider or to a learned address that provider gave. That includes a sign-in that stops before there is a
+to use a connection the sign-in needs, or to send a service credential over one. The connection is one to the
+tenant's identity provider or to a learned address that provider gave. That includes a sign-in that stops before there is a
 credential to send.
 
 A refused sign-in must be answered with HTTP 500 and a Login action, and must not establish a session. This holds
@@ -62,9 +62,10 @@ sign-in and that, once PREETS-SECURITY-004 allows the connections it needs, that
 The evidence must establish that the deployment refused the connection, rather than that the stand-in did not answer,
 because the person sees the same outcome at the callback for both.
 
-Limits: the evidence covers only the reasons for refusal, and the connections refused, that it stages at each step. A stand-in identity provider does not
-establish the behavior of any real provider. The evidence does not show that a deployed environment refuses the
-connections PREETS-SECURITY-004 does not allow; that requirement's own evidence does.
+Limits: the evidence covers only the reasons for refusal, and the connections refused, that it stages at each
+step. A stand-in identity provider does not establish the behavior of any real provider. The evidence does not show
+that a deployed environment refuses the connections PREETS-SECURITY-004 does not allow; that requirement's own evidence
+does.
 
 ## Open questions
 
