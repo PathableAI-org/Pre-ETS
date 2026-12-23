@@ -19,7 +19,11 @@ const suppressionDirectives = ["fallow-ignore", "@effect-diagnostics"]
 
 const natural = ["error", { order: "asc", type: "natural" }] as const
 
-/** Every `recommended-natural` rule except `sort-imports`. */
+/**
+ * Every `recommended-natural` rule except the import and export sorting ones, which dprint owns
+ * (`module.sortImportDeclarations`, `module.sortExportDeclarations` and the named import and export sorting in
+ * `dprint.json`).
+ */
 const perfectionistRules = Object.fromEntries(
   [
     "sort-array-includes",
@@ -27,7 +31,6 @@ const perfectionistRules = Object.fromEntries(
     "sort-decorators",
     "sort-enums",
     "sort-export-attributes",
-    "sort-exports",
     "sort-heritage-clauses",
     "sort-import-attributes",
     "sort-interfaces",
@@ -35,8 +38,6 @@ const perfectionistRules = Object.fromEntries(
     "sort-jsx-props",
     "sort-maps",
     "sort-modules",
-    "sort-named-exports",
-    "sort-named-imports",
     "sort-object-types",
     "sort-objects",
     "sort-sets",
