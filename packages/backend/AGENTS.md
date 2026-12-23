@@ -68,7 +68,8 @@ import that breaks the ownership rules above or the root
 
 From the repository root, run:
 
-- `pnpm --filter @pathableai/pre-ets-backend lint`
+- `pnpm --filter @pathableai/pre-ets-backend lint` (oxlint with the Effect diagnostics, through
+  `effect-tsgo oxlint --type-aware`; plain `oxlint` cannot load this workspace's configuration)
 - `pnpm --filter @pathableai/pre-ets-backend typecheck`
 - `pnpm --filter @pathableai/pre-ets-backend build`
 - `pnpm --filter @pathableai/pre-ets-backend test`

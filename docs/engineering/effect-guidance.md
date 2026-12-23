@@ -106,10 +106,11 @@ short:
 `@effect/tsgo` reports Effect-specific mistakes, such as running an Effect inside another or reading the
 system clock inside Effect code. It reports them only in an editor; the plain TypeScript compiler never loads it.
 Before Pre-ETS added a lint step that runs those diagnostics, agents never saw them, and the patterns they flag built
-up unnoticed. The lint step makes a diagnostic fail the build like any lint error. A few rules stay off because they
-report nothing in the installed Effect version, or because their advice is wrong for Pre-ETS; the `@effect/tsgo`
-settings in the domain package's [`tsconfig.json`](../../packages/domain/tsconfig.json) list them with their reasons,
-and the other Effect workspaces point to it.
+up unnoticed. The Effect workspaces' oxlint run, started through `effect-tsgo oxlint --type-aware`, now reports them,
+so a diagnostic fails `pnpm lint` and the build like any lint error. A few rules stay off because they report nothing
+in the installed Effect version, or because their advice is wrong for Pre-ETS;
+[`lint/effect-diagnostics.ts`](../../lint/effect-diagnostics.ts) sets every rule with its reasons, and the Effect
+workspaces' `tsconfig.json` plugin entries repeat the settings for editors.
 
 ## Keep framework execution at the host boundary
 

@@ -224,9 +224,11 @@ git clone --depth 1 --branch "$effect_tag" \
 If that directory already exists, inspect it or choose a different location rather
 than overwriting it. Prefer the installed package declarations when docs disagree.
 
-Effect diagnostics are enforced without patching or editor setup: each Effect workspace's `pnpm lint` runs `lint:effect`
-(`effect-tsgo diagnostics ... --strict`, from [`@effect/tsgo`](https://github.com/Effect-TS/tsgo)), which fails on any
-Effect warning or error.
+Effect diagnostics are enforced without patching or editor setup: each Effect workspace's `pnpm lint` runs oxlint
+through `effect-tsgo oxlint --type-aware` (from [`@effect/tsgo`](https://github.com/Effect-TS/tsgo)), which loads the
+Effect rules set in [`lint/effect-diagnostics.ts`](lint/effect-diagnostics.ts) and fails on any Effect warning or error.
+Plain `oxlint` cannot load those workspaces' configurations, so run their `lint` and `lint:fix` scripts rather than
+`oxlint` directly.
 
 To also see them in VS Code or Cursor, patch the installed TypeScript 7 binary:
 

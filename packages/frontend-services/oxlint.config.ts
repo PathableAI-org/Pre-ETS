@@ -1,5 +1,6 @@
 import { defineConfig } from "oxlint"
 
+import effectDiagnostics from "../../lint/effect-diagnostics.ts"
 import rootConfig from "../../oxlint.config.ts"
 
 const configMessage =
@@ -27,7 +28,7 @@ const configAndRuntime = ["src/config.ts", "src/config/**", "src/runtime.ts"]
 const nextAdapters = ["src/next.ts", "src/next/**"]
 
 export default defineConfig({
-  extends: [rootConfig],
+  extends: [rootConfig, effectDiagnostics],
   overrides: [
     {
       excludeFiles: [...configAndRuntime, ...nextAdapters],
