@@ -21,6 +21,7 @@
   "include": [
     "src/**/*",
     "tests/**/*",
+    "oxlint.config.ts",
     "vitest.config.ts",
     "next-env.d.ts",
     ".next/types/**/*.ts",

@@ -281,8 +281,8 @@ fixes. Run a package independently with, for example,
 
 The root `oxlint.config.ts` holds the shared rules: strict and stylistic typed
 checks (type information comes from `oxlint-tsgolint`), natural sorting other
-than import statements, and consistent type imports. Warnings fail, `eslint-disable`
-comments are not honoured, and an unused `oxlint-disable` comment is an error.
+than import statements, and consistent type imports. Warnings fail; suppression
+comments are covered by [No check suppressions](AGENTS.md#no-check-suppressions).
 `packages/frontend-services` and `packages/frontend` have their own
 `oxlint.config.ts` that extends the root one: restricted imports in the first;
 React Hooks and Next.js rules and browser globals for `*.tsx` in the second. Keep

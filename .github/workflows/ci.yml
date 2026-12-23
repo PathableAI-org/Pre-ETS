@@ -63,6 +63,7 @@ jobs:
               - 'tests/**'
               - 'packages/**'
               - 'features/**'
+              - 'lint/**'
               - 'dprint*'
             code:
               - 'packages/**'

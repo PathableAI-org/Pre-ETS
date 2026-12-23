@@ -1,6 +1,3 @@
-// The inferred TypeScript project that lints this file loads no ambient types.
-/// <reference types="node" />
-
 /**
  * The lint configuration of every workspace. `packages/frontend-services` and `packages/frontend` have nested
  * configurations that extend it with their own rules.
