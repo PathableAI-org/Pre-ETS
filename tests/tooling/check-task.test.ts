@@ -131,7 +131,8 @@ const eslintOutput = [
 
 const oxlintOutput = [
   "scripts/zz.ts:2:7: error eslint(no-unused-vars): Variable 'x' is declared but never used. Unused variables should start with a '_'. help: Consider removing this declaration.",
-  "scripts/zz.ts:2:3: error eslint(no-var): Unexpected var, use let or const instead. help: Replace var with let or const"
+  "scripts/zz.ts:2:3: error eslint(no-var): Unexpected var, use let or const instead. help: Replace var with let or const",
+  "Finished in 3ms on 1 file with 93 rules using 4 threads."
 ].join("\n")
 
 const nodeOutput = [
@@ -203,6 +204,7 @@ void describe("identifying lines", () => {
     const shown = failedLines(oxlintOutput).join("\n")
     assert.match(shown, /scripts\/zz\.ts:2:3: error eslint\(no-var\): Unexpected var/)
     assert.match(shown, /scripts\/zz\.ts:2:7: error eslint\(no-unused-vars\)/)
+    assert.doesNotMatch(shown, /Finished in/)
   })
 
   void it("shows node:test's failing location, and not passing lines or pnpm's echo", () => {
