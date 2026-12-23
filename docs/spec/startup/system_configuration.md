@@ -302,17 +302,17 @@ run dependentWaits {
 - **Reviewed, not checked:** that no startup-phase consumer model holds a field of its own for a configuration value.
   Request-phase models read the request environment, whose fields the [phase boundary](../system/start.md)'s `builds` ties to
   `given`. Alloy cannot show that a stage reads only the settings its table lists, which the code must show.
-- **Not decided here:** what a start does when a service a setting names cannot answer. That a container whose session
-  store cannot answer when it starts fails that start (PREETS-OPS-011 AC1) is held open in the
-  [startup pipeline](pipeline.md#limits).
+- **Not here:** what a start does when a service a setting names does not answer. The stages after Validate system
+  configuration ask, as the [startup pipeline](pipeline.md) and the [startup health checks](health_checks.md) say.
 - **Every contribution's settings are judged here.** A setting some stage requires that is missing, or a setting some
   stage uses that is invalid, makes system configuration invalid and is named like any other, whichever contribution
   declares it; what is named says which settings, not which setting owner they belong to. A setting no stage uses never
   makes it invalid (SPEC-CONFIG-003).
 - **Process output only here:** what invalid system configuration names is held to the rules for application log
-  output (PREETS-SECURITY-003 AC2). Whether a failed start is also exported as telemetry, which PREETS-SECURITY-003 AC1
-  would govern, is not decided here.
-- **Not covered:** secrets a setting would hold, and where a secret lives; switches for local development; where settings come from,
-  each setting's external name, and whether a setting no contribution declares is refused; the literal form of each
-  value, which each contribution's Limits name; and, of what a deployment that fails to start reports
-  (PREETS-OPS-010), anything beyond the settings invalid system configuration names and that it gives no value.
+  output (PREETS-SECURITY-003 AC2). A start that fails on its system configuration exports no telemetry, because Start
+  telemetry needs valid system configuration.
+- **Not covered:** secrets a setting would hold, and where a secret lives; switches for local development that no
+  contribution declares; where settings come from, each setting's external name, and whether a setting no contribution
+  declares is refused; the literal form of each value, which each contribution's Limits name; and, of what a deployment
+  that fails to start reports (PREETS-OPS-010), anything beyond the settings invalid system configuration names and that
+  it gives no value: the [startup result](result.md) says what a start that fails later names.

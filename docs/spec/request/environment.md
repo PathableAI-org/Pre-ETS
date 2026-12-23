@@ -52,9 +52,7 @@ sig Environment {
 
 An environment is well-formed when a request has what it needs: a known resolution mode with the one setting its rule
 applies and not the other, a configuration directory, a cache lifetime, a sign-in transaction lifetime and a session
-store. The collector is not required, which keeps the startup table as drawn: Start deployment does not need started
-telemetry, and the start does not decide whether a built environment has a collector. Whether a deployment whose telemetry failed to start takes traffic is not decided, as [Limits](#limits)
-says.
+store. The collector is not required: a deployment with telemetry off has none, and no request reads it.
 
 ```alloy
 pred wellFormed[e: Environment] {
@@ -82,10 +80,8 @@ run wellFormedInStaticMode { some e: Environment | wellFormed[e] and e.mode = St
 
 ## Limits
 
-- **Not decided:** what needs started telemetry. The collector is `lone`, so an environment with none is
-  well-formed; whether a deployment whose telemetry failed to start takes traffic is not decided, as the
-  [startup pipeline's limits](../startup/pipeline.md#limits) say.
-- **Not modeled:** that the session store answers. A well-formed environment has a session store; whether it answers
-  when the deployment starts is held open in the [startup pipeline's limits](../startup/pipeline.md#limits).
+- **Not modeled:** that the session store or the collector answers a request's stages. A well-formed environment has a
+  session store, which answered when the container started (SPEC-PIPE-003), and it may stop answering at any time after
+  that.
 - **Assumed, not modeled:** an environment never changes while the deployment runs, so no two requests to one
   deployment see different environments.
