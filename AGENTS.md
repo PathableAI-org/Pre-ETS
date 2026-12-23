@@ -97,9 +97,9 @@ a person.
 Run from the repository root, plus any feature-specific checks, and investigate
 findings:
 
-1. `pnpm typecheck`, `pnpm build`, and `pnpm lint`. In Effect workspaces `lint`
-   includes `lint:effect`, the `effect-tsgo diagnostics` check that `tsc` does not
-   report; run it while editing Effect code.
+1. `pnpm typecheck`, `pnpm build`, and `pnpm lint`. In Effect workspaces `lint` runs
+   oxlint through `effect-tsgo oxlint --type-aware`, which also reports the Effect
+   diagnostics that `tsc` does not; run that workspace's `lint` while editing Effect code.
 2. `pnpm format:check`. Apply lint fixes before `pnpm format:write`, then verify lint
    and formatting both pass.
 3. `pnpm check:unused` and `pnpm check:health` for every scope, then
