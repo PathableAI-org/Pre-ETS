@@ -4,6 +4,7 @@
   "entry": [
     "cucumber.mjs",
     "cucumber.smoke.mjs",
+    "lint/effect-diagnostics.ts",
     "tests/tooling/*.test.ts",
     "tests/bdd/steps/*.ts",
     "tests/bdd/support/hooks.ts",

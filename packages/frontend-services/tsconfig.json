@@ -12,7 +12,8 @@
       {
         "name": "@effect/language-service",
         "ignoreEffectWarningsInTscExitCode": true,
-        // Same rules as packages/domain/tsconfig.json, whose comment gives the reasons.
+        // Lint enforces the Effect rules through lint/effect-diagnostics.ts, which holds the reasons for these settings.
+        // This entry stays for editors and must list the same settings.
         "diagnosticSeverity": {
           "catchAllToMapError": "error",
           "effectFnIife": "error",
