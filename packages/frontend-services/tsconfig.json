@@ -34,6 +34,7 @@
   "include": [
     "src/**/*.ts",
     "tests/**/*.ts",
+    "oxlint.config.ts",
     "vitest.config.ts",
     "vitest.integration.config.ts",
     "vitest.outage.config.ts"

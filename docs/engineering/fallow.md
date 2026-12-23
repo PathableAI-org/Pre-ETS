@@ -47,7 +47,7 @@ so a change that breaks it fails a check instead of waiting for a reviewer to no
   import, and Fallow still reports cycles, dead code and complexity there.
 
 Some boundaries cannot be written as zones, such as which package may import `next/server` or which modules may read
-process configuration. ESLint enforces those, and each rule's reason sits in the ESLint configuration beside it.
+process configuration. oxlint enforces those, and each rule's reason sits in the oxlint configuration beside it.
 
 ### Zones and the module boundary rule
 

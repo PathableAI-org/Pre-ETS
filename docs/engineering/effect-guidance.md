@@ -73,7 +73,7 @@ services from plain settings objects. A file, request body or stored record is i
 is read and decoded where it is used, and its failures say which step failed.
 
 The [frontend-services guidance](../../packages/frontend-services/AGENTS.md#configuration) states the rules, and its
-[ESLint configuration](../../packages/frontend-services/eslint.config.js) rejects a configuration read outside startup, with the reason beside the rule.
+[oxlint configuration](../../packages/frontend-services/oxlint.config.ts) rejects a configuration read outside startup, with the reason beside the rule.
 
 ## Errors carry domain facts
 
@@ -86,9 +86,10 @@ rules](../../packages/backend/AGENTS.md#domain-errors) state both, and the front
 
 ### Why the error conventions are lint rules
 
-Most of Pre-ETS's Effect conventions are enforced by ESLint, because a rule a tool checks does not depend on an agent
-remembering it. The reasons sit in comments beside each rule in the root [`eslint.config.js`](../../eslint.config.js) and
-[`eslint.effect.js`](../../eslint.effect.js). In short:
+Most of Pre-ETS's Effect conventions are enforced by oxlint, because a rule a tool checks does not depend on an agent
+remembering it. The reasons sit in comments beside each rule in the root [`oxlint.config.ts`](../../oxlint.config.ts),
+[`lint/selectors.ts`](../../lint/selectors.ts) and [`lint/effect-conventions.js`](../../lint/effect-conventions.js). In
+short:
 
 - Error and service identifiers are the bare class name, so a package rename cannot leave stale prefixes, and a
   `catchTag` reads the same as the class.

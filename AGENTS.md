@@ -71,7 +71,7 @@ These hold in every TypeScript workspace under `packages/`. Each workspace's `AG
 `pnpm lint` and the pre-commit hook (lint-staged) run `scripts/check-suppressions.ts`,
 which refuses every `oxlint-disable`, `eslint-disable`, `@ts-ignore`, `@ts-expect-error`,
 `@ts-nocheck`, `fallow-ignore` and `@effect-diagnostics` comment in tracked source.
-ESLint's `noInlineConfig` also refuses its inline configuration comments,
+oxlint also ignores `eslint-disable` comments and reports an unused `oxlint-disable` comment as an error,
 and `pnpm check:task` names every changed file that configures a check.
 No tool refuses the rest, so agents MUST NOT lower an Effect rule in
 `diagnosticSeverity` or add Fallow ignore patterns, baselines, `allowUnmatched`

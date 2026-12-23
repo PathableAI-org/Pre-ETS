@@ -5,8 +5,8 @@
   "scripts": {
     "check": "node scripts/check.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "lint": "eslint . --max-warnings=0",
-    "lint:fix": "eslint . --max-warnings=0 --fix"
+    "lint": "oxlint .",
+    "lint:fix": "oxlint --fix ."
   },
   "devDependencies": {
     "@informalsystems/quint": "0.35.0"
