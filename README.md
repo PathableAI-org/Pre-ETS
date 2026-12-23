@@ -271,7 +271,9 @@ maps without weakening type checks.
 
 ## ESLint
 
-`pnpm lint` checks the root JavaScript files first, then delegates to each
+`pnpm lint` runs the suppression-comment check
+(`scripts/check-suppressions.ts`, see [No check suppressions](AGENTS.md#no-check-suppressions))
+first, then checks the root JavaScript files, then delegates to each
 workspace’s `lint` script. `pnpm lint:fix` follows the same sequence with automatic
 fixes. Run a package independently with, for example,
 `pnpm --filter @pathableai/pre-ets-frontend lint`.
@@ -498,7 +500,9 @@ configuration’s directory, so ESLint and dprint use the owning workspace’s s
 Do not force a root `--config` or `--cwd`, or run separate lint-staged processes
 per workspace.
 
-Staged JavaScript and TypeScript files run through ESLint fixes, then dprint.
+Staged JavaScript and TypeScript files run through the
+[suppression-comment check](AGENTS.md#no-check-suppressions)
+(`scripts/check-suppressions.ts`) first, then ESLint fixes, then dprint.
 JSON/JSONC, Markdown, and YAML files run through dprint only; the generated pnpm
 lockfile is excluded. The patterns do not overlap, so different tasks cannot edit
 the same file concurrently. Tools receive staged filenames directly rather than

@@ -21,6 +21,7 @@ const configuresCheck = (path: string): boolean => {
     || path.startsWith(".husky/")
     || path.startsWith(".github/workflows/")
     || path === ".claude/settings.json"
+    || path === "scripts/check-suppressions.ts"
 }
 
 /** The changed paths that configure a check, in the order given. */
