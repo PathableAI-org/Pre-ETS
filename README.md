@@ -600,6 +600,12 @@ Agents choose meaningful verification with the `review-evidence` skill and desig
 property-based tests with the `property-testing` skill, both from the `pathable-engineering`
 plugin.
 
+## Acceptance tests
+
+`pnpm test:acceptance` builds the application and runs the operator-boundary scenarios, and
+`pnpm test:acceptance:tags "<expression>"` runs those a tag expression selects. Both need Docker. See
+[tests/acceptance/README.md](tests/acceptance/README.md).
+
 ## End-to-end tests
 
 Requirements BDD scenarios under [`tests/bdd/requirements/`](tests/bdd/requirements/) observe the
