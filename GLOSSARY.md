@@ -104,21 +104,28 @@ _Avoid_: Secret setting, secret
 
 **Service credential**:
 A credential a deployment presents to a service it calls so that the service accepts it, wherever the deployment gets
-it from. The value of a credential setting is one, and so is an identity provider client secret, which a tenant file
-names only by a lookup key.
+it from. The value of a credential setting is one; so is an identity provider client secret, which a tenant file names
+only by a lookup key; and so is a value issued for one person's sign-in, such as an authorization code or an access
+token.
 _Avoid_: Secret, API key
 
+**Protected path**:
+The part of a connection from a container to a service that must be protected. It starts at the machine the container
+runs on and ends at the machine the service runs on, with one exception: when another organization runs the service and
+the hosting platform does not carry the path to it, it ends where that organization accepts the connection.
+
 **Protected in transit**:
-Said of a connection from a deployment to a service when both parts hold for the whole path between the machine the
-container runs on and the machine the service runs on: nobody who can observe or alter the connection can learn a
-service credential sent over it; and the deployment verifies that it is talking to the service it was configured to
-reach before it sends one. PREETS-SECURITY-004 says which connections need it.
+Said of a connection from a deployment to a service when all of the following hold for its whole protected path:
+nobody who can observe or alter the connection can learn a service credential sent over it; and, before one is sent,
+the service is verified to be the one the deployment was configured to reach, by the deployment or by the platform
+encryption that protects the connection. PREETS-SECURITY-004 says which connections need it.
 _Avoid_: Encrypted, secure connection
 
 **Same-machine connection**:
-A connection from a container to a service whose traffic never leaves the machine the container runs on. A container
-and a service packaged in its own container have one when they run on one host and their traffic stays on it; on two
-hosts of one cluster they do not.
+A connection from a container to a service whose traffic never leaves the machine the container runs on. A service that
+is itself packaged to run in isolation has one when it runs on the same host as the container and their traffic stays
+on that host; on two hosts of one cluster they do not. A developer's own computer is one machine, together with any
+virtual machine on it that runs its local services.
 _Avoid_: Local connection, internal connection
 
 **Base hostname**:
