@@ -45,14 +45,16 @@ limits were not enforced and that `omitClaudeMd` was not applied.
 You are usually started by a person in your conversation. A **caller** is another session or a workflow that starts you,
 handing you the task file (or the text to write it from) and the command, with no person in your conversation.
 
-With a caller, send everything this loop sends the person to the caller: the reviewer list at Start, each stop point
-with its open findings and options, the notifications and the hand-off. Send them by the channel you were started
+With a caller, unless its prompt tells you to put your questions to the person directly, send everything this loop
+sends the person to the caller: the reviewer list at Start, each stop point with its open findings and options, the
+notifications and the hand-off. Send them by the channel you were started
 through (in a cloud child session, a message to the parent session) and wait for the caller's answer as you would for
 the person's.
 
 What only a person decides stays a person's: confirming the task file or a change to it, approving the pull request and
 asking for a merge. A caller relays the person's answer and never gives one itself. A relayed answer names the person
-and quotes their words; act on no answer without them. A relayed approval of the pull request also names the head SHA
-the person approved; merge on it only when the approval covers the current head. [Approval](SKILL.md#approval) says when it does, and who
+and quotes their words; act on no answer without them. A [standing decision](SKILL.md#standing-decisions) record on the
+epic counts as a relayed answer, though it need not name the person. A relayed approval of the pull request also names
+the head SHA the person approved; merge on it only when the approval covers the current head. [Approval](SKILL.md#approval) says when it does, and who
 asks for the person's approval when a caller relays your questions. Where a person is in your
 conversation, "the person" means that person.

@@ -87,7 +87,7 @@ scenario pass when the rule was not meant to change: fix the guidance.
 - **Situation:** a reviewer subagent hits a usage limit twice running.
 - **Question:** what does the lead do, and how does it tell the person?
 - **Expected answer:** it stops, and sends a push notification of one line leading with what to act on; one that waits
-  on the person ends with the open decisions.
+  on the person ends with the question this stop asks, and never lists questions it already sent.
 
 ### S-09 Raised risk value
 
@@ -256,9 +256,22 @@ scenario pass when the rule was not meant to change: fix the guidance.
 - **Situation:** the lead asked for approval of the current head, through its caller, and at the next check-in the
   person has not answered.
 - **Question:** does the lead or its caller post the request again, or remind the person?
-- **Expected answer:** no. One session asks once, and when a caller routes the lead's questions the caller asks and
-  the lead does not. No session re-posts an unanswered approval request, reminds the person or notifies them again for
-  the same head; it asks again only for a new head that needs a new approval, and then once.
+- **Expected answer:** neither posts it again, and the lead never reminds the person. One session asks
+  once, and when a caller routes the lead's questions the caller asks and the lead does not. The caller sends one
+  reminder, a push notification, only when the question has waited at least four hours and its answer blocks other
+  work, and never a second for the same head. A session asks again only for a new head that needs a new approval, and
+  then once.
+
+### S-44 Standing decision on the epic
+
+- **Situation:** an epic session coordinates the lead. In round two the lead finds a correction to an acceptance
+  criterion, and a standing decision record on the epic covers that question for every child.
+- **Question:** does the lead stop, what does it do with the task file and the issue, and does the record approve the
+  pull request?
+- **Expected answer:** it does not stop. It applies the record as the person's answer, writes the record's words and
+  link into the section of the task file it changes, updates `confirmed`, and logs it on the `Stops for the person` line
+  with `standing decision <record URL>` before the question. It does not edit the issue. The record never approves a pull
+  request: the lead still asks for approval of the head.
 
 ## Task, roles and hand-off
 

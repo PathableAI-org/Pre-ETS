@@ -12,8 +12,8 @@ else, as the statement of what the task asked for:
 1. The task file, whole. Its Outcome, In scope, Exclusions, Acceptance criteria and User flows are the scope, with its
    Claims and their limitations and its Plan-held items. Where a section names a document, read that part of it.
 2. When the file's `source` is an issue, the issue body (`gh api repos/pathableai-org/pre-ets/issues/<n>`). Its Risk
-   section is the task's recorded risk. When `confirmed` is `source`, any place the file differs from the body is a
-   finding of kind `unclear`.
+   section is the task's recorded risk. When `confirmed` starts with `source`, any place the file differs from the body,
+   other than the words of a standing decision it links, is a finding of kind `unclear`.
 3. The requirements the file lists, by ID, under `docs/requirements/`.
 
 ## Findings

@@ -9,7 +9,7 @@ Path: `.orchestrate/<branch with "/" as "-">.md` in your clone (gitignored). Pas
 ---
 source: <issue URL | task-source reference | prose>
 branch: <the branch the loop works on>
-confirmed: <person YYYY-MM-DD | person YYYY-MM-DD by delegation (how) | source>
+confirmed: <person YYYY-MM-DD | person YYYY-MM-DD by delegation (how) | source>, with any standing decisions applied since
 requirements: <requirement IDs with AC numbers | none>
 expected-paths: <comma-separated globs | none>
 arrival-branch: no
@@ -50,7 +50,8 @@ evidence-only-commit: no
   confirms through a [caller](fresh-context.md#callers) (a file it hands over, or one intake wrote and it relayed),
   write the person, the date and `by delegation` with, in parentheses, how the person approved and who wrote the file;
   a second colon would break the front matter. That counts as the person's confirmation; the person confirms a later
-  change through the caller. An empty value means the loop must not start.
+  change through the caller. When a [standing decision](SKILL.md#standing-decisions) confirms a change, keep the value and
+  append `, standing decision YYYY-MM-DD (epic <n>)` with the record's date, and no `#`, which would start a YAML comment. An empty value means the loop must not start.
 - **Sections.** Keep all eight headings, in this order; write `none` under one that does not apply. **User flows**:
   the flows a user walks, from the acceptance criteria, when the task has UI. **Claims**: numbered `V-001`…, each with
   its observation and evidence channel, plus approved limitations. **Procedure**: steps, which may be commands, with expected observations.
@@ -61,7 +62,8 @@ evidence-only-commit: no
 - **Person-confirmed or issue-sourced content only.** Reviewers read this file, so it never holds the lead's approach, file lists
   (apart from `expected-paths`), design notes or reasoning; those go in the [digest](build.md#digest). The security reviewer does not read its
   claims, procedure or plan-held items.
-- **Changes.** After confirmation, change the file only with the person's confirmation, and update `confirmed`.
+- **Changes.** After confirmation, change the file only with the person's confirmation, which a
+  [standing decision](SKILL.md#standing-decisions) that covers the change gives, and update `confirmed`.
 
 ## Task properties
 
