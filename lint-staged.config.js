@@ -1,6 +1,7 @@
 export default {
   "!(pnpm-lock).{json,jsonc,md,yaml,yml}": "dprint fmt",
   "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}": [
+    "node scripts/check-suppressions.ts",
     "eslint --fix --max-warnings=0",
     "dprint fmt"
   ],
