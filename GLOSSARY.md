@@ -121,6 +121,11 @@ the service is verified to be the one the deployment was configured to reach, by
 encryption that protects the connection. PREETS-SECURITY-004 says which connections need it.
 _Avoid_: Encrypted, secure connection
 
+**Learned address**:
+The name or address of a service that another service gives a deployment as the place to send a service credential, such
+as the one an identity provider's published description of itself gives. The network address that looking up a service's
+name returns is not one. PREETS-SECURITY-004 says when a deployment may send a service credential to one.
+
 **Same-machine connection**:
 A connection from a container to a service whose traffic never leaves the machine the container runs on. A service that
 is itself packaged to run in isolation has one when it runs on the same host as the container and their traffic stays

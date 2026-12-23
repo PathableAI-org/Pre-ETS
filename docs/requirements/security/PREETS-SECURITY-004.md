@@ -18,30 +18,43 @@ A connection over which a deployment sends a service credential must be at least
 - protected in transit;
 - a same-machine connection.
 
-A connection is protected in transit only if all of the following hold for its whole protected path, whose ends the
-[glossary](../../../GLOSSARY.md) defines:
+A connection is protected in transit only if all of the following hold for its whole protected path:
 
 - nobody who can observe or alter the connection can learn the credential;
 - the service is verified to be the one the deployment was configured to reach before the credential is sent.
 
-A private network alone meets neither. Encryption that the hosting platform adds counts only if it meets both for the
-whole protected path; the platform may then be what verifies the service.
+The protected path runs from the machine the container runs on to the machine the service runs on, with one exception:
+when another organization runs the service and the hosting platform does not carry the path to it, the protected path
+ends where that organization accepts the connection.
 
-A deployment may learn a service's address from another connection, such as from an identity provider's description of
-itself. That service counts as the one the deployment was configured to reach only if the deployment learned the
-address from a verified service over a connection nobody else could alter, or over a same-machine connection.
+Either the deployment or the platform encryption that protects the connection may verify the service. A private network
+alone meets neither condition. Encryption that the hosting platform adds counts only if it meets both for the
+whole protected path.
+
+Another service may tell the deployment where to send a service credential, as an identity provider's published
+description of itself does. The service at such a learned address counts as the one the deployment was configured to
+reach only if at least one of the following holds:
+
+- the address came from a verified service, and nobody could have altered it on the protected path of the connection it
+  came over;
+- the address came over a same-machine connection.
+
+This holds even when the connection the address came over carries no service credential. It does not cover looking up
+the network address of a service's name.
 
 Whether a connection is a same-machine connection depends on where the service runs and the path its traffic takes,
 never on a setting that says the environment is local. The rule holds in every environment. Local development and the
-local verification mode meet it with plain services because those run on the same machine; a deployed environment,
+local verification mode meet it with plain services because those run on the same machine: a developer's own
+computer is one machine, together with any virtual machine on it that runs its local services. A deployed environment,
 staging included, gets no exception of its own.
 
 A deployment must not send a service credential over any other connection, and must not fall back to one when it cannot
 protect the connection it was configured to use. This requirement does not say whether the deployment then refuses to
 start or refuses the connection: either meets it, as long as the credential is not sent.
 
-The rule applies whether or not the connection also carries ePHI. A connection that carries no service credential is
-outside it, and so is the browser's connection to the application.
+The rule applies whether or not the connection also carries ePHI. Apart from what it says of learned
+addresses, a connection that carries no service credential is outside it, and so is the browser's connection to the
+application.
 
 ## Rationale
 
@@ -49,7 +62,9 @@ Whoever learns a service credential can act as the deployment toward that servic
 sending false telemetry, or can act as the person whose sign-in it was issued for. A connection that can be observed or
 altered gives the credential away without leaving a trace in either system. Encryption alone does not prevent that: a
 deployment that encrypts its connection to an impostor hands the credential to the impostor, so the service is verified
-first. An address that someone could have altered on its way to the deployment names the impostor just as well.
+first. A learned address that someone could have altered, or that an impostor gave, leads to the impostor just as well.
+Looking up a name is different: a service verified by its name is still the right one whatever network address the
+lookup returned.
 
 A private network limits who is on the path but hides nothing from anyone who is, and platform encryption may cover
 only part of the path or verify nothing about the service. Traffic that never leaves one machine crosses no network,
@@ -72,8 +87,11 @@ or not a credential crosses them, so both requirements can apply to one connecti
    - protected in transit;
    - a same-machine connection.
 2. A service that has not been verified to be the one the deployment was configured to reach receives no service
-   credential, except over a same-machine connection. A service at an address that someone else could have altered on
-   its way to the deployment has not been verified to be that one.
+   credential, except over a same-machine connection. A service at a learned address has been verified to be that one
+   only if at least one of the following also holds:
+   - the address came from a verified service, and nobody could have altered it on the protected path of the connection
+     it came over;
+   - the address came over a same-machine connection.
 3. A connection between two machines whose only protection is a private network, or platform encryption that does not
    make it protected in transit for its whole protected path, carries no service credential.
 4. When a deployment cannot reach a service over a connection that criterion 1 allows, it does not send that service's
@@ -87,8 +105,8 @@ A local check and a deployed environment support different claims, and neither r
 **What a local check can show.** Runtime observation at the application's boundary, with a synthetic credential for each
 kind of service the deployment calls, shows how the application itself behaves toward services that stand in for ones
 on another machine. Evidence covers a service that is verified over a protected connection, one that offers no
-protection, one that cannot be verified as the configured service, one whose address the application learned over a
-connection that could have been altered, and a protected connection that fails while an unprotected one is available.
+protection, one that cannot be verified as the configured service, one at a learned address that someone could have
+altered, one at a learned address that came from a service that was not verified, and a protected connection that fails while an unprotected one is available.
 It shows that the credential reaches only the first, and that a setting naming the environment local changes none of
 this. Limits: the stand-ins may run on the same machine as the application, so the check shows how the application
 treats a service it takes to be on another machine, not a connection between two machines; it covers only the kinds of
