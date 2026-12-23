@@ -11,8 +11,10 @@
         // the plugin. Each rule below is an opt-in rule raised to error after confirming it reports a deliberate
         // violation. Deliberately left off: `effectFnOpportunity`, `unsafeEffectTypeAssertion` and `schemaSyncInEffect`
         // report nothing in this Effect version (lint selectors in lint/selectors.ts cover the first and last), and
-        // `cryptoRandomUUIDInEffect` is off because bearer references and telemetry IDs must come from `crypto` inside
-        // `Effect.sync`, not Effect's seeded `Random`. Re-probe the inert rules when `@effect/tsgo` is upgraded.
+        // `cryptoRandomUUIDInEffect` is off because bearer references and telemetry IDs come from `crypto` inside
+        // `Effect.sync`; it was turned off when the rule advised Effect's seeded `Random`, and `@effect/tsgo` now advises
+        // `SecureRandom` from `effect/crypto`, which has not been evaluated. Re-probe the inert rules when `@effect/tsgo`
+        // is upgraded. `@effect/tsgo` reads this entry only under the name `@effect/language-service`, so keep that name.
         // `effectSucceedWithUndefined` is what reports `Effect.succeed(undefined)` on Effect v4. `unstableApiUsage` warns
         // by default and is off because the repository uses unstable Effect APIs, such as `@effect/vitest` and
         // `effect/persistence`, by design. `genericEffectServices` reports only on Effect v3, so nothing reports generic

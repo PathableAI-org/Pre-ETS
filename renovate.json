@@ -107,10 +107,11 @@
       "dependencyDashboardApproval": true,
     },
     {
-      "description": "Coordinate non-major oxlint, TypeScript, and lint plugin updates.",
+      "description": "Coordinate non-major oxlint, TypeScript, @effect/tsgo, and lint plugin updates; each @effect/tsgo release supports only listed TypeScript and oxlint versions.",
       "matchManagers": ["npm"],
       "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
       "matchPackageNames": [
+        "@effect/tsgo",
         "oxlint",
         "oxlint-tsgolint",
         "typescript",

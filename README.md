@@ -238,8 +238,9 @@ This rewrites files in `node_modules`, so repeat it after an install or a TypeSc
 restart the editor's TypeScript server. The repository's editor settings already select the workspace's native
 TypeScript 7 server.
 
-For Neovim or Emacs, `pnpm exec effect-tsgo setup --nvim` or `--emacs` prints setup instructions. An editor can also
-launch the Effect build without patching, with `pnpm exec effect-tsgo tsc --lsp --stdio`.
+For Neovim, Emacs or another editor with a language server client, set the TypeScript language server command to
+`pnpm exec effect-tsgo tsc --lsp --stdio`, run from the repository root. It starts the Effect build of the TypeScript 7
+server without patching.
 
 Known gap: JetBrains IDEs such as WebStorm have no documented way to load `@effect/tsgo`, so they show no Effect
 diagnostics. `pnpm lint` and CI still enforce them.
@@ -401,9 +402,10 @@ one-day minimum release age, whose `renovate/stability-days` status never passes
 without a release timestamp; pnpm's `minimumReleaseAge` enforces the same
 cooldown when it regenerates the lockfile.
 
-Non-major lint updates include TypeScript, `oxlint`, `oxlint-tsgolint` and the
-ESLint plugins that oxlint loads, so the compiler and lint integrations can be
-reviewed together. dprint and its plugins, Prettier and its plugins, and Git hook
+Non-major lint updates include TypeScript, `@effect/tsgo`, `oxlint`, `oxlint-tsgolint`
+and the ESLint plugins that oxlint loads, so the compiler and lint integrations can be
+reviewed together: each `@effect/tsgo` release supports only listed TypeScript and
+oxlint versions. dprint and its plugins, Prettier and its plugins, and Git hook
 tooling
 have separate update groups. OpenTelemetry API, SDK, experimental packages,
 instrumentation, and semantic conventions share one group, including majors, so
