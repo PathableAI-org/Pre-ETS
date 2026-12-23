@@ -7,8 +7,7 @@ title: Startup health checks
 System configuration that is valid says nothing about whether a container can reach what its settings name
 (SPEC-CONFIG-008). A container can have different permissions or network access from the one it replaces, so each of its
 starts also checks every **external service** its system configuration configures, with the **startup health checks**
-the
-root [`GLOSSARY.md`](../../../GLOSSARY.md) defines. This shared model is what every such check has in common: which
+the root [`GLOSSARY.md`](../../../GLOSSARY.md) defines. This shared model is what every such check has in common: which
 services a start checks, what counts as an answer, how long a check may take and what a failed one reports. It names no
 service. Each setting owner whose settings say where a service is contributes that service, and the harmless request its
 check makes, in its own file.
@@ -46,7 +45,7 @@ fun configuredServices[c: SystemConfiguration]: set ExternalService {
 
 ### Properties
 
-SPEC-START-002, SPEC-START-004 and SPEC-START-005 use these properties:
+SPEC-START-002, SPEC-START-004, SPEC-START-005 and SPEC-START-007 use these properties:
 
 - **What is checked.** A start checks every external service its system configuration configures, and no other. Tenant
   files are never checked, so neither is an identity provider, which only a tenant file names; a problem with one tenant
@@ -63,20 +62,19 @@ SPEC-START-002, SPEC-START-004 and SPEC-START-005 use these properties:
   short enough that a failed start is reported soon. Operators would notice how long a start can wait. It is kept free
   to change, not promised, because the value is a starting choice and not a measured one.
 - **What a failed check reports.** The process output names the service by its glossary term and gives the one reason.
-  It is made of those two things alone and never repeats what the service sent, what
-  the request held or where the service is, because each can hold a credential or a network address. That keeps out the
-  credentials PREETS-OPS-010 AC4 names and the network addresses PREETS-SECURITY-003 AC2 names. Operators would notice
-  that the address is missing even when it is only a host name. It is kept free to change, not promised beyond those
-  two,
-  because a later version may show an address that holds neither a credential nor a network address.
+  It is made of those two things alone and never repeats what the service sent, what the request held or where the
+  service is, because each can hold a credential or a network address. That keeps out the credentials PREETS-OPS-010 AC4
+  names and the network addresses PREETS-SECURITY-003 AC2 names (SPEC-START-005), and a plain host name too
+  (SPEC-START-007). Operators would notice that the host name is missing. Leaving it out is kept free to change, not
+  promised, because the service's name and the reason already say where to look, and a later version may show a host
+  name.
 - **A start is judged once.** The checks say whether a service answered when the container started, never that it still
   answers.
 
 ### Named examples
 
 SPEC-START-004: each example is one check, of a service at a valid address. The examples of what the output never
-carries
-(SPEC-START-005) are in each service's own file, with its settings.
+carries (SPEC-START-005 and SPEC-START-007) are in each service's own file, with its settings.
 
 | What happens during the check                                       | Answered? | Reason given         |
 | ------------------------------------------------------------------- | --------- | -------------------- |
@@ -107,8 +105,8 @@ run oneServiceConfiguredAndAnotherNot {
 
 - **Scope:** the witness runs for 2, which is enough for one service of each kind it shows.
 - **Rules, not models.** What counts as an answer, the health check time limit, which reason a case gets and what the
-  process output leaves out (SPEC-START-005) are properties and named examples, reviewed and not tool-checked, for tests
-  of the code to derive from. The model takes the reply a check ends with as given.
+  process output leaves out (SPEC-START-005 and SPEC-START-007) are properties and named examples, reviewed and not
+  tool-checked, for tests of the code to derive from. The model takes the reply a check ends with as given.
 - **Not decided here:** how often a check retries within its limit, and which reason is given when its attempts fail for
   different reasons.
 - **Not covered:** whether a service still answers after the start, and what a running container reports then

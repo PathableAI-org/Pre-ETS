@@ -11,8 +11,8 @@ configuration it started with, and the values that configuration gives each sett
 none. This file says which **outcome** a start has and what a failed one names, in startup's own words and without
 naming any request; the [startup pipeline](pipeline.md) orders the stages.
 
-How a request phase takes what a result gives is not here. The [phase boundary](../system/start.md) opens this file and the
-request phase's environment and holds that hand-over, so this file opens only files under `startup/`. Each claim's
+How a request phase takes what a result gives is not here. The [phase boundary](../system/start.md) opens this file and
+the request phase's environment and holds that hand-over, so this file opens only files under `startup/`. Each claim's
 sentence is in the [claim map](README.md#container-start-claims).
 
 ## What the model holds
@@ -79,7 +79,7 @@ fun givenValue[r: Result, s: Setting]: lone univ { startedWith[r].given[s] }
 | Completed                    |                                                                                      |
 | Invalid system configuration | Every setting that makes it invalid, and no value (SPEC-CONFIG-006, SPEC-CONFIG-010) |
 | Telemetry failed to start    | The part of telemetry that failed                                                    |
-| Service did not answer       | Each service whose check failed, with its reason (SPEC-START-004)                    |
+| Service did not answer       | Each service whose check failed, with its reason (SPEC-START-004, SPEC-START-006)    |
 
 ## Claims
 
@@ -102,29 +102,39 @@ collector. A start that asked the collector anyway, or needed telemetry's parts 
 ```alloy
 -- SPEC-START-003
 check telemetryOffNeverFailsAStart {
-  all s: Start | (valid[s.configuration] and telemetryOff[s.configuration] and s.reply[SessionStoreService] = Accepted)
+  all s: Start | (valid[s.configuration] and telemetryOff[s.configuration]
+      and all v: configuredServices[s.configuration] - CollectorService | s.reply[v] = Accepted)
     implies (outcome[s] = Completed and CollectorService not in checkedServices[s])
 } for 1 but 5 Setting, 2 Owner
 ```
 
-SPEC-START-004: once telemetry is ready, an operator sees every service that failed in one start, not one for each
-failed
-start. A service that was not checked is never named, because nothing is known of it: when the collector fails, the
-start
-stops there and names the collector alone. The last line holds that no start fails without a cause it can name.
-Operators
-would notice that every failure is reported at once. It is kept free to change, not promised beyond the name and the
-reason PREETS-OPS-010 AC3 and AC5 ask for, because a later check may only make sense once another has passed.
+SPEC-START-004: a start that a service made fail tells its operator which service to look at. A service that was not
+checked is never named, because nothing is known of it: when the collector fails, the start stops there and names the
+collector alone. A start that fails on its system configuration or on a part of telemetry stops before any service
+matters, so it names none. The last line holds that each failed start modeled here has a cause it can name.
 
 ```alloy
 -- SPEC-START-004
-check aFailedStartNamesEveryServiceThatFailed {
-  all s: Start | telemetryReady[s] implies
-    failedChecks[s].FailureReason = { v: configuredServices[s.configuration] | s.reply[v] != Accepted }
+check aFailedStartNamesOnlyServicesThatFailed {
+  all s: Start | failedChecks[s].FailureReason in { v: configuredServices[s.configuration] | s.reply[v] != Accepted }
   all s: Start | (telemetryStarts[s] and s.reply[CollectorService] != Accepted) implies
     failedChecks[s].FailureReason = CollectorService
+  all s: Start | outcome[s] in InvalidSystemConfiguration + TelemetryFailedToStart implies no failedChecks[s]
   all s: Start | (valid[s.configuration] and outcome[s] != Completed and no failedChecks[s]) implies
     (telemetryOn[s.configuration] and s in TelemetryPartFails)
+} for 1 but 5 Setting, 2 Owner
+```
+
+SPEC-START-006: once telemetry is ready, an operator sees every service that failed in one start, not one for each
+failed start. A start that stopped at the first service that failed breaks this rule. Operators would notice that every
+failure is reported at once. It is kept free to change, not promised, because a later check may only make sense once
+another has passed.
+
+```alloy
+-- SPEC-START-006
+check aFailedStartNamesEveryServiceThatFailed {
+  all s: Start | telemetryReady[s] implies
+    { v: configuredServices[s.configuration] | s.reply[v] != Accepted } in failedChecks[s].FailureReason
 } for 1 but 5 Setting, 2 Owner
 ```
 
@@ -143,7 +153,7 @@ run aStartCompletesWithTelemetryOff { some r: Result | telemetryOff[startedWith[
 Each failed outcome is reachable, the last two for each service.
 
 ```alloy
--- SPEC-START-004
+-- SPEC-START-004, SPEC-START-006
 run aStartFailsOnItsConfiguration {
   some s: Start | outcome[s] = InvalidSystemConfiguration
 } for 1 but 5 Setting, 2 Owner
@@ -169,6 +179,9 @@ run aStartFailsOnItsSessionStore {
   function of one start alone, and the [startup pipeline](pipeline.md#each-containers-start) states the rule.
 - **Not modeled:** which part of telemetry failed (PREETS-OPS-010 AC2). The table states that it is named, and no check
   holds it.
+- **Not modeled:** a start that fails after every check passed, such as one that cannot begin to serve. Neither a
+  setting nor a service is at fault then, and PREETS-OPS-010 AC3 has the process output name which part of the start
+  failed.
 - **One service beside the collector.** That every remaining check runs whatever another gives is checked for the
   services contributed here, and only the session store is checked after telemetry, so no start here fails on two
-  services at once.
+  services at once, and the check of SPEC-START-006 never meets a start that names one of two failures.

@@ -101,6 +101,16 @@ service the deployment is configured to use answers and, with telemetry on, that
 fails one takes no traffic from that start. PREETS-OPS-006 sets what counts as an answer.
 _Avoid_: Health check, which is the public route a running container answers; readiness check
 
+**Failed start**:
+A container's start that does not complete: its system configuration is invalid, or a startup health check or another
+part of the start fails. The container takes no traffic from it.
+_Avoid_: Crash, boot failure
+
+**Process output**:
+What a container's own process writes, which an operator can read before telemetry has started and without it. It is
+application log output, so PREETS-SECURITY-003 says what it never carries.
+_Avoid_: Console, stdout
+
 **Phase boundary**:
 Where the startup phase hands over to the request phase: it says when a startup result builds a well-formed request
 environment and holds the claims that span both phases. The spec file that holds it is in

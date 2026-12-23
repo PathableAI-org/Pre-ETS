@@ -28,8 +28,7 @@ stage of the [startup pipeline](pipeline.md). Telemetry also contributes the col
 
 Telemetry owns three settings. The telemetry switch is optional and used in every system configuration, and defaults to
 on. The collector endpoint and the collector headers depend on it and have no default: with telemetry on, the endpoint
-is
-required and the headers are optional and used; with telemetry off, or while the switch gives no value, neither is
+is required and the headers are optional and used; with telemetry off, or while the switch gives no value, neither is
 required or used. The model tells apart the switch's two values, which decide what is required, and no two values of the
 other settings. This contribution constrains `required`, `used` and `given` of the system configuration for its own
 settings only.
@@ -110,9 +109,8 @@ check givenOnlyWhatIsSet {
 ```
 
 SPEC-TELEMETRY-007: with telemetry off, whatever the collector's settings hold is ignored, so an operator turns
-telemetry
-off by changing one setting and leaves the others as they are. A contribution that still judged a malformed endpoint, or
-still gave the headers, fails this check.
+telemetry off by changing one setting and leaves the others as they are. A contribution that still judged a malformed
+endpoint, or still gave the headers, fails this check.
 
 ```alloy
 -- SPEC-TELEMETRY-007
@@ -146,9 +144,8 @@ check invalidSwitchIsNamedAlone {
 ```
 
 Valid system configuration with telemetry on, without headers and with them, and with telemetry off while the
-collector's
-settings are unset or invalid, show the facts are satisfiable and each outcome is reachable, so no check passes only
-because no system configuration meets its assumption.
+collector's settings are unset or invalid, show the facts are satisfiable and each outcome is reachable, so no check
+passes only because no system configuration meets its assumption.
 
 ```alloy
 -- SPEC-TELEMETRY-006, SPEC-TELEMETRY-008
@@ -179,9 +176,8 @@ run invalidSwitchWithNoEndpoint {
 
 Every check and witness here runs for 1: one system configuration, both values of the telemetry switch, and one value of
 each other value type. Each check reads one system configuration at a time and compares it with no other, so a second
-one
-adds no case. The model tells no two endpoints or headers apart, and every check asks only whether one is given, so a
-second value adds no case either. Every check is exhaustive within this scope.
+one adds no case. The model tells no two endpoints or headers apart, and every check asks only whether one is given, so
+a second value adds no case either. Every check is exhaustive within this scope.
 
 ## The collector's health check
 
@@ -195,10 +191,9 @@ own:
   collector stored the span.
 - With telemetry off, no collector is configured, so none is checked (SPEC-START-003).
 - When a part of telemetry other than its collector cannot start, the process output names that part alone, never what
-  it
-  was given, which may hold the collector headers (PREETS-OPS-010 AC2 and AC4).
+  it was given, which may hold the collector headers (PREETS-OPS-010 AC2 and AC4).
 
-SPEC-START-005: each example is a failed start with telemetry on and the collector headers set.
+SPEC-START-005 and SPEC-START-007: each example is a failed start with telemetry on and the collector headers set.
 
 | Collector endpoint                    | What fails          | Output names              | Never carries                                 |
 | ------------------------------------- | ------------------- | ------------------------- | --------------------------------------------- |
@@ -208,12 +203,10 @@ SPEC-START-005: each example is a failed start with telemetry on and the collect
 ## Telemetry of a failed start
 
 - When a check after Start telemetry fails, the container sends the spans it holds before it exits, and waits at most
-  the
-  **failed start send limit**, 3 seconds, for the collector to accept them. A trace of the failed start is why telemetry
-  starts first, and the limit keeps a collector lost in between from holding up the exit.
+  the **failed start send limit**, 3 seconds, for the collector to accept them. A trace of the failed start is why
+  telemetry starts first, and the limit keeps a collector lost in between from holding up the exit.
 - Operators would notice whether a failed start has a trace. It is kept free to change, not promised, because they rely
-  on
-  the process output, which works without telemetry (PREETS-OPS-010).
+  on the process output, which works without telemetry (PREETS-OPS-010).
 - What those spans carry is held to PREETS-SECURITY-003, as every signal is.
 
 ## Value rules
@@ -293,12 +286,13 @@ valid.
 | `maybe`          | none                          | none              | No     |           | Names the telemetry switch, and not the endpoint |
 | empty            | valid                         | none              | No     |           | An empty switch is not the default               |
 
-SPEC-TELEMETRY-009: each example is a completed start.
+SPEC-TELEMETRY-009: each example has otherwise valid system configuration.
 
-| Telemetry switch | Process output                |
-| ---------------- | ----------------------------- |
-| Off              | Says that telemetry is off    |
-| none             | Does not say telemetry is off |
+| Telemetry switch | How the start ends         | Process output                                              |
+| ---------------- | -------------------------- | ----------------------------------------------------------- |
+| Off              | Completes                  | Says that telemetry is off                                  |
+| Off              | Fails on the session store | Says that telemetry is off, and names the session store too |
+| none             | Completes                  | Does not say telemetry is off                               |
 
 ## What valid system configuration gives
 
@@ -321,10 +315,9 @@ SPEC-TELEMETRY-006 follows from these properties, checked [above](#the-settings-
 - **Reviewed, not checked:** that Start telemetry is the stage telemetry's settings reach (SPEC-TELEMETRY-006), which
   rests on Start telemetry's row of the [composition file](../system/start.md)'s stage table.
 - **Not decided here:** the literal values of the telemetry switch; which schemes a collector endpoint may use, and so
-  whether telemetry reaches its collector
-  encrypted; whether an endpoint may carry a query string or fragment; the literal form of the collector headers, such
-  as how pairs and a name from its value are separated, and how a value is encoded; whether an endpoint's host may be an
-  IP address as well as a name; and each setting's external name.
+  whether telemetry reaches its collector encrypted; whether an endpoint may carry a query string or fragment; the
+  literal form of the collector headers, such as how pairs and a name from its value are separated, and how a value is
+  encoded; whether an endpoint's host may be an IP address as well as a name; and each setting's external name.
 - **Not covered:** where the browser sends its telemetry, and which settings it uses; what a deployment
   reports when telemetry started but cannot deliver to its collector (PREETS-OPS-010), and what an orderly stop delivers
   (PREETS-OPS-012); and what a signal may carry (PREETS-SECURITY-003).

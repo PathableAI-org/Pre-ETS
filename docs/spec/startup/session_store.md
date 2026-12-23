@@ -6,12 +6,10 @@ title: Session store settings
 
 The session store's contribution to the [system configuration](system_configuration.md): the session store address and
 the session store password. Session admission, session lifetime and sign-in all reach the session store, so the session
-store, not any one of them, is these settings' setting owner. It also contributes the session store to the
-[startup health checks](health_checks.md). Their value rules are properties in plain words and tables of named examples,
-reviewed and
-not tool-checked, for tests of the code to derive from.
-Each claim's sentence is in the
-[claim map](README.md#claim-map).
+store, not any one of them, is these settings' setting owner. It also contributes the session store to the [startup
+health checks](health_checks.md). Their value rules are properties in plain words and tables of named examples, reviewed
+and not tool-checked, for tests of the code to derive from. Each claim's sentence is in the [claim
+map](README.md#claim-map).
 
 ## The stages that use them
 
@@ -27,10 +25,9 @@ The checked encoding of this table is `stageRequires` and `stageUses` in
 | Establish session           | Session store address, session store password |
 
 - Every stage that reads or writes the session store, or checks that it answers, requires the session store address, in
-  every resolution mode, so
-  every system configuration requires it. Those stages also use the session store password when it is set. The Sign-in
-  handler and logout reach the session store too, and use only the session store address, which every system
-  configuration requires, and the session store password when it is set.
+  every resolution mode, so every system configuration requires it. Those stages also use the session store password
+  when it is set. The Sign-in handler and logout reach the session store too, and use only the session store address,
+  which every system configuration requires, and the session store password when it is set.
 
 ## The settings in the model
 
@@ -108,9 +105,14 @@ store's own:
   because a new deployment starts beside one whose sessions are in the same store, and no step of a deployment touches
   them (PREETS-OPS-013 AC3).
 - It is made at the session store address, with the session store password when valid system configuration gives one. A
-  store that refuses the password, or asks for one when none is set, has not answered.
+  store that refuses the password, or asks for one when none is set, has not answered, and the reason is refused
+  credentials. That holds too for a store that asks for no password and refuses the one it is given: its operator set a
+  password, so a store running without one is not the store they meant, and serving from it would leave every session
+  unprotected with no sign of it. The check knows only what the store replies, so a store that accepts a password it
+  does not ask for has answered. Operators would notice that an unneeded password can stop a start. It is kept free to
+  change, not promised, because it follows from what the store replies.
 
-SPEC-START-005: each example is a failed check with the settings shown.
+SPEC-START-005 and SPEC-START-007: each example is a failed check with the settings shown.
 
 | Session store address | Session store password | Output names  | Never carries                  |
 | --------------------- | ---------------------- | ------------- | ------------------------------ |
@@ -176,8 +178,8 @@ otherwise valid.
 ## Limits
 
 - **Rules, not models.** The value rules, the named examples and the rules for the session store's health check here are
-  reviewed and not tool-checked, for tests of the
-  code to derive from. The model tells no two addresses or passwords apart.
+  reviewed and not tool-checked, for tests of the code to derive from. The model tells no two addresses or passwords
+  apart.
 - **Literal forms not decided here:** how the address is written around its host and port: a scheme, TLS, and
   the store's other options.
 - **Not covered:** how the session store's records are kept apart from other data in it; each setting's external name.

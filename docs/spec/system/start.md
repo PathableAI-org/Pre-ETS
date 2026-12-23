@@ -33,17 +33,15 @@ compare two encodings of one design, and a wrong row in either breaks them.
 Every command here runs with an explicit scope for each extension point: `11 Setting` for the eleven settings the
 contributions declare (the resolution mode, base hostname, static alias, configuration directory, cache lifetime,
 sign-in transaction lifetime, session store address, session store password, telemetry switch, collector endpoint and
-collector headers),
-`4 Owner` for their four setting owners
-and `2 SystemConfiguration`, because SPEC-CONFIG-001, 003, 006 and 013 compare system configurations in pairs: two that
-differ only in an unused setting, or only in the value of a setting another depends on. One configuration cannot show
-either difference, and no check compares more than two. Values are not one signature, so each value type gets the 2 atoms
-of `for 2`. The scopes name `config/SystemConfiguration`, the mechanism's configuration, because the startup
-pipeline also names its root evidence system configuration. `Start`, `Result` and `Environment` take the 2 atoms of `for
-2`: a
-bridge relates one result with one environment, and a witness that every result builds an environment needs a result
-for each of the two configurations. Every signature of both pipelines is `one`, so the pipeline checks are exhaustive at
-any scope and the scope only sizes the settings and configurations.
+collector headers), `4 Owner` for their four setting owners and `2 SystemConfiguration`, because SPEC-CONFIG-001, 003,
+006 and 013 compare system configurations in pairs: two that differ only in an unused setting, or only in the value of a
+setting another depends on. One configuration cannot show either difference, and no check compares more than two. Values
+are not one signature, so each value type gets the 2 atoms of `for 2`. The scopes name `config/SystemConfiguration`, the
+mechanism's configuration, because the startup pipeline also names its root evidence system configuration. `Start`,
+`Result` and `Environment` take the 2 atoms of `for 2`: a bridge relates one result with one environment, and a witness
+that every result builds an environment needs a result for each of the two configurations. Every signature of both
+pipelines is `one`, so the pipeline checks are exhaustive at any scope and the scope only sizes the settings and
+configurations.
 
 ```alloy
 module system/start
@@ -149,13 +147,11 @@ check unusedSettingNeverMakesInvalid {
 } for 2 but 11 Setting, 4 Owner, 2 config/SystemConfiguration
 ```
 
-SPEC-CONFIG-006: what is named is read from the stage table, as above. With no known resolution mode, no stage can
-apply its mode's rule, so the base hostname and the static alias are used by no stage and never named. Every setting
-that no resolution mode decides, such as the configuration directory, both lifetimes, the session store settings and,
-with telemetry on,
-telemetry's settings, is still named when invalid. This claim is about the whole set of settings, so it is held here and
-not in tenant
-resolution's contribution, which sees only its own settings.
+SPEC-CONFIG-006: what is named is read from the stage table, as above. With no known resolution mode, no stage can apply
+its mode's rule, so the base hostname and the static alias are used by no stage and never named. Every setting that no
+resolution mode decides, such as the configuration directory, both lifetimes, the session store settings and, with
+telemetry on, telemetry's settings, is still named when invalid. This claim is about the whole set of settings, so it is
+held here and not in tenant resolution's contribution, which sees only its own settings.
 
 ```alloy
 -- SPEC-CONFIG-006
@@ -369,8 +365,8 @@ valid.
 | Collector headers set, sign-in transaction lifetime `soon`           | Sign-in transaction lifetime | The headers, `soon`                                                              | No value at all, invalid or valid           |
 
 SPEC-CONFIG-008: each example is otherwise valid. The start that has it fails later, when a stage asks the service, as
-the
-[startup health checks](../startup/health_checks.md) say, or serves, when the directory is what is missing.
+the [startup health checks](../startup/health_checks.md) say. Two can serve instead: a missing directory is found only
+at a request, and a session store that asks for no password may accept the one it is given.
 
 | Setting                                    | What it names                          | Valid? | Why                                        |
 | ------------------------------------------ | -------------------------------------- | ------ | ------------------------------------------ |
@@ -410,8 +406,8 @@ run everyResultBuildsAnEnvironmentInStaticMode {
 } for 2 but 11 Setting, 4 Owner, 2 config/SystemConfiguration
 ```
 
-With every contribution open, a start still fails on its system configuration, and one whose system configuration is
-valid still fails on a service, so the two are told apart (SPEC-CONFIG-008).
+With every contribution open, one start still fails on its system configuration and another on a service, so the two are
+told apart (SPEC-CONFIG-008).
 
 ```alloy
 -- SPEC-CONFIG-006
@@ -419,17 +415,17 @@ run aStartFailsOnInvalidSystemConfiguration {
   some s: Start | outcome[s] = InvalidSystemConfiguration
 } for 2 but 11 Setting, 4 Owner, 2 config/SystemConfiguration
 
--- SPEC-START-002, SPEC-START-004
-run aStartWithValidSystemConfigurationFailsOnAService {
-  some s: Start | valid[s.configuration] and outcome[s] = ServiceDidNotAnswer
+-- SPEC-START-002, SPEC-START-004, SPEC-START-006
+run aStartFailsOnAService {
+  some s: Start | outcome[s] = ServiceDidNotAnswer
 } for 2 but 11 Setting, 4 Owner, 2 config/SystemConfiguration
 ```
 
 A request is received after a deployment starts, from system configuration through to every handler, so the checks of
-SPEC-PIPE-001 and SPEC-PIPE-002 are not true of a joined flow that reaches no handler.
+SPEC-PIPE-001 to SPEC-PIPE-004 are not true of a joined flow that reaches no handler.
 
 ```alloy
--- SPEC-PIPE-001, SPEC-PIPE-002
+-- SPEC-PIPE-001, SPEC-PIPE-002, SPEC-PIPE-003, SPEC-PIPE-004
 run everyHandlerReachableThroughReceiveRequest { all h: Handler | h.accepts in startPipeline/SystemConfiguration.^flow } for 2 but 11 Setting, 4 Owner, 2 config/SystemConfiguration
 ```
 
@@ -444,9 +440,9 @@ run everyHandlerReachableThroughReceiveRequest { all h: Handler | h.accepts in s
   headers half of SPEC-TELEMETRY-006.
 - **The collector endpoint needs no bridge here.** Telemetry's own check of SPEC-TELEMETRY-006 holds that valid system
   configuration with telemetry on gives it, since no other setting owner's setting bears on it. That Start telemetry is
-  the stage it
-  reaches is this file's stage table, reviewed against telemetry's: no check here fails if Start telemetry's row is
-  moved to another stage, since every check reads the settings the table names, not which stage names them.
+  the stage it reaches is this file's stage table, reviewed against telemetry's: no check here fails if Start
+  telemetry's row is moved to another stage, since every check reads the settings the table names, not which stage names
+  them.
 - **Startup stages and SPEC-PIPE-002.** For the stages of the startup pipeline, SPEC-PIPE-002 is held by the dependency
   rule, reviewed and not checked: no file under `startup/` opens a request file, so no startup stage can need what
   tenant resolution gives. The check here catches a cross-phase stage the phase boundary declares.

@@ -1,8 +1,7 @@
 # Startup
 
 The startup phase: what each container of a deployment does at each of its starts, before it takes traffic. The
-glossary's terms are in the root
-[`GLOSSARY.md`](../../../GLOSSARY.md).
+glossary's terms are in the root [`GLOSSARY.md`](../../../GLOSSARY.md).
 
 - **Kind of run:** one container's start, from the Validate system configuration stage to a started deployment or a
   failed start. A deployment starts when at least one of its containers does, as the
@@ -25,20 +24,21 @@ Files: [pipeline.md](pipeline.md), [result.md](result.md), [system_configuration
 
 Claims the startup files hold. SPEC-PIPE-001, SPEC-PIPE-003 and SPEC-PIPE-004, whose startup halves
 [pipeline.md](pipeline.md) holds, are in the [root pipeline claims](../README.md#pipeline-claims); the claims about the
-settings
-a deployment starts with taken as a whole are in the [process start claims](../README.md#process-start-claims).
+settings a deployment starts with taken as a whole are in the [process start claims](../README.md#process-start-claims).
 
 ### Container start claims
 
 Claims about how one container's start runs its startup health checks, and how it ends.
 
-| ID             | Claim                                                                                                                                                                                 | Shape       | Serves                                                       | Held by                                                                                            |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
-| SPEC-START-001 | No external service other than the collector is ever checked before telemetry is ready                                                                                                | Order       | design, visible                                              | [pipeline.md](pipeline.md)                                                                         |
-| SPEC-START-002 | No container's start ever completes while an external service its system configuration configures has not accepted that start's request, or while telemetry is on and has not started | Computation | PREETS-OPS-006 AC4; PREETS-OPS-011 AC1                       | [result.md](result.md); [session_store.md](session_store.md); [health_checks.md](health_checks.md) |
-| SPEC-START-003 | No container's start with telemetry off ever fails because of telemetry or its collector                                                                                              | Computation | PREETS-OPS-006 AC1                                           | [result.md](result.md)                                                                             |
-| SPEC-START-004 | A failed start always names every external service whose startup health check failed, each with one reason, and no other external service                                             | Computation | PREETS-OPS-010 AC3, AC5; design, visible                     | [result.md](result.md); [health_checks.md](health_checks.md)                                       |
-| SPEC-START-005 | The process output about a startup health check never carries a credential or the address of the external service it checked                                                          | Computation | PREETS-OPS-010 AC4; PREETS-SECURITY-003 AC2; design, visible | [health_checks.md](health_checks.md)                                                               |
+| ID             | Claim                                                                                                                                                                                 | Shape       | Serves                                      | Held by                                                                                                  |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| SPEC-START-001 | No external service other than the collector is ever checked before telemetry is ready                                                                                                | Order       | design, visible                             | [pipeline.md](pipeline.md)                                                                               |
+| SPEC-START-002 | No container's start ever completes while an external service its system configuration configures has not accepted that start's request, or while telemetry is on and has not started | Computation | PREETS-OPS-006 AC4; PREETS-OPS-011 AC1      | [result.md](result.md); [session_store.md](session_store.md); [health_checks.md](health_checks.md)       |
+| SPEC-START-003 | No container's start with telemetry off ever fails because of telemetry or its collector                                                                                              | Computation | PREETS-OPS-006 AC1                          | [result.md](result.md)                                                                                   |
+| SPEC-START-004 | A start that fails because of external services always names at least one whose startup health check failed, each with one reason, and never names any other external service         | Computation | PREETS-OPS-010 AC3, AC5                     | [result.md](result.md); [health_checks.md](health_checks.md)                                             |
+| SPEC-START-005 | The process output about a startup health check never carries a credential, an IP address or a port                                                                                   | Computation | PREETS-OPS-010 AC4; PREETS-SECURITY-003 AC2 | [health_checks.md](health_checks.md); [session_store.md](session_store.md); [telemetry.md](telemetry.md) |
+| SPEC-START-006 | A failed start always names every external service whose startup health check failed                                                                                                  | Computation | design, visible                             | [result.md](result.md)                                                                                   |
+| SPEC-START-007 | The process output about a startup health check never carries any part of the address of the external service it checked, a host name included                                        | Computation | design, visible                             | [health_checks.md](health_checks.md); [session_store.md](session_store.md); [telemetry.md](telemetry.md) |
 
 ### System configuration claims
 
