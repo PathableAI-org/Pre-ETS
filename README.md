@@ -190,7 +190,7 @@ workflows are not implemented yet.
 
 Frontend-services, backend, and domain use the coordinated Effect pins in the named
 `effect` catalog in [`pnpm-workspace.yaml`](pnpm-workspace.yaml). Those three
-workspaces enable the Effect language-service plugin. The Next.js app does not.
+workspaces configure the `@effect/tsgo` plugin. The Next.js app does not.
 Product ownership stays split by process: `packages/frontend-services` owns
 tenant configuration, OIDC, and temporary session state for the Next process;
 the Next app owns presentation and calls that package; backend owns the Effect
@@ -224,27 +224,27 @@ git clone --depth 1 --branch "$effect_tag" \
 If that directory already exists, inspect it or choose a different location rather
 than overwriting it. Prefer the installed package declarations when docs disagree.
 
-For VS Code/Cursor, select **TypeScript: Select TypeScript Version → Use Workspace
-Version**. The repository's editor settings already point at the local SDK.
-Effect diagnostics are already enforced without patching: each Effect workspace's
-`pnpm lint` runs `lint:effect`, which fails on any language-service warning or
-error. To also get them from the compiler, manually patch the local
-TypeScript installation and inspect the result:
+Effect diagnostics are enforced without patching or editor setup: each Effect workspace's `pnpm lint` runs `lint:effect`
+(`effect-tsgo diagnostics ... --strict`, from [`@effect/tsgo`](https://github.com/Effect-TS/tsgo)), which fails on any
+Effect warning or error.
+
+To also see them in VS Code or Cursor, patch the installed TypeScript 7 binary:
 
 ```sh
-pnpm exec effect-language-service patch
-pnpm exec effect-language-service check
-pnpm exec effect-language-service diagnostics --project packages/backend/tsconfig.json
-pnpm exec effect-language-service diagnostics --project packages/frontend-services/tsconfig.json
+pnpm exec effect-tsgo patch --typescript
 ```
 
-The current workspaces share the root TypeScript installation. If that changes,
-patch each Effect workspace's resolved installation with `patch --dir <path>`.
-Repeat after TypeScript or language-service updates; restart the editor's TypeScript
-server and clear affected `.tsbuildinfo` caches if diagnostics remain stale.
-The upstream `check` command can exit successfully when unpatched, so confirm its
-output reports both compiler modules patched. In patched `tsc`, errors block
-and warnings stay visible without blocking; `lint:effect` blocks on both.
+This rewrites files in `node_modules`, so repeat it after an install or a TypeScript or `@effect/tsgo` update, then
+restart the editor's TypeScript server. The repository's editor settings already select the workspace's native
+TypeScript 7 server.
+
+For Neovim, Emacs or another editor with a language server client, set the TypeScript language server command to
+`pnpm exec effect-tsgo tsc --lsp --stdio`, run from the repository root. It starts the Effect build of the TypeScript 7
+server without patching.
+
+Known gap: JetBrains IDEs such as WebStorm have no documented way to load `@effect/tsgo`, so they show no Effect
+diagnostics. `pnpm lint` and CI still enforce them.
+
 Installation continues to prepare Husky only.
 
 ## TypeScript
@@ -253,7 +253,7 @@ Run `pnpm typecheck` to check the workspaces without emitting application output
 and `pnpm build` to compile them. The frontend typecheck builds
 `@pathableai/pre-ets-frontend-services`, runs `next typegen`, then `tsc`; its
 build emits `.next`. Frontend-services, domain, and the backend use `tsc` and a
-`dist` directory. Each workspace also exposes `build` and `typecheck`;
+`dist` directory. `tsc` is the native TypeScript 7 compiler. Each workspace also exposes `build` and `typecheck`;
 for example, `pnpm --filter @pathableai/pre-ets-backend typecheck`. Rebuild the
 frontend after source changes before `pnpm start:frontend`. `pnpm dev:frontend`
 builds frontend-services, then runs its TypeScript watch beside `next dev`.
@@ -265,7 +265,7 @@ imports. Frontend-services maps `next/server` and `next/navigation` in its
 `tsconfig` so those imports stay extensionless; a `.js` suffix breaks the Next.js
 production build. The frontend overrides those settings for the Next.js App Router
 (`jsx: "preserve"`, DOM libs, and bundler module resolution) and keeps the
-Next.js plugin. It does not enable the Effect language-service plugin.
+Next.js plugin. It does not configure the `@effect/tsgo` plugin.
 Frontend-services, domain, and backend build configs enable emission and source
 maps without weakening type checks.
 
@@ -280,15 +280,14 @@ fixes. Run a package independently with, for example,
 `pnpm --filter @pathableai/pre-ets-frontend lint`.
 
 The root `oxlint.config.ts` holds the shared rules: strict and stylistic typed
-checks (type information comes from `oxlint-tsgolint`), natural sorting other
-than import statements, and consistent type imports. Warnings fail; suppression
+checks (type information comes from `oxlint-tsgolint`), and consistent type imports. Warnings fail; suppression
 comments are covered by [No check suppressions](AGENTS.md#no-check-suppressions).
 `packages/frontend-services` and `packages/frontend` have their own
 `oxlint.config.ts` that extends the root one: restricted imports in the first;
 React Hooks and Next.js rules and browser globals for `*.tsx` in the second. Keep
 common rules at the root. Rules that oxlint lacks run as JavaScript plugins: the
 local ones in `lint/` (the restricted-syntax selectors and the Effect conventions)
-and, from their ESLint packages, Perfectionist, React Hooks and Next.js. oxlint's
+and, from their ESLint packages, React Hooks and Next.js. oxlint's
 JavaScript plugin support is alpha, so `oxlint` and `oxlint-tsgolint` are pinned to
 exact versions.
 
@@ -327,7 +326,7 @@ To audit all scopes against an available Git base, run
 `FALLOW_AUDIT_BASE=origin/main pnpm check:changes`. CI uses the same dispatcher with
 its event's base commit, so every scope compares against the same base.
 
-The root configuration declares the dprint npm plugins and the Effect language-service
+The root configuration declares the dprint npm plugins and the `@effect/tsgo`
 schema dependency as tooling references that Fallow does not resolve from their
 configuration strings.
 
@@ -403,9 +402,10 @@ one-day minimum release age, whose `renovate/stability-days` status never passes
 without a release timestamp; pnpm's `minimumReleaseAge` enforces the same
 cooldown when it regenerates the lockfile.
 
-Non-major lint updates include TypeScript, `oxlint`, `oxlint-tsgolint` and the
-ESLint plugins that oxlint loads, so the compiler and lint integrations can be
-reviewed together. dprint and its plugins, Prettier and its plugins, and Git hook
+Non-major lint updates include TypeScript, `@effect/tsgo`, `oxlint`, `oxlint-tsgolint`
+and the ESLint plugins that oxlint loads, so the compiler and lint integrations can be
+reviewed together: each `@effect/tsgo` release supports only listed TypeScript and
+oxlint versions. dprint and its plugins, Prettier and its plugins, and Git hook
 tooling
 have separate update groups. OpenTelemetry API, SDK, experimental packages,
 instrumentation, and semantic conventions share one group, including majors, so
@@ -477,7 +477,7 @@ The shared style follows Effect: two spaces, 120 columns, LF newlines, double
 quotes, no optional semicolons, and no TypeScript trailing commas. dprint sorts
 import and export declarations and named imports and exports, case-insensitively and
 by path, without groups; a blank line still separates runs that dprint sorts apart.
-oxlint and Perfectionist own every other sorting rule. Keep shared formatting policy at the root. After code
+No tool enforces the order of anything else. Keep shared formatting policy at the root. After code
 changes, run `pnpm lint:fix`, then `pnpm format:write`, and verify both checks.
 
 On Windows, Git's `core.autocrlf=true` may check out tracked LF files with CRLF

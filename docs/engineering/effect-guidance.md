@@ -2,7 +2,7 @@
 
 This guide is for people. Agents follow the [coding rules](../../AGENTS.md#coding-rules) in the root agent guidance,
 the local Effect source that the README's [Effect developer setup](../../README.md#effect-developer-setup) points to,
-and each Effect workspace's `AGENTS.md`. The lint rules and the Effect language-service settings carry their reasons in
+and each Effect workspace's `AGENTS.md`. The lint rules and the `@effect/tsgo` settings carry their reasons in
 comments beside them. When this guide and those disagree, they win.
 
 ## Why Effect
@@ -103,11 +103,11 @@ short:
 
 ### Why Effect diagnostics are a lint gate
 
-The Effect language service reports Effect-specific mistakes, such as running an Effect inside another or reading the
+`@effect/tsgo` reports Effect-specific mistakes, such as running an Effect inside another or reading the
 system clock inside Effect code. It reports them only in an editor; the plain TypeScript compiler never loads it.
 Before Pre-ETS added a lint step that runs those diagnostics, agents never saw them, and the patterns they flag built
 up unnoticed. The lint step makes a diagnostic fail the build like any lint error. A few rules stay off because they
-report nothing in the installed Effect version, or because their advice is wrong for Pre-ETS; the language-service
+report nothing in the installed Effect version, or because their advice is wrong for Pre-ETS; the `@effect/tsgo`
 settings in the domain package's [`tsconfig.json`](../../packages/domain/tsconfig.json) list them with their reasons,
 and the other Effect workspaces point to it.
 

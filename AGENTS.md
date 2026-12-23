@@ -98,7 +98,7 @@ Run from the repository root, plus any feature-specific checks, and investigate
 findings:
 
 1. `pnpm typecheck`, `pnpm build`, and `pnpm lint`. In Effect workspaces `lint`
-   includes `lint:effect`, the Effect language-service diagnostics that `tsc` does not
+   includes `lint:effect`, the `effect-tsgo diagnostics` check that `tsc` does not
    report; run it while editing Effect code.
 2. `pnpm format:check`. Apply lint fixes before `pnpm format:write`, then verify lint
    and formatting both pass.

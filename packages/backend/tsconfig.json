@@ -11,6 +11,7 @@
           "catchAllToMapError": "error",
           "effectFnIife": "error",
           "effectMapVoid": "error",
+          "effectSucceedWithUndefined": "error",
           "effectSucceedWithVoid": "error",
           "globalDateInEffect": "error",
           "globalRandomInEffect": "error",
@@ -20,7 +21,8 @@
           "runEffectInsideEffect": "error",
           "tryCatchInEffectGen": "error",
           "unnecessaryEffectGen": "error",
-          "unnecessaryPipe": "error"
+          "unnecessaryPipe": "error",
+          "unstableApiUsage": "off"
         }
       }
     ]

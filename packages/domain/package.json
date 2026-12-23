@@ -15,7 +15,7 @@
     "test": "vitest run --config vitest.config.ts",
     "lint": "oxlint . && pnpm run lint:effect",
     "lint:fix": "oxlint --fix .",
-    "lint:effect": "effect-language-service diagnostics --project tsconfig.json --strict --format text",
+    "lint:effect": "effect-tsgo diagnostics --project tsconfig.json --strict --format text",
     "format:check": "dprint check",
     "format:write": "dprint fmt",
     "fallow:health": "fallow health --complexity",
@@ -26,7 +26,7 @@
     "effect": "catalog:effect"
   },
   "devDependencies": {
-    "@effect/language-service": "0.87.5",
+    "@effect/tsgo": "0.79.0",
     "oxlint": "1.98.0",
     "vitest": "5.1.2"
   }

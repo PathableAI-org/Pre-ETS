@@ -16,7 +16,7 @@ Read the root [AGENTS.md](../../AGENTS.md) and its [coding rules](../../AGENTS.m
 
 This workspace is the Next.js App Router application. It is not an Effect workspace.
 Do not import `effect` or `@effect/*`. Do not add Effect workflows, services, or the
-Effect language-service plugin here.
+`@effect/tsgo` plugin here.
 
 Tenant configuration, OIDC orchestration, temporary session state, and the shared
 runtime live in [`frontend-services`](../frontend-services/AGENTS.md). Pages, layouts,
