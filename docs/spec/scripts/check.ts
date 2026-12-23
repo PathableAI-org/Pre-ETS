@@ -13,7 +13,7 @@ import { tmpdir } from "node:os"
 import { basename, dirname, join, relative, resolve, sep } from "node:path"
 import { parseArgs } from "node:util"
 
-import { sha256 as alloyJarSha256, ensureAlloyJar, failed, outcomes, specCache } from "./alloy.ts"
+import { ensureAlloyJar, failed, outcomes, sha256 as alloyJarSha256, specCache } from "./alloy.ts"
 import { mainModule, type ParseOutput, type SourceMap, visibleNames } from "./modules.ts"
 import { tangle } from "./tangle.ts"
 

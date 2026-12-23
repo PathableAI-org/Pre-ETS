@@ -2,8 +2,8 @@
  * The lint configuration of every workspace. `packages/frontend-services` and `packages/frontend` have nested
  * configurations that extend it with their own rules.
  */
-import { defineConfig } from "oxlint"
 import { fileURLToPath } from "node:url"
+import { defineConfig } from "oxlint"
 
 import { effectFnRestriction, restrictedSyntax } from "./lint/selectors.ts"
 
