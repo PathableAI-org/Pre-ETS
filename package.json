@@ -9,7 +9,7 @@
     "build": "pnpm --filter \"./packages/*\" run build",
     "typecheck": "tsc --noEmit -p tsconfig.json && pnpm --filter \"./packages/*\" --filter ./docs/spec run typecheck",
     "lint": "node scripts/check-suppressions.ts && eslint \"*.js\" \"*.mjs\" scripts tests --max-warnings=0 && pnpm --filter \"./packages/*\" --filter ./docs/spec run lint && pnpm lint:gherkin",
-    "lint:fix": "eslint \"*.js\" \"*.mjs\" scripts tests --max-warnings=0 --fix && pnpm --filter \"./packages/*\" --filter ./docs/spec run lint:fix && pnpm lint:gherkin",
+    "lint:fix": "node scripts/check-suppressions.ts && eslint \"*.js\" \"*.mjs\" scripts tests --max-warnings=0 --fix && pnpm --filter \"./packages/*\" --filter ./docs/spec run lint:fix && pnpm lint:gherkin",
     "fallow": "fallow",
     "check:health": "pnpm --include-workspace-root --no-bail run --parallel fallow:health",
     "check:unused": "pnpm --include-workspace-root --no-bail run --parallel fallow:unused",
