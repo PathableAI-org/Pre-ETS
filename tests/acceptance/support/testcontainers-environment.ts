@@ -5,8 +5,8 @@ import { execFileSync } from "node:child_process"
 const contextEndpoint = () =>
   execFileSync("docker", ["context", "inspect", "--format", "{{.Endpoints.docker.Host}}"], { encoding: "utf8" }).trim()
 
-/** The endpoint schemes Testcontainers can connect to. */
-const supportedSchemes = ["http://", "https://", "npipe://", "tcp://", "unix://"]
+/** The endpoint schemes Testcontainers connects to when it is given the endpoint alone, as it is here. */
+const supportedSchemes = ["http://", "tcp://", "unix://"]
 
 /**
  * Testcontainers never reads the Docker CLI's current context, which is how colima and similar runtimes say where they

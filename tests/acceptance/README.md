@@ -84,19 +84,20 @@ supply a setting a scenario leaves unset. Remove it, or expect it to affect the 
 ## Where knowledge of the application comes from
 
 The workspace takes nothing from the application's source, so that a scenario cannot agree with the code merely
-because it copied it. The start command comes from the root [`README.md`](../../README.md), and each application
-setting's name comes from that README or from the running process's own output. Keep such knowledge in
+because it copied it. It may take what an operator is given: the root [`README.md`](../../README.md) and the
+application's example environment file. The start command comes from the root README. Each application setting's name
+comes from that README, or was found from the running process's own output, as the table says. Keep such knowledge in
 `support/application.ts`.
 
-| Application setting           | Where its name comes from                                       |
-| ----------------------------- | --------------------------------------------------------------- |
-| `TENANT_CONFIG_DIR`           | The root README                                                 |
-| `TENANT_RESOLUTION`           | The root README                                                 |
-| `TENANT_STATIC_ALIAS`         | The root README                                                 |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | The process's output: a failed start names it                   |
-| `OTEL_SERVICE_NAME`           | The process's output: a failed start names it                   |
-| `REDIS_URL`                   | The process's output: it shows the address dialled from the URL |
-| `PORT`                        | The process's output: it prints the port it was given           |
+| Application setting           | Where its name comes from                                        |
+| ----------------------------- | ---------------------------------------------------------------- |
+| `TENANT_CONFIG_DIR`           | The root README                                                  |
+| `TENANT_RESOLUTION`           | The root README                                                  |
+| `TENANT_STATIC_ALIAS`         | The root README                                                  |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | The process's output: a failed start names it                    |
+| `OTEL_SERVICE_NAME`           | The process's output: a failed start names it                    |
+| `REDIS_URL`                   | Guessed, then confirmed: the output shows the address it dialled |
+| `PORT`                        | Guessed, then confirmed: the output prints the port it was given |
 
 ## Add things
 
