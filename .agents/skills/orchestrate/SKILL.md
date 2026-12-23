@@ -114,12 +114,14 @@ risk value, or a floor that rises between rounds. A delivery-scope or requiremen
 
 ### Standing decisions
 
-When an epic session coordinates you, the shared skill's `parallel-delivery.md` Standing decisions section applies at
-every stop above except the merge approval. A record on the epic that covers the question is the person's answer: apply
-it without stopping, and log it on the `Stops for the person` line as [pull-request.md](pull-request.md#evidence-section)
-sets. When the record changes what the task file says, it is also the person's confirmation of that change: write the
-record's words and its link into the section it changes, and update `confirmed` as [task-file.md](task-file.md) sets.
-When it is unclear whether a record covers the question, stop and ask.
+When an epic session coordinates you, follow the shared skill's `parallel-delivery.md` Standing decisions section. A
+record it tells you to apply is the person's answer at the stops above, so do not stop for it; a record never approves
+a pull request. Pre-ETS adds two things:
+
+- When the record changes what the task file says, it is also the person's confirmation of that change: write the
+  record's words and its link into the section it changes, and update `confirmed` as [task-file.md](task-file.md) sets.
+- Log each record you apply on the `Stops for the person` line, as [pull-request.md](pull-request.md#evidence-section)
+  sets.
 
 ### Approval
 

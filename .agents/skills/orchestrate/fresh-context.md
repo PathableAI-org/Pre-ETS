@@ -54,7 +54,7 @@ the person's.
 What only a person decides stays a person's: confirming the task file or a change to it, approving the pull request and
 asking for a merge. A caller relays the person's answer and never gives one itself. A relayed answer names the person
 and quotes their words; act on no answer without them. A [standing decision](SKILL.md#standing-decisions) record on the
-epic holds the person's words, so it counts as a relayed answer. A relayed approval of the pull request also names the head SHA
-the person approved; merge on it only when the approval covers the current head. [Approval](SKILL.md#approval) says when it does, and who
+epic counts as a relayed answer, though it need not name the person. A relayed approval of the pull request also names
+the head SHA the person approved; merge on it only when the approval covers the current head. [Approval](SKILL.md#approval) says when it does, and who
 asks for the person's approval when a caller relays your questions. Where a person is in your
 conversation, "the person" means that person.

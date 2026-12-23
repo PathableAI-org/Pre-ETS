@@ -15,8 +15,8 @@ relays them to its person.
      What to build supplies Outcome and In scope, its Acceptance criteria fill Acceptance criteria, and its parent's
      Out of scope fills Exclusions.
      A maintainer comment that changes the scope overrides the body; it is part of the issue, so applying it needs no
-     confirmation. When an epic session coordinates you, a [standing decision](SKILL.md#standing-decisions)
-     record that covers the issue overrides its wording in the same way: copy the record's words and its link.
+     confirmation. When an epic session coordinates you, copy the words and link of each
+     [standing decision](SKILL.md#standing-decisions) that covers the issue in the same way.
    - **Part of an issue:** as above, with the person's bounded text, quoted, as In scope.
    - **A task from a [task source](SKILL.md#task-sources):** every key and section
      as the source's table says.
