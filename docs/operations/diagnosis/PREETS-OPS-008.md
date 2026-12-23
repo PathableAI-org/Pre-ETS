@@ -12,9 +12,11 @@ serves:
 When a request fails because a service it depends on did not answer, an operator can tell which service it was, the
 session store or the tenant's identity provider, and which tenant the request was for. This covers each request to a
 protected resource or logout whose session the session store cannot answer for, and each sign-in callback that ends
-unavailable. The session store is the store that holds sign-in transactions as well as sessions. An answer that cannot
-be read counts as no answer. The diagnostic never carries a session identifier, a sign-in transaction's one-time values,
-an authorization code, an ID token or an identity claim, nor a digest derived from any of them.
+unavailable because one of the two services did not answer. The session store is the store that holds sign-in
+transactions as well as sessions. An answer that cannot be read counts as no answer. A sign-in that the deployment
+itself refused to continue is not one whose identity provider did not answer; [PREETS-OPS-014](PREETS-OPS-014.md) covers
+it. The diagnostic never carries a session identifier, a sign-in transaction's one-time values, an authorization code,
+an ID token or an identity claim, nor a digest derived from any of them.
 
 ## Rationale
 
@@ -35,12 +37,17 @@ digest that links records to them.
   HTTP 500 and keeps a logout from reporting success, and its AC5 answers a sign-in callback that the shared session
   storage or the tenant's identity provider cannot answer for with HTTP 500, so the client sees the same response for
   either cause.
+- Decision: Maintainer decision on 2026-12-23, made while planning [PREETS-OPS-014](PREETS-OPS-014.md). A callback is
+  covered only when it ends unavailable because one of the two services did not answer, so that a sign-in the
+  deployment itself refused is not reported as an identity provider outage. This narrows the 2026-12-11 decision on the
+  requests covered, which took in every callback that ends unavailable.
 
 ## Acceptance criteria
 
 1. For each request to a protected resource or logout whose session the session store cannot answer for, and each
-   sign-in callback that ends unavailable, an operator can tell the tenant and which one of the following caused it:
-   the session store did not answer, or the tenant's identity provider did not answer.
+   sign-in callback that ends unavailable because the session store or the tenant's identity provider did not answer,
+   an operator can tell the tenant and which one of the following caused it: the session store did not answer, or the
+   tenant's identity provider did not answer.
 2. No diagnostic record of such a request carries a session identifier, a sign-in transaction's one-time values, an
    authorization code, an ID token or an identity claim, or a digest derived from any of them.
 
