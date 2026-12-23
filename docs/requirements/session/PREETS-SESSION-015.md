@@ -13,8 +13,9 @@ dependencies:
 A person signing in must be told that the sign-in did not succeed, and be offered a way to try again, when the
 deployment itself refuses the connection to their tenant's identity provider. A sign-in must be considered a refused
 sign-in if it stops because the deployment, to meet [PREETS-SECURITY-004](../security/PREETS-SECURITY-004.md), refuses
-to use a connection to the tenant's identity provider or to send a service credential over one. That includes a sign-in
-that stops before there is a credential to send.
+to use a connection the sign-in needs, or to send a service credential over one. The connection may be to the tenant's
+identity provider or to a learned address that provider gave. That includes a sign-in that stops before there is a
+credential to send.
 
 A refused sign-in must be answered with HTTP 500 and a Login action, and must not establish a session. This holds
 at whichever of the following steps the deployment refuses the connection:
@@ -46,23 +47,22 @@ the person has no other way to find out that it has been repaired.
    connection before the browser was sent to the identity provider or at the callback.
 2. A refused sign-in establishes no session, gives no access to a protected resource and is not reported as a
    successful sign-in or as a denied one.
-3. A sign-in refused before the browser is sent to the identity provider does not send the browser there.
-4. Once the deployment has a connection to the identity provider that PREETS-SECURITY-004 allows, a person who
-   activates the Login action of a refused sign-in can complete a sign-in.
+3. The Login action of a refused sign-in starts a new sign-in. Once PREETS-SECURITY-004 allows every connection that
+   sign-in needs, the earlier refusal does not stop it from completing.
 
 ## Verification Plan
 
 Application evidence at the HTTP boundary, with synthetic credentials and stand-in identity providers that the
 application takes to be on another machine, must show the outcome of a refused sign-in at each step: one refused before
 the browser is sent to the identity provider, and one refused at the callback. For each, it shows HTTP 500 with a Login
-action, no established session, no admission to a protected resource afterwards, and, for the first, that the browser is
-not sent to the identity provider. Browser evidence shows that the person can use the Login action and that, once the
-connection is one PREETS-SECURITY-004 allows, the sign-in it starts completes.
+action, an answer that says the sign-in did not succeed and reports neither success nor a denial, no established
+session, and no admission to a protected resource afterwards. Browser evidence shows that the Login action starts a new
+sign-in and that, once PREETS-SECURITY-004 allows the connections it needs, that sign-in completes.
 
 The evidence must establish that the deployment refused the connection, rather than that the stand-in did not answer,
 because the person sees the same outcome at the callback for both.
 
-Limits: the evidence covers only the reasons for refusal it stages at each step. A stand-in identity provider does not
+Limits: the evidence covers only the reasons for refusal, and the connections refused, that it stages at each step. A stand-in identity provider does not
 establish the behavior of any real provider. The evidence does not show that a deployed environment refuses the
 connections PREETS-SECURITY-004 does not allow; that requirement's own evidence does.
 
