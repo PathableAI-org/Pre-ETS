@@ -46,7 +46,7 @@
     "@eslint/js": "10.0.1",
     "@types/node": "26.6.12",
     "cspell": "10.7.0",
-    "dprint": "0.67.1",
+    "dprint": "0.67.2",
     "dprint-plugin-yaml": "0.6.0",
     "eslint": "10.17.0",
     "eslint-plugin-perfectionist": "5.14.0",
