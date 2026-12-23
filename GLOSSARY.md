@@ -102,6 +102,25 @@ A setting of the system configuration whose value lets whoever holds it reach a 
 the session store password.
 _Avoid_: Secret setting, secret
 
+**Service credential**:
+A credential a deployment presents to a service it calls so that the service accepts it, wherever the deployment gets
+it from. The value of a credential setting is one, and so is an identity provider client secret, which a tenant file
+names only by a lookup key.
+_Avoid_: Secret, API key
+
+**Protected in transit**:
+Said of a connection from a deployment to a service when both parts hold for the whole path between the machine the
+container runs on and the machine the service runs on: nobody who can observe or alter the connection can learn a
+service credential sent over it; and the deployment verifies that it is talking to the service it was configured to
+reach before it sends one. PREETS-SECURITY-004 says which connections need it.
+_Avoid_: Encrypted, secure connection
+
+**Same-machine connection**:
+A connection from a container to a service whose traffic never leaves the machine the container runs on. A container
+and a service packaged in its own container have one when they run on one host and their traffic stays on it; on two
+hosts of one cluster they do not.
+_Avoid_: Local connection, internal connection
+
 **Base hostname**:
 The host suffix, in host mode, that every tenant's host ends with after its tenant alias label. It is part of the
 system configuration.
