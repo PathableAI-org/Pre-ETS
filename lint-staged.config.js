@@ -1,7 +1,12 @@
+import { fileURLToPath } from "node:url"
+
+// Workspace configs spread this one and run its commands in their own directory.
+const checkSuppressions = fileURLToPath(new URL("./scripts/check-suppressions.ts", import.meta.url))
+
 export default {
   "!(pnpm-lock).{json,jsonc,md,yaml,yml}": "dprint fmt",
   "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}": [
-    "node scripts/check-suppressions.ts",
+    `node "${checkSuppressions}"`,
     "eslint --fix --max-warnings=0",
     "dprint fmt"
   ],
