@@ -91,7 +91,7 @@ OIDC contract/integration checks observe the request for fresh authentication th
 the confirmation of fresh authentication from the ID token's authentication time, including stale and missing
 evidence and cancellation under AC8's bounds and the freshness tolerance, with an authentication time just inside and
 just outside each bound. They also establish that a tenant whose identity provider omits the authentication time or
-returns a stale one is refused sign-in, with no fallback (AC10). Focused real-provider browser Gherkin with an existing SSO session demonstrates fresh authentication and new-session recovery; a mocked callback alone cannot establish provider behavior. Exercise both explicit recovery and automatic
+returns a stale one has its sign-in denied, with no fallback (AC10). Focused real-provider browser Gherkin with an existing SSO session demonstrates fresh authentication and new-session recovery; a mocked callback alone cannot establish provider behavior. Exercise both explicit recovery and automatic
 post-expiration entry through new tabs, refresh, and browser history with existing provider SSO, including
 removed old-session records. Also exercise a first-time application visit with an existing provider SSO
 session and no prior application-session record: fresh authentication is required. Confirm that an existing
