@@ -17,36 +17,6 @@ const restrictedSyntaxPlugin = fileURLToPath(new URL("./lint/restricted-syntax.j
  */
 const suppressionDirectives = ["fallow-ignore", "@effect-diagnostics"]
 
-const natural = ["error", { order: "asc", type: "natural" }] as const
-
-/**
- * Every `recommended-natural` rule except the import and export sorting ones, which dprint owns
- * (`module.sortImportDeclarations`, `module.sortExportDeclarations` and the named import and export sorting in
- * `dprint.json`).
- */
-const perfectionistRules = Object.fromEntries(
-  [
-    "sort-array-includes",
-    "sort-classes",
-    "sort-decorators",
-    "sort-enums",
-    "sort-export-attributes",
-    "sort-heritage-clauses",
-    "sort-import-attributes",
-    "sort-interfaces",
-    "sort-intersection-types",
-    "sort-jsx-props",
-    "sort-maps",
-    "sort-modules",
-    "sort-object-types",
-    "sort-objects",
-    "sort-sets",
-    "sort-switch-case",
-    "sort-union-types",
-    "sort-variable-declarations"
-  ].map((name) => [`perfectionist/${name}`, [...natural]])
-)
-
 export default defineConfig({
   // Only the rules listed here run.
   categories: { correctness: "off" },
@@ -60,7 +30,7 @@ export default defineConfig({
     "**/.vitest/**",
     "**/reports/**"
   ],
-  jsPlugins: ["eslint-plugin-perfectionist", effectConventions, restrictedSyntaxPlugin],
+  jsPlugins: [effectConventions, restrictedSyntaxPlugin],
   options: {
     denyWarnings: true,
     reportUnusedDisableDirectives: "error",
@@ -309,7 +279,6 @@ export default defineConfig({
     // Refuses TypeScript suppression comments in every source file.
     "typescript/ban-ts-comment": ["error", { "ts-expect-error": true, "ts-ignore": true, "ts-nocheck": true }],
     "use-isnan": ["error", { enforceForIndexOf: false, enforceForSwitchCase: true }],
-    "valid-typeof": ["error", { requireStringLiterals: false }],
-    ...perfectionistRules
+    "valid-typeof": ["error", { requireStringLiterals: false }]
   }
 })

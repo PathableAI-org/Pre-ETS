@@ -73,15 +73,15 @@
       ]
     },
     {
-      "name": "effect-language-service-schema",
+      "name": "effect-tsgo-schema",
       "enablers": [
-        "@effect/language-service"
+        "@effect/tsgo"
       ],
       "configPatterns": [
         "tsconfig.effect.json"
       ],
       "toolingDependencies": [
-        "@effect/language-service"
+        "@effect/tsgo"
       ]
     }
   ]

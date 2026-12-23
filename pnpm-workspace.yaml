@@ -56,10 +56,6 @@ packageExtensions:
     peerDependenciesMeta:
       eslint:
         optional: true
-  "@typescript-eslint/utils":
-    peerDependenciesMeta:
-      eslint:
-        optional: true
   eslint-plugin-react-hooks:
     peerDependenciesMeta:
       eslint:

@@ -18,7 +18,7 @@
     "test:integration:outage": "vitest run --config vitest.outage.config.ts",
     "lint": "oxlint . && pnpm run lint:effect",
     "lint:fix": "oxlint --fix .",
-    "lint:effect": "effect-language-service diagnostics --project tsconfig.json --strict --format text",
+    "lint:effect": "effect-tsgo diagnostics --project tsconfig.json --strict --format text",
     "format:check": "dprint check",
     "format:write": "dprint fmt",
     "fallow:health": "fallow health --complexity",
@@ -47,7 +47,7 @@
     "server-only": "0.0.1"
   },
   "devDependencies": {
-    "@effect/language-service": "0.87.5",
+    "@effect/tsgo": "0.79.0",
     "@effect/vitest": "catalog:effect",
     "@fast-check/vitest": "0.6.2",
     "@types/react": "19.3.4",
