@@ -8,7 +8,10 @@ import { setTimeout as sleep } from "node:timers/promises"
 
 export interface StartedProcess {
   readonly outcome: StartOutcome
-  /** Standard output and standard error, in the order they arrived. */
+  /**
+   * Standard output and standard error of the process and everything it starts, which share one pipe, so they are in
+   * the order they were written.
+   */
   readonly output: () => string
   readonly stop: () => Promise<void>
 }
@@ -112,23 +115,22 @@ const awaitOutcome = async (child: ChildProcess, { deadlineMs, port }: StartRequ
 }
 
 export const startProcess = async (request: StartRequest): Promise<StartedProcess> => {
-  const child = spawn(request.command, {
+  // The shell points standard error at the standard output pipe before it reads the command.
+  const child = spawn(`exec 2>&1\n${request.command}`, {
     cwd: request.cwd,
     detached: true,
     env: { HOME: process.env.HOME, PATH: process.env.PATH, ...request.settings },
     shell: true,
-    stdio: ["ignore", "pipe", "pipe"]
+    stdio: ["ignore", "pipe", "ignore"]
   })
   const chunks: Buffer[] = []
-  const collect = (chunk: Buffer) => chunks.push(chunk)
-  child.stdout.on("data", collect)
-  child.stderr.on("data", collect)
+  child.stdout.on("data", (chunk: Buffer) => chunks.push(chunk))
   const closed = once(child, "close")
   const release = killOnInterrupt(child)
 
   const outcome = await awaitOutcome(child, request)
   if (outcome.state === "exited") {
-    // Let the last output arrive, without waiting for a child of the process that still holds the pipes.
+    // Let the last output arrive, without waiting for a child of the process that still holds the pipe.
     await Promise.race([closed, sleep(1000)])
   }
 

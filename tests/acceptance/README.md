@@ -18,6 +18,7 @@ or with any workspace under `packages/`.
 | `support/check-steps.ts`                | Fails on a step with no definition, before anything starts           |
 | `support/process-driver.ts`             | Starts the process, captures its output and says how the start ended |
 | `support/parameter-types.ts`            | The step vocabulary, as closed sets                                  |
+| `support/workspace-settings.ts`         | The workspace's own settings, read from the test runner              |
 | `support/world.ts`                      | What one scenario has arranged and observed                          |
 | `support/hooks.ts`                      | Cleanup only                                                         |
 
@@ -82,21 +83,20 @@ supply a setting a scenario leaves unset. Remove it, or expect it to affect the 
 
 ## Where knowledge of the application comes from
 
-The workspace is written from what an operator is given: the root [`README.md`](../../README.md), the application's
-example environment file and [`docs/`](../../docs/). Where those do not say, it is learned from the running process's
-own output. It is never taken from the application's source, so that a scenario cannot agree with the code merely
-because it copied it. Keep such knowledge in `support/application.ts`.
+The workspace takes nothing from the application's source, so that a scenario cannot agree with the code merely
+because it copied it. The start command comes from the root [`README.md`](../../README.md), and each application
+setting's name comes from that README or from the running process's own output. Keep such knowledge in
+`support/application.ts`.
 
-The example environment file was not read when this workspace was written, so these were learned from the process:
-
-| Learned                                                     | How                                                        |
-| ----------------------------------------------------------- | ---------------------------------------------------------- |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` names the collector           | The failed start's output named it                         |
-| `OTEL_SERVICE_NAME` is required with telemetry on           | The failed start's output named it                         |
-| `REDIS_URL` names the session store, as `redis://host:port` | Tried names until the output showed the address it dialled |
-| `PORT` sets the port the frontend listens on                | The output printed the port it was given                   |
-
-Check these against the example environment file, `packages/frontend/.env.example`.
+| Application setting           | Where its name comes from                                       |
+| ----------------------------- | --------------------------------------------------------------- |
+| `TENANT_CONFIG_DIR`           | The root README                                                 |
+| `TENANT_RESOLUTION`           | The root README                                                 |
+| `TENANT_STATIC_ALIAS`         | The root README                                                 |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | The process's output: a failed start names it                   |
+| `OTEL_SERVICE_NAME`           | The process's output: a failed start names it                   |
+| `REDIS_URL`                   | The process's output: it shows the address dialled from the URL |
+| `PORT`                        | The process's output: it prints the port it was given           |
 
 ## Add things
 
