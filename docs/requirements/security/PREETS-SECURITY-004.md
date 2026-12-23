@@ -28,12 +28,12 @@ when another organization runs the service and the hosting platform does not car
 ends where that organization accepts the connection.
 
 Either the deployment or the platform encryption that protects the connection may verify the service. A private network
-alone meets neither condition. Encryption that the hosting platform adds counts only if it meets both for the
-whole protected path.
+alone meets neither condition. Encryption that the hosting platform adds counts only if it meets both for the whole
+protected path.
 
-Another service may tell the deployment where to send a service credential, as an identity provider's published
-description of itself does. The service at such a learned address counts as the one the deployment was configured to
-reach only if at least one of the following holds:
+A service may tell the deployment where to send a service credential, whether to itself or to another service, as an
+identity provider's published description of itself does. The service at such a learned address counts as the one the
+deployment was configured to reach only if at least one of the following holds:
 
 - the address came from a verified service, and nobody could have altered it on the protected path of the connection it
   came over;
@@ -44,17 +44,16 @@ the network address of a service's name.
 
 Whether a connection is a same-machine connection depends on where the service runs and the path its traffic takes,
 never on a setting that says the environment is local. The rule holds in every environment. Local development and the
-local verification mode meet it with plain services because those run on the same machine: a developer's own
-computer is one machine, together with any virtual machine on it that runs its local services. A deployed environment,
-staging included, gets no exception of its own.
+local verification mode meet it with plain services because those run on the same machine: a developer's own computer is
+one machine, together with any virtual machine on it that runs its local services. A deployed environment, staging
+included, gets no exception of its own.
 
 A deployment must not send a service credential over any other connection, and must not fall back to one when it cannot
 protect the connection it was configured to use. This requirement does not say whether the deployment then refuses to
 start or refuses the connection: either meets it, as long as the credential is not sent.
 
-The rule applies whether or not the connection also carries ePHI. Apart from what it says of learned
-addresses, a connection that carries no service credential is outside it, and so is the browser's connection to the
-application.
+The rule applies whether or not the connection also carries ePHI. Apart from what it says of learned addresses, a
+connection that carries no service credential is outside it, and so is the browser's connection to the application.
 
 ## Rationale
 
@@ -66,12 +65,12 @@ first. A learned address that someone could have altered, or that an impostor ga
 Looking up a name is different: a service verified by its name is still the right one whatever network address the
 lookup returned.
 
-A private network limits who is on the path but hides nothing from anyone who is, and platform encryption may cover
-only part of the path or verify nothing about the service. Traffic that never leaves one machine crosses no network,
-so there is no path between machines to protect. Where another organization runs the service, the path behind its entry
-point is that organization's to protect, and nobody outside it can see it. A setting that calls an environment local
-says nothing about where its services run, so it cannot stand in for that fact. A fallback to an unprotected connection
-would give the credential away exactly when someone is interfering with the protected one.
+A private network limits who is on the path but hides nothing from anyone who is, and platform encryption may cover only
+part of the path or verify nothing about the service. Traffic that never leaves one machine crosses no network, so there
+is no path between machines to protect. Where another organization runs the service, the path behind its entry point is
+that organization's to protect, and nobody outside it can see it. A setting that calls an environment local says nothing
+about where its services run, so it cannot stand in for that fact. A fallback to an unprotected connection would give
+the credential away exactly when someone is interfering with the protected one.
 
 One outcome of a violation cannot fit every service. Tenant files name the identity providers, and
 [PREETS-OPS-006](../../operations/deployment/PREETS-OPS-006.md) has tenant files never prevent a start.
@@ -103,30 +102,36 @@ or not a credential crosses them, so both requirements can apply to one connecti
 A local check and a deployed environment support different claims, and neither replaces the other.
 
 **What a local check can show.** Runtime observation at the application's boundary, with a synthetic credential for each
-kind of service the deployment calls, shows how the application itself behaves toward services that stand in for ones
-on another machine. Evidence covers a service that is verified over a protected connection, one that offers no
-protection, one that cannot be verified as the configured service, one at a learned address that someone could have
-altered, one at a learned address that came from a service that was not verified, and a protected connection that fails while an unprotected one is available.
-It shows that the credential reaches only the first, and that a setting naming the environment local changes none of
-this. Limits: the stand-ins may run on the same machine as the application, so the check shows how the application
-treats a service it takes to be on another machine, not a connection between two machines; it covers only the kinds of
-service staged; and it shows nothing about where a deployed service runs or about encryption a hosting platform adds.
+kind of service the deployment calls, shows how the application itself behaves toward services that stand in for ones on
+another machine. Evidence covers a service that is verified over a protected connection, one that offers no protection,
+one that cannot be verified as the configured service, one at a learned address that someone could have altered, one at
+a learned address that came from a service that was not verified, and a protected connection that fails while an
+unprotected one is available. It shows that the credential reaches only the first, and that a setting naming the
+environment local changes none of this. Limits: the stand-ins may run on the same machine as the application, so the
+check shows how the application treats a service it takes to be on another machine, not a connection between two
+machines; it covers only the kinds of service staged; and it shows nothing about where a deployed service runs or about
+encryption a hosting platform adds.
 
 **What needs evidence from a deployed environment.** A configuration assessment together with a deployed-environment
 check shows, for each service the deployment sends a credential to, which part of criterion 1 its connection meets. For
 a same-machine connection, the evidence shows that the service runs on the same machine and that the traffic stays
-there. For a connection that relies on platform encryption, the application's own settings show nothing, so the
-evidence comes from the platform and shows all of the following:
+there. For a connection that relies on platform encryption, the application's own settings show nothing, so the evidence
+comes from the platform and shows all of the following:
 
 - where the encryption starts and ends, and that no part of the protected path is left out;
 - that nobody who can observe or alter that path can learn the credential;
 - that the service is verified as the one the deployment was configured to reach before the credential is sent.
 
-Without all of these, the evidence supports no claim that the connection is protected in transit. Limits: each result
-holds for the environment and configuration assessed, at the time it was assessed; a configuration assessment alone
-does not show that the running environment matches it; a platform provider's own statement shows what the platform
-is designed to do, not that this deployment uses it that way; and nothing here shows how another organization protects
-a credential behind the point where it accepts the connection.
+Without all of these, the evidence supports no claim that the connection is protected in transit.
+
+For each learned address the deployment sends a credential to, the evidence also shows which part of criterion 2's
+condition the address meets. When the connection it came over relies on platform encryption, the same platform evidence
+covers that connection, and also shows that nobody could have altered the address on its protected path.
+
+Limits: each result holds for the environment and configuration assessed, at the time it was assessed; a configuration
+assessment alone does not show that the running environment matches it; a platform provider's own statement shows what
+the platform is designed to do, not that this deployment uses it that way; and nothing here shows how another
+organization protects a credential behind the point where it accepts the connection.
 
 ## Open questions
 

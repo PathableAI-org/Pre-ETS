@@ -122,8 +122,8 @@ encryption that protects the connection. PREETS-SECURITY-004 says which connecti
 _Avoid_: Encrypted, secure connection
 
 **Learned address**:
-The name or address of a service that another service gives a deployment as the place to send a service credential, such
-as the one an identity provider's published description of itself gives. The network address that looking up a service's
+The name or address that a service gives a deployment as the place to send a service credential, whether its own or
+another service's, such as the one an identity provider's published description of itself gives. The network address that looking up a service's
 name returns is not one. PREETS-SECURITY-004 says when a deployment may send a service credential to one.
 
 **Same-machine connection**:
