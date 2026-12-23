@@ -112,6 +112,15 @@ never decides one of them itself.
 [Recording and changing risk](risk.md#recording-and-changing-risk) owns raising a
 risk value, or a floor that rises between rounds. A delivery-scope or requirement discovery and a correction stay stops.
 
+### Standing decisions
+
+When an epic session coordinates you, the shared skill's `parallel-delivery.md` Standing decisions section applies at
+every stop above except the merge approval. A record on the epic that covers the question is the person's answer: apply
+it without stopping, and log it on the `Stops for the person` line as [pull-request.md](pull-request.md#evidence-section)
+sets. When the record changes what the task file says, it is also the person's confirmation of that change: write the
+record's words and its link into the section it changes, and update `confirmed` as [task-file.md](task-file.md) sets.
+When it is unclear whether a record covers the question, stop and ask.
+
 ### Approval
 
 The shared skill's `merging.md` owns the person's approval of the pull request, and Pre-ETS adds nothing to what
@@ -120,7 +129,8 @@ request opened under the person's own account, and that an approval given in ans
 enqueueing that head is the person's ask to enqueue it. It also says that the request lists the Evidence section's
 `Decided without asking` entries, and how to handle and log one the person reverses. Its Asking a person for approval section says how exactly one
 session asks, once, naming the head; that no session writes a review, review comment, pull request comment or the
-`approve <head SHA>` form on GitHub; and that no session re-posts an unanswered approval request. In Pre-ETS terms:
+`approve <head SHA>` form on GitHub; and that no session re-posts an unanswered approval request or reminds the person of
+one, except for the one reminder a coordinating session sends. In Pre-ETS terms:
 
 - A [caller](fresh-context.md#callers) is the plugin's coordinating session: when one routes your questions, it puts
   the approval request to the person and you do not ask as well.
@@ -135,8 +145,8 @@ session asks, once, naming the head; that no session writes a review, review com
 ### Notifications
 
 At a stop, or when blocked or a subagent failed or hit a usage limit, send a push notification: one line leading with
-what to act on. One that waits on the person ends with the open decisions: each question put to the person and not
-yet answered.
+what to act on. One that waits on the person ends with the question this stop asks. Send it once, and never list
+questions you already sent: one the person has not answered yet is not news.
 
 ### Decided without asking
 

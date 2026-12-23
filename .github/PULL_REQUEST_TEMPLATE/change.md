@@ -75,7 +75,7 @@ Test changes: <each deleted, skipped, loosened, moved or stricter check, with th
 New dependencies: <each package added, why, and the person's answer or "decided without asking"; or none>
 Step-ups:
 Lead edits:
-Stops for the person: <each stop as category: question → answer, changed what shipped: yes or no; or none>
+Stops for the person: <each stop as category: question → answer, changed what shipped: yes or no; a standing decision applied without asking has "standing decision <record URL>" before the question; or none>
 Plan approval: <would self-merge yes, or would self-merge no (<n>: <reason>), then `; person changed: yes` or `; person changed: no` once the person answers>
 
 <!-- One row per choice the lead decided without asking, or replace the table with "Decided without asking: none".
