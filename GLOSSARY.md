@@ -254,6 +254,12 @@ The request through which the identity provider's answer to a sign-in transactio
 **established**, **denied** or **unavailable**.
 _Avoid_: Redirect, return
 
+**Refused sign-in**:
+A sign-in that stops because the deployment, to meet PREETS-SECURITY-004, refuses to use a connection to the tenant's
+identity provider or to send a service credential over one, before the browser is sent to the identity provider or at
+the callback. PREETS-SESSION-015 sets what the person gets. An identity provider that does not answer does not make one.
+_Avoid_: Denied sign-in, blocked sign-in
+
 **ID token**:
 The identity provider's signed statement, in answer to one sign-in transaction, of which user authenticated and when.
 
