@@ -41,14 +41,16 @@ sessions per feature for a person to follow. Subagents give the same independenc
 The checks are chosen and run by a command, so the context that wrote the code never chooses or judges them. What tools
 cannot check goes to reviewers, each with one concern so no concern is checked twice or not at all: a code reviewer and
 an advisory scope reviewer on every task, and, when the change's risk calls for them, security, architecture and UX
-reviewers and a verifier that observes the running head. Which reviewers a change needs follows from its risk, which a
+reviewers and a verifier that observes the running head. Which of these a change needs follows from its risk, which a
 classifier reads from the changed paths; the skill's [risk reference](../../.agents/skills/orchestrate/risk.md) holds
-the matrix and the reviewer table.
+the matrix and the reviewer table. Two more run by the kind of file changed: a comment reviewer on TypeScript, which
+looks only for comments the change made false or added false, and a spec reviewer on the specs.
 
 The core roles take their rules from the plugin's role skills, so a change to them reaches every PathAble repository at
-once, and Pre-ETS adds only its own rules in [`.agents/roles/`](../../.agents/roles/). The other reviewers are
-repository agents in [`.claude/agents/`](../../.claude/agents/). [Code review](code-review.md) explains the code
-reviewer, and [the verification harness](verification-harness.md) explains the verifier.
+once, and Pre-ETS adds only its own rules in [`.agents/roles/`](../../.agents/roles/). The
+comment and spec reviewers are plugin agents too. The other reviewers are repository agents in
+[`.claude/agents/`](../../.claude/agents/). [Code review](code-review.md) explains the code reviewer, and
+[the verification harness](verification-harness.md) explains the verifier.
 
 The lead spends its more expensive model on judgment: making a task clear, then delegating it. Smaller models do well
 on work whose scope is clear, so the implementer starts on a cheaper setting and is raised only when a round shows it

@@ -7,7 +7,7 @@ default.
 
 ## Where guidance lives
 
-- Writing or changing code: [Coding rules](#coding-rules) below and the workspace's `AGENTS.md`
+- Writing or changing code: [Coding rules](#coding-rules) below and the workspace's `AGENTS.md`; comments and JSDoc in TypeScript: the `pathable-engineering` `code-comments` skill, whose `comment-reviewer` agent the orchestrate loop runs on a TypeScript change
 - Setup, commands, tool configuration: [README](README.md); Claude Code permissions: [guardrails](README.md#claude-code-guardrails)
 - Branches, commits, pull requests: the orchestrate extension's [Git facts](.agents/skills/orchestrate/SKILL.md#git-facts); risk: its [risk reference](.agents/skills/orchestrate/risk.md)
 - Implementing a spec or child-issue task: the repository's `orchestrate` skill, [`.agents/skills/orchestrate/`](.agents/skills/orchestrate/SKILL.md), which extends the shared `pathable-engineering` `orchestrate` skill through its profile [`.agents/orchestration.yml`](.agents/orchestration.yml); role models and effort: [models and effort](.agents/skills/orchestrate/models-and-effort.md)

@@ -5,8 +5,8 @@ failure, a blocking finding or failed claim in implementer code, or a failed sub
 
 ## Roles
 
-This table records each role's model and effort. Plugin agent frontmatter sets them for the implementer and the code and
-scope reviewers (`pathable-engineering`) and for the spec reviewer (`formal-specs`), and these rows mirror it: check
+This table records each role's model and effort. Plugin agent frontmatter sets them for the implementer and the code,
+scope and comment reviewers (`pathable-engineering`) and for the spec reviewer (`formal-specs`), and these rows mirror it: check
 them against the plugin when it updates, and change one only through the profile's `models` key. Pre-ETS's agents in `.claude/agents/` carry the
 others in their frontmatter; change a row and its definition together.
 
@@ -16,6 +16,7 @@ others in their frontmatter; change a row and its definition together.
 | Implementer                                                | `sonnet` (`claude-sonnet-5-5`)                                            | `low`    | On a [failed round](#which-roles-step-up), effort only: `medium`, then `high` |
 | Checker                                                    | `sonnet` (`claude-sonnet-5-5`)                                            | `medium` | When a run [did too little](#which-roles-step-up), once, to `high`            |
 | Code, scope, spec, security, architecture and UX reviewers | `opus` (`claude-opus-5-5`)                                                | `high`   | No; [fixed](#which-roles-step-up)                                             |
+| Comment reviewer                                           | `sonnet` (`claude-sonnet-5-5`)                                            | `medium` | No; [fixed](#which-roles-step-up)                                             |
 | Verifier                                                   | `opus` (`claude-opus-5-5`)                                                | `medium` | When a run [did too little](#which-roles-step-up), once, to `high`            |
 | Lookups                                                    | `claude-haiku-5-5`, or `claude-sonnet-5-5` when the lookup needs judgment | `low`    | No                                                                            |
 | Drift review, guidance retrospective                       | `claude-opus-5-5`                                                         | `high`   | No                                                                            |
@@ -53,7 +54,7 @@ definition, is fixed there, not with effort.
 - **The verifier** steps up only when a run did too little: it leaves a claim or a procedure step unobserved, or
   reports a claim without the evidence its channel names. A failing claim, or a head that does not build, is a result
   about the code. It steps up once, to `high`.
-- **The reviewers** (code, scope, spec, security, architecture and UX) never change.
+- **The reviewers** (code, scope, comment, spec, security, architecture and UX) never change.
 
 ## The ladder
 

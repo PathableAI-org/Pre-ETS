@@ -76,8 +76,9 @@ whose own `paths` or `when` matches, in the first review round; [Round](SKILL.md
 roles a later round starts.
 The classifier's code and tests in [`scripts/risk/`](../../../scripts/risk/) decide that list; this section describes what
 they decide, so a person can tell when each reviewer runs. The code reviewer and the scope reviewer always run, and the
-others run on the final values, each a floor or a value raised above it. The spec reviewer is not in the classifier's
-list: its profile entry adds it for a change to a Markdown file under `docs/spec/`.
+others run on the final values, each a floor or a value raised above it. The spec and comment reviewers are not in the
+classifier's list: their profile entries add the spec reviewer for a change to a Markdown file under `docs/spec/`, and the
+comment reviewer for a change to a `.ts` or `.tsx` file.
 
 | Reviewer     | Runs when                                                                                                                                                                                                                                                                             |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
