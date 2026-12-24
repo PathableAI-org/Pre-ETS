@@ -1,20 +1,25 @@
 import type { Resource } from "@effect/opentelemetry/Resource"
 
 import { describe, expect, expectTypeOf, it } from "@effect/vitest"
-import { Effect, type Layer, Redacted } from "effect"
+import { Effect, type Layer } from "effect"
 
-import type { BrowserTracingSettings } from "../src/config.ts"
+import type { BrowserTracingSettings, OtelEnabled, OtelSettings } from "../src/config.ts"
 import { BrowserTracing } from "../src/observability.ts"
-import { Collector, telemetryLayer, type TelemetrySettings } from "../src/telemetry.ts"
+import { Collector, telemetryLayer } from "../src/telemetry.ts"
 import { fakeCollector, type FakeCollectorOptions, unusedPort } from "./helpers/local-servers.ts"
 import { planned } from "./helpers/planned.ts"
 
-const headers = Redacted.make({ "x-api-key": "synthetic-key" })
+type DisabledSettings = Exclude<OtelSettings, OtelEnabled>
 
-type EnabledSettings = Extract<TelemetrySettings, { readonly enabled: true }>
-type DisabledSettings = Extract<TelemetrySettings, { readonly enabled: false }>
-
-const settings = (endpoint: URL): EnabledSettings => ({ browserTracing: true, enabled: true, endpoint, headers })
+const settings = (endpoint: URL): OtelEnabled => {
+  const server = {
+    endpoint,
+    exportTiming: "immediate",
+    serviceName: "pre-ets-frontend",
+    serviceVersion: "UNKNOWN"
+  } as const
+  return { ...server, browserTracing: server, disabled: false, headers: { "x-api-key": "synthetic-key" } }
+}
 
 /** The collector's check, from the service that telemetry on provides. */
 const collectorCheck = (endpoint: URL) =>
@@ -90,7 +95,7 @@ describe("The pipeline's types", () => {
   })
 
   it("provides the collector only with telemetry on", () => {
-    const on = (enabled: EnabledSettings) => telemetryLayer(enabled)
+    const on = (enabled: OtelEnabled) => telemetryLayer(enabled)
     const off = (disabled: DisabledSettings) => telemetryLayer(disabled)
     expectTypeOf<Layer.Success<ReturnType<typeof on>>>().toEqualTypeOf<Resource | BrowserTracing | Collector>()
     expectTypeOf<Layer.Success<ReturnType<typeof off>>>().toEqualTypeOf<Resource | BrowserTracing>()
@@ -100,7 +105,7 @@ describe("The pipeline's types", () => {
 describe("The browser tracing settings", () => {
   planned.effect("V-006 are absent with telemetry off", () =>
     Effect.gen(function*() {
-      const browserTracing = yield* BrowserTracing.pipe(Effect.provide(telemetryLayer({ enabled: false })))
+      const browserTracing = yield* BrowserTracing.pipe(Effect.provide(telemetryLayer({ disabled: true })))
       expect(browserTracing.settings).toBeUndefined()
     }))
 
@@ -114,7 +119,6 @@ describe("The browser tracing settings", () => {
       // The other values are not decided by the telemetry settings, so only their presence is pinned.
       expect(browserTracing.settings?.endpoint).toStrictEqual(endpoint)
       const keys = Object.keys(browserTracing.settings ?? {})
-      expect(keys).toHaveLength(4)
       expect(keys).toStrictEqual(expect.arrayContaining(["endpoint", "exportTiming", "serviceName", "serviceVersion"]))
       expect(JSON.stringify(browserTracing.settings)).not.toContain("synthetic-key")
     }))

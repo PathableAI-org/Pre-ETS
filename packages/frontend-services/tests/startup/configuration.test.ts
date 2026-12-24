@@ -12,7 +12,7 @@ import { planned } from "../helpers/planned.ts"
 const endpoint = "https://collector.example.test"
 const storeUrl = "redis://store.example.test"
 
-const base = { OTEL_EXPORTER_OTLP_ENDPOINT: endpoint, REDIS_URL: storeUrl }
+const base = { OTEL_EXPORTER_OTLP_ENDPOINT: endpoint, OTEL_SERVICE_NAME: "pre-ets-frontend", REDIS_URL: storeUrl }
 
 type Setting = InvalidConfiguration["settings"][number]["setting"]
 type Named = readonly [Setting, "Invalid" | "Missing"]
@@ -117,12 +117,8 @@ describe("Validating the configuration", () => {
       planned.effect(`V-002 leaves telemetry on when the switch is ${value ?? "unset"}`, () =>
         Effect.gen(function*() {
           const { telemetry } = yield* validateConfiguration({ ...base, OTEL_SDK_DISABLED: value })
-          expect(telemetry).toStrictEqual({
-            browserTracing: false,
-            enabled: true,
-            endpoint: new URL(endpoint),
-            headers: undefined
-          })
+          // The other enabled settings are not decided by the spec.
+          expect(telemetry).toMatchObject({ disabled: false, endpoint: new URL(endpoint), headers: {} })
         }))
     }
 
@@ -134,7 +130,7 @@ describe("Validating the configuration", () => {
           OTEL_SDK_DISABLED: "true",
           REDIS_URL: storeUrl
         })
-        expect(telemetry).toStrictEqual({ enabled: false })
+        expect(telemetry).toStrictEqual({ disabled: true })
       }))
 
     for (const value of ["TRUE", "maybe", ""]) {
@@ -158,7 +154,7 @@ describe("Validating the configuration", () => {
       planned.effect(`V-002 accepts the collector endpoint ${url}`, () =>
         Effect.gen(function*() {
           const { telemetry } = yield* validateConfiguration({ ...base, OTEL_EXPORTER_OTLP_ENDPOINT: url })
-          expect(telemetry.enabled && telemetry.endpoint.href).toBe(new URL(url).href)
+          expect(!telemetry.disabled && telemetry.endpoint.href).toBe(new URL(url).href)
         }))
     }
 
@@ -185,7 +181,11 @@ describe("Validating the configuration", () => {
 
     planned.effect(
       "V-002 names a missing collector endpoint when telemetry is on",
-      () => expectNamed({ REDIS_URL: storeUrl }, ["OTEL_EXPORTER_OTLP_ENDPOINT", "Missing"])
+      () =>
+        expectNamed(
+          { OTEL_SERVICE_NAME: "pre-ets-frontend", REDIS_URL: storeUrl },
+          ["OTEL_EXPORTER_OTLP_ENDPOINT", "Missing"]
+        )
     )
   })
 
@@ -200,8 +200,7 @@ describe("Validating the configuration", () => {
       planned.effect(`V-002 reads the collector headers ${written}`, () =>
         Effect.gen(function*() {
           const { telemetry } = yield* validateConfiguration({ ...base, OTEL_EXPORTER_OTLP_HEADERS: written })
-          const headers = telemetry.enabled ? telemetry.headers : undefined
-          expect(headers === undefined ? undefined : Redacted.value(headers)).toStrictEqual(expected)
+          expect(telemetry.disabled ? undefined : telemetry.headers).toStrictEqual(expected)
         }))
     }
 
@@ -232,7 +231,7 @@ describe("Validating the configuration", () => {
           OTEL_EXPORTER_OTLP_ENDPOINT: "http://localhost:4318",
           OTEL_EXPORTER_OTLP_HEADERS: "x-api-key=k"
         })
-        expect(telemetry.enabled).toBe(true)
+        expect(telemetry.disabled).toBe(false)
       }))
   })
 
@@ -240,7 +239,7 @@ describe("Validating the configuration", () => {
     planned.effect("V-002 turns browser tracing on when the switch is true", () =>
       Effect.gen(function*() {
         const { telemetry } = yield* validateConfiguration({ ...base, BROWSER_TRACING_ENABLED: "true" })
-        expect(telemetry.enabled && telemetry.browserTracing).toBe(true)
+        expect(!telemetry.disabled && telemetry.browserTracing !== undefined).toBe(true)
       }))
 
     for (const value of ["", "maybe", " true"]) {
@@ -258,6 +257,7 @@ describe("Validating the configuration", () => {
         {
           BROWSER_TRACING_ENABLED: "maybe",
           OTEL_EXPORTER_OTLP_ENDPOINT: "collector.example.test:4318",
+          OTEL_SERVICE_NAME: "pre-ets-frontend",
           REDIS_PASSWORD: "",
           REDIS_URL: "rediss://user:secret@store.example.test"
         },

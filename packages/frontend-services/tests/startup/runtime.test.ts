@@ -20,6 +20,7 @@ describe("Building the runtime", () => {
       const collectorPort = yield* unusedPort
       yield* build({
         OTEL_EXPORTER_OTLP_ENDPOINT: `http://127.0.0.1:${collectorPort.toString()}`,
+        OTEL_SERVICE_NAME: "pre-ets-frontend",
         REDIS_URL: `redis://127.0.0.1:${storePort.toString()}`
       })
     }))
@@ -28,7 +29,11 @@ describe("Building the runtime", () => {
     Effect.gen(function*() {
       const redis = yield* fakeRedis()
       const collector = yield* fakeCollector()
-      yield* build({ OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href, REDIS_URL: redis.url.href })
+      yield* build({
+        OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href,
+        OTEL_SERVICE_NAME: "pre-ets-frontend",
+        REDIS_URL: redis.url.href
+      })
       // Long enough for a connection the build started in the background to arrive.
       yield* Effect.sleep("200 millis")
       expect(redis.connections()).toBe(0)

@@ -23,6 +23,8 @@ import { planned } from "./helpers/planned.ts"
 /** Above the health check time limit, so that a check that retries until its limit still finishes. */
 const timeout = 20_000
 
+const serviceName = "pre-ets-frontend"
+
 const started = (env: EnvironmentRecord) => Effect.acquireRelease(start(env), (runtime) => runtime.disposeEffect)
 
 /** What must not compile. `pnpm typecheck` judges these assertions; running them shows nothing more. */
@@ -50,6 +52,7 @@ describe("The startup pipeline", () => {
       const collector = yield* fakeCollector()
       const failure = yield* Effect.flip(started({
         OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href,
+        OTEL_SERVICE_NAME: serviceName,
         REDIS_PASSWORD: "",
         REDIS_URL: redis.url.href
       }))
@@ -67,7 +70,11 @@ describe("The startup pipeline", () => {
       const redis = yield* fakeRedis()
       const collector = yield* fakeCollector({ behavior: 401 })
       const failure = yield* Effect.flip(
-        started({ OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href, REDIS_URL: redis.url.href })
+        started({
+          OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href,
+          OTEL_SERVICE_NAME: serviceName,
+          REDIS_URL: redis.url.href
+        })
       )
       expect(failure.reason).toStrictEqual(
         new ServicesDidNotAnswer({ services: [{ reason: "RefusedCredentials", service: "collector" }] })
@@ -80,7 +87,11 @@ describe("The startup pipeline", () => {
       const contacts: string[] = []
       const redis = yield* fakeRedis({ contacts })
       const collector = yield* fakeCollector({ contacts })
-      yield* started({ OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href, REDIS_URL: redis.url.href })
+      yield* started({
+        OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href,
+        OTEL_SERVICE_NAME: serviceName,
+        REDIS_URL: redis.url.href
+      })
       expect(contacts[0]).toBe("collector:/v1/traces")
       expect(contacts).toContain("redis")
     }), timeout)
@@ -95,7 +106,11 @@ describe("The startup pipeline", () => {
         const collector = yield* fakeCollector({ contacts })
         // The test's scope stays open while the servers are read, so only the pipeline can have released.
         const failure = yield* Effect.flip(
-          start({ OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href, REDIS_URL: redis.url.href })
+          start({
+            OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href,
+            OTEL_SERVICE_NAME: serviceName,
+            REDIS_URL: redis.url.href
+          })
         )
         expect(failure.reason).toStrictEqual(
           new ServicesDidNotAnswer({ services: [{ reason: "RefusedCredentials", service: "redis" }] })
@@ -119,7 +134,11 @@ describe("The startup pipeline", () => {
         const redis = yield* fakeRedis({ contacts, password: "secret" })
         const collector = yield* fakeCollector({ behavior: "silent-after-first", contacts })
         const failure = yield* Effect.flip(
-          started({ OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href, REDIS_URL: redis.url.href })
+          started({
+            OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href,
+            OTEL_SERVICE_NAME: serviceName,
+            REDIS_URL: redis.url.href
+          })
         )
         const finished = performance.now()
         expect(failure.reason).toStrictEqual(
@@ -143,6 +162,7 @@ describe("The startup pipeline", () => {
           BROWSER_TRACING_ENABLED: "true",
           OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href,
           OTEL_SDK_DISABLED: "true",
+          OTEL_SERVICE_NAME: serviceName,
           REDIS_URL: redis.url.href
         })
         const context = yield* runtime.contextEffect
@@ -159,6 +179,7 @@ describe("The startup pipeline", () => {
       const collector = yield* fakeCollector()
       const runtime = yield* started({
         OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href,
+        OTEL_SERVICE_NAME: serviceName,
         REDIS_URL: redis.url.href
       })
       const service = Context.get(yield* runtime.contextEffect, RedisService)

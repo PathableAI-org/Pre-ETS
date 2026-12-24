@@ -2,8 +2,8 @@
 import type { ConfigProvider } from "effect"
 import { Effect } from "effect"
 
+import type { OtelSettings } from "../config.js"
 import type { RedisSettings } from "../redis.js"
-import type { TelemetrySettings } from "../telemetry.js"
 import type { StartupFailed } from "./failure.js"
 
 /** A plain environment record, in the shape `ConfigProvider.fromEnvRecord` takes. */
@@ -15,7 +15,7 @@ declare const validated: unique symbol
 export interface ValidConfiguration {
   readonly [validated]: true
   readonly redis: RedisSettings
-  readonly telemetry: TelemetrySettings
+  readonly telemetry: OtelSettings
 }
 
 export const validateConfiguration = (

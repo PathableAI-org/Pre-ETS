@@ -1,8 +1,9 @@
 /** Telemetry: the server's export, the collector's health check and the settings browser tracing needs. */
 import type { Resource } from "@effect/opentelemetry/Resource"
 
-import { Context, Duration, Effect, Layer, type Redacted, Schema } from "effect"
+import { Context, Duration, Effect, Layer, Schema } from "effect"
 
+import type { OtelEnabled, OtelSettings } from "./config.js"
 import type { HealthChecked } from "./health-check.js"
 import type { BrowserTracing } from "./observability.js"
 
@@ -14,15 +15,6 @@ export const collectorServiceName = "collector"
  */
 export const failedStartSendLimit = Duration.seconds(3)
 
-export type TelemetrySettings =
-  | { readonly enabled: false }
-  | {
-    readonly browserTracing: boolean
-    readonly enabled: true
-    readonly endpoint: URL
-    readonly headers: Redacted.Redacted<Readonly<Record<string, string>>> | undefined
-  }
-
 /** A part of telemetry other than its collector could not start. It names the part and nothing the part was given. */
 export class TelemetryFailedToStart extends Schema.TaggedError<TelemetryFailedToStart>()("TelemetryFailedToStart", {
   part: Schema.Literals(["Tracing", "Logging", "Metrics", "Instrumentation"])
@@ -32,16 +24,18 @@ export class TelemetryFailedToStart extends Schema.TaggedError<TelemetryFailedTo
 export class Collector extends Context.Service<Collector, HealthChecked<typeof collectorServiceName>>()("Collector") {}
 
 /**
- * The server's export, the browser tracing settings and, with telemetry on, the collector. It is to be built on the
- * existing builder in `observability/sdk.ts`, with `shutdownTimeout: failedStartSendLimit`. The collector's check sends
- * the start span through an exporter wrapper that records the export's result and maps it to one of the four reasons.
+ * The server's export, the browser tracing settings and, with telemetry on, the collector. Once there is a consumer, it
+ * is to be built through `observability.ts`'s public entry, for example by giving `observabilityLayer` a
+ * `shutdownTimeout` option, set to `failedStartSendLimit`, and providing `BrowserTracing.layer(otel)`. The collector's
+ * check sends the start span through an exporter wrapper that records the export's result and maps it to one of the
+ * four reasons.
  */
 export function telemetryLayer(
-  settings: Extract<TelemetrySettings, { readonly enabled: true }>
+  settings: OtelEnabled
 ): Layer.Layer<Resource | BrowserTracing | Collector, TelemetryFailedToStart>
 export function telemetryLayer(
-  settings: Extract<TelemetrySettings, { readonly enabled: false }>
+  settings: Exclude<OtelSettings, OtelEnabled>
 ): Layer.Layer<Resource | BrowserTracing>
-export function telemetryLayer(_settings: TelemetrySettings) {
+export function telemetryLayer(_settings: OtelSettings) {
   return Layer.effectContext(Effect.die(new Error("not implemented: telemetry layer")))
 }
