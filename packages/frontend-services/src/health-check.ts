@@ -18,8 +18,13 @@ export class HealthCheckAttemptFailed extends Schema.TaggedError<HealthCheckAtte
 ) {}
 
 export interface HealthCheck<Name extends string> {
-  /** One attempt of the service's harmless request. The runner owns the time limit and the retries. */
+  /** One attempt of the service's harmless request. The runner owns the time limit. */
   readonly attempt: Effect.Effect<void, HealthCheckAttemptFailed>
+  /**
+   * Who retries. `"runner"`: the runner retries the attempt within the time limit. `"service"`: the attempt retries on
+   * its own, as the collector's exporter does, and the runner makes it once, within the time limit.
+   */
+  readonly retries: "runner" | "service"
   readonly service: Name
 }
 

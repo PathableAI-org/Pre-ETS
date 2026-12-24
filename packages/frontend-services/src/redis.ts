@@ -19,7 +19,8 @@ export class RedisService extends Context.Service<
   /**
    * Building this layer must not contact Redis. It is to be built on `Redis.make` with a node-redis client that is
    * created but not connected, and connects on its first command, so that the health check's read-only command (`PING`)
-   * is the first contact. `NodeRedis.layer` does not fit: it connects while it is built.
+   * is the first contact. `NodeRedis.layer` does not fit: it connects while it is built. The check's `retries` is
+   * `"runner"`.
    */
   static readonly layer = (_settings: RedisSettings): Layer.Layer<RedisService> =>
     Layer.effect(RedisService, Effect.die(new Error("not implemented: redis layer")))

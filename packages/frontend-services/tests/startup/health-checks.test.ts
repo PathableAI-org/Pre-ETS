@@ -8,9 +8,10 @@ import {
   HealthCheckAttemptFailed,
   type HealthChecked
 } from "../../src/health-check.ts"
+import type { BrowserTracing } from "../../src/observability.ts"
 import { RedisService } from "../../src/redis.ts"
 import { checkHealth, checkServices, healthCheckTimeLimit, ServicesDidNotAnswer } from "../../src/startup.ts"
-import type { Telemetry } from "../../src/telemetry.ts"
+import type { Collector } from "../../src/telemetry.ts"
 import { planned } from "../helpers/planned.ts"
 
 class Checked extends Context.Service<Checked, HealthChecked<"redis">>()("Checked") {}
@@ -25,7 +26,8 @@ describe("The pipeline's types", () => {
     expectTypeOf<typeof Checked>().toExtend<Listable>()
     expectTypeOf<typeof RedisService>().toExtend<Listable>()
     expectTypeOf<typeof Unchecked>().not.toExtend<Listable>()
-    expectTypeOf<typeof Telemetry>().not.toExtend<Listable>()
+    expectTypeOf<typeof Collector>().toExtend<Listable>()
+    expectTypeOf<typeof BrowserTracing>().not.toExtend<Listable>()
     expectTypeOf<typeof Unnamed>().not.toExtend<Listable>()
   })
 
@@ -42,7 +44,17 @@ class SecondService extends Context.Service<SecondService, HealthChecked<"collec
 
 const failing = (reason: FailureReason) => Effect.fail(new HealthCheckAttemptFailed({ reason }))
 
-const redisCheck = (attempt: HealthCheck<"redis">["attempt"]): HealthCheck<"redis"> => ({ attempt, service: "redis" })
+const redisCheck = (attempt: HealthCheck<"redis">["attempt"]): HealthCheck<"redis"> => ({
+  attempt,
+  retries: "runner",
+  service: "redis"
+})
+
+const collectorCheck = (attempt: HealthCheck<"collector">["attempt"]): HealthCheck<"collector"> => ({
+  attempt,
+  retries: "service",
+  service: "collector"
+})
 
 /** Accepts from `seconds` on the test clock, which starts at zero, and fails as unavailable before that. */
 const acceptsAfter = (seconds: number) =>
@@ -74,6 +86,23 @@ describe("The health check runner", () => {
     () => pastTheLimit(checkHealth(acceptsAfter(9)))
   )
 
+  planned.effect(
+    "V-003 attempts a check that owns its retries once, within the time limit",
+    () =>
+      Effect.gen(function*() {
+        let attempts = 0
+        const check = collectorCheck(Effect.suspend(() => {
+          attempts += 1
+          return failing("RequestNotAccepted")
+        }))
+        const failure = yield* pastTheLimit(Effect.flip(checkHealth(check)))
+        expect(failure).toStrictEqual(
+          new ServicesDidNotAnswer({ services: [{ reason: "RequestNotAccepted", service: "collector" }] })
+        )
+        expect(attempts).toBe(1)
+      })
+  )
+
   planned.effect("V-003 gives no answer in time to an attempt that never ends", () =>
     Effect.gen(function*() {
       expect(yield* failureFor(redisCheck(Effect.never))).toStrictEqual(failureOf("NoAnswerInTime"))
@@ -101,7 +130,7 @@ describe("The health check runner", () => {
       Effect.gen(function*() {
         const services = Layer.mergeAll(
           Layer.succeed(FirstService, { healthCheck: redisCheck(failing("RefusedCredentials")) }),
-          Layer.succeed(SecondService, { healthCheck: { attempt: Effect.never, service: "collector" } })
+          Layer.succeed(SecondService, { healthCheck: collectorCheck(Effect.never) })
         )
         const failure = yield* pastTheLimit(
           Effect.flip(checkServices([FirstService, SecondService])).pipe(Effect.provide(services))
@@ -118,9 +147,7 @@ describe("The health check runner", () => {
     Effect.gen(function*() {
       const services = Layer.mergeAll(
         Layer.succeed(FirstService, { healthCheck: redisCheck(Effect.void) }),
-        Layer.succeed(SecondService, {
-          healthCheck: { attempt: failing("RequestNotAccepted"), service: "collector" }
-        })
+        Layer.succeed(SecondService, { healthCheck: collectorCheck(failing("RequestNotAccepted")) })
       )
       const failure = yield* pastTheLimit(
         Effect.flip(checkServices([FirstService, SecondService])).pipe(Effect.provide(services))

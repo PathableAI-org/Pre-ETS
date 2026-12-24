@@ -1,7 +1,8 @@
 /** The whole pipeline: only what joining the steps adds. Each step's own rules are tested beside that step. */
 import { describe, expect, expectTypeOf, it } from "@effect/vitest"
-import { Context, Duration, Effect } from "effect"
+import { Context, Duration, Effect, Option } from "effect"
 
+import { BrowserTracing } from "../src/observability.ts"
 import { RedisService } from "../src/redis.ts"
 import {
   type buildRuntime,
@@ -15,7 +16,7 @@ import {
   StartupFailed,
   type ValidConfiguration
 } from "../src/startup.ts"
-import { Telemetry } from "../src/telemetry.ts"
+import { Collector } from "../src/telemetry.ts"
 import { fakeCollector, fakeRedis } from "./helpers/local-servers.ts"
 import { planned } from "./helpers/planned.ts"
 
@@ -144,9 +145,9 @@ describe("The startup pipeline", () => {
           OTEL_SDK_DISABLED: "true",
           REDIS_URL: redis.url.href
         })
-        const telemetry = Context.get(yield* runtime.contextEffect, Telemetry)
-        expect(telemetry.collector).toBeUndefined()
-        expect(telemetry.browserTracing).toBeUndefined()
+        const context = yield* runtime.contextEffect
+        expect(Option.isNone(Context.getOption(context, Collector))).toBe(true)
+        expect(Context.get(context, BrowserTracing).settings).toBeUndefined()
         expect(collector.connections()).toBe(0)
       }),
     timeout

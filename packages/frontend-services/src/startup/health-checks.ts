@@ -8,7 +8,10 @@ import type { StartingRuntime, StartupServices } from "./runtime.js"
 /** Each check's time in total, every retry included (docs/spec/startup/health_checks.md). */
 export const healthCheckTimeLimit = Duration.seconds(10)
 
-/** Runs one check, with its retries, within the time limit. */
+/**
+ * Runs one check within the time limit. A check whose `retries` is `"runner"` is retried within that limit; one whose
+ * `retries` is `"service"` is attempted once, since it retries on its own.
+ */
 export const checkHealth = (_check: HealthCheck<ServiceName>): Effect.Effect<void, ServicesDidNotAnswer> =>
   Effect.die(new Error("not implemented: run one health check"))
 
@@ -18,7 +21,7 @@ export const checkServices = <const Keys extends readonly Context.Key<unknown, H
 ): Effect.Effect<void, ServicesDidNotAnswer, Keys[number]["Identifier"]> =>
   Effect.die(new Error("not implemented: check services"))
 
-/** Checks the collector first, and the other services only once it has answered. */
+/** Checks the collector first, when there is one, and the other services only once it has answered. */
 export const runHealthChecks = (
   _starting: StartingRuntime
 ): Effect.Effect<ManagedRuntime.ManagedRuntime<StartupServices, never>, StartupFailed> =>
