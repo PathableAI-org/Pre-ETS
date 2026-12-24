@@ -40,7 +40,10 @@ const attemptAgainst = Effect.fnUntraced(function*(behavior: FakeCollectorOption
   return server
 })
 
-/** The exporter retries a collector that does not accept for up to its 8 s export timeout. */
+/**
+ * For tests that wait in real time: the exporter retries a collector that does not accept for up to its 8 s export
+ * timeout, and releasing the layer waits up to its 3 s send limit.
+ */
 const exporterTimeout = 15_000
 
 describe("The collector's health check", () => {
