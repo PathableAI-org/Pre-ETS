@@ -9,6 +9,9 @@ import type { OtelEnabled } from "../../src/config.ts"
 import { BrowserTracing } from "../../src/observability.ts"
 import { failedStartSendLimit, Telemetry, telemetryLayer, telemetryReady } from "../../src/telemetry.ts"
 import { fakeCollector, unusedPort } from "../helpers/local-servers.ts"
+import { enableOtelSdk } from "../helpers/otel-sdk-enabled.ts"
+
+enableOtelSdk()
 
 const settings = (endpoint: URL, exportTiming: "batch" | "immediate" = "immediate"): OtelEnabled => ({
   browserTracing: undefined,

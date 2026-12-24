@@ -6,6 +6,9 @@ import type { HealthChecked } from "../src/health-check.ts"
 import { BrowserTracing } from "../src/observability.ts"
 import { Telemetry, telemetryLayer } from "../src/telemetry.ts"
 import { fakeCollector, type FakeCollectorOptions, unusedPort } from "./helpers/local-servers.ts"
+import { enableOtelSdk } from "./helpers/otel-sdk-enabled.ts"
+
+enableOtelSdk()
 
 const settings = (endpoint: URL): OtelEnabled => {
   const server = {
@@ -114,7 +117,7 @@ describe("The browser tracing settings", () => {
       expect(browserTracing.settings).toBeUndefined()
     }))
 
-  it.effect("V-007 hold the endpoint and never the collector headers", () =>
+  it.live("V-007 hold the endpoint and never the collector headers", () =>
     Effect.gen(function*() {
       const endpoint = new URL("https://collector.example.test")
       const browserTracing = yield* BrowserTracing.pipe(
@@ -126,5 +129,5 @@ describe("The browser tracing settings", () => {
       const keys = Object.keys(browserTracing.settings ?? {})
       expect(keys).toStrictEqual(expect.arrayContaining(["endpoint", "exportTiming", "serviceName", "serviceVersion"]))
       expect(JSON.stringify(browserTracing.settings)).not.toContain("synthetic-key")
-    }))
+    }), exporterTimeout)
 })

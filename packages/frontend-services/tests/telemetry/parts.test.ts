@@ -11,6 +11,9 @@ import { vi } from "vitest"
 
 import type { OtelEnabled } from "../../src/config.ts"
 import { telemetryLayer } from "../../src/telemetry.ts"
+import { enableOtelSdk } from "../helpers/otel-sdk-enabled.ts"
+
+enableOtelSdk()
 
 const broken = vi.hoisted(() => {
   const state = { constructor: "" }
