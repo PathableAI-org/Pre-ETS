@@ -1,9 +1,9 @@
-import { describe, expect } from "@effect/vitest"
+import { describe, expect, expectTypeOf, it } from "@effect/vitest"
 import { Effect, Redacted } from "effect"
 
-import { Telemetry, type TelemetrySettings } from "../../src/telemetry.ts"
-import { fakeCollector, type FakeCollectorOptions, unusedPort } from "../helpers/local-servers.ts"
-import { planned } from "../helpers/planned.ts"
+import { type BrowserTracingSettings, Telemetry, type TelemetrySettings } from "../src/telemetry.ts"
+import { fakeCollector, type FakeCollectorOptions, unusedPort } from "./helpers/local-servers.ts"
+import { planned } from "./helpers/planned.ts"
 
 const headers = Redacted.make({ "x-api-key": "synthetic-key" })
 
@@ -59,6 +59,14 @@ describe("The collector's health check", () => {
       const failure = yield* Effect.flip(attempt(new URL(`http://127.0.0.1:${port.toString()}`)))
       expect(failure.reason).toBe("NoAnswerInTime")
     }))
+})
+
+/** What must not compile. `pnpm typecheck` judges these assertions; running them shows nothing more. */
+describe("The pipeline's types", () => {
+  it("V-007 gives the browser tracing settings no field that can carry the collector headers", () => {
+    expectTypeOf<Telemetry["Service"]["browserTracing"]>().toEqualTypeOf<BrowserTracingSettings | undefined>()
+    expectTypeOf<keyof BrowserTracingSettings>().toEqualTypeOf<"endpoint">()
+  })
 })
 
 describe("The browser tracing settings", () => {

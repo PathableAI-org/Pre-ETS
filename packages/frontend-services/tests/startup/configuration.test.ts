@@ -1,7 +1,12 @@
 import { describe, expect } from "@effect/vitest"
 import { Effect, Redacted } from "effect"
 
-import { InvalidConfiguration, StartupFailed, validateConfiguration } from "../../src/startup.ts"
+import {
+  type EnvironmentRecord,
+  InvalidConfiguration,
+  StartupFailed,
+  validateConfiguration
+} from "../../src/startup.ts"
 import { planned } from "../helpers/planned.ts"
 
 const endpoint = "https://collector.example.test"
@@ -9,14 +14,13 @@ const storeUrl = "redis://store.example.test"
 
 const base = { OTEL_EXPORTER_OTLP_ENDPOINT: endpoint, REDIS_URL: storeUrl }
 
-type Env = Readonly<Record<string, string | undefined>>
 type Setting = InvalidConfiguration["settings"][number]["setting"]
 type Named = readonly [Setting, "Invalid" | "Missing"]
 
 const named = ([setting, problem]: Named) => ({ problem, setting })
 
 /** The whole failure, so that a field holding a value would not compare equal. */
-const expectNamed = Effect.fnUntraced(function*(env: Env, first: Named, ...others: readonly Named[]) {
+const expectNamed = Effect.fnUntraced(function*(env: EnvironmentRecord, first: Named, ...others: readonly Named[]) {
   const failure = yield* Effect.flip(validateConfiguration(env))
   expect(failure).toStrictEqual(
     new StartupFailed({ reason: new InvalidConfiguration({ settings: [named(first), ...others.map(named)] }) })

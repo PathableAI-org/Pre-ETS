@@ -1,12 +1,12 @@
 import { describe, expect } from "@effect/vitest"
 import { Effect } from "effect"
 
-import { buildRuntime, validateConfiguration } from "../../src/startup.ts"
+import { buildRuntime, type EnvironmentRecord, validateConfiguration } from "../../src/startup.ts"
 import { fakeCollector, fakeRedis, unusedPort } from "../helpers/local-servers.ts"
 import { planned } from "../helpers/planned.ts"
 
 /** Builds the runtime and its services, released with the test's scope. */
-const build = (env: Readonly<Record<string, string | undefined>>) =>
+const build = (env: EnvironmentRecord) =>
   validateConfiguration(env).pipe(
     Effect.flatMap(buildRuntime),
     Effect.tap(({ runtime }) => Effect.addFinalizer(() => runtime.disposeEffect)),

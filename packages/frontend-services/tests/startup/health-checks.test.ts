@@ -1,4 +1,4 @@
-import { describe, expect, it } from "@effect/vitest"
+import { describe, expect, expectTypeOf, it } from "@effect/vitest"
 import { Clock, Context, Duration, Effect, Fiber, Layer } from "effect"
 import { TestClock } from "effect/testing"
 
@@ -8,8 +8,34 @@ import {
   HealthCheckAttemptFailed,
   type HealthChecked
 } from "../../src/health-check.ts"
+import { RedisService } from "../../src/redis.ts"
 import { checkHealth, checkServices, healthCheckTimeLimit, ServicesDidNotAnswer } from "../../src/startup.ts"
+import type { Telemetry } from "../../src/telemetry.ts"
 import { planned } from "../helpers/planned.ts"
+
+class Checked extends Context.Service<Checked, HealthChecked<"redis">>()("Checked") {}
+class Unchecked extends Context.Service<Unchecked, { readonly name: string }>()("Unchecked") {}
+class Unnamed extends Context.Service<Unnamed, HealthChecked<"search">>()("Unnamed") {}
+
+type Listable = Parameters<typeof checkServices>[0][number]
+
+/** What must not compile. `pnpm typecheck` judges these assertions; running them shows nothing more. */
+describe("The pipeline's types", () => {
+  it("lists only a service that has a health check under a known name", () => {
+    expectTypeOf<typeof Checked>().toExtend<Listable>()
+    expectTypeOf<typeof RedisService>().toExtend<Listable>()
+    expectTypeOf<typeof Unchecked>().not.toExtend<Listable>()
+    expectTypeOf<typeof Telemetry>().not.toExtend<Listable>()
+    expectTypeOf<typeof Unnamed>().not.toExtend<Listable>()
+  })
+
+  it("requires every listed service to run the checks", () => {
+    const listed = () => checkServices([Checked, RedisService])
+    type Checks = ReturnType<typeof listed>
+    expectTypeOf<Effect.Services<Checks>>().toEqualTypeOf<Checked | RedisService>()
+    expectTypeOf<Checks>().not.toExtend<Effect.Effect<unknown, unknown>>()
+  })
+})
 
 class FirstService extends Context.Service<FirstService, HealthChecked<"redis">>()("FirstService") {}
 class SecondService extends Context.Service<SecondService, HealthChecked<"collector">>()("SecondService") {}

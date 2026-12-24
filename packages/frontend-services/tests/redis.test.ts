@@ -1,9 +1,9 @@
 import { describe, expect } from "@effect/vitest"
 import { Effect, Redacted } from "effect"
 
-import { RedisService, type RedisSettings } from "../../src/redis.ts"
-import { fakeRedis, type FakeRedisOptions, unusedPort } from "../helpers/local-servers.ts"
-import { planned } from "../helpers/planned.ts"
+import { RedisService, type RedisSettings } from "../src/redis.ts"
+import { fakeRedis, type FakeRedisOptions, unusedPort } from "./helpers/local-servers.ts"
+import { planned } from "./helpers/planned.ts"
 
 const attempt = (settings: RedisSettings) =>
   RedisService.use((service) => service.healthCheck.attempt).pipe(Effect.provide(RedisService.layer(settings)))

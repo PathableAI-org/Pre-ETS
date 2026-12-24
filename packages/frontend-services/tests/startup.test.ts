@@ -1,24 +1,42 @@
 /** The whole pipeline: only what joining the steps adds. Each step's own rules are tested beside that step. */
-import { describe, expect, it } from "@effect/vitest"
+import { describe, expect, expectTypeOf, it } from "@effect/vitest"
 import { Context, Duration, Effect } from "effect"
 
-import { RedisService } from "../../src/redis.ts"
+import { RedisService } from "../src/redis.ts"
 import {
+  type buildRuntime,
+  type EnvironmentRecord,
   failedStartSendLimit,
   InvalidConfiguration,
+  type runHealthChecks,
   ServicesDidNotAnswer,
   start,
-  StartupFailed
-} from "../../src/startup.ts"
-import { Telemetry } from "../../src/telemetry.ts"
-import { fakeCollector, fakeRedis } from "../helpers/local-servers.ts"
-import { planned } from "../helpers/planned.ts"
+  type StartingRuntime,
+  StartupFailed,
+  type ValidConfiguration
+} from "../src/startup.ts"
+import { Telemetry } from "../src/telemetry.ts"
+import { fakeCollector, fakeRedis } from "./helpers/local-servers.ts"
+import { planned } from "./helpers/planned.ts"
 
 /** Above the health check time limit, so that a check that retries until its limit still finishes. */
 const timeout = 20_000
 
-const started = (env: Readonly<Record<string, string | undefined>>) =>
-  Effect.acquireRelease(start(env), (runtime) => runtime.disposeEffect)
+const started = (env: EnvironmentRecord) => Effect.acquireRelease(start(env), (runtime) => runtime.disposeEffect)
+
+/** What must not compile. `pnpm typecheck` judges these assertions; running them shows nothing more. */
+describe("The pipeline's types", () => {
+  it("takes each step's input only from the step before it", () => {
+    expectTypeOf<EnvironmentRecord>().not.toExtend<Parameters<typeof buildRuntime>[0]>()
+    expectTypeOf<EnvironmentRecord>().not.toExtend<Parameters<typeof runHealthChecks>[0]>()
+    expectTypeOf<ValidConfiguration>().not.toExtend<Parameters<typeof runHealthChecks>[0]>()
+  })
+
+  it("builds a starting runtime, which a valid configuration is not", () => {
+    expectTypeOf<Effect.Success<ReturnType<typeof buildRuntime>>>().toEqualTypeOf<StartingRuntime>()
+    expectTypeOf<ValidConfiguration>().not.toExtend<StartingRuntime>()
+  })
+})
 
 describe("The startup pipeline", () => {
   it("V-005 sets the failed start send limit to 3 seconds", () => {
