@@ -76,7 +76,7 @@ and `pnpm check:task` names every changed file that configures a check.
 No tool refuses the rest, so agents MUST NOT lower an Effect rule in
 `lint/effect-diagnostics.ts` or in a tsconfig `diagnosticSeverity`, or add Fallow ignore patterns, baselines, `allowUnmatched`
 entries, `@expected-unused` tags, or weaker severities or complexity thresholds. Fix the underlying error or
-warning. Write no `@internal`, `@public`, `@alpha` or `@beta` JSDoc tag either: Fallow stops reporting an export that
+warning. Write no `@internal`, `@public`, `@api public`, `@alpha` or `@beta` JSDoc tag either: Fallow stops reporting an export that
 carries one as unused. Where the `code-comments` skill allows or asks for `@internal`, describe the export in one plain
 sentence instead. Only a person may disable a check, by changing its configuration in the same
 pull request; an agent that believes a finding needs that stops and asks.
