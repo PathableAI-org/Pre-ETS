@@ -1,0 +1,104 @@
+import { describe, expect, it } from "@effect/vitest"
+import { Clock, Context, Duration, Effect, Fiber, Layer } from "effect"
+import { TestClock } from "effect/testing"
+
+import {
+  type FailureReason,
+  type HealthCheck,
+  HealthCheckAttemptFailed,
+  type HealthChecked
+} from "../../src/health-check.ts"
+import { checkHealth, checkServices, healthCheckTimeLimit, ServicesDidNotAnswer } from "../../src/startup.ts"
+import { planned } from "../helpers/planned.ts"
+
+class FirstService extends Context.Service<FirstService, HealthChecked<"redis">>()("FirstService") {}
+class SecondService extends Context.Service<SecondService, HealthChecked<"collector">>()("SecondService") {}
+
+const failing = (reason: FailureReason) => Effect.fail(new HealthCheckAttemptFailed({ reason }))
+
+const redisCheck = (attempt: HealthCheck<"redis">["attempt"]): HealthCheck<"redis"> => ({ attempt, service: "redis" })
+
+/** Accepts from `seconds` on the test clock, which starts at zero, and fails as unavailable before that. */
+const acceptsAfter = (seconds: number) =>
+  redisCheck(Effect.gen(function*() {
+    const elapsed = yield* Clock.currentTimeMillis
+    if (elapsed < seconds * 1000) return yield* failing("RequestNotAccepted")
+  }))
+
+/** Runs the effect while the test clock passes the time limit of 10 seconds. */
+const pastTheLimit = Effect.fnUntraced(function*<A, E, R>(effect: Effect.Effect<A, E, R>) {
+  const fiber = yield* Effect.forkChild(effect)
+  yield* TestClock.adjust("10 seconds")
+  return yield* Fiber.join(fiber)
+})
+
+const failureFor = (check: HealthCheck<"redis">) => pastTheLimit(Effect.flip(checkHealth(check)))
+
+const failureOf = (reason: FailureReason) => new ServicesDidNotAnswer({ services: [{ reason, service: "redis" }] })
+
+describe("The health check runner", () => {
+  it("V-003 gives each check 10 seconds", () => {
+    expect(Duration.toMillis(healthCheckTimeLimit)).toBe(10_000)
+  })
+
+  planned.effect("V-003 passes a service that accepts the request", () => checkHealth(redisCheck(Effect.void)))
+
+  planned.effect(
+    "V-003 passes a service that accepts on a retry 9 seconds in",
+    () => pastTheLimit(checkHealth(acceptsAfter(9)))
+  )
+
+  planned.effect("V-003 gives no answer in time to an attempt that never ends", () =>
+    Effect.gen(function*() {
+      expect(yield* failureFor(redisCheck(Effect.never))).toStrictEqual(failureOf("NoAnswerInTime"))
+    }))
+
+  planned.effect(
+    "V-003 gives no answer in time to a service that would accept 11 seconds in",
+    () =>
+      Effect.gen(function*() {
+        const slow = redisCheck(Effect.sleep("11 seconds"))
+        expect(yield* failureFor(slow)).toStrictEqual(failureOf("NoAnswerInTime"))
+      })
+  )
+
+  for (const reason of ["NoAnswerInTime", "RefusedCredentials", "UnreadableAnswer", "RequestNotAccepted"] as const) {
+    planned.effect(`V-003 names the service with ${reason} when every attempt fails so`, () =>
+      Effect.gen(function*() {
+        expect(yield* failureFor(redisCheck(failing(reason)))).toStrictEqual(failureOf(reason))
+      }))
+  }
+
+  planned.effect(
+    "V-003 names every listed service that did not answer, each with its reason",
+    () =>
+      Effect.gen(function*() {
+        const services = Layer.mergeAll(
+          Layer.succeed(FirstService, { healthCheck: redisCheck(failing("RefusedCredentials")) }),
+          Layer.succeed(SecondService, { healthCheck: { attempt: Effect.never, service: "collector" } })
+        )
+        const failure = yield* pastTheLimit(
+          Effect.flip(checkServices([FirstService, SecondService])).pipe(Effect.provide(services))
+        )
+        expect(failure.services).toHaveLength(2)
+        expect(failure.services).toStrictEqual(expect.arrayContaining([
+          { reason: "RefusedCredentials", service: "redis" },
+          { reason: "NoAnswerInTime", service: "collector" }
+        ]))
+      })
+  )
+
+  planned.effect("V-003 names only the service that failed", () =>
+    Effect.gen(function*() {
+      const services = Layer.mergeAll(
+        Layer.succeed(FirstService, { healthCheck: redisCheck(Effect.void) }),
+        Layer.succeed(SecondService, {
+          healthCheck: { attempt: failing("RequestNotAccepted"), service: "collector" }
+        })
+      )
+      const failure = yield* pastTheLimit(
+        Effect.flip(checkServices([FirstService, SecondService])).pipe(Effect.provide(services))
+      )
+      expect(failure.services).toStrictEqual([{ reason: "RequestNotAccepted", service: "collector" }])
+    }))
+})
