@@ -44,7 +44,8 @@ an advisory scope reviewer on every task, and, when the change's risk calls for 
 reviewers and a verifier that observes the running head. Which of these a change needs follows from its risk, which a
 classifier reads from the changed paths; the skill's [risk reference](../../.agents/skills/orchestrate/risk.md) holds
 the matrix and the reviewer table. Two more run by the kind of file changed: a comment reviewer on TypeScript, which
-looks only for comments the change made false or added false, and a spec reviewer on the specs.
+holds the push for comments the change made false or added false and advises on lost reasons, needless comments and
+undocumented new exports, and a spec reviewer on the specs.
 
 The core roles take their rules from the plugin's role skills, so a change to them reaches every PathAble repository at
 once, and Pre-ETS adds only its own rules in [`.agents/roles/`](../../.agents/roles/). The
