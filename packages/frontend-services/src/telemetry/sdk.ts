@@ -97,7 +97,9 @@ export const resetGlobals = (): void => {
 
 /**
  * Builds every part and starts the global Node SDK into the current scope, which shuts it down. Instrumentations are
- * enabled by their constructors, so each is recorded in `enabled` for the caller to disable.
+ * enabled by their constructors, so each is recorded in `enabled` for the caller to disable. The Node SDK also reads
+ * `OTEL_SDK_DISABLED` from the process environment: when that says off while `settings` say on, it starts nothing and
+ * the collector's check ends with NoAnswerInTime. Startup decodes `settings` from the same variable, so they agree there.
  */
 export const startNodeSdk = Effect.fnUntraced(function*(settings: OtelEnabled, enabled: { disable(): void }[]) {
   const { exporter, spanProcessor } = yield* startPart("Tracing", () => makeSpanProcessor(settings))
