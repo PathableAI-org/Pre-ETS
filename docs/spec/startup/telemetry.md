@@ -218,7 +218,8 @@ SPEC-START-005 and SPEC-START-007: each example is a failed start with telemetry
 ### Properties
 
 SPEC-TELEMETRY-005 and SPEC-TELEMETRY-008 follow from the first two properties, SPEC-TELEMETRY-009 from the third,
-SPEC-TELEMETRY-002 from the fourth to sixth, and SPEC-TELEMETRY-003 from the seventh. SPEC-CONFIG-004 applies them:
+SPEC-TELEMETRY-002 from the fourth and sixth, SPEC-TELEMETRY-003 from the seventh, and SPEC-CONFIG-014 from the
+fifth. SPEC-CONFIG-004 applies them:
 
 - The telemetry switch holds one of two values, on and off, and is on unless it is set to off. It is written `true` to
   turn telemetry off and `false` to leave it on. Any other set value is invalid, an empty one included, so a mistyped switch stops the start rather than leaving the operator to guess which
@@ -236,11 +237,12 @@ SPEC-TELEMETRY-002 from the fourth to sixth, and SPEC-TELEMETRY-003 from the sev
 - Collector headers are never sent over a connection that is not protected in transit (PREETS-SECURITY-004), which
   needs the service verified as the one the endpoint names before the headers are sent. An `https://` connection is
   verified as the host its endpoint names, and no setting turns that verification off. So set collector headers with an
-  `http://` endpoint are invalid, unless the endpoint's host is the same machine: `localhost`, an IPv4 address from
-  `127.0.0.0` to `127.255.255.255`, or `[::1]`. The headers are the invalid setting, and they depend on the endpoint, so
+  `http://` endpoint are invalid, unless the endpoint's host is [the same
+  machine](system_configuration.md#how-settings-are-written). The headers are the invalid setting, and they depend on the endpoint, so
   they are judged once the endpoint gives a value, and the endpoint never becomes invalid
-  because of them (SPEC-CONFIG-014). This is stricter than the requirement, which also allows protection by the hosting
-  platform; the application cannot detect that, so a deployment that relies on the platform uses `https://`. An IPv6
+  because of them (SPEC-CONFIG-014). This is stricter than the requirement, which also allows protection by the hosting platform and accepts refusing the
+  connection instead of the start, and allows a same-machine connection to a host that is not loopback, such as another
+  container on the same host. The application cannot detect either, so such a deployment uses `https://`. An IPv6
   host is written in brackets, as in any URL.
 - A collector endpoint never carries a user name or password: one that does is invalid, as a session store address that
   does is (SPEC-CONFIG-009). The collector headers are telemetry's credential setting, so a credential sits only there
@@ -284,19 +286,25 @@ configuration that is otherwise valid, with the telemetry switch and the collect
 SPEC-TELEMETRY-003: each example takes a configuration that is otherwise valid, with telemetry on and a valid collector
 endpoint.
 
-| Collector endpoint               | Collector headers                     | Valid? | Why                                                 |
-| -------------------------------- | ------------------------------------- | ------ | --------------------------------------------------- |
-| valid                            | none                                  | Yes    | Headers are optional                                |
-| valid                            | One pair, named `x-api-key`           | Yes    | A list of one pair                                  |
-| valid                            | Two pairs, each with a name           | Yes    | A list of pairs                                     |
-| valid                            | empty                                 | No     | Set headers must not be empty                       |
-| valid                            | One pair with an empty name           | No     | Each pair has a name                                |
-| `http://not a url`               | `x-api-key=k`                         | No     | Only the endpoint is named; the headers wait for it |
-| valid                            | Text that is not name and value pairs | No     | Headers are a list of pairs                         |
-| valid                            | `x-api-key=a%20b,x-team=7`            | Yes    | Percent-encoded values                              |
-| `http://collector.example.test`  | `x-api-key=k`                         | No     | The headers are not protected in transit            |
-| `http://localhost:4318`          | `x-api-key=k`                         | Yes    | The same machine                                    |
-| `https://collector.example.test` | `x-api-key=k`                         | Yes    | Headers over a protected connection                 |
+| Collector endpoint | Collector headers                     | Valid? | Why                                                 |
+| ------------------ | ------------------------------------- | ------ | --------------------------------------------------- |
+| valid              | none                                  | Yes    | Headers are optional                                |
+| valid              | One pair, named `x-api-key`           | Yes    | A list of one pair                                  |
+| valid              | Two pairs, each with a name           | Yes    | A list of pairs                                     |
+| valid              | empty                                 | No     | Set headers must not be empty                       |
+| valid              | One pair with an empty name           | No     | Each pair has a name                                |
+| `http://not a url` | `x-api-key=k`                         | No     | Only the endpoint is named; the headers wait for it |
+| valid              | Text that is not name and value pairs | No     | Headers are a list of pairs                         |
+| valid              | `x-api-key=a%20b,x-team=7`            | Yes    | Percent-encoded values                              |
+
+SPEC-CONFIG-014: each example takes a configuration that is otherwise valid, with telemetry on and collector headers
+set.
+
+| Collector endpoint               | Valid? | Why                                      |
+| -------------------------------- | ------ | ---------------------------------------- |
+| `http://collector.example.test`  | No     | The headers are not protected in transit |
+| `http://localhost:4318`          | Yes    | The same machine                         |
+| `https://collector.example.test` | Yes    | Headers over a protected connection      |
 
 SPEC-TELEMETRY-005, SPEC-TELEMETRY-007 and SPEC-TELEMETRY-008: each example takes a configuration that is otherwise
 valid.

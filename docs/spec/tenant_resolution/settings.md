@@ -195,8 +195,7 @@ SPEC-CONFIG-012 follows from these properties:
   has no meaning. System configuration with any other value is not valid. An operator would notice which values are
   refused; this is kept free to change because the accepted range may widen, for example to let 0 turn caching off.
 - A cache lifetime is written as a duration, as the [shared rules](../startup/system_configuration.md#how-settings-are-written)
-  say, such as `30 minutes`; any of the units `second`, `seconds`, `minute` and `minutes` goes with any number, so
-  `1 minutes` and `2 minute` are valid. It has no upper bound: PREETS-OPS-005 and PREETS-TENANT-004 promise an edit reaches every request within the
+  say, such as `30 minutes`. It has no upper bound: PREETS-OPS-005 and PREETS-TENANT-004 promise an edit reaches every request within the
   cache lifetime the deployment sets, whatever it is.
 
 ### Named examples
@@ -213,8 +212,6 @@ The cache lifetime is independent of the resolution mode, so its examples take a
 | −5 minutes     | No     | A duration must be positive             |
 | `soon`         | No     | Not a duration                          |
 | ` 30 minutes`  | No     | Surrounding whitespace is invalid       |
-| `1 minutes`    | Yes    | Any unit goes with any number           |
-| `2 minute`     | Yes    | Any unit goes with any number           |
 
 ## What valid system configuration gives
 

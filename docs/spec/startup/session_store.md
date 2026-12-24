@@ -26,8 +26,9 @@ The checked encoding of this table is `stageRequires` and `stageUses` in
 
 - Every stage that reads or writes the session store, or checks that it answers, requires the session store address, in
   every resolution mode, so every system configuration requires it. Those stages also use the session store password
-  when it is set. The Sign-in handler and logout reach the session store too, and use only the session store address,
-  which every system configuration requires, and the session store password when it is set.
+  when it is set, once the address gives a value. The Sign-in handler and logout reach the session store too, and use
+  only the session store address, which every system configuration requires, and the session store password when it is
+  set, once the address gives a value.
 
 ## The settings in the model
 
@@ -128,7 +129,7 @@ SPEC-START-005 and SPEC-START-007: each example is a failed check with the setti
 
 ### Properties
 
-SPEC-CONFIG-009 follows from the fourth property; the others are the rules for the session store settings that
+SPEC-CONFIG-014 follows from the third property and SPEC-CONFIG-009 from the fourth; the others are the rules for the session store settings that
 SPEC-CONFIG-004 applies:
 
 - The session store address is required in every resolution mode and has no default: a deployment with no session store
@@ -144,11 +145,12 @@ SPEC-CONFIG-004 applies:
 - A session store password is never sent over a connection that is not protected in transit (PREETS-SECURITY-004),
   which needs the service verified as the one the address names before the password is sent. A `rediss://` connection is
   verified as the host its address names, and no setting turns that verification off. So a set password with a
-  `redis://` address makes the password invalid, unless the address's host is the same machine: `localhost`, an IPv4
-  address from `127.0.0.0` to `127.255.255.255`, or `[::1]`. The password is the invalid setting, and it depends on
+  `redis://` address makes the password invalid, unless the address's host is [the same
+  machine](system_configuration.md#how-settings-are-written). The password is the invalid setting, and it depends on
   the address, so it is judged once the address gives a value, and the address never becomes invalid because of it
-  (SPEC-CONFIG-014). This is stricter than the requirement, which also allows protection by the hosting platform; the
-  application cannot detect that, so a deployment that relies on the platform uses `rediss://`.
+  (SPEC-CONFIG-014). This is stricter than the requirement, which also allows protection by the hosting platform and accepts refusing the
+  connection instead of the start, and allows a same-machine connection to a host that is not loopback, such as another
+  container on the same host. The application cannot detect either, so such a deployment uses `rediss://`.
 - A session store address never carries a user name or password: one that does is invalid, as tenant resolution refuses
   a request host that carries credentials. The session store password is its own setting, so a credential sits only in a
   credential setting and the address is never one. Operators would notice this choice, since they write the address. It

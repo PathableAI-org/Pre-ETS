@@ -86,8 +86,7 @@ SPEC-CONFIG-007 follows from these properties, and SPEC-CONFIG-005 from these an
   security choice that may move.
 - A sign-in transaction lifetime is written as a duration, as the
   [shared rules](../startup/system_configuration.md#how-settings-are-written) say, such as `10 minutes`; `600 seconds` is the
-  same length as `10 minutes` and is valid. Any of the units `second`, `seconds`, `minute` and `minutes` goes with any
-  number, so `1 minutes` and `2 minute` are valid.
+  same length as `10 minutes` and is valid.
 
 ### Named examples
 
@@ -109,8 +108,6 @@ otherwise valid.
 | `600 seconds`                | Yes    | A duration in seconds, the default's length |
 | `601 seconds`                | No     | Never longer than the default               |
 | ` 2 minutes`                 | No     | Surrounding whitespace is invalid           |
-| `1 minutes`                  | Yes    | Any unit goes with any number               |
-| `2 minute`                   | Yes    | Any unit goes with any number               |
 
 ## What valid system configuration gives
 
@@ -139,6 +136,4 @@ Whatever the other settings, the sign-in transaction lifetime is given like this
 
 - **Rules, not models.** The value rules and named examples here are reviewed and not tool-checked, for tests of the
   code to derive from. The model tells no two lifetimes apart.
-- **Not covered:** which settings each handler reads
-  ([issue 966](https://github.com/PathableAI-org/Pre-ETS/issues/966)); the callback origins setting
-  ([issue 967](https://github.com/PathableAI-org/Pre-ETS/issues/967)).
+- **Not covered:** which settings each handler reads; the callback origins setting.
