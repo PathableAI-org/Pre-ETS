@@ -55,9 +55,9 @@ export const unusedPort: Effect.Effect<number> = Effect.callback<number>((resume
 })
 
 export interface FakeRedisOptions {
-  /** How it answers data commands. `"silent"` never replies; `"garbage"` replies with another protocol. */
-  readonly behavior?: "garbage" | "rejects" | "silent" | "unavailable" | undefined
-  /** Receives `"redis"` for each connection, to compare the order of contacts across servers. */
+  /** How it answers data commands. `"garbage"` replies with another protocol. */
+  readonly behavior?: "garbage" | "rejects" | "unavailable" | undefined
+  /** Receives `"redis"` for each connection and each command, to compare the order of contacts across servers. */
   readonly contacts?: string[] | undefined
   /** When set, the server asks for this password. When not, it refuses any password it is given. */
   readonly password?: string | undefined
@@ -152,13 +152,13 @@ const redisSession = (options: FakeRedisOptions, store: Map<string, string>) => 
 export const fakeRedis = Effect.fnUntraced(function*(options: FakeRedisOptions = {}) {
   const commands: string[][] = []
   const store = new Map<string, string>()
+  let lastContact: number | undefined
   const server = createTcpServer((socket) => {
     options.contacts?.push("redis")
     const reply = redisSession(options, store)
     let buffer = ""
     socket.setEncoding("utf8")
     socket.on("data", (chunk) => {
-      if (options.behavior === "silent") return
       if (options.behavior === "garbage") {
         socket.end("HTTP/1.1 400 Bad Request\r\n\r\n")
         return
@@ -166,13 +166,17 @@ export const fakeRedis = Effect.fnUntraced(function*(options: FakeRedisOptions =
       const parsed = parseCommands(buffer + chunk.toString())
       buffer = parsed.rest
       for (const command of parsed.commands) {
+        options.contacts?.push("redis")
+        lastContact = performance.now()
         commands.push(command)
         socket.write(reply(command))
       }
     })
   })
   const running = yield* serve(server)
-  return { ...running, commands, url: new URL(`redis://127.0.0.1:${running.port.toString()}`) }
+  /** When the last command arrived, on the `performance.now()` clock. */
+  const lastContactAt = () => lastContact
+  return { ...running, commands, lastContactAt, url: new URL(`redis://127.0.0.1:${running.port.toString()}`) }
 })
 
 interface CollectorRequest {
@@ -182,9 +186,12 @@ interface CollectorRequest {
 }
 
 export interface FakeCollectorOptions {
-  /** A status to reply with. `"silent"` never replies; `"garbage"` replies with something that is not HTTP. */
-  readonly behavior?: "garbage" | "silent" | number | undefined
-  /** Receives `"collector"` for each request, to compare the order of contacts across servers. */
+  /**
+   * A status to reply with. `"garbage"` replies with something that is not HTTP; `"silent-after-first"` accepts the
+   * first request and never replies to a later one.
+   */
+  readonly behavior?: "garbage" | "silent-after-first" | number | undefined
+  /** Receives `"collector:<path>"` for each request, to compare the order of contacts across servers. */
   readonly contacts?: string[] | undefined
 }
 
@@ -192,19 +199,21 @@ export const fakeCollector = Effect.fnUntraced(function*(options: FakeCollectorO
   const behavior = options.behavior ?? 200
   const requests: CollectorRequest[] = []
   const server = createHttpServer((request, response) => {
-    options.contacts?.push("collector")
+    options.contacts?.push(`collector:${request.url ?? ""}`)
     let bytes = 0
     request.on("data", (chunk: Buffer) => {
       bytes += chunk.length
     })
     request.on("end", () => {
       requests.push({ bytes, headers: request.headers, path: request.url ?? "" })
-      if (behavior === "silent") return
+      if (behavior === "silent-after-first" && requests.length > 1) return
       if (behavior === "garbage") {
         request.socket.end("+PONG\r\n")
         return
       }
-      response.writeHead(behavior, { "content-type": "application/x-protobuf" })
+      response.writeHead(behavior === "silent-after-first" ? 200 : behavior, {
+        "content-type": "application/x-protobuf"
+      })
       response.end()
     })
   })

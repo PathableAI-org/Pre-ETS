@@ -18,13 +18,17 @@ const attemptAgainst = Effect.fnUntraced(function*(options: FakeRedisOptions, pa
 })
 
 /** What the client sends to open a connection, and the check's one request. None changes anything. */
-const readOnlyCommands = new Set(["AUTH", "CLIENT", "HELLO", "PING"])
+const readOnlyCommands = new Set(["AUTH", "CLIENT SETINFO", "CLIENT SETNAME", "HELLO", "PING"])
+
+/** A command's name, with the subcommand of `CLIENT`, which also has ones that change the server. */
+const commandName = ([name = "", subcommand = ""]: readonly string[]): string =>
+  (name.toUpperCase() === "CLIENT" ? `${name} ${subcommand}` : name).toUpperCase()
 
 describe("The Redis health check", () => {
   planned.live("V-003 passes when Redis accepts the request, which only reads", () =>
     Effect.gen(function*() {
       const server = yield* attemptAgainst({})
-      const sent = server.commands.map(([name]) => name?.toUpperCase() ?? "")
+      const sent = server.commands.map(commandName)
       expect(sent).toContain("PING")
       expect(sent.filter((name) => !readOnlyCommands.has(name))).toStrictEqual([])
     }))

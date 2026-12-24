@@ -21,7 +21,7 @@ const started = (env: Readonly<Record<string, string | undefined>>) =>
   Effect.acquireRelease(start(env), (runtime) => runtime.disposeEffect)
 
 describe("The startup pipeline", () => {
-  it("V-005 waits at most 3 seconds to send a failed start's telemetry", () => {
+  it("V-005 sets the failed start send limit to 3 seconds", () => {
     expect(Duration.toMillis(failedStartSendLimit)).toBe(3000)
   })
 
@@ -62,7 +62,7 @@ describe("The startup pipeline", () => {
       const redis = yield* fakeRedis({ contacts })
       const collector = yield* fakeCollector({ contacts })
       yield* started({ OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href, REDIS_URL: redis.url.href })
-      expect(contacts[0]).toBe("collector")
+      expect(contacts[0]).toBe("collector:/v1/traces")
       expect(contacts).toContain("redis")
     }), timeout)
 
@@ -71,8 +71,9 @@ describe("The startup pipeline", () => {
     () =>
       Effect.gen(function*() {
         // Asks for a password that is not set, so the check connects and is refused.
-        const redis = yield* fakeRedis({ password: "secret" })
-        const collector = yield* fakeCollector()
+        const contacts: string[] = []
+        const redis = yield* fakeRedis({ contacts, password: "secret" })
+        const collector = yield* fakeCollector({ contacts })
         // The test's scope stays open while the servers are read, so only the pipeline can have released.
         const failure = yield* Effect.flip(
           start({ OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href, REDIS_URL: redis.url.href })
@@ -83,7 +84,32 @@ describe("The startup pipeline", () => {
         expect(redis.connections()).toBeGreaterThan(0)
         yield* redis.closed
         yield* collector.closed
-        expect(collector.requests.filter((request) => request.path === "/v1/traces").length).toBeGreaterThan(0)
+        // The collector's check sends a span before Redis is asked, so only a later one carries the failed check.
+        const lastRedisContact = contacts.lastIndexOf("redis")
+        expect(lastRedisContact).toBeGreaterThanOrEqual(0)
+        expect(contacts.slice(lastRedisContact + 1)).toContain("collector:/v1/traces")
+      }),
+    timeout
+  )
+
+  planned.live(
+    "V-005 gives up sending a failed start's telemetry when the collector stops answering",
+    () =>
+      Effect.gen(function*() {
+        const contacts: string[] = []
+        const redis = yield* fakeRedis({ contacts, password: "secret" })
+        const collector = yield* fakeCollector({ behavior: "silent-after-first", contacts })
+        const failure = yield* Effect.flip(
+          started({ OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href, REDIS_URL: redis.url.href })
+        )
+        const finished = performance.now()
+        expect(failure.reason).toStrictEqual(
+          new ServicesDidNotAnswer({ services: [{ reason: "RefusedCredentials", service: "redis" }] })
+        )
+        // The unanswered send happened, so the limit is what ended the wait.
+        expect(contacts.slice(contacts.lastIndexOf("redis") + 1)).toContain("collector:/v1/traces")
+        // Timed from the last Redis command, because how long the check retries is not decided. The margin is 1.5 s.
+        expect(finished - (redis.lastContactAt() ?? 0)).toBeLessThan(4500)
       }),
     timeout
   )
