@@ -117,8 +117,10 @@ describe("Validating the configuration", () => {
       planned.effect(`V-002 leaves telemetry on when the switch is ${value ?? "unset"}`, () =>
         Effect.gen(function*() {
           const { telemetry } = yield* validateConfiguration({ ...base, OTEL_SDK_DISABLED: value })
-          // The other enabled settings are not decided by the spec.
-          expect(telemetry).toMatchObject({ disabled: false, endpoint: new URL(endpoint), headers: {} })
+          // The other enabled settings are not decided by the spec, so each decided part is checked on its own.
+          expect(telemetry.disabled).toBe(false)
+          expect(!telemetry.disabled && telemetry.endpoint.href).toBe(new URL(endpoint).href)
+          expect(telemetry.disabled ? undefined : telemetry.headers).toStrictEqual({})
         }))
     }
 
