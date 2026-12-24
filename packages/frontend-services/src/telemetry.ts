@@ -26,6 +26,9 @@ export const failedStartSendLimit = Duration.seconds(3)
  */
 export class Telemetry extends Context.Service<Telemetry, HealthChecked<typeof collectorServiceName>>()("Telemetry") {}
 
+/** The collector's health check, run against the collector the provided telemetry layer was built for. */
+export const collectorHealthCheck: HealthCheck<Telemetry> = Telemetry.use(({ check }) => check)
+
 /** The collector's check; with telemetry off there is nothing to contact. */
 const collectorCheck = (check: HealthCheck) =>
   Telemetry.of({ check, retries: "service", serviceName: collectorServiceName })
@@ -80,7 +83,8 @@ export const telemetryReady = (
   settings: OtelSettings
 ): Layer.Layer<Telemetry | BrowserTracing, TelemetryFailedToStart | HealthCheckAttemptFailed> =>
   Layer.tap(telemetryLayer(settings), (services) =>
-    Context.get(services, Telemetry).check.pipe(
+    collectorHealthCheck.pipe(
+      Effect.provideContext(services),
       Effect.timeoutOrElse({
         duration: healthCheckTimeLimit,
         orElse: () => Effect.fail(new HealthCheckAttemptFailed({ reason: "NoAnswerInTime" }))

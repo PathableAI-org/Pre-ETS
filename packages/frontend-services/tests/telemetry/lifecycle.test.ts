@@ -98,6 +98,13 @@ describe("Building the telemetry layer", () => {
       expect(during).toStrictEqual(allGlobals(true))
       expect(globals()).toStrictEqual(allGlobals(false))
     }), 10_000)
+
+  it.live("V-011 sends an Effect.log run inside the layer to the collector's logs endpoint", () =>
+    Effect.gen(function*() {
+      const server = yield* fakeCollector()
+      yield* Effect.log("synthetic log line").pipe(Effect.provide(telemetryLayer(settings(server.url))))
+      expect(server.requests.map(({ path }) => path)).toContain("/v1/logs")
+    }))
 })
 
 describe("Releasing the telemetry layer", () => {

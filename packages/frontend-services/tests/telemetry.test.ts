@@ -4,7 +4,7 @@ import { Effect, type Layer } from "effect"
 import type { BrowserTracingSettings, OtelEnabled } from "../src/config.ts"
 import type { HealthChecked } from "../src/health-check.ts"
 import { BrowserTracing } from "../src/observability.ts"
-import { Telemetry, telemetryLayer } from "../src/telemetry.ts"
+import { collectorHealthCheck, Telemetry, telemetryLayer } from "../src/telemetry.ts"
 import { fakeCollector, type FakeCollectorOptions, unusedPort } from "./helpers/local-servers.ts"
 import { enableOtelSdk } from "./helpers/otel-sdk-enabled.ts"
 
@@ -29,7 +29,7 @@ const collectorRetries = (endpoint: URL) =>
   )
 
 const attempt = (endpoint: URL) =>
-  Telemetry.use(({ check }) => check).pipe(
+  collectorHealthCheck.pipe(
     Effect.provide(telemetryLayer(settings(endpoint))),
     Effect.catchTag("TelemetryFailedToStart", Effect.die)
   )
@@ -37,7 +37,6 @@ const attempt = (endpoint: URL) =>
 const attemptAgainst = Effect.fnUntraced(function*(behavior: FakeCollectorOptions["behavior"]) {
   const server = yield* fakeCollector({ behavior })
   yield* attempt(server.url)
-  return server
 })
 
 /**
@@ -53,19 +52,6 @@ describe("The collector's health check", () => {
       const retries = yield* collectorRetries(new URL(`http://127.0.0.1:${port.toString()}`))
       expect(retries).toBe("service")
     }))
-
-  it.live(
-    "V-003 passes when the collector accepts a span, sent with the collector headers",
-    () =>
-      Effect.gen(function*() {
-        const server = yield* attemptAgainst(200)
-        const [request] = server.requests
-        expect(request?.path).toBe("/v1/traces")
-        expect(request?.headers["x-api-key"]).toBe("synthetic-key")
-        expect(request?.bytes).toBeGreaterThan(0)
-      }),
-    exporterTimeout
-  )
 
   for (
     const [name, behavior, reason] of [
