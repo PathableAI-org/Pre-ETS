@@ -70,9 +70,9 @@ fun stageRequires[c: config/SystemConfiguration, st: Stage]: set Setting {
 fun stageUses[c: config/SystemConfiguration, st: Stage]: set Setting {
   stageRequires[c, st]
     + (st = TakeTenantConfiguration => CacheLifetime else none)
-    + (st in sessionStoreStages => SessionStorePassword else none)
+    + ((st in sessionStoreStages and some c.given[SessionStoreAddress]) => SessionStorePassword else none)
     + (st = ConsumeSignInTransaction => SignInTransactionLifetime else none)
-    + (st = StartTelemetry => TelemetrySwitch + (telemetryOn[c] => CollectorHeaders else none) else none)
+    + (st = StartTelemetry => TelemetrySwitch + ((telemetryOn[c] and some c.given[CollectorEndpoint]) => CollectorHeaders else none) else none)
 }
 
 fun sessionStoreStages: set Stage {
@@ -172,6 +172,30 @@ check unusedSettingIsNeverGiven {
   all c: config/SystemConfiguration | valid[c] implies c.given.univ in usedByAStage[c]
 } for 2 but 11 Setting, 4 Owner, 2 config/SystemConfiguration
 ```
+
+## The environment variables
+
+A deployment's settings reach it as environment variables, and this table is the one place that lists them. Its order is
+the order in which the process output names settings that make system configuration invalid
+([what invalid system configuration names](../startup/system_configuration.md#what-invalid-system-configuration-names)).
+The written form of each variable is a short statement of its value rules, which the linked section states in full. Every
+variable follows the shared rules of [how settings are written](../startup/system_configuration.md#how-settings-are-written).
+
+| Variable                       | Setting                      | Owner             | Required or used                                                           | Written form                                                        | Value rules                                                                               |
+| ------------------------------ | ---------------------------- | ----------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `TENANT_RESOLUTION`            | Resolution mode              | Tenant resolution | Required in every system configuration                                     | `host` or `static`, lower case only                                 | [Valid system configuration](../tenant_resolution/settings.md#valid-system-configuration) |
+| `BASE_HOSTNAME`                | Base hostname                | Tenant resolution | Required and used in host mode only                                        | A hostname of at most 253 characters, not made only of digit labels | [Valid system configuration](../tenant_resolution/settings.md#valid-system-configuration) |
+| `TENANT_STATIC_ALIAS`          | Static alias                 | Tenant resolution | Required and used in static mode only                                      | A tenant alias                                                      | [Valid system configuration](../tenant_resolution/settings.md#valid-system-configuration) |
+| `TENANT_CONFIG_DIR`            | Configuration directory      | Tenant resolution | Required in every system configuration                                     | An absolute path; whether it exists is not checked at startup       | [Valid system configuration](../tenant_resolution/settings.md#valid-system-configuration) |
+| `TENANT_CONFIG_CACHE_LIFETIME` | Cache lifetime               | Tenant resolution | Optional, used in every system configuration; 30 minutes when unset        | A duration, with no upper bound                                     | [Cache lifetime](../tenant_resolution/settings.md#cache-lifetime)                         |
+| `SIGN_IN_TRANSACTION_LIFETIME` | Sign-in transaction lifetime | Sign-in           | Optional, used in every system configuration; 10 minutes when unset        | A duration, 10 minutes at most                                      | [Sign-in transaction lifetime](../sign_in/settings.md#sign-in-transaction-lifetime)       |
+| `REDIS_URL`                    | Session store address        | Session store     | Required in every system configuration                                     | `redis://host[:port]` or `rediss://host[:port]`; `rediss://` is TLS | [Value rules](../startup/session_store.md#value-rules)                                    |
+| `REDIS_PASSWORD`               | Session store password       | Session store     | Optional, used once the session store address gives a value                | Any non-empty text, used exactly as given                           | [Value rules](../startup/session_store.md#value-rules)                                    |
+| `OTEL_SDK_DISABLED`            | Telemetry switch             | Telemetry         | Optional, used in every system configuration; telemetry on when unset      | `true` turns telemetry off, `false` leaves it on                    | [Value rules](../startup/telemetry.md#value-rules)                                        |
+| `OTEL_EXPORTER_OTLP_ENDPOINT`  | Collector endpoint           | Telemetry         | Required and used with telemetry on                                        | An `http://` or `https://` URL, with no query string or fragment    | [Value rules](../startup/telemetry.md#value-rules)                                        |
+| `OTEL_EXPORTER_OTLP_HEADERS`   | Collector headers            | Telemetry         | Optional, used with telemetry on once the collector endpoint gives a value | `name=value,name=value`, with values percent-encoded                | [Value rules](../startup/telemetry.md#value-rules)                                        |
+
+The service name is not a setting: the application sets its own.
 
 ## What each built environment holds
 
@@ -357,7 +381,7 @@ valid.
 
 | Settings                                                             | Names                        | Never carries                                                                    | Why                                         |
 | -------------------------------------------------------------------- | ---------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------- |
-| Session store address `user:secret@store.example.test`               | Session store address        | `user:secret@store.example.test`                                                 | An invalid value can hold a credential      |
+| Session store address `redis://user:secret@store.example.test`       | Session store address        | `user:secret@store.example.test`                                                 | An invalid value can hold a credential      |
 | Session store password empty                                         | Session store password       | Any value                                                                        | A credential setting's value is never shown |
 | Session store password `secret`, sign-in transaction lifetime `soon` | Sign-in transaction lifetime | `soon`, `secret`                                                                 | No value at all, invalid or valid           |
 | Base hostname `example..test`                                        | Base hostname                | `example..test`                                                                  | Not even a value that holds no credential   |
@@ -368,14 +392,14 @@ SPEC-CONFIG-008: each example is otherwise valid. The start that has it fails la
 the [startup health checks](../startup/health_checks.md) say. Two can serve instead: a missing directory is found only
 at a request, and a session store that asks for no password may accept the one it is given.
 
-| Setting                                    | What it names                          | Valid? | Why                                        |
-| ------------------------------------------ | -------------------------------------- | ------ | ------------------------------------------ |
-| Session store address `store.example.test` | The session store does not answer      | Yes    | Whether a service answers is not a value   |
-| Session store password set                 | The session store refuses the password | Yes    | A refused password is the service's answer |
-| Session store password set                 | The session store asks for no password | Yes    | An unneeded password is still a value      |
-| Configuration directory named              | The directory does not exist           | Yes    | Usability is decided for each request      |
-| Collector endpoint valid                   | The collector does not answer          | Yes    | Whether a service answers is not a value   |
-| Collector headers set                      | The collector refuses the headers      | Yes    | A refused header is the collector's answer |
+| Setting                                            | What it names                          | Valid? | Why                                        |
+| -------------------------------------------------- | -------------------------------------- | ------ | ------------------------------------------ |
+| Session store address `redis://store.example.test` | The session store does not answer      | Yes    | Whether a service answers is not a value   |
+| Session store password set                         | The session store refuses the password | Yes    | A refused password is the service's answer |
+| Session store password set                         | The session store asks for no password | Yes    | An unneeded password is still a value      |
+| Configuration directory named                      | The directory does not exist           | Yes    | Usability is decided for each request      |
+| Collector endpoint valid                           | The collector does not answer          | Yes    | Whether a service answers is not a value   |
+| Collector headers set                              | The collector refuses the headers      | Yes    | A refused header is the collector's answer |
 
 ## Witnesses
 
@@ -438,6 +462,7 @@ run everyHandlerReachableThroughReceiveRequest { all h: Handler | h.accepts in s
 - **The session store password and the collector headers need no bridge.** Each is optional with no default, so no
   stage takes it as given, and when it is used, set and valid the mechanism gives it; telemetry's own file checks the
   headers half of SPEC-TELEMETRY-006.
+- **Not covered:** which settings each handler reads.
 - **The collector endpoint needs no bridge here.** Telemetry's own check of SPEC-TELEMETRY-006 holds that valid system
   configuration with telemetry on gives it, since no other setting owner's setting bears on it. That Start telemetry is
   the stage it reaches is this file's stage table, reviewed against telemetry's: no check here fails if Start

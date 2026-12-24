@@ -84,24 +84,30 @@ SPEC-CONFIG-007 follows from these properties, and SPEC-CONFIG-005 from these an
 - Users would notice the sign-in transaction lifetime: a user who takes longer than it at the identity provider is sent
   back to sign in again. It is kept free to change, not promised, because its value is tuning and its upper bound is a
   security choice that may move.
+- A sign-in transaction lifetime is written as a duration, as the
+  [shared rules](../startup/system_configuration.md#how-settings-are-written) say, such as `10 minutes`; `600 seconds` is the
+  same length as `10 minutes` and is valid.
 
 ### Named examples
 
 The sign-in transaction lifetime is independent of the resolution mode, so its examples take a configuration that is
 otherwise valid.
 
-| Sign-in transaction lifetime | Valid? | Why                                          |
-| ---------------------------- | ------ | -------------------------------------------- |
-| none                         | Yes    | Not set, it is 10 minutes                    |
-| 10 minutes                   | Yes    | The default, set                             |
-| 2 minutes                    | Yes    | Shorter than the default                     |
-| 1 second                     | Yes    | Any positive duration up to the default      |
-| 10 minutes 1 second          | No     | Never longer than the default, by any amount |
-| 11 minutes                   | No     | Never longer than the default                |
-| 0 seconds                    | No     | A sign-in transaction would never be live    |
-| −1 minute                    | No     | A duration must be positive                  |
-| `soon`                       | No     | Not a duration                               |
-| empty                        | No     | Present but empty is invalid                 |
+| Sign-in transaction lifetime | Valid? | Why                                         |
+| ---------------------------- | ------ | ------------------------------------------- |
+| none                         | Yes    | Not set, it is 10 minutes                   |
+| 10 minutes                   | Yes    | The default, set                            |
+| 2 minutes                    | Yes    | Shorter than the default                    |
+| 1 second                     | Yes    | Any positive duration up to the default     |
+| 10 minutes 1 second          | No     | Not a duration: one number and one unit     |
+| 11 minutes                   | No     | Never longer than the default               |
+| 0 seconds                    | No     | A sign-in transaction would never be live   |
+| −1 minute                    | No     | A duration must be positive                 |
+| `soon`                       | No     | Not a duration                              |
+| empty                        | No     | Present but empty is invalid                |
+| `600 seconds`                | Yes    | A duration in seconds, the default's length |
+| `601 seconds`                | No     | Never longer than the default               |
+| ` 2 minutes`                 | No     | Surrounding whitespace is invalid           |
 
 ## What valid system configuration gives
 
@@ -130,6 +136,4 @@ Whatever the other settings, the sign-in transaction lifetime is given like this
 
 - **Rules, not models.** The value rules and named examples here are reviewed and not tool-checked, for tests of the
   code to derive from. The model tells no two lifetimes apart.
-- **Literal forms not decided here:** the syntax of a duration and its smallest unit. The named examples write durations
-  in words, such as "10 minutes", and say nothing of how a deployment writes them.
-- **Not covered:** the setting's external name; sign-in's settings other than the sign-in transaction lifetime.
+- **Not covered:** which settings each handler reads; the callback origins setting.
