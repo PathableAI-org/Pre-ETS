@@ -69,7 +69,7 @@ fact telemetryValues {
 }
 
 -- kept by Start telemetry reading the switch and, with telemetry on, needing where to send telemetry, and the headers
--- when they are set
+-- once the endpoint gives a value
 fact telemetryRequiresAndUses {
   all c: SystemConfiguration {
     TelemetrySwitch in c.used - c.required
