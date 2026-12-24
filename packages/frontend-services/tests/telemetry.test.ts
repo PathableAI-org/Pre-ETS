@@ -103,13 +103,12 @@ describe("The pipeline's types", () => {
 describe("The browser tracing settings", () => {
   planned.effect("V-006 are absent with telemetry off", () =>
     Effect.gen(function*() {
-      const collector = yield* fakeCollector()
+      // That nothing is contacted with telemetry off is the pipeline's V-006 test, which configures an endpoint.
       const browserTracing = yield* Telemetry.use(({ check }) => check).pipe(
         Effect.andThen(BrowserTracing),
         Effect.provide(telemetryLayer({ disabled: true }))
       )
       expect(browserTracing.settings).toBeUndefined()
-      expect(collector.requests).toStrictEqual([])
     }))
 
   planned.effect("V-007 hold the endpoint and never the collector headers", () =>
