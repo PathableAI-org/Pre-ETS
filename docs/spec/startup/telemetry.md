@@ -27,9 +27,10 @@ stage of the [startup pipeline](pipeline.md). Telemetry also contributes the col
 ## The settings in the model
 
 Telemetry owns three settings. The telemetry switch is optional and used in every system configuration, and defaults to
-on. The collector endpoint and the collector headers depend on it and have no default: with telemetry on, the endpoint
-is required and the headers are optional and used; with telemetry off, or while the switch gives no value, neither is
-required or used. The model tells apart the switch's two values, which decide what is required, and no two values of the
+on. The collector endpoint depends on it and has no default: with telemetry on, the endpoint is required; with telemetry
+off, or while the switch gives no value, it is neither required nor used. The collector headers depend on the switch and
+on the endpoint and have no default: they are optional and used once telemetry is on and the endpoint gives a value, and
+neither required nor used otherwise. The model tells apart the switch's two values, which decide what is required, and no two values of the
 other settings. This contribution constrains `required`, `used` and `given` of the system configuration for its own
 settings only.
 
@@ -48,8 +49,11 @@ sig CollectorHeadersValue {}
 one sig TelemetrySwitch extends Setting {} {
   owner = TelemetryOwner and no dependsOn and default = SwitchedOn
 }
-one sig CollectorEndpoint, CollectorHeaders extends Setting {} {
+one sig CollectorEndpoint extends Setting {} {
   owner = TelemetryOwner and dependsOn = TelemetrySwitch and no default
+}
+one sig CollectorHeaders extends Setting {} {
+  owner = TelemetryOwner and dependsOn = TelemetrySwitch + CollectorEndpoint and no default
 }
 
 pred telemetryOn[c: SystemConfiguration] { c.given[TelemetrySwitch] = SwitchedOn }
@@ -72,7 +76,7 @@ fact telemetryRequiresAndUses {
     CollectorEndpoint in c.required iff telemetryOn[c]
     CollectorEndpoint in c.used iff telemetryOn[c]
     CollectorHeaders not in c.required
-    CollectorHeaders in c.used iff telemetryOn[c]
+    CollectorHeaders in c.used iff (telemetryOn[c] and some c.given[CollectorEndpoint])
   }
 }
 
@@ -229,11 +233,15 @@ SPEC-TELEMETRY-002 from the fourth to sixth, and SPEC-TELEMETRY-003 from the sev
 - A collector endpoint is an absolute URL that names a host. A value with no host, such as a path alone, or with no
   scheme in front of its host, is invalid. The scheme is `http` or `https`, and the endpoint has no query string and no
   fragment. A path is allowed.
-- Collector headers are never sent over a connection that is not encrypted (PREETS-SECURITY-004). So set collector headers
-  with an `http://` endpoint make the endpoint invalid, unless its host is the same machine: `localhost`, an IPv4
-  address from `127.0.0.0` to `127.255.255.255`, or `[::1]`. This is stricter than the requirement, which also allows
-  encryption by the hosting platform; the application cannot detect that, so a deployment that relies on the platform
-  uses `https://`. An IPv6 host is written in brackets, as in any URL.
+- Collector headers are never sent over a connection that is not protected in transit (PREETS-SECURITY-004), which
+  needs the service verified as the one the endpoint names before the headers are sent. An `https://` connection is
+  verified as the host its endpoint names, and no setting turns that verification off. So set collector headers with an
+  `http://` endpoint are invalid, unless the endpoint's host is the same machine: `localhost`, an IPv4 address from
+  `127.0.0.0` to `127.255.255.255`, or `[::1]`. The headers are the invalid setting, and they depend on the endpoint, so
+  they are judged once the endpoint gives a value, and the endpoint never becomes invalid
+  because of them (SPEC-CONFIG-014). This is stricter than the requirement, which also allows protection by the hosting
+  platform; the application cannot detect that, so a deployment that relies on the platform uses `https://`. An IPv6
+  host is written in brackets, as in any URL.
 - A collector endpoint never carries a user name or password: one that does is invalid, as a session store address that
   does is (SPEC-CONFIG-009). The collector headers are telemetry's credential setting, so a credential sits only there
   and the endpoint is never one. Operators would notice this choice, since they write the endpoint. It is kept free to
@@ -276,18 +284,19 @@ configuration that is otherwise valid, with the telemetry switch and the collect
 SPEC-TELEMETRY-003: each example takes a configuration that is otherwise valid, with telemetry on and a valid collector
 endpoint.
 
-| Collector endpoint               | Collector headers                     | Valid? | Why                                    |
-| -------------------------------- | ------------------------------------- | ------ | -------------------------------------- |
-| valid                            | none                                  | Yes    | Headers are optional                   |
-| valid                            | One pair, named `x-api-key`           | Yes    | A list of one pair                     |
-| valid                            | Two pairs, each with a name           | Yes    | A list of pairs                        |
-| valid                            | empty                                 | No     | Set headers must not be empty          |
-| valid                            | One pair with an empty name           | No     | Each pair has a name                   |
-| valid                            | Text that is not name and value pairs | No     | Headers are a list of pairs            |
-| valid                            | `x-api-key=a%20b,x-team=7`            | Yes    | Percent-encoded values                 |
-| `http://collector.example.test`  | `x-api-key=k`                         | No     | Headers over an unencrypted connection |
-| `http://localhost:4318`          | `x-api-key=k`                         | Yes    | The same machine                       |
-| `https://collector.example.test` | `x-api-key=k`                         | Yes    | Headers over an encrypted connection   |
+| Collector endpoint               | Collector headers                     | Valid? | Why                                                 |
+| -------------------------------- | ------------------------------------- | ------ | --------------------------------------------------- |
+| valid                            | none                                  | Yes    | Headers are optional                                |
+| valid                            | One pair, named `x-api-key`           | Yes    | A list of one pair                                  |
+| valid                            | Two pairs, each with a name           | Yes    | A list of pairs                                     |
+| valid                            | empty                                 | No     | Set headers must not be empty                       |
+| valid                            | One pair with an empty name           | No     | Each pair has a name                                |
+| `http://not a url`               | `x-api-key=k`                         | No     | Only the endpoint is named; the headers wait for it |
+| valid                            | Text that is not name and value pairs | No     | Headers are a list of pairs                         |
+| valid                            | `x-api-key=a%20b,x-team=7`            | Yes    | Percent-encoded values                              |
+| `http://collector.example.test`  | `x-api-key=k`                         | No     | The headers are not protected in transit            |
+| `http://localhost:4318`          | `x-api-key=k`                         | Yes    | The same machine                                    |
+| `https://collector.example.test` | `x-api-key=k`                         | Yes    | Headers over a protected connection                 |
 
 SPEC-TELEMETRY-005, SPEC-TELEMETRY-007 and SPEC-TELEMETRY-008: each example takes a configuration that is otherwise
 valid.

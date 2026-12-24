@@ -126,11 +126,11 @@ run noKnownMode { some c: SystemConfiguration | c.state[Mode] = SettingInvalid a
 
 SPEC-CONFIG-011 and SPEC-CONFIG-003 use these definitions and properties:
 
-- A base hostname is a hostname, as the glossary defines it. One label is enough: `localhost` is a valid base
-  hostname, as local development's `springfield.localhost` needs. Letter case doesn't matter, because selecting a tenant
-  alias ([tenant resolution's rules](rules.md#selecting-a-tenant-alias)) ignores the base
-  hostname's letter case. A hostname has at most 253 characters, and a value made only of digit labels that is not a valid
-  IPv4 address, such as `192.0.2.300`, is invalid.
+- A base hostname is a hostname, as the glossary defines it, but narrower: a value made only of digit labels is
+  invalid, an IPv4 address such as `192.0.2.10` included, because no tenant subdomain exists under an IP address. One
+  label is enough: `localhost` is a valid base hostname, as local development's `springfield.localhost` needs. Letter
+  case doesn't matter, because selecting a tenant alias ([tenant resolution's rules](rules.md#selecting-a-tenant-alias))
+  ignores the base hostname's letter case. A base hostname has at most 253 characters.
 - Every mode requires a known resolution mode and a configuration directory; host mode also requires a base hostname,
   and static mode a static alias. The cache lifetime is never required. Each required setting is one Select tenant needs
   to apply its mode's rule, and each used setting must be valid for that rule to select only hostname labels. So a
@@ -166,7 +166,8 @@ Each example also sets a valid session store address.
 | Host            | named                   | `localhost`         | none           | Yes    | One label is a hostname                       |
 | Host            | named                   | `Example.Test`      | none           | Yes    | Letter case doesn't matter                    |
 | Host            | named                   | `example.test.`     | none           | No     | A base hostname has no final dot              |
-| Host            | named                   | `192.0.2.300`       | none           | No     | Only digit labels, and not an IPv4 address    |
+| Host            | named                   | `192.0.2.300`       | none           | No     | Only digit labels                             |
+| Host            | named                   | `192.0.2.10`        | none           | No     | An IP address has no tenant subdomains        |
 | Host            | named                   | `example.test:3000` | none           | No     | A base hostname has no port                   |
 | Static          | named                   | `example..test`     | `springfield`  | Yes    | An unused base hostname is ignored            |
 | Static          | named                   | none                | `Springfield`  | No     | A static alias is never lowercased            |
@@ -194,7 +195,8 @@ SPEC-CONFIG-012 follows from these properties:
   has no meaning. System configuration with any other value is not valid. An operator would notice which values are
   refused; this is kept free to change because the accepted range may widen, for example to let 0 turn caching off.
 - A cache lifetime is written as a duration, as the [shared rules](../startup/system_configuration.md#how-settings-are-written)
-  say, and has no upper bound: PREETS-OPS-005 and PREETS-TENANT-004 promise an edit reaches every request within the
+  say, such as `30 minutes`; any of the units `second`, `seconds`, `minute` and `minutes` goes with any number, so
+  `1 minutes` and `2 minute` are valid. It has no upper bound: PREETS-OPS-005 and PREETS-TENANT-004 promise an edit reaches every request within the
   cache lifetime the deployment sets, whatever it is.
 
 ### Named examples
@@ -211,6 +213,8 @@ The cache lifetime is independent of the resolution mode, so its examples take a
 | −5 minutes     | No     | A duration must be positive             |
 | `soon`         | No     | Not a duration                          |
 | ` 30 minutes`  | No     | Surrounding whitespace is invalid       |
+| `1 minutes`    | Yes    | Any unit goes with any number           |
+| `2 minute`     | Yes    | Any unit goes with any number           |
 
 ## What valid system configuration gives
 

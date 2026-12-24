@@ -141,22 +141,25 @@ SPEC-CONFIG-004, and the parts of SPEC-CONFIG-001, 003 and 006 that read which s
   used exactly as given. A value is never trimmed, so what an operator reads in a deployment's configuration is what the
   start judges.
 - A duration is a positive whole number, one space, then `second`, `seconds`, `minute` or `minutes`, such as
-  `30 minutes`. A unit is read in lower case only, whatever the number.
+  `30 minutes`. Any of the four units goes with any number, so `1 minutes` and `2 minute` are valid. A unit is read in
+  lower case only.
 
 ### Named examples
 
-| Setting written                 | Valid? | Why                                        |
-| ------------------------------- | ------ | ------------------------------------------ |
-| `PATH` set to anything          | n/a    | Not a setting, so ignored                  |
-| Cache lifetime ` 30 minutes`    | No     | Leading whitespace makes a value invalid   |
-| Cache lifetime `30 minutes `    | No     | Trailing whitespace makes a value invalid  |
-| Cache lifetime `30 minutes`     | Yes    | A number, one space, a unit                |
-| Cache lifetime `1 minute`       | Yes    | The singular unit                          |
-| Cache lifetime `30  minutes`    | No     | Exactly one space                          |
-| Cache lifetime `30 hours`       | No     | Not a unit                                 |
-| Cache lifetime `0 minutes`      | No     | A duration is positive                     |
-| Cache lifetime `1.5 minutes`    | No     | A whole number                             |
-| Session store password `secret` | Yes    | Used exactly as given, whitespace included |
+| Setting written                  | Valid? | Why                                        |
+| -------------------------------- | ------ | ------------------------------------------ |
+| `PATH` set to anything           | n/a    | Not a setting, so ignored                  |
+| Cache lifetime ` 30 minutes`     | No     | Leading whitespace makes a value invalid   |
+| Cache lifetime `30 minutes `     | No     | Trailing whitespace makes a value invalid  |
+| Cache lifetime `30 minutes`      | Yes    | A number, one space, a unit                |
+| Cache lifetime `1 minute`        | Yes    | The singular unit                          |
+| Cache lifetime `1 minutes`       | Yes    | Any unit goes with any number              |
+| Cache lifetime `2 minute`        | Yes    | Any unit goes with any number              |
+| Cache lifetime `30  minutes`     | No     | Exactly one space                          |
+| Cache lifetime `30 hours`        | No     | Not a unit                                 |
+| Cache lifetime `0 minutes`       | No     | A duration is positive                     |
+| Cache lifetime `1.5 minutes`     | No     | A whole number                             |
+| Session store password ` secret` | Yes    | Used exactly as given, whitespace included |
 
 ## Values, not what they name
 
@@ -164,8 +167,9 @@ SPEC-CONFIG-004, and the parts of SPEC-CONFIG-001, 003 and 006 that read which s
 
 SPEC-CONFIG-008 follows from these properties:
 
-- Validate system configuration judges each setting by its value alone. It never asks anything a setting names, such as
-  a service or a directory, whether it answers, accepts the setting or exists.
+- Validate system configuration judges each setting by its own value and the values of the settings it depends on. It
+  never asks anything a setting names, such as a service or a directory, whether it answers, accepts the setting or
+  exists.
 - So a bad setting and a service that cannot answer are always told apart: a container that does not start because its
   session store cannot answer started with valid system configuration, and PREETS-OPS-011 AC1 owns that failed start,
   while invalid system configuration is SPEC-PIPE-001. Operators would notice this choice. It is kept free to change,
