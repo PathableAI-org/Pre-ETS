@@ -1,5 +1,8 @@
 /** The standard form of a startup health check, which any service can expose. It knows nothing of the pipeline. */
-import { type Effect, Schema } from "effect"
+import { Duration, type Effect, Schema } from "effect"
+
+/** Each check's time in total, every retry included (docs/spec/startup/health_checks.md). */
+export const healthCheckTimeLimit = Duration.seconds(10)
 
 /** Why a check failed, the four reasons of docs/spec/startup/health_checks.md. */
 export const FailureReason = Schema.Literals([

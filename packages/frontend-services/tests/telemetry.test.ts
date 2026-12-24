@@ -6,7 +6,6 @@ import type { HealthChecked } from "../src/health-check.ts"
 import { BrowserTracing } from "../src/observability.ts"
 import { Telemetry, telemetryLayer } from "../src/telemetry.ts"
 import { fakeCollector, type FakeCollectorOptions, unusedPort } from "./helpers/local-servers.ts"
-import { planned } from "./helpers/planned.ts"
 
 const settings = (endpoint: URL): OtelEnabled => {
   const server = {
@@ -38,15 +37,18 @@ const attemptAgainst = Effect.fnUntraced(function*(behavior: FakeCollectorOption
   return server
 })
 
+/** The exporter retries a collector that does not accept for up to its 8 s export timeout. */
+const exporterTimeout = 15_000
+
 describe("The collector's health check", () => {
-  planned.live("V-003 leaves the retries to the exporter", () =>
+  it.live("V-003 leaves the retries to the exporter", () =>
     Effect.gen(function*() {
       const port = yield* unusedPort
       const retries = yield* collectorRetries(new URL(`http://127.0.0.1:${port.toString()}`))
       expect(retries).toBe("service")
     }))
 
-  planned.live(
+  it.live(
     "V-003 passes when the collector accepts a span, sent with the collector headers",
     () =>
       Effect.gen(function*() {
@@ -55,7 +57,8 @@ describe("The collector's health check", () => {
         expect(request?.path).toBe("/v1/traces")
         expect(request?.headers["x-api-key"]).toBe("synthetic-key")
         expect(request?.bytes).toBeGreaterThan(0)
-      })
+      }),
+    exporterTimeout
   )
 
   for (
@@ -67,19 +70,19 @@ describe("The collector's health check", () => {
       ["rejects what the request holds", 400, "RequestNotAccepted"]
     ] as const
   ) {
-    planned.live(`V-003 fails with ${reason} when the collector ${name}`, () =>
+    it.live(`V-003 fails with ${reason} when the collector ${name}`, () =>
       Effect.gen(function*() {
         const failure = yield* Effect.flip(attemptAgainst(behavior))
         expect(failure.reason).toBe(reason)
-      }))
+      }), exporterTimeout)
   }
 
-  planned.live("V-003 fails with NoAnswerInTime when nothing listens", () =>
+  it.live("V-003 fails with NoAnswerInTime when nothing listens", () =>
     Effect.gen(function*() {
       const port = yield* unusedPort
       const failure = yield* Effect.flip(attempt(new URL(`http://127.0.0.1:${port.toString()}`)))
       expect(failure.reason).toBe("NoAnswerInTime")
-    }))
+    }), exporterTimeout)
 })
 
 /** What must not compile. `pnpm typecheck` judges these assertions; running them shows nothing more. */
@@ -101,7 +104,7 @@ describe("The pipeline's types", () => {
 })
 
 describe("The browser tracing settings", () => {
-  planned.effect("V-006 are absent with telemetry off", () =>
+  it.effect("V-006 are absent with telemetry off", () =>
     Effect.gen(function*() {
       // That nothing is contacted with telemetry off is the pipeline's V-006 test, which configures an endpoint.
       const browserTracing = yield* Telemetry.use(({ check }) => check).pipe(
@@ -111,7 +114,7 @@ describe("The browser tracing settings", () => {
       expect(browserTracing.settings).toBeUndefined()
     }))
 
-  planned.effect("V-007 hold the endpoint and never the collector headers", () =>
+  it.effect("V-007 hold the endpoint and never the collector headers", () =>
     Effect.gen(function*() {
       const endpoint = new URL("https://collector.example.test")
       const browserTracing = yield* BrowserTracing.pipe(
