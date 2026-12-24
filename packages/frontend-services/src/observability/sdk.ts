@@ -18,6 +18,8 @@ import type { ExportTiming, OtelEnabled } from "../config.js"
 import { OtelSdkError } from "./error.js"
 import { QueryFreeSpanProcessor } from "./sdk/query-free-spans.js"
 
+export { QueryFreeSpanProcessor }
+
 type SignalUrl = (signal: "logs" | "metrics" | "traces") => string
 
 /**

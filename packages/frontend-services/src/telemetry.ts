@@ -1,9 +1,15 @@
 /** Telemetry: the server's export, the collector's health check and the settings browser tracing needs. */
-import { Context, Duration, Effect, Layer, Schema } from "effect"
+import * as NodeSdk from "@effect/opentelemetry/NodeSdk"
+import { Context, Duration, Effect, Fiber, Layer, Scope } from "effect"
 
-import type { OtelSettings } from "./config.js"
-import type { HealthChecked } from "./health-check.js"
-import type { BrowserTracing } from "./observability.js"
+import type { OtelEnabled, OtelSettings } from "./config.js"
+
+import { type HealthCheck, HealthCheckAttemptFailed, type HealthChecked, healthCheckTimeLimit } from "./health-check.js"
+import { BrowserTracing } from "./observability.js"
+import { resetGlobals, startNodeSdk, TelemetryFailedToStart } from "./telemetry/sdk.js"
+import { startSpanCheck } from "./telemetry/start-span.js"
+
+export { TelemetryFailedToStart }
 
 export const collectorServiceName = "collector"
 
@@ -13,11 +19,6 @@ export const collectorServiceName = "collector"
  */
 export const failedStartSendLimit = Duration.seconds(3)
 
-/** A part of telemetry other than its collector could not start. It names the part and nothing the part was given. */
-export class TelemetryFailedToStart extends Schema.TaggedError<TelemetryFailedToStart>()("TelemetryFailedToStart", {
-  part: Schema.Literals(["Tracing", "Logging", "Metrics", "Instrumentation"])
-}) {}
-
 /**
  * That the OpenTelemetry setup has happened. The SDK's objects are global, so no effect needs a value from it; requiring
  * the tag is what enforces the setup. Its check is the collector's, made before any other service's. With telemetry off
@@ -25,13 +26,67 @@ export class TelemetryFailedToStart extends Schema.TaggedError<TelemetryFailedTo
  */
 export class Telemetry extends Context.Service<Telemetry, HealthChecked<typeof collectorServiceName>>()("Telemetry") {}
 
+/** The collector's health check, run against the collector the provided telemetry layer was built for. */
+export const collectorHealthCheck: HealthCheck<Telemetry> = Telemetry.use(({ check }) => check)
+
+/** The collector's check; with telemetry off there is nothing to contact. */
+const collectorCheck = (check: HealthCheck) =>
+  Telemetry.of({ check, retries: "service", serviceName: collectorServiceName })
+
 /**
- * The server's export and the browser tracing settings. Once there is a consumer, it is to be built through
- * `observability.ts`'s public entry, for example by giving `observabilityLayer` a `shutdownTimeout` option, set to
- * `failedStartSendLimit`, and providing `BrowserTracing.layer(otel)`. With telemetry on, the check sends the start span
- * through an exporter wrapper that records the export's result and maps it to one of the four reasons.
+ * Starts the OpenTelemetry SDK for the layer's lifetime. Release unregisters the globals first, then sends what
+ * telemetry holds, and the whole of it is bounded by one `failedStartSendLimit`.
+ */
+const startTelemetry = Effect.fnUntraced(function*(settings: OtelEnabled) {
+  const instrumentations: { disable(): void }[] = []
+  const scope = yield* Effect.acquireRelease(Scope.make("parallel"), (child, exit) =>
+    Effect.suspend(() => {
+      for (const instrumentation of instrumentations) instrumentation.disable()
+      resetGlobals()
+      // `Scope.close` cannot be interrupted, so the limit is on the wait for it. A flush the collector refuses is not a
+      // failure of the release.
+      return Effect.forkDetach(Effect.ignoreCause(Scope.close(child, exit))).pipe(
+        Effect.flatMap(Fiber.await),
+        Effect.interruptible,
+        Effect.timeoutOption(failedStartSendLimit)
+      )
+    }))
+  const { configuration, exporter, spanProcessor } = yield* startNodeSdk(settings, instrumentations).pipe(
+    Scope.provide(scope)
+  )
+  const services = yield* Layer.buildWithScope(
+    NodeSdk.layer(() => ({ ...configuration, shutdownTimeout: failedStartSendLimit })),
+    scope
+  )
+  return Context.add(services, Telemetry, collectorCheck(startSpanCheck(exporter, spanProcessor)))
+})
+
+/**
+ * The server's export and the browser tracing settings. Building it contacts nothing. With telemetry on, the check
+ * sends the start span and maps its export's result to one of the four reasons.
  */
 export const telemetryLayer = (
-  _settings: OtelSettings
+  settings: OtelSettings
 ): Layer.Layer<Telemetry | BrowserTracing, TelemetryFailedToStart> =>
-  Layer.effectContext(Effect.die(new Error("not implemented: telemetry layer")))
+  Layer.merge(
+    settings.disabled
+      ? Layer.succeed(Telemetry, collectorCheck(Effect.void))
+      : Layer.effectContext(startTelemetry(settings)),
+    BrowserTracing.layer(settings)
+  )
+
+/**
+ * The Start telemetry step (docs/spec/startup/pipeline.md): builds telemetry, then checks the collector once within the
+ * health check time limit. A failed check releases the layer.
+ */
+export const telemetryReady = (
+  settings: OtelSettings
+): Layer.Layer<Telemetry | BrowserTracing, TelemetryFailedToStart | HealthCheckAttemptFailed> =>
+  Layer.tap(telemetryLayer(settings), (services) =>
+    collectorHealthCheck.pipe(
+      Effect.provideContext(services),
+      Effect.timeoutOrElse({
+        duration: healthCheckTimeLimit,
+        orElse: () => Effect.fail(new HealthCheckAttemptFailed({ reason: "NoAnswerInTime" }))
+      })
+    ))
