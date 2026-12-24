@@ -24,19 +24,35 @@ const nextHost = {
   }))
 }
 
+/** The startup pipeline may name a `ConfigProvider` type, such as for its environment record, but reads nothing. */
+const startupConfigReads = {
+  paths: configReads.paths.map((path) => ({ ...path, allowTypeImports: true })),
+  patterns: configReads.patterns
+}
+
 const configAndRuntime = ["src/config.ts", "src/config/**", "src/runtime.ts"]
 const nextAdapters = ["src/next.ts", "src/next/**"]
+const startupPipeline = ["src/startup.ts", "src/startup/**"]
 
 export default defineConfig({
   extends: [rootConfig, effectDiagnostics],
   overrides: [
     {
-      excludeFiles: [...configAndRuntime, ...nextAdapters],
+      excludeFiles: [...configAndRuntime, ...nextAdapters, ...startupPipeline],
       files: ["src/**/*.ts"],
       rules: {
         "no-restricted-imports": ["error", {
           paths: [...configReads.paths, ...nextHost.paths],
           patterns: configReads.patterns
+        }]
+      }
+    },
+    {
+      files: startupPipeline,
+      rules: {
+        "no-restricted-imports": ["error", {
+          paths: [...startupConfigReads.paths, ...nextHost.paths],
+          patterns: startupConfigReads.patterns
         }]
       }
     },
