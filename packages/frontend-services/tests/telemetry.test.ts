@@ -1,15 +1,12 @@
-import type { Resource } from "@effect/opentelemetry/Resource"
-
 import { describe, expect, expectTypeOf, it } from "@effect/vitest"
 import { Effect, type Layer } from "effect"
 
-import type { BrowserTracingSettings, OtelEnabled, OtelSettings } from "../src/config.ts"
+import type { BrowserTracingSettings, OtelEnabled } from "../src/config.ts"
+import type { HealthChecked } from "../src/health-check.ts"
 import { BrowserTracing } from "../src/observability.ts"
-import { Collector, telemetryLayer } from "../src/telemetry.ts"
+import { Telemetry, telemetryLayer } from "../src/telemetry.ts"
 import { fakeCollector, type FakeCollectorOptions, unusedPort } from "./helpers/local-servers.ts"
 import { planned } from "./helpers/planned.ts"
-
-type DisabledSettings = Exclude<OtelSettings, OtelEnabled>
 
 const settings = (endpoint: URL): OtelEnabled => {
   const server = {
@@ -21,16 +18,16 @@ const settings = (endpoint: URL): OtelEnabled => {
   return { ...server, browserTracing: server, disabled: false, headers: { "x-api-key": "synthetic-key" } }
 }
 
-/** The collector's check, from the service that telemetry on provides. */
-const collectorCheck = (endpoint: URL) =>
-  Collector.use(({ healthCheck }) => Effect.succeed(healthCheck)).pipe(
+/** Who retries the collector's check, from the service that telemetry on provides. */
+const collectorRetries = (endpoint: URL) =>
+  Telemetry.use(({ retries }) => Effect.succeed(retries)).pipe(
     Effect.provide(telemetryLayer(settings(endpoint))),
     // These tests are about the check: telemetry that does not start is not an outcome they expect.
     Effect.catchTag("TelemetryFailedToStart", Effect.die)
   )
 
 const attempt = (endpoint: URL) =>
-  Collector.use(({ healthCheck }) => healthCheck.attempt).pipe(
+  Telemetry.use(({ check }) => check).pipe(
     Effect.provide(telemetryLayer(settings(endpoint))),
     Effect.catchTag("TelemetryFailedToStart", Effect.die)
   )
@@ -45,8 +42,8 @@ describe("The collector's health check", () => {
   planned.live("V-003 leaves the retries to the exporter", () =>
     Effect.gen(function*() {
       const port = yield* unusedPort
-      const check = yield* collectorCheck(new URL(`http://127.0.0.1:${port.toString()}`))
-      expect(check.retries).toBe("service")
+      const retries = yield* collectorRetries(new URL(`http://127.0.0.1:${port.toString()}`))
+      expect(retries).toBe("service")
     }))
 
   planned.live(
@@ -94,19 +91,25 @@ describe("The pipeline's types", () => {
     >()
   })
 
-  it("provides the collector only with telemetry on", () => {
-    const on = (enabled: OtelEnabled) => telemetryLayer(enabled)
-    const off = (disabled: DisabledSettings) => telemetryLayer(disabled)
-    expectTypeOf<Layer.Success<ReturnType<typeof on>>>().toEqualTypeOf<Resource | BrowserTracing | Collector>()
-    expectTypeOf<Layer.Success<ReturnType<typeof off>>>().toEqualTypeOf<Resource | BrowserTracing>()
+  it("gives the collector the fields of a health checked service", () => {
+    expectTypeOf<Telemetry["Service"]>().toExtend<HealthChecked<"collector">>()
+  })
+
+  it("provides telemetry and the browser tracing settings, with telemetry on or off", () => {
+    expectTypeOf<Layer.Success<ReturnType<typeof telemetryLayer>>>().toEqualTypeOf<Telemetry | BrowserTracing>()
   })
 })
 
 describe("The browser tracing settings", () => {
   planned.effect("V-006 are absent with telemetry off", () =>
     Effect.gen(function*() {
-      const browserTracing = yield* BrowserTracing.pipe(Effect.provide(telemetryLayer({ disabled: true })))
+      const collector = yield* fakeCollector()
+      const browserTracing = yield* Telemetry.use(({ check }) => check).pipe(
+        Effect.andThen(BrowserTracing),
+        Effect.provide(telemetryLayer({ disabled: true }))
+      )
       expect(browserTracing.settings).toBeUndefined()
+      expect(collector.requests).toStrictEqual([])
     }))
 
   planned.effect("V-007 hold the endpoint and never the collector headers", () =>

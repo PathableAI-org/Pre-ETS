@@ -10,8 +10,15 @@ import {
 } from "../../src/health-check.ts"
 import type { BrowserTracing } from "../../src/observability.ts"
 import { RedisService } from "../../src/redis.ts"
-import { checkHealth, checkServices, healthCheckTimeLimit, ServicesDidNotAnswer } from "../../src/startup.ts"
-import type { Collector } from "../../src/telemetry.ts"
+import {
+  checkHealth,
+  checkServices,
+  type healthCheckedServices,
+  healthCheckTimeLimit,
+  ServicesDidNotAnswer,
+  type StartupServices
+} from "../../src/startup.ts"
+import type { Telemetry } from "../../src/telemetry.ts"
 import { planned } from "../helpers/planned.ts"
 
 class Checked extends Context.Service<Checked, HealthChecked<"redis">>()("Checked") {}
@@ -26,9 +33,14 @@ describe("The pipeline's types", () => {
     expectTypeOf<typeof Checked>().toExtend<Listable>()
     expectTypeOf<typeof RedisService>().toExtend<Listable>()
     expectTypeOf<typeof Unchecked>().not.toExtend<Listable>()
-    expectTypeOf<typeof Collector>().toExtend<Listable>()
+    expectTypeOf<typeof Telemetry>().toExtend<Listable>()
     expectTypeOf<typeof BrowserTracing>().not.toExtend<Listable>()
     expectTypeOf<typeof Unnamed>().not.toExtend<Listable>()
+  })
+
+  it("checks at startup only services the built runtime provides", () => {
+    expectTypeOf<(typeof healthCheckedServices)[number]["Identifier"]>().toExtend<StartupServices>()
+    expectTypeOf<typeof healthCheckedServices>().toExtend<Parameters<typeof checkServices>[0]>()
   })
 
   it("requires every listed service to run the checks", () => {
@@ -44,16 +56,16 @@ class SecondService extends Context.Service<SecondService, HealthChecked<"collec
 
 const failing = (reason: FailureReason) => Effect.fail(new HealthCheckAttemptFailed({ reason }))
 
-const redisCheck = (attempt: HealthCheck<"redis">["attempt"]): HealthCheck<"redis"> => ({
-  attempt,
+const redisCheck = (check: HealthCheck): HealthChecked<"redis"> => ({
+  check,
   retries: "runner",
-  service: "redis"
+  serviceName: "redis"
 })
 
-const collectorCheck = (attempt: HealthCheck<"collector">["attempt"]): HealthCheck<"collector"> => ({
-  attempt,
+const collectorCheck = (check: HealthCheck): HealthChecked<"collector"> => ({
+  check,
   retries: "service",
-  service: "collector"
+  serviceName: "collector"
 })
 
 /** Accepts from `seconds` on the test clock, which starts at zero, and fails as unavailable before that. */
@@ -70,7 +82,7 @@ const pastTheLimit = Effect.fnUntraced(function*<A, E, R>(effect: Effect.Effect<
   return yield* Fiber.join(fiber)
 })
 
-const failureFor = (check: HealthCheck<"redis">) => pastTheLimit(Effect.flip(checkHealth(check)))
+const failureFor = (check: HealthChecked<"redis">) => pastTheLimit(Effect.flip(checkHealth(check)))
 
 const failureOf = (reason: FailureReason) => new ServicesDidNotAnswer({ services: [{ reason, service: "redis" }] })
 
@@ -129,8 +141,8 @@ describe("The health check runner", () => {
     () =>
       Effect.gen(function*() {
         const services = Layer.mergeAll(
-          Layer.succeed(FirstService, { healthCheck: redisCheck(failing("RefusedCredentials")) }),
-          Layer.succeed(SecondService, { healthCheck: collectorCheck(Effect.never) })
+          Layer.succeed(FirstService, redisCheck(failing("RefusedCredentials"))),
+          Layer.succeed(SecondService, collectorCheck(Effect.never))
         )
         const failure = yield* pastTheLimit(
           Effect.flip(checkServices([FirstService, SecondService])).pipe(Effect.provide(services))
@@ -146,8 +158,8 @@ describe("The health check runner", () => {
   planned.effect("V-003 names only the service that failed", () =>
     Effect.gen(function*() {
       const services = Layer.mergeAll(
-        Layer.succeed(FirstService, { healthCheck: redisCheck(Effect.void) }),
-        Layer.succeed(SecondService, { healthCheck: collectorCheck(failing("RequestNotAccepted")) })
+        Layer.succeed(FirstService, redisCheck(Effect.void)),
+        Layer.succeed(SecondService, collectorCheck(failing("RequestNotAccepted")))
       )
       const failure = yield* pastTheLimit(
         Effect.flip(checkServices([FirstService, SecondService])).pipe(Effect.provide(services))

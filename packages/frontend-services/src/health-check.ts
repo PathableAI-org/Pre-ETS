@@ -17,18 +17,22 @@ export class HealthCheckAttemptFailed extends Schema.TaggedError<HealthCheckAtte
   { reason: FailureReason }
 ) {}
 
-export interface HealthCheck<Name extends string> {
-  /** One attempt of the service's harmless request. The runner owns the time limit. */
-  readonly attempt: Effect.Effect<void, HealthCheckAttemptFailed>
-  /**
-   * Who retries. `"runner"`: the runner retries the attempt within the time limit. `"service"`: the attempt retries on
-   * its own, as the collector's exporter does, and the runner makes it once, within the time limit.
-   */
-  readonly retries: "runner" | "service"
-  readonly service: Name
-}
+/** One attempt of a service's harmless request. The runner owns the time limit. */
+export type HealthCheck<R = never> = Effect.Effect<void, HealthCheckAttemptFailed, R>
 
-/** The shape a service's Context service has, so that the runner can list it. */
+/**
+ * Who retries. `"runner"`: the runner retries the attempt within the time limit. `"service"`: the attempt retries on
+ * its own, as the collector's exporter does, and the runner makes it once, within the time limit.
+ */
+export type Retries = "runner" | "service"
+
+/**
+ * The fields a service's built shape, its Context service type, carries. `check` belongs to the built service, so any
+ * setup happens when its layer builds it. Listing a service with the runner checks these fields at compile time, and
+ * each service's test asserts that its shape satisfies this interface.
+ */
 export interface HealthChecked<Name extends string> {
-  readonly healthCheck: HealthCheck<Name>
+  readonly check: HealthCheck
+  readonly retries: Retries
+  readonly serviceName: Name
 }

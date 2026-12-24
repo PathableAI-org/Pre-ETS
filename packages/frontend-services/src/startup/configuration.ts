@@ -1,22 +1,16 @@
 /** The first step: judge a plain environment record. */
-import type { ConfigProvider } from "effect"
-import { Effect } from "effect"
+import { type Brand, Effect } from "effect"
 
 import type { OtelSettings } from "../config.js"
 import type { RedisSettings } from "../redis.js"
+import type { EnvironmentRecord } from "./environment.js"
 import type { StartupFailed } from "./failure.js"
 
-/** A plain environment record, in the shape `ConfigProvider.fromEnvRecord` takes. */
-export type EnvironmentRecord = Parameters<typeof ConfigProvider.fromEnvRecord>[0]
-
-declare const validated: unique symbol
-
 /** Made only by `validateConfiguration`. */
-export interface ValidConfiguration {
-  readonly [validated]: true
-  readonly redis: RedisSettings
-  readonly telemetry: OtelSettings
-}
+export type ValidConfiguration = Brand.Branded<
+  { readonly redis: RedisSettings; readonly telemetry: OtelSettings },
+  "ValidConfiguration"
+>
 
 export const validateConfiguration = (
   _env: EnvironmentRecord

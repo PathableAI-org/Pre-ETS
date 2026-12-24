@@ -4,13 +4,20 @@
  */
 import { Effect, type ManagedRuntime } from "effect"
 
-import type { EnvironmentRecord } from "./startup/configuration.js"
+import type { EnvironmentRecord } from "./startup/environment.js"
 import type { StartupFailed } from "./startup/failure.js"
 import type { StartupServices } from "./startup/runtime.js"
 
-export { type EnvironmentRecord, validateConfiguration, type ValidConfiguration } from "./startup/configuration.js"
+export { validateConfiguration, type ValidConfiguration } from "./startup/configuration.js"
+export type { EnvironmentRecord } from "./startup/environment.js"
 export { InvalidConfiguration, ServicesDidNotAnswer, StartupFailed } from "./startup/failure.js"
-export { checkHealth, checkServices, healthCheckTimeLimit, runHealthChecks } from "./startup/health-checks.js"
+export {
+  checkHealth,
+  checkServices,
+  healthCheckedServices,
+  healthCheckTimeLimit,
+  runHealthChecks
+} from "./startup/health-checks.js"
 export { buildRuntime, type StartingRuntime, type StartupServices } from "./startup/runtime.js"
 export { failedStartSendLimit } from "./telemetry.js"
 

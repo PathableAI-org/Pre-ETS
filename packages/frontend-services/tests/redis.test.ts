@@ -1,12 +1,13 @@
-import { describe, expect } from "@effect/vitest"
+import { describe, expect, expectTypeOf, it } from "@effect/vitest"
 import { Effect, Redacted } from "effect"
 
+import type { HealthChecked } from "../src/health-check.ts"
 import { RedisService, type RedisSettings } from "../src/redis.ts"
 import { fakeRedis, type FakeRedisOptions, unusedPort } from "./helpers/local-servers.ts"
 import { planned } from "./helpers/planned.ts"
 
 const attempt = (settings: RedisSettings) =>
-  RedisService.use((service) => service.healthCheck.attempt).pipe(Effect.provide(RedisService.layer(settings)))
+  RedisService.use((service) => service.check).pipe(Effect.provide(RedisService.layer(settings)))
 
 const attemptAgainst = Effect.fnUntraced(function*(options: FakeRedisOptions, password?: string) {
   const server = yield* fakeRedis(options)
@@ -23,6 +24,13 @@ const readOnlyCommands = new Set(["AUTH", "CLIENT SETINFO", "CLIENT SETNAME", "H
 /** A command's name, with the subcommand of `CLIENT`, which also has ones that change the server. */
 const commandName = ([name = "", subcommand = ""]: readonly string[]): string =>
   (name.toUpperCase() === "CLIENT" ? `${name} ${subcommand}` : name).toUpperCase()
+
+/** What must not compile. `pnpm typecheck` judges these assertions; running them shows nothing more. */
+describe("The Redis service's types", () => {
+  it("carries the fields of a health checked service", () => {
+    expectTypeOf<RedisService["Service"]>().toExtend<HealthChecked<"redis">>()
+  })
+})
 
 describe("The Redis health check", () => {
   planned.live("V-003 passes when Redis accepts the request, which only reads", () =>
