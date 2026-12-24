@@ -129,7 +129,8 @@ SPEC-CONFIG-011 and SPEC-CONFIG-003 use these definitions and properties:
 - A base hostname is a hostname, as the glossary defines it. One label is enough: `localhost` is a valid base
   hostname, as local development's `springfield.localhost` needs. Letter case doesn't matter, because selecting a tenant
   alias ([tenant resolution's rules](rules.md#selecting-a-tenant-alias)) ignores the base
-  hostname's letter case.
+  hostname's letter case. A hostname has at most 253 characters, and a value made only of digit labels that is not a valid
+  IPv4 address, such as `192.0.2.300`, is invalid.
 - Every mode requires a known resolution mode and a configuration directory; host mode also requires a base hostname,
   and static mode a static alias. The cache lifetime is never required. Each required setting is one Select tenant needs
   to apply its mode's rule, and each used setting must be valid for that rule to select only hostname labels. So a
@@ -141,6 +142,11 @@ SPEC-CONFIG-011 and SPEC-CONFIG-003 use these definitions and properties:
   invalid (SPEC-CONFIG-003). A setting left over from another resolution mode stays harmless, so changing mode never
   needs a cleanup first. An operator would notice this choice. It is kept free to change, so that a later version may
   refuse a setting left over from another resolution mode, to catch a mistyped or half-finished change of mode.
+- The resolution mode is written `host` or `static`, in lower case only: `Host` and any other value is invalid. The
+  settings are written as the [environment variable table](../system/start.md#the-environment-variables) says, and the
+  [shared rules](../startup/system_configuration.md#how-settings-are-written) make leading or trailing whitespace
+  invalid in every one of them.
+- The configuration directory is valid when it is an absolute path. Whether it exists is not checked.
 - A static alias is never corrected: `Springfield` is refused, not lowercased.
 - With no known resolution mode, no stage can apply its mode's rule, so the base hostname and the static alias are used
   by no stage and never named. The [process start](../system/start.md#settings-each-stage-requires-and-uses) composition
@@ -160,6 +166,7 @@ Each example also sets a valid session store address.
 | Host            | named                   | `localhost`         | none           | Yes    | One label is a hostname                       |
 | Host            | named                   | `Example.Test`      | none           | Yes    | Letter case doesn't matter                    |
 | Host            | named                   | `example.test.`     | none           | No     | A base hostname has no final dot              |
+| Host            | named                   | `192.0.2.300`       | none           | No     | Only digit labels, and not an IPv4 address    |
 | Host            | named                   | `example.test:3000` | none           | No     | A base hostname has no port                   |
 | Static          | named                   | `example..test`     | `springfield`  | Yes    | An unused base hostname is ignored            |
 | Static          | named                   | none                | `Springfield`  | No     | A static alias is never lowercased            |
@@ -169,6 +176,11 @@ Each example also sets a valid session store address.
 | none            | named                   | `example.test`      | `springfield`  | No     | A resolution mode must be named               |
 | `subdomain`     | named                   | `example.test`      | none           | No     | Not a known resolution mode                   |
 | Static          | named                   | none                | `north shore`  | No     | The static alias must be a valid tenant alias |
+| `Host`          | named                   | `example.test`      | none           | No     | A resolution mode is lower case only          |
+| `host `         | named                   | `example.test`      | none           | No     | Surrounding whitespace is invalid             |
+| Host            | `/etc/tenants`          | `example.test`      | none           | Yes    | An absolute path                              |
+| Host            | `tenants/config`        | `example.test`      | none           | No     | A relative path                               |
+| Host            | named                   | ` example.test`     | none           | No     | Surrounding whitespace is invalid             |
 | Host            | empty                   | `example.test`      | none           | No     | An empty directory is set but invalid         |
 
 ## Cache lifetime
@@ -181,6 +193,9 @@ SPEC-CONFIG-012 follows from these properties:
 - A cache lifetime that is set must be a positive duration: zero would cache nothing, and a negative or unreadable one
   has no meaning. System configuration with any other value is not valid. An operator would notice which values are
   refused; this is kept free to change because the accepted range may widen, for example to let 0 turn caching off.
+- A cache lifetime is written as a duration, as the [shared rules](../startup/system_configuration.md#how-settings-are-written)
+  say, and has no upper bound: PREETS-OPS-005 and PREETS-TENANT-004 promise an edit reaches every request within the
+  cache lifetime the deployment sets, whatever it is.
 
 ### Named examples
 
@@ -191,9 +206,11 @@ The cache lifetime is independent of the resolution mode, so its examples take a
 | none           | Yes    | Not set, it is 30 minutes               |
 | 30 minutes     | Yes    | The default, set                        |
 | 1 second       | Yes    | Any positive duration                   |
+| 100000 minutes | Yes    | No upper bound                          |
 | 0 seconds      | No     | A cached configuration would never last |
 | −5 minutes     | No     | A duration must be positive             |
 | `soon`         | No     | Not a duration                          |
+| ` 30 minutes`  | No     | Surrounding whitespace is invalid       |
 
 ## What valid system configuration gives
 
@@ -254,9 +271,3 @@ SPEC-CONFIG-001: each pair of rows differs only in an unused setting, and its re
 - **Rules, not models.** The value rules and named examples here are reviewed and not tool-checked, for tests of the
   code to derive from. The [settings in the model](#the-settings-in-the-model) tell apart the two
   resolution modes and the tenant aliases, and no other values.
-- **Literal forms not decided here:** how each value is written. The resolution mode's literals, their letter case and
-  whether surrounding whitespace is trimmed; the configuration directory's value rule beyond not being empty; the
-  syntax of a duration and its smallest unit; and an upper bound for the cache lifetime, within which PREETS-OPS-005
-  and PREETS-TENANT-004 promise an edit reaches every request. The named examples write durations in words, such as
-  "30 minutes", and say nothing of how a deployment writes them.
-- **Not covered:** each setting's external name, and whether a setting no contribution declares is refused.

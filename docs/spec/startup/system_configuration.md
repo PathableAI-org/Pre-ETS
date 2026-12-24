@@ -74,7 +74,7 @@ SPEC-CONFIG-004 uses these definitions and follows from these properties:
 - A stage **requires** a setting when it cannot apply its rule unless the setting is set, and **uses** a setting when
   its rule reads the setting's value in this system configuration. A required setting is used. A setting that no stage
   uses in this system configuration is unused; SPEC-CONFIG-003 keeps such a setting from making system configuration
-  invalid. Whether a setting no contribution declares is refused is not decided here.
+  invalid. A variable no contribution declares is not a setting and is ignored (see [how settings are written](#how-settings-are-written)).
 - Each setting owner lists the stages that use its settings, and the settings' rules, in its own contribution.
 - Whether a setting is required or used depends only on the values given for the settings it depends on, and a setting
   depends only on settings with the same setting owner (SPEC-CONFIG-013), for the reason the
@@ -127,6 +127,36 @@ pred keepsToTheProducer { followsWhatItDependsOn and waitsForWhatItDependsOn }
 
 The [composition file](../system/start.md) holds the stage table on the pipelines' stages, and checks it against each contribution's rules:
 SPEC-CONFIG-004, and the parts of SPEC-CONFIG-001, 003 and 006 that read which stage uses which setting.
+
+## How settings are written
+
+### Properties
+
+- A setting is written as an environment variable. Its name is the variable the
+  [environment variable table](../system/start.md#the-environment-variables) gives, and each contribution states the
+  written form of its values.
+- An environment always holds variables that are not settings, so a variable that is not in that table is ignored, never
+  refused, and never changes what a start does.
+- Leading or trailing whitespace makes a value invalid, in every setting except the session store password, which is
+  used exactly as given. A value is never trimmed, so what an operator reads in a deployment's configuration is what the
+  start judges.
+- A duration is a positive whole number, one space, then `second`, `seconds`, `minute` or `minutes`, such as
+  `30 minutes`. A unit is read in lower case only, whatever the number.
+
+### Named examples
+
+| Setting written                 | Valid? | Why                                        |
+| ------------------------------- | ------ | ------------------------------------------ |
+| `PATH` set to anything          | n/a    | Not a setting, so ignored                  |
+| Cache lifetime ` 30 minutes`    | No     | Leading whitespace makes a value invalid   |
+| Cache lifetime `30 minutes `    | No     | Trailing whitespace makes a value invalid  |
+| Cache lifetime `30 minutes`     | Yes    | A number, one space, a unit                |
+| Cache lifetime `1 minute`       | Yes    | The singular unit                          |
+| Cache lifetime `30  minutes`    | No     | Exactly one space                          |
+| Cache lifetime `30 hours`       | No     | Not a unit                                 |
+| Cache lifetime `0 minutes`      | No     | A duration is positive                     |
+| Cache lifetime `1.5 minutes`    | No     | A whole number                             |
+| Session store password `secret` | Yes    | Used exactly as given, whitespace included |
 
 ## Values, not what they name
 
@@ -190,6 +220,11 @@ SPEC-CONFIG-006 and SPEC-CONFIG-010 follow from these properties:
   operator fixes every setting in one change rather than one setting for each failed start, and the names never depend
   on the order the settings are checked in. An operator would notice this choice. It is kept free to change, not
   promised beyond what PREETS-OPS-010 asks, because a later setting may only be checked once another is valid.
+- The process output has one line for each setting named, saying whether it is missing or invalid, in the order of the
+  [environment variable table](../system/start.md#the-environment-variables), and with no value. A setting is missing
+  when it is required and unset, and invalid when it is set and fails its value rule. The line names the setting by its
+  variable. An operator would notice this choice. It is kept free to change, not promised beyond what PREETS-OPS-010
+  asks, because a later version may add detail that holds no value.
 - It names settings, as PREETS-OPS-010 asks of a failed start, and never gives any setting's value, valid or invalid,
   credential setting or not. An invalid value can hold a credential where no credential setting is, such as a session
   store address with a password in it, so leaving every value out is what keeps a credential out of that output, as
@@ -312,7 +347,6 @@ run dependentWaits {
   output (PREETS-SECURITY-003 AC2). A start that fails on its system configuration exports no telemetry, because Start
   telemetry needs valid system configuration.
 - **Not covered:** secrets a setting would hold, and where a secret lives; switches for local development that no
-  contribution declares; where settings come from, each setting's external name, and whether a setting no contribution
-  declares is refused; the literal form of each value, which each contribution's Limits name; and, of what a deployment
-  that fails to start reports (PREETS-OPS-010), anything beyond the settings invalid system configuration names and that
-  it gives no value: the [startup result](result.md) says what a start that fails later names.
+  contribution declares; where the environment's variables come from; and, of what a deployment that fails to start
+  reports (PREETS-OPS-010), anything beyond the settings invalid system configuration names and that it gives no value:
+  the [startup result](result.md) says what a start that fails later names.
