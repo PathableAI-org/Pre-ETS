@@ -145,12 +145,14 @@ SPEC-CONFIG-004 applies:
 - A session store password is never sent over a connection that is not protected in transit (PREETS-SECURITY-004),
   which needs the service verified as the one the address names before the password is sent. A `rediss://` connection is
   verified as the host its address names, and no setting turns that verification off. So a set password with a
-  `redis://` address makes the password invalid, unless the address's host is [the same
-  machine](system_configuration.md#how-settings-are-written). The password is the invalid setting, and it depends on
+  `redis://` address makes the password invalid, unless the address's host is [a loopback
+  host](system_configuration.md#how-settings-are-written). The password is the invalid setting, and it depends on
   the address, so it is judged once the address gives a value, and the address never becomes invalid because of it
-  (SPEC-CONFIG-014). This is stricter than the requirement, which also allows protection by the hosting platform and accepts refusing the
-  connection instead of the start, and allows a same-machine connection to a host that is not loopback, such as another
-  container on the same host. The application cannot detect either, so such a deployment uses `rediss://`.
+  (SPEC-CONFIG-014). This is stricter than the requirement in three ways. The requirement accepts refusing the connection instead of the
+  start; system configuration is fixed for the deployment's lifetime, so a password the address cannot carry could never
+  be sent, and refusing the start names it in the process output. The requirement also allows protection by the hosting
+  platform, and a same-machine connection to a host that is not loopback, such as another container on the same host;
+  the application cannot detect either, so such a deployment uses `rediss://`.
 - A session store address never carries a user name or password: one that does is invalid, as tenant resolution refuses
   a request host that carries credentials. The session store password is its own setting, so a credential sits only in a
   credential setting and the address is never one. Operators would notice this choice, since they write the address. It
@@ -176,7 +178,7 @@ otherwise valid.
 | `redis://[2001:db8::10]:6379`            | none                   | Yes    | An IPv6 address, in brackets before a port       |
 | `redis://[2001:db8::10]`                 | none                   | Yes    | An IPv6 address is in brackets with no port too  |
 | `redis://2001:db8::10`                   | none                   | No     | An IPv6 address with no brackets                 |
-| `redis://localhost`                      | set                    | Yes    | A password is allowed to the same machine        |
+| `redis://localhost`                      | set                    | Yes    | A password is allowed to a loopback host         |
 | `redis://store.example.test`             | set                    | No     | The password is not protected in transit         |
 | `redis://not a host`                     | set                    | No     | The address is named; the password waits for it  |
 | `store.example.test:6379`                | none                   | No     | A scheme is required                             |

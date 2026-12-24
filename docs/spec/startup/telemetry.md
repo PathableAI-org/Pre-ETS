@@ -16,12 +16,12 @@ stage of the [startup pipeline](pipeline.md). Telemetry also contributes the col
 `stageUses` and checks the settings it names against every contribution's rules; which stage they reach is
 [reviewed](#limits).
 
-| Stage           | Settings                                                                                |
-| --------------- | --------------------------------------------------------------------------------------- |
-| Start telemetry | Telemetry switch; with telemetry on, collector endpoint, and collector headers when set |
+| Stage           | Settings                                                                                                       |
+| --------------- | -------------------------------------------------------------------------------------------------------------- |
+| Start telemetry | Telemetry switch; with telemetry on, collector endpoint, and collector headers once the endpoint gives a value |
 
 - Start telemetry reads the telemetry switch in every system configuration. With telemetry on it requires the collector
-  endpoint, because there is nowhere to send telemetry without one, and uses the collector headers when they are set.
+  endpoint, because there is nowhere to send telemetry without one, and uses the collector headers once the endpoint gives a value.
   With telemetry off it uses neither.
 
 ## The settings in the model
@@ -237,12 +237,14 @@ fifth. SPEC-CONFIG-004 applies them:
 - Collector headers are never sent over a connection that is not protected in transit (PREETS-SECURITY-004), which
   needs the service verified as the one the endpoint names before the headers are sent. An `https://` connection is
   verified as the host its endpoint names, and no setting turns that verification off. So set collector headers with an
-  `http://` endpoint are invalid, unless the endpoint's host is [the same
-  machine](system_configuration.md#how-settings-are-written). The headers are the invalid setting, and they depend on the endpoint, so
+  `http://` endpoint are invalid, unless the endpoint's host is [a loopback
+  host](system_configuration.md#how-settings-are-written). The headers are the invalid setting, and they depend on the endpoint, so
   they are judged once the endpoint gives a value, and the endpoint never becomes invalid
-  because of them (SPEC-CONFIG-014). This is stricter than the requirement, which also allows protection by the hosting platform and accepts refusing the
-  connection instead of the start, and allows a same-machine connection to a host that is not loopback, such as another
-  container on the same host. The application cannot detect either, so such a deployment uses `https://`. An IPv6
+  because of them (SPEC-CONFIG-014). This is stricter than the requirement in three ways. The requirement accepts refusing the connection instead of the
+  start; system configuration is fixed for the deployment's lifetime, so headers the endpoint cannot carry could never
+  be sent, and refusing the start names them in the process output. The requirement also allows protection by the
+  hosting platform, and a same-machine connection to a host that is not loopback, such as another container on the same
+  host; the application cannot detect either, so such a deployment uses `https://`. An IPv6
   host is written in brackets, as in any URL.
 - A collector endpoint never carries a user name or password: one that does is invalid, as a session store address that
   does is (SPEC-CONFIG-009). The collector headers are telemetry's credential setting, so a credential sits only there
@@ -278,7 +280,7 @@ configuration that is otherwise valid, with the telemetry switch and the collect
 | `ftp://collector.example.test`               | No     | The scheme is `http` or `https`                   |
 | `https://collector.example.test?x=1`         | No     | No query string                                   |
 | `https://collector.example.test#top`         | No     | No fragment                                       |
-| `http://localhost:4318`                      | Yes    | Unencrypted to the same machine, with no headers  |
+| `http://localhost:4318`                      | Yes    | Unencrypted to a loopback host, with no headers   |
 | `http://[::1]:4318`                          | Yes    | An IPv6 host in brackets                          |
 | ` https://collector.example.test`            | No     | Surrounding whitespace is invalid                 |
 | `not a url`                                  | No     | Not a URL                                         |
@@ -303,7 +305,7 @@ set.
 | Collector endpoint               | Valid? | Why                                      |
 | -------------------------------- | ------ | ---------------------------------------- |
 | `http://collector.example.test`  | No     | The headers are not protected in transit |
-| `http://localhost:4318`          | Yes    | The same machine                         |
+| `http://localhost:4318`          | Yes    | A loopback host                          |
 | `https://collector.example.test` | Yes    | Headers over a protected connection      |
 
 SPEC-TELEMETRY-005, SPEC-TELEMETRY-007 and SPEC-TELEMETRY-008: each example takes a configuration that is otherwise

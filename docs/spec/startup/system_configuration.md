@@ -143,8 +143,8 @@ SPEC-CONFIG-004, and the parts of SPEC-CONFIG-001, 003 and 006 that read which s
 - A duration is a positive whole number, one space, then `second`, `seconds`, `minute` or `minutes`, such as
   `30 minutes`. Any of the four units goes with any number, so `1 minutes` and `2 minute` are valid. A unit is read in
   lower case only.
-- A host is **the same machine** when it is `localhost`, an IPv4 address from `127.0.0.0` to `127.255.255.255`, or
-  `[::1]`. The application cannot tell where any other host runs. SPEC-CONFIG-014 reads this rule in the
+- A host is **a loopback host** when it is `localhost`, an IPv4 address from `127.0.0.0` to `127.255.255.255`, or the
+  IPv6 address `::1` in brackets, however it is written, such as `[::1]` or `[0:0:0:0:0:0:0:1]`. The application cannot tell where any other host runs. SPEC-CONFIG-014 reads this rule in the
   [session store](session_store.md#value-rules) and [telemetry](telemetry.md#value-rules) value rules.
 
 ### Named examples
@@ -353,8 +353,9 @@ run dependentWaits {
 - **Process output only here:** what invalid system configuration names is held to the rules for application log
   output (PREETS-SECURITY-003 AC2). A start that fails on its system configuration exports no telemetry, because Start
   telemetry needs valid system configuration.
-- **Not covered:** that a connection an address allows is never retried over one it does not
-  (PREETS-SECURITY-004 AC4); secrets a setting would hold, and where a secret lives; switches for local development that no
+- **Not covered:** that a deployment that cannot reach the session store or the collector over a connection protected
+  in transit or a same-machine connection never sends its credential over any other connection (PREETS-SECURITY-004
+  AC4); secrets a setting would hold, and where a secret lives; switches for local development that no
   contribution declares; where the environment's variables come from; and, of what a deployment that fails to start
   reports (PREETS-OPS-010), anything beyond the settings invalid system configuration names and that it gives no value:
   the [startup result](result.md) says what a start that fails later names.
