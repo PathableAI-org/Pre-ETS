@@ -1,13 +1,15 @@
 /** Telemetry: the server's export, the collector's health check and the settings browser tracing needs. */
 import * as NodeSdk from "@effect/opentelemetry/NodeSdk"
-import { Context, Duration, Effect, Fiber, Layer, Schema, Scope } from "effect"
+import { Context, Duration, Effect, Fiber, Layer, Scope } from "effect"
 
 import type { OtelEnabled, OtelSettings } from "./config.js"
 
 import { type HealthCheck, HealthCheckAttemptFailed, type HealthChecked, healthCheckTimeLimit } from "./health-check.js"
 import { BrowserTracing } from "./observability.js"
-import { resetGlobals, startNodeSdk } from "./telemetry/sdk.js"
+import { resetGlobals, startNodeSdk, TelemetryFailedToStart } from "./telemetry/sdk.js"
 import { startSpanCheck } from "./telemetry/start-span.js"
+
+export { TelemetryFailedToStart }
 
 export const collectorServiceName = "collector"
 
@@ -16,11 +18,6 @@ export const collectorServiceName = "collector"
  * the telemetry layer's `shutdownTimeout`, so releasing the runtime sends what telemetry holds within it.
  */
 export const failedStartSendLimit = Duration.seconds(3)
-
-/** A part of telemetry other than its collector could not start. It names the part and nothing the part was given. */
-export class TelemetryFailedToStart extends Schema.TaggedError<TelemetryFailedToStart>()("TelemetryFailedToStart", {
-  part: Schema.Literals(["Tracing", "Logging", "Metrics", "Instrumentation"])
-}) {}
 
 /**
  * That the OpenTelemetry setup has happened. The SDK's objects are global, so no effect needs a value from it; requiring
@@ -51,11 +48,9 @@ const startTelemetry = Effect.fnUntraced(function*(settings: OtelEnabled) {
         Effect.timeoutOption(failedStartSendLimit)
       )
     }))
-  const { configuration, exporter, spanProcessor } = yield* startNodeSdk(
-    settings,
-    (part) => new TelemetryFailedToStart({ part }),
-    instrumentations
-  ).pipe(Scope.provide(scope))
+  const { configuration, exporter, spanProcessor } = yield* startNodeSdk(settings, instrumentations).pipe(
+    Scope.provide(scope)
+  )
   const services = yield* Layer.buildWithScope(
     NodeSdk.layer(() => ({ ...configuration, shutdownTimeout: failedStartSendLimit })),
     scope

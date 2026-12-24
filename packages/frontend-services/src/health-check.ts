@@ -20,12 +20,15 @@ export class HealthCheckAttemptFailed extends Schema.TaggedError<HealthCheckAtte
   { reason: FailureReason }
 ) {}
 
-/** One attempt of a service's harmless request. The runner owns the time limit. */
+/**
+ * One attempt of a service's harmless request. `healthCheckTimeLimit` belongs to whoever makes the attempt: the runner,
+ * or the Start telemetry step, which applies it itself.
+ */
 export type HealthCheck<R = never> = Effect.Effect<void, HealthCheckAttemptFailed, R>
 
 /**
  * Who retries. `"runner"`: the runner retries the attempt within the time limit. `"service"`: the attempt retries on
- * its own, as the collector's exporter does, and the runner makes it once, within the time limit.
+ * its own, as the collector's exporter does, and whoever makes the attempt makes it once, within the time limit.
  */
 export type Retries = "runner" | "service"
 

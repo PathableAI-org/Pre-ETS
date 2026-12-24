@@ -41,6 +41,21 @@ const heldSpan = Effect.sync(() => {
   trace.getTracer("test").startSpan("held").end()
 })
 
+/** Sets one environment variable until the test's scope closes, then restores what it held. */
+const setEnv = (name: string, value: string) =>
+  Effect.acquireRelease(
+    Effect.sync(() => {
+      const previous = process.env[name]
+      process.env[name] = value
+      return previous
+    }),
+    (previous) =>
+      Effect.sync(() => {
+        if (previous === undefined) Reflect.deleteProperty(process.env, name)
+        else process.env[name] = previous
+      })
+  )
+
 /** Builds the layer, runs `use` inside it, and answers how long the release took. */
 const releaseMillis = <E>(endpoint: URL, use: Effect.Effect<void, E, Telemetry>) =>
   Effect.gen(function*() {
@@ -141,7 +156,13 @@ describe("The Start telemetry step", () => {
   it.live("V-006 sends nothing and gives no browser tracing settings with telemetry off", () =>
     Effect.gen(function*() {
       const server = yield* fakeCollector()
-      const browserTracing = yield* BrowserTracing.pipe(Effect.provide(telemetryReady({ disabled: true })))
+      // Disabled settings hold no endpoint, so the collector is configured where an SDK reads it for itself.
+      yield* setEnv("OTEL_EXPORTER_OTLP_ENDPOINT", server.url.toString())
+      // Release, which sends what telemetry holds, is over before the connections are read.
+      const browserTracing = yield* heldSpan.pipe(
+        Effect.andThen(BrowserTracing),
+        Effect.provide(telemetryReady({ disabled: true }))
+      )
       expect(browserTracing.settings).toBeUndefined()
       expect(server.connections()).toBe(0)
     }))

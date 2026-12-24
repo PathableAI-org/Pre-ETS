@@ -16,7 +16,7 @@ import { BatchLogRecordProcessor, SimpleLogRecordProcessor } from "@opentelemetr
 import { PeriodicExportingMetricReader } from "@opentelemetry/sdk-metrics"
 import * as otelSdk from "@opentelemetry/sdk-node"
 import { BatchSpanProcessor, SimpleSpanProcessor, type SpanExporter } from "@opentelemetry/sdk-trace"
-import { Effect } from "effect"
+import { Effect, Schema } from "effect"
 
 import type { OtelEnabled } from "../config.js"
 
@@ -27,11 +27,14 @@ import { ResultRecordingExporter } from "./start-span.js"
 /** How long the start span's export may take, under the health check time limit, so it ends with its own reason. */
 const traceExportTimeoutMillis = 8000
 
-export type Part = "Instrumentation" | "Logging" | "Metrics" | "Tracing"
+/** A part of telemetry other than its collector could not start. It names the part and nothing the part was given. */
+export class TelemetryFailedToStart extends Schema.TaggedError<TelemetryFailedToStart>()("TelemetryFailedToStart", {
+  part: Schema.Literals(["Tracing", "Logging", "Metrics", "Instrumentation"])
+}) {}
 
 /** Runs one part's constructors. The cause is dropped: it may hold what the part was given. */
-const startPart = <A, E>(part: Part, failure: (part: Part) => E, construct: () => A): Effect.Effect<A, E> =>
-  Effect.try({ catch: () => failure(part), try: construct })
+const startPart = <A>(part: TelemetryFailedToStart["part"], construct: () => A) =>
+  Effect.try({ catch: () => new TelemetryFailedToStart({ part }), try: construct })
 
 const exporterOptions = (settings: OtelEnabled, signal: "logs" | "metrics" | "traces") => ({
   headers: { ...settings.headers },
@@ -96,24 +99,20 @@ export const resetGlobals = (): void => {
  * Builds every part and starts the global Node SDK into the current scope, which shuts it down. Instrumentations are
  * enabled by their constructors, so each is recorded in `enabled` for the caller to disable.
  */
-export const startNodeSdk = Effect.fnUntraced(function*<E>(
-  settings: OtelEnabled,
-  failure: (part: Part) => E,
-  enabled: { disable(): void }[]
-) {
-  const { exporter, spanProcessor } = yield* startPart("Tracing", failure, () => makeSpanProcessor(settings))
-  const logRecordProcessor = yield* startPart("Logging", failure, () => makeLogRecordProcessor(settings))
-  const readers = yield* startPart("Metrics", failure, () => makeMetricReaders(settings))
+export const startNodeSdk = Effect.fnUntraced(function*(settings: OtelEnabled, enabled: { disable(): void }[]) {
+  const { exporter, spanProcessor } = yield* startPart("Tracing", () => makeSpanProcessor(settings))
+  const logRecordProcessor = yield* startPart("Logging", () => makeLogRecordProcessor(settings))
+  const readers = yield* startPart("Metrics", () => makeMetricReaders(settings))
   const instrumentations = yield* Effect.forEach(
     instrumentationConstructors,
     (construct) =>
-      startPart("Instrumentation", failure, () => {
+      startPart("Instrumentation", () => {
         const instrumentation = construct()
         enabled.push(instrumentation)
         return instrumentation
       })
   )
-  const sdk = yield* startPart("Tracing", failure, () =>
+  const sdk = yield* startPart("Tracing", () =>
     new otelSdk.NodeSDK({
       instrumentations,
       logRecordProcessors: [logRecordProcessor],
@@ -123,7 +122,7 @@ export const startNodeSdk = Effect.fnUntraced(function*<E>(
       spanProcessors: [spanProcessor]
     }))
   yield* Effect.addFinalizer(() => Effect.ignoreCause(Effect.promise(() => sdk.shutdown())))
-  yield* startPart("Tracing", failure, () => {
+  yield* startPart("Tracing", () => {
     sdk.start()
   })
   return {

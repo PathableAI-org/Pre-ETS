@@ -8,7 +8,7 @@ import type { BrowserTracingSettings, OtelSettings } from "./config.js"
 import { makeNodeSdkConfiguration } from "./observability/sdk.js"
 
 /** Removes request query strings from spans; the startup telemetry setup (#962) uses it through this entry. */
-export { QueryFreeSpanProcessor } from "./observability/sdk/query-free-spans.js"
+export { QueryFreeSpanProcessor } from "./observability/sdk.js"
 
 export class ObservabilityInitializationError extends Schema.TaggedError<ObservabilityInitializationError>()(
   "ObservabilityInitializationError",
