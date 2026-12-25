@@ -114,6 +114,16 @@ describe("The health check runner", () => {
       })
   )
 
+  it.effect("V-003 retries an attempt that got no answer in time", () =>
+    Effect.gen(function*() {
+      let attempts = 0
+      const check = redisCheck(Effect.suspend(() => {
+        attempts += 1
+        return attempts === 1 ? failing("NoAnswerInTime") : Effect.void
+      }))
+      yield* pastTheLimit(checkHealth(check))
+    }))
+
   it.effect("V-003 gives no answer in time to an attempt that never ends", () =>
     Effect.gen(function*() {
       expect(yield* failureFor(redisCheck(Effect.never))).toStrictEqual(failureOf("NoAnswerInTime"))
@@ -154,6 +164,26 @@ describe("The health check runner", () => {
       })
   )
 
+  it.effect("V-003 gives the listed checks their 10 seconds at the same time", () =>
+    Effect.gen(function*() {
+      const services = Layer.mergeAll(
+        Layer.succeed(FirstService, redisCheck(Effect.never)),
+        Layer.succeed(SecondService, collectorCheck(Effect.never))
+      )
+      const fiber = yield* Effect.forkChild(
+        Effect.flip(checkServices([FirstService, SecondService])).pipe(Effect.provide(services))
+      )
+      yield* TestClock.adjust("10 seconds")
+      expect(fiber.pollUnsafe()).toStrictEqual(Exit.succeed(
+        new ServicesDidNotAnswer({
+          services: [
+            { reason: "NoAnswerInTime", service: "redis" },
+            { reason: "NoAnswerInTime", service: "collector" }
+          ]
+        })
+      ))
+    }))
+
   it.effect("V-003 names only the service that failed", () =>
     Effect.gen(function*() {
       const services = Layer.mergeAll(
@@ -187,6 +217,7 @@ describe("The health check runner", () => {
         return attempts === 1 ? failing("RequestNotAccepted") : Effect.never
       }))
       expect(yield* failureFor(check)).toStrictEqual(failureOf("RequestNotAccepted"))
+      expect(attempts).toBe(2)
     }))
 
   it.effect("V-004 fails a check that owns its retries at once, without waiting for the time limit", () =>
