@@ -7,6 +7,10 @@ import { effectiveExportTiming, type ExportTiming, serviceInstanceId } from "../
 import { hostFromUrl, isLoopbackHost } from "./host.js"
 import { collect, type Judged, type Problem } from "./invalid-configuration.js"
 
+/**
+ * What valid configuration gives for telemetry: off, or on with where and how the server sends it. `browserTracing` is
+ * `undefined` when browser tracing is off.
+ */
 export type TelemetrySettings =
   | { readonly disabled: true }
   | {

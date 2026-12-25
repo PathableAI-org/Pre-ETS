@@ -8,6 +8,7 @@ import { type RedisURL, RedisURLFromString } from "./session-store/redis-url.js"
 
 export { type RedisURL, RedisURLFromString, RedisURLFromURL } from "./session-store/redis-url.js"
 
+/** What valid configuration gives for the session store. A `password` of `undefined` was not set. */
 export interface SessionStoreSettings {
   readonly address: RedisURL
   readonly password: Redacted.Redacted | undefined

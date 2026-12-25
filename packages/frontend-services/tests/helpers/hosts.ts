@@ -150,8 +150,35 @@ export const writtenHost = (host: Host): fc.Arbitrary<string> => {
 
 const writtenPort = (value: number | undefined): string => value === undefined ? "" : `:${value.toString()}`
 
-/** A spelling of a session store address. @internal */
-export const writtenAddress = (address: RedisURL): fc.Arbitrary<string> =>
+/**
+ * A spelling of a session store address with no part that reads as absent and no leading zero in its port, so a test
+ * can add one part to it.
+ *
+ * @internal
+ */
+export const plainlyWrittenAddress = (address: RedisURL): fc.Arbitrary<string> =>
   fc.tuple(mixedCase(address.tls ? "rediss" : "redis"), writtenHost(address.host)).map(
     ([scheme, host]) => `${scheme}://${host}${writtenPort(address.port)}`
+  )
+
+// An unwritten port can still have its colon, and a written one leading zeros.
+const anyWrittenPort = (value: number | undefined): fc.Arbitrary<string> =>
+  value === undefined
+    ? fc.constantFrom("", ":")
+    : fc.nat({ max: 3 }).map((zeros) => `:${"0".repeat(zeros)}${value.toString()}`)
+
+/**
+ * Any spelling of a session store address: a plain one, or one that also has an empty user name or password, an empty
+ * port, leading zeros in the port, or an empty query or fragment.
+ *
+ * @internal
+ */
+export const writtenAddress = (address: RedisURL): fc.Arbitrary<string> =>
+  fc.tuple(
+    plainlyWrittenAddress({ ...address, port: undefined }),
+    fc.constantFrom("", "@", ":@"),
+    anyWrittenPort(address.port),
+    fc.constantFrom("", "?", "#", "?#")
+  ).map(([bare, userinfo, writtenWithColon, end]) =>
+    `${bare.replace("://", `://${userinfo}`)}${writtenWithColon}${end}`
   )

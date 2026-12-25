@@ -26,7 +26,8 @@ const nextHost = {
 
 const configAndRuntime = ["src/config.ts", "src/config/**", "src/runtime.ts"]
 const nextAdapters = ["src/next.ts", "src/next/**"]
-// Until src/config.ts is replaced, the startup pipeline reads configuration too.
+// The startup proof of concept, whose configuration modules read `Config`, is exempt until it replaces
+// src/config.ts.
 const startupPipeline = ["src/startup.ts", "src/startup/**"]
 
 export default defineConfig({

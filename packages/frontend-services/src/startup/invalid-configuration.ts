@@ -12,6 +12,7 @@ export class InvalidConfiguration extends Schema.TaggedError<InvalidConfiguratio
   }))
 }) {}
 
+/** One setting that is wrong: its name, and whether it is missing or its value is invalid. */
 export type Problem = InvalidConfiguration["settings"][number]
 
 /** A setting's value, or everything wrong with it. A problem names the setting and never holds what was written. */

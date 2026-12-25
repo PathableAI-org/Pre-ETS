@@ -247,7 +247,7 @@ fifth. SPEC-CONFIG-004 applies them:
   host; the application cannot detect either, so such a deployment uses `https://`. An IPv6
   host is written in brackets, as in any URL.
 - A collector endpoint never carries a user name or password: one that does is invalid, as a session store address that
-  does is (SPEC-CONFIG-009). An empty user name or password is none. The collector headers are telemetry's credential
+  does is (SPEC-CONFIG-009). The collector headers are telemetry's credential
   setting, so a credential sits only there and the endpoint is never one. Operators would notice this choice, since they
   write the endpoint. It is kept free to change, not promised, because PREETS-OPS-010 AC4 already promises what
   operators rely on, no credential in what a failed start reports. Keeping credentials out of the endpoint does not make

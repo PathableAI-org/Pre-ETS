@@ -82,6 +82,10 @@ describe("The telemetry settings", () => {
     for (
       const url of [
         "",
+        "collector.example.test:4318",
+        "/v1/traces",
+        "https://",
+        "not a url",
         "https://user:secret@collector.example.test",
         "https://user@collector.example.test",
         "ftp://collector.example.test",

@@ -154,7 +154,7 @@ SPEC-CONFIG-004 applies:
   platform, and a same-machine connection to a host that is not loopback, such as another container on the same host;
   the application cannot detect either, so such a deployment uses `rediss://`.
 - A session store address never carries a user name or password: one that does is invalid, as tenant resolution refuses
-  a request host that carries credentials. An empty user name or password, as in `redis://@host`, is none. The session
+  a request host that carries credentials. The session
   store password is its own setting, so a credential sits only in a credential setting and the address is never one.
   Operators would notice this choice, since they write the address. It is kept free to change, not promised, because
   PREETS-OPS-010 AC4 already promises what operators rely on, no credential in what a failed start reports. Keeping

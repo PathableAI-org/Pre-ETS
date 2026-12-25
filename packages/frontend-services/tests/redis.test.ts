@@ -1,5 +1,5 @@
 import { describe, expect, expectTypeOf, it } from "@effect/vitest"
-import { Cause, Effect, Exit, Fiber, Logger, Redacted, Result, Scope } from "effect"
+import { Cause, Effect, Exit, Fiber, Logger, Redacted, Result, Schema, Scope } from "effect"
 import * as NetAddress from "effect/net/NetAddress"
 import { randomUUID } from "node:crypto"
 import { getCACertificates, setDefaultCACertificates } from "node:tls"
@@ -7,6 +7,7 @@ import { inspect } from "node:util"
 
 import type { HealthChecked } from "../src/health-check.ts"
 import { type RedisHost, RedisService, type RedisSettings } from "../src/redis.ts"
+import { RedisURLFromString } from "../src/startup.ts"
 import {
   fakeRedis,
   type FakeRedisOptions,
@@ -19,14 +20,12 @@ import {
 const attempt = (settings: RedisSettings) =>
   RedisService.use((service) => service.check).pipe(Effect.provide(RedisService.layer(settings)))
 
-/** An IP address written without brackets, or a name. */
-const hostOf = (text: string): RedisHost =>
-  Result.match(NetAddress.ipFromString(text), {
-    onFailure: () => ({ _tag: "Name", name: text }),
-    onSuccess: (address) => ({ _tag: "IpAddress", address })
-  })
+const hosts = {
+  "127.0.0.1": { _tag: "IpAddress", address: Result.getOrThrow(NetAddress.ipv4FromOctets([127, 0, 0, 1])) },
+  localhost: { _tag: "Name", name: "localhost" }
+} satisfies Record<string, RedisHost>
 
-const plainAt = (port: number) => ({ host: hostOf("127.0.0.1"), port, tls: false })
+const plainAt = (port: number) => ({ host: hosts["127.0.0.1"], port, tls: false })
 
 const attemptAgainst = Effect.fnUntraced(function*(options: FakeRedisOptions, password?: string) {
   const server = yield* fakeRedis(options)
@@ -89,17 +88,19 @@ describe("The Redis health check", () => {
     }))
 })
 
-const localRedis = new URL(process.env.REDIS_URL ?? "redis://127.0.0.1:6379")
-const localRedisAddress = {
-  host: hostOf(localRedis.hostname.replace(/^\[(.*)\]$/, "$1")),
-  port: localRedis.port === "" ? undefined : Number(localRedis.port),
-  tls: localRedis.protocol === "rediss:"
-}
+const localRedisAddress = Schema.decodeUnknownSync(RedisURLFromString)(
+  process.env.REDIS_URL ?? "redis://127.0.0.1:6379"
+)
 
 const password = "pw-7f3a-distinctive"
 
-const at = (port: number, scheme = "redis", host = "127.0.0.1", secret?: string): RedisSettings => ({
-  address: { host: hostOf(host), port, tls: scheme === "rediss" },
+const at = (
+  port: number,
+  scheme = "redis",
+  host: keyof typeof hosts = "127.0.0.1",
+  secret?: string
+): RedisSettings => ({
+  address: { host: hosts[host], port, tls: scheme === "rediss" },
   password: secret === undefined ? undefined : Redacted.make(secret)
 })
 
