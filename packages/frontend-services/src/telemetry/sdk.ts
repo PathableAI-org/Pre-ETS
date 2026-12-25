@@ -1,21 +1,36 @@
 /**
- * The OTLP pipeline and the global Node SDK, copied from observability/sdk.ts and split by part, so that a
- * constructor's failure names its part (#962). The original is deleted when startup moves to this module.
+ * The OTLP pipeline and the global Node SDK, taken from observability/sdk.ts and split by part, so that a
+ * constructor's failure names its part (#962). Unlike the original, the exporters take no OTLP settings from the process
+ * environment. The original is deleted when startup moves to this module.
  */
 import type * as NodeSdk from "@effect/opentelemetry/NodeSdk"
+import type { IExporterMetricsHelper, ISerializer } from "@opentelemetry/otlp-transformer"
+import type { ReadableLogRecord } from "@opentelemetry/sdk-logs"
+import type { ResourceMetrics } from "@opentelemetry/sdk-metrics"
 
 import { context, logs, metrics, propagation, trace } from "@opentelemetry/api"
-import { OTLPLogExporter } from "@opentelemetry/exporter-logs-otlp-proto"
-import { OTLPMetricExporter } from "@opentelemetry/exporter-metrics-otlp-proto"
-import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-proto"
 import { HttpInstrumentation } from "@opentelemetry/instrumentation-http"
 import { RedisInstrumentation } from "@opentelemetry/instrumentation-redis"
 import { RuntimeNodeInstrumentation } from "@opentelemetry/instrumentation-runtime-node"
+import {
+  getSharedConfigurationDefaults,
+  OTLPExporterBase,
+  type OtlpSharedConfiguration
+} from "@opentelemetry/otlp-exporter-base"
+import { createOtlpHttpExportDelegate, httpAgentFactoryFromOptions } from "@opentelemetry/otlp-exporter-base/node-http"
+import {
+  LogsExporterMetricsHelper,
+  MetricsExporterMetricsHelper,
+  ProtobufLogsSerializer,
+  ProtobufMetricsSerializer,
+  ProtobufTraceSerializer,
+  TraceExporterMetricsHelper
+} from "@opentelemetry/otlp-transformer"
 import { resourceAttributesEnvDetector, serviceNameEnvDetector } from "@opentelemetry/resources"
 import { BatchLogRecordProcessor, SimpleLogRecordProcessor } from "@opentelemetry/sdk-logs"
 import { PeriodicExportingMetricReader } from "@opentelemetry/sdk-metrics"
 import * as otelSdk from "@opentelemetry/sdk-node"
-import { BatchSpanProcessor, SimpleSpanProcessor, type SpanExporter } from "@opentelemetry/sdk-trace"
+import { BatchSpanProcessor, type ReadableSpan, SimpleSpanProcessor, type SpanExporter } from "@opentelemetry/sdk-trace"
 import { Effect, Schema } from "effect"
 
 import type { OtelEnabled } from "../config.js"
@@ -36,11 +51,6 @@ export class TelemetryFailedToStart extends Schema.TaggedError<TelemetryFailedTo
 const startPart = <A>(part: TelemetryFailedToStart["part"], construct: () => A) =>
   Effect.try({ catch: () => new TelemetryFailedToStart({ part }), try: construct })
 
-const exporterOptions = (settings: OtelEnabled, signal: "logs" | "metrics" | "traces") => ({
-  headers: { ...settings.headers },
-  url: `${settings.endpoint.toString()}v1/${signal}`
-})
-
 /**
  * `immediate` exports each span and log record on its own; its in-flight limit is lifted because the simple processors
  * do not retry. See observability/sdk.ts.
@@ -48,13 +58,49 @@ const exporterOptions = (settings: OtelEnabled, signal: "logs" | "metrics" | "tr
 const concurrency = (settings: OtelEnabled) =>
   settings.exportTiming === "batch" ? {} : { concurrencyLimit: Number.POSITIVE_INFINITY }
 
+/** What differs between the three signals. `componentType` names the exporter in its own metrics, which are off. */
+interface Signal<Internal, Response> {
+  readonly componentType: string
+  readonly metricsHelper: IExporterMetricsHelper<Internal>
+  readonly path: "logs" | "metrics" | "traces"
+  readonly serializer: ISerializer<Internal, Response>
+}
+
+/**
+ * An OTLP/HTTP protobuf exporter configured from `settings` and `overrides` alone. The `OTLP*Exporter` classes are not
+ * used because they also read headers and other OTLP settings from the process environment, under what they are given.
+ */
+const makeExporter = <Internal, Response>(
+  settings: OtelEnabled,
+  signal: Signal<Internal, Response>,
+  overrides: Partial<OtlpSharedConfiguration> = {}
+) =>
+  new OTLPExporterBase<Internal>(createOtlpHttpExportDelegate(
+    {
+      ...getSharedConfigurationDefaults(),
+      ...overrides,
+      agentFactory: httpAgentFactoryFromOptions({ keepAlive: true }),
+      headers: () => Promise.resolve({ ...settings.headers, "Content-Type": "application/x-protobuf" }),
+      url: new URL(`${settings.endpoint.toString()}v1/${signal.path}`).href
+    },
+    signal.serializer,
+    signal.componentType,
+    signal.metricsHelper,
+    undefined
+  ))
+
 const makeSpanProcessor = (settings: OtelEnabled) => {
   const exporter = new ResultRecordingExporter(
-    new OTLPTraceExporter({
-      ...exporterOptions(settings, "traces"),
-      ...concurrency(settings),
-      timeoutMillis: traceExportTimeoutMillis
-    })
+    makeExporter<ReadableSpan[], unknown>(
+      settings,
+      {
+        componentType: "otlp_http_span_exporter",
+        metricsHelper: TraceExporterMetricsHelper,
+        path: "traces",
+        serializer: ProtobufTraceSerializer
+      },
+      { ...concurrency(settings), timeoutMillis: traceExportTimeoutMillis }
+    )
   )
   const processor = (delegate: SpanExporter) =>
     settings.exportTiming === "batch"
@@ -64,7 +110,16 @@ const makeSpanProcessor = (settings: OtelEnabled) => {
 }
 
 const makeLogRecordProcessor = (settings: OtelEnabled) => {
-  const exporter = new OTLPLogExporter({ ...exporterOptions(settings, "logs"), ...concurrency(settings) })
+  const exporter = makeExporter<ReadableLogRecord[], unknown>(
+    settings,
+    {
+      componentType: "otlp_http_log_exporter",
+      metricsHelper: LogsExporterMetricsHelper,
+      path: "logs",
+      serializer: ProtobufLogsSerializer
+    },
+    concurrency(settings)
+  )
   return settings.exportTiming === "batch"
     ? new BatchLogRecordProcessor({ exporter })
     : new SimpleLogRecordProcessor({ exporter })
@@ -72,8 +127,17 @@ const makeLogRecordProcessor = (settings: OtelEnabled) => {
 
 /** A metric reader binds to one producer, so the Node SDK and the Effect bridge each get their own. */
 const makeMetricReaders = (settings: OtelEnabled) => {
+  // The exporter selects no temporality or aggregation, so the reader applies its defaults: cumulative, and each
+  // instrument's default aggregation.
   const reader = () =>
-    new PeriodicExportingMetricReader({ exporter: new OTLPMetricExporter(exporterOptions(settings, "metrics")) })
+    new PeriodicExportingMetricReader({
+      exporter: makeExporter<ResourceMetrics, unknown>(settings, {
+        componentType: "otlp_http_metric_exporter",
+        metricsHelper: MetricsExporterMetricsHelper,
+        path: "metrics",
+        serializer: ProtobufMetricsSerializer
+      })
+    })
   return { bridge: reader(), global: reader() }
 }
 

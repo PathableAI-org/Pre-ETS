@@ -1,6 +1,7 @@
 /** What building and releasing the telemetry layer does to the process and to the collector. */
 import { describe, expect, it } from "@effect/vitest"
-import { Effect, Layer } from "effect"
+import { Effect, Layer, Metric } from "effect"
+import { vi } from "vitest"
 
 import type { OtelEnabled } from "../../src/config.ts"
 import { Telemetry, telemetryLayer } from "../../src/telemetry.ts"
@@ -68,6 +69,48 @@ describe("Building the telemetry layer", () => {
       yield* Effect.log("synthetic log line").pipe(Effect.provide(telemetryLayer(settings(server.url))))
       expect(server.requests.map(({ path }) => path)).toContain("/v1/logs")
     }))
+})
+
+/** Header variables the OTLP exporters would read, each with a header of its own. */
+const environmentHeaders = {
+  OTEL_EXPORTER_OTLP_HEADERS: "x-environment-all",
+  OTEL_EXPORTER_OTLP_LOGS_HEADERS: "x-environment-logs",
+  OTEL_EXPORTER_OTLP_METRICS_HEADERS: "x-environment-metrics",
+  OTEL_EXPORTER_OTLP_TRACES_HEADERS: "x-environment-traces"
+}
+
+/** Sets each of `environmentHeaders` until the scope closes. */
+const setEnvironmentHeaders = Effect.forEach(
+  Object.entries(environmentHeaders),
+  ([variable, header]) =>
+    Effect.acquireRelease(
+      Effect.sync(() => {
+        const previous = process.env[variable]
+        vi.stubEnv(variable, `${header}=synthetic-environment-value`)
+        return previous
+      }),
+      (previous) => Effect.sync(() => vi.stubEnv(variable, previous))
+    )
+)
+
+describe("The collector headers", () => {
+  it.live("come from the settings and never from the process environment", () =>
+    Effect.gen(function*() {
+      yield* setEnvironmentHeaders
+      const server = yield* fakeCollector()
+      yield* Effect.log("synthetic log line").pipe(
+        Effect.andThen(Metric.update(Metric.counter("synthetic_count"), 1)),
+        Effect.withSpan("synthetic span"),
+        Effect.provide(telemetryLayer(settings(server.url)))
+      )
+      expect(new Set(server.requests.map(({ path }) => path))).toStrictEqual(
+        new Set(["/v1/logs", "/v1/metrics", "/v1/traces"])
+      )
+      for (const { headers } of server.requests) {
+        expect(headers["x-api-key"]).toBe("synthetic-key")
+        for (const header of Object.values(environmentHeaders)) expect(headers).not.toHaveProperty(header)
+      }
+    }), 10_000)
 })
 
 describe("Releasing the telemetry layer", () => {
