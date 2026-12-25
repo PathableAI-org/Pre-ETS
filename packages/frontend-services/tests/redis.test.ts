@@ -1,5 +1,5 @@
 import { describe, expect, expectTypeOf, it } from "@effect/vitest"
-import { Cause, Effect, Exit, Fiber, Logger, Redacted } from "effect"
+import { Cause, Effect, Exit, Fiber, Logger, Redacted, Scope } from "effect"
 import { randomUUID } from "node:crypto"
 import { getCACertificates, setDefaultCACertificates } from "node:tls"
 import { inspect } from "node:util"
@@ -219,6 +219,24 @@ describe("The Redis service's connection", () => {
           yield* whileBack
         }))
     }))
+
+  it.live("V-010 replaces a lost connection at once while a reservation on it is still held", () =>
+    withService({ password: undefined, url: localRedisUrl }, ({ check, redis }) =>
+      Effect.gen(function*() {
+        const lost = yield* redis.send<number>("CLIENT", "ID")
+        const reservation = yield* Scope.make()
+        yield* Effect.gen(function*() {
+          const reserved = yield* redis.reserve.pipe(Scope.provide(reservation))
+          // Only this service's shared connection is killed: other tests use the same Redis.
+          yield* reserved.send("CLIENT", "KILL", "ID", lost.toString())
+          yield* Effect.sleep("100 millis")
+          // Joining a fork bounds the wait even where the check cannot be interrupted.
+          const fiber = yield* Effect.forkChild(check)
+          yield* Fiber.join(fiber).pipe(Effect.timeout("500 millis"))
+          expect(yield* redis.send<number>("CLIENT", "ID")).not.toBe(lost)
+          expect(yield* reserved.send("PING")).toBe("PONG")
+        }).pipe(Effect.ensuring(Scope.close(reservation, Exit.void)))
+      })))
 })
 
 describe("A failed Redis health check", () => {

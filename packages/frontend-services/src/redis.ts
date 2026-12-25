@@ -1,6 +1,6 @@
 /** Redis as a service of its own, with its health check. The session store is one user of Redis, not this service. */
 import { NodeRedis } from "@effect/platform-node"
-import { Context, Duration, Effect, Layer, Queue, RcRef, Redacted, References } from "effect"
+import { Context, Duration, Effect, Layer, Queue, RcRef, Redacted, References, Scope } from "effect"
 import * as Redis from "effect/persistence/Redis"
 import { isIP } from "node:net"
 import {
@@ -42,10 +42,15 @@ const clientOptions = ({ password, url }: RedisSettings) => {
 
 /** The `Redis` service of one built layer, over a `NodeRedis.layer` that is built at the first use. */
 const makeRedis = Effect.fnUntraced(function*(settings: RedisSettings) {
-  // Callers share one build, which is interrupted when the last of them stops waiting. A failed build is not kept, and
-  // releasing the service's layer closes the build.
+  const layerScope = yield* Effect.scope
+  // Callers share one build, which is interrupted when the last of them stops waiting. A failed build is not kept.
   const connection = yield* RcRef.make({
-    acquire: Effect.suspend(() => Layer.build(NodeRedis.layer(clientOptions(settings)))).pipe(
+    acquire: Effect.gen(function*() {
+      // A child of the layer's scope, so that releasing the layer also closes a replaced build that is still held.
+      const scope = yield* Scope.fork(layerScope)
+      yield* Effect.addFinalizer((exit) => Scope.close(scope, exit))
+      return yield* Layer.buildWithScope(NodeRedis.layer(clientOptions(settings)), scope)
+    }).pipe(
       // `NodeRedis` logs client errors, whose messages can hold the address.
       Effect.provideService(References.MinimumLogLevel, "None")
     ),
@@ -53,7 +58,7 @@ const makeRedis = Effect.fnUntraced(function*(settings: RedisSettings) {
   })
   const built = Effect.scoped(RcRef.get(connection))
 
-  /** A build whose connection has been lost is closed and replaced. */
+  /** A build whose connection has been lost is replaced at once. It closes when nothing holds a reference to it. */
   const current = built.pipe(
     Effect.flatMap((services) =>
       Context.get(services, NodeRedis.NodeRedis).client.isReady
@@ -65,7 +70,11 @@ const makeRedis = Effect.fnUntraced(function*(settings: RedisSettings) {
 
   const redis: Redis.Redis["Service"] = {
     eval: (script) => (...params) => Effect.flatMap(current, (service) => service.eval(script)(...params)),
-    reserve: Effect.flatMap(current, (service) => service.reserve),
+    // The caller's scope holds a reference to the build, since closing a build closes its reserved connections.
+    reserve: current.pipe(
+      Effect.andThen(RcRef.get(connection)),
+      Effect.flatMap((services) => Context.get(services, Redis.Redis).reserve)
+    ),
     send: <A = unknown>(command: string, ...args: readonly string[]) =>
       Effect.flatMap(current, (service) => service.send<A>(command, ...args)),
     // `subscribe` cannot fail, so a failed build is reported by the queue.
