@@ -79,6 +79,30 @@ display is a demo estimate, not an approved service-hours calculation; typed
 signature placeholders do not sign or submit a report. Do not enter real
 participant information.
 
+### CVR attendance demo
+
+After setup, run these commands from the repository root in a fresh PowerShell
+session. Demo-only mode skips the session runtime in development, so this preview
+needs no Redis, Keycloak, tenant configuration, or backend.
+
+```powershell
+pnpm --filter @pathableai/pre-ets-frontend-services build
+$env:PREETS_DEMO_ONLY = 'true'
+$env:OTEL_SDK_DISABLED = 'true'
+pnpm --filter @pathableai/pre-ets-frontend exec next dev --hostname 127.0.0.1 --port 3031
+```
+
+Open `http://127.0.0.1:3031/demo/overview`. Use the navigation in one tab:
+start West Loop under Transportation, pick up Grace Kim, confirm the CVR building
+stop, verify her arrival at the desk, then mark her present in Digital Skills.
+Try a mobility checkpoint for Isaiah Davis or a shift at Cedar Packaging for
+Zara Ahmed. Review their histories in Overview. Advance the clock to see overdue
+checkpoints. Reset Demo or reload to restore the 9:00 AM scenario.
+
+Use fictional information only. Attendance and notes live in tab memory.
+The demo models proposed staff workflows; timings are illustrative. Stop the
+server and start normally in a fresh shell to use session-backed pages.
+
 ### Local external services
 
 Docker Compose provides Redis, Keycloak, and Postgres while the application
