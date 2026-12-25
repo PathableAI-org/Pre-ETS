@@ -1,4 +1,4 @@
-import { describe, expect } from "@effect/vitest"
+import { describe, expect, it } from "@effect/vitest"
 import { Effect, Redacted } from "effect"
 
 import {
@@ -7,7 +7,6 @@ import {
   StartupFailed,
   validateConfiguration
 } from "../../src/startup.ts"
-import { planned } from "../helpers/planned.ts"
 
 const endpoint = "https://collector.example.test"
 const storeUrl = "redis://store.example.test"
@@ -39,7 +38,7 @@ describe("Validating the configuration", () => {
         "redis://[2001:db8::10]"
       ]
     ) {
-      planned.effect(`V-002 accepts ${url} with no password`, () =>
+      it.effect(`V-002 accepts ${url} with no password`, () =>
         Effect.gen(function*() {
           const { redis } = yield* validateConfiguration({ ...base, REDIS_URL: url })
           expect(redis.url.href).toBe(new URL(url).href)
@@ -64,18 +63,18 @@ describe("Validating the configuration", () => {
         "redis://user:secret@store.example.test"
       ]
     ) {
-      planned.effect(
+      it.effect(
         `V-002 names an invalid session store address ${JSON.stringify(url)}`,
         () => expectNamed({ ...base, REDIS_URL: url }, ["REDIS_URL", "Invalid"])
       )
     }
 
-    planned.effect(
+    it.effect(
       "V-002 names a missing session store address, and not the password that waits for it",
       () => expectNamed({ ...base, REDIS_PASSWORD: "secret", REDIS_URL: undefined }, ["REDIS_URL", "Missing"])
     )
 
-    planned.effect(
+    it.effect(
       "V-002 names an invalid address alone when a password is set",
       () =>
         expectNamed({ ...base, REDIS_PASSWORD: "secret", REDIS_URL: "redis://not a host" }, ["REDIS_URL", "Invalid"])
@@ -90,7 +89,7 @@ describe("Validating the configuration", () => {
         ["rediss://store.example.test", " secret"]
       ] as const
     ) {
-      planned.effect(
+      it.effect(
         `V-002 gives the password ${JSON.stringify(password)} to ${url} exactly as written`,
         () =>
           Effect.gen(function*() {
@@ -100,12 +99,12 @@ describe("Validating the configuration", () => {
       )
     }
 
-    planned.effect(
+    it.effect(
       "V-002 names a password that would not be protected in transit",
       () => expectNamed({ ...base, REDIS_PASSWORD: "secret" }, ["REDIS_PASSWORD", "Invalid"])
     )
 
-    planned.effect("V-002 names an empty password", () =>
+    it.effect("V-002 names an empty password", () =>
       expectNamed(
         { ...base, REDIS_PASSWORD: "", REDIS_URL: "rediss://store.example.test" },
         ["REDIS_PASSWORD", "Invalid"]
@@ -114,7 +113,7 @@ describe("Validating the configuration", () => {
 
   describe("telemetry switch", () => {
     for (const value of [undefined, "false"]) {
-      planned.effect(`V-002 leaves telemetry on when the switch is ${value ?? "unset"}`, () =>
+      it.effect(`V-002 leaves telemetry on when the switch is ${value ?? "unset"}`, () =>
         Effect.gen(function*() {
           const { telemetry } = yield* validateConfiguration({ ...base, OTEL_SDK_DISABLED: value })
           // The other enabled settings are not decided by the spec, so each decided part is checked on its own.
@@ -124,7 +123,7 @@ describe("Validating the configuration", () => {
         }))
     }
 
-    planned.effect("V-002 ignores the collector's settings when telemetry is off", () =>
+    it.effect("V-002 ignores the collector's settings when telemetry is off", () =>
       Effect.gen(function*() {
         const { telemetry } = yield* validateConfiguration({
           OTEL_EXPORTER_OTLP_ENDPOINT: "collector.example.test:4318",
@@ -136,7 +135,7 @@ describe("Validating the configuration", () => {
       }))
 
     for (const value of ["TRUE", "maybe", ""]) {
-      planned.effect(
+      it.effect(
         `V-002 names the switch ${JSON.stringify(value)} and not the unset endpoint`,
         () => expectNamed({ OTEL_SDK_DISABLED: value, REDIS_URL: storeUrl }, ["OTEL_SDK_DISABLED", "Invalid"])
       )
@@ -153,7 +152,7 @@ describe("Validating the configuration", () => {
         "http://[::1]:4318"
       ]
     ) {
-      planned.effect(`V-002 accepts the collector endpoint ${url}`, () =>
+      it.effect(`V-002 accepts the collector endpoint ${url}`, () =>
         Effect.gen(function*() {
           const { telemetry } = yield* validateConfiguration({ ...base, OTEL_EXPORTER_OTLP_ENDPOINT: url })
           expect(!telemetry.disabled && telemetry.endpoint.href).toBe(new URL(url).href)
@@ -175,13 +174,13 @@ describe("Validating the configuration", () => {
         "not a url"
       ]
     ) {
-      planned.effect(
+      it.effect(
         `V-002 names an invalid collector endpoint ${JSON.stringify(url)}`,
         () => expectNamed({ ...base, OTEL_EXPORTER_OTLP_ENDPOINT: url }, ["OTEL_EXPORTER_OTLP_ENDPOINT", "Invalid"])
       )
     }
 
-    planned.effect(
+    it.effect(
       "V-002 names a missing collector endpoint when telemetry is on",
       () =>
         expectNamed(
@@ -199,7 +198,7 @@ describe("Validating the configuration", () => {
         ["x-api-key=a%20b,x-team=7", { "x-api-key": "a b", "x-team": "7" }]
       ] as const
     ) {
-      planned.effect(`V-002 reads the collector headers ${written}`, () =>
+      it.effect(`V-002 reads the collector headers ${written}`, () =>
         Effect.gen(function*() {
           const { telemetry } = yield* validateConfiguration({ ...base, OTEL_EXPORTER_OTLP_HEADERS: written })
           expect(telemetry.disabled ? undefined : telemetry.headers).toStrictEqual(expected)
@@ -207,13 +206,13 @@ describe("Validating the configuration", () => {
     }
 
     for (const written of ["", "=k", "not pairs"]) {
-      planned.effect(
+      it.effect(
         `V-002 names invalid collector headers ${JSON.stringify(written)}`,
         () => expectNamed({ ...base, OTEL_EXPORTER_OTLP_HEADERS: written }, ["OTEL_EXPORTER_OTLP_HEADERS", "Invalid"])
       )
     }
 
-    planned.effect(
+    it.effect(
       "V-002 names headers that would not be protected in transit, and not the endpoint",
       () =>
         expectNamed(
@@ -226,7 +225,7 @@ describe("Validating the configuration", () => {
         )
     )
 
-    planned.effect("V-002 accepts headers over plain HTTP to a loopback host", () =>
+    it.effect("V-002 accepts headers over plain HTTP to a loopback host", () =>
       Effect.gen(function*() {
         const { telemetry } = yield* validateConfiguration({
           ...base,
@@ -238,21 +237,21 @@ describe("Validating the configuration", () => {
   })
 
   describe("browser tracing switch (provisional)", () => {
-    planned.effect("V-002 turns browser tracing on when the switch is true", () =>
+    it.effect("V-002 turns browser tracing on when the switch is true", () =>
       Effect.gen(function*() {
         const { telemetry } = yield* validateConfiguration({ ...base, BROWSER_TRACING_ENABLED: "true" })
         expect(!telemetry.disabled && telemetry.browserTracing !== undefined).toBe(true)
       }))
 
     for (const value of ["", "maybe", " true"]) {
-      planned.effect(
+      it.effect(
         `V-002 names the browser tracing switch ${JSON.stringify(value)}`,
         () => expectNamed({ ...base, BROWSER_TRACING_ENABLED: value }, ["BROWSER_TRACING_ENABLED", "Invalid"])
       )
     }
   })
 
-  planned.effect(
+  it.effect(
     "V-002 names every setting at fault at once, in the environment variable table's order",
     () =>
       expectNamed(

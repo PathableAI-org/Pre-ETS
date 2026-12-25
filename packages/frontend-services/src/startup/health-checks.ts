@@ -9,11 +9,12 @@ import {
   type HealthChecked,
   healthCheckTimeLimit
 } from "../health-check.js"
+import { annotateOutcome } from "../observability.js"
 import { RedisService } from "../redis.js"
 import { Telemetry } from "../telemetry.js"
-import { type ServiceName, ServicesDidNotAnswer, type StartupFailed } from "./failure.js"
+import { type ServiceName, ServicesDidNotAnswer, StartupFailed } from "./failure.js"
 
-/** The services a start checks, in order. Adding a service means adding its tag here. */
+/** The services a start checks: the collector first, then the rest. Adding a service means adding its tag at the end. */
 export const healthCheckedServices = [Telemetry, RedisService] as const
 
 export { healthCheckTimeLimit } from "../health-check.js"
@@ -72,10 +73,31 @@ export const checkServices = Effect.fnUntraced(
 )
 
 /**
- * Takes each of `healthCheckedServices` from the built runtime's context and runs its check through the runner. The
- * first, the collector's, must answer before the rest are checked, and every one of the rest that fails is named.
+ * Checks the collector, the first of `healthCheckedServices`, then all the others, naming every one of those that
+ * fails. It gives the built runtime once all have answered, and disposes it on failure or interruption.
  */
 export const runHealthChecks = (
-  _starting: StartingRuntime
-): Effect.Effect<ManagedRuntime.ManagedRuntime<StartupServices, never>, StartupFailed> =>
-  Effect.die(new Error("not implemented: run startup health checks"))
+  { runtime }: StartingRuntime
+): Effect.Effect<ManagedRuntime.ManagedRuntime<StartupServices, never>, StartupFailed> => {
+  const [collector, ...rest] = healthCheckedServices
+  return runtime.contextEffect.pipe(
+    Effect.flatMap((context) =>
+      collector.pipe(
+        Effect.flatMap(checkHealth),
+        // The span is what puts a later check's failure in a trace (docs/spec/startup/pipeline.md). Its
+        // `preets.outcome` is `answered` when every service after the collector answered, `did_not_answer` otherwise.
+        Effect.andThen(
+          checkServices(rest).pipe(
+            Effect.tapError(() => annotateOutcome("did_not_answer")),
+            Effect.tap(() => annotateOutcome("answered")),
+            Effect.withSpan("Startup.checkServices")
+          )
+        ),
+        Effect.provideContext(context)
+      )
+    ),
+    Effect.mapError((reason) => new StartupFailed({ reason })),
+    Effect.as(runtime),
+    Effect.onError(() => runtime.disposeEffect)
+  )
+}

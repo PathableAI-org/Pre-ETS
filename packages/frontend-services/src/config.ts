@@ -9,7 +9,14 @@ import { otelConfig } from "./config/otel.js"
 import { TenantResolutionConfig } from "./config/tenant-resolution.js"
 
 export { type AuthenticationSettings, permittedUrl, type TransactionStoreSettings } from "./config/authentication.js"
-export type { BrowserTracingSettings, ExportTiming, OtelEnabled, OtelSettings } from "./config/otel.js"
+export {
+  type BrowserTracingSettings,
+  effectiveExportTiming,
+  type ExportTiming,
+  type OtelEnabled,
+  type OtelSettings,
+  serviceInstanceId
+} from "./config/otel.js"
 
 /**
  * Decodes a setting whose supplied value must never appear in an error: a secret, or a setting whose contract

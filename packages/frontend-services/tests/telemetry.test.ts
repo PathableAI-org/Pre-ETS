@@ -4,7 +4,7 @@ import { Effect, type Layer } from "effect"
 import type { BrowserTracingSettings, OtelEnabled } from "../src/config.ts"
 import type { HealthChecked } from "../src/health-check.ts"
 import { BrowserTracing } from "../src/observability.ts"
-import { collectorHealthCheck, Telemetry, telemetryLayer } from "../src/telemetry.ts"
+import { Telemetry, telemetryLayer } from "../src/telemetry.ts"
 import { fakeCollector, type FakeCollectorOptions, unusedPort } from "./helpers/local-servers.ts"
 import { enableOtelSdk } from "./helpers/otel-sdk-enabled.ts"
 
@@ -29,7 +29,7 @@ const collectorRetries = (endpoint: URL) =>
   )
 
 const attempt = (endpoint: URL) =>
-  collectorHealthCheck.pipe(
+  Telemetry.use(({ check }) => check).pipe(
     Effect.provide(telemetryLayer(settings(endpoint))),
     Effect.catchTag("TelemetryFailedToStart", Effect.die)
   )

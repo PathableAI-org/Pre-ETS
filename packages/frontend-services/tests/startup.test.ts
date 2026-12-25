@@ -18,7 +18,9 @@ import {
 } from "../src/startup.ts"
 import { Telemetry } from "../src/telemetry.ts"
 import { fakeCollector, fakeRedis } from "./helpers/local-servers.ts"
-import { planned } from "./helpers/planned.ts"
+import { enableOtelSdk } from "./helpers/otel-sdk-enabled.ts"
+
+enableOtelSdk()
 
 /** Above the health check time limit, so that a check that retries until its limit still finishes. */
 const timeout = 20_000
@@ -46,7 +48,7 @@ describe("The startup pipeline", () => {
     expect(Duration.toMillis(failedStartSendLimit)).toBe(3000)
   })
 
-  planned.live("V-002 asks no service when the configuration is invalid", () =>
+  it.live("V-002 asks no service when the configuration is invalid", () =>
     Effect.gen(function*() {
       const redis = yield* fakeRedis()
       const collector = yield* fakeCollector()
@@ -65,7 +67,7 @@ describe("The startup pipeline", () => {
       expect(collector.connections()).toBe(0)
     }))
 
-  planned.live("V-004 never contacts Redis when the collector's check fails", () =>
+  it.live("V-004 never contacts Redis when the collector's check fails", () =>
     Effect.gen(function*() {
       const redis = yield* fakeRedis()
       const collector = yield* fakeCollector({ behavior: 401 })
@@ -82,7 +84,7 @@ describe("The startup pipeline", () => {
       expect(redis.connections()).toBe(0)
     }), timeout)
 
-  planned.live("V-004 contacts the collector before Redis", () =>
+  it.live("V-004 contacts the collector before Redis", () =>
     Effect.gen(function*() {
       const contacts: string[] = []
       const redis = yield* fakeRedis({ contacts })
@@ -96,7 +98,7 @@ describe("The startup pipeline", () => {
       expect(contacts).toContain("redis")
     }), timeout)
 
-  planned.live(
+  it.live(
     "V-005 releases what a failed start opened and sends the telemetry it holds",
     () =>
       Effect.gen(function*() {
@@ -126,7 +128,7 @@ describe("The startup pipeline", () => {
     timeout
   )
 
-  planned.live(
+  it.live(
     "V-005 gives up sending a failed start's telemetry when the collector stops answering",
     () =>
       Effect.gen(function*() {
@@ -152,7 +154,7 @@ describe("The startup pipeline", () => {
     timeout
   )
 
-  planned.live(
+  it.live(
     "V-006 contacts no collector and gives the browser no settings with telemetry off",
     () =>
       Effect.gen(function*() {
@@ -173,7 +175,7 @@ describe("The startup pipeline", () => {
     timeout
   )
 
-  planned.live("V-008 gives a runtime that can use Redis", () =>
+  it.live("V-008 gives a runtime that can use Redis", () =>
     Effect.gen(function*() {
       const redis = yield* fakeRedis()
       const collector = yield* fakeCollector()

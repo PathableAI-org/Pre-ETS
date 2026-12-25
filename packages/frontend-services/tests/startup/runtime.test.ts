@@ -1,9 +1,11 @@
-import { describe, expect } from "@effect/vitest"
+import { describe, expect, it } from "@effect/vitest"
 import { Effect } from "effect"
 
 import { buildRuntime, type EnvironmentRecord, validateConfiguration } from "../../src/startup.ts"
 import { fakeCollector, fakeRedis, unusedPort } from "../helpers/local-servers.ts"
-import { planned } from "../helpers/planned.ts"
+import { enableOtelSdk } from "../helpers/otel-sdk-enabled.ts"
+
+enableOtelSdk()
 
 /** Builds the runtime and its services, released with the test's scope. */
 const build = (env: EnvironmentRecord) =>
@@ -14,7 +16,7 @@ const build = (env: EnvironmentRecord) =>
   )
 
 describe("Building the runtime", () => {
-  planned.live("V-001 builds with nothing listening at any address", () =>
+  it.live("V-001 builds with nothing listening at any address", () =>
     Effect.gen(function*() {
       const storePort = yield* unusedPort
       const collectorPort = yield* unusedPort
@@ -25,7 +27,7 @@ describe("Building the runtime", () => {
       })
     }))
 
-  planned.live("V-001 opens no connection to a service that is listening", () =>
+  it.live("V-001 opens no connection to a service that is listening", () =>
     Effect.gen(function*() {
       const redis = yield* fakeRedis()
       const collector = yield* fakeCollector()

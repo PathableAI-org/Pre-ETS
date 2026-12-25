@@ -1,9 +1,7 @@
-/** A part of telemetry whose constructor throws. Each constructor is replaced by one that throws when asked to. */
+/** A part of telemetry that cannot be constructed. What each part is built with is replaced by one that throws when asked to. */
 import { describe, expect, it } from "@effect/vitest"
-import type * as LogExporterModule from "@opentelemetry/exporter-logs-otlp-proto"
-import type * as MetricExporterModule from "@opentelemetry/exporter-metrics-otlp-proto"
-import type * as TraceExporterModule from "@opentelemetry/exporter-trace-otlp-proto"
 import type * as RedisModule from "@opentelemetry/instrumentation-redis"
+import type * as ExportDelegateModule from "@opentelemetry/otlp-exporter-base/node-http"
 
 import { isSpanContextValid, trace } from "@opentelemetry/api"
 import { Effect, Layer } from "effect"
@@ -30,17 +28,21 @@ const broken = vi.hoisted(() => {
   }
 })
 
-vi.mock("@opentelemetry/exporter-trace-otlp-proto", async (original) => {
-  const module = await original<typeof TraceExporterModule>()
-  return { OTLPTraceExporter: broken.breakable("trace exporter", module.OTLPTraceExporter) }
-})
-vi.mock("@opentelemetry/exporter-logs-otlp-proto", async (original) => {
-  const module = await original<typeof LogExporterModule>()
-  return { OTLPLogExporter: broken.breakable("log exporter", module.OTLPLogExporter) }
-})
-vi.mock("@opentelemetry/exporter-metrics-otlp-proto", async (original) => {
-  const module = await original<typeof MetricExporterModule>()
-  return { OTLPMetricExporter: broken.breakable("metric exporter", module.OTLPMetricExporter) }
+// Every signal's exporter is built on this delegate, so the component type says which one is being constructed.
+vi.mock("@opentelemetry/otlp-exporter-base/node-http", async (original) => {
+  const module = await original<typeof ExportDelegateModule>()
+  const exporters: Record<string, string> = {
+    otlp_http_log_exporter: "log exporter",
+    otlp_http_metric_exporter: "metric exporter",
+    otlp_http_span_exporter: "trace exporter"
+  }
+  return {
+    ...module,
+    createOtlpHttpExportDelegate: (...args: Parameters<typeof module.createOtlpHttpExportDelegate>) => {
+      if (broken.state.constructor === exporters[args[2]]) throw new Error("synthetic-key")
+      return module.createOtlpHttpExportDelegate(...args)
+    }
+  }
 })
 vi.mock("@opentelemetry/instrumentation-redis", async (original) => {
   const module = await original<typeof RedisModule>()
