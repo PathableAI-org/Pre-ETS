@@ -1,7 +1,8 @@
 import { describe, expect, expectTypeOf, it } from "@effect/vitest"
-import { Cause, Effect, Exit, Fiber, Redacted } from "effect"
+import { Cause, Effect, Exit, Fiber, Logger, Redacted } from "effect"
 import { randomUUID } from "node:crypto"
 import { getCACertificates, setDefaultCACertificates } from "node:tls"
+import { inspect } from "node:util"
 
 import type { HealthChecked } from "../src/health-check.ts"
 import { RedisService, type RedisSettings } from "../src/redis.ts"
@@ -246,6 +247,21 @@ describe("A failed Redis health check", () => {
         }
       }))
   }
+})
+
+describe("The Redis service's log output", () => {
+  it.live("holds no address after a failed check", () =>
+    Effect.gen(function*() {
+      const port = yield* unusedPort
+      const lines: string[] = []
+      const capture = Logger.make(({ cause, message }) => {
+        lines.push(inspect([message, cause], { depth: Number.POSITIVE_INFINITY }))
+      })
+      yield* Effect.flip(withService(at(port), (service) => service.check)).pipe(
+        Effect.provide(Logger.layer([capture]))
+      )
+      expect(lines.join("\n")).not.toContain(`127.0.0.1:${port.toString()}`)
+    }))
 })
 
 /** Trusts one more certificate authority until the test's scope closes. */
