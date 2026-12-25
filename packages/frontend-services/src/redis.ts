@@ -13,16 +13,16 @@ import {
   SocketTimeoutError
 } from "redis"
 
-import type { RedisAddress } from "./redis/address.js"
+import type { RedisURL } from "./redis/address.js"
 
 import { type FailureReason, HealthCheckAttemptFailed, type HealthChecked } from "./health-check.js"
 
-export { type RedisAddress, RedisAddressFromString } from "./redis/address.js"
+export { type RedisURL, RedisURLFromString, RedisURLFromURL } from "./redis/address.js"
 
 export const redisServiceName = "redis"
 
 export interface RedisSettings {
-  readonly address: RedisAddress
+  readonly address: RedisURL
   readonly password: Redacted.Redacted | undefined
 }
 

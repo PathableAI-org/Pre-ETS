@@ -6,7 +6,7 @@ import { inspect } from "node:util"
 
 import type { HealthChecked } from "../src/health-check.ts"
 import { hostFromText } from "../src/loopback.ts"
-import { RedisAddressFromString, RedisService, type RedisSettings } from "../src/redis.ts"
+import { RedisService, type RedisSettings, RedisURLFromString } from "../src/redis.ts"
 import {
   fakeRedis,
   type FakeRedisOptions,
@@ -82,7 +82,7 @@ describe("The Redis health check", () => {
     }))
 })
 
-const localRedisAddress = Schema.decodeUnknownSync(RedisAddressFromString)(
+const localRedisAddress = Schema.decodeUnknownSync(RedisURLFromString)(
   process.env.REDIS_URL ?? "redis://127.0.0.1:6379"
 )
 

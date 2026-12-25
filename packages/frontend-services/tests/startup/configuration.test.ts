@@ -62,18 +62,21 @@ describe("Validating the configuration", () => {
 
   describe("collector endpoint", () => {
     for (
-      const url of [
-        "https://collector.example.test",
-        "https://collector.example.test:4318",
-        "https://collector.example.test/otlp",
-        "http://localhost:4318",
-        "http://[::1]:4318"
-      ]
+      const [url, given] of [
+        ["https://collector.example.test", "https://collector.example.test/"],
+        ["https://collector.example.test:4318", "https://collector.example.test:4318/"],
+        ["https://collector.example.test/otlp", "https://collector.example.test/otlp"],
+        [" https://collector.example.test", "https://collector.example.test/"],
+        ["https://@collector.example.test", "https://collector.example.test/"],
+        ["https://collector.example.test?#", "https://collector.example.test/"],
+        ["http://localhost:4318", "http://localhost:4318/"],
+        ["http://[::1]:4318", "http://[::1]:4318/"]
+      ] as const
     ) {
-      it.effect(`V-002 accepts the collector endpoint ${url}`, () =>
+      it.effect(`V-002 gives the collector endpoint ${JSON.stringify(url)} as ${given}`, () =>
         Effect.gen(function*() {
           const { telemetry } = yield* validateConfiguration({ ...base, OTEL_EXPORTER_OTLP_ENDPOINT: url })
-          expect(!telemetry.disabled && telemetry.endpoint.href).toBe(new URL(url).href)
+          expect(!telemetry.disabled && telemetry.endpoint.href).toBe(given)
         }))
     }
 
@@ -88,7 +91,6 @@ describe("Validating the configuration", () => {
         "ftp://collector.example.test",
         "https://collector.example.test?x=1",
         "https://collector.example.test#top",
-        " https://collector.example.test",
         "not a url"
       ]
     ) {

@@ -138,8 +138,10 @@ SPEC-CONFIG-004, and the parts of SPEC-CONFIG-001, 003 and 006 that read which s
 - An environment always holds variables that are not settings, so a variable that is not in that table is ignored, never
   refused, and never changes what a start does.
 - Leading or trailing whitespace makes a value invalid, in every setting except the session store password, which is
-  used exactly as given. A value is never trimmed, so what an operator reads in a deployment's configuration is what the
-  start judges.
+  used exactly as given, and the two settings read as URLs, the session store address and the collector endpoint. Each
+  of those two is judged by the URL it parses to, and a URL parser drops spaces and control characters around a value,
+  and tabs and newlines anywhere in it. No other setting's value is trimmed, so what an operator reads in a
+  deployment's configuration is what the start judges.
 - A duration is a positive whole number, one space, then `second`, `seconds`, `minute` or `minutes`, such as
   `30 minutes`. Any of the four units goes with any number, so `1 minutes` and `2 minute` are valid. A unit is read in
   lower case only.

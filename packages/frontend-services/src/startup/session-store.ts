@@ -4,10 +4,10 @@ import { Config, type ConfigProvider, Effect, Option, Redacted, Result, Schema, 
 import type { InvalidConfiguration } from "./failure.js"
 
 import { isLoopbackHost } from "../loopback.js"
-import { type RedisAddress, RedisAddressFromString, type RedisSettings } from "../redis.js"
+import { type RedisSettings, type RedisURL, RedisURLFromString } from "../redis.js"
 
 /** A password is refused where the address would send it unprotected to another machine. */
-const password = ({ host, tls }: RedisAddress) =>
+const password = ({ host, tls }: RedisURL) =>
   Schema.NonEmptyString.check(Schema.makeFilter(() => tls || isLoopbackHost(host))).pipe(
     Schema.decodeTo(Schema.Redacted(Schema.String), {
       decode: SchemaGetter.transform((value) => Redacted.make(value)),
@@ -24,7 +24,7 @@ export const judgeSessionStore = Effect.fnUntraced(
     provider: ConfigProvider.ConfigProvider
   ): Effect.fn.Return<Result.Result<RedisSettings, [InvalidConfiguration["settings"][number]]>> {
     const address = yield* Effect.result(
-      Config.option(Config.schema(RedisAddressFromString, "REDIS_URL")).parse(provider)
+      Config.option(Config.schema(RedisURLFromString, "REDIS_URL")).parse(provider)
     )
     if (Result.isFailure(address)) return Result.fail([{ problem: "Invalid", setting: "REDIS_URL" }])
     if (Option.isNone(address.success)) return Result.fail([{ problem: "Missing", setting: "REDIS_URL" }])

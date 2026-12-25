@@ -4,7 +4,7 @@ import { Result } from "effect"
 import * as NetAddress from "effect/net/NetAddress"
 
 import type { Host } from "../../src/loopback.ts"
-import type { RedisAddress } from "../../src/redis.ts"
+import type { RedisURL } from "../../src/redis.ts"
 
 /** @internal */
 export const ipv4Host = (octets: readonly [number, number, number, number]): Host => ({
@@ -95,7 +95,7 @@ const port = fc.option(fc.oneof(fc.constantFrom(1, 6379, 65_535), fc.integer({ m
 })
 
 /** @internal */
-export const redisAddress: fc.Arbitrary<RedisAddress> = fc.record(
+export const redisAddress: fc.Arbitrary<RedisURL> = fc.record(
   { host: fc.oneof(anyName.map(nameHost), octets.map(ipv4Host), segments.map(ipv6Host)), port, tls: fc.boolean() },
   { noNullPrototype: true }
 )
@@ -150,11 +150,10 @@ export const writtenHost = (host: Host): fc.Arbitrary<string> => {
     : writtenIpv6(host.address).map((text) => `[${text}]`)
 }
 
-/** @internal */
-export const writtenPort = (value: number | undefined): string => value === undefined ? "" : `:${value.toString()}`
+const writtenPort = (value: number | undefined): string => value === undefined ? "" : `:${value.toString()}`
 
 /** A spelling of a session store address. @internal */
-export const writtenAddress = (address: RedisAddress): fc.Arbitrary<string> =>
+export const writtenAddress = (address: RedisURL): fc.Arbitrary<string> =>
   fc.tuple(mixedCase(address.tls ? "rediss" : "redis"), writtenHost(address.host)).map(
     ([scheme, host]) => `${scheme}://${host}${writtenPort(address.port)}`
   )

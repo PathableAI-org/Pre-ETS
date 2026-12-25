@@ -45,16 +45,24 @@ const collect = <const R extends Record<string, Judged<unknown>>>(judged: R) => 
   return Arr.isArrayNonEmpty(problems) ? Result.fail(problems) : Result.all(judged)
 }
 
-/** An absolute `http` or `https` URL with a host, without surrounding whitespace, userinfo, query or fragment. */
-const CollectorEndpoint = Schema.String.check(Schema.isPattern(/^https?:\/\/[^/\\\s](?:.*\S)?$/is)).pipe(
-  Schema.decodeTo(
-    Schema.URLFromString.check(
-      Schema.makeFilter((url) =>
-        url.username === "" && url.password === "" && !url.href.includes("?") && !url.href.includes("#")
-      )
-    )
+/**
+ * An `http` or `https` URL with no user name, password, query or fragment. An empty `?` or `#` counts as none, and the
+ * URL given has neither, since signal paths are appended to it.
+ */
+const CollectorEndpoint = Schema.URLFromString.check(
+  Schema.makeFilter((url) =>
+    (url.protocol === "http:" || url.protocol === "https:") &&
+    [url.username, url.password, url.search, url.hash].every((part) => part === "")
   )
-)
+).pipe(Schema.decodeTo(Schema.URL, {
+  decode: SchemaGetter.transform((url) => {
+    const given = new URL(url.href)
+    given.search = ""
+    given.hash = ""
+    return given
+  }),
+  encode: SchemaGetter.transform((url) => url)
+}))
 
 /** One `name=value` pair, percent-decoded. A pair with no `=` has no name. Malformed percent-encoding throws. */
 const headerPair = (pair: string) => {
