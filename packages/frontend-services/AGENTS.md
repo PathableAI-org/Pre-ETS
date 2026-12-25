@@ -28,8 +28,10 @@ this package. Importing a module must not start the runtime; only
   a failure stops the process before any infrastructure starts. Layer factories take
   the decoded values they need as plain arguments, such as
   `SessionService.layer(startup.session)`. No other module reads `Config` or
-  `ConfigProvider`, and lint rejects such a read. Tests build services from plain
-  settings objects; only the config tests decode the environment.
+  `ConfigProvider`, and lint rejects such a read, except the startup proof of concept
+  (`src/startup.ts`, which owns `src/startup/`): it reads them too until it replaces
+  `src/config.ts`. Tests build services from plain settings objects; only the config
+  and startup tests decode the environment.
 - A file, request body or stored record is input, not configuration. Read it with the
   owning capability, such as `FileSystem.readFileString`, and decode it with Schema,
   such as `Schema.fromJsonString`. Do not wrap it in a `ConfigProvider` to reuse
@@ -55,7 +57,9 @@ module imports `next/server` or `next/navigation`; services stay framework-free,
 lint enforces it. Process settings live in `src/config.ts`, which owns `src/config/`.
 
 This workspace configures custom Fallow boundary zones (`entry`, `next`, `runtime`,
-`services`, `config`, `shared`, `tests`, `tooling`) with `requireAllFiles`; list
+`poc`, `services`, `config`, `shared`, `tests`, `tooling`) with `requireAllFiles`. The
+temporary `poc` zone holds the startup proof of concept, which only tests may import,
+until it replaces `src/config.ts`. List
 them with `pnpm --filter @pathableai/pre-ets-frontend-services exec fallow list --boundaries`.
 Run `pnpm --filter @pathableai/pre-ets-frontend-services exec fallow architecture --boundaries`
 when adding a module. A new file must join a zone. Do not add a Bulletproof preset
