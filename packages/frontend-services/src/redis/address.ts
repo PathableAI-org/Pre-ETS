@@ -1,7 +1,7 @@
 /** The session store address, as the parts a client connects with. */
 import { Effect, Schema, SchemaGetter, SchemaIssue } from "effect"
 
-import { Host, hostFromText } from "../loopback.js"
+import { Host, hostFromUrl } from "../loopback.js"
 
 /** Where a Redis server is, and whether to reach it over TLS. A `port` of `undefined` was not written. */
 const RedisURL = Schema.Struct({
@@ -17,8 +17,7 @@ const parts = (url: URL): RedisURL | undefined => {
   const extra = [url.username, url.password, url.pathname, url.search, url.hash].some((part) => part !== "")
   if ((url.protocol !== "redis:" && url.protocol !== "rediss:") || extra || url.hostname === "") return undefined
   return {
-    // A URL writes an IPv6 host in brackets.
-    host: hostFromText(url.hostname.replace(/^\[(.*)\]$/, "$1")),
+    host: hostFromUrl(url),
     port: url.port === "" ? undefined : Number(url.port),
     tls: url.protocol === "rediss:"
   }

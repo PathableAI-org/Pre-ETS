@@ -20,6 +20,9 @@ export const hostFromText = (text: string): Host =>
     onSuccess: (address) => ({ _tag: "IpAddress", address })
   })
 
+/** {@link hostFromText} of a URL's host, without the brackets a URL writes around an IPv6 address. */
+export const hostFromUrl = (url: URL): Host => hostFromText(url.hostname.replace(/^\[(.*)\]$/, "$1"))
+
 /**
  * The loopback host of docs/spec/startup/system_configuration.md: the name `localhost`, `127.0.0.0/8` or `::1`. A
  * `*.localhost` name is not one.

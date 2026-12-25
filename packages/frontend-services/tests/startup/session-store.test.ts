@@ -50,6 +50,7 @@ describe("The session store settings", () => {
   it.each([
     ["rediss://store.example.test:6379", "secret"],
     ["redis://localhost", "secret"],
+    ["redis://127.0.0.1", "secret"],
     ["rediss://store.example.test", " secret"]
   ])("gives %s the password %j exactly as written", (url, password) => {
     expect(givenPassword({ REDIS_PASSWORD: password, REDIS_URL: url })).toStrictEqual(Result.succeed(password))
@@ -57,6 +58,7 @@ describe("The session store settings", () => {
 
   it.each([
     ["redis://store.example.test", "secret"],
+    ["redis://127.1", "secret"],
     ["rediss://store.example.test", ""]
   ])("names the password of %s set to %j", (url, password) => {
     expect(validate({ REDIS_PASSWORD: password, REDIS_URL: url })).toStrictEqual(named("REDIS_PASSWORD", "Invalid"))

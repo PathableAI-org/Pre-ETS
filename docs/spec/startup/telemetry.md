@@ -231,10 +231,9 @@ fifth. SPEC-CONFIG-004 applies them:
   deployment that serves real users from running with it off, so the process output of every start with telemetry off
   says that it is off, and an operator never takes a silent deployment for one whose telemetry is broken
   (PREETS-OPS-010 AC6).
-- A collector endpoint is an absolute URL that names a host. A value with no host, such as a path alone, or with no
-  scheme in front of its host, is invalid. The scheme is `http` or `https`, and the endpoint has no query string or
-  fragment that is not empty. A path is allowed. It is judged by the URL it parses to, as the WHATWG URL Standard parses
-  it, so what the parser drops or normalizes, such as surrounding spaces, never makes it invalid.
+- A collector endpoint is an absolute URL that names a host. A value that names no host, such as a path alone, or has a
+  scheme other than `http` or `https`, is invalid. The endpoint has no query string or fragment that is not empty. A path
+  is allowed. It is [judged by the URL it parses to](system_configuration.md#how-settings-are-written).
 - Collector headers are never sent over a connection that is not protected in transit (PREETS-SECURITY-004), which
   needs the service verified as the one the endpoint names before the headers are sent. An `https://` connection is
   verified as the host its endpoint names, and no setting turns that verification off. So set collector headers with an
@@ -274,7 +273,8 @@ configuration that is otherwise valid, with the telemetry switch and the collect
 | `https://collector.example.test`             | Yes    | An absolute URL with a host                       |
 | `https://collector.example.test:4318`        | Yes    | A host and a port                                 |
 | `https://collector.example.test/otlp`        | Yes    | A path after the host                             |
-| `collector.example.test:4318`                | No     | No scheme, so not an absolute URL                 |
+| `https://collector.example.test?`            | Yes    | An empty query is none                            |
+| `collector.example.test:4318`                | No     | Not a collector scheme, and no host               |
 | `/v1/traces`                                 | No     | A path alone names no host                        |
 | `https://`                                   | No     | A scheme alone names no host                      |
 | `https://user:secret@collector.example.test` | No     | An endpoint never carries a user name or password |

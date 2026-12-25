@@ -5,7 +5,7 @@ import type { RedisSettings } from "../redis.js"
 import type { EnvironmentRecord } from "./environment.js"
 
 import { effectiveExportTiming, type OtelSettings, serviceInstanceId } from "../config.js"
-import { hostFromText, isLoopbackHost } from "../loopback.js"
+import { hostFromUrl, isLoopbackHost } from "../loopback.js"
 import { EnvironmentSettings } from "./environment.js"
 import { InvalidConfiguration, StartupFailed } from "./failure.js"
 import { judgeSessionStore } from "./session-store.js"
@@ -74,10 +74,7 @@ const headerPair = (pair: string) => {
 const collectorHeaders = (endpoint: URL) =>
   Schema.String.check(
     Schema.isPattern(/^\S(?:.*\S)?$/s),
-    Schema.makeFilter(() =>
-      // A URL writes an IPv6 host in brackets.
-      endpoint.protocol === "https:" || isLoopbackHost(hostFromText(endpoint.hostname.replace(/^\[(.*)\]$/, "$1")))
-    )
+    Schema.makeFilter(() => endpoint.protocol === "https:" || isLoopbackHost(hostFromUrl(endpoint)))
   ).pipe(
     Schema.decodeTo(Schema.Array(Schema.Tuple([Schema.NonEmptyString, Schema.String])), {
       decode: SchemaGetter.transformEffect((written) =>

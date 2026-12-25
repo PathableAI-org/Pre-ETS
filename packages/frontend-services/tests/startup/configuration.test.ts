@@ -68,6 +68,7 @@ describe("Validating the configuration", () => {
         ["https://collector.example.test/otlp", "https://collector.example.test/otlp"],
         [" https://collector.example.test", "https://collector.example.test/"],
         ["https://@collector.example.test", "https://collector.example.test/"],
+        ["https://collector.example.test?", "https://collector.example.test/"],
         ["https://collector.example.test?#", "https://collector.example.test/"],
         ["http://localhost:4318", "http://localhost:4318/"],
         ["http://[::1]:4318", "http://[::1]:4318/"]

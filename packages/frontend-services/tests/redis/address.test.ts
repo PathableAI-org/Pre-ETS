@@ -30,6 +30,7 @@ describe("The session store address", () => {
     ["redis://store.example.test:06379", false, store, 6379],
     ["redis://store.example.test:", false, store, undefined],
     ["redis://@store.example.test", false, store, undefined],
+    ["redis://store.example.test?", false, store, undefined],
     ["rediss://store.example.test", true, store, undefined]
   ])("reads %j", (written, tls, host, port) => {
     expect(decode(written)).toStrictEqual(Result.succeed({ host, port, tls }))
@@ -42,6 +43,7 @@ describe("The session store address", () => {
     "store.example.test:6379",
     "http://store.example.test",
     "redis://store.example.test/0",
+    "redis://store.example.test/",
     "redis://store.example.test:99999",
     "redis://store.example.test:port",
     "redis://store.example.test:0",
