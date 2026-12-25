@@ -1,10 +1,18 @@
 import { describe, expect, expectTypeOf, it } from "@effect/vitest"
-import { Effect, Redacted } from "effect"
+import { Cause, Effect, Exit, Fiber, Redacted } from "effect"
+import { randomUUID } from "node:crypto"
+import { getCACertificates, setDefaultCACertificates } from "node:tls"
 
 import type { HealthChecked } from "../src/health-check.ts"
 import { RedisService, type RedisSettings } from "../src/redis.ts"
-import { fakeRedis, type FakeRedisOptions, unusedPort } from "./helpers/local-servers.ts"
-import { planned } from "./helpers/planned.ts"
+import {
+  fakeRedis,
+  type FakeRedisOptions,
+  recordingServer,
+  selfSignedCertificate,
+  tlsServer,
+  unusedPort
+} from "./helpers/local-servers.ts"
 
 const attempt = (settings: RedisSettings) =>
   RedisService.use((service) => service.check).pipe(Effect.provide(RedisService.layer(settings)))
@@ -33,7 +41,7 @@ describe("The Redis service's types", () => {
 })
 
 describe("The Redis health check", () => {
-  planned.live("V-003 passes when Redis accepts the request, which only reads", () =>
+  it.live("V-003 passes when Redis accepts the request, which only reads", () =>
     Effect.gen(function*() {
       const server = yield* attemptAgainst({})
       const sent = server.commands.map(commandName)
@@ -41,7 +49,7 @@ describe("The Redis health check", () => {
       expect(sent.filter((name) => !readOnlyCommands.has(name))).toStrictEqual([])
     }))
 
-  planned.live("V-003 passes with the password Redis asks for", () => attemptAgainst({ password: "secret" }, "secret"))
+  it.live("V-003 passes with the password Redis asks for", () => attemptAgainst({ password: "secret" }, "secret"))
 
   for (
     const [name, options, password, reason] of [
@@ -53,19 +61,258 @@ describe("The Redis health check", () => {
       ["Redis rejects what the request holds", { behavior: "rejects" }, undefined, "RequestNotAccepted"]
     ] as const
   ) {
-    planned.live(`V-003 fails with ${reason} when ${name}`, () =>
+    it.live(`V-003 fails with ${reason} when ${name}`, () =>
       Effect.gen(function*() {
         const failure = yield* Effect.flip(attemptAgainst(options, password))
         expect(failure.reason).toBe(reason)
       }))
   }
 
-  planned.live("V-003 fails with NoAnswerInTime when nothing listens", () =>
+  it.live("V-003 fails with NoAnswerInTime when nothing listens", () =>
     Effect.gen(function*() {
       const port = yield* unusedPort
       const failure = yield* Effect.flip(
         attempt({ password: undefined, url: new URL(`redis://127.0.0.1:${port.toString()}`) })
       )
       expect(failure.reason).toBe("NoAnswerInTime")
+    }))
+})
+
+const localRedisUrl = new URL(process.env.REDIS_URL ?? "redis://127.0.0.1:6379")
+
+const password = "pw-7f3a-distinctive"
+
+const at = (port: number, scheme = "redis", host = "127.0.0.1", secret?: string): RedisSettings => ({
+  password: secret === undefined ? undefined : Redacted.make(secret),
+  url: new URL(`${scheme}://${host}:${port.toString()}`)
+})
+
+const withService = <A, E, R>(
+  settings: RedisSettings,
+  use: (service: RedisService["Service"]) => Effect.Effect<A, E, R>
+) => RedisService.use(use).pipe(Effect.provide(RedisService.layer(settings)))
+
+const until = (condition: () => boolean) =>
+  Effect.gen(function*() {
+    while (!condition()) yield* Effect.sleep("5 millis")
+  })
+
+describe("The Redis service's connection", () => {
+  it.live("V-001 builds with nothing listening", () =>
+    Effect.gen(function*() {
+      const port = yield* unusedPort
+      yield* withService(at(port), () => Effect.void)
+    }))
+
+  it.live("V-001 contacts Redis only at the first use", () =>
+    Effect.gen(function*() {
+      const server = yield* fakeRedis()
+      yield* withService(at(server.port), (service) =>
+        Effect.gen(function*() {
+          yield* Effect.sleep("50 millis")
+          expect(server.connections()).toBe(0)
+          yield* service.check
+          expect(server.connections()).toBe(1)
+        }))
+    }))
+
+  it.live("V-002 runs a SET and a GET against the local Redis", () =>
+    withService({ password: undefined, url: localRedisUrl }, ({ redis }) =>
+      Effect.gen(function*() {
+        const key = `redis-service-test:${randomUUID()}`
+        yield* redis.send("SET", key, "stored")
+        const value = yield* redis.send("GET", key)
+        yield* redis.send("DEL", key)
+        expect(value).toBe("stored")
+      })))
+
+  it.live("V-003 passes against the local Redis", () =>
+    withService({ password: undefined, url: localRedisUrl }, (service) => service.check))
+
+  it.live("V-004 leaves what Redis stores unchanged", () =>
+    Effect.gen(function*() {
+      const server = yield* fakeRedis()
+      server.store.set("kept", "value")
+      yield* withService(at(server.port), (service) => service.check)
+      expect([...server.store]).toStrictEqual([["kept", "value"]])
+    }))
+
+  it.live("shares one connection between first uses made together", () =>
+    Effect.gen(function*() {
+      const server = yield* fakeRedis()
+      yield* withService(
+        at(server.port),
+        (service) =>
+          Effect.all([service.check, service.check, service.redis.send("GET", "key")], { concurrency: "unbounded" })
+      )
+      expect(server.connections()).toBe(1)
+    }))
+
+  // With `rediss` the socket is still connecting, in its TLS handshake; with `redis` it awaits the first reply.
+  for (const scheme of ["redis", "rediss"]) {
+    it.live(`V-005 closes a ${scheme} connection interrupted while opening, and opens a new one next`, () =>
+      Effect.gen(function*() {
+        const server = yield* recordingServer()
+        yield* withService(at(server.port, scheme), (service) =>
+          Effect.gen(function*() {
+            for (const attempts of [1, 2]) {
+              const fiber = yield* Effect.forkChild(service.check)
+              yield* until(() => server.connections() === attempts && server.received().length > 0)
+              yield* Fiber.interrupt(fiber)
+              yield* server.closed
+            }
+          }))
+        expect(server.connections()).toBe(2)
+      }))
+  }
+
+  it.live("V-005 keeps an opening connection while another caller still waits for it", () =>
+    Effect.gen(function*() {
+      const server = yield* recordingServer()
+      yield* withService(at(server.port), (service) =>
+        Effect.gen(function*() {
+          const first = yield* Effect.forkChild(service.check)
+          const second = yield* Effect.forkChild(service.check)
+          yield* until(() => server.received().length > 0)
+          yield* Fiber.interrupt(first)
+          const closed = yield* server.closed.pipe(Effect.timeoutOption("100 millis"))
+          expect(closed._tag).toBe("None")
+          yield* Fiber.interrupt(second)
+          yield* server.closed
+        }))
+      expect(server.connections()).toBe(1)
+    }))
+
+  it.live("V-005 keeps an open connection when a check is interrupted", () =>
+    Effect.gen(function*() {
+      const server = yield* fakeRedis({ holdFirstPing: true })
+      yield* withService(at(server.port), (service) =>
+        Effect.gen(function*() {
+          yield* service.redis.send("GET", "key")
+          const fiber = yield* Effect.forkChild(service.check)
+          yield* until(() => server.commands.some(([name]) => name === "PING"))
+          yield* Fiber.interrupt(fiber)
+          yield* service.redis.send("GET", "key")
+        }))
+      expect(server.connections()).toBe(1)
+    }))
+
+  it.live("V-005 closes the connection when the layer is released", () =>
+    Effect.gen(function*() {
+      const server = yield* fakeRedis()
+      yield* withService(at(server.port), (service) => service.check)
+      yield* server.closed
+      expect(server.connections()).toBe(1)
+    }))
+
+  it.live("V-006 fails at once while Redis is away and works again when it is back", () =>
+    Effect.gen(function*() {
+      const port = yield* unusedPort
+      yield* withService(at(port), (service) =>
+        Effect.gen(function*() {
+          const whileAway = Effect.gen(function*() {
+            yield* Effect.flip(service.redis.send("GET", "key")).pipe(Effect.timeout("1 second"))
+            const failure = yield* Effect.flip(service.check).pipe(Effect.timeout("1 second"))
+            expect(failure.reason).toBe("NoAnswerInTime")
+          })
+          const whileBack = Effect.scoped(Effect.gen(function*() {
+            yield* fakeRedis({ port })
+            yield* service.redis.send("SET", "key", "value")
+            yield* service.check
+          }))
+          yield* whileAway
+          yield* whileBack
+          yield* whileAway
+          yield* whileBack
+        }))
+    }))
+})
+
+describe("A failed Redis health check", () => {
+  const failures = [
+    ["a refused password", Effect.map(fakeRedis({ password: "secret" }), ({ port }) => port), "RefusedCredentials"],
+    ["nothing listening", unusedPort, "NoAnswerInTime"]
+  ] as const
+
+  for (const [name, serverPort, reason] of failures) {
+    it.live(`V-007 holds the reason alone after ${name}`, () =>
+      Effect.gen(function*() {
+        const port = yield* serverPort
+        const exit = yield* Effect.exit(
+          withService(at(port, "redis", "127.0.0.1", password), (service) => service.check)
+        )
+        const failure = yield* Effect.flip(exit)
+        expect(Object.fromEntries(Object.entries(failure))).toStrictEqual({ _tag: "HealthCheckAttemptFailed", reason })
+        expect(failure.cause).toBeUndefined()
+        const shown = [
+          JSON.stringify(failure),
+          String(failure),
+          Exit.isFailure(exit) ? Cause.pretty(exit.cause) : ""
+        ].join("\n")
+        for (const hidden of [password, `127.0.0.1:${port.toString()}`, "WRONGPASS", "ECONNREFUSED"]) {
+          expect(shown).not.toContain(hidden)
+        }
+      }))
+  }
+})
+
+/** Trusts one more certificate authority until the test's scope closes. */
+const trust = (certificate: string) =>
+  Effect.acquireRelease(
+    Effect.sync(() => {
+      const before = getCACertificates("default")
+      setDefaultCACertificates([...before, certificate])
+      return before
+    }),
+    (before) =>
+      Effect.sync(() => {
+        setDefaultCACertificates(before)
+      })
+  )
+
+describe("The Redis service with a rediss address", () => {
+  it.live("V-008 sends the password over TLS to a server proved to be the named host", () =>
+    Effect.gen(function*() {
+      const certificate = yield* selfSignedCertificate("localhost")
+      yield* trust(certificate.cert)
+      const redis = yield* fakeRedis({ password })
+      const server = yield* tlsServer(certificate, redis.port)
+      yield* withService(at(server.port, "rediss", "localhost", password), (service) => service.check)
+      expect(server.serverNames).toStrictEqual(["localhost"])
+      expect(server.received()).toContain(password)
+    }))
+
+  for (
+    const [name, host, trusted] of [
+      ["is signed by no trusted authority", "localhost", false],
+      ["names another host", "other.example.test", true]
+    ] as const
+  ) {
+    it.live(`V-008 sends nothing to a server whose certificate ${name}`, () =>
+      Effect.gen(function*() {
+        const certificate = yield* selfSignedCertificate(host)
+        if (trusted) yield* trust(certificate.cert)
+        const server = yield* tlsServer(certificate)
+        const failure = yield* Effect.flip(
+          withService(at(server.port, "rediss", "localhost", password), (service) => service.check)
+        )
+        yield* server.closed
+        expect(failure.reason).toBe("UnreadableAnswer")
+        expect(server.connections()).toBe(1)
+        expect(server.received()).toBe("")
+      }))
+  }
+
+  it.live("V-008 never falls back to a plain connection", () =>
+    Effect.gen(function*() {
+      const server = yield* recordingServer("+OK\r\n")
+      const failure = yield* Effect.flip(
+        withService(at(server.port, "rediss", "127.0.0.1", password), (service) => service.check)
+      )
+      expect(failure.reason).toBe("UnreadableAnswer")
+      expect(server.connections()).toBe(1)
+      // 0x16 opens a TLS handshake record.
+      expect(server.received()[0]).toBe(0x16)
+      expect(server.received().includes(password)).toBe(false)
     }))
 })
