@@ -1,5 +1,5 @@
 import { describe, expect, expectTypeOf, it } from "@effect/vitest"
-import { Clock, Context, Duration, Effect, Fiber, Layer } from "effect"
+import { Clock, Context, Duration, Effect, Exit, Fiber, Layer } from "effect"
 import { TestClock } from "effect/testing"
 
 import {
@@ -19,7 +19,6 @@ import {
   type StartupServices
 } from "../../src/startup.ts"
 import type { Telemetry } from "../../src/telemetry.ts"
-import { planned } from "../helpers/planned.ts"
 
 class Checked extends Context.Service<Checked, HealthChecked<"redis">>()("Checked") {}
 class Unchecked extends Context.Service<Unchecked, { readonly name: string }>()("Unchecked") {}
@@ -91,14 +90,14 @@ describe("The health check runner", () => {
     expect(Duration.toMillis(healthCheckTimeLimit)).toBe(10_000)
   })
 
-  planned.effect("V-003 passes a service that accepts the request", () => checkHealth(redisCheck(Effect.void)))
+  it.effect("V-003 passes a service that accepts the request", () => checkHealth(redisCheck(Effect.void)))
 
-  planned.effect(
+  it.effect(
     "V-003 passes a service that accepts on a retry 9 seconds in",
     () => pastTheLimit(checkHealth(acceptsAfter(9)))
   )
 
-  planned.effect(
+  it.effect(
     "V-003 attempts a check that owns its retries once, within the time limit",
     () =>
       Effect.gen(function*() {
@@ -115,12 +114,12 @@ describe("The health check runner", () => {
       })
   )
 
-  planned.effect("V-003 gives no answer in time to an attempt that never ends", () =>
+  it.effect("V-003 gives no answer in time to an attempt that never ends", () =>
     Effect.gen(function*() {
       expect(yield* failureFor(redisCheck(Effect.never))).toStrictEqual(failureOf("NoAnswerInTime"))
     }))
 
-  planned.effect(
+  it.effect(
     "V-003 gives no answer in time to a service that would accept 11 seconds in",
     () =>
       Effect.gen(function*() {
@@ -130,13 +129,13 @@ describe("The health check runner", () => {
   )
 
   for (const reason of ["NoAnswerInTime", "RefusedCredentials", "UnreadableAnswer", "RequestNotAccepted"] as const) {
-    planned.effect(`V-003 names the service with ${reason} when every attempt fails so`, () =>
+    it.effect(`V-003 names the service with ${reason} when every attempt fails so`, () =>
       Effect.gen(function*() {
         expect(yield* failureFor(redisCheck(failing(reason)))).toStrictEqual(failureOf(reason))
       }))
   }
 
-  planned.effect(
+  it.effect(
     "V-003 names every listed service that did not answer, each with its reason",
     () =>
       Effect.gen(function*() {
@@ -155,7 +154,7 @@ describe("The health check runner", () => {
       })
   )
 
-  planned.effect("V-003 names only the service that failed", () =>
+  it.effect("V-003 names only the service that failed", () =>
     Effect.gen(function*() {
       const services = Layer.mergeAll(
         Layer.succeed(FirstService, redisCheck(Effect.void)),
@@ -165,5 +164,37 @@ describe("The health check runner", () => {
         Effect.flip(checkServices([FirstService, SecondService])).pipe(Effect.provide(services))
       )
       expect(failure.services).toStrictEqual([{ reason: "RequestNotAccepted", service: "collector" }])
+    }))
+
+  for (const reason of ["RefusedCredentials", "UnreadableAnswer"] as const) {
+    it.effect(`V-002 attempts a check that fails with ${reason} once`, () =>
+      Effect.gen(function*() {
+        let attempts = 0
+        const check = redisCheck(Effect.suspend(() => {
+          attempts += 1
+          return failing(reason)
+        }))
+        expect(yield* failureFor(check)).toStrictEqual(failureOf(reason))
+        expect(attempts).toBe(1)
+      }))
+  }
+
+  it.effect("V-003 gives the reason of the last attempt that finished when a retry never ends", () =>
+    Effect.gen(function*() {
+      let attempts = 0
+      const check = redisCheck(Effect.suspend(() => {
+        attempts += 1
+        return attempts === 1 ? failing("RequestNotAccepted") : Effect.never
+      }))
+      expect(yield* failureFor(check)).toStrictEqual(failureOf("RequestNotAccepted"))
+    }))
+
+  it.effect("V-004 fails a check that owns its retries at once, without waiting for the time limit", () =>
+    Effect.gen(function*() {
+      const fiber = yield* Effect.forkChild(Effect.flip(checkHealth(collectorCheck(failing("RequestNotAccepted")))))
+      yield* TestClock.adjust("1 milli")
+      expect(fiber.pollUnsafe()).toStrictEqual(Exit.succeed(
+        new ServicesDidNotAnswer({ services: [{ reason: "RequestNotAccepted", service: "collector" }] })
+      ))
     }))
 })

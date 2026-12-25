@@ -1,12 +1,17 @@
 /** The health check runner and the third step, which uses it. */
-import { type Context, Effect, type ManagedRuntime } from "effect"
+import { Array as Arr, type Context, Duration, Effect, type ManagedRuntime, Ref, Result, Schedule } from "effect"
 
-import type { HealthChecked } from "../health-check.js"
-import type { ServiceName, ServicesDidNotAnswer, StartupFailed } from "./failure.js"
 import type { StartingRuntime, StartupServices } from "./runtime.js"
 
+import {
+  type FailureReason,
+  HealthCheckAttemptFailed,
+  type HealthChecked,
+  healthCheckTimeLimit
+} from "../health-check.js"
 import { RedisService } from "../redis.js"
 import { Telemetry } from "../telemetry.js"
+import { type ServiceName, ServicesDidNotAnswer, type StartupFailed } from "./failure.js"
 
 /** The services a start checks, in order. Adding a service means adding its tag here. */
 export const healthCheckedServices = [Telemetry, RedisService] as const
@@ -14,17 +19,57 @@ export const healthCheckedServices = [Telemetry, RedisService] as const
 export { healthCheckTimeLimit } from "../health-check.js"
 
 /**
+ * The pause after each failed attempt of a check the runner retries. A provisional engineering choice, as the retry
+ * policy of `checkHealth` is.
+ */
+const healthCheckRetryPause = Duration.seconds(1)
+
+/**
  * Runs one check within the time limit. A check whose `retries` is `"runner"` is retried within that limit; one whose
  * `retries` is `"service"` is attempted once, since it retries on its own.
+ *
+ * docs/spec/startup/health_checks.md leaves how often a check retries, and which reason is given when its attempts fail
+ * for different reasons, under "Not decided here". These are provisional engineering choices for that gap:
+ * `NoAnswerInTime` and `RequestNotAccepted` are retried after a pause of 1 second, while `RefusedCredentials` and
+ * `UnreadableAnswer` end the check at once. The reason given is that of the last attempt that finished, and
+ * `NoAnswerInTime` when none finished within the limit.
  */
-export const checkHealth = (_check: HealthChecked<ServiceName>): Effect.Effect<void, ServicesDidNotAnswer> =>
-  Effect.die(new Error("not implemented: run one health check"))
+export const checkHealth = Effect.fnUntraced(
+  function*(check: HealthChecked<ServiceName>): Effect.fn.Return<void, ServicesDidNotAnswer> {
+    // What the limit reports: it stands until an attempt finishes with a reason of its own.
+    const lastReason = yield* Ref.make<FailureReason>("NoAnswerInTime")
+    const attempt = check.check.pipe(Effect.tapError(({ reason }) => Ref.set(lastReason, reason)))
+    const attempts = check.retries === "service" ? attempt : Effect.retry(attempt, {
+      schedule: Schedule.spaced(healthCheckRetryPause),
+      while: ({ reason }) => reason === "NoAnswerInTime" || reason === "RequestNotAccepted"
+    })
+
+    yield* attempts.pipe(
+      Effect.timeoutOrElse({
+        duration: healthCheckTimeLimit,
+        orElse: () =>
+          Effect.flatMap(Ref.get(lastReason), (reason) => Effect.fail(new HealthCheckAttemptFailed({ reason })))
+      }),
+      Effect.mapError(({ reason }) => new ServicesDidNotAnswer({ services: [{ reason, service: check.serviceName }] }))
+    )
+  }
+)
 
 /** Checks every listed service and names every one that failed. Each must be provided. */
-export const checkServices = <const Keys extends readonly Context.Key<unknown, HealthChecked<ServiceName>>[]>(
-  _keys: Keys
-): Effect.Effect<void, ServicesDidNotAnswer, Keys[number]["Identifier"]> =>
-  Effect.die(new Error("not implemented: check services"))
+export const checkServices = Effect.fnUntraced(
+  function*<const Keys extends readonly Context.Key<unknown, HealthChecked<ServiceName>>[]>(
+    keys: Keys
+  ): Effect.fn.Return<void, ServicesDidNotAnswer, Keys[number]["Identifier"]> {
+    const results = yield* Effect.forEach(
+      keys,
+      (key: Context.Key<Keys[number]["Identifier"], HealthChecked<ServiceName>>) =>
+        Effect.result(Effect.flatMap(key, checkHealth)),
+      { concurrency: "unbounded" }
+    )
+    const failed = results.flatMap((result) => Result.isFailure(result) ? result.failure.services : [])
+    if (Arr.isArrayNonEmpty(failed)) return yield* new ServicesDidNotAnswer({ services: failed })
+  }
+)
 
 /**
  * Takes each of `healthCheckedServices` from the built runtime's context and runs its check through the runner. The
