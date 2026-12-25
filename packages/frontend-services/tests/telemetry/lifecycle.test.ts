@@ -5,7 +5,7 @@ import { vi } from "vitest"
 
 import type { OtelEnabled } from "../../src/config.ts"
 import { Telemetry, telemetryLayer } from "../../src/telemetry.ts"
-import { fakeCollector, unusedPort } from "../helpers/local-servers.ts"
+import { fakeCollector, recordingServer, unusedPort } from "../helpers/local-servers.ts"
 import { allGlobals, globals, heldSpan } from "../helpers/otel-globals.ts"
 import { enableOtelSdk } from "../helpers/otel-sdk-enabled.ts"
 
@@ -79,38 +79,73 @@ const environmentHeaders = {
   OTEL_EXPORTER_OTLP_TRACES_HEADERS: "x-environment-traces"
 }
 
-/** Sets each of `environmentHeaders` until the scope closes. */
-const setEnvironmentHeaders = Effect.forEach(
-  Object.entries(environmentHeaders),
-  ([variable, header]) =>
-    Effect.acquireRelease(
-      Effect.sync(() => {
-        const previous = process.env[variable]
-        vi.stubEnv(variable, `${header}=synthetic-environment-value`)
-        return previous
-      }),
-      (previous) => Effect.sync(() => vi.stubEnv(variable, previous))
-    )
-)
+/** Sets each variable, or unsets it where the value is `undefined`, until the scope closes. */
+const setEnvironment = (variables: Readonly<Record<string, string | undefined>>) =>
+  Effect.forEach(
+    Object.entries(variables),
+    ([variable, value]) =>
+      Effect.acquireRelease(
+        Effect.sync(() => {
+          const previous = process.env[variable]
+          vi.stubEnv(variable, value)
+          return previous
+        }),
+        (previous) => Effect.sync(() => vi.stubEnv(variable, previous))
+      )
+  )
+
+/** Sends a log record, a metric and a span through the layer, which the release flushes. */
+const exportEachSignal = (endpoint: URL) =>
+  Effect.log("synthetic log line").pipe(
+    Effect.andThen(Metric.update(Metric.counter("synthetic_count"), 1)),
+    Effect.withSpan("synthetic span"),
+    Effect.provide(telemetryLayer(settings(endpoint)))
+  )
+
+const everySignalPath = new Set(["/v1/logs", "/v1/metrics", "/v1/traces"])
 
 describe("The collector headers", () => {
   it.live("come from the settings and never from the process environment", () =>
     Effect.gen(function*() {
-      yield* setEnvironmentHeaders
+      yield* setEnvironment(
+        Object.fromEntries(
+          Object.entries(environmentHeaders).map((
+            [variable, header]
+          ) => [variable, `${header}=synthetic-environment-value`])
+        )
+      )
       const server = yield* fakeCollector()
-      yield* Effect.log("synthetic log line").pipe(
-        Effect.andThen(Metric.update(Metric.counter("synthetic_count"), 1)),
-        Effect.withSpan("synthetic span"),
-        Effect.provide(telemetryLayer(settings(server.url)))
-      )
-      expect(new Set(server.requests.map(({ path }) => path))).toStrictEqual(
-        new Set(["/v1/logs", "/v1/metrics", "/v1/traces"])
-      )
+      yield* exportEachSignal(server.url)
+      expect(new Set(server.requests.map(({ path }) => path))).toStrictEqual(everySignalPath)
       for (const { headers } of server.requests) {
         expect(headers["x-api-key"]).toBe("synthetic-key")
         for (const header of Object.values(environmentHeaders)) expect(headers).not.toHaveProperty(header)
       }
     }), 10_000)
+
+  it.live(
+    "reach an http collector directly, not through a proxy the process environment names",
+    () =>
+      Effect.gen(function*() {
+        const proxy = yield* recordingServer("HTTP/1.1 502 Bad Gateway\r\ncontent-length: 0\r\n\r\n")
+        const proxyUrl = `http://127.0.0.1:${proxy.port.toString()}`
+        yield* setEnvironment({
+          HTTP_PROXY: proxyUrl,
+          HTTPS_PROXY: proxyUrl,
+          NODE_USE_ENV_PROXY: "1",
+          NO_PROXY: undefined,
+          http_proxy: proxyUrl,
+          https_proxy: proxyUrl,
+          no_proxy: undefined
+        })
+        const server = yield* fakeCollector()
+        yield* exportEachSignal(server.url)
+        expect(proxy.connections()).toBe(0)
+        expect(new Set(server.requests.map(({ path }) => path))).toStrictEqual(everySignalPath)
+        for (const { headers } of server.requests) expect(headers["x-api-key"]).toBe("synthetic-key")
+      }),
+    10_000
+  )
 })
 
 describe("Releasing the telemetry layer", () => {

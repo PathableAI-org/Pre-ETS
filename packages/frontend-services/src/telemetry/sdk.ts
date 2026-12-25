@@ -66,9 +66,24 @@ interface Signal<Internal, Response> {
   readonly serializer: ISerializer<Internal, Response>
 }
 
+const proxiedAgent = httpAgentFactoryFromOptions({ keepAlive: true })
+
 /**
- * An OTLP/HTTP protobuf exporter configured from `settings` and `overrides` alone. The `OTLP*Exporter` classes are not
- * used because they also read headers and other OTLP settings from the process environment, under what they are given.
+ * The library's factory takes proxies from the process environment. An http collector gets none, because its headers
+ * would cross the proxy in clear text, and the telemetry spec keeps them off an unencrypted network
+ * (docs/spec/startup/telemetry.md, the value rules). An https collector keeps the proxy, which only tunnels TLS that is
+ * verified against the collector. `node:http` is imported late so that its instrumentation can still patch it.
+ */
+const agentFactory: typeof proxiedAgent = async (protocol) => {
+  if (protocol !== "http:") return proxiedAgent(protocol)
+  const { Agent } = await import("node:http")
+  return new Agent({ keepAlive: true })
+}
+
+/**
+ * An OTLP/HTTP protobuf exporter whose OTLP settings come from `settings` and `overrides` alone. The `OTLP*Exporter`
+ * classes are not used because they also read headers and other OTLP settings from the process environment, under what
+ * they are given.
  */
 const makeExporter = <Internal, Response>(
   settings: OtelEnabled,
@@ -79,7 +94,7 @@ const makeExporter = <Internal, Response>(
     {
       ...getSharedConfigurationDefaults(),
       ...overrides,
-      agentFactory: httpAgentFactoryFromOptions({ keepAlive: true }),
+      agentFactory,
       headers: () => Promise.resolve({ ...settings.headers, "Content-Type": "application/x-protobuf" }),
       url: new URL(`${settings.endpoint.toString()}v1/${signal.path}`).href
     },
