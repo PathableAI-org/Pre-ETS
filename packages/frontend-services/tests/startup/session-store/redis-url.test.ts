@@ -74,7 +74,7 @@ describe("The session store address", () => {
     expect(refused(written)).toBe(true)
   })
 
-  // No URL can be built from most of these, so they are refused as strings.
+  // No URL can be built from any of these, so the URL parser refuses them as strings.
   it.each([
     "redis://store.example.test:99999",
     "redis://store.example.test:port",
