@@ -72,7 +72,7 @@ the report as its [addendum](../../roles/verifier.md#work) sets.
 - keep the instance running after the push until the verifier replies on that head, since the verifier may still be
   observing it while CI runs, as [Round](SKILL.md#round) step 4 allows; stop it then, or start it again on a new head.
 - after a fix on a head an observer has observed, start it again on the new head only once any review round of the fix
-  commits leaves no blocking code, spec, security or architecture finding open, as [Round](SKILL.md#round) step 3 sets. The
+  commits leaves no blocking code, comment, spec, security or architecture finding open, as [Round](SKILL.md#round) step 3 sets. The
   verifier and the UX reviewer get `since` at the head they observed last and re-establish only what the change since
   could affect; a procedure checker gets its usual request and runs the whole procedure again.
 - the task file's Procedure is run by the verifier when required and walked by the UX reviewer for frontend UI.

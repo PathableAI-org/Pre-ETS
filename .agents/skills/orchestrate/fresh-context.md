@@ -24,7 +24,8 @@ directory above its clone; its lead then follows Lead below. You are then the le
 
 If `/orchestrate` is not available, read `SKILL.md` by path in the clone and follow it. Check that the plugin's
 `pathable-engineering:implementer`, `pathable-engineering:code-reviewer` and `pathable-engineering:scope-reviewer`, and
-the `verifier`, `checker` and repository reviewer agent types, are available. If they are not, and this is a cloud session whose working directory
+the `verifier`, `checker` and repository reviewer agent types, and each plugin agent a matching profile `reviewers`
+entry names, are available. If they are not, and this is a cloud session whose working directory
 is not the clone, call the `register_repo_root` tool once with the clone's owner, repo and absolute path. The skill
 loads on the next turn; the agent types may take a few turns more, so check again before you start each role.
 
@@ -34,7 +35,7 @@ step-up [the ladder](models-and-effort.md#which-roles-step-up) has already set (
 `high` after a run that did too little, say), never stepping a role down. For a core role, take the model and effort
 from [the Roles table](models-and-effort.md#roles), and start the prompt by telling it to load
 `pathable-engineering:role-common` and its role skill with the Skill tool and to read its addendum in `.agents/roles/`;
-for any other role, put the definition's body (from `.claude/agents/<role>.md`) first. Put the request fields after
+for any other role, put the definition's body (from `.claude/agents/<role>.md`, or from the plugin's `agents/<role>.md` for a plugin reviewer) first. Put the request fields after
 it, and state the role's `tools` list in the prompt as a limit: for a core role, the `tools` in the frontmatter of the
 plugin's agent definition (`agents/<role>.md` in `pathable-engineering`), or for the `verifier`, which sets none, no
 limit. Record in the round summary and the pull request body that the roles ran this way, that the `tools`

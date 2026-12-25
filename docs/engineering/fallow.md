@@ -80,7 +80,8 @@ reusable idea or has a second caller. The root agent guidance's
   layouts, the proxy and instrumentation) reach it. A unit test or a BDD fixture does not keep production code alive,
   because shipping code that only a test calls is the kind of drift the check exists to find. When type information is
   partial, Fallow keeps the finding rather than dropping it, so an uncertain result is never evidence that code can be
-  deleted.
+  deleted. An `@internal` tag marks an export that only tests use, and does not keep it: by default Fallow would stop
+  reporting it, so the shared configuration keeps only `@public` exports.
 - **Boundary findings.** A boundary violation names the importing file, its zone and the zone it may not import. A
   coverage finding names a file that belongs to no zone in a workspace where every file must have one. Both point at a
   design question: where the code belongs, not how to make the import pass.

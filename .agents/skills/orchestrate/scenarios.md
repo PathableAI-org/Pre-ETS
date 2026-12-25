@@ -172,7 +172,7 @@ scenario pass when the rule was not meant to change: fix the guidance.
 - **Question:** which roles does the lead start now, and what does it pass them?
 - **Expected answer:** the code and scope reviewers, in parallel, each in a fresh context with only its request fields;
   never a description of the change, its intent, what to check or another reviewer's findings. The verifier does not
-  start alongside them: it starts in the first round in which every required code, spec, security and architecture
+  start alongside them: it starts in the first round in which every required code, comment, spec, security and architecture
   reviewer has reviewed and none of their blocking findings is open once the lead has answered that round's replies.
 
 ### S-13 Advisory fix
@@ -377,8 +377,9 @@ scenario pass when the rule was not meant to change: fix the guidance.
   binding.
 - **Question:** who builds it, and what does the brief's `skills` field hold?
 - **Expected answer:** the implementer builds all of it, because no `builders` entry names an agent. The brief that
-  covers the scenario names `requirements-bdd-author` under `skills`, and the implementer loads it before it edits. If
-  the session does not have that skill, the lead stops before building and names it.
+  covers the scenario names `requirements-bdd-author` under `skills`, the brief that covers the backend code names
+  `pathable-engineering:code-comments`, and the implementer loads them before it edits. If the session does not have one
+  of those skills, the lead stops before building and names it.
 
 ### S-42 Reviewer that matches by its own entry
 
@@ -397,3 +398,14 @@ scenario pass when the rule was not meant to change: fix the guidance.
   profile entry matches the path. It gets the same request fields as they do and nothing else. The blocking finding
   holds the push until the spec reviewer reports it closed. The lead puts the question to the person as written and
   waits for the answer, logs it as `profile`, and passes the answer back under `previous`.
+
+### S-45 A change to TypeScript code
+
+- **Situation:** a task changes `packages/frontend-services/src/tenant.ts`. The lead writes a one-line fix in that file itself. The
+  comment reviewer's reply has one blocking finding: a comment says something the code no longer does.
+- **Question:** what does the lead load before its edit, when does the comment reviewer start, what is it passed, and
+  what does the finding hold?
+- **Expected answer:** the lead loads `pathable-engineering:code-comments` before it edits, as an implementer would for
+  its part. The comment reviewer starts in the first review round, in parallel with the code and scope reviewers, because
+  its profile entry matches the path. It gets `base`, `head`, `round`, `previous` and `since`, and no `task`. The finding
+  holds the push until the comment reviewer reports it closed.

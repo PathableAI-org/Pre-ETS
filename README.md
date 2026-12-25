@@ -373,8 +373,8 @@ Claude Code lead session sends through the reviewers before it pushes. Put perso
 overrides in the gitignored `.claude/settings.local.json`.
 
 The settings pin that marketplace's `ref` to the full 40-character SHA of one agent-plugins release commit, so every
-session resolves the same plugin versions: currently `89c04a0acc677e0f905e13474108681401d9c1c3`, which carries
-`formal-specs` 0.18.0 and `pathable-engineering` 1.5.0. A cloud session starts from a cached environment that a new
+session resolves the same plugin versions: currently `273df28801978283966320f0585c39954d90001b`, which carries
+`formal-specs` 0.18.0 and `pathable-engineering` 1.6.0. A cloud session starts from a cached environment that a new
 commit does not rebuild, so a SessionStart hook, `scripts/claude/plugin-pin-hook.ts`, compares the installed plugins
 with the pin, reinstalls them at the pinned commit when they differ, and warns when that fails. It does nothing outside
 a cloud session. To bump the plugins:

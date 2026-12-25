@@ -7,7 +7,7 @@ default.
 
 ## Where guidance lives
 
-- Writing or changing code: [Coding rules](#coding-rules) below and the workspace's `AGENTS.md`
+- Writing or changing code: [Coding rules](#coding-rules) below and the workspace's `AGENTS.md`; comments and JSDoc in TypeScript: the `pathable-engineering` `code-comments` skill, whose `comment-reviewer` agent the orchestrate loop runs on a TypeScript change
 - Setup, commands, tool configuration: [README](README.md); Claude Code permissions: [guardrails](README.md#claude-code-guardrails)
 - Branches, commits, pull requests: the orchestrate extension's [Git facts](.agents/skills/orchestrate/SKILL.md#git-facts); risk: its [risk reference](.agents/skills/orchestrate/risk.md)
 - Implementing a spec or child-issue task: the repository's `orchestrate` skill, [`.agents/skills/orchestrate/`](.agents/skills/orchestrate/SKILL.md), which extends the shared `pathable-engineering` `orchestrate` skill through its profile [`.agents/orchestration.yml`](.agents/orchestration.yml); role models and effort: [models and effort](.agents/skills/orchestrate/models-and-effort.md)
@@ -76,7 +76,8 @@ and `pnpm check:task` names every changed file that configures a check.
 No tool refuses the rest, so agents MUST NOT lower an Effect rule in
 `lint/effect-diagnostics.ts` or in a tsconfig `diagnosticSeverity`, or add Fallow ignore patterns, baselines, `allowUnmatched`
 entries, `@expected-unused` tags, or weaker severities or complexity thresholds. Fix the underlying error or
-warning. Only a person may disable a check, by changing its configuration in the same
+warning. Write no `@public` or `@api public` JSDoc tag either: Fallow stops reporting an export that carries one as
+unused. Only a person may disable a check, by changing its configuration in the same
 pull request; an agent that believes a finding needs that stops and asks.
 
 ## Protected health information

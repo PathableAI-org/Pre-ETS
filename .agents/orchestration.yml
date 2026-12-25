@@ -55,6 +55,8 @@ builders:
     skills: [requirements-bdd-author]
   - paths: ["tests/bdd/steps/**"]
     skills: [requirements-bdd-scaffold]
+  - paths: ["**/*.ts", "**/*.tsx"]
+    skills: [pathable-engineering:code-comments]
 
 # `pnpm classify` selects each entry with no `paths` or `when`
 # (.agents/skills/orchestrate/risk.md#required-reviewers). An entry with either
@@ -73,6 +75,9 @@ reviewers:
   - agent: formal-specs:spec-reviewer
     kind: static
     paths: ["docs/spec/**/*.md"]
+  - agent: pathable-engineering:comment-reviewer
+    kind: static
+    paths: ["**/*.ts", "**/*.tsx"]
 
 brief-extras: [app]
 request-extras:
