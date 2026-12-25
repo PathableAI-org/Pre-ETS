@@ -46,6 +46,7 @@
           "src/session.ts",
           "src/session/**",
           "src/telemetry.ts",
+          "src/telemetry/**",
           "src/tenant.ts",
           "src/tenant/**"
         ]

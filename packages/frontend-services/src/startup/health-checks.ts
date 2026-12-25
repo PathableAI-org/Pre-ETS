@@ -1,5 +1,5 @@
 /** The health check runner and the third step, which uses it. */
-import { type Context, Duration, Effect, type ManagedRuntime } from "effect"
+import { type Context, Effect, type ManagedRuntime } from "effect"
 
 import type { HealthChecked } from "../health-check.js"
 import type { ServiceName, ServicesDidNotAnswer, StartupFailed } from "./failure.js"
@@ -11,8 +11,7 @@ import { Telemetry } from "../telemetry.js"
 /** The services a start checks, in order. Adding a service means adding its tag here. */
 export const healthCheckedServices = [Telemetry, RedisService] as const
 
-/** Each check's time in total, every retry included (docs/spec/startup/health_checks.md). */
-export const healthCheckTimeLimit = Duration.seconds(10)
+export { healthCheckTimeLimit } from "../health-check.js"
 
 /**
  * Runs one check within the time limit. A check whose `retries` is `"runner"` is retried within that limit; one whose
