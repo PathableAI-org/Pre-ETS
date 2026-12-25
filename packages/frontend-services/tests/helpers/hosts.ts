@@ -73,11 +73,21 @@ export const isLoopbackByRule = (host: Host): boolean => {
   return NetAddress.ipv6ToSegments(host.address).join(",") === "0,0,0,0,0,0,0,1"
 }
 
-/** Any name a session store address takes that is not an IPv4 address. */
+/**
+ * Names a session store address takes that are not IP addresses: the boundary names; up to 21 of `a-z0-9._-` with at
+ * least one letter, `_` or `-`, starting with any of them; one to three or five to six dot-separated groups of one to
+ * four digits; and a few fixed number-like and punctuation names.
+ */
 const anyName = fc.oneof(
   boundaryName,
-  fc.stringMatching(/^[a-z_-][a-z0-9._-]{0,20}$/),
-  fc.constantFrom("999.1.1.1", "256.0.0.1", "127.1", "010.0.0.1", "0", "-", ".", "1.2.3.4.5")
+  // A letter, `_` or `-` keeps the name from being read as an IPv4 address.
+  fc.stringMatching(/^[a-z0-9._-]{0,10}[a-z_-][a-z0-9._-]{0,10}$/),
+  // So does any number of dot-separated groups other than four.
+  fc.oneof(
+    fc.array(fc.stringMatching(/^[0-9]{1,4}$/), { maxLength: 3, minLength: 1 }),
+    fc.array(fc.stringMatching(/^[0-9]{1,4}$/), { maxLength: 6, minLength: 5 })
+  ).map((groups) => groups.join(".")),
+  fc.constantFrom("999.1.1.1", "256.0.0.1", "010.0.0.1", ".", "..", "1.2.3.4.")
 )
 
 const port = fc.option(fc.oneof(fc.constantFrom(1, 6379, 65_535), fc.integer({ max: 65_535, min: 1 })), {
@@ -92,23 +102,39 @@ export const redisAddress: fc.Arbitrary<RedisAddress> = fc.record(
 
 const mixedCase = (text: string) => fc.mixedCase(fc.constant(text))
 
-/** Every way to write eight segments: each one padded or not, with or without one run of zeros left out. */
+/**
+ * An IPv6 address in hexadecimal, each segment padded to four digits or not on its own, with the last 32 bits as two
+ * segments or as dotted IPv4 (`a.b.c.d`), with or without one run of zero segments written `::`, and with the letters
+ * in either case.
+ */
 const writtenIpv6 = (address: NetAddress.Ipv6Address): fc.Arbitrary<string> => {
   const values = NetAddress.ipv6ToSegments(address)
-  const zeroRuns = values.flatMap((_, start) =>
-    values.flatMap((__, last) =>
-      last >= start && values.slice(start, last + 1).every((value) => value === 0) ? [[start, last + 1] as const] : []
-    )
-  )
+  const tail = values.slice(6).flatMap((value) => [value >> 8, value & 0xff]).join(".")
   return fc.record({
-    padded: fc.boolean(),
-    run: fc.option(zeroRuns.length === 0 ? fc.constant(undefined) : fc.constantFrom(...zeroRuns), { nil: undefined })
-  }).chain(({ padded, run }) => {
-    const parts = values.map((value) => value.toString(16).padStart(padded ? 4 : 1, "0"))
-    const text = run === undefined
-      ? parts.join(":")
-      : `${parts.slice(0, run[0]).join(":")}::${parts.slice(run[1]).join(":")}`
-    return mixedCase(text)
+    dotted: fc.boolean(),
+    padded: fc.array(fc.boolean(), { maxLength: 8, minLength: 8 })
+  }).chain(({ dotted, padded }) => {
+    const hex = values.map((value, index) => value.toString(16).padStart(padded[index] === true ? 4 : 1, "0"))
+    const parts = dotted ? [...hex.slice(0, 6), tail] : hex
+    // Only hexadecimal segments can be left out, never the dotted tail.
+    const hexValues = dotted ? values.slice(0, 6) : values
+    const zeroRuns = hexValues.flatMap((_, start) =>
+      hexValues.flatMap((__, last) =>
+        last >= start && hexValues.slice(start, last + 1).every((value) => value === 0)
+          ? [[start, last + 1] as const]
+          : []
+      )
+    )
+    const run = zeroRuns.length === 0 ? fc.constant(undefined) : fc.option(fc.constantFrom(...zeroRuns), {
+      nil: undefined
+    })
+    return run.chain((left) =>
+      mixedCase(
+        left === undefined
+          ? parts.join(":")
+          : `${parts.slice(0, left[0]).join(":")}::${parts.slice(left[1]).join(":")}`
+      )
+    )
   })
 }
 

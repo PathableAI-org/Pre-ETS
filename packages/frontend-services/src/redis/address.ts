@@ -5,7 +5,7 @@ import * as NetAddress from "effect/net/NetAddress"
 import { Host, hostFromText } from "../loopback.js"
 
 /** Where a Redis server is, and whether to reach it over TLS. A `port` of `undefined` was not written. */
-export const RedisAddress = Schema.Struct({
+const RedisAddress = Schema.Struct({
   host: Host,
   port: Schema.UndefinedOr(Schema.Int.check(Schema.isBetween({ maximum: 65_535, minimum: 1 }))),
   tls: Schema.Boolean

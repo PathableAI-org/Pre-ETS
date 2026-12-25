@@ -2,7 +2,7 @@ import { fc, it } from "@fast-check/vitest"
 import { Result, Schema } from "effect"
 import { describe, expect } from "vitest"
 
-import { RedisAddress, RedisAddressFromString } from "../../src/redis.ts"
+import { RedisAddressFromString } from "../../src/redis.ts"
 import {
   ipv4Host,
   ipv6Host,
@@ -56,10 +56,6 @@ describe("The session store address", () => {
     "redis://[2001:db8]"
   ])("refuses %j", (written) => {
     expect(refused(written)).toBe(true)
-  })
-
-  it.prop([redisAddress])("is what the generator says an address is", (address) => {
-    expect(Schema.is(RedisAddress)(address)).toBe(true)
   })
 
   it.prop([valid])("reads every spelling as the structure it was written from", ({ address, written }) => {

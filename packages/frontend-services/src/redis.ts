@@ -17,7 +17,7 @@ import type { RedisAddress } from "./redis/address.js"
 
 import { type FailureReason, HealthCheckAttemptFailed, type HealthChecked } from "./health-check.js"
 
-export { RedisAddress, RedisAddressFromString } from "./redis/address.js"
+export { type RedisAddress, RedisAddressFromString } from "./redis/address.js"
 
 export const redisServiceName = "redis"
 

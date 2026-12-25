@@ -5,7 +5,7 @@ import * as NetAddress from "effect/net/NetAddress"
 /** A host: an IP address, or a name in lower case. */
 export const Host = Schema.Union([
   Schema.TaggedStruct("IpAddress", { address: Schema.IpAddress }),
-  Schema.TaggedStruct("Name", { name: Schema.String })
+  Schema.TaggedStruct("Name", { name: Schema.String.check(Schema.isLowercased()) })
 ])
 
 export type Host = typeof Host.Type
