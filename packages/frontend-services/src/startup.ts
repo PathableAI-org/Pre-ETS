@@ -5,16 +5,16 @@
 import { Effect, Exit, type ManagedRuntime } from "effect"
 
 import type { EnvironmentRecord } from "./startup/environment.js"
-import type { StartupFailed } from "./startup/failure.js"
 import type { StartupServices } from "./startup/runtime.js"
 
 import { validateConfiguration } from "./startup/configuration.js"
+import { StartupFailed } from "./startup/failure.js"
 import { runHealthChecks } from "./startup/health-checks.js"
 import { buildRuntime } from "./startup/runtime.js"
 
 export { validateConfiguration, type ValidConfiguration } from "./startup/configuration.js"
 export type { EnvironmentRecord } from "./startup/environment.js"
-export { InvalidConfiguration, ServicesDidNotAnswer, StartupFailed } from "./startup/failure.js"
+export { ServicesDidNotAnswer, StartupFailed } from "./startup/failure.js"
 export {
   checkHealth,
   checkServices,
@@ -22,7 +22,16 @@ export {
   healthCheckTimeLimit,
   runHealthChecks
 } from "./startup/health-checks.js"
+export { Host, hostFromText, hostFromUrl, isLoopbackHost } from "./startup/host.js"
+export { InvalidConfiguration } from "./startup/invalid-configuration.js"
 export { buildRuntime, type StartingRuntime, type StartupServices } from "./startup/runtime.js"
+export {
+  type RedisURL,
+  RedisURLFromString,
+  RedisURLFromURL,
+  type SessionStoreSettings
+} from "./startup/session-store.js"
+export type { TelemetrySettings } from "./startup/telemetry-settings.js"
 export { failedStartSendLimit } from "./telemetry.js"
 
 /**
@@ -33,6 +42,7 @@ export const start = (
   env: EnvironmentRecord
 ): Effect.Effect<ManagedRuntime.ManagedRuntime<StartupServices, never>, StartupFailed> =>
   validateConfiguration(env).pipe(
+    Effect.mapError((reason) => new StartupFailed({ reason })),
     Effect.flatMap((configuration) =>
       // Holds the built runtime until the checks own it, so an interruption between the steps releases it too.
       Effect.acquireUseRelease(

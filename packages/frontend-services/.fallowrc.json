@@ -29,9 +29,28 @@
         "name": "runtime",
         "patterns": [
           "src/runtime.ts",
-          "src/production-runtime.ts",
+          "src/production-runtime.ts"
+        ]
+      },
+      {
+        "name": "poc",
+        "patterns": [
           "src/startup.ts",
-          "src/startup/**"
+          "src/startup/failure.ts",
+          "src/startup/health-checks.ts",
+          "src/startup/runtime.ts"
+        ]
+      },
+      {
+        "name": "poc-config",
+        "patterns": [
+          "src/startup/configuration.ts",
+          "src/startup/environment.ts",
+          "src/startup/host.ts",
+          "src/startup/invalid-configuration.ts",
+          "src/startup/session-store.ts",
+          "src/startup/session-store/**",
+          "src/startup/telemetry-settings.ts"
         ]
       },
       {
@@ -106,6 +125,22 @@
         ]
       },
       {
+        "from": "poc",
+        "allow": [
+          "services",
+          "poc-config",
+          "config",
+          "shared"
+        ]
+      },
+      {
+        "from": "poc-config",
+        "allow": [
+          "config",
+          "shared"
+        ]
+      },
+      {
         "from": "services",
         "allow": [
           "config",
@@ -131,6 +166,8 @@
           "services",
           "config",
           "shared",
+          "poc",
+          "poc-config",
           "tests"
         ]
       },

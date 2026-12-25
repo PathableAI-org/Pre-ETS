@@ -1,11 +1,13 @@
 import { describe, expect, expectTypeOf, it } from "@effect/vitest"
-import { Cause, Effect, Exit, Fiber, Logger, Redacted, Scope } from "effect"
+import { Cause, Effect, Exit, Fiber, Logger, Redacted, Result, Schema, Scope } from "effect"
+import * as NetAddress from "effect/net/NetAddress"
 import { randomUUID } from "node:crypto"
 import { getCACertificates, setDefaultCACertificates } from "node:tls"
 import { inspect } from "node:util"
 
 import type { HealthChecked } from "../src/health-check.ts"
-import { RedisService, type RedisSettings } from "../src/redis.ts"
+import { type RedisHost, RedisService, type RedisSettings } from "../src/redis.ts"
+import { RedisURLFromString } from "../src/startup.ts"
 import {
   fakeRedis,
   type FakeRedisOptions,
@@ -18,11 +20,18 @@ import {
 const attempt = (settings: RedisSettings) =>
   RedisService.use((service) => service.check).pipe(Effect.provide(RedisService.layer(settings)))
 
+const hosts = {
+  "127.0.0.1": { _tag: "IpAddress", address: Result.getOrThrow(NetAddress.ipv4FromOctets([127, 0, 0, 1])) },
+  localhost: { _tag: "Name", name: "localhost" }
+} satisfies Record<string, RedisHost>
+
+const plainAt = (port: number) => ({ host: hosts["127.0.0.1"], port, tls: false })
+
 const attemptAgainst = Effect.fnUntraced(function*(options: FakeRedisOptions, password?: string) {
   const server = yield* fakeRedis(options)
   yield* attempt({
-    password: password === undefined ? undefined : Redacted.make(password),
-    url: server.url
+    address: plainAt(Number(server.url.port)),
+    password: password === undefined ? undefined : Redacted.make(password)
   })
   return server
 })
@@ -73,19 +82,26 @@ describe("The Redis health check", () => {
     Effect.gen(function*() {
       const port = yield* unusedPort
       const failure = yield* Effect.flip(
-        attempt({ password: undefined, url: new URL(`redis://127.0.0.1:${port.toString()}`) })
+        attempt({ address: plainAt(port), password: undefined })
       )
       expect(failure.reason).toBe("NoAnswerInTime")
     }))
 })
 
-const localRedisUrl = new URL(process.env.REDIS_URL ?? "redis://127.0.0.1:6379")
+const localRedisAddress = Schema.decodeUnknownSync(RedisURLFromString)(
+  process.env.REDIS_URL ?? "redis://127.0.0.1:6379"
+)
 
 const password = "pw-7f3a-distinctive"
 
-const at = (port: number, scheme = "redis", host = "127.0.0.1", secret?: string): RedisSettings => ({
-  password: secret === undefined ? undefined : Redacted.make(secret),
-  url: new URL(`${scheme}://${host}:${port.toString()}`)
+const at = (
+  port: number,
+  scheme = "redis",
+  host: keyof typeof hosts = "127.0.0.1",
+  secret?: string
+): RedisSettings => ({
+  address: { host: hosts[host], port, tls: scheme === "rediss" },
+  password: secret === undefined ? undefined : Redacted.make(secret)
 })
 
 const withService = <A, E, R>(
@@ -118,7 +134,7 @@ describe("The Redis service's connection", () => {
     }))
 
   it.live("V-008 (at the service) runs a SET and a GET against the local Redis", () =>
-    withService({ password: undefined, url: localRedisUrl }, ({ redis }) =>
+    withService({ address: localRedisAddress, password: undefined }, ({ redis }) =>
       Effect.gen(function*() {
         const key = `redis-service-test:${randomUUID()}`
         yield* redis.send("SET", key, "stored")
@@ -128,7 +144,7 @@ describe("The Redis service's connection", () => {
       })))
 
   it.live("V-003 passes against the local Redis", () =>
-    withService({ password: undefined, url: localRedisUrl }, (service) => service.check))
+    withService({ address: localRedisAddress, password: undefined }, (service) => service.check))
 
   it.live("shares one connection between first uses made together", () =>
     Effect.gen(function*() {
@@ -221,7 +237,7 @@ describe("The Redis service's connection", () => {
     }))
 
   it.live("V-010 replaces a lost connection at once while a reservation on it is still held", () =>
-    withService({ password: undefined, url: localRedisUrl }, ({ check, redis }) =>
+    withService({ address: localRedisAddress, password: undefined }, ({ check, redis }) =>
       Effect.gen(function*() {
         const lost = yield* redis.send<number>("CLIENT", "ID")
         const reservation = yield* Scope.make()

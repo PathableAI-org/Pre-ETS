@@ -231,9 +231,9 @@ fifth. SPEC-CONFIG-004 applies them:
   deployment that serves real users from running with it off, so the process output of every start with telemetry off
   says that it is off, and an operator never takes a silent deployment for one whose telemetry is broken
   (PREETS-OPS-010 AC6).
-- A collector endpoint is an absolute URL that names a host. A value with no host, such as a path alone, or with no
-  scheme in front of its host, is invalid. The scheme is `http` or `https`, and the endpoint has no query string and no
-  fragment. A path is allowed.
+- A collector endpoint is an absolute URL that names a host. A value that names no host, such as a path alone, or has a
+  scheme other than `http` or `https`, is invalid. The endpoint has no query string or fragment that is not empty. A path
+  is allowed. It is [judged by the URL it parses to](system_configuration.md#how-settings-are-written).
 - Collector headers are never sent over a connection that is not protected in transit (PREETS-SECURITY-004), which
   needs the service verified as the one the endpoint names before the headers are sent. An `https://` connection is
   verified as the host its endpoint names, and no setting turns that verification off. So set collector headers with an
@@ -247,11 +247,12 @@ fifth. SPEC-CONFIG-004 applies them:
   host; the application cannot detect either, so such a deployment uses `https://`. An IPv6
   host is written in brackets, as in any URL.
 - A collector endpoint never carries a user name or password: one that does is invalid, as a session store address that
-  does is (SPEC-CONFIG-009). The collector headers are telemetry's credential setting, so a credential sits only there
-  and the endpoint is never one. Operators would notice this choice, since they write the endpoint. It is kept free to
-  change, not promised, because PREETS-OPS-010 AC4 already promises what operators rely on, no credential in what a
-  failed start reports. Keeping credentials out of the endpoint does not make it fit to show: an endpoint may hold an IP
-  address or a port, which PREETS-SECURITY-003 AC2 keeps out of application log output.
+  does is (SPEC-CONFIG-009). The collector headers are telemetry's credential
+  setting, so a credential sits only there and the endpoint is never one. Operators would notice this choice, since they
+  write the endpoint. It is kept free to change, not promised, because PREETS-OPS-010 AC4 already promises what
+  operators rely on, no credential in what a failed start reports. Keeping credentials out of the endpoint does not make
+  it fit to show: an endpoint may hold an IP address or a port, which PREETS-SECURITY-003 AC2 keeps out of application
+  log output.
 - The collector headers are optional, so a collector that asks for no headers needs none. Set collector headers are a
   list of one or more pairs, each a name and a value, written `name=value,name=value` with values percent-encoded, and each
   pair's name is not empty. Any other set value is
@@ -272,7 +273,8 @@ configuration that is otherwise valid, with the telemetry switch and the collect
 | `https://collector.example.test`             | Yes    | An absolute URL with a host                       |
 | `https://collector.example.test:4318`        | Yes    | A host and a port                                 |
 | `https://collector.example.test/otlp`        | Yes    | A path after the host                             |
-| `collector.example.test:4318`                | No     | No scheme, so not an absolute URL                 |
+| `https://collector.example.test?`            | Yes    | An empty query is none                            |
+| `collector.example.test:4318`                | No     | Not a collector scheme, and no host               |
 | `/v1/traces`                                 | No     | A path alone names no host                        |
 | `https://`                                   | No     | A scheme alone names no host                      |
 | `https://user:secret@collector.example.test` | No     | An endpoint never carries a user name or password |
@@ -282,7 +284,7 @@ configuration that is otherwise valid, with the telemetry switch and the collect
 | `https://collector.example.test#top`         | No     | No fragment                                       |
 | `http://localhost:4318`                      | Yes    | Unencrypted to a loopback host, with no headers   |
 | `http://[::1]:4318`                          | Yes    | An IPv6 host in brackets                          |
-| ` https://collector.example.test`            | No     | Surrounding whitespace is invalid                 |
+| ` https://collector.example.test`            | Yes    | A URL parser drops surrounding spaces             |
 | `not a url`                                  | No     | Not a URL                                         |
 
 SPEC-TELEMETRY-003: each example takes a configuration that is otherwise valid, with telemetry on and a valid collector

@@ -137,12 +137,17 @@ SPEC-CONFIG-004, and the parts of SPEC-CONFIG-001, 003 and 006 that read which s
   written form of its values.
 - An environment always holds variables that are not settings, so a variable that is not in that table is ignored, never
   refused, and never changes what a start does.
-- Leading or trailing whitespace makes a value invalid, in every setting except the session store password, which is
-  used exactly as given. A value is never trimmed, so what an operator reads in a deployment's configuration is what the
-  start judges.
+- Leading or trailing whitespace makes a value invalid in every setting, with two exceptions. The session store password
+  is used exactly as given. The session store address and the collector endpoint are settings read as URLs, and follow
+  the rule for those below. No value but theirs is trimmed, so what an operator reads in a deployment's configuration is
+  what the start judges.
 - A duration is a positive whole number, one space, then `second`, `seconds`, `minute` or `minutes`, such as
   `30 minutes`. Any of the four units goes with any number, so `1 minutes` and `2 minute` are valid. A unit is read in
   lower case only.
+- A setting read as a URL is judged by the URL it parses to, as the WHATWG URL Standard parses it, so what the parser
+  drops or normalizes (spaces and control characters around the value, tabs and newlines in it, a port's leading zeros,
+  an empty port, user name, password, query or fragment) never makes it invalid. The connection is made with the URL a value parses
+  to, so a rule beyond the parser would only refuse an address that reaches the intended service.
 - A host is **a loopback host** when it is `localhost`, an IPv4 address from `127.0.0.0` to `127.255.255.255`, or the
   IPv6 address `::1` in brackets, however it is written, such as `[::1]` or `[0:0:0:0:0:0:0:1]`. The application cannot tell where any other host runs. SPEC-CONFIG-014 reads this rule in the
   [session store](session_store.md#value-rules) and [telemetry](telemetry.md#value-rules) value rules.
