@@ -1,5 +1,6 @@
 import { describe, expect, it } from "@effect/vitest"
-import { Effect, Redacted } from "effect"
+import { it as fastCheck } from "@fast-check/vitest"
+import { Effect, Result } from "effect"
 
 import {
   type EnvironmentRecord,
@@ -7,6 +8,7 @@ import {
   StartupFailed,
   validateConfiguration
 } from "../../src/startup.ts"
+import { boundaryHost, isLoopbackByRule, writtenHost } from "../helpers/hosts.ts"
 
 const endpoint = "https://collector.example.test"
 const storeUrl = "redis://store.example.test"
@@ -27,90 +29,6 @@ const expectNamed = Effect.fnUntraced(function*(env: EnvironmentRecord, first: N
 })
 
 describe("Validating the configuration", () => {
-  describe("session store address", () => {
-    for (
-      const url of [
-        "redis://store.example.test",
-        "redis://store.example.test:6379",
-        "redis://Store.Example.Test",
-        "redis://192.0.2.10:6379",
-        "redis://[2001:db8::10]:6379",
-        "redis://[2001:db8::10]"
-      ]
-    ) {
-      it.effect(`V-002 accepts ${url} with no password`, () =>
-        Effect.gen(function*() {
-          const { redis } = yield* validateConfiguration({ ...base, REDIS_URL: url })
-          expect(redis.url.href).toBe(new URL(url).href)
-          expect(redis.password).toBeUndefined()
-        }))
-    }
-
-    for (
-      const url of [
-        "",
-        " redis://store.example.test",
-        "redis://2001:db8::10",
-        "redis://not a host",
-        "store.example.test:6379",
-        "http://store.example.test",
-        "redis://store.example.test/0",
-        "redis://store.example.test:99999",
-        "redis://store.example.test:port",
-        "redis://store.example.test:0",
-        "redis://store.example.test:06379",
-        "redis://:6379",
-        "redis://user:secret@store.example.test"
-      ]
-    ) {
-      it.effect(
-        `V-002 names an invalid session store address ${JSON.stringify(url)}`,
-        () => expectNamed({ ...base, REDIS_URL: url }, ["REDIS_URL", "Invalid"])
-      )
-    }
-
-    it.effect(
-      "V-002 names a missing session store address, and not the password that waits for it",
-      () => expectNamed({ ...base, REDIS_PASSWORD: "secret", REDIS_URL: undefined }, ["REDIS_URL", "Missing"])
-    )
-
-    it.effect(
-      "V-002 names an invalid address alone when a password is set",
-      () =>
-        expectNamed({ ...base, REDIS_PASSWORD: "secret", REDIS_URL: "redis://not a host" }, ["REDIS_URL", "Invalid"])
-    )
-  })
-
-  describe("session store password", () => {
-    for (
-      const [url, password] of [
-        ["rediss://store.example.test:6379", "secret"],
-        ["redis://localhost", "secret"],
-        ["rediss://store.example.test", " secret"]
-      ] as const
-    ) {
-      it.effect(
-        `V-002 gives the password ${JSON.stringify(password)} to ${url} exactly as written`,
-        () =>
-          Effect.gen(function*() {
-            const { redis } = yield* validateConfiguration({ ...base, REDIS_PASSWORD: password, REDIS_URL: url })
-            expect(redis.password === undefined ? undefined : Redacted.value(redis.password)).toBe(password)
-          })
-      )
-    }
-
-    it.effect(
-      "V-002 names a password that would not be protected in transit",
-      () => expectNamed({ ...base, REDIS_PASSWORD: "secret" }, ["REDIS_PASSWORD", "Invalid"])
-    )
-
-    it.effect("V-002 names an empty password", () =>
-      expectNamed(
-        { ...base, REDIS_PASSWORD: "", REDIS_URL: "rediss://store.example.test" },
-        ["REDIS_PASSWORD", "Invalid"]
-      ))
-  })
-
   describe("telemetry switch", () => {
     for (const value of [undefined, "false"]) {
       it.effect(`V-002 leaves telemetry on when the switch is ${value ?? "unset"}`, () =>
@@ -234,6 +152,29 @@ describe("Validating the configuration", () => {
         })
         expect(telemetry.disabled).toBe(false)
       }))
+  })
+
+  const plainEndpoint = boundaryHost.chain((host) =>
+    writtenHost(host).map((written) => ({ host, url: `http://${written}:4318` }))
+  )
+
+  fastCheck.prop([plainEndpoint])("V-002 takes headers over http:// exactly for a loopback host", ({ host, url }) => {
+    const env = { ...base, OTEL_EXPORTER_OTLP_ENDPOINT: url, OTEL_EXPORTER_OTLP_HEADERS: "x-api-key=k" }
+    const headers = Result.map(
+      Effect.runSync(Effect.result(validateConfiguration(env))),
+      ({ telemetry }) => telemetry.disabled ? undefined : telemetry.headers
+    )
+    expect(headers).toStrictEqual(
+      isLoopbackByRule(host)
+        ? Result.succeed({ "x-api-key": "k" })
+        : Result.fail(
+          new StartupFailed({
+            reason: new InvalidConfiguration({
+              settings: [{ problem: "Invalid", setting: "OTEL_EXPORTER_OTLP_HEADERS" }]
+            })
+          })
+        )
+    )
   })
 
   describe("browser tracing switch (provisional)", () => {

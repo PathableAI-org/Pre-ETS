@@ -1,8 +1,8 @@
 /** Redis as a service of its own, with its health check. The session store is one user of Redis, not this service. */
 import { NodeRedis } from "@effect/platform-node"
 import { Context, Duration, Effect, Layer, Queue, RcRef, Redacted, References, Scope } from "effect"
+import * as NetAddress from "effect/net/NetAddress"
 import * as Redis from "effect/persistence/Redis"
-import { isIP } from "node:net"
 import {
   ClientClosedError,
   ClientOfflineError,
@@ -13,30 +13,38 @@ import {
   SocketTimeoutError
 } from "redis"
 
+import type { RedisAddress } from "./redis/address.js"
+
 import { type FailureReason, HealthCheckAttemptFailed, type HealthChecked } from "./health-check.js"
+
+export { RedisAddress, RedisAddressFromString } from "./redis/address.js"
 
 export const redisServiceName = "redis"
 
 export interface RedisSettings {
+  readonly address: RedisAddress
   readonly password: Redacted.Redacted | undefined
-  readonly url: URL
 }
 
 /** The node-redis options of a client that connects once and never reconnects. */
-const clientOptions = ({ password, url }: RedisSettings) => {
-  const host = url.hostname.replace(/^\[(.*)\]$/, "$1")
-  // TLS forbids an IP address as the server name. The certificate is checked against the URL's host either way.
-  const tls = url.protocol === "rediss:"
-    ? { rejectUnauthorized: true, servername: isIP(host) === 0 ? host : undefined, tls: true as const }
+const clientOptions = ({ address: { host, port, tls }, password }: RedisSettings) => {
+  // TLS forbids an IP address as the server name. The certificate is checked against the address's host either way.
+  const secured = tls
+    ? { rejectUnauthorized: true, servername: host._tag === "Name" ? host.name : undefined, tls: true as const }
     : undefined
+  const socket = {
+    ...secured,
+    host: host._tag === "Name" ? host.name : NetAddress.formatIp(host.address),
+    reconnectStrategy: false as const
+  }
   return {
     disableOfflineQueue: true,
     // The handshake then sends only HELLO, with any password, and the client library's name and version.
     maintNotifications: "disabled" as const,
     // node-redis' `password` type rejects `undefined`, and an empty password counts as none.
     password: password === undefined ? "" : Redacted.value(password),
-    socket: { ...tls, reconnectStrategy: false as const },
-    url: url.href
+    // node-redis' `port` type rejects `undefined`; without the key it uses its own default.
+    socket: port === undefined ? socket : { ...socket, port }
   }
 }
 
@@ -139,7 +147,7 @@ export class RedisService extends Context.Service<
   /**
    * Building the layer contacts nothing. The first command or check connects, and a failed or lost connection is not
    * kept: the next one connects again. There is no offline queue and no background reconnect. The check sends one
-   * `PING` and leaves retries and the time limit to the runner. A `rediss:` URL uses TLS with the server verified.
+   * `PING` and leaves retries and the time limit to the runner. An address with `tls` uses TLS with the server verified.
    * Subscriptions and reserved connections never reconnect either: a lost connection fails the subscriber's queue,
    * unlike the reconnecting Node subscribers that Effect's `Redis` interface describes.
    */

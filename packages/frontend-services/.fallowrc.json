@@ -29,7 +29,12 @@
         "name": "runtime",
         "patterns": [
           "src/runtime.ts",
-          "src/production-runtime.ts",
+          "src/production-runtime.ts"
+        ]
+      },
+      {
+        "name": "poc",
+        "patterns": [
           "src/startup.ts",
           "src/startup/**"
         ]
@@ -43,6 +48,7 @@
           "src/observability.ts",
           "src/observability/**",
           "src/redis.ts",
+          "src/redis/**",
           "src/session.ts",
           "src/session/**",
           "src/telemetry.ts",
@@ -61,6 +67,7 @@
       {
         "name": "shared",
         "patterns": [
+          "src/loopback.ts",
           "src/opaque-token.ts",
           "src/request-host.ts"
         ]
@@ -106,6 +113,14 @@
         ]
       },
       {
+        "from": "poc",
+        "allow": [
+          "services",
+          "config",
+          "shared"
+        ]
+      },
+      {
         "from": "services",
         "allow": [
           "config",
@@ -131,6 +146,7 @@
           "services",
           "config",
           "shared",
+          "poc",
           "tests"
         ]
       },

@@ -1,13 +1,14 @@
 /** The first step: judge a plain environment record. */
-import { Array as Arr, Brand, Effect, Option, Redacted, Result, Schema, SchemaGetter, SchemaIssue } from "effect"
-import { isIPv4 } from "node:net"
+import { Array as Arr, Brand, ConfigProvider, Effect, Option, Result, Schema, SchemaGetter, SchemaIssue } from "effect"
 
 import type { RedisSettings } from "../redis.js"
 import type { EnvironmentRecord } from "./environment.js"
 
 import { effectiveExportTiming, type OtelSettings, serviceInstanceId } from "../config.js"
+import { hostFromText, isLoopbackHost } from "../loopback.js"
 import { EnvironmentSettings } from "./environment.js"
 import { InvalidConfiguration, StartupFailed } from "./failure.js"
+import { judgeSessionStore } from "./session-store.js"
 
 /** Made only by `validateConfiguration`. */
 export type ValidConfiguration = Brand.Branded<
@@ -44,38 +45,6 @@ const collect = <const R extends Record<string, Judged<unknown>>>(judged: R) => 
   return Arr.isArrayNonEmpty(problems) ? Result.fail(problems) : Result.all(judged)
 }
 
-/**
- * The loopback host of docs/spec/startup/system_configuration.md. `isLoopbackHostname` also takes `*.localhost`, which
- * that rule does not.
- */
-const isLoopbackHost = (hostname: string): boolean => {
-  const host = hostname.toLowerCase()
-  return host === "localhost" || host === "[::1]" || (isIPv4(host) && host.startsWith("127."))
-}
-
-/** `redis://host[:port]` or `rediss://host[:port]`. The URL parser refuses a port over 65535 and a bad IPv6 address. */
-const RedisAddress = Schema.String.check(
-  Schema.isPattern(/^rediss?:\/\/(?:\[[0-9a-f:.]+\]|[a-z0-9._-]+)(?::[1-9][0-9]*)?$/i)
-).pipe(Schema.decodeTo(Schema.URLFromString))
-
-/** A password is refused where the address would send it unprotected to another machine. */
-const redisPassword = (url: URL) =>
-  Schema.NonEmptyString.check(
-    Schema.makeFilter(() => url.protocol === "rediss:" || isLoopbackHost(url.hostname))
-  ).pipe(Schema.decodeTo(Schema.Redacted(Schema.String), {
-    decode: SchemaGetter.transform((password) => Redacted.make(password)),
-    encode: SchemaGetter.transform((password) => Redacted.value(password))
-  }))
-
-const judgeRedis = (env: typeof EnvironmentSettings.Type): Judged<RedisSettings> => {
-  const url = required("REDIS_URL", RedisAddress, env.REDIS_URL)
-  // The password's rule reads the address, so it waits for a valid one.
-  const password = Result.isFailure(url)
-    ? Result.succeed(undefined)
-    : optional("REDIS_PASSWORD", redisPassword(url.success), env.REDIS_PASSWORD, undefined)
-  return collect({ url, password })
-}
-
 /** An absolute `http` or `https` URL with a host, without surrounding whitespace, userinfo, query or fragment. */
 const CollectorEndpoint = Schema.String.check(Schema.isPattern(/^https?:\/\/[^/\\\s](?:.*\S)?$/is)).pipe(
   Schema.decodeTo(
@@ -97,7 +66,10 @@ const headerPair = (pair: string) => {
 const collectorHeaders = (endpoint: URL) =>
   Schema.String.check(
     Schema.isPattern(/^\S(?:.*\S)?$/s),
-    Schema.makeFilter(() => endpoint.protocol === "https:" || isLoopbackHost(endpoint.hostname))
+    Schema.makeFilter(() =>
+      // A URL writes an IPv6 host in brackets.
+      endpoint.protocol === "https:" || isLoopbackHost(hostFromText(endpoint.hostname.replace(/^\[(.*)\]$/, "$1")))
+    )
   ).pipe(
     Schema.decodeTo(Schema.Array(Schema.Tuple([Schema.NonEmptyString, Schema.String])), {
       decode: SchemaGetter.transformEffect((written) =>
@@ -183,7 +155,10 @@ export const validateConfiguration = Effect.fnUntraced(
   function*(env: EnvironmentRecord): Effect.fn.Return<ValidConfiguration, StartupFailed> {
     // Every variable is an optional string, as the record's are, so a decode failure here is a defect.
     const written = yield* Effect.orDie(Schema.decodeUnknownEffect(EnvironmentSettings)(env))
-    const judged = collect({ redis: judgeRedis(written), telemetry: judgeTelemetry(written) })
+    // An empty value is set and invalid, not absent.
+    const provider = ConfigProvider.fromEnvRecord(env, { preserveEmptyStrings: true })
+    const redis = yield* judgeSessionStore(provider)
+    const judged = collect({ redis, telemetry: judgeTelemetry(written) })
     if (Result.isSuccess(judged)) return validConfiguration(judged.success)
     return yield* new StartupFailed({ reason: new InvalidConfiguration({ settings: judged.failure }) })
   }
