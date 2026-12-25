@@ -6,10 +6,10 @@ packages:
 # One reviewed Effect dependency set shared by every importer.
 catalogs:
   effect:
-    "@effect/opentelemetry": "4.2.1"
-    "@effect/platform-node": "4.2.1"
-    "@effect/vitest": "4.2.1"
-    effect: "4.2.1"
+    "@effect/opentelemetry": "4.2.2"
+    "@effect/platform-node": "4.2.2"
+    "@effect/vitest": "4.2.2"
+    effect: "4.2.2"
 
   # Every @opentelemetry/* version, server and browser, inside the @effect/opentelemetry
   # peer ranges, so each package resolves to one deduplicated version.
@@ -36,7 +36,7 @@ catalogs:
 # This published range admits incompatible shared-platform peer requirements.
 # Restrict the Node parent to its matching published implementation.
 overrides:
-  "@effect/platform-node>@effect/platform-node-shared": "4.2.1"
+  "@effect/platform-node>@effect/platform-node-shared": "4.2.2"
 
 # Enforce the same one-day cooldown locally and in CI.
 minimumReleaseAge: 1440
