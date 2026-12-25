@@ -91,14 +91,14 @@ const resourceAttribute = (entry: string): readonly [string, string] | undefined
  * contributes nothing, so the browser never carries a run identifier the server's own spans lack. `pnpm test:telemetry`
  * reads entries the same way (scripts/test-run.ts); change both when the SDK's detector changes.
  */
-const serviceInstanceId = (list: string): string | undefined => {
+export const serviceInstanceId = (list: string): string | undefined => {
   const entries = list.split(",").filter((entry) => entry.trim() !== "").map(resourceAttribute)
   if (entries.includes(undefined)) return undefined
   return entries.filter((entry) => entry?.[0] === "service.instance.id").at(-1)?.[1]
 }
 
 /** Only scheme, host, port, and path may reach the page: no userinfo, query, or fragment (research D15). */
-const renderable = (url: URL): boolean =>
+export const renderable = (url: URL): boolean =>
   (url.protocol === "http:" || url.protocol === "https:") && url.username === "" && url.password === "" &&
   !url.href.includes("?") && !url.href.includes("#")
 
@@ -120,8 +120,10 @@ const parseBrowserTracing = (
 }
 
 /** The supplied timing; otherwise a production process batches and development and test export immediately. */
-const effectiveExportTiming = (config: RawConfig): ExportTiming =>
-  Option.getOrElse(config.exportTiming, () => config.env === "production" ? "batch" : "immediate")
+export const effectiveExportTiming = (config: {
+  readonly env: "development" | "production" | "test"
+  readonly exportTiming: Option.Option<ExportTiming>
+}): ExportTiming => Option.getOrElse(config.exportTiming, () => config.env === "production" ? "batch" : "immediate")
 
 const parseRawConfig = (config: RawConfig): Config.Config<OtelSettings> => {
   if (config.disabled) {

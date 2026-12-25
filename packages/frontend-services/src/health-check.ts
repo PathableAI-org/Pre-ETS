@@ -21,8 +21,7 @@ export class HealthCheckAttemptFailed extends Schema.TaggedError<HealthCheckAtte
 ) {}
 
 /**
- * One attempt of a service's harmless request. `healthCheckTimeLimit` belongs to whoever makes the attempt: the runner,
- * or the Start telemetry step, which applies it itself.
+ * One attempt of a service's harmless request. The runner that makes the attempt applies `healthCheckTimeLimit`.
  */
 export type HealthCheck<R = never> = Effect.Effect<void, HealthCheckAttemptFailed, R>
 

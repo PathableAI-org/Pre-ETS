@@ -1,6 +1,7 @@
 import { describe, expect, expectTypeOf, it } from "@effect/vitest"
 import { Clock, Context, Duration, Effect, Exit, Fiber, Layer } from "effect"
 import { TestClock } from "effect/testing"
+import { vi } from "vitest"
 
 import {
   type FailureReason,
@@ -8,17 +9,28 @@ import {
   HealthCheckAttemptFailed,
   type HealthChecked
 } from "../../src/health-check.ts"
-import type { BrowserTracing } from "../../src/observability.ts"
+import { BrowserTracing } from "../../src/observability.ts"
 import { RedisService } from "../../src/redis.ts"
 import {
+  buildRuntime,
   checkHealth,
   checkServices,
+  type EnvironmentRecord,
+  failedStartSendLimit,
   type healthCheckedServices,
   healthCheckTimeLimit,
+  runHealthChecks,
   ServicesDidNotAnswer,
-  type StartupServices
+  StartupFailed,
+  type StartupServices,
+  validateConfiguration
 } from "../../src/startup.ts"
 import type { Telemetry } from "../../src/telemetry.ts"
+import { fakeCollector, fakeRedis } from "../helpers/local-servers.ts"
+import { allGlobals, globals, heldSpan } from "../helpers/otel-globals.ts"
+import { enableOtelSdk } from "../helpers/otel-sdk-enabled.ts"
+
+enableOtelSdk()
 
 class Checked extends Context.Service<Checked, HealthChecked<"redis">>()("Checked") {}
 class Unchecked extends Context.Service<Unchecked, { readonly name: string }>()("Unchecked") {}
@@ -227,5 +239,84 @@ describe("The health check runner", () => {
       expect(fiber.pollUnsafe()).toStrictEqual(Exit.succeed(
         new ServicesDidNotAnswer({ services: [{ reason: "RequestNotAccepted", service: "collector" }] })
       ))
+    }))
+})
+
+/** Builds the runtime for a collector and a Redis, with what else the record sets, released with the test's scope. */
+const starting = Effect.fnUntraced(function*(collector: URL, env: EnvironmentRecord = {}) {
+  const redis = yield* fakeRedis()
+  const configuration = yield* validateConfiguration({
+    OTEL_EXPORTER_OTLP_ENDPOINT: collector.href,
+    OTEL_EXPORTER_OTLP_HEADERS: "x-api-key=synthetic-key",
+    OTEL_SERVICE_NAME: "pre-ets-frontend",
+    REDIS_URL: redis.url.href,
+    ...env
+  })
+  return yield* Effect.acquireRelease(buildRuntime(configuration), ({ runtime }) => runtime.disposeEffect)
+})
+
+const refusedBy = (reason: FailureReason) =>
+  new StartupFailed({ reason: new ServicesDidNotAnswer({ services: [{ reason, service: "collector" }] }) })
+
+/** Sets one environment variable until the test's scope closes, then restores what it held. */
+const setEnv = (name: string, value: string) =>
+  Effect.acquireRelease(
+    Effect.sync(() => {
+      const previous = process.env[name]
+      process.env[name] = value
+      return previous
+    }),
+    (previous) =>
+      Effect.sync(() => {
+        if (previous === undefined) Reflect.deleteProperty(process.env, name)
+        else process.env[name] = previous
+      })
+  )
+
+describe("Checking the collector", () => {
+  it.live("completes only once the collector has accepted the start span", () =>
+    Effect.gen(function*() {
+      const server = yield* fakeCollector()
+      yield* runHealthChecks(yield* starting(server.url, { TELEMETRY_EXPORT_TIMING: "batch" }))
+      expect(server.requests.map(({ path }) => path)).toContain("/v1/traces")
+    }))
+
+  it.live("fails with the collector's reason and resets the OpenTelemetry globals", () =>
+    Effect.gen(function*() {
+      const server = yield* fakeCollector({ behavior: 401 })
+      const failure = yield* Effect.flip(runHealthChecks(yield* starting(server.url)))
+      expect(failure).toStrictEqual(refusedBy("RefusedCredentials"))
+      expect(globals()).toStrictEqual(allGlobals(false))
+    }))
+
+  it.effect("ends an attempt still unfinished at 10 seconds with NoAnswerInTime", () =>
+    Effect.gen(function*() {
+      // Answers the first request, made here, and never the start span.
+      const server = yield* fakeCollector({ behavior: "silent-after-first" })
+      yield* Effect.promise(() => fetch(server.url, { method: "POST" }))
+      const fiber = yield* Effect.forkChild(Effect.flip(runHealthChecks(yield* starting(server.url))))
+      yield* Effect.promise(() => vi.waitUntil(() => server.requests.length > 1))
+      // The test clock stands for the step's limit; the export's own 8 s timeout runs on real timers.
+      yield* TestClock.adjust("9999 millis")
+      expect(server.requests).toHaveLength(2)
+      expect(fiber.pollUnsafe()).toBeUndefined()
+      yield* TestClock.adjust("1 milli")
+      // The failed step releases the runtime, which waits for its own limit.
+      yield* TestClock.adjust(failedStartSendLimit)
+      expect(yield* Fiber.join(fiber)).toStrictEqual(refusedBy("NoAnswerInTime"))
+    }))
+
+  it.live("V-006 sends nothing and gives no browser tracing settings with telemetry off", () =>
+    Effect.gen(function*() {
+      const server = yield* fakeCollector()
+      // Disabled settings hold no endpoint, so the collector is configured where an SDK reads it for itself.
+      yield* setEnv("OTEL_EXPORTER_OTLP_ENDPOINT", server.url.toString())
+      const runtime = yield* runHealthChecks(yield* starting(server.url, { OTEL_SDK_DISABLED: "true" }))
+      yield* heldSpan
+      const context = yield* runtime.contextEffect
+      // Release, which sends what telemetry holds, is over before the connections are read.
+      yield* runtime.disposeEffect
+      expect(Context.get(context, BrowserTracing).settings).toBeUndefined()
+      expect(server.connections()).toBe(0)
     }))
 })

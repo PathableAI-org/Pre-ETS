@@ -4,7 +4,7 @@ import { Context, Duration, Effect, Fiber, Layer, Scope } from "effect"
 
 import type { OtelEnabled, OtelSettings } from "./config.js"
 
-import { type HealthCheck, HealthCheckAttemptFailed, type HealthChecked, healthCheckTimeLimit } from "./health-check.js"
+import type { HealthCheck, HealthChecked } from "./health-check.js"
 import { BrowserTracing } from "./observability.js"
 import { resetGlobals, startNodeSdk, TelemetryFailedToStart } from "./telemetry/sdk.js"
 import { startSpanCheck } from "./telemetry/start-span.js"
@@ -74,19 +74,3 @@ export const telemetryLayer = (
       : Layer.effectContext(startTelemetry(settings)),
     BrowserTracing.layer(settings)
   )
-
-/**
- * The Start telemetry step (docs/spec/startup/pipeline.md): builds telemetry, then checks the collector once within the
- * health check time limit. A failed check releases the layer.
- */
-export const telemetryReady = (
-  settings: OtelSettings
-): Layer.Layer<Telemetry | BrowserTracing, TelemetryFailedToStart | HealthCheckAttemptFailed> =>
-  Layer.tap(telemetryLayer(settings), (services) =>
-    collectorHealthCheck.pipe(
-      Effect.provideContext(services),
-      Effect.timeoutOrElse({
-        duration: healthCheckTimeLimit,
-        orElse: () => Effect.fail(new HealthCheckAttemptFailed({ reason: "NoAnswerInTime" }))
-      })
-    ))

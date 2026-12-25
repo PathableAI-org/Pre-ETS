@@ -1,11 +1,12 @@
 /** The second step: build the runtime, contacting no service. */
-import { type Brand, Effect, type ManagedRuntime } from "effect"
+import { Brand, Effect, Layer, ManagedRuntime, Schema } from "effect"
 
 import type { BrowserTracing } from "../observability.js"
-import type { RedisService } from "../redis.js"
-import type { Telemetry } from "../telemetry.js"
 import type { ValidConfiguration } from "./configuration.js"
-import type { StartupFailed } from "./failure.js"
+
+import { RedisService } from "../redis.js"
+import { type Telemetry, TelemetryFailedToStart, telemetryLayer } from "../telemetry.js"
+import { StartupFailed } from "./failure.js"
 
 export type StartupServices = RedisService | Telemetry | BrowserTracing
 
@@ -18,5 +19,22 @@ export type StartingRuntime = Brand.Branded<
   "StartingRuntime"
 >
 
-export const buildRuntime = (_configuration: ValidConfiguration): Effect.Effect<StartingRuntime, StartupFailed> =>
-  Effect.die(new Error("not implemented: build runtime"))
+const startingRuntime = Brand.nominal<StartingRuntime>()
+
+const isTelemetryFailure = Schema.is(TelemetryFailedToStart)
+
+export const buildRuntime = Effect.fnUntraced(
+  function*(configuration: ValidConfiguration): Effect.fn.Return<StartingRuntime, StartupFailed> {
+    // A started runtime has no build error left, so the layer's failure crosses the build as a defect.
+    const runtime = ManagedRuntime.make(Layer.orDie(
+      Layer.merge(telemetryLayer(configuration.telemetry), RedisService.layer(configuration.redis))
+    ))
+    yield* runtime.contextEffect.pipe(
+      Effect.onError(() => runtime.disposeEffect),
+      Effect.catchDefect((defect) =>
+        isTelemetryFailure(defect) ? Effect.fail(new StartupFailed({ reason: defect })) : Effect.die(defect)
+      )
+    )
+    return startingRuntime({ runtime })
+  }
+)
