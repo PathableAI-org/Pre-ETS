@@ -1,13 +1,19 @@
 /**
- * A fake Redis (RESP over TCP) and a fake OTLP HTTP collector on loopback, each released with the test's scope. They
+ * A fake Redis (RESP over TCP), recording TCP and TLS servers and a fake OTLP HTTP collector on loopback, each released with the test's scope. They
  * record what they received and which connections are still open.
  */
 import { Effect } from "effect"
+import { execFile } from "node:child_process"
+import { mkdtemp, readFile, rm } from "node:fs/promises"
 import { createServer as createHttpServer } from "node:http"
-import { type AddressInfo, createServer as createTcpServer, type Server, type Socket } from "node:net"
+import { type AddressInfo, connect, createServer as createTcpServer, type Server, type Socket } from "node:net"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { createServer as createTlsServer } from "node:tls"
+import { promisify } from "node:util"
 
 /** Tracks a server's connections and closes it, with them, when the scope ends. */
-const serve = (server: Server) => {
+const serve = (server: Server, requested = 0) => {
   const open = new Set<Socket>()
   let accepted = 0
   server.on("connection", (socket) => {
@@ -20,7 +26,7 @@ const serve = (server: Server) => {
   })
 
   const listen = Effect.callback<number>((resume) => {
-    server.listen(0, "127.0.0.1", () => {
+    server.listen(requested, "127.0.0.1", () => {
       resume(Effect.succeed((server.address() as AddressInfo).port))
     })
   })
@@ -59,6 +65,10 @@ export interface FakeRedisOptions {
   readonly behavior?: "garbage" | "rejects" | "unavailable" | undefined
   /** Receives `"redis"` for each connection and each command, to compare the order of contacts across servers. */
   readonly contacts?: string[] | undefined
+  /** Holds back the reply to the first `PING` until the next command arrives, then sends both in order. */
+  readonly holdFirstPing?: boolean | undefined
+  /** The port to listen on, to bring a stopped server back on the same address. */
+  readonly port?: number | undefined
   /** When set, the server asks for this password. When not, it refuses any password it is given. */
   readonly password?: string | undefined
 }
@@ -153,6 +163,8 @@ export const fakeRedis = Effect.fnUntraced(function*(options: FakeRedisOptions =
   const commands: string[][] = []
   const store = new Map<string, string>()
   let lastContact: number | undefined
+  let hold = options.holdFirstPing === true
+  let held = ""
   const server = createTcpServer((socket) => {
     options.contacts?.push("redis")
     const reply = redisSession(options, store)
@@ -169,14 +181,73 @@ export const fakeRedis = Effect.fnUntraced(function*(options: FakeRedisOptions =
         options.contacts?.push("redis")
         lastContact = performance.now()
         commands.push(command)
-        socket.write(reply(command))
+        const answer = reply(command)
+        if (hold && command[0]?.toUpperCase() === "PING") {
+          hold = false
+          held = answer
+          continue
+        }
+        socket.write(held + answer)
+        held = ""
       }
     })
   })
-  const running = yield* serve(server)
+  const running = yield* serve(server, options.port)
   /** When the last command arrived, on the `performance.now()` clock. */
   const lastContactAt = () => lastContact
   return { ...running, commands, lastContactAt, url: new URL(`redis://127.0.0.1:${running.port.toString()}`) }
+})
+
+/** A server that records the bytes each connection sends and replies with `reply`, or never replies. */
+export const recordingServer = Effect.fnUntraced(function*(reply?: string) {
+  const received: Buffer[] = []
+  const server = createTcpServer((socket) => {
+    socket.on("data", (chunk: Buffer) => {
+      received.push(chunk)
+      if (reply !== undefined) socket.end(reply)
+    })
+  })
+  const running = yield* serve(server)
+  return { ...running, received: () => Buffer.concat(received) }
+})
+
+/** A self-signed certificate for one DNS name, and its key, made with `openssl` so that no key is committed. */
+export const selfSignedCertificate = Effect.fnUntraced(function*(name: string) {
+  const directory = yield* Effect.acquireRelease(
+    Effect.promise(() => mkdtemp(join(tmpdir(), "certificate-"))),
+    (path) => Effect.promise(() => rm(path, { force: true, recursive: true }))
+  )
+  const key = join(directory, "key")
+  const cert = join(directory, "certificate")
+  yield* Effect.promise(() =>
+    promisify(execFile)("openssl", [
+      ...["req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-nodes", "-days", "1"],
+      ...["-keyout", key, "-out", cert, "-subj", `/CN=${name}`, "-addext", `subjectAltName=DNS:${name}`]
+    ])
+  )
+  return yield* Effect.promise(async () => ({ cert: await readFile(cert, "utf8"), key: await readFile(key, "utf8") }))
+})
+
+/** A TLS server that records what it is sent once decrypted, and hands each connection to `plain`, when given. */
+export const tlsServer = Effect.fnUntraced(function*(
+  certificate: { readonly cert: string; readonly key: string },
+  plain?: number
+) {
+  const received: Buffer[] = []
+  const serverNames: (false | string | null)[] = []
+  const server = createTlsServer(certificate, (socket) => {
+    serverNames.push(socket.servername)
+    socket.on("error", () => socket.destroy())
+    socket.on("data", (chunk: Buffer) => {
+      received.push(chunk)
+    })
+    if (plain === undefined) return
+    const upstream = connect(plain, "127.0.0.1")
+    socket.on("close", () => upstream.destroy())
+    socket.pipe(upstream).pipe(socket)
+  })
+  const running = yield* serve(server)
+  return { ...running, received: () => Buffer.concat(received).toString(), serverNames }
 })
 
 interface CollectorRequest {
