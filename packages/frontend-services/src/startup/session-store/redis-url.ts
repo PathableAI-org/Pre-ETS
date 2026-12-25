@@ -1,7 +1,7 @@
 /** The session store address, as the parts a client connects with. */
 import { Effect, Schema, SchemaGetter, SchemaIssue } from "effect"
 
-import { Host, hostFromUrl } from "../loopback.js"
+import { Host, hostFromUrl } from "../host.js"
 
 /** Where a Redis server is, and whether to reach it over TLS. A `port` of `undefined` was not written. */
 const RedisURL = Schema.Struct({

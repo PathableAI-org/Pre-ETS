@@ -57,9 +57,11 @@ module imports `next/server` or `next/navigation`; services stay framework-free,
 lint enforces it. Process settings live in `src/config.ts`, which owns `src/config/`.
 
 This workspace configures custom Fallow boundary zones (`entry`, `next`, `runtime`,
-`poc`, `services`, `config`, `shared`, `tests`, `tooling`) with `requireAllFiles`. The
-temporary `poc` zone holds the startup proof of concept, which only tests may import,
-until it replaces `src/config.ts`. List
+`poc`, `poc-config`, `services`, `config`, `shared`, `tests`, `tooling`) with `requireAllFiles`. The
+temporary `poc` and `poc-config` zones hold the startup proof of concept, which only tests
+may import, until it replaces `src/config.ts`. `poc-config` is its configuration modules,
+which never import a service and which no service imports; `poc` is its pipeline, which
+imports both. List
 them with `pnpm --filter @pathableai/pre-ets-frontend-services exec fallow list --boundaries`.
 Run `pnpm --filter @pathableai/pre-ets-frontend-services exec fallow architecture --boundaries`
 when adding a module. A new file must join a zone. Do not add a Bulletproof preset

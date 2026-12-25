@@ -3,17 +3,14 @@ import { fc } from "@fast-check/vitest"
 import { Result } from "effect"
 import * as NetAddress from "effect/net/NetAddress"
 
-import type { Host } from "../../src/loopback.ts"
-import type { RedisURL } from "../../src/redis.ts"
+import type { Host, RedisURL } from "../../src/startup.ts"
 
-/** @internal */
-export const ipv4Host = (octets: readonly [number, number, number, number]): Host => ({
+const ipv4Host = (octets: readonly [number, number, number, number]): Host => ({
   _tag: "IpAddress",
   address: Result.getOrThrow(NetAddress.ipv4FromOctets(octets))
 })
 
-/** @internal */
-export const ipv6Host = (segments: NetAddress.Ipv6Segments): Host => ({
+const ipv6Host = (segments: NetAddress.Ipv6Segments): Host => ({
   _tag: "IpAddress",
   address: Result.getOrThrow(NetAddress.ipv6FromSegments(segments))
 })
@@ -51,6 +48,7 @@ const boundaryName = fc.oneof(
   fc.constant("localhost"),
   word,
   word.map((prefix) => `${prefix}localhost`),
+  word.map((prefix) => `${prefix}.localhost`),
   word.map((suffix) => `localhost.${suffix}`),
   word.map((suffix) => `127.${suffix}`)
 )

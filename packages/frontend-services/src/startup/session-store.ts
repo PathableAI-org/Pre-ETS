@@ -1,10 +1,17 @@
 /** The session store settings: how each is read from a `ConfigProvider` and what a failed one is named. */
 import { Config, type ConfigProvider, Effect, Option, Redacted, Result, Schema, SchemaGetter } from "effect"
 
-import type { InvalidConfiguration } from "./failure.js"
+import type { Problem } from "./invalid-configuration.js"
 
-import { isLoopbackHost } from "../loopback.js"
-import { type RedisSettings, type RedisURL, RedisURLFromString } from "../redis.js"
+import { isLoopbackHost } from "./host.js"
+import { type RedisURL, RedisURLFromString } from "./session-store/redis-url.js"
+
+export { type RedisURL, RedisURLFromString, RedisURLFromURL } from "./session-store/redis-url.js"
+
+export interface SessionStoreSettings {
+  readonly address: RedisURL
+  readonly password: Redacted.Redacted | undefined
+}
 
 /** A password is refused where the address would send it unprotected to another machine. */
 const password = ({ host, tls }: RedisURL) =>
@@ -22,7 +29,7 @@ const password = ({ host, tls }: RedisURL) =>
 export const judgeSessionStore = Effect.fnUntraced(
   function*(
     provider: ConfigProvider.ConfigProvider
-  ): Effect.fn.Return<Result.Result<RedisSettings, [InvalidConfiguration["settings"][number]]>> {
+  ): Effect.fn.Return<Result.Result<SessionStoreSettings, [Problem]>> {
     const address = yield* Effect.result(
       Config.option(Config.schema(RedisURLFromString, "REDIS_URL")).parse(provider)
     )

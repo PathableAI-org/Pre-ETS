@@ -36,7 +36,21 @@
         "name": "poc",
         "patterns": [
           "src/startup.ts",
-          "src/startup/**"
+          "src/startup/failure.ts",
+          "src/startup/health-checks.ts",
+          "src/startup/runtime.ts"
+        ]
+      },
+      {
+        "name": "poc-config",
+        "patterns": [
+          "src/startup/configuration.ts",
+          "src/startup/environment.ts",
+          "src/startup/host.ts",
+          "src/startup/invalid-configuration.ts",
+          "src/startup/session-store.ts",
+          "src/startup/session-store/**",
+          "src/startup/telemetry-settings.ts"
         ]
       },
       {
@@ -48,7 +62,6 @@
           "src/observability.ts",
           "src/observability/**",
           "src/redis.ts",
-          "src/redis/**",
           "src/session.ts",
           "src/session/**",
           "src/telemetry.ts",
@@ -67,7 +80,6 @@
       {
         "name": "shared",
         "patterns": [
-          "src/loopback.ts",
           "src/opaque-token.ts",
           "src/request-host.ts"
         ]
@@ -116,6 +128,14 @@
         "from": "poc",
         "allow": [
           "services",
+          "poc-config",
+          "config",
+          "shared"
+        ]
+      },
+      {
+        "from": "poc-config",
+        "allow": [
           "config",
           "shared"
         ]
@@ -147,6 +167,7 @@
           "config",
           "shared",
           "poc",
+          "poc-config",
           "tests"
         ]
       },

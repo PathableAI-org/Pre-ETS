@@ -13,16 +13,22 @@ import {
   SocketTimeoutError
 } from "redis"
 
-import type { RedisURL } from "./redis/address.js"
-
 import { type FailureReason, HealthCheckAttemptFailed, type HealthChecked } from "./health-check.js"
-
-export { type RedisURL, RedisURLFromString, RedisURLFromURL } from "./redis/address.js"
 
 export const redisServiceName = "redis"
 
+/** A server's host: an IP address, or a name. */
+export type RedisHost =
+  | { readonly _tag: "IpAddress"; readonly address: NetAddress.IpAddress }
+  | { readonly _tag: "Name"; readonly name: string }
+
 export interface RedisSettings {
-  readonly address: RedisURL
+  /** Where the server is, and whether to reach it over TLS. A `port` of `undefined` leaves the client's default. */
+  readonly address: {
+    readonly host: RedisHost
+    readonly port: number | undefined
+    readonly tls: boolean
+  }
   readonly password: Redacted.Redacted | undefined
 }
 

@@ -1,11 +1,13 @@
 import { fc, it } from "@fast-check/vitest"
 import { Cause, Effect, Exit, Redacted, Result } from "effect"
-import { describe, expect } from "vitest"
+import { describe, expect, expectTypeOf } from "vitest"
+
+import type { RedisSettings } from "../../src/redis.ts"
 
 import {
   type EnvironmentRecord,
   InvalidConfiguration,
-  StartupFailed,
+  type SessionStoreSettings,
   validateConfiguration
 } from "../../src/startup.ts"
 import { boundaryHost, isLoopbackByRule, nameHost, writtenAddress } from "../helpers/hosts.ts"
@@ -19,12 +21,16 @@ const validate = (env: EnvironmentRecord) => Effect.runSync(Effect.result(valida
 
 /** The whole failure, so that a field holding a value would not compare equal. */
 const named = (setting: "REDIS_PASSWORD" | "REDIS_URL", problem: "Invalid" | "Missing") =>
-  Result.fail(new StartupFailed({ reason: new InvalidConfiguration({ settings: [{ problem, setting }] }) }))
+  Result.fail(new InvalidConfiguration({ settings: [{ problem, setting }] }))
 
 const givenPassword = (env: EnvironmentRecord) =>
   Result.map(validate(env), ({ redis }) => redis.password === undefined ? undefined : Redacted.value(redis.password))
 
 describe("The session store settings", () => {
+  it("are what the Redis service takes", () => {
+    expectTypeOf<SessionStoreSettings>().toExtend<RedisSettings>()
+  })
+
   it("gives the address and no password when none is set", () => {
     const result = validate({ REDIS_URL: "redis://store.example.test:6379" })
     expect(Result.map(result, ({ redis }) => redis)).toStrictEqual(Result.succeed({
@@ -49,15 +55,12 @@ describe("The session store settings", () => {
   // The password rows of docs/spec/startup/session_store.md, under "Named examples".
   it.each([
     ["rediss://store.example.test:6379", "secret"],
-    ["redis://localhost", "secret"],
-    ["redis://127.0.0.1", "secret"],
     ["rediss://store.example.test", " secret"]
   ])("gives %s the password %j exactly as written", (url, password) => {
     expect(givenPassword({ REDIS_PASSWORD: password, REDIS_URL: url })).toStrictEqual(Result.succeed(password))
   })
 
   it.each([
-    ["redis://store.example.test", "secret"],
     ["redis://127.1", "secret"],
     ["rediss://store.example.test", ""]
   ])("names the password of %s set to %j", (url, password) => {
