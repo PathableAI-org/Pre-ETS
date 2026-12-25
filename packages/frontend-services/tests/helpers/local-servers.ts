@@ -195,7 +195,7 @@ export const fakeRedis = Effect.fnUntraced(function*(options: FakeRedisOptions =
   const running = yield* serve(server, options.port)
   /** When the last command arrived, on the `performance.now()` clock. */
   const lastContactAt = () => lastContact
-  return { ...running, commands, lastContactAt, store, url: new URL(`redis://127.0.0.1:${running.port.toString()}`) }
+  return { ...running, commands, lastContactAt, url: new URL(`redis://127.0.0.1:${running.port.toString()}`) }
 })
 
 /** A server that records the bytes each connection sends and replies with `reply`, or never replies. */

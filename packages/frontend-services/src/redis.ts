@@ -26,16 +26,16 @@ export interface RedisSettings {
 const openClient = ({ password, url }: RedisSettings) => {
   const abort = new AbortController()
   const host = url.hostname.replace(/^\[(.*)\]$/, "$1")
-  // node-redis' option types reject `undefined`; an empty server name or password counts as none.
   // TLS forbids an IP address as the server name. The certificate is checked against the URL's host either way.
   const tls = url.protocol === "rediss:"
-    ? { rejectUnauthorized: true, servername: isIP(host) === 0 ? host : "", tls: true as const }
+    ? { rejectUnauthorized: true, servername: isIP(host) === 0 ? host : undefined, tls: true as const }
     : undefined
   const socket = { ...tls, reconnectStrategy: false as const, signal: abort.signal }
   const client = createClient({
     disableOfflineQueue: true,
     // The handshake then sends only HELLO, with any password, and the client library's name and version.
     maintNotifications: "disabled",
+    // node-redis' `password` type rejects `undefined`, and an empty password counts as none.
     password: password === undefined ? "" : Redacted.value(password),
     socket,
     url: url.href
@@ -161,7 +161,10 @@ const noReplyErrors = [
   SocketTimeoutError
 ]
 
-/** The system error codes of a network that gave no reply. A failed TLS handshake or verification has another code. */
+/**
+ * The system error codes of a connection that gave no reply, one closed or reset during the TLS handshake included.
+ * Certificate, name and protocol failures of the handshake have other codes.
+ */
 const noReplyCodes = new Set<unknown>([
   "EADDRNOTAVAIL",
   "EAI_AGAIN",
@@ -199,6 +202,9 @@ export class RedisService extends Context.Service<
    * Building the layer contacts nothing. The first command or check connects, and a failed or lost connection is not
    * kept: the next one connects again. There is no offline queue and no background reconnect. The check sends one
    * `PING` and leaves retries and the time limit to the runner. A `rediss:` URL uses TLS with the server verified.
+   * `NodeRedis.layer` does not fit: it connects while it is built. Subscriptions and reserved connections never
+   * reconnect either: a lost connection fails the subscriber's queue, unlike the reconnecting Node subscribers that
+   * Effect's `Redis` interface describes.
    */
   static readonly layer = (settings: RedisSettings): Layer.Layer<RedisService> =>
     Layer.effect(
