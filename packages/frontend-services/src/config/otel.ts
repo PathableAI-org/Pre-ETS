@@ -98,7 +98,7 @@ export const serviceInstanceId = (list: string): string | undefined => {
 }
 
 /** Only scheme, host, port, and path may reach the page: no userinfo, query, or fragment (research D15). */
-export const renderable = (url: URL): boolean =>
+const renderable = (url: URL): boolean =>
   (url.protocol === "http:" || url.protocol === "https:") && url.username === "" && url.password === "" &&
   !url.href.includes("?") && !url.href.includes("#")
 

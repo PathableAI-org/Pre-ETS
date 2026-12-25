@@ -5,7 +5,7 @@ import { isIPv4 } from "node:net"
 import type { RedisSettings } from "../redis.js"
 import type { EnvironmentRecord } from "./environment.js"
 
-import { effectiveExportTiming, type OtelSettings, renderable, serviceInstanceId } from "../config.js"
+import { effectiveExportTiming, type OtelSettings, serviceInstanceId } from "../config.js"
 import { EnvironmentSettings } from "./environment.js"
 import { InvalidConfiguration, StartupFailed } from "./failure.js"
 
@@ -20,7 +20,7 @@ const validConfiguration = Brand.nominal<ValidConfiguration>()
 type Problem = InvalidConfiguration["settings"][number]
 
 /** A setting's value, or everything wrong with it. A problem names the setting and never holds what was written. */
-type Judged<A> = Result.Result<A, readonly Problem[]>
+type Judged<A> = Result.Result<A, Arr.NonEmptyReadonlyArray<Problem>>
 
 const judge = <A>(setting: Problem["setting"], schema: Schema.Codec<A, string>, written: string): Judged<A> =>
   Result.mapError(Schema.decodeUnknownResult(schema)(written), () => [{ problem: "Invalid" as const, setting }])
@@ -41,7 +41,7 @@ const optional = <A, B>(
 /** All the values, or the problems of every one that failed, in the order the record lists them. */
 const collect = <const R extends Record<string, Judged<unknown>>>(judged: R) => {
   const problems = Object.values(judged).flatMap((result) => Result.isFailure(result) ? result.failure : [])
-  return problems.length > 0 ? Result.fail(problems) : Result.all(judged)
+  return Arr.isArrayNonEmpty(problems) ? Result.fail(problems) : Result.all(judged)
 }
 
 /**
@@ -78,7 +78,13 @@ const judgeRedis = (env: typeof EnvironmentSettings.Type): Judged<RedisSettings>
 
 /** An absolute `http` or `https` URL with a host, without surrounding whitespace, userinfo, query or fragment. */
 const CollectorEndpoint = Schema.String.check(Schema.isPattern(/^https?:\/\/[^/\\\s](?:.*\S)?$/is)).pipe(
-  Schema.decodeTo(Schema.URLFromString.check(Schema.makeFilter(renderable)))
+  Schema.decodeTo(
+    Schema.URLFromString.check(
+      Schema.makeFilter((url) =>
+        url.username === "" && url.password === "" && !url.href.includes("?") && !url.href.includes("#")
+      )
+    )
+  )
 )
 
 /** One `name=value` pair, percent-decoded. A pair with no `=` has no name. Malformed percent-encoding throws. */
@@ -179,7 +185,6 @@ export const validateConfiguration = Effect.fnUntraced(
     const written = yield* Effect.orDie(Schema.decodeUnknownEffect(EnvironmentSettings)(env))
     const judged = collect({ redis: judgeRedis(written), telemetry: judgeTelemetry(written) })
     if (Result.isSuccess(judged)) return validConfiguration(judged.success)
-    if (!Arr.isReadonlyArrayNonEmpty(judged.failure)) return yield* Effect.die("A failed judgement names no setting")
     return yield* new StartupFailed({ reason: new InvalidConfiguration({ settings: judged.failure }) })
   }
 )

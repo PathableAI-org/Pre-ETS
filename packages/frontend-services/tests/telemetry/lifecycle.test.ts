@@ -1,4 +1,4 @@
-/** What building, checking and releasing the telemetry layer does to the process and to the collector. */
+/** What building and releasing the telemetry layer does to the process and to the collector. */
 import { describe, expect, it } from "@effect/vitest"
 import { Effect, Layer } from "effect"
 

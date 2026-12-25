@@ -14,8 +14,8 @@ import { RedisService } from "../redis.js"
 import { Telemetry } from "../telemetry.js"
 import { type ServiceName, ServicesDidNotAnswer, StartupFailed } from "./failure.js"
 
-/** The services a start checks once the collector has answered. Adding a service means adding its tag here. */
-export const healthCheckedServices = [RedisService] as const
+/** The services a start checks: the collector first, then the rest. Adding a service means adding its tag at the end. */
+export const healthCheckedServices = [Telemetry, RedisService] as const
 
 export { healthCheckTimeLimit } from "../health-check.js"
 
@@ -73,19 +73,21 @@ export const checkServices = Effect.fnUntraced(
 )
 
 /**
- * Checks the collector through the runtime's `Telemetry`, then every one of `healthCheckedServices`, naming every one
- * of those that fails. It gives the built runtime once all have answered, and disposes it on failure or interruption.
+ * Checks the collector, the first of `healthCheckedServices`, then all the others, naming every one of those that
+ * fails. It gives the built runtime once all have answered, and disposes it on failure or interruption.
  */
 export const runHealthChecks = (
   { runtime }: StartingRuntime
-): Effect.Effect<ManagedRuntime.ManagedRuntime<StartupServices, never>, StartupFailed> =>
-  runtime.contextEffect.pipe(
+): Effect.Effect<ManagedRuntime.ManagedRuntime<StartupServices, never>, StartupFailed> => {
+  const [collector, ...rest] = healthCheckedServices
+  return runtime.contextEffect.pipe(
     Effect.flatMap((context) =>
-      Telemetry.pipe(
+      collector.pipe(
         Effect.flatMap(checkHealth),
-        // The span is what puts a later check's failure in a trace (docs/spec/startup/pipeline.md).
+        // The span is what puts a later check's failure in a trace (docs/spec/startup/pipeline.md). Its
+        // `preets.outcome` is `answered` when every service after the collector answered, `did_not_answer` otherwise.
         Effect.andThen(
-          checkServices(healthCheckedServices).pipe(
+          checkServices(rest).pipe(
             Effect.tapError(() => annotateOutcome("did_not_answer")),
             Effect.tap(() => annotateOutcome("answered")),
             Effect.withSpan("Startup.checkServices")
@@ -98,3 +100,4 @@ export const runHealthChecks = (
     Effect.as(runtime),
     Effect.onError(() => runtime.disposeEffect)
   )
+}

@@ -15,6 +15,7 @@ export const globals = () => {
   }
 }
 
+/** What `globals` reports when every global is set, or when none is. */
 export const allGlobals = (set: boolean) => ({ context: set, logger: set, meter: set, propagator: set, tracer: set })
 
 /** Ends a span through the global tracer, for telemetry to hold. */

@@ -15,7 +15,6 @@ export {
   type ExportTiming,
   type OtelEnabled,
   type OtelSettings,
-  renderable,
   serviceInstanceId
 } from "./config/otel.js"
 
