@@ -28,17 +28,17 @@ owning documents whole; follow every other link when its step comes up.
 
 ## Subagents
 
-Start each core role (implementer, code reviewer, scope reviewer, verifier, and the checker of the
-[check-report pass](verification.md#check-report-for-the-verifier)) from the agent the profile's `roles` entry
-names: the plugin's `pathable-engineering:<role>` agent, or the Pre-ETS agent under `roles.<role>.agent` (the
-`verifier`). Either way it preloads the plugin's role skills and reads its addendum in `.agents/roles/`. Check that each
-core role's reply ends with its `core:` line, as the shared skill's Roles section says, and do not use a reply without
-it. Start each other role from its `.claude/agents/` definition, or from the plugin agent its profile `reviewers` entry
-names (the spec reviewer, `formal-specs:spec-reviewer`, and the comment reviewer,
-`pathable-engineering:comment-reviewer`), and a lookup as a read-only subagent or Explore at its
-[row](models-and-effort.md#roles); never a fork. Pass only its request fields, never a description
-of the change, its intent, what to check or another reviewer's findings. Subagents reply only to you; none
-writes a git note or posts a record, note or finding on GitHub. You answer each finding and write the pull request body.
+Start each core role (implementer, code reviewer, scope reviewer, verifier, and the checker of the [check-report
+pass](verification.md#check-report-for-the-verifier)) from the agent the profile's `roles` entry names: the plugin's
+`pathable-engineering:<role>` agent, or the Pre-ETS agent under `roles.<role>.agent` (the `verifier`). Either way it
+preloads the plugin's role skills and reads its addendum in `.agents/roles/`. Check that each core role's reply ends
+with its `core:` line, as the shared skill's Roles section says, and do not use a reply without it. Start each other
+role from its `.claude/agents/` definition, or from the plugin agent its profile `reviewers` entry names (the comment
+reviewer, `pathable-engineering:comment-reviewer`, and the **formal-specs reviewers**: the spec, translation, coverage
+and test reviewers and the claim breaker, each `formal-specs:<name>`), and a lookup as a read-only subagent or Explore
+at its [row](models-and-effort.md#roles); never a fork. Pass only its request fields, never a description of the change,
+its intent, what to check or another reviewer's findings. Subagents reply only to you; none writes a git note or posts a
+record, note or finding on GitHub. You answer each finding and write the pull request body.
 
 ## Working rules
 
@@ -61,10 +61,11 @@ writes a git note or posts a record, note or finding on GitHub. You answer each 
 
 ## Stop points
 
-Stop for the person only when their answer could change what ships and you cannot stand behind one answer: at one of
-the shared skill's reasons to ask, or at a stop that stays, below. Stop as soon as the stop is known, not after the
-reviews finish. At a stop of any kind, send the person the open findings or question, your options and your
-recommendation, and wait. Work that does not depend on the answer may go on meanwhile.
+Stop for the person only when their answer could change what ships and you cannot stand behind one answer: at one of the
+shared skill's reasons to ask, or at a stop that stays, below. Stop as soon as the stop is known, not after the reviews
+finish. At a stop of any kind, send the person the open findings or question, your options and your recommendation, and
+wait. Work that does not depend on the answer may go on meanwhile, except that nothing new starts at a requirement
+problem.
 
 ### Reasons to ask
 
@@ -86,11 +87,12 @@ it under:
   the claims, procedure, user flows and plan-held items you draft from a spec or child issue's acceptance criteria as
   [Intake](intake.md) step 3 says.
 - The counted files are estimated above the profile's `size-limit` (`size`). Propose a split.
-- A round ends with a code, comment, spec, security, architecture, UX or verification finding open as blocking in round three or
-  later, whether new or carried (`review-round-three`). Rounds on the fix of findings Copilot raised after the push are counted apart: the first
-  review round on that fix is round one of a new count. A UX or verification finding counts its rounds from the
-  first round, in its count, in which the observer that raised it ran, which is its round one. Scope findings are advisory: they never hold the push by severity or trigger this
-  stop, but you answer each one. Send the open findings and your options.
+- A round ends with a code, comment, formal-specs, security, architecture, UX or verification finding open as blocking
+  in round three or later, whether new or carried (`review-round-three`). Rounds on the fix of findings Copilot raised
+  after the push are counted apart: the first review round on that fix is round one of a new count. A UX or verification
+  finding counts its rounds from the first round, in its count, in which the observer that raised it ran, which is its
+  round one. Scope findings are advisory: they never hold the push by severity or trigger this stop, but you answer each
+  one. Send the open findings and your options.
 - A blocking finding whose fix needs a design trade-off, or that sets two documented guarantees against each other
   (`design-trade-off`).
   Stop when it first appears, with options, instead of trying fixes round by round. This stop, a correction and a
@@ -103,12 +105,19 @@ it under:
   [the ladder](models-and-effort.md#the-ladder) and you took it back (`ladder`). Send your check report and what you tried.
 - A subagent that failed or hit a usage limit twice running, or replied twice running without its `core:` line, or a
   `builders` or `reviewers` entry that is malformed or names an agent or skill this session does not have (`subagent`).
-- A question the spec reviewer marks `for the person` (`profile`), as [Round](#round) step 3 says.
+- A problem in an accepted requirement or operations expectation (`requirement-problem`): its text can be read in ways
+  that give different outcomes, or it contradicts itself or another. Follow the shared skill's `requirement-problem.md`:
+  tell the person at once, stop the work that depends on it, finish only what is already under way, and start nothing
+  new until the person says to go on. Behavior that no accepted requirement covers is a delivery-scope or requirement
+  discovery instead.
+- A problem in a spec claim (`claim-problem`), such as one that can be tested in different ways, as the shared skill's
+  `review.md` Claim problems section says. Only the work that depends on the claim waits.
+- Any other question a formal-specs reviewer marks `for the person` (`profile`), as [Round](#round) step 3 says.
 - A forbidden-data finding (`profile`).
 
-A correction, a delivery-scope or requirement discovery, a spec reviewer's question and a forbidden-data finding have
-no category in the shared skill, so the profile names them under `stop-points` and you log them as `profile`. A lead
-never decides one of them itself.
+A correction, a delivery-scope or requirement discovery, a formal-specs reviewer's question and a forbidden-data finding
+have no category in the shared skill, so the profile names them under `stop-points` and you log them as `profile`. A
+lead never decides one of them itself.
 
 [Recording and changing risk](risk.md#recording-and-changing-risk) owns raising a
 risk value, or a floor that rises between rounds. A delivery-scope or requirement discovery and a correction stay stops.
@@ -195,18 +204,20 @@ moves it on its own.
    roles in its `required` list plus each profile `reviewers` entry whose `paths` or `when` matches the committed diff,
    as the shared skill's `specialists.md` says; a match never removes a role. In a later round, start the roles step 3
    names. Start each in a fresh context with only its [request fields](review.md#requests):
-   - the code, scope, comment, spec, security and architecture reviewers among them, in parallel;
+   - the code, scope, comment, formal-specs, security and architecture reviewers among them, in parallel. A coverage or
+     test reviewer first stops for a [blind reader](review.md#blind-readers), which is not its review;
    - the `verifier`, the `ux-reviewer` and a procedure's checker, when required, not alongside them: start them in the
      first round, whichever it is, in which every code, security and architecture reviewer that the latest classifier
-     run requires, and the comment and spec reviewers when their entries match, has reviewed and none of their blocking findings is
-     open once step 3 has answered that round's replies. Start them on the head step 3 leaves, as [verification.md](verification.md)
-     sets, with that round's number; step 3 answers their replies. Pass the verifier the
-     [check report](verification.md#check-report-for-the-verifier) for that head. The verifier may still be running when you push in step 4; the UX reviewer and a procedure's checker
-     report before the push.
-3. **Answer.** Read every reply. Answer every finding with a fix, which goes through step 1, or a written
-   justification, and record each in the Evidence table. Put accepted fixes in one batch. An `escalation` item the spec
-   reviewer marks `for the person` is a design question only the person settles: put it to them as written, as a
-   `profile` stop, and pass their answer back under `previous`. Then:
+     run requires, and the comment and formal-specs reviewers when their entries match, has reviewed and none of their
+     blocking findings is open once step 3 has answered that round's replies. Start them on the head step 3 leaves, as
+     [verification.md](verification.md) sets, with that round's number; step 3 answers their replies. Pass the verifier
+     the [check report](verification.md#check-report-for-the-verifier) for that head. The verifier may still be running
+     when you push in step 4; the UX reviewer and a procedure's checker report before the push.
+3. **Answer.** Read every reply. Answer every finding with a fix, which goes through step 1, or a written justification,
+   and record each in the Evidence table. Put accepted fixes in one batch. An `escalation` item a formal-specs reviewer
+   marks `for the person` is a question only the person settles: put it to them as written, as a `requirement-problem`,
+   `claim-problem` or `profile` stop, and pass their answer back under `previous`. Before you answer a cheat the claim
+   breaker reports, have the test reviewer [judge it](review.md#cheats). Then:
    - An advisory fix goes through step 1 (the implementer or your edit, then the check step) and is committed without
      a new review round. Record the finding's closure as `fixed, not re-reviewed`.
    - A blocking fix takes a review round of only the reviewer that raised it, plus each role that
@@ -217,8 +228,8 @@ moves it on its own.
      it reviews only what changed.
    - A fix of either kind on a head that a verifier, UX reviewer or procedure checker has observed takes that observer
      again on the new head, once any review round these bullets set for the fix commits leaves no blocking code,
-     comment, spec, security or architecture finding open. The verifier and the UX reviewer re-establish only what the change since
-     they last observed could affect; a procedure checker runs the whole procedure again.
+     comment, formal-specs, security or architecture finding open. The verifier and the UX reviewer re-establish only
+     what the change since they last observed could affect; a procedure checker runs the whole procedure again.
    - Rerun the classifier on the new head as step 2 does, and paste it in the round summary for the Evidence section.
      Match the profile's `reviewers` entries again too. When the `required` list or the matches gain a role, run that
      role on the whole diff.

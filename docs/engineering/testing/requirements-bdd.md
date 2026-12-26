@@ -26,18 +26,20 @@ but none of them is the promise. This keeps the evidence from quietly deciding p
 Reading the default branch's copy is a prerequisite for authoring, not a lifecycle gate. It never marks a requirement
 accepted or verified; the [requirements guide](../../requirements/README.md) owns that lifecycle.
 
-## Why scenarios carry requirement tags
+## Why scenarios carry tags
 
-Each scenario carries, directly or from its feature, a tag for every requirement it provides evidence for. The tags let a
-reader move between a requirement and the scenarios that support it without a separate inventory to keep in step. A tag
-records traceability, not complete verification: one scenario can support part of a requirement and say nothing about
-the rest.
+A new scenario carries, directly or from its feature, a tag for each spec claim it protects, and the claim names the
+requirement it serves. Older scenarios still carry a tag for each requirement they provide evidence for, until they are
+moved. Either way a reader can move between a promise and the scenarios that support it without a separate inventory to
+keep in step. A tag records traceability, not complete verification: one scenario can support part of a promise and say
+nothing about the rest.
 
 For each scenario, the useful questions are which conditions it needs, which outcome it shows, and which violation its
-assertions would catch. Every product assertion has to trace to the referenced requirement's statement, acceptance
-criteria or design constraints. Incidental page content, private implementation choices and setup mechanics do not
-become promises merely because they exist today. More scenarios or example rows earn their place by adding distinct
-evidence for a condition or failure mode, not by filling a happy, edge and error matrix.
+assertions would catch. Every product assertion has to trace to the cited claim, or to the statement, acceptance
+criteria or design constraints of a requirement the scenario still cites. Incidental page content, private
+implementation choices and setup mechanics do not become promises merely because they exist today. More scenarios or
+example rows earn their place by adding distinct evidence for a condition or failure mode, not by filling a happy, edge
+and error matrix.
 
 ## Why the steps are reviewed with the Gherkin
 
@@ -48,11 +50,12 @@ helpers in the context of their callers, and keeps product assertions in steps r
 
 ## Why partial slices are allowed
 
-A pull request can establish part of a requirement. Marking the feature `@partial`, and naming in its description what
-it shows and what remains, lets that slice merge as honest evidence instead of waiting for the whole requirement.
-`@partial` describes the evidence's scope only: the scenarios still run and pass like any others. It is also separate
-from the requirement's own verification status. The tag comes off only when the feature's scenarios and steps establish
-everything their tags reference, and removing it does not, by itself, show reviewed runtime verification.
+A scenario that cites a requirement can establish part of it. Marking the feature `@partial`, and naming in its
+description what it shows and what remains, lets that slice merge as honest evidence instead of waiting for the whole
+requirement. `@partial` describes the evidence's scope only: the scenarios still run and pass like any others. It is
+also separate from the requirement's own verification status. The tag comes off only when the feature's scenarios and
+steps establish everything their tags reference, and removing it does not, by itself, show reviewed runtime
+verification.
 
 ## Example: tenant-selected login initiation
 

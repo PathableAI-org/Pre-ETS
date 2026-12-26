@@ -55,6 +55,18 @@ builders:
     skills: [requirements-bdd-author]
   - paths: ["tests/bdd/steps/**"]
     skills: [requirements-bdd-scaffold]
+  - paths: ["tests/bdd/requirements/**", "tests/bdd/steps/**", "tests/acceptance/**"]
+    skills: [formal-specs:claim-coverage, formal-specs:claims-in-cucumber]
+  - paths:
+      - "packages/domain/tests/**/*.ts"
+      - "packages/frontend-services/tests/**/*.ts"
+      - "packages/frontend/tests/**/*.ts"
+    skills: [formal-specs:claim-coverage, formal-specs:claims-in-vitest]
+  # The backend's tests run with node:test, which has no skill of its own.
+  - paths: ["packages/backend/tests/**"]
+    skills: [formal-specs:claim-coverage]
+  - when: The task adds or changes a TypeScript type, or a type test, that protects a spec claim.
+    skills: [formal-specs:claim-coverage, formal-specs:claims-in-typescript]
   - paths: ["**/*.ts", "**/*.tsx"]
     skills: [pathable-engineering:code-comments]
 
@@ -75,6 +87,39 @@ reviewers:
   - agent: formal-specs:spec-reviewer
     kind: static
     paths: ["docs/spec/**/*.md"]
+  - agent: formal-specs:translation-reviewer
+    kind: static
+    paths: ["docs/spec/**/*.md", "GLOSSARY.md"]
+  - agent: formal-specs:coverage-reviewer
+    kind: static
+    paths:
+      - "docs/spec/**/*.md"
+      - "docs/requirements/**/PREETS-*.md"
+      - "docs/operations/**/PREETS-OPS-*.md"
+      - "GLOSSARY.md"
+  - agent: formal-specs:test-reviewer
+    kind: static
+    paths:
+      - "docs/spec/**/*.md"
+      - "GLOSSARY.md"
+      - ".agents/planning.md"
+      - "packages/*/tests/**"
+      - "tests/acceptance/**"
+      - "tests/bdd/**"
+      - "tests/claims.md"
+      - "fixtures/**"
+    when: The task changes product code that could break a spec claim, or a type or stored constraint that cites one.
+    extra-fields: [cheats]
+  - agent: formal-specs:claim-breaker
+    kind: static
+    paths:
+      - "docs/spec/**/*.md"
+      - "packages/*/tests/**"
+      - "tests/acceptance/**"
+      - "tests/bdd/**"
+      - "tests/claims.md"
+      - "fixtures/**"
+    when: The task adds or changes a type or a stored constraint that cites a spec claim.
   - agent: pathable-engineering:comment-reviewer
     kind: static
     paths: ["**/*.ts", "**/*.tsx"]
@@ -109,7 +154,7 @@ size-limit: about 20 counted files; hand-written files count, mechanical edits s
 stop-points:
   - A correction (.agents/skills/orchestrate/SKILL.md#corrections)
   - A delivery-scope or requirement discovery (.agents/skills/orchestrate/SKILL.md#corrections)
-  - A spec reviewer's question for the person (.agents/skills/orchestrate/SKILL.md#round)
+  - A formal-specs reviewer's question for the person (.agents/skills/orchestrate/SKILL.md#round)
   - A forbidden-data finding (.agents/verification-harness.md#observation)
 
 evidence-extras:

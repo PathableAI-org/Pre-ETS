@@ -164,6 +164,9 @@ including during revision and review. Omission establishes neither implementatio
 
 ## Evidence ownership and traceability
 
+The planning file's [Tests](../../.agents/planning.md#tests) section says what an automated test cites. This section
+covers evidence outside the automated tests, and the tests that still cite a requirement until they are moved to claims.
+
 Evidence artifacts own their relationships to requirement IDs. Requirements describe expected evidence; do not
 maintain a synchronized inventory of implemented tests or execution results in them. Evidence intentionally
 created to verify a requirement must reference its ID; other evidence may do so when appropriate. Not every test
@@ -177,13 +180,13 @@ conditions, results where applicable, limitations, and remaining unsupported out
 executed evidence, and installed monitoring from evidence that it functions correctly. Use the shared
 `review-evidence` skill when assessing claims. Do not invent results.
 
-Module and integration tests written as evidence for a requirement name its ID in the enclosing `describe` title,
+A module or integration test that still cites a requirement names its ID in the enclosing `describe` title,
 after the readable name: `describe("SessionService tenant admission [PREETS-SESSION-005]", ...)`. List every ID the
 block's tests collectively support. The reference records which requirement the evidence serves; it does not claim
 the block establishes that whole requirement, and the evidence remains bounded by its boundary and doubles. Tests
 that protect internal or tooling expectations need no reference.
 
-For BDD evidence, including its main-branch source rule, requirement-ID tags, and `@partial`, follow the
+For BDD evidence, including its main-branch source rule, claim and requirement tags, and `@partial`, follow the
 [requirements BDD conventions](../../.agents/skills/requirements-bdd-author/SKILL.md#conventions).
 
 ## Authoring and review

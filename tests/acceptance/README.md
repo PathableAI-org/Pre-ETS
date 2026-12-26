@@ -34,9 +34,11 @@ pnpm test:acceptance:tags "@preets-ops-006-ac1"      # runs what the tag express
 A report, with the output of any process that did not serve, is written to `tests/acceptance/reports/acceptance.html`.
 The first run pulls the service images, which [`compose.yaml`](../../compose.yaml) pins.
 
-Tags name the area (`@preets-ops`) and the expectation (`@preets-ops-006`) on the feature, and the criterion
-(`@preets-ops-006-ac1`) on the rule. This workspace does not use `@partial`: the rule tags show which criteria have
-evidence, and the feature's description says what is not shown.
+A new scenario is tagged with the spec claims it protects, such as `@SPEC-PIPE-003`, as the planning file's
+[Tests](../../.agents/planning.md#tests) section says. A scenario that still cites an operations expectation keeps these
+tags until it is moved: they name the area (`@preets-ops`) and the expectation (`@preets-ops-006`) on the feature, and
+the criterion (`@preets-ops-006-ac1`) on the rule. This workspace does not use `@partial`: the rule tags show which
+criteria have evidence, and the feature's description says what is not shown.
 
 ### Settings of the workspace
 

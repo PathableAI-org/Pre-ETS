@@ -1,7 +1,8 @@
 # Requirements BDD step definitions
 
 Follow the [requirements BDD conventions](../../../.agents/skills/requirements-bdd-author/SKILL.md#conventions) before authoring or
-reviewing steps and support. Inspect the referenced main-branch requirements and the scenario's evidence slice.
+reviewing steps and support. Inspect the cited claims, or the main-branch requirements an older scenario still cites,
+and the scenario's evidence slice.
 Step implementations and shared helpers must establish that outcome without adding incidental product assertions.
 Feature-level `@partial` limits evidence scope; it does not permit pending or failing steps.
 
@@ -48,8 +49,9 @@ the owning file's steps, never by importing it.
 
 Expiration and recovery journeys wait in real time for the server's idle deadline; the server clock, the session
 store, and application responses are never controlled. Steps may control only the page's clock through
-Playwright, and only to arrange a condition the referenced requirement or its approved verification plan names:
-a suspended tab returning, a device waking, or a skewed or corrected client clock.
+Playwright, and only to arrange a condition that the cited claim, the requirement it serves or a still-cited
+requirement names, or that requirement's approved verification plan: a suspended tab returning, a device waking, or a
+skewed or corrected client clock.
 
 - `suspendTimers.beforeLoad` installs the clock before the page loads; `suspendTimers.afterLoad` pauses it right
   after, so no page timer fires while its clock stands still. The page still receives events.

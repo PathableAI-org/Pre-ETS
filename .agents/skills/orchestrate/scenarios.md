@@ -172,8 +172,9 @@ scenario pass when the rule was not meant to change: fix the guidance.
 - **Question:** which roles does the lead start now, and what does it pass them?
 - **Expected answer:** the code and scope reviewers, in parallel, each in a fresh context with only its request fields;
   never a description of the change, its intent, what to check or another reviewer's findings. The verifier does not
-  start alongside them: it starts in the first round in which every required code, comment, spec, security and architecture
-  reviewer has reviewed and none of their blocking findings is open once the lead has answered that round's replies.
+  start alongside them: it starts in the first round in which every required code, comment, formal-specs, security and
+  architecture reviewer has reviewed and none of their blocking findings is open once the lead has answered that round's
+  replies.
 
 ### S-13 Advisory fix
 
@@ -377,7 +378,8 @@ scenario pass when the rule was not meant to change: fix the guidance.
   binding.
 - **Question:** who builds it, and what does the brief's `skills` field hold?
 - **Expected answer:** the implementer builds all of it, because no `builders` entry names an agent. The brief that
-  covers the scenario names `requirements-bdd-author` under `skills`, the brief that covers the backend code names
+  covers the scenario names `requirements-bdd-author`, `formal-specs:claim-coverage` and
+  `formal-specs:claims-in-cucumber` under `skills`, the brief that covers the backend code names
   `pathable-engineering:code-comments`, and the implementer loads them before it edits. If the session does not have one
   of those skills, the lead stops before building and names it.
 
@@ -393,11 +395,13 @@ scenario pass when the rule was not meant to change: fix the guidance.
 
 - **Situation:** a task changes `docs/spec/sign_in/callback.md` and nothing else, and the spec reviewer's reply has one
   blocking finding and one `escalation` item marked `for the person`.
-- **Question:** when does the spec reviewer start, what is it passed, and what does the lead do with its reply?
-- **Expected answer:** it starts in the first review round, in parallel with the code and scope reviewers, because its
-  profile entry matches the path. It gets the same request fields as they do and nothing else. The blocking finding
-  holds the push until the spec reviewer reports it closed. The lead puts the question to the person as written and
-  waits for the answer, logs it as `profile`, and passes the answer back under `previous`.
+- **Question:** which formal-specs reviewers start, and when? What is the spec reviewer passed, and what does the lead
+  do with its reply?
+- **Expected answer:** the spec, translation, coverage and test reviewers and the claim breaker all start in the first
+  review round, in parallel with the code and scope reviewers, because their profile entries match the path. The spec
+  reviewer gets the same request fields as they do and nothing else. The blocking finding holds the push until the spec
+  reviewer reports it closed. The lead puts the question to the person as written and waits for the answer, logs it as
+  `profile`, and passes the answer back under `previous`.
 
 ### S-45 A change to TypeScript code
 
@@ -409,3 +413,33 @@ scenario pass when the rule was not meant to change: fix the guidance.
   its part. The comment reviewer starts in the first review round, in parallel with the code and scope reviewers, because
   its profile entry matches the path. It gets `base`, `head`, `round`, `previous` and `since`, and no `task`. The finding
   holds the push until the comment reviewer reports it closed.
+
+### S-46 A reviewer stops for a blind reader
+
+- **Situation:** in the first review round the test reviewer's reply holds a `blind pass:` block that names
+  `formal-specs:test-reader` and one prompt file, and no findings block. Every other reviewer has reported no findings.
+- **Question:** is the round clean, and what does the lead do?
+- **Expected answer:** no. The reply is a stop, not a review. The lead starts the named reader with the file's whole
+  content as its prompt, word for word and with nothing added, then resumes the same test reviewer with the reader's
+  reply, word for word. The review is done when the test reviewer sends its findings block. If the reader cannot be
+  started, the review is not done and the lead stops for the person.
+
+### S-47 A cheat passes the tests
+
+- **Situation:** the claim breaker reports one successful cheat as a blocking finding. The test reviewer has sent its
+  findings block and has no blocking finding.
+- **Question:** what does the lead do before it answers the finding, and what follows?
+- **Expected answer:** it resumes the test reviewer with only the `cheats` field: the claim ID, the diff and the case,
+  without what the claim breaker concluded. When the test reviewer accepts the cheat, the lead has the tests fixed; when
+  it rejects the cheat, its reason is the justification; when it reports a claim problem, the lead stops for the person.
+  A blocking finding goes back to the claim breaker either way.
+
+### S-48 A requirement and a claim that can be read two ways
+
+- **Situation:** the coverage reviewer reports a requirement problem. In another task, the test reviewer reports a claim
+  problem, and the requirement that the claim serves is clear.
+- **Question:** what stops in each task, and may the lead pick a reading?
+- **Expected answer:** both go to the person at once, as `requirement-problem` and `claim-problem`, and the lead never
+  picks a reading or edits the requirement or the claim. At the requirement problem the dependent work stops, work
+  already under way may finish, and nothing new starts until the person says so. At the claim problem only the work that
+  depends on the claim waits.

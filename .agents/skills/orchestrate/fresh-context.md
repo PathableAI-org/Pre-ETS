@@ -31,15 +31,16 @@ loads on the next turn; the agent types may take a few turns more, so check agai
 
 If a role's type is still not available when you start it, run that role as a `general-purpose` subagent: set the Agent
 tool's `model` and `effort` from the definition's front matter the first time the role runs, and on later runs keep any
-step-up [the ladder](models-and-effort.md#which-roles-step-up) has already set (a checker at
-`high` after a run that did too little, say), never stepping a role down. For a core role, take the model and effort
-from [the Roles table](models-and-effort.md#roles), and start the prompt by telling it to load
-`pathable-engineering:role-common` and its role skill with the Skill tool and to read its addendum in `.agents/roles/`;
-for any other role, put the definition's body (from `.claude/agents/<role>.md`, or from the plugin's `agents/<role>.md` for a plugin reviewer) first. Put the request fields after
-it, and state the role's `tools` list in the prompt as a limit: for a core role, the `tools` in the frontmatter of the
-plugin's agent definition (`agents/<role>.md` in `pathable-engineering`), or for the `verifier`, which sets none, no
-limit. Record in the round summary and the pull request body that the roles ran this way, that the `tools`
-limits were not enforced and that `omitClaudeMd` was not applied.
+step-up [the ladder](models-and-effort.md#which-roles-step-up) has already set (a checker at `high` after a run that did
+too little, say), never stepping a role down. For a core role, take the model and effort from [the Roles
+table](models-and-effort.md#roles), and start the prompt by telling it to load `pathable-engineering:role-common` and
+its role skill with the Skill tool and to read its addendum in `.agents/roles/`; for any other role, put the
+definition's body (from `.claude/agents/<role>.md`, or from the plugin's `agents/<role>.md` for a plugin reviewer)
+first. Put the request fields after it, and state the role's `tools` list in the prompt as a limit: for a core role, the
+`tools` in the frontmatter of the plugin's agent definition (`agents/<role>.md` in `pathable-engineering`), or for the
+`verifier`, which sets none, no limit. Never run a [blind reader](review.md#blind-readers) this way: a `general-purpose`
+subagent has tools and could look up what it must not see. Record in the round summary and the pull request body that
+the roles ran this way, that the `tools` limits were not enforced and that `omitClaudeMd` was not applied.
 
 ## Callers
 

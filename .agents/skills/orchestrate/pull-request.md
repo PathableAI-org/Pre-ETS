@@ -137,9 +137,10 @@ Decided without asking:
   [Process by risk](risk.md#process-by-risk) owns what they
   contain.
 - `Step-ups:` has one entry per step-up: role, round, cause, and from → to; `none` when there were none.
-- `Test changes:` names each deleted, skipped, loosened, moved or stricter check and each change to protected
-  evidence, with the person's answer or `decided without asking`, or `none`. `New dependencies:` names each package
-  added, why, and the person's answer or `decided without asking`, or `none`.
+- `Test changes:` names each deleted, skipped, loosened, moved or stricter check, each change to protected evidence and
+  each accepted gap added or widened in [`tests/claims.md`](../../../tests/claims.md), with the person's answer or
+  `decided without asking`, or `none`. `New dependencies:` names each package added, why, and the person's answer or
+  `decided without asking`, or `none`.
 - `Lead edits:` names each small lead edit, or `none`. `Stops for the person:` logs each stop as `category: question →
   answer, changed what shipped: yes or no`, with the shared skill's Question log categories and those [Stops that stay](SKILL.md#stops-that-stay) gives, or
   `none`. A standing decision applied without asking counts as a stop, logged in the same form with
