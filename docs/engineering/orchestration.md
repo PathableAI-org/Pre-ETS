@@ -45,11 +45,18 @@ reviewers and a verifier that observes the running head. Which of these a change
 classifier reads from the changed paths; the skill's [risk reference](../../.agents/skills/orchestrate/risk.md) holds
 the matrix and the reviewer table. Two more run by the kind of file changed: a comment reviewer on TypeScript, which
 holds the push for comments the change made false or added false and advises on lost reasons, needless comments and
-undocumented new exports, and a spec reviewer on the specs.
+undocumented new exports, and the `formal-specs` plugin's reviewers on specs and tests.
+
+Those last reviewers follow a promise from the requirement to the test. The coverage reviewer asks whether the spec's
+claims promise everything the requirements and operations expectations do. The spec reviewer judges the spec itself, and
+the translation reviewer asks whether each formal check says what its claim says. The test reviewer asks whether each
+test enforces the claim it cites, and the claim breaker shows it by running broken code against the tests. Two of them
+also compare their reading with that of a blind reader, an agent that sees only the text it is given, so that knowing
+what a claim or a test was meant to say does not hide what it does say.
 
 The core roles take their rules from the plugin's role skills, so a change to them reaches every PathAble repository at
 once, and Pre-ETS adds only its own rules in [`.agents/roles/`](../../.agents/roles/). The
-comment and spec reviewers are plugin agents too. The other reviewers are repository agents in
+comment and `formal-specs` reviewers are plugin agents too. The other reviewers are repository agents in
 [`.claude/agents/`](../../.claude/agents/). [Code review](code-review.md) explains the code reviewer, and
 [the verification harness](verification-harness.md) explains the verifier.
 
@@ -73,9 +80,9 @@ about to change.
 The loop decides most things itself and records them in the pull request, where the approver reads them once. It stops
 for a person only when their answer could change what ships and the lead cannot stand behind one answer: a criterion
 that cannot hold, a check that would be weakened, an irreversible step, a blocking finding still open after three
-rounds, a design trade-off, and the merge approval itself. Each stop is logged with its category, so a later change can
-move the line between asking and deciding on evidence, never at one lead's discretion. The skill's
-[Stop points](../../.agents/skills/orchestrate/SKILL.md#stop-points) lists them.
+rounds, a design trade-off, a requirement or claim that can be read in two ways, and the merge approval itself. Each
+stop is logged with its category, so a later change can move the line between asking and deciding on evidence, never at
+one lead's discretion. The skill's [Stop points](../../.agents/skills/orchestrate/SKILL.md#stop-points) lists them.
 
 A person approves every pull request before it merges. Plan-approved merging, which would let an agent approve a pull
 request that none of the profile's person-only classes covers, is being tried in shadow first: each pull

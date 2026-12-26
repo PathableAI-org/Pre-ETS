@@ -165,7 +165,9 @@ The `formal-specs` plugin's `requirement-writing` skill reads this section. The
 - **Template and classifications:** [`docs/requirements/templates/area.md`](../docs/requirements/templates/area.md):
   [requirement format](../docs/requirements/README.md#requirement-format).
 - **Retired:** `docs/requirements/deprecated/`: [authority and history](../docs/requirements/README.md#authority-and-history).
-- **Evidence:** [evidence ownership and traceability](../docs/requirements/README.md#evidence-ownership-and-traceability).
+- **Evidence:** [evidence ownership and
+  traceability](../docs/requirements/README.md#evidence-ownership-and-traceability) for evidence outside the automated
+  tests. An automated test cites spec claims, as [Tests](#tests) says.
 - **Operator needs:** [operator needs](../docs/requirements/README.md#operator-needs).
 - **Extra rules:** [writing rules](../docs/requirements/README.md#writing-rules) and the allowed optional sections in
   [requirement format](../docs/requirements/README.md#requirement-format).
@@ -198,8 +200,9 @@ links here.
 
 ## Specs
 
-The `formal-specs` plugin's skills (`spec-writing`, `spec-check`, `alloy-lang`) and its `spec-reviewer` agent read this
-section. It is the one owner of these rules; the [spec README](../docs/spec/README.md) and [spec AGENTS.md](../docs/spec/AGENTS.md) link here.
+The `formal-specs` plugin's skills (such as `spec-writing`, `spec-check` and `assess-spec`) and its reviewer agents read
+this section. It is the one owner of these rules; the [spec README](../docs/spec/README.md) and [spec
+AGENTS.md](../docs/spec/AGENTS.md) link here.
 
 - **Spec root:** `docs/spec`. A spec is a folder of literate Markdown files, such as
   `docs/spec/tenant_resolution/`.
@@ -270,6 +273,34 @@ section. It is the one owner of these rules; the [spec README](../docs/spec/READ
   - Choreo is not used for single-service lifecycles. The shared Quint skills default to Choreo.
 - **Gaps:** a spec describes the desired state, not the current code. A failing check is a planning gap: never weaken a
   model, invariant or assertion to make it pass.
+
+## Tests
+
+The `formal-specs` plugin's `claim-coverage`, `claims-in-...` and `assess-tests` skills and its `test-reviewer` and
+`claim-breaker` agents read this section. `claim-coverage` holds the rules: when a claim is covered, which protection it
+needs, and that an automated test cites the claims it protects and never a requirement or operations expectation. This
+section holds only what is specific to Pre-ETS.
+
+- **Where tests live, and how each kind cites a claim.** Write the claim ID exactly as the claim map does, in upper
+  case, so that one search finds every citation:
+
+  | Tests                       | Where                                                                   | Citation                                                                                                                                                        |
+  | --------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | Module and integration      | `packages/*/tests/`, in Vitest, or `node:test` in the backend           | The start of the test's title: `SPEC-TENANT-002: <the rule in words>`. In a `describe` title only when every test inside would fail for the claim               |
+  | End-to-end scenarios        | `tests/bdd/requirements/`, with steps in `tests/bdd/steps/`             | A tag on the scenario: `@SPEC-TENANT-002`. On the feature or rule only when every scenario under it would fail for the claim                                    |
+  | Operator-boundary scenarios | `tests/acceptance/`                                                     | The same tag                                                                                                                                                    |
+  | A type and its type test    | The type in its module, the type test in that workspace's `tests/`      | The comment on the type's declaration, and the type test's title or a comment beside each refusal. State a refusal as a type: `@ts-expect-error` is banned here |
+  | A stored constraint         | `packages/backend/migrations/`, with a test that it rejects a violation | A comment beside the constraint in the migration that adds it, and the test's title                                                                             |
+
+  `tests/tooling/` and `tests/bdd/smoke/` protect no claim and cite none.
+- **Pending claims:** a test that waits for its code is marked with Vitest's `.fails`. A claim with no tests yet, or
+  whose tests cannot be marked, as with a scenario, has a row under Pending claims in
+  [`tests/claims.md`](../tests/claims.md). An `it.todo` outline protects nothing and is not a mark.
+- **Accepted gaps:** recorded in the same file, under Accepted gaps. Only the person accepts one.
+- **Static check:** none. Find citations and unprotected claims by searching.
+- **Tests that still cite a requirement or operations expectation,** by an ID in a `describe` title or a lower-case tag
+  such as `@preets-tenant-003`, are being moved to claims one at a time, as `claim-coverage`'s `moving-citations.md`
+  says. Do not move one as a side effect of another task.
 
 ## Test seams
 

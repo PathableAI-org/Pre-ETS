@@ -6,10 +6,11 @@ real-provider delegation, renewal by qualifying activity, shared logout across t
 recovery journeys.
 Tests never connect to Redis or other backing services directly; Compose (or CI services) may still run for the app process.
 
-Before authoring or reviewing scenarios and their steps, read the
-[requirements BDD conventions](../.agents/skills/requirements-bdd-author/SKILL.md#conventions). Reference requirements in current
-`origin/main` using requirement-ID tags. Feature-level `@partial` describes intermediate evidence; those
-scenarios still run and must pass. Review both scenario prose and step assertions within the approved promise.
+Before authoring or reviewing scenarios and their steps, read the [requirements BDD
+conventions](../.agents/skills/requirements-bdd-author/SKILL.md#conventions). A new scenario is tagged with the spec
+claims it protects; an older one may still carry requirement-ID tags for requirements in current `origin/main`, with a
+feature-level `@partial` for intermediate evidence. All of them run and must pass. Review both scenario prose and step
+assertions within the approved promise.
 
 All BDD evidence runs as Cucumber scenarios from `.feature` files. Do not add direct Playwright or
 `node:test` journeys beside them; browser automation belongs in step definitions and `tests/bdd/support/`.
@@ -67,7 +68,7 @@ OTEL_SDK_DISABLED=true pnpm test:bdd:tags "@preets-session-005 or @preets-sessio
 Select scenarios by tag or by `--name`, never by feature path. `cucumber.mjs` already sets `paths`, and the
 command-line paths are added to it, so passing a `.feature` file runs the whole suite. The affected scenarios are:
 
-- those tagged with the requirement IDs the change adds or touches
+- those tagged with the claim or requirement IDs the change adds or touches
 - those that use a step definition the change edits. `pnpm test:bdd:dry --format usage` lists each step definition
   with the scenario lines that use it.
 

@@ -72,13 +72,14 @@ lowers a value below its floor. Rerun the classifier on every review round and p
 ## Required reviewers
 
 In the loop the lead starts exactly the roles in the classifier's `required` list, plus each profile `reviewers` entry
-whose own `paths` or `when` matches, in the first review round; [Round](SKILL.md#round) step 3 sets which
-roles a later round starts.
-The classifier's code and tests in [`scripts/risk/`](../../../scripts/risk/) decide that list; this section describes what
-they decide, so a person can tell when each reviewer runs. The code reviewer and the scope reviewer always run, and the
-others run on the final values, each a floor or a value raised above it. The spec and comment reviewers are not in the
-classifier's list: their profile entries add the spec reviewer for a change to a Markdown file under `docs/spec/`, and the
-comment reviewer for a change to a `.ts` or `.tsx` file.
+whose own `paths` or `when` matches, in the first review round; [Round](SKILL.md#round) step 3 sets which roles a later
+round starts. The classifier's code and tests in [`scripts/risk/`](../../../scripts/risk/) decide that list; this
+section describes what they decide, so a person can tell when each reviewer runs. The code reviewer and the scope
+reviewer always run, and the others run on the final values, each a floor or a value raised above it. The comment and
+formal-specs reviewers are not in the classifier's list: their profile entries add them. The comment reviewer runs for a
+change to a `.ts` or `.tsx` file. The spec and translation reviewers run for a change to a spec, the coverage reviewer
+also for a requirement or operations expectation, and the test reviewer and claim breaker for a change to a spec or to a
+test, with the glossary, fixtures and code that the entries in [the profile](../../orchestration.yml) add.
 
 | Reviewer     | Runs when                                                                                                                                                                                                                                                                             |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

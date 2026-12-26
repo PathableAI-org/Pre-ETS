@@ -105,14 +105,17 @@ the generated tests mean something. Today property tests cover these modules, th
 - in the Next app: the browser's session coordination feature (the activity window and how activity is communicated
   between tabs, known expiration and the warning period).
 
-## Why tests name the requirement they serve
+## Why tests name the claim they protect
 
-A module test written as evidence for a requirement names the requirement's ID, so a reader can trace from the
-requirement to its evidence and back. The ID records which promise the test serves; it does not claim the test
-establishes the whole requirement. A new reference is a proposal until a person approves it, because a wrong link
-would make evidence look stronger than it is. The requirements guide's
-[evidence ownership and traceability](../../requirements/README.md#evidence-ownership-and-traceability) section holds
-the format and the approval rule.
+A test names the spec claim it would fail for, and the claim names the requirement or operations expectation it serves.
+A reader can follow that chain from a promise to its evidence and back. A test does not name the requirement itself,
+because a requirement often makes several promises and a test rarely shows them all, while a claim is narrow enough for
+a test to fail for it. The planning file's [Tests](../../../.agents/planning.md#tests) section holds the format.
+
+Many tests were written before the specs and still name a requirement. They are moved one at a time. Where a requirement
+promises something no claim states, the move finds a gap in the spec, which a person settles. Evidence outside the
+automated tests, such as a manual accessibility review, goes on naming the requirement, as the requirements guide's
+[evidence ownership and traceability](../../requirements/README.md#evidence-ownership-and-traceability) section says.
 
 ## Where the evidence runs
 
