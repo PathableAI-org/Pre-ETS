@@ -473,8 +473,12 @@ run everyHandlerReachableThroughReceiveRequest { all h: Handler | h.accepts in s
   stage takes it as given, and when it is used, set and valid the mechanism gives it; telemetry's own file checks the
   headers half of SPEC-TELEMETRY-006.
 - **Not covered:** which settings each handler reads.
-- **The logging settings need no bridge.** No request reads them, and that Start logging is the stage they reach is this
-  file's stage table, reviewed against logging's, as for Start telemetry below.
+- **The logging settings need no bridge.** No request claim reads them, and that Start logging is the stage they reach
+  is this file's stage table, reviewed against logging's, as for Start telemetry below.
+- **SPEC-CONFIG-001 and Start logging.** `unusedSettingIsNeverGiven` holds that valid system configuration gives no
+  unused setting, and a stage acts only on what it is given. Start logging reads its settings as written instead, so
+  that it reads only the log level and the runtime mode rests on its row of the stage table, reviewed and not
+  checked.
 - **The collector endpoint needs no bridge here.** Telemetry's own check of SPEC-TELEMETRY-006 holds that valid system
   configuration with telemetry on gives it, since no other setting owner's setting bears on it. That Start telemetry is
   the stage it reaches is this file's stage table, reviewed against telemetry's: no check here fails if Start

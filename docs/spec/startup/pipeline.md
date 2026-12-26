@@ -168,7 +168,9 @@ SPEC-START-009: logging starts before every stage that can fail, so every failur
 output, which PREETS-OPS-010 asks a failed start to be told from. Removing every step into logging started leaves only
 the root reachable. A stage other than Start logging that ran straight from system configuration, such as a Validate
 telemetry settings that did not wait for logging, fails this check. Operators would notice the order: a failure is
-written in the format and at the level logging was started with.
+written in the format and at the level logging was started with. It is kept free to change, not promised, because
+PREETS-OPS-010 already promises what operators rely on, that the process output tells why a start failed, and starting
+logging first is one way the system keeps that promise.
 
 ```alloy
 -- SPEC-START-009

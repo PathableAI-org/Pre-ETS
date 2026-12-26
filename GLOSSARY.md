@@ -97,7 +97,7 @@ collector. An identity provider is not one, because a tenant configuration names
 
 **Startup health check**:
 A check each container makes at each of its own starts, after its system configuration is valid, that an external
-service the deployment is configured to use answers and, with telemetry on, that telemetry has started. A container that
+service the deployment is configured to use answers, the collector included when telemetry is on. A container that
 fails one takes no traffic from that start. PREETS-OPS-006 sets what counts as an answer.
 _Avoid_: Health check, which is the public route a running container answers; readiness check
 
@@ -112,13 +112,18 @@ application log output, so PREETS-SECURITY-003 says what it never carries.
 _Avoid_: Console, stdout
 
 **Log level**:
-The setting of the system configuration that says the least severe log record the process output writes. Info when it
-is unset or invalid; an invalid one still stops the start.
+The setting of the system configuration that says the least severe log record the process output writes.
 _Avoid_: Verbosity
 
+**Log record**:
+One entry a container writes about what it did, such as a failed start's line naming a setting. It goes to the process
+output and, once log export has started, through telemetry.
+_Avoid_: Log line, log message
+
 **Runtime mode**:
-The setting of the system configuration that says whether a container runs for development, production or test. Only
-development writes the process output in the pretty format; every other mode, and an unset or invalid one, writes JSON.
+The setting of the system configuration that says whether a container runs for development, production or test, and so
+whether the process output is written in the pretty format, for a person, or the JSON format, one log record a line,
+for a machine.
 _Avoid_: Environment, node environment
 
 **Phase boundary**:
@@ -496,9 +501,9 @@ collector asks for them. It is ignored with telemetry off.
 _Avoid_: OTLP headers
 
 **Telemetry part**:
-One of the four parts of telemetry that start at a container's start: tracing, logging, metrics and instrumentation.
-Each starts on its own, so a part that fails to start never stops another.
-_Avoid_: Signal, when instrumentation could be meant
+One of the four parts of telemetry that start at a container's start: tracing, log export, metrics and
+instrumentation. Log export is the part that sends log records through telemetry.
+_Avoid_: Signal, when instrumentation could be meant; logging, for log export
 
 ## Service records
 

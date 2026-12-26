@@ -212,10 +212,13 @@ setting owner's settings.
 ### What valid system configuration gives, in the model
 
 What a configuration gives is defined for every configuration, valid or not, so that a contribution can decide from it
-whether a setting that depends on another is required. Only what valid system configuration gives reaches a stage.
+whether a setting that depends on another is required. A stage takes what a validation stage hands on: Start telemetry
+what valid telemetry settings give, whatever any other setting holds, and every stage after Validate system
+configuration what valid system configuration gives. Start logging alone takes its settings as written, before any is
+judged.
 
 ```alloy
--- kept by Validate system configuration's hand-over of what valid system configuration gives
+-- kept by the validation stages' hand-over of what each setting gives
 fact givenIsWhatUsedSettingsHold {
   all c: SystemConfiguration, s: Setting {
     some c.given[s] implies s in c.used
@@ -260,8 +263,7 @@ SPEC-CONFIG-006 and SPEC-CONFIG-010 follow from these properties:
 
 ### What invalid system configuration names, in the model
 
-What makes system configuration invalid is what Validate system configuration names (SPEC-CONFIG-006), so it is defined
-once.
+What makes system configuration invalid is what a validation stage names (SPEC-CONFIG-006), so it is defined once.
 
 ```alloy
 fun named[c: SystemConfiguration]: set Setting {

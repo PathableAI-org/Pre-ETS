@@ -212,7 +212,7 @@ SPEC-START-005 and SPEC-START-007: each example is a failed start with telemetry
 
 ## Parts of telemetry
 
-Telemetry has four **parts**: tracing, logging, metrics and instrumentation. They share the three settings, so valid
+Telemetry has four **parts**: tracing, log export, metrics and instrumentation. They share the three settings, so valid
 telemetry settings give all four what they need, and an invalid telemetry setting stops all four from starting.
 
 ### Properties
@@ -226,7 +226,7 @@ SPEC-START-010 follows from the first property:
   that failed, never what a part was given, in the process output and through each part that started. It judges no
   setting beyond telemetry's and checks no service, so the operator is sent to telemetry itself (PREETS-OPS-010 AC1 and
   AC2).
-- Once logging, the part, has started, every log record the process output gets is also sent through it, as the
+- Once log export has started, every log record the process output gets is also sent through it, as the
   [logging settings](logging.md) say (SPEC-LOGGING-005).
 - Operators would notice which part reports a failed part. It is kept free to change, not promised, because they rely
   on the process output, which works without telemetry (PREETS-OPS-010).
@@ -235,13 +235,13 @@ SPEC-START-010 follows from the first property:
 
 SPEC-START-010: each example has valid telemetry settings with telemetry on, and an invalid session store address.
 
-| Parts that fail to start | Outcome                      | Named                 | Reported through                     | Why                                       |
-| ------------------------ | ---------------------------- | --------------------- | ------------------------------------ | ----------------------------------------- |
-| Tracing                  | Telemetry failed to start    | Tracing               | The process output and logging       | Logging started without tracing           |
-| Logging                  | Telemetry failed to start    | Logging               | The process output and tracing       | Tracing started without logging           |
-| Tracing, logging         | Telemetry failed to start    | Tracing, logging      | The process output alone             | Metrics carry no names                    |
-| Metrics                  | Telemetry failed to start    | Metrics               | The process output, tracing, logging | No session store address is judged        |
-| none                     | Invalid system configuration | Session store address | The process output, tracing, logging | The rest is judged once telemetry started |
+| Parts that fail to start | Outcome                      | Named                 | Reported through                        | Why                                       |
+| ------------------------ | ---------------------------- | --------------------- | --------------------------------------- | ----------------------------------------- |
+| Tracing                  | Telemetry failed to start    | Tracing               | The process output and log export       | Log export started without tracing        |
+| Log export               | Telemetry failed to start    | Log export            | The process output and tracing          | Tracing started without log export        |
+| Tracing, log export      | Telemetry failed to start    | Tracing, log export   | The process output alone                | Metrics carry no names                    |
+| Metrics                  | Telemetry failed to start    | Metrics               | The process output, tracing, log export | No session store address is judged        |
+| none                     | Invalid system configuration | Session store address | The process output, tracing, log export | The rest is judged once telemetry started |
 
 ## Telemetry of a failed start
 
