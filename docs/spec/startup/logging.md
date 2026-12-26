@@ -50,7 +50,7 @@ one sig RuntimeMode extends Setting {} {
   owner = LoggingOwner and no dependsOn and no default
 }
 
--- kept by each setting's value rule: a valid setting holds a value of its type
+-- SPEC-LOGGING-002, SPEC-LOGGING-003: kept by each setting's value rule: a valid setting holds a value of its type
 fact loggingValues {
   all c: SystemConfiguration {
     c.given[LogLevel] in LogLevelValue
@@ -58,7 +58,7 @@ fact loggingValues {
   }
 }
 
--- kept by Start logging reading both settings in every system configuration, and needing neither
+-- SPEC-LOGGING-001, SPEC-CONFIG-006: kept by Start logging reading both settings in every system configuration, and needing neither
 fact loggingUses {
   all c: SystemConfiguration | (LogLevel + RuntimeMode) in c.used - c.required
 }

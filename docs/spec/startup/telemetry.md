@@ -63,7 +63,7 @@ pred telemetryOff[c: SystemConfiguration] { c.given[TelemetrySwitch] = SwitchedO
 -- what Validate telemetry settings judges: no setting of telemetry's makes system configuration invalid
 pred telemetrySettingsValid[c: SystemConfiguration] { no named[c] & owner.TelemetryOwner }
 
--- kept by each setting's value rule: a valid setting holds a value of its type
+-- SPEC-TELEMETRY-006: kept by each setting's value rule: a valid setting holds a value of its type
 fact telemetryValues {
   all c: SystemConfiguration {
     c.given[TelemetrySwitch] in TelemetrySwitchValue
@@ -72,7 +72,7 @@ fact telemetryValues {
   }
 }
 
--- kept by Start telemetry reading the switch and, with telemetry on, needing where to send telemetry, and the headers
+-- SPEC-TELEMETRY-005, SPEC-TELEMETRY-007: kept by Start telemetry reading the switch and, with telemetry on, needing where to send telemetry, and the headers
 -- once the endpoint gives a value
 fact telemetryRequiresAndUses {
   all c: SystemConfiguration {
@@ -122,7 +122,7 @@ telemetry off by changing one setting and leaves the others as they are. A contr
 endpoint, or still gave the headers, fails this check.
 
 ```alloy
--- SPEC-TELEMETRY-007
+-- SPEC-TELEMETRY-007, SPEC-START-003
 check switchedOffIgnoresTheCollectorSettings {
   all c: SystemConfiguration | telemetryOff[c] implies {
     no (CollectorEndpoint + CollectorHeaders) & named[c]
@@ -199,9 +199,6 @@ own:
 - An accepted span shows that the collector takes this container's telemetry. It never shows that anything behind the
   collector stored the span.
 - With telemetry off, no collector is configured, so none is checked (SPEC-START-003).
-- When a part of telemetry other than its collector cannot start, the process output names each part that failed, and
-  nothing else, as the [parts of telemetry](#parts-of-telemetry) say. It never names what a part was given, which may
-  hold the collector headers (PREETS-OPS-010 AC2 and AC4).
 
 SPEC-START-005 and SPEC-START-007: each example is a failed start with telemetry on and the collector headers set.
 
@@ -223,11 +220,9 @@ SPEC-START-010 follows from the first property:
   still report the failed start. A part that fails to start leaves no part that started without what it needs, because
   no part needs another to start.
 - A start one of whose parts failed is a failed start whose outcome is telemetry failed to start. It names each part
-  that failed, never what a part was given, in the process output and through each part that started. It judges no
+  that failed, never what a part was given, which may hold the collector headers (PREETS-OPS-010 AC4), in the process output and through each part that started. It judges no
   setting beyond telemetry's and checks no service, so the operator is sent to telemetry itself (PREETS-OPS-010 AC1 and
   AC2).
-- Once log export has started, every log record the process output gets is also sent through it, as the
-  [logging settings](logging.md) say (SPEC-LOGGING-005).
 - Operators would notice which part reports a failed part. It is kept free to change, not promised, because they rely
   on the process output, which works without telemetry (PREETS-OPS-010).
 
@@ -276,18 +271,9 @@ fifth. SPEC-CONFIG-004 applies them:
 - A collector endpoint is an absolute URL that names a host. A value that names no host, such as a path alone, or has a
   scheme other than `http` or `https`, is invalid. The endpoint has no query string or fragment that is not empty. A path
   is allowed. It is [judged by the URL it parses to](system_configuration.md#how-settings-are-written).
-- Collector headers are never sent over a connection that is not protected in transit (PREETS-SECURITY-004), which
-  needs the service verified as the one the endpoint names before the headers are sent. An `https://` connection is
-  verified as the host its endpoint names, and no setting turns that verification off. So set collector headers with an
-  `http://` endpoint are invalid, unless the endpoint's host is [a loopback
-  host](system_configuration.md#how-settings-are-written). The headers are the invalid setting, and they depend on the endpoint, so
-  they are judged once the endpoint gives a value, and the endpoint never becomes invalid
-  because of them (SPEC-CONFIG-014). This is stricter than the requirement in three ways. The requirement accepts refusing the connection instead of the
-  start; system configuration is fixed for the deployment's lifetime, so headers the endpoint cannot carry could never
-  be sent, and refusing the start names them in the process output. The requirement also allows protection by the
-  hosting platform, and a same-machine connection to a host that is not loopback, such as another container on the same
-  host; the application cannot detect either, so such a deployment uses `https://`. An IPv6
-  host is written in brackets, as in any URL.
+- The collector headers are a [credential setting sent to a service](system_configuration.md#how-settings-are-written)
+  at the collector endpoint, so set headers with an `http://` endpoint are invalid unless the endpoint's host is a
+  loopback host (SPEC-CONFIG-014). An IPv6 host is written in brackets, as in any URL.
 - A collector endpoint never carries a user name or password: one that does is invalid, as a session store address that
   does is (SPEC-CONFIG-009). The collector headers are telemetry's credential
   setting, so a credential sits only there and the endpoint is never one. Operators would notice this choice, since they
@@ -317,7 +303,7 @@ configuration that is otherwise valid, with the telemetry switch and the collect
 | `https://collector.example.test/otlp`        | Yes    | A path after the host                             |
 | `https://collector.example.test?`            | Yes    | An empty query is none                            |
 | `collector.example.test:4318`                | No     | Not a collector scheme, and no host               |
-| `/v1/traces`                                 | No     | A path alone names no host                        |
+| `/telemetry`                                 | No     | A path alone names no host                        |
 | `https://`                                   | No     | A scheme alone names no host                      |
 | `https://user:secret@collector.example.test` | No     | An endpoint never carries a user name or password |
 | `https://user@collector.example.test`        | No     | Not even a user name alone                        |

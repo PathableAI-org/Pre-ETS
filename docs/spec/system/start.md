@@ -38,8 +38,8 @@ mode, base hostname, static alias, configuration directory, cache lifetime, sign
 address and session store password), `5 Owner` for their five setting owners and `2 SystemConfiguration`, because SPEC-CONFIG-001, 003,
 006 and 013 compare system configurations in pairs: two that differ only in an unused setting, or only in the value of a
 setting another depends on. One configuration cannot show either difference, and no check compares more than two. Values
-are not one signature, so each value type gets the 2 atoms of `for 2`. The scopes name `config/SystemConfiguration`, the
-mechanism's configuration, because the startup pipeline also names its root evidence system configuration. `Start`,
+are not one signature, so each value type gets the 2 atoms of `for 2`. `2 ExternalService` covers the
+session store and the collector, the two services the contributions declare. `Start`,
 `Result` and `Environment` take the 2 atoms of `for 2`: a bridge relates one result with one environment, and a witness
 that every result builds an environment needs a result for each of the two configurations. Every signature of both
 pipelines is `one`, so the pipeline checks are exhaustive at any scope and the scope only sizes the settings and
@@ -48,7 +48,7 @@ configurations.
 ```alloy
 module system/start
 open model/pipeline
-open startup/system_configuration as config
+open startup/system_configuration
 open startup/result
 open startup/pipeline as startPipeline
 open request/pipeline as requestPipeline
@@ -62,7 +62,7 @@ open startup/logging
 -- Receive request hands a started deployment to the request phase as a raw request; it belongs to neither pipeline
 one sig ReceiveRequest extends Stage {} { needs = startPipeline/StartedDeployment and gives = requestPipeline/RawRequest }
 
-fun stageRequires[c: config/SystemConfiguration, st: Stage]: set Setting {
+fun stageRequires[c: SystemConfiguration, st: Stage]: set Setting {
   (st = SelectTenant => Mode + (resolutionMode[c] = HostMode => BaseHostname else none)
                           + (resolutionMode[c] = StaticMode => StaticAlias else none) else none)
     + (st = TakeTenantConfiguration => ConfigurationDirectory else none)
@@ -70,7 +70,7 @@ fun stageRequires[c: config/SystemConfiguration, st: Stage]: set Setting {
     + ((st = StartTelemetry and telemetryOn[c]) => CollectorEndpoint else none)
 }
 
-fun stageUses[c: config/SystemConfiguration, st: Stage]: set Setting {
+fun stageUses[c: SystemConfiguration, st: Stage]: set Setting {
   stageRequires[c, st]
     + (st = StartLogging => LogLevel + RuntimeMode else none)
     + (st = TakeTenantConfiguration => CacheLifetime else none)
@@ -83,11 +83,11 @@ fun sessionStoreStages: set Stage {
   CheckSessionStore + AdmitSession + MatchSignInTransaction + ConsumeSignInTransaction + EstablishSession
 }
 
-fun usedByAStage[c: config/SystemConfiguration]: set Setting {
+fun usedByAStage[c: SystemConfiguration]: set Setting {
   { s: Setting | some st: Stage | s in stageUses[c, st] }
 }
 
-pred differOnlyInUnused[c, d: config/SystemConfiguration] {
+pred differOnlyInUnused[c, d: SystemConfiguration] {
   resolutionMode[c] = resolutionMode[d]
   c.given[TelemetrySwitch] = d.given[TelemetrySwitch]
   all s: usedByAStage[c] | c.state[s] = d.state[s]
@@ -101,7 +101,7 @@ this check.
 
 ```alloy
 -- SPEC-CONFIG-006
-check contributionsKeepToTheProducer { keepsToTheProducer } for 2 but 13 Setting, 5 Owner, 2 config/SystemConfiguration
+check contributionsKeepToTheProducer { keepsToTheProducer } for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 ```
 
 SPEC-CONFIG-013: every setting depends only on settings with its own setting owner, and is required or used according to
@@ -118,12 +118,12 @@ sign-in's transaction lifetime is set.
 check settingsFollowOnlyTheirOwnOwner {
   all s: Setting | s.dependsOn.owner in s.owner
   followsWhatItDependsOn
-} for 2 but 13 Setting, 5 Owner, 2 config/SystemConfiguration
+} for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 
 -- SPEC-CONFIG-013
 run aDependencyDecidesWhetherRequired {
-  some c, d: config/SystemConfiguration, s: Setting | some s.dependsOn and s in c.required and s not in d.required
-} for 2 but 13 Setting, 5 Owner, 2 config/SystemConfiguration
+  some c, d: SystemConfiguration, s: Setting | some s.dependsOn and s in c.required and s not in d.required
+} for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 ```
 
 Valid system configuration leaves no stage without a setting it requires or with an invalid setting it uses, and gives
@@ -132,12 +132,12 @@ every stage each setting it uses.
 ```alloy
 -- SPEC-CONFIG-004
 check everyStageGetsItsSettings {
-  all c: config/SystemConfiguration, st: Stage | valid[c] implies {
+  all c: SystemConfiguration, st: Stage | valid[c] implies {
     all s: stageRequires[c, st] | c.state[s] != SettingUnset
     all s: stageUses[c, st] | c.state[s] != SettingInvalid
     all s: stageUses[c, st] | some c.given[s] or (c.state[s] = SettingUnset and no s.default)
   }
-} for 2 but 13 Setting, 5 Owner, 2 config/SystemConfiguration
+} for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 ```
 
 Two system configurations that differ only in settings no stage uses are both valid or both invalid, and name the same
@@ -147,8 +147,8 @@ uses that is invalid.
 ```alloy
 -- SPEC-CONFIG-003
 check unusedSettingNeverMakesInvalid {
-  all c, d: config/SystemConfiguration | differOnlyInUnused[c, d] implies (valid[c] iff valid[d])
-} for 2 but 13 Setting, 5 Owner, 2 config/SystemConfiguration
+  all c, d: SystemConfiguration | differOnlyInUnused[c, d] implies (valid[c] iff valid[d])
+} for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 ```
 
 SPEC-CONFIG-006: what is named is read from the stage table, as above. With no known resolution mode, no stage can apply
@@ -160,21 +160,22 @@ held here and not in tenant resolution's contribution, which sees only its own s
 ```alloy
 -- SPEC-CONFIG-006
 check namesReadFromTheStageTable {
-  all c: config/SystemConfiguration | named[c] =
+  all c: SystemConfiguration | named[c] =
     { s: Setting | some st: Stage | s in stageRequires[c, st] and c.state[s] = SettingUnset }
     + { s: Setting | some st: Stage | s in stageUses[c, st] and c.state[s] = SettingInvalid }
-  all c, d: config/SystemConfiguration | differOnlyInUnused[c, d] implies named[c] = named[d]
-} for 2 but 13 Setting, 5 Owner, 2 config/SystemConfiguration
+  all c, d: SystemConfiguration | differOnlyInUnused[c, d] implies named[c] = named[d]
+} for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 ```
 
-Valid system configuration gives only settings some stage uses, so no stage is given a setting it does not use. That it
+System configuration gives only settings some stage uses, so no stage is given a setting it does not use. The check reads
+invalid system configuration too, because Start telemetry takes its settings before the rest is judged. That it
 gives every setting a stage uses is checked under SPEC-CONFIG-004 above.
 
 ```alloy
 -- SPEC-CONFIG-001
 check unusedSettingIsNeverGiven {
-  all c: config/SystemConfiguration | valid[c] implies c.given.univ in usedByAStage[c]
-} for 2 but 13 Setting, 5 Owner, 2 config/SystemConfiguration
+  all c: SystemConfiguration | c.given.univ in usedByAStage[c]
+} for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 ```
 
 ## The environment variables
@@ -225,15 +226,36 @@ environment is built with telemetry on or off. A deployment whose telemetry was 
 (SPEC-START-002), so it builds none.
 
 ```alloy
-pred builds[r: Result, e: Environment] {
-  e.mode = givenValue[r, Mode]
-  e.baseHostname = givenValue[r, BaseHostname]
-  e.staticAlias = givenValue[r, StaticAlias]
-  e.configurationDirectory = givenValue[r, ConfigurationDirectory]
-  e.cacheLifetime = givenValue[r, CacheLifetime]
-  e.signInTransactionLifetime = givenValue[r, SignInTransactionLifetime]
-  (some e.sessionStore) iff (some givenValue[r, SessionStoreAddress])
+pred holdsWhatIsGiven[r: Result, mode, base, alias, directory, cache, signIn, store: set univ] {
+  mode = givenValue[r, Mode]
+  base = givenValue[r, BaseHostname]
+  alias = givenValue[r, StaticAlias]
+  directory = givenValue[r, ConfigurationDirectory]
+  cache = givenValue[r, CacheLifetime]
+  signIn = givenValue[r, SignInTransactionLifetime]
+  (some store) iff (some givenValue[r, SessionStoreAddress])
 }
+
+pred builds[r: Result, e: Environment] {
+  holdsWhatIsGiven[r, e.mode, e.baseHostname, e.staticAlias, e.configurationDirectory, e.cacheLifetime,
+    e.signInTransactionLifetime, e.sessionStore]
+}
+```
+
+Every result builds an environment, so no bridge below passes only because some result builds none. For each result, the
+check takes from what it gives the values that fit each part of an environment, and holds that they make up one the result
+builds. A mapping that added a condition some result does not meet, or put a value in a part it does not fit, fails it. It
+speaks of the values and not of an environment atom, because a scope is an upper bound: a world with no environment in it
+would look like a result that builds none.
+
+```alloy
+-- SPEC-CONFIG-002, SPEC-CONFIG-004, SPEC-CONFIG-005, SPEC-CONFIG-011
+check everyResultFitsAnEnvironment {
+  all r: Result | holdsWhatIsGiven[r, givenValue[r, Mode] & ResolutionMode, givenValue[r, BaseHostname] & Hostname,
+    givenValue[r, StaticAlias] & TenantAlias, givenValue[r, ConfigurationDirectory] & DirectoryName,
+    givenValue[r, CacheLifetime] & CacheLifetimeValue,
+    givenValue[r, SignInTransactionLifetime] & SignInTransactionLifetimeValue, givenValue[r, SessionStoreAddress]]
+} for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 ```
 
 Every environment a result builds is well-formed. A well-formed environment is what the request phase's claims assume, so a
@@ -245,7 +267,7 @@ bridges below conclude, a setting at a time, plus the other resolution mode's se
 -- SPEC-CONFIG-001, SPEC-CONFIG-002, SPEC-CONFIG-004, SPEC-CONFIG-005, SPEC-CONFIG-011
 check everyBuiltEnvironmentIsWellFormed {
   all r: Result, e: Environment | builds[r, e] implies wellFormed[e]
-} for 2 but 13 Setting, 5 Owner, 2 config/SystemConfiguration
+} for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 ```
 
 Valid system configuration is the hand-over from Validate system configuration to Select tenant. The resolution mode and
@@ -260,27 +282,27 @@ check everyBuiltEnvironmentHasItsModeSettings {
     e.mode = HostMode implies some e.baseHostname
     e.mode = StaticMode implies some e.staticAlias
   }
-} for 2 but 13 Setting, 5 Owner, 2 config/SystemConfiguration
+} for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 
 -- SPEC-CONFIG-004
 check everyBuiltEnvironmentHasConfigurationDirectory {
   all r: Result, e: Environment | builds[r, e] implies some e.configurationDirectory
-} for 2 but 13 Setting, 5 Owner, 2 config/SystemConfiguration
+} for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 
 -- SPEC-CONFIG-002
 check everyBuiltEnvironmentHasCacheLifetime {
   all r: Result, e: Environment | builds[r, e] implies some e.cacheLifetime
-} for 2 but 13 Setting, 5 Owner, 2 config/SystemConfiguration
+} for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 
 -- SPEC-CONFIG-005
 check everyBuiltEnvironmentHasSignInTransactionLifetime {
   all r: Result, e: Environment | builds[r, e] implies some e.signInTransactionLifetime
-} for 2 but 13 Setting, 5 Owner, 2 config/SystemConfiguration
+} for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 
 -- SPEC-CONFIG-004
 check everyBuiltEnvironmentHasSessionStore {
   all r: Result, e: Environment | builds[r, e] implies some e.sessionStore
-} for 2 but 13 Setting, 5 Owner, 2 config/SystemConfiguration
+} for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 ```
 
 ## The pipelines joined
@@ -294,12 +316,13 @@ both tables and that stage is the joined flow.
 | --------------- | ------------------ | ----------- | ---------- |
 | Receive request | Started deployment | Raw request | none       |
 
-SPEC-PIPE-001: in the second line, `Evidence - Stage.gives` is every root evidence of the joined flow, the evidence no
+SPEC-PIPE-001: the first line holds that no stage of the joined flow, Receive request included, gives valid system
+configuration but Validate system configuration. In the third line, `Evidence - Stage.gives` is every root evidence of the joined flow, the evidence no
 stage gives, and `flow - (Evidence -> StartedDeployment)` removes every step into a started deployment, so what it still
 reaches from a root, the root included, is reachable without starting the deployment, and no handler may accept any of
-it. A stage that gives a raw request from anything but a started deployment fails the second line. The first line adds
+it. A stage that gives a raw request from anything but a started deployment fails the third line. The second line adds
 that a handler accepts nothing a started deployment does not lead to, so a handler that accepts valid system
-configuration, or a started deployment itself, fails it. In the third line, `flow - (Evidence -> ValidSystemConfiguration)`
+configuration, or a started deployment itself, fails it. In the fourth line, `flow - (Evidence -> ValidSystemConfiguration)`
 removes every step into valid system configuration, so what it still reaches from any root is reachable without
 validating it, and no handler may accept any of it. The [startup pipeline](../startup/pipeline.md) holds the check that a
 started deployment itself is not reachable without valid system configuration.
@@ -307,33 +330,37 @@ started deployment itself is not reachable without valid system configuration.
 ```alloy
 -- SPEC-PIPE-001
 assert servedOnlyAfterValidation {
+  gives.(startPipeline/ValidSystemConfiguration) = startPipeline/ValidateSystemConfiguration
   all h: Handler | h.accepts in startPipeline/StartedDeployment.^flow
   all h: Handler | h.accepts not in (Evidence - Stage.gives).*(flow - (Evidence -> startPipeline/StartedDeployment))
   all h: Handler | h.accepts not in (Evidence - Stage.gives).*(flow - (Evidence -> startPipeline/ValidSystemConfiguration))
 }
 -- SPEC-PIPE-001
-check servedOnlyAfterValidation for 2 but 13 Setting, 5 Owner, 2 config/SystemConfiguration
+check servedOnlyAfterValidation for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 ```
 
 SPEC-PIPE-003 and SPEC-PIPE-004: no handler accepts evidence reachable without a session store answer, or without
-telemetry ready. A handler that took a request from a container whose session store never answered would fail every
+telemetry ready. The first line of each holds that no stage of the joined flow but the check itself gives that evidence. A
+handler that took a request from a container whose session store never answered would fail every
 request in a session, and one from a container whose collector never accepted its telemetry would serve unobserved from
 its first request. The [startup pipeline](../startup/pipeline.md#claims) holds the same of a started deployment itself.
 
 ```alloy
 -- SPEC-PIPE-003
 assert servedOnlyAfterSessionStoreAnswered {
+  gives.(startPipeline/SessionStoreAnswered) = startPipeline/CheckSessionStore
   all h: Handler | h.accepts not in (Evidence - Stage.gives).*(flow - (Evidence -> startPipeline/SessionStoreAnswered))
 }
 -- SPEC-PIPE-003
-check servedOnlyAfterSessionStoreAnswered for 2 but 13 Setting, 5 Owner, 2 config/SystemConfiguration
+check servedOnlyAfterSessionStoreAnswered for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 
 -- SPEC-PIPE-004
 assert servedOnlyAfterTelemetryReady {
+  gives.(startPipeline/TelemetryReady) = startPipeline/CheckCollector
   all h: Handler | h.accepts not in (Evidence - Stage.gives).*(flow - (Evidence -> startPipeline/TelemetryReady))
 }
 -- SPEC-PIPE-004
-check servedOnlyAfterTelemetryReady for 2 but 13 Setting, 5 Owner, 2 config/SystemConfiguration
+check servedOnlyAfterTelemetryReady for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 ```
 
 SPEC-PIPE-002: a started deployment is not reachable from a selected alias or anything after it, so no stage that needs anything tenant
@@ -344,7 +371,7 @@ because starting would then wait on a request.
 -- SPEC-PIPE-002
 assert startNeedsNoTenant { startPipeline/StartedDeployment not in requestPipeline/SelectedAlias.*flow }
 -- SPEC-PIPE-002
-check startNeedsNoTenant for 2 but 13 Setting, 5 Owner, 2 config/SystemConfiguration
+check startNeedsNoTenant for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 ```
 
 ## Named examples
@@ -419,25 +446,25 @@ and 006 that assume it are not vacuous.
 ```alloy
 -- SPEC-CONFIG-001, SPEC-CONFIG-003, SPEC-CONFIG-004, SPEC-CONFIG-006
 run twoConfigurationsDifferOnlyInUnused {
-  some disj c, d: config/SystemConfiguration | differOnlyInUnused[c, d] and c.state != d.state and valid[c]
-} for 2 but 13 Setting, 5 Owner, 2 config/SystemConfiguration
+  some disj c, d: SystemConfiguration | differOnlyInUnused[c, d] and c.state != d.state and valid[c]
+} for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 ```
 
-A result in each known resolution mode builds an environment, and every result builds one, so the bridges are not
-vacuous: each run is a witness that the property holds in one scope, not a check that it holds in every scope.
+A result in each known resolution mode builds an environment. Each run finds one world in which every result does;
+`everyResultFitsAnEnvironment` holds that every result can.
 
 ```alloy
 -- SPEC-CONFIG-002, SPEC-CONFIG-004, SPEC-CONFIG-005, SPEC-CONFIG-011
 run everyResultBuildsAnEnvironmentInHostMode {
   (some r: Result | resolutionMode[startedWith[r]] = HostMode)
   all r: Result | some e: Environment | builds[r, e]
-} for 2 but 13 Setting, 5 Owner, 2 config/SystemConfiguration
+} for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 
 -- SPEC-CONFIG-002, SPEC-CONFIG-004, SPEC-CONFIG-005, SPEC-CONFIG-011
 run everyResultBuildsAnEnvironmentInStaticMode {
   (some r: Result | resolutionMode[startedWith[r]] = StaticMode)
   all r: Result | some e: Environment | builds[r, e]
-} for 2 but 13 Setting, 5 Owner, 2 config/SystemConfiguration
+} for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 ```
 
 With every contribution open, one start still fails on its system configuration and another on a service, so the two are
@@ -447,12 +474,12 @@ told apart (SPEC-CONFIG-008).
 -- SPEC-CONFIG-006
 run aStartFailsOnInvalidSystemConfiguration {
   some s: Start | outcome[s] = InvalidSystemConfiguration
-} for 2 but 13 Setting, 5 Owner, 2 config/SystemConfiguration
+} for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 
 -- SPEC-START-002, SPEC-START-004, SPEC-START-006
 run aStartFailsOnAService {
   some s: Start | outcome[s] = ServiceDidNotAnswer
-} for 2 but 13 Setting, 5 Owner, 2 config/SystemConfiguration
+} for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 ```
 
 A request is received after a deployment starts, from system configuration through to every handler, so the checks of
@@ -460,7 +487,7 @@ SPEC-PIPE-001 to SPEC-PIPE-004 are not true of a joined flow that reaches no han
 
 ```alloy
 -- SPEC-PIPE-001, SPEC-PIPE-002, SPEC-PIPE-003, SPEC-PIPE-004
-run everyHandlerReachableThroughReceiveRequest { all h: Handler | h.accepts in startPipeline/SystemConfiguration.^flow } for 2 but 13 Setting, 5 Owner, 2 config/SystemConfiguration
+run everyHandlerReachableThroughReceiveRequest { all h: Handler | h.accepts in startPipeline/GivenSystemConfiguration.^flow } for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 ```
 
 ## Limits

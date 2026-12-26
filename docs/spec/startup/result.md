@@ -70,9 +70,14 @@ fun outcome[s: Start]: one Outcome {
   else Completed
 }
 
+-- what a failed start names: each setting that makes its system configuration invalid
+fun namedSettings[s: Start]: set Setting {
+  outcome[s] = InvalidSystemConfiguration => named[s.configuration] else none
+}
+
 sig Result { start: one Start }
 
--- kept by Start deployment, which runs only once every earlier stage has passed
+-- SPEC-START-002: kept by Start deployment, which runs only once every earlier stage has passed
 fact aResultIsOfACompletedStart { all r: Result | outcome[r.start] = Completed }
 
 fun startedWith[r: Result]: one SystemConfiguration { r.start.configuration }
@@ -95,19 +100,21 @@ whose service did not answer. One whose telemetry failed to start sends it throu
 
 SPEC-START-002: a result exists only for a start whose every check passed. The check reads the services from the system
 configuration and their replies from the world, not from which services the start checked, so a start that skipped a
-configured service, or completed whatever one replied, fails it. A deployment that took traffic without a service it is
+configured service, or completed whatever one replied, fails it. So does one that completed with telemetry on and not
+started, whatever kept it from starting. A deployment that took traffic without a service it is
 configured to use would fail requests, or serve unobserved, where the deployment it replaces does not.
 
 ```alloy
 -- SPEC-START-002
 check everyConfiguredServiceAcceptedBeforeAResult {
   all r: Result, v: configuredServices[startedWith[r]] | r.start.reply[v] = Accepted
-  all r: Result | telemetryOn[startedWith[r]] implies r.start not in TelemetryPartFails
+  all r: Result | telemetryOn[startedWith[r]] implies telemetryStarts[r.start]
 } for 1 but 5 Setting, 2 Owner
 ```
 
 SPEC-START-003: with telemetry off, a start never waits on telemetry, so a developer or a test runs Pre-ETS with no
-collector. A start that asked the collector anyway, or needed telemetry's parts to start, fails this check.
+collector. A start that asked the collector anyway, or needed telemetry's parts to start, fails this check. The second line
+holds the same of a start that fails for another cause: it never blames telemetry or its collector.
 
 ```alloy
 -- SPEC-START-003
@@ -115,13 +122,17 @@ check telemetryOffNeverFailsAStart {
   all s: Start | (valid[s.configuration] and telemetryOff[s.configuration]
       and all v: configuredServices[s.configuration] - CollectorService | s.reply[v] = Accepted)
     implies (outcome[s] = Completed and CollectorService not in checkedServices[s])
+  all s: Start | telemetryOff[s.configuration] implies
+    (outcome[s] != TelemetryFailedToStart and CollectorService not in failedChecks[s].FailureReason)
 } for 1 but 5 Setting, 2 Owner
 ```
 
 SPEC-START-004: a start that a service made fail tells its operator which service to look at. A service that was not
 checked is never named, because nothing is known of it: when the collector fails, the start stops there and names the
 collector alone. A start that fails on its system configuration or on a part of telemetry stops before any service
-matters, so it names none, even when telemetry started and the collector would not have answered. The last line holds that each failed start modeled here has a cause it can name.
+matters, so it names none, even when telemetry started and the collector would not have answered. The fourth line holds that a start that says a
+service did not answer names one, so a start that reported an invalid setting that way fails it. The last line holds that
+each failed start modeled here has a cause it can name.
 
 ```alloy
 -- SPEC-START-004
@@ -130,13 +141,15 @@ check aFailedStartNamesOnlyServicesThatFailed {
   all s: Start | (valid[s.configuration] and telemetryStarts[s] and s.reply[CollectorService] != Accepted) implies
     failedChecks[s].FailureReason = CollectorService
   all s: Start | outcome[s] in InvalidSystemConfiguration + TelemetryFailedToStart implies no failedChecks[s]
+  all s: Start | outcome[s] = ServiceDidNotAnswer implies some failedChecks[s]
   all s: Start | (valid[s.configuration] and outcome[s] != Completed and no failedChecks[s]) implies
     (telemetryOn[s.configuration] and s in TelemetryPartFails)
 } for 1 but 5 Setting, 2 Owner
 ```
 
 SPEC-START-006: once telemetry is ready, an operator sees every service that failed in one start, not one for each
-failed start. A start that stopped at the first service that failed breaks this rule. Operators would notice that every
+failed start. A start that stopped at the first service that failed breaks this rule. The second line holds the same of
+the collector, which is checked before telemetry is ready. Operators would notice that every
 failure is reported at once. It is kept free to change, not promised, because a later check may only make sense once
 another has passed.
 
@@ -145,6 +158,7 @@ another has passed.
 check aFailedStartNamesEveryServiceThatFailed {
   all s: Start | telemetryReady[s] implies
     { v: configuredServices[s.configuration] | s.reply[v] != Accepted } in failedChecks[s].FailureReason
+  all s: Start, v: checkedServices[s] | s.reply[v] != Accepted implies v in failedChecks[s].FailureReason
 } for 1 but 5 Setting, 2 Owner
 ```
 
@@ -159,6 +173,19 @@ passes.
 -- SPEC-START-011
 check telemetryFailsToStartOnlyWithValidSettings {
   all s: Start | outcome[s] = TelemetryFailedToStart implies telemetrySettingsValid[s.configuration]
+} for 1 but 5 Setting, 2 Owner
+```
+
+SPEC-CONFIG-006's outcome half: the [system configuration](system_configuration.md) model holds which settings make system
+configuration invalid, and this check that a start that stops on it names those settings and no other, read from each
+setting's own state. A start that named only telemetry's settings when Validate telemetry settings stopped it, or named a
+setting when telemetry or a service was at fault, fails it.
+
+```alloy
+-- SPEC-CONFIG-006
+check aFailedStartNamesEverySettingAtFault {
+  all s: Start, x: Setting | let c = s.configuration | x in namedSettings[s] iff (outcome[s] = InvalidSystemConfiguration
+    and ((x in c.required and c.state[x] = SettingUnset) or (x in c.used and c.state[x] = SettingInvalid)))
 } for 1 but 5 Setting, 2 Owner
 ```
 
@@ -195,12 +222,15 @@ run aStartFailsOnAnotherSettingWithTelemetryStarted {
 run aPartOfTelemetryFailsBeforeAnotherSettingIsJudged {
   some s: Start | outcome[s] = TelemetryFailedToStart and not valid[s.configuration]
 } for 1 but 5 Setting, 2 Owner
+-- SPEC-START-003, SPEC-START-011
 run aStartFailsOnAPartOfTelemetry {
   some s: Start | outcome[s] = TelemetryFailedToStart
 } for 1 but 5 Setting, 2 Owner
+-- SPEC-START-004
 run aStartFailsOnItsCollector {
   some s: Start | outcome[s] = ServiceDidNotAnswer and CollectorService in failedChecks[s].FailureReason
 } for 1 but 5 Setting, 2 Owner
+-- SPEC-START-004, SPEC-START-006
 run aStartFailsOnItsSessionStore {
   some s: Start | outcome[s] = ServiceDidNotAnswer and SessionStoreService in failedChecks[s].FailureReason
 } for 1 but 5 Setting, 2 Owner

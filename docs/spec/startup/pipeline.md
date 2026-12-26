@@ -12,7 +12,9 @@ stage the phase boundary declares because it belongs to neither phase. Separatel
 environment from a startup result. A request is served only by a deployment this pipeline started, as the phase boundary
 checks.
 
-Its root evidence is system configuration and its final evidence is started deployment. SPEC-PIPE-001, SPEC-PIPE-003 and
+Its root evidence is the system configuration a deployment is given, the phase's subject, and its final evidence is
+started deployment. The model names the root `GivenSystemConfiguration`: one atom that stands for the subject, whose states
+the [system configuration](system_configuration.md) model holds. SPEC-PIPE-001, SPEC-PIPE-003 and
 SPEC-PIPE-004, whose startup halves this file holds, are in the [pipeline claims](../README.md#pipeline-claims), and
 SPEC-START-001, SPEC-START-008, SPEC-START-009 and SPEC-START-011 are in the [claim map](README.md#container-start-claims).
 
@@ -63,10 +65,10 @@ such check, so the table is a chain.
 module startup/pipeline
 open model/pipeline
 
-one sig SystemConfiguration, LoggingStarted, ValidTelemetrySettings, TelemetryStarted, ValidSystemConfiguration,
+one sig GivenSystemConfiguration, LoggingStarted, ValidTelemetrySettings, TelemetryStarted, ValidSystemConfiguration,
   TelemetryReady, SessionStoreAnswered, StartedDeployment extends Evidence {}
 
-one sig StartLogging extends Stage {} { needs = SystemConfiguration and gives = LoggingStarted }
+one sig StartLogging extends Stage {} { needs = GivenSystemConfiguration and gives = LoggingStarted }
 one sig ValidateTelemetrySettings extends Stage {} { needs = LoggingStarted and gives = ValidTelemetrySettings }
 one sig StartTelemetry extends Stage {} { needs = ValidTelemetrySettings and gives = TelemetryStarted }
 one sig ValidateSystemConfiguration extends Stage {} { needs = TelemetryStarted and gives = ValidSystemConfiguration }
@@ -97,12 +99,14 @@ into one piece of evidence from `flow` leaves what is reachable without it. The 
 SPEC-PIPE claims; the [phase boundary](../system/start.md#the-pipelines-joined) holds that no request is served without
 the same evidence.
 
-SPEC-PIPE-001's startup half: a started deployment is not reachable without validating the system configuration. A stage
+SPEC-PIPE-001's startup half: a started deployment is not reachable without validating the system configuration, and
+Validate system configuration alone gives the evidence that it was validated. A stage
 that gives a started deployment from a root other than system configuration fails it.
 
 ```alloy
 -- SPEC-PIPE-001
 assert startedOnlyAfterValidation {
+  gives.ValidSystemConfiguration = ValidateSystemConfiguration
   StartedDeployment not in (Evidence - Stage.gives).*(flow - (Evidence -> ValidSystemConfiguration))
 }
 -- SPEC-PIPE-001
@@ -133,13 +137,15 @@ check startedOnlyAfterTelemetryReady
 
 SPEC-START-001: telemetry is ready before any other service is checked, so that a later failure appears in a trace as
 well as in the process output. A session store checked straight from valid system configuration fails this check, though
-the deployment still starts only after both. Operators would notice the order: a start whose collector fails says
+the deployment still starts only after both. The first line holds that Check collector alone gives telemetry ready.
+Operators would notice the order: a start whose collector fails says
 nothing of the session store. It is kept free to change, not promised, because operators rely on the process output,
 which needs no telemetry (PREETS-OPS-010).
 
 ```alloy
 -- SPEC-START-001
 assert telemetryReadyBeforeAnyOtherCheck {
+  gives.TelemetryReady = CheckCollector
   SessionStoreAnswered not in (Evidence - Stage.gives).*(flow - (Evidence -> TelemetryReady))
 }
 -- SPEC-START-001
@@ -148,7 +154,8 @@ check telemetryReadyBeforeAnyOtherCheck
 
 SPEC-START-008: valid system configuration is given only after telemetry has started, so a start whose telemetry
 settings are valid and that stops on any other setting stops with telemetry running, and the settings it names reach
-telemetry as well as the process output. The first line holds that Validate system configuration alone gives it. A
+telemetry as well as the process output. The first two lines hold that Validate system configuration alone gives it,
+and Start telemetry alone gives telemetry started. A
 Validate system configuration that needed valid telemetry settings, or ran straight from system configuration, fails
 this check, though the deployment still starts only after both. Operators would notice the order: a failure on a setting
 that is not telemetry's can be found in telemetry. It is kept free to change, not promised, because operators rely on
@@ -158,6 +165,7 @@ the process output, which needs no telemetry (PREETS-OPS-010).
 -- SPEC-START-008
 assert validSystemConfigurationOnlyAfterTelemetryStarted {
   gives.ValidSystemConfiguration = ValidateSystemConfiguration
+  gives.TelemetryStarted = StartTelemetry
   ValidSystemConfiguration not in (Evidence - Stage.gives).*(flow - (Evidence -> TelemetryStarted))
 }
 -- SPEC-START-008
@@ -165,8 +173,8 @@ check validSystemConfigurationOnlyAfterTelemetryStarted
 ```
 
 SPEC-START-009: logging starts before every stage that can fail, so every failure a start reports is in the process
-output, which PREETS-OPS-010 asks a failed start to be told from. Removing every step into logging started leaves only
-the root reachable. A stage other than Start logging that ran straight from system configuration, such as a Validate
+output, which PREETS-OPS-010 asks a failed start to be told from. The first line holds that Start logging, which
+never fails, alone gives logging started. Removing every step into logging started leaves only the root reachable. A stage other than Start logging that ran straight from system configuration, such as a Validate
 telemetry settings that did not wait for logging, fails this check. Operators would notice the order: a failure is
 written in the format and at the level logging was started with. It is kept free to change, not promised, because
 PREETS-OPS-010 already promises what operators rely on, that the process output tells why a start failed, and starting
@@ -175,6 +183,7 @@ logging first is one way the system keeps that promise.
 ```alloy
 -- SPEC-START-009
 assert nothingBeforeLoggingStarted {
+  gives.LoggingStarted = StartLogging
   (Evidence - Stage.gives).*(flow - (Evidence -> LoggingStarted)) in Evidence - Stage.gives
 }
 -- SPEC-START-009
@@ -183,14 +192,15 @@ check nothingBeforeLoggingStarted
 
 SPEC-START-011: no part of telemetry starts, or fails to start, until telemetry's settings are valid, so a start tells
 its operator that telemetry itself failed only when telemetry's settings are not at fault, and an operator with a bad
-collector endpoint or headers is sent to that setting (PREETS-OPS-010 AC1). The first line holds that Validate
-telemetry settings alone gives valid telemetry settings. A Start telemetry that ran straight from logging started, and
+collector endpoint or headers is sent to that setting (PREETS-OPS-010 AC1). The first two lines hold that
+Validate telemetry settings alone gives valid telemetry settings, and Start telemetry alone gives telemetry started. A Start telemetry that ran straight from logging started, and
 so could fail on a part before an invalid telemetry setting was named, fails this check.
 
 ```alloy
 -- SPEC-START-011
 assert telemetryStartsOnlyAfterItsSettingsAreValid {
   gives.ValidTelemetrySettings = ValidateTelemetrySettings
+  gives.TelemetryStarted = StartTelemetry
   TelemetryStarted not in (Evidence - Stage.gives).*(flow - (Evidence -> ValidTelemetrySettings))
 }
 -- SPEC-START-011
@@ -204,7 +214,7 @@ that starts nothing.
 
 ```alloy
 -- SPEC-PIPE-001, SPEC-PIPE-003, SPEC-PIPE-004, SPEC-START-001, SPEC-START-008, SPEC-START-009, SPEC-START-011
-run startedDeploymentReachable { StartedDeployment in SystemConfiguration.^flow }
+run startedDeploymentReachable { StartedDeployment in GivenSystemConfiguration.^flow }
 ```
 
 ## Limits

@@ -7,7 +7,7 @@ title: System configuration
 System configuration is the settings a deployment starts with and keeps for its lifetime, as the root
 [`GLOSSARY.md`](../../../GLOSSARY.md) defines it. This shared model is the mechanism every setting follows: when system
 configuration is valid, what valid system configuration gives the stages that use settings, and what invalid system
-configuration names. It names no setting and no setting owner. Each setting owner brings its settings in
+configuration names. It declares no setting and no setting owner. Each setting owner brings its settings in
 its own **contribution**, which opens this model and declares each setting, its values, when it is required and used,
 its default and its value rules.
 
@@ -94,7 +94,8 @@ SPEC-CONFIG-004 uses these definitions and follows from these properties:
   value never stands for an unset one, so a half-edited setting is never replaced by its default without the operator
   knowing. An operator would notice this choice. It is kept free to change, so that a later version may read an empty
   value as unset where a deployment tool can only write empty values.
-- Whether a setting is valid depends only on its own value and on the settings with the same setting owner. No
+- Whether a setting is valid depends only on its own value and the values of the settings it depends on, so a value rule
+  never reads a setting no stage uses (SPEC-CONFIG-003). Those settings have the same setting owner. No
   setting's validity depends on a setting with another setting owner, so each setting owner's settings can be read, and
   changed, on their own. An operator would notice this choice. It is kept free to change, so that a later rule may tie
   two setting owners' settings together, such as one lifetime that must outlast another.
@@ -112,7 +113,7 @@ SPEC-CONFIG-004 uses these definitions and follows from these properties:
 A required setting is used, by the definitions above.
 
 ```alloy
--- kept by the definitions of required and used
+-- SPEC-CONFIG-004: kept by the definitions of required and used
 fact requiredIsUsed { all c: SystemConfiguration | c.required in c.used }
 ```
 
@@ -147,9 +148,9 @@ SPEC-CONFIG-004, and the parts of SPEC-CONFIG-001, 003 and 006 that read which s
   written form of its values.
 - An environment always holds variables that are not settings, so a variable that is not in that table is ignored, never
   refused, and never changes what a start does.
-- Leading or trailing whitespace makes a value invalid in every setting, with two exceptions. The session store password
-  is used exactly as given. The session store address and the collector endpoint are settings read as URLs, and follow
-  the rule for those below. No value but theirs is trimmed, so what an operator reads in a deployment's configuration is
+- Leading or trailing whitespace makes a value invalid in every setting, with two exceptions. A setting **used exactly as
+  given** keeps it as part of the value. A setting **read as a URL** follows the rule for those below. Each contribution
+  says when one of its settings is either. No value but a URL is trimmed, so what an operator reads in a deployment's configuration is
   what the start judges.
 - A duration is a positive whole number, one space, then `second`, `seconds`, `minute` or `minutes`, such as
   `30 minutes`. Any of the four units goes with any number, so `1 minutes` and `2 minute` are valid. A unit is read in
@@ -159,25 +160,36 @@ SPEC-CONFIG-004, and the parts of SPEC-CONFIG-001, 003 and 006 that read which s
   an empty port, user name, password, query or fragment) never makes it invalid. The connection is made with the URL a value parses
   to, so a rule beyond the parser would only refuse an address that reaches the intended service.
 - A host is **a loopback host** when it is `localhost`, an IPv4 address from `127.0.0.0` to `127.255.255.255`, or the
-  IPv6 address `::1` in brackets, however it is written, such as `[::1]` or `[0:0:0:0:0:0:0:1]`. The application cannot tell where any other host runs. SPEC-CONFIG-014 reads this rule in the
-  [session store](session_store.md#value-rules) and [telemetry](telemetry.md#value-rules) value rules.
+  IPv6 address `::1` in brackets, however it is written, such as `[::1]` or `[0:0:0:0:0:0:0:1]`. The application cannot
+  tell where any other host runs.
+- A **credential setting sent to a service**, such as a password, is never sent over a connection that is not protected
+  in transit (PREETS-SECURITY-004), which needs the service verified as the one its address names before the credential
+  is sent. A connection that uses TLS is verified as the host its address names, and no setting turns that verification
+  off. So a set credential with an address that does not use TLS is invalid, unless the address's host is a loopback
+  host. The credential is the invalid setting, and it depends on the address, so it is judged once the address gives a
+  value, and the address never becomes invalid because of it (SPEC-CONFIG-014).
+- That rule is stricter than the requirement in three ways. The requirement accepts refusing the connection instead of
+  the start; system configuration is fixed for the deployment's lifetime, so a credential the address cannot carry could
+  never be sent, and refusing the start names it in the process output. The requirement also allows protection by the
+  hosting platform, and a same-machine connection to a host that is not loopback, such as another container on the same
+  host; the application cannot detect either, so such a deployment uses an address with TLS.
 
 ### Named examples
 
-| Setting written                  | Valid? | Why                                        |
-| -------------------------------- | ------ | ------------------------------------------ |
-| `PATH` set to anything           | n/a    | Not a setting, so ignored                  |
-| Cache lifetime ` 30 minutes`     | No     | Leading whitespace makes a value invalid   |
-| Cache lifetime `30 minutes `     | No     | Trailing whitespace makes a value invalid  |
-| Cache lifetime `30 minutes`      | Yes    | A number, one space, a unit                |
-| Cache lifetime `1 minute`        | Yes    | The singular unit                          |
-| Cache lifetime `1 minutes`       | Yes    | Any unit goes with any number              |
-| Cache lifetime `2 minute`        | Yes    | Any unit goes with any number              |
-| Cache lifetime `30  minutes`     | No     | Exactly one space                          |
-| Cache lifetime `30 hours`        | No     | Not a unit                                 |
-| Cache lifetime `0 minutes`       | No     | A duration is positive                     |
-| Cache lifetime `1.5 minutes`     | No     | A whole number                             |
-| Session store password ` secret` | Yes    | Used exactly as given, whitespace included |
+| Setting written                 | Valid? | Why                                       |
+| ------------------------------- | ------ | ----------------------------------------- |
+| A variable not in the table     | n/a    | Not a setting, so ignored                 |
+| A duration ` 30 minutes`        | No     | Leading whitespace makes a value invalid  |
+| A duration `30 minutes `        | No     | Trailing whitespace makes a value invalid |
+| A duration `30 minutes`         | Yes    | A number, one space, a unit               |
+| A duration `1 minute`           | Yes    | The singular unit                         |
+| A duration `1 minutes`          | Yes    | Any unit goes with any number             |
+| A duration `2 minute`           | Yes    | Any unit goes with any number             |
+| A duration `30  minutes`        | No     | Exactly one space                         |
+| A duration `30 hours`           | No     | Not a unit                                |
+| A duration `0 minutes`          | No     | A duration is positive                    |
+| A duration `1.5 minutes`        | No     | A whole number                            |
+| Used exactly as given ` secret` | Yes    | Whitespace is part of the value           |
 
 ## Values, not what they name
 
@@ -218,7 +230,7 @@ configuration what valid system configuration gives. Start logging alone takes i
 judged.
 
 ```alloy
--- kept by the validation stages' hand-over of what each setting gives
+-- SPEC-CONFIG-001, SPEC-CONFIG-004: kept by the validation stages' hand-over of what each setting gives
 fact givenIsWhatUsedSettingsHold {
   all c: SystemConfiguration, s: Setting {
     some c.given[s] implies s in c.used
@@ -331,8 +343,11 @@ Valid system configuration, invalid system configuration that names several sett
 depends on an invalid one and is not named show the facts are satisfiable and each outcome is reachable.
 
 ```alloy
+-- SPEC-CONFIG-004
 run validConfiguration { keepsToTheProducer and some c: SystemConfiguration | valid[c] and some c.used } for 3
+-- SPEC-CONFIG-006
 run namesSeveralSettings { keepsToTheProducer and some c: SystemConfiguration | #named[c] >= 3 } for 3
+-- SPEC-CONFIG-006
 run dependentWaits {
   keepsToTheProducer
   some c: SystemConfiguration, s: Setting |
@@ -349,7 +364,7 @@ run dependentWaits {
   with room for every setting and setting owner the contributions declare. A contribution's own file checks its own
   settings within its stated scope. A setting's value is an atom; its contribution's value rules decide whether it is
   valid.
-- **Rules, not models.** SPEC-CONFIG-002, 005, 007, 008, 009, 010 and 012 are about a setting's value or what is shown,
+- **Rules, not models.** SPEC-CONFIG-002, 005, 007, 008, 009, 010, 012 and 014 are about a setting's value or what is shown,
   so they are properties and named examples in each contribution and the composition file, reviewed and not
   tool-checked, for tests of the code to derive from. So are the named examples for the checked claims. SPEC-CONFIG-002
   and 005 are also checked in [system/start.md](../system/start.md) for their given half.
