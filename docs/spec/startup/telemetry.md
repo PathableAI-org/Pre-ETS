@@ -395,6 +395,9 @@ SPEC-TELEMETRY-006 follows from these properties, checked [above](#the-settings-
   [Scope](#scope) says.
 - **Reviewed, not checked:** that Start telemetry is the stage telemetry's settings reach (SPEC-TELEMETRY-006), which
   rests on Start telemetry's row of the [composition file](../system/start.md)'s stage table.
+- **Not covered:** how telemetry chooses when it sends what it holds, which is none of its three settings. No setting of
+  telemetry's depends on the runtime mode, which logging owns (SPEC-CONFIG-013), so whatever chooses it is telemetry's
+  own.
 - **Not covered:** where the browser sends its telemetry, and which settings it uses; what a deployment
   reports when telemetry started but cannot deliver to its collector (PREETS-OPS-010), and what an orderly stop delivers
   (PREETS-OPS-012); and what a signal may carry (PREETS-SECURITY-003).

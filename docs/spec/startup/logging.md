@@ -103,6 +103,9 @@ from all four. SPEC-CONFIG-004 applies them:
   at Info. That stage names the log level and stops the start, so a mistyped level is never quietly read as Info.
 - The runtime mode is one of `development`, `production` and `test`, lower case only. Any other set value is invalid,
   an empty one included.
+- `development` is for a developer's own machine, never a deployed environment. Other parts of the system and the
+  libraries it runs on read the runtime mode too, and turn on behavior meant only for development, so it is never a way
+  to choose the pretty format for a deployment.
 - The process output is written in the pretty format when the runtime mode is `development`, and in the JSON format,
   one record a line, when it is `production` or `test`, unset or invalid. An invalid runtime mode is still named and
   still stops the start. A container that is started without a runtime mode, or with a mistyped one, writes what a
@@ -162,12 +165,17 @@ otherwise.
 
 ## Limits
 
-- **Rules, not models.** The value rules and named examples here and SPEC-LOGGING-001 to SPEC-LOGGING-005 are reviewed
+- **Rules, not models.** The value rules and named examples here and SPEC-LOGGING-001 to SPEC-LOGGING-004 are reviewed
   and not tool-checked, for tests of the code to derive from. The model tells no two values of a logging setting apart
   beyond Info. That a logging setting is never missing and is named when invalid is checked in the composition file.
 - **Not modeled: one run over time.** SPEC-LOGGING-005 is about the records of one run before and after log export
-  starts, and no temporal model holds it.
-- **Alloy checks are exhaustive within scope 1,** one system configuration, as [Scope](#scope) says.
+  starts. The startup phase has no temporal model, because its other claims are about order and outcome alone, so this
+  claim is reviewed against its property and examples, not checked.
+- **Witnesses run for 1,** one system configuration, as [Scope](#scope) says.
+- **Beyond the start.** The level and format Start logging fixes go on governing the process output once the deployment
+  is started and running, which no phase models. The line that telemetry cannot deliver to its collector is written by
+  a running process, so the first property of [the process output and telemetry](#the-process-output-and-telemetry)
+  states it as a rule and no claim here models it.
 - **Reviewed, not checked:** that Start logging is the stage logging's settings reach, which rests on Start logging's
   row of the [composition file](../system/start.md)'s stage table.
 - **Not covered:** what a request writes to the process output, which the same level and format govern though no claim

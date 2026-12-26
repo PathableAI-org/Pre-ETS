@@ -116,8 +116,7 @@ The setting of the system configuration that says the least severe log record th
 _Avoid_: Verbosity
 
 **Log record**:
-One entry a container writes about what it did, such as a failed start's line naming a setting. It goes to the process
-output and, once log export has started, through telemetry.
+One entry a container writes about what it did, such as a failed start's line naming a setting.
 _Avoid_: Log line, log message
 
 **Runtime mode**:

@@ -148,17 +148,6 @@ check aFailedStartNamesEveryServiceThatFailed {
 } for 1 but 5 Setting, 2 Owner
 ```
 
-SPEC-START-011: a start tells its operator that telemetry itself failed only when telemetry's settings are valid, so
-an operator with a bad collector endpoint or headers is sent to that setting, not to telemetry (PREETS-OPS-010 AC1). A
-start that reported a failed part of telemetry ahead of an invalid telemetry setting fails this check.
-
-```alloy
--- SPEC-START-011
-check telemetryFailsToStartOnlyWithValidSettings {
-  all s: Start | outcome[s] = TelemetryFailedToStart implies telemetrySettingsValid[s.configuration]
-} for 1 but 5 Setting, 2 Owner
-```
-
 ## Witnesses
 
 A start completes with telemetry on and with telemetry off, so SPEC-START-002 is not true of a phase that completes

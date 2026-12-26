@@ -14,7 +14,7 @@ checks.
 
 Its root evidence is system configuration and its final evidence is started deployment. SPEC-PIPE-001, SPEC-PIPE-003 and
 SPEC-PIPE-004, whose startup halves this file holds, are in the [pipeline claims](../README.md#pipeline-claims), and
-SPEC-START-001, SPEC-START-008 and SPEC-START-009 are in the [claim map](README.md#container-start-claims).
+SPEC-START-001, SPEC-START-008, SPEC-START-009 and SPEC-START-011 are in the [claim map](README.md#container-start-claims).
 
 | Stage                         | Needs                      | Gives                      | Fails with                                                                            | Note                                                                                                 |
 | ----------------------------- | -------------------------- | -------------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
@@ -181,13 +181,29 @@ assert nothingBeforeLoggingStarted {
 check nothingBeforeLoggingStarted
 ```
 
+SPEC-START-011: no part of telemetry starts, or fails to start, until telemetry's settings are valid, so a start tells
+its operator that telemetry itself failed only when telemetry's settings are not at fault, and an operator with a bad
+collector endpoint or headers is sent to that setting (PREETS-OPS-010 AC1). The first line holds that Validate
+telemetry settings alone gives valid telemetry settings. A Start telemetry that ran straight from logging started, and
+so could fail on a part before an invalid telemetry setting was named, fails this check.
+
+```alloy
+-- SPEC-START-011
+assert telemetryStartsOnlyAfterItsSettingsAreValid {
+  gives.ValidTelemetrySettings = ValidateTelemetrySettings
+  TelemetryStarted not in (Evidence - Stage.gives).*(flow - (Evidence -> ValidTelemetrySettings))
+}
+-- SPEC-START-011
+check telemetryStartsOnlyAfterItsSettingsAreValid
+```
+
 ## Witnesses
 
 A started deployment is reachable from system configuration, through every stage, so no claim is true only of a pipeline
 that starts nothing.
 
 ```alloy
--- SPEC-PIPE-001, SPEC-PIPE-003, SPEC-PIPE-004, SPEC-START-001, SPEC-START-008, SPEC-START-009
+-- SPEC-PIPE-001, SPEC-PIPE-003, SPEC-PIPE-004, SPEC-START-001, SPEC-START-008, SPEC-START-009, SPEC-START-011
 run startedDeploymentReachable { StartedDeployment in SystemConfiguration.^flow }
 ```
 
