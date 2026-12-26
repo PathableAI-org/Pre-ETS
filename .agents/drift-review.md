@@ -228,11 +228,13 @@ The backend service, shared domain schemas, migrations, and the onsite feature t
 
 ### `requirements-bdd`
 
-The shared BDD harness and steps, and the traceability between scenarios and requirements.
+The shared BDD harness and steps, and the traceability between tests and the spec claims, or the
+requirements, they cite.
 
 - Owners: [authoring requirements BDD](skills/requirements-bdd-author/SKILL.md),
   [reviewing requirements BDD](skills/requirements-bdd-review/SKILL.md),
-  [scaffolding requirements BDD](skills/requirements-bdd-scaffold/SKILL.md), [BDD commands](../features/README.md)
+  [scaffolding requirements BDD](skills/requirements-bdd-scaffold/SKILL.md), [BDD commands](../features/README.md),
+  [where tests live and what they cite](planning.md#tests)
 - Paths:
   - `.agents/skills/requirements-bdd-author`
   - `.agents/skills/requirements-bdd-review`
@@ -244,6 +246,7 @@ The shared BDD harness and steps, and the traceability between scenarios and req
   - `tests/bdd/steps/http.ts`
   - `tests/bdd/steps/presentation.ts`
   - `tests/bdd/steps/README.md`
+  - `tests/claims.md`
 
 ## Categories
 

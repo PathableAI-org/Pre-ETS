@@ -31,23 +31,27 @@ do not create another trigger or automation. Findings are advisory; human PR rev
 - Protect confidential partner/client identities under the guide's public-source rule, including identifying URLs,
   filenames, quotations, and abbreviations. Do not demand private source links or invent attribution.
 
-For BDD references, check against the Conventions section of `.agents/skills/requirements-bdd-author/SKILL.md`: assertions from current
-`origin/main` requirements only, tags as evidence, and `@partial` as scope rather than verification status. Do not
-demand complete BDD coverage or equate tag removal with runtime verification.
+For BDD references, check against the Conventions section of `.agents/skills/requirements-bdd-author/SKILL.md`: assertions
+only from the cited claims, or from current `origin/main` requirements where a scenario still cites one; tags as
+evidence; and `@partial` as scope rather than verification status. Do not demand complete BDD coverage or equate tag
+removal with runtime verification.
 
 ## Evidence changes
 
 When tests, manual procedures, policies, configuration assessments, runtime checks, or other associated evidence
-change, inspect the artifact and its declared requirement in context:
+change, inspect the artifact and the claim or requirement it cites in context. A new automated test cites the spec
+claims it protects and no requirement, as the Tests section of `.agents/planning.md` says; never ask for a requirement
+ID in one.
 
 - Determine which behavioral claims remain supported at the execution boundary and relevant conditions.
   An ID reference alone does not establish the entire contract.
 - Inspect meaningful assertion and evaluation-condition changes for weakening/removal of established claims,
-  new limitations, and removed requirement references. Wording changes alone need not be semantic changes.
+  new limitations, and removed references. A test moved from a requirement to the claims it protects has not lost its
+  reference. Wording changes alone need not be semantic changes.
 - Distinguish planned evidence from executed results and monitoring mechanisms from evidence of correct operation.
   Static/policy evidence can establish externally meaningful properties but need not establish deployed equivalence.
 - Propose useful additional relationships for human approval; do not silently authorize inferred associations.
-  Evidence intentionally created for a requirement must reference its ID, but not every test needs one.
+  Evidence outside the automated tests that is created for a requirement must reference its ID.
   Respect native evidence conventions and readability; do not demand independent acceptance-criterion IDs.
 
 ## Deprecation and review style

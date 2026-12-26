@@ -164,10 +164,8 @@ including during revision and review. Omission establishes neither implementatio
 
 ## Evidence ownership and traceability
 
-An automated test cites the spec claims it protects, never a requirement, and the claim's `Serves` entry names the
-requirement it answers to. The [planning file](../../.agents/planning.md#tests) says how each kind of test cites a
-claim. The rest of this section covers evidence outside the automated tests, and the tests that still cite a requirement
-until they are moved to claims.
+The planning file's [Tests](../../.agents/planning.md#tests) section says what an automated test cites. This section
+covers evidence outside the automated tests, and the tests that still cite a requirement until they are moved to claims.
 
 Evidence artifacts own their relationships to requirement IDs. Requirements describe expected evidence; do not
 maintain a synchronized inventory of implemented tests or execution results in them. Evidence intentionally

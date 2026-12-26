@@ -57,8 +57,14 @@ builders:
     skills: [requirements-bdd-scaffold]
   - paths: ["tests/bdd/requirements/**", "tests/bdd/steps/**", "tests/acceptance/**"]
     skills: [formal-specs:claim-coverage, formal-specs:claims-in-cucumber]
-  - paths: ["packages/*/tests/**/*.ts"]
+  - paths:
+      - "packages/domain/tests/**/*.ts"
+      - "packages/frontend-services/tests/**/*.ts"
+      - "packages/frontend/tests/**/*.ts"
     skills: [formal-specs:claim-coverage, formal-specs:claims-in-vitest]
+  # The backend's tests run with node:test, which has no skill of its own.
+  - paths: ["packages/backend/tests/**"]
+    skills: [formal-specs:claim-coverage]
   - when: The task adds or changes a TypeScript type, or a type test, that protects a spec claim.
     skills: [formal-specs:claim-coverage, formal-specs:claims-in-typescript]
   - paths: ["**/*.ts", "**/*.tsx"]

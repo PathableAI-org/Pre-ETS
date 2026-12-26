@@ -47,8 +47,7 @@ reviewer. Its review is then not done, which is the `subagent` stop.
 The claim breaker plants a bug where a claim's code is built. Where it is not, it writes a **cheat**, code that breaks
 the claim while its tests pass. When it reports a cheat that passed, wait for the test reviewer's findings block, then
 resume the test reviewer with only the `cheats` field: for each cheat, the claim ID, the diff, and the case with its
-input and what the code gave. Leave out what the claim breaker concluded. This is the one time a role gets another's
-evidence.
+input and what the code gave. Leave out what the claim breaker concluded.
 
 - **Accepted:** answer the claim breaker's finding with a fix to the tests.
 - **Rejected:** answer it with the test reviewer's reason as the justification.

@@ -8,7 +8,8 @@ The record the [Tests](../.agents/planning.md#tests) section of the planning fil
 A claim whose code is not built and that no marked test holds. The change that adds the claim adds its row, and the
 change that builds the code removes it. A row gives the claim ID, the part that waits (or "all") and what it waits for.
 
-None recorded.
+None recorded. The claims accepted before this record began have not been sorted yet, so a missing row does not show that
+a claim's code is built.
 
 ## Accepted gaps
 
