@@ -1,0 +1,182 @@
+---
+title: Logging settings
+---
+
+# Logging's settings
+
+Logging's contribution to the [system configuration](system_configuration.md): the log level and the runtime mode. They
+decide how the process output is written, which every stage of a start writes to, so logging, not any
+one feature, is these settings' setting owner, and its contribution is a shared model. The Start logging stage of the
+[startup pipeline](pipeline.md) reads them before any setting is judged. Each claim's sentence is in the
+[claim map](README.md#logging-claims).
+
+## The stage that uses them
+
+[system/start.md](../system/start.md#settings-each-stage-requires-and-uses) encodes this table as `stageUses` and checks
+the settings it names against every contribution's rules; which stage they reach is [reviewed](#limits).
+
+| Stage         | Settings                |
+| ------------- | ----------------------- |
+| Start logging | Log level; runtime mode |
+
+- Start logging uses both settings in every system configuration and requires neither, so neither is ever missing.
+- Start logging is the one stage that reads settings as they are written rather than as valid system configuration gives
+  them, because it runs before any setting is judged (SPEC-START-009). What it does with a logging setting that is
+  unset or invalid is its fallback, below. The fallback never makes an invalid setting valid: the validation stage that
+  stops the start names it, like any other invalid setting (SPEC-CONFIG-006).
+
+## The settings in the model
+
+Logging owns two settings. Both are optional, used in every system configuration and depend on no other setting. The
+log level defaults to Info. The runtime mode has no default: an unset runtime mode is given as absent, and Start
+logging's fallback for it is the JSON format. The model tells no two values of either setting apart, other than Info,
+the log level's default. This contribution constrains `required`, `used` and `given` of the system configuration for its
+own settings only.
+
+```alloy
+module startup/logging
+open startup/system_configuration
+
+one sig LoggingOwner extends Owner {}
+
+sig LogLevelValue {}
+one sig InfoLevel extends LogLevelValue {}
+sig RuntimeModeValue {}
+
+one sig LogLevel extends Setting {} {
+  owner = LoggingOwner and no dependsOn and default = InfoLevel
+}
+one sig RuntimeMode extends Setting {} {
+  owner = LoggingOwner and no dependsOn and no default
+}
+
+-- kept by each setting's value rule: a valid setting holds a value of its type
+fact loggingValues {
+  all c: SystemConfiguration {
+    c.given[LogLevel] in LogLevelValue
+    c.given[RuntimeMode] in RuntimeModeValue
+  }
+}
+
+-- kept by Start logging reading both settings in every system configuration, and needing neither
+fact loggingUses {
+  all c: SystemConfiguration | (LogLevel + RuntimeMode) in c.used - c.required
+}
+```
+
+Whether a logging setting that is unset or invalid is named is read from Start logging's row of the
+[composition file](../system/start.md#settings-each-stage-requires-and-uses)'s stage table, which checks it against these
+facts (SPEC-CONFIG-006), so this file holds no check of its own.
+
+Valid system configuration with both logging settings unset, and system configuration whose log level alone is
+invalid, show the facts are satisfiable and each outcome is reachable.
+
+```alloy
+-- SPEC-LOGGING-002, SPEC-LOGGING-003
+run validWithLoggingUnset {
+  some c: SystemConfiguration | valid[c] and c.state[LogLevel] = SettingUnset and c.given[LogLevel] = InfoLevel
+    and c.state[RuntimeMode] = SettingUnset and no c.given[RuntimeMode]
+} for 1
+-- SPEC-CONFIG-006
+run invalidLogLevelNamed {
+  some c: SystemConfiguration | c.state[LogLevel] = SettingInvalid and named[c] = LogLevel
+} for 1
+```
+
+## Scope
+
+Every witness here runs for 1: one system configuration, Info as the one log level value, so no valid log level other
+than Info exists in any instance, and one runtime mode value. Each witness reads one system configuration, so a second
+one adds no case.
+
+## Value rules
+
+### Properties
+
+SPEC-LOGGING-002 follows from the rules for the log level, SPEC-LOGGING-003 from the rules for the runtime mode and the
+format, and SPEC-LOGGING-001 from their fallbacks together. SPEC-CONFIG-004 applies them:
+
+- The log level is one of `All`, `Fatal`, `Error`, `Warn`, `Info`, `Debug`, `Trace` and `None`, written exactly so. Any
+  other set value is invalid, an empty one included, as every set setting that is empty is.
+- The process output's minimum level is the log level when it is valid, and Info when it is unset. While a start
+  whose log level is invalid runs on to the validation stage that stops it, the records it writes on the way are written
+  at Info. That stage names the log level and stops the start, so a mistyped level is never quietly read as Info.
+- The runtime mode is one of `development`, `production` and `test`, lower case only. Any other set value is invalid,
+  an empty one included.
+- The process output is written in the pretty format when the runtime mode is `development`, and in the JSON format,
+  one record a line, when it is `production` or `test`, unset or invalid. An invalid runtime mode is still named and
+  still stops the start. A container that is started without a runtime mode, or with a mistyped one, writes what a
+  machine reads, so the format a log pipeline expects is the one it gets unless an operator chose otherwise.
+- Operators would notice the format and the fallbacks, since a log pipeline reads the process output. They are kept free
+  to change, not promised, because no operations expectation says what format the process output has.
+- Neither setting is a credential setting, and what a start names for invalid system configuration never carries their
+  value either (SPEC-CONFIG-010).
+
+### Named examples
+
+SPEC-LOGGING-001, SPEC-LOGGING-002 and SPEC-LOGGING-003: logging's settings are independent of every other setting
+owner's, so these examples take system configuration that is otherwise valid.
+
+| Log level | Runtime mode  | Level written | Format written | Start                          | Why                                                 |
+| --------- | ------------- | ------------- | -------------- | ------------------------------ | --------------------------------------------------- |
+| none      | none          | Info          | JSON           | Completes                      | Neither is needed, and JSON is what a machine reads |
+| `Debug`   | `development` | Debug         | Pretty         | Completes                      | Both set and valid                                  |
+| `Warn`    | `production`  | Warn          | JSON           | Completes                      | Production writes JSON                              |
+| none      | `test`        | Info          | JSON           | Completes                      | Test writes JSON                                    |
+| `bogus`   | `production`  | Info          | JSON           | Fails, naming the log level    | Records before the start stops are written at Info  |
+| empty     | none          | Info          | JSON           | Fails, naming the log level    | Present but empty is invalid                        |
+| `debug`   | none          | Info          | JSON           | Fails, naming the log level    | The level is written exactly so                     |
+| none      | `Development` | Info          | JSON           | Fails, naming the runtime mode | Lower case only, and an invalid mode writes JSON    |
+
+## The process output and telemetry
+
+### Properties
+
+SPEC-LOGGING-004 follows from the first property, and SPEC-LOGGING-005 from the second:
+
+- What PREETS-OPS-010 asks the process output for is never left out of it because of the log level, whatever level it
+  is, `None` included, in a failed start, a completed one or a running process: each setting that makes system
+  configuration invalid, each part of telemetry that failed to start, each service that did not answer with its reason,
+  that telemetry is off (SPEC-TELEMETRY-009), and that telemetry cannot deliver to its collector. The log level decides
+  what else is written. An operator who turned the level down still needs to know why a start failed and whether
+  telemetry runs.
+- Once log export, the [part of telemetry](telemetry.md#parts-of-telemetry) that sends log records, has started, every
+  log record the process output gets is also sent through telemetry, the lines the first property keeps included.
+  Neither replaces the other. A record written before then is in the process output only, and is never sent through
+  telemetry later, so nothing is held back waiting for telemetry to start.
+- Operators would notice that log records reach the collector as well as the process output. It is kept free to
+  change, not promised, because operators rely on the process output, which works without telemetry (PREETS-OPS-010).
+
+### Named examples
+
+SPEC-LOGGING-004 and SPEC-LOGGING-005: each example has valid telemetry settings with telemetry on, unless its row says
+otherwise.
+
+| Log level | What happens                                    | Process output                                   | Through telemetry                  |
+| --------- | ----------------------------------------------- | ------------------------------------------------ | ---------------------------------- |
+| `None`    | Session store address unset                     | Names the session store address as missing       | Names it too, as the line is kept  |
+| `None`    | Telemetry off, otherwise valid                  | Says that telemetry is off                       | Nothing, as telemetry is off       |
+| `Error`   | The session store does not answer               | Names the session store and the reason           | Names them too                     |
+| `Info`    | Telemetry switch `maybe`, base hostname invalid | Names the telemetry switch and the base hostname | Nothing, as telemetry cannot start |
+| `Info`    | Log export fails to start                       | Names log export                                 | Through tracing, not log export    |
+
+## Limits
+
+- **Rules, not models.** The value rules and named examples here and SPEC-LOGGING-001 to SPEC-LOGGING-004 are reviewed
+  and not tool-checked, for tests of the code to derive from. The model tells no two values of a logging setting apart
+  beyond Info. That a logging setting is never missing and is named when invalid is checked in the composition file.
+- **Not modeled: one run over time.** SPEC-LOGGING-005 is about the records of one run before and after log export
+  starts. The startup phase has no temporal model, because its other claims are about order and outcome alone, so this
+  claim is reviewed against its property and examples, not checked.
+- **Witnesses run for 1,** one system configuration, as [Scope](#scope) says.
+- **Not covered:** what a runtime mode of `development` changes beyond the process output's format. No stage here reads
+  the runtime mode but Start logging, and whether a deployed environment may set it to `development` is not decided here.
+- **Beyond the start.** The level and format Start logging fixes go on governing the process output once the deployment
+  is started and running, which no phase models. The line that telemetry cannot deliver to its collector is written by
+  a running process, so the first property of [the process output and telemetry](#the-process-output-and-telemetry)
+  states it as a rule and no claim here models it.
+- **Reviewed, not checked:** that Start logging is the stage logging's settings reach, which rests on Start logging's
+  row of the [composition file](../system/start.md)'s stage table.
+- **Not covered:** what a request writes to the process output, which the same level and format govern though no claim
+  here or in the request phase reads them; whether a record an operations expectation relies on, such as a request's
+  diagnostics, is ever a log record the level can drop; and what any signal may carry (PREETS-SECURITY-003).
