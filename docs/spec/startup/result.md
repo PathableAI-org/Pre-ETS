@@ -148,6 +148,20 @@ check aFailedStartNamesEveryServiceThatFailed {
 } for 1 but 5 Setting, 2 Owner
 ```
 
+SPEC-START-011's outcome half: the [startup pipeline](pipeline.md) holds that telemetry starts only after its settings
+are valid, and the outcome has to agree with that order, which no fact here makes it do. A start whose telemetry settings
+are invalid is told that system configuration is invalid, whatever its parts would do, so an operator with a bad
+collector endpoint or headers is sent to that setting (PREETS-OPS-010 AC1). An outcome that reported a failed part of
+telemetry ahead of an invalid telemetry setting fails this check, though every check of the pipeline's order still
+passes.
+
+```alloy
+-- SPEC-START-011
+check telemetryFailsToStartOnlyWithValidSettings {
+  all s: Start | outcome[s] = TelemetryFailedToStart implies telemetrySettingsValid[s.configuration]
+} for 1 but 5 Setting, 2 Owner
+```
+
 ## Witnesses
 
 A start completes with telemetry on and with telemetry off, so SPEC-START-002 is not true of a phase that completes
