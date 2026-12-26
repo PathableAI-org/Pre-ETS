@@ -435,8 +435,8 @@ importers:
         specifier: workspace:*
         version: link:../frontend-services
       '@pathableai/react':
-        specifier: 0.5.1
-        version: 0.5.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 0.8.0
+        version: 0.8.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       next:
         specifier: 16.5.3
         version: 16.5.3(@babel/core@7.29.21(supports-color@11.0.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1941,14 +1941,14 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@pathableai/react@0.5.1':
-    resolution: {integrity: sha512-u966P07IIqa96QRChHaFun0QswrcgCbXyj3ur6vS33waLQ9RVg6MW1Z9BDLu/QV4F8X1xMgM+zLhJRxSg1xzRA==}
+  '@pathableai/react@0.8.0':
+    resolution: {integrity: sha512-PEbdt524UQ/VdgDUMHZId9ZvZnnKiLcufpci+Jhe1Yd5c+SF7SmcZsJLuyi4z4NFg4McR/aiuPUozjjbaZ0bHw==}
     peerDependencies:
-      react: ^18.0.0 || ^19.0.0
-      react-dom: ^18.0.0 || ^19.0.0
+      react: ^19.0.0
+      react-dom: ^19.0.0
 
-  '@pathableai/styles@0.5.0':
-    resolution: {integrity: sha512-S1F3ENqHWeNf0rIK77ca2P9RQKbwL4bFiidTRkjDauYkhHHlmDZWLZNoOZMItbxFO2bDOsorxG7+QbtJ0kkSlw==}
+  '@pathableai/styles@0.8.1':
+    resolution: {integrity: sha512-yLx7V40Hq0qempnu1ouXrmaGOcQrMP9VCn985BtMkJAbKK0bV6ZmyWCJLc9Jlg/UBG0pacWcWe9dNiV2lT5hxQ==}
 
   '@protobufjs/aspromise@1.1.2':
     resolution: {integrity: sha512-j+gKExEuLmKwvz3OgROXtrJ2UG2x8Ch2YZUxahh+s1F2HZ+wAceUNLkvy6zKCPVRkU++ZWQrdxsUeQXmcg4uoQ==}
@@ -5344,13 +5344,13 @@ snapshots:
   '@oxlint/binding-win32-x64-msvc@1.99.0':
     optional: true
 
-  '@pathableai/react@0.5.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@pathableai/react@0.8.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@pathableai/styles': 0.5.0
+      '@pathableai/styles': 0.8.1
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@pathableai/styles@0.5.0':
+  '@pathableai/styles@0.8.1':
     dependencies:
       '@uswds/uswds': 3.14.0
 
