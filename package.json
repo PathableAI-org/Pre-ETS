@@ -50,7 +50,7 @@
     "dprint": "0.67.2",
     "dprint-plugin-yaml": "0.6.0",
     "fallow": "3.59.1",
-    "fallow-type-aware": "3.59.1",
+    "fallow-type-aware": "4.0.1",
     "gherkin-refine": "2.0.0",
     "github-slugger": "2.0.0",
     "husky": "9.1.7",
