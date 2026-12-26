@@ -93,8 +93,8 @@ one adds no case.
 
 ### Properties
 
-SPEC-LOGGING-002 follows from the first two properties, SPEC-LOGGING-003 from the third and fourth, and SPEC-LOGGING-001
-from all four. SPEC-CONFIG-004 applies them:
+SPEC-LOGGING-002 follows from the rules for the log level, SPEC-LOGGING-003 from the rules for the runtime mode and the
+format, and SPEC-LOGGING-001 from their fallbacks together. SPEC-CONFIG-004 applies them:
 
 - The log level is one of `All`, `Fatal`, `Error`, `Warn`, `Info`, `Debug`, `Trace` and `None`, written exactly so. Any
   other set value is invalid, an empty one included, as every set setting that is empty is.
@@ -103,9 +103,6 @@ from all four. SPEC-CONFIG-004 applies them:
   at Info. That stage names the log level and stops the start, so a mistyped level is never quietly read as Info.
 - The runtime mode is one of `development`, `production` and `test`, lower case only. Any other set value is invalid,
   an empty one included.
-- `development` is for a developer's own machine, never a deployed environment. Other parts of the system and the
-  libraries it runs on read the runtime mode too, and turn on behavior meant only for development, so it is never a way
-  to choose the pretty format for a deployment.
 - The process output is written in the pretty format when the runtime mode is `development`, and in the JSON format,
   one record a line, when it is `production` or `test`, unset or invalid. An invalid runtime mode is still named and
   still stops the start. A container that is started without a runtime mode, or with a mistyped one, writes what a
@@ -172,6 +169,8 @@ otherwise.
   starts. The startup phase has no temporal model, because its other claims are about order and outcome alone, so this
   claim is reviewed against its property and examples, not checked.
 - **Witnesses run for 1,** one system configuration, as [Scope](#scope) says.
+- **Not covered:** what a runtime mode of `development` changes beyond the process output's format. No stage here reads
+  the runtime mode but Start logging, and whether a deployed environment may set it to `development` is not decided here.
 - **Beyond the start.** The level and format Start logging fixes go on governing the process output once the deployment
   is started and running, which no phase models. The line that telemetry cannot deliver to its collector is written by
   a running process, so the first property of [the process output and telemetry](#the-process-output-and-telemetry)

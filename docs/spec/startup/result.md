@@ -177,7 +177,7 @@ run aStartFailsOnItsTelemetrySettings {
 run aStartFailsOnAnotherSettingWithTelemetryStarted {
   some s: Start | outcome[s] = InvalidSystemConfiguration and telemetryStarts[s]
 } for 1 but 5 Setting, 2 Owner
--- SPEC-START-011
+-- SPEC-START-008
 run aPartOfTelemetryFailsBeforeAnotherSettingIsJudged {
   some s: Start | outcome[s] = TelemetryFailedToStart and not valid[s.configuration]
 } for 1 but 5 Setting, 2 Owner
