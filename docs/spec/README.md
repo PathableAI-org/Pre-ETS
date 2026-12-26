@@ -23,13 +23,15 @@ subject and result, with its claim map. Feature folders are cross-cutting and st
     reports.
   - [`startup/system_configuration.md`](startup/system_configuration.md): the shared mechanism every setting follows,
     which names no setting: when the system configuration a deployment starts with is valid, what valid system
-    configuration gives the stages after it, and what invalid system configuration names, without any value. Each
+    configuration gives the stages that use settings, and what invalid system configuration names, without any value. Each
     setting owner contributes its own settings by opening it.
   - [`startup/session_store.md`](startup/session_store.md): the session store's settings, which several features use,
     as a contribution to the system configuration, and its startup health check.
   - [`startup/telemetry.md`](startup/telemetry.md): telemetry's settings, the telemetry switch, collector endpoint and
-    collector headers, as a contribution to the system configuration, what valid system configuration gives the Start
-    telemetry stage, and the collector's startup health check.
+    collector headers, as a contribution to the system configuration, what valid telemetry settings give the Start
+    telemetry stage, its parts, and the collector's startup health check.
+  - [`startup/logging.md`](startup/logging.md): logging's settings, the log level and runtime mode, as a contribution to
+    the system configuration, how the Start logging stage writes the process output, and what reaches telemetry.
 - [`request/`](request/README.md): the request phase, one run for each request.
   - [`request/pipeline.md`](request/pipeline.md): the one request pipeline every spec adds its rows to, checked in
     Alloy, rooted at the raw request.
@@ -76,16 +78,16 @@ pipeline stay in their feature's claim map.
 
 Claims about the settings a deployment starts with taken as a whole, held by the phase boundary file
 [system/start.md](system/start.md), which opens the mechanism and every contribution, with the contribution files that
-state each setting's own part. The claims about the system configuration's mechanism and about telemetry's and the
-session store's settings are in the [startup claim map](startup/README.md#claim-map).
+state each setting's own part. The claims about the system configuration's mechanism and about logging's, telemetry's and
+the session store's settings are in the [startup claim map](startup/README.md#claim-map).
 
-| ID              | Claim                                                                                                                                                                       | Shape       | Serves                                            | Held by                                                                                                                         |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| SPEC-CONFIG-001 | No stage after Validate system configuration ever behaves differently for two system configurations that differ only in settings no such stage uses                         | Computation | PREETS-TENANT-003 AC3, AC5; PREETS-TENANT-005 AC3 | system/start.md, never given; [tenant_resolution/settings.md](tenant_resolution/settings.md#behaves-the-same), behaves the same |
-| SPEC-CONFIG-003 | No setting that no stage after Validate system configuration uses ever makes system configuration invalid                                                                   | Computation | design, visible                                   | system/start.md; [tenant_resolution/settings.md](tenant_resolution/settings.md)                                                 |
-| SPEC-CONFIG-004 | System configuration is never valid while a setting that some stage after Validate system configuration requires is missing, or a setting that such a stage uses is invalid | Computation | design, visible                                   | startup/system_configuration.md, properties; system/start.md                                                                    |
-| SPEC-CONFIG-011 | Every system configuration that is valid in static mode has a valid static alias, and every one that is valid in host mode has a valid base hostname                        | Computation | design, visible                                   | system/start.md; [tenant_resolution/settings.md](tenant_resolution/settings.md)                                                 |
-| SPEC-CONFIG-013 | No setting is ever required or used because of the value of a setting that has another setting owner                                                                        | Computation | design, visible                                   | system/start.md                                                                                                                 |
+| ID              | Claim                                                                                                                                                | Shape       | Serves                                            | Held by                                                                                                                         |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| SPEC-CONFIG-001 | No stage ever behaves differently for two system configurations that differ only in settings no stage uses                                           | Computation | PREETS-TENANT-003 AC3, AC5; PREETS-TENANT-005 AC3 | system/start.md, never given; [tenant_resolution/settings.md](tenant_resolution/settings.md#behaves-the-same), behaves the same |
+| SPEC-CONFIG-003 | No setting that no stage uses ever makes system configuration invalid                                                                                | Computation | design, visible                                   | system/start.md; [tenant_resolution/settings.md](tenant_resolution/settings.md)                                                 |
+| SPEC-CONFIG-004 | System configuration is never valid while a setting that some stage requires is missing, or a setting that some stage uses is invalid                | Computation | design, visible                                   | startup/system_configuration.md, properties; system/start.md                                                                    |
+| SPEC-CONFIG-011 | Every system configuration that is valid in static mode has a valid static alias, and every one that is valid in host mode has a valid base hostname | Computation | design, visible                                   | system/start.md; [tenant_resolution/settings.md](tenant_resolution/settings.md)                                                 |
+| SPEC-CONFIG-013 | No setting is ever required or used because of the value of a setting that has another setting owner                                                 | Computation | design, visible                                   | system/start.md                                                                                                                 |
 
 ## System claims
 

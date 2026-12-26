@@ -72,8 +72,8 @@ One named value of the system configuration, such as the resolution mode or the 
 one setting owner.
 
 **Setting owner**:
-The one part of the system that declares a setting and its rules: tenant resolution, sign-in, the session store or
-telemetry.
+The one part of the system that declares a setting and its rules: logging, telemetry, tenant resolution, sign-in or the
+session store.
 
 **Phase**:
 One kind of run of a deployment, with its own subject, environment and result: startup, one run for each container's
@@ -110,6 +110,16 @@ _Avoid_: Crash, boot failure
 What a container's own process writes, which an operator can read before telemetry has started and without it. It is
 application log output, so PREETS-SECURITY-003 says what it never carries.
 _Avoid_: Console, stdout
+
+**Log level**:
+The setting of the system configuration that says the least severe log record the process output writes. Info when it
+is unset or invalid; an invalid one still stops the start.
+_Avoid_: Verbosity
+
+**Runtime mode**:
+The setting of the system configuration that says whether a container runs for development, production or test. Only
+development writes the process output in the pretty format; every other mode, and an unset or invalid one, writes JSON.
+_Avoid_: Environment, node environment
 
 **Phase boundary**:
 Where the startup phase hands over to the request phase: it says when a startup result builds a well-formed request
@@ -484,6 +494,11 @@ _Avoid_: OTLP endpoint, exporter URL
 The credential setting that holds the name and value pairs a container sends the collector with its telemetry, when the
 collector asks for them. It is ignored with telemetry off.
 _Avoid_: OTLP headers
+
+**Telemetry part**:
+One of the four parts of telemetry that start at a container's start: tracing, logging, metrics and instrumentation.
+Each starts on its own, so a part that fails to start never stops another.
+_Avoid_: Signal, when instrumentation could be meant
 
 ## Service records
 

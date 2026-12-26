@@ -6,12 +6,15 @@ title: System configuration
 
 System configuration is the settings a deployment starts with and keeps for its lifetime, as the root
 [`GLOSSARY.md`](../../../GLOSSARY.md) defines it. This shared model is the mechanism every setting follows: when system
-configuration is valid, what valid system configuration gives the stages after Validate system configuration, and what
-invalid system configuration names. It names no setting and no setting owner. Each setting owner brings its settings in
+configuration is valid, what valid system configuration gives the stages that use settings, and what invalid system
+configuration names. It names no setting and no setting owner. Each setting owner brings its settings in
 its own **contribution**, which opens this model and declares each setting, its values, when it is required and used,
 its default and its value rules.
 
-The startup pipeline's Validate system configuration stage applies these rules to every contribution's settings. The
+The startup pipeline's two validation stages apply these rules to every contribution's settings: Validate telemetry
+settings to telemetry's first, and Validate system configuration to every other setting once telemetry has started.
+When telemetry's settings are invalid, Validate telemetry settings applies them to every other setting too, so either
+stage that stops a start names the same settings. The
 [composition file](../system/start.md#settings-each-stage-requires-and-uses) opens every contribution, so it is where
 the hand-over is checked: each stage's settings against each contribution's rules. This file checks SPEC-CONFIG-006 for
 every setting a contribution may declare. Each claim's sentence is in the
@@ -35,7 +38,7 @@ request reads takes a value type the request environment declares, and each cont
 signatures for its other settings.
 
 A system configuration holds which settings are **required** and **used**, which each contribution decides for its own
-settings, and what it **gives** each setting: the value a stage after Validate system configuration takes.
+settings, and what it **gives** each setting: the value a stage that uses it takes.
 
 ```alloy
 module startup/system_configuration
@@ -95,6 +98,13 @@ SPEC-CONFIG-004 uses these definitions and follows from these properties:
   setting's validity depends on a setting with another setting owner, so each setting owner's settings can be read, and
   changed, on their own. An operator would notice this choice. It is kept free to change, so that a later rule may tie
   two setting owners' settings together, such as one lifetime that must outlast another.
+- Because no setting's validity depends on another setting owner's, telemetry's settings are judged before every other
+  setting owner's without changing whether any setting is valid. Telemetry starts in between, so a start that stops on
+  another setting stops with telemetry running (SPEC-START-008), and what is named does not depend on that order.
+- Start logging is the one stage that reads settings as they are written, before any is judged, because it starts the
+  process output every other stage reports to (SPEC-START-009). Its fallback for a logging setting that is unset or
+  invalid never stands for a valid value: an invalid logging setting is still named, as the
+  [logging settings](logging.md#value-rules) say.
 - What happens to invalid system configuration is SPEC-PIPE-001, in the [startup pipeline](pipeline.md).
 
 ### Every setting a stage uses, in the model
@@ -230,15 +240,16 @@ SPEC-CONFIG-006 and SPEC-CONFIG-010 follow from these properties:
   is never sent to change a setting that needs no change.
 - It names them all at once, not the first one found, so once every setting another depends on gives a value an
   operator fixes every setting in one change rather than one setting for each failed start, and the names never depend
-  on the order the settings are checked in. An operator would notice this choice. It is kept free to change, not
+  on the order the settings are checked in. Whichever validation stage stops the start names them all: Validate
+  telemetry settings judges every other setting too before it stops. An operator would notice this choice. It is kept free to change, not
   promised beyond what PREETS-OPS-010 asks, because a later setting may only be checked once another is valid.
-- The process output has one line for each setting named, saying whether it is missing or invalid, in the order of the
+- The process output, and telemetry when it has started, has one line for each setting named, saying whether it is missing or invalid, in the order of the
   [environment variable table](../system/start.md#the-environment-variables), and with no value. A setting is missing
   when it is required and unset, and invalid when it is set and fails its value rule. The line names the setting by its
   variable. An operator would notice this choice. It is kept free to change, not promised beyond what PREETS-OPS-010
   asks, because a later version may add detail that holds no value.
 - It names settings, as PREETS-OPS-010 asks of a failed start, and never gives any setting's value, valid or invalid,
-  credential setting or not. An invalid value can hold a credential where no credential setting is, such as a session
+  credential setting or not, in the process output or through telemetry. An invalid value can hold a credential where no credential setting is, such as a session
   store address with a password in it, so leaving every value out is what keeps a credential out of that output, as
   PREETS-OPS-010 AC4 asks, without recognizing one inside a malformed value. It also keeps out a network address, which
   a value such as a session store address may hold and PREETS-SECURITY-003 AC2 keeps out of application log output,
@@ -349,15 +360,17 @@ run dependentWaits {
 - **Reviewed, not checked:** that no startup-phase consumer model holds a field of its own for a configuration value.
   Request-phase models read the request environment, whose fields the [phase boundary](../system/start.md)'s `builds` ties to
   `given`. Alloy cannot show that a stage reads only the settings its table lists, which the code must show.
-- **Not here:** what a start does when a service a setting names does not answer. The stages after Validate system
-  configuration ask, as the [startup pipeline](pipeline.md) and the [startup health checks](health_checks.md) say.
+- **Not here:** what a start does when a service a setting names does not answer. Check collector and Check session
+  store ask, as the [startup pipeline](pipeline.md) and the [startup health checks](health_checks.md) say.
 - **Every contribution's settings are judged here.** A setting some stage requires that is missing, or a setting some
   stage uses that is invalid, makes system configuration invalid and is named like any other, whichever contribution
   declares it; what is named says which settings, not which setting owner they belong to. A setting no stage uses never
   makes it invalid (SPEC-CONFIG-003).
-- **Process output only here:** what invalid system configuration names is held to the rules for application log
-  output (PREETS-SECURITY-003 AC2). A start that fails on its system configuration exports no telemetry, because Start
-  telemetry needs valid system configuration.
+- **Process output and telemetry:** what invalid system configuration names is held to the rules for application log
+  output (PREETS-SECURITY-003 AC2) in the process output, and to the same rules through telemetry. A start that fails on
+  telemetry's own settings sends nothing through telemetry, because Start telemetry needs valid telemetry settings; one
+  that fails on any other setting with telemetry's valid sends what it names through telemetry as well
+  (SPEC-START-008).
 - **Not covered:** that a deployment that cannot reach the session store or the collector over a connection protected
   in transit or a same-machine connection never sends its credential over any other connection (PREETS-SECURITY-004
   AC4); secrets a setting would hold, and where a secret lives; switches for local development that no

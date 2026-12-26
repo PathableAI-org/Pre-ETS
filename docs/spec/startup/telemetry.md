@@ -6,8 +6,9 @@ title: Telemetry settings
 
 Telemetry's contribution to the [system configuration](system_configuration.md): the telemetry switch, the collector
 endpoint and the collector headers. Every feature emits telemetry, so telemetry, not any one feature, is these settings'
-setting owner, and its contribution is a shared model. Valid system configuration gives them to the Start telemetry
-stage of the [startup pipeline](pipeline.md). Telemetry also contributes the collector to the
+setting owner, and its contribution is a shared model. They are judged before every other owner's settings, and valid
+telemetry settings give them to the Start telemetry stage of the [startup pipeline](pipeline.md), whatever any other
+setting holds. Telemetry also contributes the collector to the
 [startup health checks](health_checks.md). Each claim's sentence is in the [claim map](README.md#telemetry-claims).
 
 ## The stage that uses them
@@ -59,6 +60,9 @@ one sig CollectorHeaders extends Setting {} {
 pred telemetryOn[c: SystemConfiguration] { c.given[TelemetrySwitch] = SwitchedOn }
 pred telemetryOff[c: SystemConfiguration] { c.given[TelemetrySwitch] = SwitchedOff }
 
+-- what Validate telemetry settings judges: no setting of telemetry's makes system configuration invalid
+pred telemetrySettingsValid[c: SystemConfiguration] { no named[c] & owner.TelemetryOwner }
+
 -- kept by each setting's value rule: a valid setting holds a value of its type
 fact telemetryValues {
   all c: SystemConfiguration {
@@ -99,13 +103,14 @@ check unsetEndpointOnlyWhenSwitchedOff {
 SPEC-TELEMETRY-006: telemetry sends a collector only what an operator set, so a collector that asks for no headers is
 never sent any, and headers an operator set always reach it. The check holds that valid system configuration with
 telemetry on always gives the endpoint, and gives collector headers exactly when they are set. A contribution that gave
-the headers a default, or dropped headers that are set, fails this check. Which stage these settings reach is
-[reviewed, not checked](#limits).
+the headers a default, or dropped headers that are set, fails this check. It reads telemetry's settings alone, so it
+holds whatever any other setting holds, as Start telemetry runs before the rest is judged. Which stage these settings
+reach is [reviewed, not checked](#limits).
 
 ```alloy
 -- SPEC-TELEMETRY-006
 check givenOnlyWhatIsSet {
-  all c: SystemConfiguration | (valid[c] and telemetryOn[c]) implies {
+  all c: SystemConfiguration | (telemetrySettingsValid[c] and telemetryOn[c]) implies {
     c.state[CollectorEndpoint] = SettingValid and some c.given[CollectorEndpoint]
     some c.given[CollectorHeaders] iff c.state[CollectorHeaders] = SettingValid
   }
@@ -194,8 +199,9 @@ own:
 - An accepted span shows that the collector takes this container's telemetry. It never shows that anything behind the
   collector stored the span.
 - With telemetry off, no collector is configured, so none is checked (SPEC-START-003).
-- When a part of telemetry other than its collector cannot start, the process output names that part alone, never what
-  it was given, which may hold the collector headers (PREETS-OPS-010 AC2 and AC4).
+- When a part of telemetry other than its collector cannot start, the process output names each part that failed, and
+  nothing else, as the [parts of telemetry](#parts-of-telemetry) say. It never names what a part was given, which may
+  hold the collector headers (PREETS-OPS-010 AC2 and AC4).
 
 SPEC-START-005 and SPEC-START-007: each example is a failed start with telemetry on and the collector headers set.
 
@@ -204,14 +210,50 @@ SPEC-START-005 and SPEC-START-007: each example is a failed start with telemetry
 | `https://collector.example.test:4318` | The collector       | Collector, and the reason | `collector.example.test`, `4318`, the headers |
 | `https://collector.example.test`      | A part of telemetry | That part of telemetry    | `collector.example.test`, the headers         |
 
+## Parts of telemetry
+
+Telemetry has four **parts**: tracing, logging, metrics and instrumentation. They share the three settings, so valid
+telemetry settings give all four what they need, and an invalid telemetry setting stops all four from starting.
+
+### Properties
+
+SPEC-START-010 follows from the first property:
+
+- Each part starts on its own. A part that fails to start never stops another from starting, so whatever started can
+  still report the failed start. A part that fails to start leaves no part that started without what it needs, because
+  no part needs another to start.
+- A start one of whose parts failed is a failed start whose outcome is telemetry failed to start. It names each part
+  that failed, never what a part was given, in the process output and through each part that started. It judges no
+  setting beyond telemetry's and checks no service, so the operator is sent to telemetry itself (PREETS-OPS-010 AC1 and
+  AC2).
+- Once logging, the part, has started, every log record the process output gets is also sent through it, as the
+  [logging settings](logging.md) say (SPEC-LOGGING-005).
+- Operators would notice which part reports a failed part. It is kept free to change, not promised, because they rely
+  on the process output, which works without telemetry (PREETS-OPS-010).
+
+### Named examples
+
+SPEC-START-010: each example has valid telemetry settings with telemetry on, and an invalid session store address.
+
+| Parts that fail to start | Outcome                      | Named                 | Reported through                     | Why                                       |
+| ------------------------ | ---------------------------- | --------------------- | ------------------------------------ | ----------------------------------------- |
+| Tracing                  | Telemetry failed to start    | Tracing               | The process output and logging       | Logging started without tracing           |
+| Logging                  | Telemetry failed to start    | Logging               | The process output and tracing       | Tracing started without logging           |
+| Tracing, logging         | Telemetry failed to start    | Tracing, logging      | The process output alone             | Metrics carry no names                    |
+| Metrics                  | Telemetry failed to start    | Metrics               | The process output, tracing, logging | No session store address is judged        |
+| none                     | Invalid system configuration | Session store address | The process output, tracing, logging | The rest is judged once telemetry started |
+
 ## Telemetry of a failed start
 
-- When a check after Start telemetry fails, the container sends the spans it holds before it exits, and waits at most
-  the **failed start send limit**, 3 seconds, for the collector to accept them. A trace of the failed start is why
-  telemetry starts first, and the limit keeps a collector lost in between from holding up the exit.
+- When a start fails after Start telemetry, on its system configuration, on a part of telemetry or on a check, the
+  container sends the telemetry the parts that started hold before it exits, and waits at most the **failed start send
+  limit**, 3 seconds, for the collector to accept it. It never checks the collector first. A trace of the failed start
+  is why telemetry starts before the rest of the system configuration is judged, and the limit keeps a collector lost in
+  between from holding up the exit.
 - Operators would notice whether a failed start has a trace. It is kept free to change, not promised, because they rely
   on the process output, which works without telemetry (PREETS-OPS-010).
-- What those spans carry is held to PREETS-SECURITY-003, as every signal is.
+- What that telemetry carries is held to PREETS-SECURITY-003, as every signal is, and never carries a setting's value
+  (SPEC-CONFIG-010).
 
 ## Value rules
 
@@ -259,8 +301,8 @@ fifth. SPEC-CONFIG-004 applies them:
   invalid, an empty one included, as every set setting that is empty is. Operators would notice which values are
   refused, since they write the headers. It is kept free to change, not promised, because how a collector wants its
   headers sent may change.
-- The collector headers are a credential setting, so what Validate system configuration names never carries their
-  value (SPEC-CONFIG-010). None of telemetry's settings is judged by whether the collector answers or accepts it
+- The collector headers are a credential setting, so what a start names for invalid system configuration never carries
+  their value (SPEC-CONFIG-010). None of telemetry's settings is judged by whether the collector answers or accepts it
   (SPEC-CONFIG-008).
 
 ### Named examples
@@ -345,9 +387,9 @@ SPEC-TELEMETRY-006 follows from these properties, checked [above](#the-settings-
 
 ## Limits
 
-- **Rules, not models.** The value rules and named examples here, SPEC-TELEMETRY-002, SPEC-TELEMETRY-003 and
-  SPEC-TELEMETRY-009, and the rules for the collector's health check and the telemetry of a failed start are
-  reviewed and not tool-checked, for tests of the code to derive from. The model tells no two endpoints or headers
+- **Rules, not models.** The value rules and named examples here, SPEC-TELEMETRY-002, SPEC-TELEMETRY-003,
+  SPEC-TELEMETRY-009 and SPEC-START-010, and the rules for the collector's health check and the telemetry of a failed
+  start are reviewed and not tool-checked, for tests of the code to derive from. The model tells no two endpoints or headers
   apart, so SPEC-TELEMETRY-006 is checked for whether a value is given, not for which one.
 - **Alloy checks are exhaustive within scope 1,** one system configuration, as
   [Scope](#scope) says.
