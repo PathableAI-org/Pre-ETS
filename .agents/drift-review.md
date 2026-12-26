@@ -236,6 +236,7 @@ requirements, they cite.
   [scaffolding requirements BDD](skills/requirements-bdd-scaffold/SKILL.md), [BDD commands](../features/README.md),
   [where tests live and what they cite](planning.md#tests)
 - Paths:
+  - `.agents/planning.md`
   - `.agents/skills/requirements-bdd-author`
   - `.agents/skills/requirements-bdd-review`
   - `.agents/skills/requirements-bdd-scaffold`
