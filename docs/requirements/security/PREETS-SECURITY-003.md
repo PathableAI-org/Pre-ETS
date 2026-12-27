@@ -127,3 +127,5 @@ covers local development only where local development shares the local verificat
 
 - "Local verification mode", "local development", "application log output" and "audit, access and
   activity records" have no glossary entry yet.
+- Whether the values kept out of the audit, access and activity records are kept out of a record that is not telemetry or
+  log output, such as one held only in the application's own storage. To be settled when the audit log is designed.
