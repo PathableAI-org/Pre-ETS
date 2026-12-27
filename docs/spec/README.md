@@ -45,7 +45,7 @@ subject and result, with its claim map. Feature folders are cross-cutting and st
   - [`request/response.md`](request/response.md): the shared model of the statuses and responses outcomes map to.
 - [`system/start.md`](system/start.md): the phase boundary between startup and request. It opens the startup result, the request
   environment, every settings contribution and both pipelines; it holds `builds`, the check that a built environment is
-  well-formed, a witness that every startup result builds one, Receive request, the claims that span both pipelines, and the stage
+  well-formed, a check that every startup result fits one, Receive request, the claims that span both pipelines, and the stage
   table that says which stage uses which setting.
 - [`system.md`](system.md): the claims that span tenant resolution, session admission and the callback, checked with
   every feature's decision tables open together.

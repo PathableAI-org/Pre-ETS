@@ -55,7 +55,7 @@ one sig SessionStorePassword extends Setting {} {
   owner = SessionStoreOwner and dependsOn = SessionStoreAddress and no default
 }
 
--- kept by each setting's value rule: a valid setting holds a value of its type
+-- SPEC-CONFIG-004: kept by each setting's value rule: a valid setting holds a value of its type
 fact sessionStoreValues {
   all c: SystemConfiguration {
     c.given[SessionStoreAddress] in SessionStoreAddressValue
@@ -63,7 +63,7 @@ fact sessionStoreValues {
   }
 }
 
--- kept by every stage that reaches the session store needing its address, and using its password once the address
+-- SPEC-START-002, SPEC-CONFIG-004: kept by every stage that reaches the session store needing its address, and using its password once the address
 -- gives a value
 fact sessionStoreRequiresAndUses {
   all c: SystemConfiguration {
@@ -95,9 +95,11 @@ Valid system configuration with no password, which gives the password as absent,
 are satisfiable and each outcome is reachable.
 
 ```alloy
+-- SPEC-CONFIG-004
 run validWithoutPassword {
   some c: SystemConfiguration | valid[c] and c.state[SessionStorePassword] = SettingUnset and no c.given[SessionStorePassword]
 } for 2
+-- SPEC-CONFIG-004
 run validWithPassword {
   some c: SystemConfiguration | valid[c] and some c.given[SessionStorePassword]
 } for 2
@@ -142,17 +144,9 @@ SPEC-CONFIG-004 applies:
   leading zeros, separated by dots. Any other host outside brackets is a name, as a `redis:` URL keeps the host as
   written. A port, when written, is from 1 to 65535. Letter case doesn't matter. Operators would notice which addresses
   are refused; this is kept free to change, because the form belongs to how a deployment reaches its store.
-- A session store password is never sent over a connection that is not protected in transit (PREETS-SECURITY-004),
-  which needs the service verified as the one the address names before the password is sent. A `rediss://` connection is
-  verified as the host its address names, and no setting turns that verification off. So a set password with a
-  `redis://` address makes the password invalid, unless the address's host is [a loopback
-  host](system_configuration.md#how-settings-are-written). The password is the invalid setting, and it depends on
-  the address, so it is judged once the address gives a value, and the address never becomes invalid because of it
-  (SPEC-CONFIG-014). This is stricter than the requirement in three ways. The requirement accepts refusing the connection instead of the
-  start; system configuration is fixed for the deployment's lifetime, so a password the address cannot carry could never
-  be sent, and refusing the start names it in the process output. The requirement also allows protection by the hosting
-  platform, and a same-machine connection to a host that is not loopback, such as another container on the same host;
-  the application cannot detect either, so such a deployment uses `rediss://`.
+- The session store password is a [credential setting sent to a service](system_configuration.md#how-settings-are-written)
+  at the session store address, so a set password with a `redis://` address is invalid unless the address's host is a
+  loopback host (SPEC-CONFIG-014).
 - A session store address never carries a user name or password: one that does is invalid, as tenant resolution refuses
   a request host that carries credentials. The session
   store password is its own setting, so a credential sits only in a credential setting and the address is never one.
