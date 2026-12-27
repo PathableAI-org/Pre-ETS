@@ -176,6 +176,10 @@ on that host; on two hosts of one cluster they do not. A developer's own compute
 virtual machine on it that runs its local services.
 _Avoid_: Local connection, internal connection
 
+**Loopback host**:
+A host that always means the machine the container runs on: `localhost`, an IPv4 address from `127.0.0.0` to
+`127.255.255.255`, or the IPv6 address `::1`.
+
 **Base hostname**:
 The host suffix, in host mode, that every tenant's host ends with after its tenant alias label. It is part of the
 system configuration.

@@ -205,7 +205,7 @@ the same value. A start that named only telemetry's settings when Validate
 telemetry settings stopped it fails the first line, and one that named a setting that needs no change fails the others.
 
 ```alloy
--- SPEC-CONFIG-015
+-- SPEC-CONFIG-015, SPEC-CONFIG-019
 check fixingWhatAStartNamesIsEnoughAndNeeded {
   all s, t: Start | (outcome[s] = InvalidSystemConfiguration
       and (all x: namedSettings[s] | t.configuration.state[x] = SettingValid)

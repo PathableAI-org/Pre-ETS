@@ -338,27 +338,36 @@ assert servedOnlyAfterValidation {
 check servedOnlyAfterValidation for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 ```
 
-SPEC-PIPE-003 and SPEC-PIPE-004: no handler accepts evidence reachable without a session store answer, or without
-telemetry ready. The first line of each holds that no stage of the joined flow but the check itself gives that evidence. A
+SPEC-PIPE-005: no handler accepts evidence reachable without a started deployment, a session store answer or telemetry
+ready. The first line of each holds that no stage of the joined flow but the stage named gives that evidence. A
 handler that took a request from a container whose session store never answered would fail every
 request in a session, and one from a container whose collector never accepted its telemetry would serve unobserved from
 its first request. The [startup pipeline](../startup/pipeline.md#claims) holds the same of a started deployment itself.
 
 ```alloy
--- SPEC-PIPE-003
+-- SPEC-PIPE-005
+assert servedOnlyAfterACompletedStart {
+  gives.(startPipeline/StartedDeployment) = startPipeline/StartDeployment
+  gives.(requestPipeline/RawRequest) = ReceiveRequest
+  all h: Handler | h.accepts not in (Evidence - Stage.gives).*(flow - (Evidence -> startPipeline/StartedDeployment))
+}
+-- SPEC-PIPE-005
+check servedOnlyAfterACompletedStart for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
+
+-- SPEC-PIPE-005
 assert servedOnlyAfterSessionStoreAnswered {
   gives.(startPipeline/SessionStoreAnswered) = startPipeline/CheckSessionStore
   all h: Handler | h.accepts not in (Evidence - Stage.gives).*(flow - (Evidence -> startPipeline/SessionStoreAnswered))
 }
--- SPEC-PIPE-003
+-- SPEC-PIPE-005
 check servedOnlyAfterSessionStoreAnswered for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 
--- SPEC-PIPE-004
+-- SPEC-PIPE-005
 assert servedOnlyAfterTelemetryReady {
   gives.(startPipeline/TelemetryReady) = startPipeline/CheckCollector
   all h: Handler | h.accepts not in (Evidence - Stage.gives).*(flow - (Evidence -> startPipeline/TelemetryReady))
 }
--- SPEC-PIPE-004
+-- SPEC-PIPE-005
 check servedOnlyAfterTelemetryReady for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 ```
 
@@ -481,10 +490,10 @@ run aStartFailsOnAService {
 ```
 
 A request is received after a deployment starts, from system configuration through to every handler, so the checks of
-SPEC-PIPE-001 to SPEC-PIPE-004 are not true of a joined flow that reaches no handler.
+SPEC-PIPE-001, SPEC-PIPE-002 and SPEC-PIPE-005 are not true of a joined flow that reaches no handler.
 
 ```alloy
--- SPEC-PIPE-001, SPEC-PIPE-002, SPEC-PIPE-003, SPEC-PIPE-004
+-- SPEC-PIPE-001, SPEC-PIPE-002, SPEC-PIPE-005
 run everyHandlerReachableThroughReceiveRequest { all h: Handler | h.accepts in startPipeline/GivenSystemConfiguration.^flow } for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 ```
 

@@ -69,10 +69,9 @@ pipeline stay in their feature's claim map.
 
 | ID            | Claim                                                                                        | Shape | Serves                                 | Held by                                                                                                                |
 | ------------- | -------------------------------------------------------------------------------------------- | ----- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| SPEC-PIPE-001 | No request is ever served by a deployment that did not start with valid system configuration | Order | PREETS-OPS-006; design                 | [startup/pipeline.md](startup/pipeline.md); [startup/result.md](startup/result.md); [system/start.md](system/start.md) |
+| SPEC-PIPE-001 | No request is ever served by a deployment that did not start with valid system configuration | Order | PREETS-OPS-006 AC2, AC4                | [startup/pipeline.md](startup/pipeline.md); [startup/result.md](startup/result.md); [system/start.md](system/start.md) |
 | SPEC-PIPE-002 | Starting a deployment never needs anything tenant resolution gives                           | Order | PREETS-OPS-006                         | [system/start.md](system/start.md)                                                                                     |
-| SPEC-PIPE-003 | No request is ever served by a container whose session store did not answer when it started  | Order | PREETS-OPS-011 AC1; PREETS-OPS-006 AC4 | [startup/pipeline.md](startup/pipeline.md); [system/start.md](system/start.md)                                         |
-| SPEC-PIPE-004 | No request is ever served by a container that started without telemetry ready                | Order | PREETS-OPS-006 AC4                     | [startup/pipeline.md](startup/pipeline.md); [system/start.md](system/start.md)                                         |
+| SPEC-PIPE-005 | No request is ever served by a container whose start did not complete                        | Order | PREETS-OPS-006 AC4; PREETS-OPS-011 AC1 | [startup/pipeline.md](startup/pipeline.md); [system/start.md](system/start.md)                                         |
 
 ## Process start claims
 
