@@ -101,13 +101,27 @@ service the deployment is configured to use answers, the collector included when
 fails one takes no traffic from that start. PREETS-OPS-006 sets what counts as an answer.
 _Avoid_: Health check, which is the public route a running container answers; readiness check
 
+**Harmless request**:
+A request that a startup health check makes of an external service, and that leaves nothing changed that a user or
+another container relies on.
+
 **Health check time limit**:
 How long one startup health check may take in total, every retry included. The startup spec sets its value.
 _Avoid_: Timeout, when one attempt's could be meant
 
+**Tenant file check**:
+The check each container makes at each of its own starts that every tenant file in the configuration directory can be
+read and is valid tenant configuration for the release being started and, in static mode, that the static alias has a
+tenant file. A container that fails it takes no traffic from
+that start. It never contacts the services a tenant file names.
+_Avoid_: Tenant scan, startup health check
+
+**Tenant file check time limit**:
+How long one tenant file check may take in total. The startup spec sets its value.
+
 **Failed start**:
-A container's start that does not complete: its system configuration is invalid, or a startup health check or another
-part of the start fails. The container takes no traffic from it.
+A container's start that does not complete: its system configuration is invalid, or a startup health check, the tenant
+file check or another part of the start fails. The container takes no traffic from it.
 _Avoid_: Crash, boot failure
 
 **Failed start send limit**:
@@ -173,7 +187,8 @@ name returns is not one. PREETS-SECURITY-004 says when a deployment may send a s
 A connection from a container to a service whose traffic never leaves the machine the container runs on. A service that
 is itself packaged to run in isolation has one when it runs on the same host as the container and their traffic stays
 on that host; on two hosts of one cluster they do not. A developer's own computer is one machine, together with any
-virtual machine on it that runs its local services.
+virtual machine on it that runs its local services. In a deployed environment, each virtual machine is a machine of its
+own.
 _Avoid_: Local connection, internal connection
 
 **Loopback host**:

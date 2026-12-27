@@ -7,6 +7,16 @@ serves:
 
 # Report a container whose session store cannot answer as not ready
 
+## Deprecation reason and replacements
+
+Maintainer decision on 2026-12-27 retires this expectation. Its first criterion, about a container's start, is already
+promised by [PREETS-OPS-006](../../deployment/PREETS-OPS-006.md), which fails the start and keeps the container from
+taking traffic, and by [PREETS-OPS-010](../../diagnosis/PREETS-OPS-010.md), which lets an operator tell what made a start
+fail. Its second and third criteria, about a running container, are withdrawn with no replacement: a container whose
+session store cannot answer after its start goes on running, and answers requests as
+[PREETS-SESSION-006](../../../requirements/session/PREETS-SESSION-006.md) says. The original content below is retained as
+history.
+
 ## Description
 
 An operator starting or running a container, and whatever routes traffic to it, rely on a container reporting that it
@@ -20,15 +30,15 @@ session store could not answer is ready again without a restart. An answer that 
 ## Rationale
 
 Every request in a session depends on the session store, and while it cannot answer, a container answers protected
-requests and logouts with an error under [PREETS-SESSION-006](../../requirements/session/PREETS-SESSION-006.md). A
+requests and logouts with an error under [PREETS-SESSION-006](../../../requirements/session/PREETS-SESSION-006.md). A
 container that takes traffic in that state fails every such request it is sent, though another container whose
 store can answer might have served it. Whatever routes traffic can send requests to a container whose store can still
 answer only if it can tell the two apart. A container that stays not ready after the session store recovers turns
 a short store outage into one that lasts until someone restarts it.
 
-[PREETS-OPS-010](../diagnosis/PREETS-OPS-010.md) lets an operator tell from the process's own output which service
+[PREETS-OPS-010](../../diagnosis/PREETS-OPS-010.md) lets an operator tell from the process's own output which service
 made a start fail; this expectation adds that a start with no session store fails, so that container takes no
-traffic from it. [PREETS-OPS-008](../diagnosis/PREETS-OPS-008.md) lets an operator tell, for each failed request, that the
+traffic from it. [PREETS-OPS-008](../../diagnosis/PREETS-OPS-008.md) lets an operator tell, for each failed request, that the
 session store did not answer; this expectation adds what a running container reports before requests are sent to it,
 and leaves that diagnostic as it is.
 
@@ -50,7 +60,7 @@ and leaves that diagnostic as it is.
   requirement work and recorded below as an open question.
 - Decision: Maintainer decision on 2026-12-27. When another service, setting or part of telemetry also made the start
   fail, telling the operator one of them is enough, as PREETS-OPS-010 says of every failed start.
-- [PREETS-SESSION-006](../../requirements/session/PREETS-SESSION-006.md), whose AC4 answers a protected request or a
+- [PREETS-SESSION-006](../../../requirements/session/PREETS-SESSION-006.md), whose AC4 answers a protected request or a
   logout with HTTP 500 while the session store cannot answer for its session. Its Description leaves how a request is
   answered once the storage answers again outside AC4 and AC5.
 

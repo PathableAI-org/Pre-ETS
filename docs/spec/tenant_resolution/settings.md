@@ -20,7 +20,7 @@ The checked encoding of this table is `stageRequires` and `stageUses` in
 | Stage                     | Settings                                                                 |
 | ------------------------- | ------------------------------------------------------------------------ |
 | Select tenant             | Resolution mode, base hostname in host mode, static alias in static mode |
-| Start deployment          | Configuration directory                                                  |
+| Check tenant files        | Resolution mode, static alias in static mode, configuration directory    |
 | Take tenant configuration | Configuration directory, cache lifetime                                  |
 
 - SPEC-CONFIG-011 is what SPEC-CONFIG-004 means for Select tenant, tenant resolution's stage.
@@ -69,8 +69,8 @@ fact tenantResolutionValues {
 
 fun resolutionMode[c: SystemConfiguration]: lone ResolutionMode { c.given[Mode] }
 
--- kept by Select tenant and Take tenant configuration needing these settings to apply their rules, and Start
--- deployment needing the directory to report on it
+-- SPEC-CONFIG-004: kept by Select tenant, Take tenant configuration and Check tenant files needing these settings to
+-- apply their rules
 fact tenantResolutionRequiresAndUses {
   all c: SystemConfiguration {
     Mode + ConfigurationDirectory in c.required
@@ -90,19 +90,6 @@ that a result builds an environment in each mode.
 The checks and witnesses here run for 2, up to two system configurations, which is enough for one resolution mode, one
 of its settings and an atom of each value.
 
-With no known resolution mode, neither the base hostname nor the static alias is named, whatever its state, because
-no mode's rule says whether it is needed (SPEC-CONFIG-015, and the producer's rule for a setting that depends on
-another). A resolution mode that is invalid yet still decided which settings are required would name the base hostname
-here. This is the resolution mode's instance of the producer's check that a setting depending on an unusable one is
-never named.
-
-```alloy
--- SPEC-CONFIG-015
-check noKnownModeNamesNoModeSetting {
-  all c: SystemConfiguration | c.state[Mode] != SettingValid implies no (BaseHostname + StaticAlias) & named[c]
-} for 2
-```
-
 A valid unused setting is harmless, and so is an invalid one: valid host mode with an invalid static alias shows the
 outcome SPEC-CONFIG-003 exists for. The [composition file](../system/start.md) checks the claim itself against its stage table.
 
@@ -113,13 +100,13 @@ run invalidUnusedSettingIsHarmless {
 } for 2
 ```
 
-Valid system configuration in each mode, and system configuration with no known resolution mode that still names
-other settings, show tenant resolution's settings keep to the producer's rules with each outcome reachable.
+Valid system configuration in each mode, and system configuration with no known resolution mode in which another setting
+is at fault too, show tenant resolution's settings keep to the producer's rules with each outcome reachable.
 
 ```alloy
 run validInHostMode { some c: SystemConfiguration | valid[c] and resolutionMode[c] = HostMode } for 2
 run validInStaticMode { some c: SystemConfiguration | valid[c] and resolutionMode[c] = StaticMode } for 2
-run noKnownMode { some c: SystemConfiguration | c.state[Mode] = SettingInvalid and some named[c] - Mode } for 2
+run noKnownMode { some c: SystemConfiguration | c.state[Mode] = SettingInvalid and some atFaultIn[c] - Mode } for 2
 ```
 
 ## Valid system configuration
@@ -151,40 +138,39 @@ SPEC-CONFIG-011 and SPEC-CONFIG-003 use these definitions and properties:
 - The configuration directory is valid when it is an absolute path. Whether it exists never decides that.
 - A static alias is never corrected: `Springfield` is refused, not lowercased.
 - With no known resolution mode, no stage can apply its mode's rule, so the base hostname and the static alias are used
-  by no stage and never named. The [process start](../system/start.md#settings-each-stage-requires-and-uses) composition
-  says which other settings are still named when invalid.
+  by no stage and never judged.
 
 ### Named examples
 
 Each example also sets a valid session store address.
 
-| Resolution mode | Configuration directory | Base hostname       | Static alias   | Valid? | Why                                           |
-| --------------- | ----------------------- | ------------------- | -------------- | ------ | --------------------------------------------- |
-| Host            | named                   | `example.test`      | none           | Yes    | Host mode with its base hostname              |
-| Host            | named                   | none                | none           | No     | Host mode needs a base hostname               |
-| Host            | named                   | `example.test`      | `springfield`  | Yes    | An unused static alias is harmless            |
-| Host            | named                   | `example.test`      | `Spring field` | Yes    | An unused static alias is ignored             |
-| Host            | named                   | `example..test`     | none           | No     | The base hostname must be valid               |
-| Host            | named                   | `localhost`         | none           | Yes    | One label is a hostname                       |
-| Host            | named                   | `Example.Test`      | none           | Yes    | Letter case doesn't matter                    |
-| Host            | named                   | `example.test.`     | none           | No     | A base hostname has no final dot              |
-| Host            | named                   | `192.0.2.300`       | none           | No     | Only digit labels                             |
-| Host            | named                   | `192.0.2.10`        | none           | No     | An IP address has no tenant subdomains        |
-| Host            | named                   | `example.test:3000` | none           | No     | A base hostname has no port                   |
-| Static          | named                   | `example..test`     | `springfield`  | Yes    | An unused base hostname is ignored            |
-| Static          | named                   | none                | `Springfield`  | No     | A static alias is never lowercased            |
-| Static          | named                   | none                | `springfield`  | Yes    | Static mode needs no base hostname            |
-| Static          | named                   | `example.test`      | none           | No     | Static mode needs a static alias              |
-| Host            | none                    | `example.test`      | none           | No     | Every mode needs a directory                  |
-| none            | named                   | `example.test`      | `springfield`  | No     | A resolution mode must be named               |
-| `subdomain`     | named                   | `example.test`      | none           | No     | Not a known resolution mode                   |
-| Static          | named                   | none                | `north shore`  | No     | The static alias must be a valid tenant alias |
-| `Host`          | named                   | `example.test`      | none           | No     | A resolution mode is lower case only          |
-| `host `         | named                   | `example.test`      | none           | No     | Surrounding whitespace is invalid             |
-| Host            | `/etc/tenants`          | `example.test`      | none           | Yes    | An absolute path                              |
-| Host            | `tenants/config`        | `example.test`      | none           | No     | A relative path                               |
-| Host            | named                   | ` example.test`     | none           | No     | Surrounding whitespace is invalid             |
-| Host            | empty                   | `example.test`      | none           | No     | An empty directory is set but invalid         |
+| Resolution mode | Configuration directory | Base hostname       | Static alias   | Valid? | Why                                              |
+| --------------- | ----------------------- | ------------------- | -------------- | ------ | ------------------------------------------------ |
+| Host            | named                   | `example.test`      | none           | Yes    | Host mode with its base hostname                 |
+| Host            | named                   | none                | none           | No     | Host mode needs a base hostname                  |
+| Host            | named                   | `example.test`      | `springfield`  | Yes    | An unused static alias is harmless               |
+| Host            | named                   | `example.test`      | `Spring field` | Yes    | An unused static alias is ignored                |
+| Host            | named                   | `example..test`     | none           | No     | The base hostname must be valid                  |
+| Host            | named                   | `localhost`         | none           | Yes    | One label is a hostname                          |
+| Host            | named                   | `Example.Test`      | none           | Yes    | Letter case doesn't matter                       |
+| Host            | named                   | `example.test.`     | none           | No     | A base hostname has no final dot                 |
+| Host            | named                   | `192.0.2.300`       | none           | No     | Only digit labels                                |
+| Host            | named                   | `192.0.2.10`        | none           | No     | An IP address has no tenant subdomains           |
+| Host            | named                   | `example.test:3000` | none           | No     | A base hostname has no port                      |
+| Static          | named                   | `example..test`     | `springfield`  | Yes    | An unused base hostname is ignored               |
+| Static          | named                   | none                | `Springfield`  | No     | A static alias is never lowercased               |
+| Static          | named                   | none                | `springfield`  | Yes    | Static mode needs no base hostname               |
+| Static          | named                   | `example.test`      | none           | No     | Static mode needs a static alias                 |
+| Host            | none                    | `example.test`      | none           | No     | Every mode needs a directory                     |
+| none            | named                   | `example.test`      | `springfield`  | No     | A resolution mode must be named                  |
+| `subdomain`     | named                   | `example.test`      | none           | No     | Not a known resolution mode                      |
+| Static          | named                   | none                | `north shore`  | No     | The static alias must be a valid tenant alias    |
+| `Host`          | named                   | `example.test`      | none           | No     | A resolution mode is lower case only             |
+| `host `         | named                   | `example.test`      | none           | No     | Surrounding whitespace is invalid                |
+| Host            | `/etc/tenants`          | `example.test`      | none           | Yes    | An absolute path                                 |
+| Host            | `tenants/config`        | `example.test`      | none           | No     | A relative path                                  |
+| Host            | named                   | ` example.test`     | none           | No     | Surrounding whitespace is invalid                |
+| Host            | empty                   | `example.test`      | none           | No     | Empty is unset, and every mode needs a directory |
 
 ## Cache lifetime
 
@@ -219,12 +205,12 @@ The cache lifetime is independent of the resolution mode, so its examples take a
 
 ### Properties
 
-The configuration directory is given by its name only. Whether it is usable is decided for each request, as
-[outcomes.md](outcomes.md) decides it, so a directory that is missing at startup never stops a
-deployment from starting, as SPEC-PIPE-002 in the [phase boundary](../system/start.md) requires. A start only reports it
-(SPEC-START-018).
+The configuration directory is given by its name only. Whether it is usable is no part of whether system
+configuration is valid (SPEC-CONFIG-008). A start whose directory is not usable fails its
+[tenant file check](../startup/tenant_files.md) (SPEC-START-026), and [outcomes.md](outcomes.md) decides it again for each
+request.
 
-SPEC-CONFIG-001 follows from these properties:
+SPEC-CONFIG-020 follows from these properties:
 
 - Valid system configuration gives the stages after Validate system configuration its resolution mode, the name of its
   configuration directory and its cache lifetime, and also its base hostname in host mode and its static alias in
@@ -232,7 +218,8 @@ SPEC-CONFIG-001 follows from these properties:
 - It gives no setting its resolution mode does not use: no static alias in host mode and no base hostname in static
   mode, whatever was set. A stage acts only on what it is given, so an unused setting never changes what a stage does.
   This keeps a leftover static alias from ever standing in for a host that selects no alias in host mode, so a
-  request that names no tenant never gets the static tenant's configuration, which PREETS-TENANT-005 AC3 promises.
+  request that names no tenant never gets the static tenant's configuration (SPEC-TENANT-024), which PREETS-TENANT-005 AC3
+  promises.
 
 SPEC-CONFIG-002 follows from these properties:
 
@@ -261,7 +248,7 @@ The last row gives the base hostname as it was set. Selecting a tenant alias ign
 
 ### Behaves the same
 
-SPEC-CONFIG-001: each pair of rows differs only in an unused setting, and its requests end the same.
+SPEC-TENANT-002 and SPEC-TENANT-024: each pair of rows differs only in an unused setting, and its requests end the same.
 
 | Resolution mode | Settings                                                 | Request host             | Outcome                             |
 | --------------- | -------------------------------------------------------- | ------------------------ | ----------------------------------- |

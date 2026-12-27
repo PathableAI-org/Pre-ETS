@@ -19,14 +19,12 @@ The `SessionService`, its Redis record, and the opaque reference.
   [session requirements](../docs/requirements/session/),
   [session state and domain persistence](../packages/backend/AGENTS.md#session-state-and-domain-persistence),
   [session store outage diagnosis](../docs/operations/diagnosis/PREETS-OPS-008.md),
-  [session store readiness](../docs/operations/health/PREETS-OPS-011.md),
   [existing verification signals](verification-harness.md#existing-verification-signals)
 - Paths:
   - `.agents/verification-harness.md`
   - `docs/spec/session_lifetime`
   - `docs/requirements/session`
   - `docs/operations/diagnosis/PREETS-OPS-008.md`
-  - `docs/operations/health/PREETS-OPS-011.md`
   - `packages/backend/AGENTS.md`
   - `packages/frontend-services/src/session.ts`
   - `packages/frontend-services/src/session`

@@ -55,14 +55,15 @@ Every telemetry contract row, and the instrumentation that implements it, follow
 
 Telemetry carries only these allowed data classes:
 
-| Allowed                                         |
-| ----------------------------------------------- |
-| Outcomes and decisions from closed sets         |
-| Non-secret policy and configuration values      |
-| Deadlines, timestamps, durations, and counts    |
-| Opaque identifiers generated only for telemetry |
-| Tenant alias and route templates                |
-| Revision and environment names                  |
+| Allowed                                             |
+| --------------------------------------------------- |
+| Outcomes and decisions from closed sets             |
+| Non-secret policy and configuration values          |
+| Deadlines, timestamps, durations, and counts        |
+| Opaque identifiers generated only for telemetry     |
+| The application's own random identifiers for people |
+| Tenant alias and route templates                    |
+| Revision and environment names                      |
 
 Forbidden data is any value that [PREETS-SECURITY-003](../docs/requirements/security/PREETS-SECURITY-003.md) keeps out
 of telemetry and log output, and any other personal data, PHI, client record content, or free text from users or the
@@ -268,13 +269,13 @@ Call `list_datasources` and use the returned UIDs. On the local `otel-lgtm` imag
 1. Traces: `search_tempo_traces` with `{ resource.service.name = "pre-ets-frontend" }`, then `get_tempo_trace` for a
    returned trace ID. Check that no span carries `url.query` or a query string in `url.full`, `http.url`, `http.target`,
    `next.span_name`, or its name; a query value there is forbidden data. Check that the trace's server resources carry no
-   `host.*`, `os.*`, or `process.*` attribute; one there is forbidden data. Do not copy a forbidden value or a collector
+   `host.ip`, `os.*`, or `process.*` attribute; one there is forbidden data. Do not copy a forbidden value or a collector
    header into the chat.
 2. Logs: with OTEL enabled, use `query_loki_logs` for exported Effect logs. Local console output remains on the Next
    process. An empty result alone is not evidence that the app logged nothing.
 3. Metrics: with OTEL enabled, use `query_prometheus` for Effect and Node runtime metrics. An empty result alone is not
    evidence that the app emitted none; allow for the 60-second reader interval. Resource attributes appear as
-   `target_info` labels; check that none is a `host_*`, `os_*`, or `process_*` label.
+   `target_info` labels; check that none is a `host_ip`, `os_*`, or `process_*` label.
 
 ### Suspending a tab
 

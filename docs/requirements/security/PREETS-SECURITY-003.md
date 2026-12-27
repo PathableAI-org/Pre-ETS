@@ -4,7 +4,7 @@ classifications:
   - Security
 ---
 
-# Keep credentials, session and sign-in values, and host identifiers out of telemetry and logs
+# Keep credentials, session and sign-in values, personal information and network addresses out of telemetry and logs
 
 ## Owner / responsible boundary
 
@@ -22,17 +22,38 @@ An auditor, or anyone who can read what the system emits, finds none of the foll
 - sign-in values: authorization codes and a sign-in transaction's one-time values, such as state, nonce and PKCE
   verifiers;
 - the query string of any request the system receives or makes;
-- host and process attributes of any machine or process that runs the system, server or browser: host name and
-  identifier, including container, pod and cloud-resource identifiers and a service-instance identifier that names a
-  machine or process; network addresses; operating system, process owner, process ID, command line and executable path;
-  and the browser's user agent and platform. A network address is an IP address or port, including the client's, the
-  server's own and those of the services the server calls, such as the session store and the identity provider. An IP
-  address is a network address even when it is the request host. The host names of the services the server calls are not
-  host attributes, and neither is a request host that is a name, with its port. An opaque identifier generated only for
-  telemetry, which names no machine or process, is not a host identifier. These are the only host and process attributes
-  this requirement excludes;
-- the identity claims of any person, whether or not their sign-in succeeded, including subject, name and email address;
-- any part, encoding or digest of a value above.
+- network addresses, and these details of any machine or process that runs the system, server or browser: operating
+  system, process owner, process ID and command line; and the browser's user agent and platform. A
+  network address is an IP address or port, including the client's, the server's own and those of the services the
+  server calls, such as the session store and the identity provider. An IP address is a network address even when it is
+  the request host. The host names of the services the server calls are not excluded, and neither is a request host that
+  is a name, with its port. These are the only machine and process details this requirement excludes;
+- personal information: anything that identifies a person, whether or not they signed in. It includes the subject, name,
+  email address and any other identifier or detail that an identity provider gives about them, and other details such as
+  a phone number or postal address;
+- any encoding or digest of a value above, and any part of one from which the value, or the person, session or client
+  machine it belongs to, can be traced.
+
+Telemetry and log output may carry a name or identifier that says where the server runs: a host name or identifier; a node, container, pod or
+task name or identifier; a namespace or deployment name; a cloud account, region, availability zone or cloud-resource
+identifier; and a service-instance identifier. They may carry a file path too, such as
+one in a stack trace.
+
+A name, identifier or file path that is allowed must not contain any other value listed above, with two exceptions: one
+that says where the server runs may contain the IP address of the machine it names, and a file path may contain the name
+of the process owner.
+
+The system must not put a listed value into a name, identifier or file path that it makes itself. It is not required to
+look for one in a name, identifier or file path that it is given from outside, such as a setting's value or the name of
+the machine it runs on. Keeping listed values out of those is the duty of whoever chooses them, such as the operator who
+sets a setting.
+
+Telemetry and log output may point to a person, whether or not they are a user, only by an identifier that
+meets all of the following:
+
+- the application made it for that person;
+- it is random, and not derived from any information about the person;
+- on its own it does not identify the person, who can be found only by looking it up in the application's own storage.
 
 What the system emits is all of the following:
 
@@ -45,7 +66,7 @@ holds whatever produced the signal, including framework and library instrumentat
 even where they are also PHI. Other PHI and free text in these outputs are governed by
 [PREETS-HIPAA-003](PREETS-HIPAA-003.md). The audit, access and activity records that
 [PREETS-HIPAA-002](PREETS-HIPAA-002.md), [PREETS-HIPAA-004](PREETS-HIPAA-004.md) and
-[PREETS-HIPAA-008](PREETS-HIPAA-008.md) require may carry the identity claims of their actor and their target and the
+[PREETS-HIPAA-008](PREETS-HIPAA-008.md) require may carry the personal information that identifies their actor and their target and the
 client's network address; every other listed value stays excluded from
 them. The test runner's own output in an automated test run, such as assertion messages and test code output, is not
 what the system emits. The output and exported telemetry of the system's processes and pipelines that a test run starts
@@ -55,10 +76,15 @@ stay covered, as does the local verification mode.
 
 Telemetry and log output leave the application's access controls: they reach observability backends, consoles and the
 people and tools that read them. A credential, token, session identifier or sign-in value found there lets its reader
-act as a person or session. An identity claim, or any part, encoding or digest of a listed value, links records to a
-person or a session. A query string can carry any of these values. Host and process attributes identify and fingerprint
-the machines and processes the system runs on, which tells a reader where and on what the system runs and helps them
-target it. A violation discloses one of these values to everyone who can read the output, and an auditor finds it there.
+act as a person or session. Personal information, or an encoding, digest or traceable part of a listed value, links records to a
+person or a session. A query string can carry any of these values. A client's network
+address and its browser's details can point to a person. A command line can hold a secret. The server's other process
+details and its network addresses help a reader target the system, and an operator does not need them to find where it
+runs. The names and identifiers that do say where the server runs are allowed, because an operator needs them to trace a
+problem to the copy of the system that had it. Looking for a listed value inside every such name would need the system to
+know every person's name and every address, so the person who chooses a name from outside keeps them out. An operator also needs to trace a failed request to its session and to the person it was about. An identifier that is only a key into the application's own storage lets them do that, while someone who has the
+output alone learns nothing about who the person is. It is still information about a person, so it does not make the
+output safe to publish. A violation discloses one of these values to everyone who can read the output, and an auditor finds it there.
 The rule holds in every environment and for every producer of a signal. Output from local development and the local
 verification mode is read by developers and agents and copied into issues, pull requests and other shared records. A
 value emitted there, or by instrumentation the team did not write, reaches those records as surely as it reaches a
@@ -67,14 +93,17 @@ deployed environment's telemetry.
 ## Acceptance criteria
 
 1. Exported traces, metrics and logs from the server and from the browser contain none of the values the Description
-   lists, other than the exceptions the Description makes for the audit, access and activity records that
-   PREETS-HIPAA-002, PREETS-HIPAA-004 and PREETS-HIPAA-008 require.
+   lists, other than what the Description allows and a value inside a name, identifier or file path that the system was
+   given from outside.
 2. Application log output, such as the console, contains none of the values the Description lists, whatever its
-   destination, other than the exceptions the Description makes for the audit, access and activity records that
-   PREETS-HIPAA-002, PREETS-HIPAA-004 and PREETS-HIPAA-008 require.
+   destination, other than what the Description allows and a value inside a name, identifier or file path that the system
+   was given from outside.
 3. Criteria 1 and 2 hold in every environment the system runs in, including local development and the local verification
    mode.
 4. Criteria 1 and 2 hold whatever produced the signal, including framework and library instrumentation.
+5. Where telemetry or application log output points to a person, outside the audit, access and activity records that
+   PREETS-HIPAA-002, PREETS-HIPAA-004 and PREETS-HIPAA-008 require, it does so only by an identifier that meets every
+   condition the Description lists.
 
 ## Verification Plan
 
@@ -82,9 +111,11 @@ Runtime telemetry and log assessment in the local verification mode, with synthe
 exports telemetry. Evidence covers sign-in, a request to a protected resource, a request with a query string, logout and
 session expiry. It reads the exported server and browser traces, metrics and logs and the captured application log
 output of the server and the browser. It shows that none of the following appears in them: the run's own credentials,
-tokens, cookie values and session identifiers, sign-in values, query strings and identity claims; any part, encoding or
-digest of any of them; and the host and process attributes, network addresses, user agent and platform of the machines
-that ran it, apart from the exceptions the Description makes. The assessment is one-off, with its result recorded in the
+tokens, cookie values and session identifiers, sign-in values, query strings and
+personal information, that of a synthetic person who never signs in included; any encoding or digest of any of them, or
+part from which one can be traced; and the network addresses, process details, user agent and platform of the machines
+that ran it, apart from the exceptions the Description makes. It also shows that
+each identifier that points to a person is one the application made, at random. The assessment is one-off, with its result recorded in the
 pull request of each delivery that changes instrumentation, logging, or a dependency or framework that emits telemetry
 or log output; it is not a durable test. Limits: each result holds only for the revision assessed, so a dependency or
 framework upgrade that changes instrumentation is not covered until it is assessed; it covers only the staged flows, so
@@ -95,9 +126,7 @@ covers local development only where local development shares the local verificat
 
 ## Open questions
 
-- "Local verification mode", "local development", "identity claims", "application log output" and "audit, access and
+- "Local verification mode", "local development", "application log output" and "audit, access and
   activity records" have no glossary entry yet.
-- Which part of a listed value counts as "any part": any fragment, or only one from which the value, or the person,
-  session or machine it belongs to, can be recovered or matched. The Description sets no limit.
-- Whether container-platform and cloud names, such as namespace, deployment, node and container names, a cloud account,
-  region or availability zone, count as host identifiers under the exhaustive list.
+- Whether the values kept out of the audit, access and activity records are kept out of a record that is not telemetry or
+  log output, such as one held only in the application's own storage. To be settled when the audit log is designed.

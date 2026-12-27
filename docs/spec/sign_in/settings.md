@@ -65,7 +65,7 @@ run defaultLifetimeGiven {
     and c.given[SignInTransactionLifetime] = DefaultSignInTransactionLifetime
 } for 2
 run invalidLifetimeNamed {
-  some c: SystemConfiguration | c.state[SignInTransactionLifetime] = SettingInvalid and SignInTransactionLifetime in named[c]
+  some c: SystemConfiguration | c.state[SignInTransactionLifetime] = SettingInvalid and SignInTransactionLifetime in atFaultIn[c]
 } for 2
 ```
 
@@ -104,7 +104,7 @@ otherwise valid.
 | 0 seconds                    | No     | A sign-in transaction would never be live   |
 | −1 minute                    | No     | A duration must be positive                 |
 | `soon`                       | No     | Not a duration                              |
-| empty                        | No     | Present but empty is invalid                |
+| empty                        | Yes    | Empty is unset, so it is 10 minutes         |
 | `600 seconds`                | Yes    | A duration in seconds, the default's length |
 | `601 seconds`                | No     | Never longer than the default               |
 | ` 2 minutes`                 | No     | Surrounding whitespace is invalid           |

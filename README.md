@@ -173,6 +173,13 @@ files, keep `TENANT_RESOLUTION=static`, and set `TENANT_STATIC_ALIAS` to the
 alias of one of those files. Restart the frontend after editing `.env.local`
 or a tenant file.
 
+A host name or directory you put in a setting can appear in logs and telemetry
+as you wrote it, and nothing looks for private values in it. Never put personal
+information, a credential or an IP address inside such a name.
+[PREETS-SECURITY-003](docs/requirements/security/PREETS-SECURITY-003.md) lists
+what to keep out. An address setting may be an IP address, such as
+`redis://127.0.0.1:6379`, because the application keeps those out of its output.
+
 `GET /_test/tenant-config` returns the selected tenant JSON. Host mode requires
 `BASE_HOSTNAME` and reads `{alias}.${BASE_HOSTNAME}`. See
 `packages/frontend/.env.example`.

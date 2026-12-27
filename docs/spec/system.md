@@ -10,7 +10,10 @@ hand-over between features is checked in neither: [outcomes.md](tenant_resolutio
 [admission.md](session_admission/admission.md) checks only requests that resolution resolved, taking their resolved
 tenant as given and guarding on `resolved` in a fact, not in a check. This file opens every feature's decision tables,
 so the facts of each hold at once, and checks the two claims about that hand-over, from the
-[claim map](README.md#system-claims).
+[claim map](README.md#system-claims). It also holds the claims about what every part of the system does, as rules:
+[what telemetry and logs carry](#what-telemetry-and-logs-carry) and
+[how service credentials are sent](#how-service-credentials-are-sent) and
+[how the session store is reached](#how-the-session-store-is-reached).
 
 ## What the model holds
 
@@ -36,7 +39,7 @@ open sign_in/callback as callback
 
 ## Claims
 
-SPEC-SYS-001: an admitted request was resolved, and its session belongs to the tenant resolution selected. Admission
+SPEC-SYS-001: admission
 compares the session's tenant with the request's resolved tenant, and only on a request it takes as resolved; the shared
 request model says a resolved request's tenant is its selected alias. The claim holds only while admission's guard and
 that hand-over agree, and no feature file checks either: admission's checks range over resolved requests only, and the
@@ -54,7 +57,7 @@ assert admittedWasResolvedToItsSessionTenant {
 check admittedWasResolvedToItsSessionTenant for 2
 ```
 
-SPEC-SYS-002: no request is admitted while the configuration directory is unusable. Resolution refuses every request it
+SPEC-SYS-002: resolution refuses every request it
 selects an alias for in an unusable directory, and admission admits only a resolved request, so the claim needs both
 tables. No row of either states it.
 
@@ -103,3 +106,116 @@ run unusableDirectoryNotAdmitted {
   some r: Request | ConfigurationFailure in r.outcome and Admitted not in r.admissionOutcome
 } for 2
 ```
+
+## What telemetry and logs carry
+
+### Properties
+
+SPEC-SYS-003 follows from these properties:
+
+- The rule covers all telemetry and application log output, the process output and the browser's console included, in
+  every environment. It covers what a request, a sign-in, a start or background work writes or exports, whether it
+  succeeds or fails.
+- It holds whatever produced the output. What a framework or library records is held to it as much as what the system
+  writes itself, so a value is taken out, or never recorded, wherever it comes from.
+- What is excluded, and what is allowed, is what PREETS-SECURITY-003 says. A name, identifier or file path the system is
+  given from outside is written as it is, and nothing looks for an excluded value in it: whoever chose it keeps those out.
+  One the system makes itself never holds an excluded value. No setting and no log level changes it.
+
+### Named examples
+
+| What happens                                                                | What it may carry                                                                             | What it never carries                                                   |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| A request whose query string holds a person's name succeeds                 | That it succeeded, and the server's host name                                                 | The query string, the name in it, the client's IP address and port      |
+| A request in a session fails                                                | The application's own random identifier for its user, or for the person the request was about | The session identifier, the user's name and email address               |
+| A tenant file is malformed, in a directory an operator named after a person | The file's path, as the operator set it                                                       | The contents of the file, or a person's name in a path the system makes |
+| A framework traces a request that carries a cookie                          | That the request was served                                                                   | The cookie's value                                                      |
+| A sign-in fails, and the identity provider's error repeats a token          | That the sign-in failed, and for which tenant                                                 | The token, the authorization code, the person's subject                 |
+| A running container's session store refuses its password                    | The session store's name, and the error's stack trace with its file paths                     | The password, and any encoding or digest of it                          |
+| A script fails in the browser                                               | The error and its stack trace                                                                 | An access token, the browser's user agent                               |
+| A library adds details of its process to every signal it exports            | A container or task identifier                                                                | The process ID, the process owner, the command line                     |
+
+### Limits
+
+- **Rules, not models.** SPEC-SYS-003 is about the text of what is written or exported, and no model holds text, so it is
+  reviewed against its properties and examples and not tool-checked, for tests of the code to derive from.
+- **Not covered:** the audit, access and activity records that PREETS-SECURITY-003 makes an exception for, beyond that
+  exception; and other protected health information and free text in the same output (PREETS-HIPAA-003).
+
+## How service credentials are sent
+
+### Properties
+
+SPEC-SYS-004 follows from the first three properties, and SPEC-SYS-005 from the last:
+
+- The rule covers every service credential, whichever part of the system sends it: the session store password, the
+  collector headers, an identity provider client secret, and a value issued for one person's sign-in, such as an
+  authorization code or an access token.
+- A service that cannot be verified gets no service credential, unless the connection to it is a same-machine
+  connection. When a protected connection fails, the credential is not sent over another one.
+- Where the service runs and the path the traffic takes decide which connections are allowed. No setting that says an
+  environment is local changes that, and a private network alone is not enough.
+- A learned address is trusted only as far as the way it came. The connection to the address must still be one
+  SPEC-SYS-004 allows.
+
+### Named examples
+
+SPEC-SYS-004: each example is one connection that a service credential would be sent over.
+
+| Connection                                                                                    | Sent? | Why                                                    |
+| --------------------------------------------------------------------------------------------- | ----- | ------------------------------------------------------ |
+| To a session store on another machine, encrypted, with the store verified first               | Yes   | It is protected in transit                             |
+| To a collector beside the container on one machine, not encrypted                             | Yes   | It is a same-machine connection                        |
+| To a session store on another machine in a private network, not encrypted                     | No    | A private network alone does not protect it            |
+| To a session store on another virtual machine of the same physical host, not encrypted        | No    | Each deployed virtual machine is a machine of its own  |
+| To a session store on another machine, encrypted, with a certificate for another name         | No    | The store is not verified                              |
+| To a session store whose protected connection fails, while it also accepts an unprotected one | No    | The credential never falls back                        |
+| To an identity provider on another machine, not encrypted, with a person's authorization code | No    | A value issued for one sign-in is a service credential |
+
+SPEC-SYS-005: in each example an identity provider's published description of itself gives the address of its token
+service, and the connection to that address is protected in transit.
+
+| How the description came                                         | Client secret sent there? | Why                                       |
+| ---------------------------------------------------------------- | ------------------------- | ----------------------------------------- |
+| From the verified provider, over a connection nobody could alter | Yes                       | The address is the provider's own         |
+| Over an unencrypted connection from another machine              | No                        | Someone on the path could have altered it |
+| From a service that was not verified                             | No                        | An impostor could have given the address  |
+| Over a same-machine connection                                   | Yes                       | Nobody else was on the path               |
+
+### Limits
+
+- **Rules, not models.** SPEC-SYS-004 and SPEC-SYS-005 are reviewed against their properties and examples and not
+  tool-checked, for tests of the code to derive from.
+- **Not covered:** what the system does instead when it does not send a credential. A start with one its address cannot
+  carry is refused (SPEC-CONFIG-021 and SPEC-CONFIG-022).
+
+## How the session store is reached
+
+### Properties
+
+SPEC-SYS-006 follows from these properties:
+
+- The rule holds with a password and without one, because what the store holds needs protecting either way: who is signed
+  in, and the one-time values of a sign-in in progress.
+- It covers every connection to the store, those of a start's check and of every request alike. When a protected connection
+  fails, no other one is used.
+- Where the store runs decides whether a plain connection is allowed, never a setting that says the environment is local.
+
+### Named examples
+
+Each example is a session store that asks for no password.
+
+| Session store                                                                            | Reached? | Why                                         |
+| ---------------------------------------------------------------------------------------- | -------- | ------------------------------------------- |
+| On the developer's own computer, not encrypted                                           | Yes      | It is a same-machine connection             |
+| Beside the container in one pod or task, not encrypted                                   | Yes      | It is a same-machine connection             |
+| On another machine, encrypted, with the store verified first                             | Yes      | Nobody on the path can read or alter it     |
+| Run by another organization, encrypted and verified up to its entry point, not behind it | Yes      | The protected path ends at the entry point  |
+| On another machine, reached through a proxy that passes the traffic on unencrypted       | No       | The protected path runs to the store        |
+| On another machine in a private network, not encrypted                                   | No       | Someone on the network can read or alter it |
+| On another machine, encrypted, with a certificate for another name                       | No       | The store is not verified                   |
+
+### Limits
+
+- **Rules, not models.** SPEC-SYS-006 is reviewed against its properties and examples and not tool-checked, for tests of
+  the code to derive from. The startup phase refuses an address that could not keep it (SPEC-CONFIG-021).

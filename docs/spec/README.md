@@ -25,6 +25,8 @@ subject and result, with its claim map. Feature folders are cross-cutting and st
     which names no setting: when the system configuration a deployment starts with is valid, what valid system
     configuration gives the stages that use settings, and what invalid system configuration names, without any value. Each
     setting owner contributes its own settings by opening it.
+  - [`startup/tenant_files.md`](startup/tenant_files.md): the rules of the tenant file check: which files a start reads,
+    when one passes, the time limit and what a failed check reports.
   - [`startup/session_store.md`](startup/session_store.md): the session store's settings, which several features use,
     as a contribution to the system configuration, and its startup health check.
   - [`startup/telemetry.md`](startup/telemetry.md): telemetry's settings, the telemetry switch, collector endpoint and
@@ -48,7 +50,8 @@ subject and result, with its claim map. Feature folders are cross-cutting and st
   well-formed, a check that every startup result fits one, Receive request, the claims that span both pipelines, and the stage
   table that says which stage uses which setting.
 - [`system.md`](system.md): the claims that span tenant resolution, session admission and the callback, checked with
-  every feature's decision tables open together.
+  every feature's decision tables open together, and the rules for what
+  telemetry and logs never carry and how a service credential is sent, whichever part of the system does it.
 - [`tenant_resolution/`](tenant_resolution/README.md): how a request gets its one tenant, and its two failure outcomes,
   and tenant resolution's settings.
 - [`session_admission/`](session_admission/README.md): which requests a session lets in, and what a refused request
@@ -67,11 +70,10 @@ Claims about the [startup pipeline](startup/pipeline.md) and the [request pipeli
 feature owns. They span both phases, so the [phase boundary](system/start.md) holds them. Feature claims checked in the request
 pipeline stay in their feature's claim map.
 
-| ID            | Claim                                                                                        | Shape | Serves                                 | Held by                                                                                                                |
-| ------------- | -------------------------------------------------------------------------------------------- | ----- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| SPEC-PIPE-001 | No request is ever served by a deployment that did not start with valid system configuration | Order | PREETS-OPS-006 AC2, AC4                | [startup/pipeline.md](startup/pipeline.md); [startup/result.md](startup/result.md); [system/start.md](system/start.md) |
-| SPEC-PIPE-002 | Starting a deployment never needs anything tenant resolution gives                           | Order | PREETS-OPS-006                         | [system/start.md](system/start.md)                                                                                     |
-| SPEC-PIPE-005 | No request is ever served by a container whose start did not complete                        | Order | PREETS-OPS-006 AC4; PREETS-OPS-011 AC1 | [startup/pipeline.md](startup/pipeline.md); [system/start.md](system/start.md)                                         |
+| ID            | Claim                                                                                        | Shape | Serves                  | Held by                                                                                                                |
+| ------------- | -------------------------------------------------------------------------------------------- | ----- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| SPEC-PIPE-001 | No request is ever served by a deployment that did not start with valid system configuration | Order | PREETS-OPS-006 AC2, AC5 | [startup/pipeline.md](startup/pipeline.md); [startup/result.md](startup/result.md); [system/start.md](system/start.md) |
+| SPEC-PIPE-005 | No request is ever served by a container whose start did not complete                        | Order | PREETS-OPS-006 AC4      | [startup/pipeline.md](startup/pipeline.md); [system/start.md](system/start.md)                                         |
 
 ## Process start claims
 
@@ -80,24 +82,29 @@ Claims about the settings a deployment starts with taken as a whole, held by the
 state each setting's own part. The claims about the system configuration's mechanism and about logging's, telemetry's and
 the session store's settings are in the [startup claim map](startup/README.md#claim-map).
 
-| ID              | Claim                                                                                                                                                | Shape       | Serves                                            | Held by                                                                                                                                                                       |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| SPEC-CONFIG-001 | No stage ever behaves differently for two system configurations that differ only in settings no stage uses                                           | Computation | PREETS-TENANT-003 AC3, AC5; PREETS-TENANT-005 AC3 | system/start.md, never given; [startup/telemetry.md](startup/telemetry.md); [tenant_resolution/settings.md](tenant_resolution/settings.md#behaves-the-same), behaves the same |
-| SPEC-CONFIG-003 | No setting that no stage uses ever makes system configuration invalid                                                                                | Computation | design, visible                                   | system/start.md; [tenant_resolution/settings.md](tenant_resolution/settings.md)                                                                                               |
-| SPEC-CONFIG-004 | System configuration is never valid while a setting that some stage requires is missing, or a setting that some stage uses is invalid                | Computation | design, visible                                   | startup/system_configuration.md, properties; system/start.md                                                                                                                  |
-| SPEC-CONFIG-011 | Every system configuration that is valid in static mode has a valid static alias, and every one that is valid in host mode has a valid base hostname | Computation | design, visible                                   | system/start.md; [tenant_resolution/settings.md](tenant_resolution/settings.md)                                                                                               |
-| SPEC-CONFIG-013 | No setting is ever required or used because of the value of a setting that has another setting owner                                                 | Computation | design, visible                                   | system/start.md                                                                                                                                                               |
+| ID              | Claim                                                                                                                                                | Shape       | Serves          | Held by                                                                         |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | --------------- | ------------------------------------------------------------------------------- |
+| SPEC-CONFIG-003 | No setting that no stage uses ever makes system configuration invalid                                                                                | Computation | design, visible | system/start.md; [tenant_resolution/settings.md](tenant_resolution/settings.md) |
+| SPEC-CONFIG-004 | System configuration is never valid while a setting that some stage requires is missing, or a setting that some stage uses is invalid                | Computation | design, visible | startup/system_configuration.md, properties; system/start.md                    |
+| SPEC-CONFIG-011 | Every system configuration that is valid in static mode has a valid static alias, and every one that is valid in host mode has a valid base hostname | Computation | design, visible | system/start.md; [tenant_resolution/settings.md](tenant_resolution/settings.md) |
+| SPEC-CONFIG-013 | No setting is ever required or used because of the value of a setting that has another setting owner                                                 | Computation | design, visible | system/start.md                                                                 |
+| SPEC-CONFIG-020 | No stage is ever given a setting that no stage uses                                                                                                  | Computation | design          | system/start.md; [startup/telemetry.md](startup/telemetry.md)                   |
 
 ## System claims
 
 Claims that span features: each names the outcomes of more than one feature, which the `formal-specs` layout rule
-keeps out of every feature folder, or holds only under more than one feature's tables. [system.md](system.md) opens
+keeps out of every feature folder, holds only under more than one feature's tables, or is about what every part of the
+system writes, exports or sends. [system.md](system.md) opens
 every feature's decision tables and checks them together.
 
-| ID           | Claim                                                                                       | Shape       | Serves                                        | Held by   |
-| ------------ | ------------------------------------------------------------------------------------------- | ----------- | --------------------------------------------- | --------- |
-| SPEC-SYS-001 | An admitted request was resolved, and its session belongs to the tenant resolution selected | Computation | PREETS-SESSION-005 AC3                        | system.md |
-| SPEC-SYS-002 | No request is admitted while the configuration directory is unusable                        | Computation | PREETS-TENANT-004 AC2; PREETS-SESSION-005 AC3 | system.md |
+| ID           | Claim                                                                                                                                                                                                                                        | Shape       | Serves                                        | Held by                                                 |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------------------------- | ------------------------------------------------------- |
+| SPEC-SYS-001 | An admitted request was resolved, and its session belongs to the tenant resolution selected                                                                                                                                                  | Computation | PREETS-SESSION-005 AC3                        | system.md                                               |
+| SPEC-SYS-002 | No request is admitted while the configuration directory is unusable                                                                                                                                                                         | Computation | PREETS-TENANT-004 AC2; PREETS-SESSION-005 AC3 | system.md                                               |
+| SPEC-SYS-003 | No telemetry or application log output, from the server or the browser, ever carries a value that PREETS-SECURITY-003 excludes from it                                                                                                       | Computation | PREETS-SECURITY-003 AC1, AC2, AC3, AC4        | [system.md](system.md#what-telemetry-and-logs-carry)    |
+| SPEC-SYS-004 | No container ever sends a service credential over a connection that is neither protected in transit nor a same-machine connection                                                                                                            | Computation | PREETS-SECURITY-004 AC1, AC2, AC3, AC4, AC5   | [system.md](system.md#how-service-credentials-are-sent) |
+| SPEC-SYS-005 | No container ever sends a service credential to a learned address that came over a connection that was neither a same-machine connection nor one to a verified service on which nobody could have altered the address                        | Computation | PREETS-SECURITY-004 AC2, AC5                  | [system.md](system.md#how-service-credentials-are-sent) |
+| SPEC-SYS-006 | Every connection a container uses to its session store is a same-machine connection, or one on whose protected path nobody can read or alter what it carries and on which the store was verified before any session or sign-in data was sent | Computation | PREETS-SECURITY-005 AC1, AC2, AC3             | [system.md](system.md#how-the-session-store-is-reached) |
 
 ### Claims with no ID
 
