@@ -69,8 +69,8 @@ fact tenantResolutionValues {
 
 fun resolutionMode[c: SystemConfiguration]: lone ResolutionMode { c.given[Mode] }
 
--- kept by Select tenant and Take tenant configuration needing these settings to apply their rules, and Start
--- deployment needing the directory to report on it
+-- SPEC-CONFIG-004: kept by Select tenant, Take tenant configuration and Check tenant files needing these settings to
+-- apply their rules
 fact tenantResolutionRequiresAndUses {
   all c: SystemConfiguration {
     Mode + ConfigurationDirectory in c.required

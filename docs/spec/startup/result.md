@@ -43,7 +43,8 @@ sig Start {
   files: set CheckedTenantFile
 }
 -- a tenant file a start checks: each one in the configuration directory and, in static mode, the static alias's, there or
--- not. Those that fail are unreadable, malformed for this release or, the static alias's, missing
+-- not. Those that fail are the ones the check found, before it ended, to be unreadable, malformed for this release or, the
+-- static alias's, missing. A check that ran out of time makes another part fail, so no such start completes
 sig CheckedTenantFile {}
 sig FailingTenantFile in CheckedTenantFile {}
 -- the starts whose configuration directory is not usable
@@ -53,8 +54,8 @@ sig TelemetryPartFails in Start {}
 -- the starts in which another part fails once every service has accepted, such as the tenant file check running out of
 -- time, or beginning to serve
 sig OtherPartFails in Start {}
--- a service checked after telemetry beside the session store, which a later setting owner may add. None is contributed
--- today; it lets a check meet a start on which two services fail
+-- SPEC-START-006: a second service checked after telemetry, only for that claim's check to meet a start on which two
+-- services fail. No setting owner contributes it
 sig LaterService extends ExternalService {} { address = SessionStoreAddress }
 
 
@@ -204,17 +205,19 @@ check aStartAServiceMadeFailNamesAService {
 ```
 
 SPEC-START-006: once telemetry is ready, an operator sees every service that failed in one start, not one for each
-failed start. A start that stopped at the first service that failed breaks this rule. The check runs with a third service, so it meets
+failed start. A start that stopped at the first service that failed breaks this rule, and so does one that reports a tenant file
+instead of the service, which the second line holds. The check runs with a third service, so it meets
 a start on which two fail. The collector, which is checked before telemetry
 is ready, is held by the second line of the check of SPEC-START-034. Operators would notice that every
 failure is reported at once. It is kept free to change, not promised, because a later check may only make sense once
 another has passed.
 
 ```alloy
--- SPEC-START-006
+-- SPEC-START-006, SPEC-START-035
 check aFailedStartNamesEveryServiceThatFailed {
   all s: Start | telemetryReady[s] implies
     { v: configuredServices[s.configuration] | s.reply[v] != Accepted } in failedChecks[s]
+  all s: Start | some failedChecks[s] implies outcome[s] = ServiceDidNotAnswer
 } for 1 but 5 Setting, 2 Owner, 3 ExternalService
 -- SPEC-START-006
 run aStartFailsOnTwoServices {
@@ -341,11 +344,12 @@ SPEC-CONFIG-019 from the first two:
 SPEC-START-030, SPEC-START-032 and SPEC-START-033: each example has valid system configuration, services that accept and valid tenant files.
 The [tenant file check](tenant_files.md#named-examples) has its own examples.
 
-| What happens                        | Start | Process output                                         |
-| ----------------------------------- | ----- | ------------------------------------------------------ |
-| Metrics cannot start                | Fails | Says that telemetry failed to start, and names metrics |
-| Tracing and log export cannot start | Fails | Says that telemetry failed to start, and names both    |
-| The container cannot begin to serve | Fails | Names beginning to serve as the part that failed       |
+| What happens                                                      | Start | Process output                                          |
+| ----------------------------------------------------------------- | ----- | ------------------------------------------------------- |
+| Metrics cannot start                                              | Fails | Says that telemetry failed to start, and names metrics  |
+| Tracing and log export cannot start                               | Fails | Says that telemetry failed to start, and names both     |
+| The container cannot begin to serve                               | Fails | Names beginning to serve as the part that failed        |
+| An unexpected error stops the start before any service is checked | Fails | Names the part of the start that failed, and no service |
 
 ## Witnesses
 
@@ -432,10 +436,9 @@ run aStartFailsOnAnotherPart {
   for tests of the code to derive from.
 - **Not modeled:** what reaches telemetry. Which failures telemetry can carry follows from the order of stages, which the
   [startup pipeline](pipeline.md) checks (SPEC-START-008); the paragraph under the table states it.
-- **Rules, not models.** What the process output says of each outcome (SPEC-START-027, SPEC-START-030,
+- **Rules, not models.** What the process output says of each outcome (SPEC-CONFIG-015, SPEC-START-027, SPEC-START-030,
   SPEC-START-032, SPEC-START-033) are properties and named examples, reviewed and not tool-checked, for tests of the code
   to derive from. The model holds when each outcome happens and which settings, services and tenant files it names, not where it is
   written or which other part failed.
 - **Two services checked after telemetry at most.** Only the session store is contributed. The check of SPEC-START-006 adds
-  a second one, so it meets starts on which two services fail. That second service is no part of the system today, and no
-  setting owner contributes it.
+  a second one, so it meets starts on which two services fail. That second service exists only for the check, and no setting owner contributes it.

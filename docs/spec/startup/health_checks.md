@@ -63,11 +63,8 @@ SPEC-START-016, SPEC-START-019, SPEC-START-034, SPEC-START-035 and SPEC-SYS-003 
   to change, not promised, because the value is a starting choice and not a measured one.
 - **What a failed check reports.** The process output names the service by its glossary term, says that its startup
   health check failed, and gives the detail of the failure, such as its stack trace. An error can repeat what the service
-  sent, what the request held or where the service is, so the detail is written only with every credential, IP address
-  and port taken out (PREETS-OPS-010 AC4, PREETS-SECURITY-003 AC2). That holds for what a library logs or traces
-  during the check too, in the process output and through telemetry, and for everything else written about a failed
-  start (SPEC-SYS-003). The detail is application log output, so it holds none of the other values PREETS-SECURITY-003
-  keeps out either, such as a process ID or a command line.
+  sent, what the request held or where the service is, so what SPEC-SYS-003 keeps out is taken out of the detail before it
+  is written.
 - **A hostname may be shown.** The detail may hold the service's hostname, which PREETS-SECURITY-003 allows, so an
   operator can see that it was mistyped.
 - **A start is judged once.** The checks say whether a service answered when the container started, never that it still

@@ -69,7 +69,7 @@ holds SPEC-CONFIG-002 and 012, and [sign-in](../sign_in/README.md#claim-map) hol
 | SPEC-CONFIG-016 | What a start names for invalid system configuration never carries any setting's value, or any part of one                                       | Computation | design, visible    | [system_configuration.md](system_configuration.md); [system/start.md](../system/start.md)                                                                                            |
 | SPEC-CONFIG-019 | The process output of a start that stops on invalid system configuration always names at least one setting that makes it invalid                | Computation | PREETS-OPS-010 AC3 | [result.md](result.md); [system/start.md](../system/start.md)                                                                                                                        |
 | SPEC-CONFIG-021 | A session store address that neither uses TLS nor names a loopback host is never valid                                                          | Computation | design, visible    | [session_store.md](session_store.md)                                                                                                                                                 |
-| SPEC-CONFIG-022 | Valid system configuration never gives collector headers with an address that neither uses TLS nor names a loopback host                        | Computation | design, visible    | [system_configuration.md](system_configuration.md#how-settings-are-written); [telemetry.md](telemetry.md)                                                                            |
+| SPEC-CONFIG-022 | Valid system configuration never gives collector headers with an address that neither uses TLS nor names a loopback host                        | Computation | design, visible    | [telemetry.md](telemetry.md)                                                                                                                                                         |
 | SPEC-CONFIG-023 | A setting whose value is empty is always treated as unset                                                                                       | Computation | design, visible    | [system_configuration.md](system_configuration.md#every-setting-a-stage-uses)                                                                                                        |
 | SPEC-CONFIG-024 | A setting that gives an external service's address is never valid when the address carries a user name or password                              | Computation | design, visible    | [system_configuration.md](system_configuration.md#how-settings-are-written); [session_store.md](session_store.md); [telemetry.md](telemetry.md)                                      |
 
@@ -127,7 +127,8 @@ another part of the start failed, SPEC-START-030 says in full.
   learns it. Not promised, because what an error holds differs from one service, library and release to another.
 - **Every part of telemetry that failed, at once:** an operator sees them all in one start. Not promised, because
   PREETS-OPS-010 asks for one, and a later part may only make sense once another has started.
-- **Every tenant file that failed, at once:** an operator can fix them all before the next deployment instead of finding
+- **Every tenant file that failed, at once, and how:** each of unreadable, malformed and missing has a different fix, and an
+  operator can fix them all before the next deployment instead of finding
   them one start at a time. Not promised, because PREETS-OPS-010 asks for one, and a later version may stop at the first.
 
 What telemetry shows of a failed start follows from SPEC-LOGGING-006: the log records that name what failed are sent through it once log

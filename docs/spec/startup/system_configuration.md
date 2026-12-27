@@ -160,8 +160,7 @@ SPEC-CONFIG-004, and the parts of SPEC-CONFIG-003, 015 and 020 that read which s
   to, so a rule beyond the parser would only refuse an address that reaches the intended service.
 - A host is a loopback host, as the [glossary](../../../GLOSSARY.md) defines it. An IPv6 host is in brackets, however its
   address is written, such as `[::1]` or `[0:0:0:0:0:0:0:1]`. The application cannot tell where any other host runs.
-- A setting that gives an external service's address is invalid when the address carries a user name or password
-  (SPEC-CONFIG-024). A credential sits only in a credential setting, where the application knows to keep it out of what it
+- An external service's address carries no credential (SPEC-CONFIG-024). A credential sits only in a credential setting, where the application knows to keep it out of what it
   shows. Operators would notice this choice, since they write the address. It is not promised, because PREETS-OPS-010 AC4
   already promises what operators rely on, no credential in what a failed start reports. Keeping credentials out of an
   address does not make it fit to show: it may hold an IP address or a port, which PREETS-SECURITY-003 AC2 keeps out of
@@ -170,17 +169,14 @@ SPEC-CONFIG-004, and the parts of SPEC-CONFIG-003, 015 and 020 that read which s
   transit or a same-machine connection (SPEC-SYS-004). It is never sent over another when that one fails, nor to an
   address the service names in its reply. Protection in transit needs the service verified as the one its address
   names before the credential is sent. A connection that uses TLS is verified as the host its address names, and no
-  setting turns that verification off. So set collector headers with an address that does not use TLS are invalid,
-  unless the address's host is a loopback host. The headers are the invalid setting, and they depend on the address,
-  so they are judged once the address gives a value, and the address never becomes invalid because of them
-  (SPEC-CONFIG-022). The session store address itself has to use TLS or name a loopback host, with a password or
-  without one, because what the store holds needs the same protection (SPEC-CONFIG-021, SPEC-SYS-006).
-- These rules are stricter than PREETS-SECURITY-004 and PREETS-SECURITY-005 in four ways. Each requirement accepts
+  setting turns that verification off. So system configuration never pairs a set credential with an address that neither
+  uses TLS nor names a loopback host. Each contribution says which of the two settings is then the invalid one.
+- That rule is stricter than PREETS-SECURITY-004 in four ways. The requirement accepts
   refusing the connection instead of the start; system configuration is fixed for the deployment's lifetime, so a
-  credential the address cannot carry could never be sent, and refusing the start names it in the process output. Each
+  credential the address cannot carry could never be sent, and refusing the start names it in the process output. It
   also allows protection by the hosting platform, and a same-machine connection to a host that is not loopback, such
   as another container on the same host; the application cannot detect either, so such a deployment uses an address
-  with TLS. And PREETS-SECURITY-004 allows sending the credential to a learned address that came safely
+  with TLS. And it allows sending the credential to a learned address that came safely
   (SPEC-SYS-005); never sending it to an address the service names in its reply keeps it at the address the operator
   set, with no reply to judge. Operators would notice the stricter rule when a start fails, or when a session store
   that sends its clients to other addresses cannot be used. It is kept free to change, not promised, because a later

@@ -39,7 +39,7 @@ open sign_in/callback as callback
 
 ## Claims
 
-SPEC-SYS-001: an admitted request was resolved, and its session belongs to the tenant resolution selected. Admission
+SPEC-SYS-001: admission
 compares the session's tenant with the request's resolved tenant, and only on a request it takes as resolved; the shared
 request model says a resolved request's tenant is its selected alias. The claim holds only while admission's guard and
 that hand-over agree, and no feature file checks either: admission's checks range over resolved requests only, and the
@@ -57,7 +57,7 @@ assert admittedWasResolvedToItsSessionTenant {
 check admittedWasResolvedToItsSessionTenant for 2
 ```
 
-SPEC-SYS-002: no request is admitted while the configuration directory is unusable. Resolution refuses every request it
+SPEC-SYS-002: resolution refuses every request it
 selects an alias for in an unusable directory, and admission admits only a resolved request, so the claim needs both
 tables. No row of either states it.
 

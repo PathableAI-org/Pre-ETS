@@ -251,7 +251,7 @@ SPEC-START-010: each example has valid telemetry settings with telemetry on, and
   value is a starting choice and not a measured one.
 - Operators would notice whether a failed start has a trace. It is kept free to change, not promised, because they rely
   on the process output, which works without telemetry (PREETS-OPS-010).
-- What that telemetry carries is held to SPEC-SYS-003, as every signal is, and never carries a setting's value
+- What that telemetry carries is held to SPEC-SYS-003, as every signal is. A start that stops on invalid system configuration never shows a setting's value there either
   (SPEC-CONFIG-016).
 
 ## Telemetry that is not delivered
@@ -266,8 +266,7 @@ SPEC-TELEMETRY-010 follows from the first property, and SPEC-TELEMETRY-017 from 
   none is refused or answered differently because it was not.
 - The container holds a limited amount of telemetry that waits to be delivered and drops what does not fit, so a long loss
   never uses up its memory. How much it holds is not set here.
-- What it says carries no credential, IP address or port, so the collector headers and the collector's network address are
-  taken out of any detail it gives (SPEC-SYS-003).
+- Any detail it gives is held to SPEC-SYS-003, as all process output is.
 
 | What happens while the container runs               | Process output                          | Requests                                 |
 | --------------------------------------------------- | --------------------------------------- | ---------------------------------------- |
@@ -303,7 +302,8 @@ SPEC-TELEMETRY-016 from the seventh, and SPEC-CONFIG-022 from the fifth. SPEC-CO
   refused. That is kept free to change, not promised, because a later version may send telemetry another way.
 - The collector headers are a [credential setting sent to a service](system_configuration.md#how-settings-are-written)
   at the collector endpoint, so set headers with an `http://` endpoint are invalid unless the endpoint's host is a
-  loopback host (SPEC-CONFIG-022). An IPv6 host is written in brackets, as in any URL.
+  loopback host (SPEC-CONFIG-022). The headers are judged once the endpoint gives a value, and the endpoint never becomes
+  invalid because of them. An IPv6 host is written in brackets, as in any URL.
 - The collector endpoint is the [address of an external service](system_configuration.md#how-settings-are-written), so one
   with a user name or password is invalid (SPEC-CONFIG-024). The collector headers are telemetry's credential setting.
 - The collector headers are optional, so a collector that asks for no headers needs none. Set collector headers are a
@@ -415,7 +415,9 @@ SPEC-TELEMETRY-006: each example has an otherwise valid system configuration.
 - **Rules, not models.** The value rules and named examples here, SPEC-TELEMETRY-012, SPEC-TELEMETRY-015, SPEC-TELEMETRY-016, SPEC-TELEMETRY-018,
   SPEC-TELEMETRY-010, SPEC-TELEMETRY-017, SPEC-TELEMETRY-011, SPEC-START-010, SPEC-START-017, SPEC-START-032 and SPEC-START-033, and the rules for the
   collector's health check are reviewed and not tool-checked, for tests of the code to derive from. The model tells no two endpoints or headers
-  apart, so SPEC-TELEMETRY-006 is checked for whether a value is given, not for which one.
+  apart, so SPEC-TELEMETRY-006 is checked for whether a value is given, not for which one. Nor does it tie the value the
+  telemetry switch gives to the one that was set, so SPEC-TELEMETRY-005 and SPEC-TELEMETRY-008 are checked for a switch that
+  gives off, and the named examples hold how each written value is read.
 - **Alloy checks are exhaustive within scope 1,** one system configuration, as
   [Scope](#scope) says.
 - **Reviewed, not checked:** that Start telemetry is the stage telemetry's settings reach (SPEC-TELEMETRY-006), which
