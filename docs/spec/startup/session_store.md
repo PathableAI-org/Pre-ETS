@@ -119,7 +119,7 @@ store's own:
   not answered (PREETS-OPS-006). The check knows only what the store replies, so a store that accepts a password it
   does not ask for has answered.
 
-SPEC-START-022 and SPEC-START-023: each example is a failed check with the settings shown, whose error repeats the
+SPEC-SYS-003 and SPEC-START-023: each example is a failed check with the settings shown, whose error repeats the
 address and the password. What the start reports carries none of the values shown, in the process output or through
 telemetry.
 

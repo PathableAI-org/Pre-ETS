@@ -269,7 +269,7 @@ SPEC-CONFIG-015 and SPEC-CONFIG-016 follow from these properties:
   store address with a password in it, so leaving every value out is what keeps a credential out of that output, as
   PREETS-OPS-010 AC4 asks, without recognizing one inside a malformed value. It also keeps out a network address, which
   a value such as a session store address may hold and PREETS-SECURITY-003 AC2 keeps out of application log output,
-  whatever reports the failed start (SPEC-START-022). An operator would notice this choice: the
+  whatever reports the failed start (SPEC-SYS-003). An operator would notice this choice: the
   output says which settings to fix, not what they hold, and the operator reads the values in the deployment's own
   configuration. It is kept free to change, not promised beyond what PREETS-OPS-010 and PREETS-SECURITY-003 ask,
   because a later version may show a value that can hold neither a credential nor a network address.

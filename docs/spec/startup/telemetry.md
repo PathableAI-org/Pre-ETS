@@ -200,7 +200,7 @@ own:
   collector stored the span.
 - With telemetry off, no collector is configured, so none is checked (SPEC-START-020).
 
-SPEC-START-022 and SPEC-START-023: each example is a failed start with telemetry on and the collector headers set, whose
+SPEC-SYS-003 and SPEC-START-023: each example is a failed start with telemetry on and the collector headers set, whose
 error repeats the endpoint and the headers. What the start reports carries none of the values shown, in the process output
 or through telemetry.
 
@@ -263,7 +263,7 @@ SPEC-TELEMETRY-010 follows from these properties:
   operator who finds nothing in telemetry (PREETS-OPS-010 AC1). The container goes on serving. It says so only then, so an operator who reads
   it knows that telemetry is lost.
 - What it says carries no credential, IP address or port, so the collector headers and the collector's network address are
-  taken out of any detail it gives (SPEC-START-022).
+  taken out of any detail it gives (SPEC-SYS-003).
 
 | What happens while the container runs         | Process output                          |
 | --------------------------------------------- | --------------------------------------- |

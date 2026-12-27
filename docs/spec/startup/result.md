@@ -261,7 +261,7 @@ and SPEC-CONFIG-019 from the first two:
 - It writes no outcome but its own, and names nothing that did not fail, so an operator who reads that telemetry failed to
   start is never looking at a start that another cause made fail.
 - A start that another part made fail names that part, such as beginning to serve, and gives the detail of the failure
-  with the values SPEC-START-022 keeps out taken out.
+  with the values SPEC-SYS-003 keeps out taken out.
 - A start that completes with a configuration directory that is not usable says so. It still completes, because
   PREETS-OPS-006 never has a tenant file stop a start, and the directory may become usable while the container runs. Every
   request that needs a tenant fails until then, so whoever ships the change learns of it before a user does. Operators

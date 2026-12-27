@@ -44,7 +44,7 @@ fun configuredServices[c: SystemConfiguration]: set ExternalService {
 
 ### Properties
 
-SPEC-START-014, SPEC-START-016, SPEC-START-019, SPEC-START-021, SPEC-START-022 and SPEC-START-023 use these properties:
+SPEC-START-014, SPEC-START-016, SPEC-START-019, SPEC-START-021, SPEC-SYS-003 and SPEC-START-023 use these properties:
 
 - **What is checked.** A start checks every external service its system configuration configures, and no other. Tenant
   files are never checked, so neither is an identity provider, which only a tenant file names; a problem with one tenant
@@ -66,7 +66,7 @@ SPEC-START-014, SPEC-START-016, SPEC-START-019, SPEC-START-021, SPEC-START-022 a
   sent, what the request held or where the service is, so the detail is written only with every credential, IP address
   and port taken out (PREETS-OPS-010 AC4, PREETS-SECURITY-003 AC2). That holds for what a library logs or traces
   during the check too, in the process output and through telemetry, and for everything else written about a failed
-  start (SPEC-START-022). The detail is application log output, so it holds none of the other values PREETS-SECURITY-003
+  start (SPEC-SYS-003). The detail is application log output, so it holds none of the other values PREETS-SECURITY-003
   keeps out either, such as a process ID or a command line.
 - **No hostname in the start's own report.** The start takes the service's hostname, and the rest of its address, out of
   what it reports itself, the detail included (SPEC-START-023). What a library logs or traces may hold a hostname, which
@@ -78,7 +78,7 @@ SPEC-START-014, SPEC-START-016, SPEC-START-019, SPEC-START-021, SPEC-START-022 a
 ### Named examples
 
 SPEC-START-016 and SPEC-START-019: each example is one check, of a service at a valid address. The examples of what the output never
-carries (SPEC-START-022 and SPEC-START-023) are in each service's own file, with its settings.
+carries (SPEC-SYS-003 and SPEC-START-023) are in each service's own file, with its settings.
 
 | What happens during the check                                                      | Answered? |
 | ---------------------------------------------------------------------------------- | --------- |
@@ -111,7 +111,7 @@ run oneServiceConfiguredAndAnotherNot {
 
 - **Scope:** the witness runs for 2, which is enough for one service of each kind it shows.
 - **Rules, not models.** What counts as an answer, the health check time limit (SPEC-START-016), that no tenant file is read
-  (SPEC-START-014), and what is left out of what a start writes (SPEC-START-022 and SPEC-START-023) are properties and named examples, reviewed and not
+  (SPEC-START-014), and what is left out of what a start writes (SPEC-SYS-003 and SPEC-START-023) are properties and named examples, reviewed and not
   tool-checked, for tests of the code to derive from. The model takes the reply a check ends with as given.
 - **Not decided here:** how often a check retries within its limit.
 - **Not covered:** whether a service still answers after the start, because this phase ends when the container starts.

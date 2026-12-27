@@ -96,11 +96,11 @@ keeps out of every feature folder, holds only under more than one feature's tabl
 system produces. [system.md](system.md) opens
 every feature's decision tables and checks them together.
 
-| ID           | Claim                                                                                                                                  | Shape       | Serves                                        | Held by                                              |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------------------------- | ---------------------------------------------------- |
-| SPEC-SYS-001 | An admitted request was resolved, and its session belongs to the tenant resolution selected                                            | Computation | PREETS-SESSION-005 AC3                        | system.md                                            |
-| SPEC-SYS-002 | No request is admitted while the configuration directory is unusable                                                                   | Computation | PREETS-TENANT-004 AC2; PREETS-SESSION-005 AC3 | system.md                                            |
-| SPEC-SYS-003 | No telemetry or application log output, from the server or the browser, ever carries a value that PREETS-SECURITY-003 excludes from it | Computation | PREETS-SECURITY-003 AC1, AC2, AC3, AC4        | [system.md](system.md#what-telemetry-and-logs-carry) |
+| ID           | Claim                                                                                                                                  | Shape       | Serves                                                     | Held by                                              |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ---------------------------------------------------------- | ---------------------------------------------------- |
+| SPEC-SYS-001 | An admitted request was resolved, and its session belongs to the tenant resolution selected                                            | Computation | PREETS-SESSION-005 AC3                                     | system.md                                            |
+| SPEC-SYS-002 | No request is admitted while the configuration directory is unusable                                                                   | Computation | PREETS-TENANT-004 AC2; PREETS-SESSION-005 AC3              | system.md                                            |
+| SPEC-SYS-003 | No telemetry or application log output, from the server or the browser, ever carries a value that PREETS-SECURITY-003 excludes from it | Computation | PREETS-SECURITY-003 AC1, AC2, AC3, AC4; PREETS-OPS-010 AC4 | [system.md](system.md#what-telemetry-and-logs-carry) |
 
 ### Claims with no ID
 
