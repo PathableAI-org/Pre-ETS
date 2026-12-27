@@ -8,8 +8,32 @@ The record the [Tests](../.agents/planning.md#tests) section of the planning fil
 A claim whose code is not built and that no marked test holds. The change that adds the claim adds its row, and the
 change that builds the code removes it. A row gives the claim ID, the part that waits (or "all") and what it waits for.
 
-None recorded. The claims accepted before this record began have not been sorted yet, so a missing row does not show that
-a claim's code is built.
+| Claim              | Part that waits                  | Waits for                                                                                       |
+| ------------------ | -------------------------------- | ----------------------------------------------------------------------------------------------- |
+| SPEC-START-012     | all                              | A start that writes its process output                                                          |
+| SPEC-START-013     | all                              | A start that writes its process output                                                          |
+| SPEC-START-014     | all                              | The application starting through the startup pipeline, which only tests run                     |
+| SPEC-START-015     | all                              | The application starting through the startup pipeline, which only tests run                     |
+| SPEC-START-016     | The application's own start      | The application starting through the startup pipeline, which only tests run                     |
+| SPEC-START-017     | The application's own start      | The application starting through the startup pipeline, which only tests run                     |
+| SPEC-START-018     | all                              | A start that writes its process output, and looks whether the configuration directory is usable |
+| SPEC-START-019     | The application's own start      | The application starting through the startup pipeline, which only tests run                     |
+| SPEC-START-020     | The application's own start      | The application starting through the startup pipeline, which only tests run                     |
+| SPEC-START-021     | The process output               | A start that writes its process output                                                          |
+| SPEC-START-022     | all                              | A start that writes its process output, with those values taken out of a failure's detail       |
+| SPEC-START-023     | all                              | A start that writes its process output, with those values taken out of a failure's detail       |
+| SPEC-START-024     | all                              | A Start logging stage                                                                           |
+| SPEC-START-025     | The application's own start      | The application starting through the startup pipeline, which only tests run                     |
+| SPEC-CONFIG-015    | The process output               | A start that writes its process output                                                          |
+| SPEC-CONFIG-016    | The process output and telemetry | A start that writes its process output                                                          |
+| SPEC-CONFIG-017    | all                              | The application starting through the startup pipeline, which only tests run                     |
+| SPEC-CONFIG-018    | The application's own start      | The application starting through the startup pipeline, which only tests run                     |
+| SPEC-TELEMETRY-010 | all                              | A running container that reports telemetry it cannot deliver                                    |
+| SPEC-TELEMETRY-011 | all                              | A start that writes its process output                                                          |
+| SPEC-LOGGING-006   | all                              | A Start logging stage and log export                                                            |
+
+The claims accepted before this record began have not been sorted yet, so a missing row does not show that a claim's code
+is built.
 
 ## Accepted gaps
 

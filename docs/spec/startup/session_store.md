@@ -63,7 +63,7 @@ fact sessionStoreValues {
   }
 }
 
--- SPEC-START-002, SPEC-CONFIG-004: kept by every stage that reaches the session store needing its address, and using its password once the address
+-- SPEC-START-019, SPEC-CONFIG-004: kept by every stage that reaches the session store needing its address, and using its password once the address
 -- gives a value
 fact sessionStoreRequiresAndUses {
   all c: SystemConfiguration {
@@ -78,10 +78,10 @@ one sig SessionStoreService extends ExternalService {} { address = SessionStoreA
 ```
 
 Every system configuration requires the session store address, so every deployment is configured to use its session
-store, and every container's start checks it, in every resolution mode and with telemetry on or off (SPEC-START-002).
+store, and every container's start checks it, in every resolution mode and with telemetry on or off (SPEC-START-019).
 
 ```alloy
--- SPEC-START-002
+-- SPEC-START-019
 check everyDeploymentConfiguresItsSessionStore {
   all c: SystemConfiguration | valid[c] implies SessionStoreService in configuredServices[c]
 } for 2
@@ -114,13 +114,14 @@ store's own:
   because a new deployment starts beside one whose sessions are in the same store, and no step of a deployment touches
   them (PREETS-OPS-013 AC3).
 - It is made at the session store address, with the session store password when valid system configuration gives one. A
-  store that refuses the password, or asks for one when none is set, has not answered, and the reason is refused
-  credentials. That holds too for a store that asks for no password and refuses the one it is given, because a service
-  that refuses the container's own credentials has not answered (PREETS-OPS-006), and refused credentials is the reason
-  PREETS-OPS-010 AC5 gives for it. The check knows only what the store replies, so a store that accepts a password it
+  store that refuses the password, or asks for one when none is set, has not answered. That holds too for a store that
+  asks for no password and refuses the one it is given, because a service that refuses the container's own credentials has
+  not answered (PREETS-OPS-006). The check knows only what the store replies, so a store that accepts a password it
   does not ask for has answered.
 
-SPEC-START-005 and SPEC-START-007: each example is a failed check with the settings shown.
+SPEC-START-022 and SPEC-START-023: each example is a failed check with the settings shown, whose error repeats the
+address and the password. What the start reports carries none of the values shown, in the process output or through
+telemetry.
 
 | Session store address        | Session store password | Output names  | Never carries                  |
 | ---------------------------- | ---------------------- | ------------- | ------------------------------ |
@@ -131,7 +132,7 @@ SPEC-START-005 and SPEC-START-007: each example is a failed check with the setti
 
 ### Properties
 
-SPEC-CONFIG-014 follows from the third property and SPEC-CONFIG-009 from the fourth; the others are the rules for the session store settings that
+SPEC-CONFIG-018 follows from the third property and SPEC-CONFIG-009 from the fourth; the others are the rules for the session store settings that
 SPEC-CONFIG-004 applies:
 
 - The session store address is required in every resolution mode and has no default: a deployment with no session store
@@ -146,7 +147,7 @@ SPEC-CONFIG-004 applies:
   are refused; this is kept free to change, because the form belongs to how a deployment reaches its store.
 - The session store password is a [credential setting sent to a service](system_configuration.md#how-settings-are-written)
   at the session store address, so a set password with a `redis://` address is invalid unless the address's host is a
-  loopback host (SPEC-CONFIG-014).
+  loopback host (SPEC-CONFIG-018).
 - A session store address never carries a user name or password: one that does is invalid, as tenant resolution refuses
   a request host that carries credentials. The session
   store password is its own setting, so a credential sits only in a credential setting and the address is never one.

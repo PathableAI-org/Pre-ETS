@@ -15,7 +15,7 @@ The startup pipeline's two validation stages apply these rules to every contribu
 to the settings that are judged first and the other to the rest. When a setting judged first is invalid, that stage
 applies them to every other setting too, so either stage that stops a start names the same settings. The
 [composition file](../system/start.md#settings-each-stage-requires-and-uses) opens every contribution, so it is where
-the hand-over is checked: each stage's settings against each contribution's rules. This file checks SPEC-CONFIG-006 for
+the hand-over is checked: each stage's settings against each contribution's rules. This file checks SPEC-CONFIG-015 for
 every setting a contribution may declare. Each claim's sentence is in the
 [claim map](README.md#claim-map).
 
@@ -135,7 +135,7 @@ pred keepsToTheProducer { followsWhatItDependsOn and waitsForWhatItDependsOn }
 ```
 
 The [composition file](../system/start.md) holds the stage table on the pipelines' stages, and checks it against each contribution's rules:
-SPEC-CONFIG-004, and the parts of SPEC-CONFIG-001, 003 and 006 that read which stage uses which setting.
+SPEC-CONFIG-004, and the parts of SPEC-CONFIG-001, 003 and 015 that read which stage uses which setting.
 
 ## How settings are written
 
@@ -161,11 +161,12 @@ SPEC-CONFIG-004, and the parts of SPEC-CONFIG-001, 003 and 006 that read which s
   IPv6 address `::1` in brackets, however it is written, such as `[::1]` or `[0:0:0:0:0:0:0:1]`. The application cannot
   tell where any other host runs.
 - A **credential setting sent to a service**, such as a password, is only sent over a connection that is protected
-  in transit or a same-machine connection (PREETS-SECURITY-004). Protection in transit needs the service verified as the one its address names before the credential
+  in transit or a same-machine connection (SPEC-CONFIG-017). It is never sent over another when that one fails, nor to an
+  address the service names in its reply. Protection in transit needs the service verified as the one its address names before the credential
   is sent. A connection that uses TLS is verified as the host its address names, and no setting turns that verification
   off. So a set credential with an address that does not use TLS is invalid, unless the address's host is a loopback
   host. The credential is the invalid setting, and it depends on the address, so it is judged once the address gives a
-  value, and the address never becomes invalid because of it (SPEC-CONFIG-014).
+  value, and the address never becomes invalid because of it (SPEC-CONFIG-018).
 - That rule is stricter than the requirement in three ways. The requirement accepts refusing the connection instead of
   the start; system configuration is fixed for the deployment's lifetime, so a credential the address cannot carry could
   never be sent, and refusing the start names it in the process output. The requirement also allows protection by the
@@ -200,8 +201,9 @@ SPEC-CONFIG-008 follows from these properties:
 - Validate system configuration judges each setting by its own value and the values of the settings it depends on. It
   never asks anything a setting names, such as a service or a directory, whether it answers, accepts the setting or
   exists.
-- So a bad setting and a service that cannot answer are always told apart: a container that does not start because its
-  session store cannot answer started with valid system configuration, and PREETS-OPS-011 AC1 owns that failed start,
+- So a bad setting and a service that cannot answer are always told apart: a container that does not start because a
+  service a setting names cannot answer started with valid system configuration, and the
+  [startup health checks](health_checks.md) own that failed start,
   while invalid system configuration is SPEC-PIPE-001. Operators would notice this choice. It is kept free to change,
   not promised, because PREETS-OPS-010 AC3 already promises what operators rely on, naming which setting or which
   service failed, and keeping the two apart is one way the system keeps that promise.
@@ -224,10 +226,9 @@ setting owner's settings.
 ### What valid system configuration gives, in the model
 
 What a configuration gives is defined for every configuration, valid or not, so that a contribution can decide from it
-whether a setting that depends on another is required. A stage takes what a validation stage hands on: Start telemetry
-what valid telemetry settings give, whatever any other setting holds, and every stage after Validate system
-configuration what valid system configuration gives. Start logging alone takes its settings as written, before any is
-judged.
+whether a setting that depends on another is required. A stage takes what a validation stage hands on: one that runs between the two
+validation stages takes what the settings judged first give, whatever any other setting holds, and every stage after both
+what valid system configuration gives. Only a stage that runs before any setting is judged takes its settings as written.
 
 ```alloy
 -- SPEC-CONFIG-001, SPEC-CONFIG-004: kept by the validation stages' hand-over of what each setting gives
@@ -249,22 +250,22 @@ every setting a stage uses (SPEC-CONFIG-001, 004).
 
 ### Properties
 
-SPEC-CONFIG-006 and SPEC-CONFIG-010 follow from these properties:
+SPEC-CONFIG-015 and SPEC-CONFIG-016 follow from these properties:
 
 - The settings that make system configuration invalid are each required setting that is not set and each used setting
   that is invalid, optional ones included. A valid or unused setting is never named, whatever its value, so an operator
   is never sent to change a setting that needs no change.
 - It names them all at once, not the first one found, so once every setting another depends on gives a value an
   operator fixes every setting in one change rather than one setting for each failed start, and the names never depend
-  on the order the settings are checked in. Whichever validation stage stops the start names them all: Validate
-  telemetry settings judges every other setting too before it stops. An operator would notice this choice. It is kept free to change, not
+  on the order the settings are checked in. Whichever validation stage stops the start names them all: the
+  first judges every other setting too before it stops. An operator would notice this choice. It is kept free to change, not
   promised beyond what PREETS-OPS-010 asks, because a later setting may only be checked once another is valid.
 - The process output, and telemetry when it has started, has one line for each setting named, saying whether it is missing or invalid, in the order of the
   [environment variable table](../system/start.md#the-environment-variables), and with no value. A setting is missing
   when it is required and unset, and invalid when it is set and fails its value rule. The line names the setting by its
   variable. An operator would notice this choice. It is kept free to change, not promised beyond what PREETS-OPS-010
   asks, because a later version may add detail that holds no value.
-- It names settings, as PREETS-OPS-010 asks of a failed start, and never gives any setting's value, valid or invalid,
+- It names settings, as PREETS-OPS-010 asks of a failed start, and never gives any setting's value, or any part of one, valid or invalid,
   credential setting or not, in the process output or through telemetry. An invalid value can hold a credential where no credential setting is, such as a session
   store address with a password in it, so leaving every value out is what keeps a credential out of that output, as
   PREETS-OPS-010 AC4 asks, without recognizing one inside a malformed value. It also keeps out a network address, which
@@ -276,7 +277,7 @@ SPEC-CONFIG-006 and SPEC-CONFIG-010 follow from these properties:
 
 ### What invalid system configuration names, in the model
 
-What makes system configuration invalid is what a validation stage names (SPEC-CONFIG-006), so it is defined once.
+What makes system configuration invalid is what a validation stage names (SPEC-CONFIG-015), so it is defined once.
 
 ```alloy
 fun named[c: SystemConfiguration]: set Setting {
@@ -291,10 +292,10 @@ pred sameDependedOn[c, d: SystemConfiguration] { all t: Setting.dependsOn | c.gi
 Naming exactly the settings that make system configuration invalid means two things an operator relies on, once every
 setting another depends on gives the same value. Fixing every named setting, and nothing else, makes it valid; and
 leaving a named setting as it is keeps it invalid, whatever else changes. Both hold for any settings that keep to the
-producer. The composition file also checks that what is named is read from its stage table (SPEC-CONFIG-006).
+producer. The composition file also checks that what is named is read from its stage table (SPEC-CONFIG-015).
 
 ```alloy
--- SPEC-CONFIG-006
+-- SPEC-CONFIG-015
 check fixingNamedSettingsIsEnough {
   keepsToTheProducer implies all c, d: SystemConfiguration |
     (sameDependedOn[c, d]
@@ -303,7 +304,7 @@ check fixingNamedSettingsIsEnough {
     implies valid[d]
 } for 3 but 2 SystemConfiguration
 
--- SPEC-CONFIG-006
+-- SPEC-CONFIG-015
 check unnamedSettingsNeverFixIt {
   keepsToTheProducer implies all c, d: SystemConfiguration |
     (sameDependedOn[c, d] and (all s: named[c] | d.state[s] = c.state[s])) implies named[c] in named[d]
@@ -314,11 +315,11 @@ Invalid system configuration with a setting that depends on another meets both c
 only because no invalid one does.
 
 A setting that depends on one that is invalid, or unset with no default, is never named, for any contribution that
-keeps to the producer (SPEC-CONFIG-006). An invalid setting that still gave a value would let the setting that depends
+keeps to the producer (SPEC-CONFIG-015). An invalid setting that still gave a value would let the setting that depends
 on it be required, and named, in its place.
 
 ```alloy
--- SPEC-CONFIG-006
+-- SPEC-CONFIG-015
 check dependentOfUnusableNeverNamed {
   keepsToTheProducer implies all c: SystemConfiguration, s: Setting |
     (some t: s.dependsOn | c.state[t] = SettingInvalid or (c.state[t] = SettingUnset and no t.default))
@@ -327,7 +328,7 @@ check dependentOfUnusableNeverNamed {
 ```
 
 ```alloy
--- SPEC-CONFIG-006
+-- SPEC-CONFIG-015
 run fixingNamedSettingsFixesIt {
   keepsToTheProducer and some Setting.dependsOn
   some disj c, d: SystemConfiguration | sameDependedOn[c, d] and some named[c]
@@ -335,7 +336,7 @@ run fixingNamedSettingsFixesIt {
 } for 3 but 2 SystemConfiguration
 ```
 
-The [composition file](../system/start.md#named-examples) holds this rule's named examples, and SPEC-CONFIG-010's, which
+The [composition file](../system/start.md#named-examples) holds this rule's named examples, and SPEC-CONFIG-016's, which
 combine more than one setting owner's settings.
 
 ## Witnesses
@@ -346,9 +347,9 @@ depends on an invalid one and is not named show the facts are satisfiable and ea
 ```alloy
 -- SPEC-CONFIG-004
 run validConfiguration { keepsToTheProducer and some c: SystemConfiguration | valid[c] and some c.used } for 3
--- SPEC-CONFIG-006
+-- SPEC-CONFIG-015
 run namesSeveralSettings { keepsToTheProducer and some c: SystemConfiguration | #named[c] >= 3 } for 3
--- SPEC-CONFIG-006
+-- SPEC-CONFIG-015
 run dependentWaits {
   keepsToTheProducer
   some c: SystemConfiguration, s: Setting |
@@ -358,14 +359,14 @@ run dependentWaits {
 
 ## Limits
 
-- **Alloy checks are exhaustive within scope 3, and 2 system configurations.** SPEC-CONFIG-006 is checked here for any
+- **Alloy checks are exhaustive within scope 3, and 2 system configurations.** SPEC-CONFIG-015 is checked here for any
   three settings that keep to the producer, one of them depending on another, and no check compares more than two
-  configurations. The [composition file](../system/start.md) checks SPEC-CONFIG-001, 003, 004, 006 and 013 over every
+  configurations. The [composition file](../system/start.md) checks SPEC-CONFIG-001, 003, 004, 013 and 015 over every
   contribution's settings, exhaustively within scope 2: two system configurations and two atoms of each value type,
   with room for every setting and setting owner the contributions declare. A contribution's own file checks its own
   settings within its stated scope. A setting's value is an atom; its contribution's value rules decide whether it is
   valid.
-- **Rules, not models.** SPEC-CONFIG-002, 005, 007, 008, 009, 010, 012 and 014 are about a setting's value or what is shown,
+- **Rules, not models.** SPEC-CONFIG-002, 005, 007, 008, 009, 012, 016, 017 and 018 are about a setting's value or what is shown,
   so they are properties and named examples in each contribution and the composition file, reviewed and not
   tool-checked, for tests of the code to derive from. So are the named examples for the checked claims. SPEC-CONFIG-002
   and 005 are also checked in [system/start.md](../system/start.md) for their given half.
@@ -378,20 +379,17 @@ run dependentWaits {
 - **Reviewed, not checked:** that no startup-phase consumer model holds a field of its own for a configuration value.
   Request-phase models read the request environment, whose fields the [phase boundary](../system/start.md)'s `builds` ties to
   `given`. Alloy cannot show that a stage reads only the settings its table lists, which the code must show.
-- **Not here:** what a start does when a service a setting names does not answer. Check collector and Check session
-  store ask, as the [startup pipeline](pipeline.md) and the [startup health checks](health_checks.md) say.
+- **Not here:** what a start does when a service a setting names does not answer. The [startup health
+  checks](health_checks.md) ask.
 - **Every contribution's settings are judged here.** A setting some stage requires that is missing, or a setting some
   stage uses that is invalid, makes system configuration invalid and is named like any other, whichever contribution
   declares it; what is named says which settings, not which setting owner they belong to. A setting no stage uses never
   makes it invalid (SPEC-CONFIG-003).
 - **Process output and telemetry:** what invalid system configuration names is held to the rules for application log
-  output (PREETS-SECURITY-003 AC2) in the process output, and to the same rules through telemetry. A start that fails on
-  telemetry's own settings sends nothing through telemetry, because Start telemetry needs valid telemetry settings; one
-  that fails on any other setting with telemetry's valid sends what it names through telemetry as well
-  (SPEC-START-008).
-- **Not covered:** that a deployment that cannot reach the session store or the collector over a connection protected
-  in transit or a same-machine connection never sends its credential over any other connection (PREETS-SECURITY-004
-  AC4); secrets a setting would hold, and where a secret lives; switches for local development that no
+  output (PREETS-SECURITY-003 AC2) in the process output, and to the same rules through telemetry. The
+  [startup result](result.md) says which failed starts telemetry carries.
+- **Not covered:** a credential presented to an identity provider and the addresses a provider gives
+  (PREETS-SECURITY-004), because a tenant file names the provider and no start reaches it; secrets a setting would hold, and where a secret lives; switches for local development that no
   contribution declares; where the environment's variables come from; and, of what a deployment that fails to start
   reports (PREETS-OPS-010), anything beyond the settings invalid system configuration names and that it gives no value:
   the [startup result](result.md) says what a start that fails later names.

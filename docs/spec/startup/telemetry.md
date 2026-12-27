@@ -122,7 +122,7 @@ telemetry off by changing one setting and leaves the others as they are. A contr
 endpoint, or still gave the headers, fails this check.
 
 ```alloy
--- SPEC-TELEMETRY-007, SPEC-START-003
+-- SPEC-TELEMETRY-007, SPEC-START-020
 check switchedOffIgnoresTheCollectorSettings {
   all c: SystemConfiguration | telemetryOff[c] implies {
     no (CollectorEndpoint + CollectorHeaders) & named[c]
@@ -142,10 +142,10 @@ check neverOffUnlessSwitchedOff {
 ```
 
 An invalid telemetry switch is the one telemetry setting named, even with the collector endpoint unset or invalid,
-because whether the endpoint is needed is not known until the switch gives a value (SPEC-CONFIG-006).
+because whether the endpoint is needed is not known until the switch gives a value (SPEC-CONFIG-015).
 
 ```alloy
--- SPEC-CONFIG-006
+-- SPEC-CONFIG-015
 check invalidSwitchIsNamedAlone {
   all c: SystemConfiguration | c.state[TelemetrySwitch] = SettingInvalid implies
     named[c] & owner.TelemetryOwner = TelemetrySwitch
@@ -175,7 +175,7 @@ run validWithIgnoredCollectorSettings {
   some c: SystemConfiguration | valid[c] and telemetryOff[c]
     and c.state[CollectorEndpoint] = SettingInvalid and c.state[CollectorHeaders] = SettingInvalid
 } for 1
--- SPEC-CONFIG-006
+-- SPEC-CONFIG-015
 run invalidSwitchWithNoEndpoint {
   some c: SystemConfiguration | c.state[TelemetrySwitch] = SettingInvalid and c.state[CollectorEndpoint] = SettingUnset
 } for 1
@@ -198,14 +198,16 @@ own:
   rather than a made-up one, leaves nothing in the telemetry an operator has to tell apart from what the container did.
 - An accepted span shows that the collector takes this container's telemetry. It never shows that anything behind the
   collector stored the span.
-- With telemetry off, no collector is configured, so none is checked (SPEC-START-003).
+- With telemetry off, no collector is configured, so none is checked (SPEC-START-020).
 
-SPEC-START-005 and SPEC-START-007: each example is a failed start with telemetry on and the collector headers set.
+SPEC-START-022 and SPEC-START-023: each example is a failed start with telemetry on and the collector headers set, whose
+error repeats the endpoint and the headers. What the start reports carries none of the values shown, in the process output
+or through telemetry.
 
-| Collector endpoint                    | What fails          | Output names              | Never carries                                 |
-| ------------------------------------- | ------------------- | ------------------------- | --------------------------------------------- |
-| `https://collector.example.test:4318` | The collector       | Collector, and the reason | `collector.example.test`, `4318`, the headers |
-| `https://collector.example.test`      | A part of telemetry | That part of telemetry    | `collector.example.test`, the headers         |
+| Collector endpoint                    | What fails          | Output names           | Never carries                                 |
+| ------------------------------------- | ------------------- | ---------------------- | --------------------------------------------- |
+| `https://collector.example.test:4318` | The collector       | Collector              | `collector.example.test`, `4318`, the headers |
+| `https://collector.example.test`      | A part of telemetry | That part of telemetry | `collector.example.test`, the headers         |
 
 ## Parts of telemetry
 
@@ -214,7 +216,7 @@ telemetry settings give all four what they need, and an invalid telemetry settin
 
 ### Properties
 
-SPEC-START-010 follows from the first property:
+SPEC-START-010 follows from the first property and SPEC-START-012 from the second:
 
 - Each part starts on its own. A part that fails to start never stops another from starting, so whatever started can
   still report the failed start. A part that fails to start leaves no part that started without what it needs, because
@@ -241,21 +243,39 @@ SPEC-START-010: each example has valid telemetry settings with telemetry on, and
 ## Telemetry of a failed start
 
 - When a start fails after Start telemetry, on its system configuration, on a part of telemetry or on a check, the
-  container sends the telemetry the parts that started hold before it exits, and waits at most the **failed start send
-  limit**, 3 seconds, for the collector to accept it. It never checks the collector first. A trace of the failed start
+  container sends the telemetry the parts that started hold before it exits, and waits at most the **failed start send limit**, 3 seconds, for the collector to accept it (SPEC-START-017). It never checks the collector first. A trace of the failed start
   is why telemetry starts before the rest of the system configuration is judged, and the limit keeps a collector lost in
   between from holding up the exit.
+- Operators would notice how long a failed start takes to end. The limit is kept free to change, not promised, because the
+  value is a starting choice and not a measured one.
 - Operators would notice whether a failed start has a trace. It is kept free to change, not promised, because they rely
   on the process output, which works without telemetry (PREETS-OPS-010).
 - What that telemetry carries is held to PREETS-SECURITY-003, as every signal is, and never carries a setting's value
-  (SPEC-CONFIG-010).
+  (SPEC-CONFIG-016).
+
+## Telemetry that is not delivered
+
+SPEC-TELEMETRY-010 follows from these properties:
+
+- A running container whose collector no longer accepts its telemetry says so in the process output, whatever the cause: a
+  collector that cannot be reached, one that refuses the headers and one that replies in any other way look the same to an
+  operator who finds nothing in telemetry (PREETS-OPS-010 AC1). The container goes on serving. It says so only then, so an operator who reads
+  it knows that telemetry is lost.
+- What it says carries no credential, IP address or port, so the collector headers and the collector's network address are
+  taken out of any detail it gives (SPEC-START-022).
+
+| What happens while the container runs         | Process output                          |
+| --------------------------------------------- | --------------------------------------- |
+| The collector's machine is shut down          | Says that telemetry cannot be delivered |
+| The collector refuses the headers it accepted | Says that telemetry cannot be delivered |
+| The collector accepts everything              | Says nothing of it                      |
 
 ## Value rules
 
 ### Properties
 
-SPEC-TELEMETRY-005 and SPEC-TELEMETRY-008 follow from the first two properties, SPEC-TELEMETRY-009 from the third,
-SPEC-TELEMETRY-002 from the fourth and sixth, SPEC-TELEMETRY-003 from the seventh, and SPEC-CONFIG-014 from the
+SPEC-TELEMETRY-005 and SPEC-TELEMETRY-008 follow from the first two properties, SPEC-TELEMETRY-011 from the third,
+SPEC-TELEMETRY-002 from the fourth and sixth, SPEC-TELEMETRY-003 from the seventh, and SPEC-CONFIG-018 from the
 fifth. SPEC-CONFIG-004 applies them:
 
 - The telemetry switch holds one of two values, on and off, and is on unless it is set to off. It is written `true` to
@@ -273,7 +293,7 @@ fifth. SPEC-CONFIG-004 applies them:
   is allowed. It is [judged by the URL it parses to](system_configuration.md#how-settings-are-written).
 - The collector headers are a [credential setting sent to a service](system_configuration.md#how-settings-are-written)
   at the collector endpoint, so set headers with an `http://` endpoint are invalid unless the endpoint's host is a
-  loopback host (SPEC-CONFIG-014). An IPv6 host is written in brackets, as in any URL.
+  loopback host (SPEC-CONFIG-018). An IPv6 host is written in brackets, as in any URL.
 - A collector endpoint never carries a user name or password: one that does is invalid, as a session store address that
   does is (SPEC-CONFIG-009). The collector headers are telemetry's credential
   setting, so a credential sits only there and the endpoint is never one. Operators would notice this choice, since they
@@ -288,7 +308,7 @@ fifth. SPEC-CONFIG-004 applies them:
   refused, since they write the headers. It is kept free to change, not promised, because how a collector wants its
   headers sent may change.
 - The collector headers are a credential setting, so what a start names for invalid system configuration never carries
-  their value (SPEC-CONFIG-010). None of telemetry's settings is judged by whether the collector answers or accepts it
+  their value (SPEC-CONFIG-016). None of telemetry's settings is judged by whether the collector answers or accepts it
   (SPEC-CONFIG-008).
 
 ### Named examples
@@ -329,7 +349,7 @@ endpoint.
 | valid              | Text that is not name and value pairs | No     | Headers are a list of pairs                         |
 | valid              | `x-api-key=a%20b,x-team=7`            | Yes    | Percent-encoded values                              |
 
-SPEC-CONFIG-014: each example takes a configuration that is otherwise valid, with telemetry on and collector headers
+SPEC-CONFIG-018: each example takes a configuration that is otherwise valid, with telemetry on and collector headers
 set.
 
 | Collector endpoint               | Valid? | Why                                      |
@@ -353,7 +373,7 @@ valid.
 | `maybe`          | none                          | none              | No     |           | Names the telemetry switch, and not the endpoint |
 | empty            | valid                         | none              | No     |           | An empty switch is not the default               |
 
-SPEC-TELEMETRY-009: each example has otherwise valid system configuration.
+SPEC-TELEMETRY-011: each example has otherwise valid system configuration.
 
 | Telemetry switch | How the start ends         | Process output                                              |
 | ---------------- | -------------------------- | ----------------------------------------------------------- |
@@ -374,8 +394,8 @@ SPEC-TELEMETRY-006 follows from these properties, checked [above](#the-settings-
 ## Limits
 
 - **Rules, not models.** The value rules and named examples here, SPEC-TELEMETRY-002, SPEC-TELEMETRY-003,
-  SPEC-TELEMETRY-009 and SPEC-START-010, and the rules for the collector's health check and the telemetry of a failed
-  start are reviewed and not tool-checked, for tests of the code to derive from. The model tells no two endpoints or headers
+  SPEC-TELEMETRY-010, SPEC-TELEMETRY-011, SPEC-START-010, SPEC-START-012 and SPEC-START-017, and the rules for the
+  collector's health check are reviewed and not tool-checked, for tests of the code to derive from. The model tells no two endpoints or headers
   apart, so SPEC-TELEMETRY-006 is checked for whether a value is given, not for which one.
 - **Alloy checks are exhaustive within scope 1,** one system configuration, as
   [Scope](#scope) says.
@@ -384,6 +404,6 @@ SPEC-TELEMETRY-006 follows from these properties, checked [above](#the-settings-
 - **Not covered:** how telemetry chooses when it sends what it holds, which none of its settings governs. Start
   telemetry's row of the [composition file](../system/start.md)'s stage table names only telemetry's three settings, so
   it never reads the runtime mode.
-- **Not covered:** where the browser sends its telemetry, and which settings it uses; what a deployment
-  reports when telemetry started but cannot deliver to its collector (PREETS-OPS-010), and what an orderly stop delivers
-  (PREETS-OPS-012); and what a signal may carry (PREETS-SECURITY-003).
+- **Not covered:** where the browser sends its telemetry, and which settings it uses; what an orderly stop delivers
+  (PREETS-OPS-012); what a signal may carry (PREETS-SECURITY-003), because every part of the system emits signals; and how
+  soon a container notices that telemetry is not delivered.

@@ -16,7 +16,7 @@ Its root evidence is the system configuration a deployment is given, the phase's
 started deployment. The model names the root `GivenSystemConfiguration`: one atom that stands for the subject, whose states
 the [system configuration](system_configuration.md) model holds. SPEC-PIPE-001, SPEC-PIPE-003 and
 SPEC-PIPE-004, whose startup halves this file holds, are in the [pipeline claims](../README.md#pipeline-claims), and
-SPEC-START-001, SPEC-START-008, SPEC-START-009 and SPEC-START-011 are in the [claim map](README.md#container-start-claims).
+SPEC-START-001, SPEC-START-008, SPEC-START-024 and SPEC-START-011 are in the [claim map](README.md#container-start-claims).
 
 | Stage                         | Needs                      | Gives                      | Fails with                                                                            | Note                                                                                                 |
 | ----------------------------- | -------------------------- | -------------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
@@ -24,9 +24,9 @@ SPEC-START-001, SPEC-START-008, SPEC-START-009 and SPEC-START-011 are in the [cl
 | Validate telemetry settings   | Logging started            | Valid telemetry settings   | Invalid system configuration, naming every setting that makes it invalid and no value | Needs logging started for order only: every failure after it is in the process output                |
 | Start telemetry               | Valid telemetry settings   | Telemetry started          | Telemetry failed to start, naming each part that failed                               | With telemetry off, it starts nothing                                                                |
 | Validate system configuration | Telemetry started          | Valid system configuration | Invalid system configuration, naming every setting that makes it invalid and no value | Needs telemetry started for order only: a failure here appears in telemetry as well                  |
-| Check collector               | Valid system configuration | Telemetry ready            | Service did not answer, naming the collector and the reason                           | With telemetry off, it checks nothing                                                                |
-| Check session store           | Telemetry ready            | Session store answered     | Service did not answer, naming the session store and the reason                       | Needs telemetry ready for order only: a failure after telemetry is ready appears in a trace          |
-| Start deployment              | Session store answered     | Started deployment         |                                                                                       |                                                                                                      |
+| Check collector               | Valid system configuration | Telemetry ready            | Service did not answer, naming the collector                                          | With telemetry off, it checks nothing                                                                |
+| Check session store           | Telemetry ready            | Session store answered     | Service did not answer, naming the session store                                      | Needs telemetry ready for order only: a failure after telemetry is ready appears in a trace          |
+| Start deployment              | Session store answered     | Started deployment         | Another part failed, naming the part of the start that failed                         | Never fails on a configuration directory that is not usable                                          |
 
 Failure policy: every independent failure. Stages that do not need each other's evidence all run, and every failure is
 reported. Start logging never fails. Each stage from Validate telemetry settings to Check collector is needed by
@@ -37,15 +37,15 @@ such check, so the table is a chain.
 - **Start logging** starts the process output with the [logging settings](logging.md) as they are written, before any
   setting is judged, so it has nothing to wait for and nothing to fail on. A logging setting that is unset or invalid
   gives its fallback, and one that is invalid is named by the validation stage that stops the start, like any other
-  setting (SPEC-LOGGING-001). Everything a start reports from here on is in the process output (SPEC-START-009).
+  setting (SPEC-LOGGING-001). Everything a start reports from here on is in the process output (SPEC-START-024).
 - **Validate telemetry settings** applies the [system configuration](system_configuration.md) rules to telemetry's
   settings. When they are valid it gives valid telemetry settings, whatever any other setting holds. When they are not,
   telemetry cannot start, so the start stops here, and this stage judges every other setting as well and names every
-  setting that makes system configuration invalid at once, as SPEC-CONFIG-006 says, with no value (SPEC-CONFIG-010).
+  setting that makes system configuration invalid at once, as SPEC-CONFIG-015 says, with no value (SPEC-CONFIG-016).
 - **Start telemetry** starts sending telemetry to the collector with what valid telemetry settings give, as
   [telemetry's settings](telemetry.md) say (SPEC-TELEMETRY-006). Each part of telemetry starts on its own
   (SPEC-START-010), and once telemetry has started, the process output's log records are also sent through it
-  (SPEC-LOGGING-005). **Telemetry started** means that every part of telemetry started, or that telemetry is off. It
+  (SPEC-LOGGING-006). **Telemetry started** means that every part of telemetry started, or that telemetry is off. It
   never contacts the collector.
 - **Validate system configuration** applies the same rules to every other setting, and names every setting that makes
   system configuration invalid, the logging settings included, in the process output and through telemetry. It judges
@@ -59,7 +59,8 @@ such check, so the table is a chain.
 - **Check session store** asks the session store with the [session store's settings](session_store.md). **Session store
   answered** means that it accepted the request, as the [startup health checks](health_checks.md) say.
 - **Start deployment** starts serving only once every check passed, so a container that failed a check never takes
-  traffic from that start.
+  traffic from that start. It also looks whether the configuration directory is usable, and says so in the process output
+  when it is not, without failing (SPEC-START-018).
 
 ```alloy
 module startup/pipeline
@@ -84,8 +85,8 @@ theirs. These properties relate the two:
 
 - Each container runs the whole pipeline at each of its own starts, including one added or restarted later, because its
   permissions and network access are its own. It never relies on a check another container passed.
-- A container whose start fails takes no traffic from that start and never stops another container of the deployment
-  from starting or serving (PREETS-OPS-006 AC4).
+- A container whose start fails takes no traffic from that start. A start changes nothing that another container
+  relies on, waits for none and ends only its own container (SPEC-START-015).
 - A deployment starts when at least one of its containers does. So a started deployment, the evidence, is given by one
   container's completed start and stands for the deployment as that container serves it. A request is received by one
   container, so the evidence it rests on is that container's.
@@ -172,21 +173,21 @@ assert validSystemConfigurationOnlyAfterTelemetryStarted {
 check validSystemConfigurationOnlyAfterTelemetryStarted
 ```
 
-SPEC-START-009: logging starts before every stage that can fail, so every failure a start reports is in the process
+SPEC-START-024: logging starts before every other stage, so every failure a start reports is in the process
 output, which PREETS-OPS-010 asks a failed start to be told from. The first line holds that Start logging, which
 never fails, alone gives logging started. Removing every step into logging started leaves only the root reachable. A stage other than Start logging that ran straight from system configuration, such as a Validate
 telemetry settings that did not wait for logging, fails this check. Operators would notice the order: a failure is
 written in the format and at the level logging was started with. It is kept free to change, not promised, because
-PREETS-OPS-010 already promises what operators rely on, that the process output tells why a start failed, and starting
+PREETS-OPS-010 already promises what operators rely on, that the process output tells what made a start fail, and starting
 logging first is one way the system keeps that promise.
 
 ```alloy
--- SPEC-START-009
+-- SPEC-START-024
 assert nothingBeforeLoggingStarted {
   gives.LoggingStarted = StartLogging
   (Evidence - Stage.gives).*(flow - (Evidence -> LoggingStarted)) in Evidence - Stage.gives
 }
--- SPEC-START-009
+-- SPEC-START-024
 check nothingBeforeLoggingStarted
 ```
 
@@ -213,7 +214,7 @@ A started deployment is reachable from system configuration, through every stage
 that starts nothing.
 
 ```alloy
--- SPEC-PIPE-001, SPEC-PIPE-003, SPEC-PIPE-004, SPEC-START-001, SPEC-START-008, SPEC-START-009, SPEC-START-011
+-- SPEC-PIPE-001, SPEC-PIPE-003, SPEC-PIPE-004, SPEC-START-001, SPEC-START-008, SPEC-START-024, SPEC-START-011
 run startedDeploymentReachable { StartedDeployment in GivenSystemConfiguration.^flow }
 ```
 
@@ -228,16 +229,19 @@ run startedDeploymentReachable { StartedDeployment in GivenSystemConfiguration.^
   answered ([result.md](result.md)). Each is for the code's stage function to show.
 - **Not evidence:** what a stage judges when it stops. A failure gives no evidence, so the table cannot show that
   Validate telemetry settings judges every other setting before it stops; the [startup result](result.md) says what that
-  failed start names (SPEC-CONFIG-006).
-- **Reviewed, not checked:** the properties of [each container's start](#each-containers-start). The model draws one
-  container's start.
+  failed start names (SPEC-CONFIG-015).
+- **Reviewed, not checked:** the properties of [each container's start](#each-containers-start), SPEC-START-015 among
+  them. The model draws one container's start. That the earlier deployment keeps serving when none of the new one's
+  containers starts (PREETS-OPS-006 AC2) is no claim here, because whatever replaces a deployment keeps it, not a start.
 - **Exhaustive.** Every signature is `one`, so the checks are exhaustive at any scope.
 - **One check after telemetry.** A stage needs one piece of evidence, so the table holds one check between telemetry
   ready and started deployment. A stage that needs several pieces of evidence is not modeled.
 - **Not decided:** whether the earlier deployment keeps serving when only some of the new deployment's containers start,
   which PREETS-OPS-006 leaves open; and how a deployment is replaced, retried or reverted.
-- **Not modeled:** that Start deployment itself fails, with neither a setting nor a service at fault. PREETS-OPS-010 AC3
-  has the process output name which part of the start failed.
-- **Not covered:** a container's health after its start (PREETS-OPS-011 AC2 and AC3).
+- **Not evidence:** that Start deployment itself fails, with neither a setting nor a service at fault. The [startup
+  result](result.md) says what that failed start names (SPEC-START-013).
+- **Not covered:** a container's health after its start (PREETS-OPS-011 AC2 and AC3), because this phase ends when the
+  container starts; and whether adjacent releases read each other's session records (PREETS-OPS-013), because a start
+  reads and writes none.
 - **Assumed, not modeled:** a deployment keeps the system configuration it started with, as the
   [system configuration limits](system_configuration.md#limits) say.
