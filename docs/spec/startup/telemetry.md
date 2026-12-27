@@ -276,8 +276,8 @@ SPEC-TELEMETRY-010 follows from these properties:
 ### Properties
 
 SPEC-TELEMETRY-005 and SPEC-TELEMETRY-008 follow from the first two properties, SPEC-TELEMETRY-011 from the third,
-SPEC-TELEMETRY-012 from the fourth, SPEC-TELEMETRY-013 from the fourth and sixth, SPEC-TELEMETRY-015 and SPEC-TELEMETRY-016 from the seventh, and SPEC-CONFIG-018 from the
-fifth. SPEC-CONFIG-004 applies them:
+SPEC-TELEMETRY-012 from the fourth, SPEC-TELEMETRY-013 from the fourth and sixth, SPEC-TELEMETRY-015 and
+SPEC-TELEMETRY-016 from the seventh, and SPEC-CONFIG-022 from the fifth. SPEC-CONFIG-004 applies them:
 
 - The telemetry switch holds one of two values, on and off, and is on unless it is set to off. It is written `true` to
   turn telemetry off and `false` to leave it on. Any other set value is invalid, an empty one included, so a mistyped switch stops the start rather than leaving the operator to guess which
@@ -297,7 +297,7 @@ fifth. SPEC-CONFIG-004 applies them:
   refused. That is kept free to change, not promised, because a later version may send telemetry another way.
 - The collector headers are a [credential setting sent to a service](system_configuration.md#how-settings-are-written)
   at the collector endpoint, so set headers with an `http://` endpoint are invalid unless the endpoint's host is a
-  loopback host (SPEC-CONFIG-018). An IPv6 host is written in brackets, as in any URL.
+  loopback host (SPEC-CONFIG-022). An IPv6 host is written in brackets, as in any URL.
 - A collector endpoint never carries a user name or password: one that does is invalid, as a session store address that
   does is (SPEC-CONFIG-009). The collector headers are telemetry's credential
   setting, so a credential sits only there and the endpoint is never one. Operators would notice this choice, since they
@@ -353,7 +353,7 @@ endpoint.
 | valid              | Text that is not name and value pairs | No     | Headers are a list of pairs                         |
 | valid              | `x-api-key=a%20b,x-team=7`            | Yes    | Percent-encoded values                              |
 
-SPEC-CONFIG-018: each example takes a configuration that is otherwise valid, with telemetry on and collector headers
+SPEC-CONFIG-022: each example takes a configuration that is otherwise valid, with telemetry on and collector headers
 set.
 
 | Collector endpoint               | Valid? | Why                                      |

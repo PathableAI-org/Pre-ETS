@@ -32,11 +32,11 @@ The checked encoding of this table is `stageRequires` and `stageUses` in
 
 ## The settings in the model
 
-The session store owns two settings, neither with a default. The session store address depends on no other setting and is
-required in every system configuration. The session store password depends on the address, because whether a password
-may be sent depends on how the address says the connection is protected: it is optional, and used whenever the address
-gives a value. The model does not tell their values apart. This contribution constrains `required`, `used` and `given`
-of the system configuration for its own settings only.
+The session store owns two settings, neither with a default. The session store address depends on no other setting and
+is required in every system configuration. The session store password depends on the address, because a stage has
+nowhere to send a password until the address gives a value: it is optional, and used whenever the address gives a
+value. The model does not tell their values apart. This contribution constrains `required`, `used` and `given` of the
+system configuration for its own settings only.
 
 ```alloy
 module startup/session_store
@@ -123,17 +123,17 @@ SPEC-SYS-003 and SPEC-START-023: each example is a failed check with the setting
 address and the password. What the start reports carries none of the values shown, in the process output or through
 telemetry.
 
-| Session store address        | Session store password | Output names  | Never carries                  |
-| ---------------------------- | ---------------------- | ------------- | ------------------------------ |
-| `rediss://192.0.2.10:6379`   | `secret`               | Session store | `192.0.2.10`, `6379`, `secret` |
-| `redis://store.example.test` | none                   | Session store | `store.example.test`           |
+| Session store address         | Session store password | Output names  | Never carries                  |
+| ----------------------------- | ---------------------- | ------------- | ------------------------------ |
+| `rediss://192.0.2.10:6379`    | `secret`               | Session store | `192.0.2.10`, `6379`, `secret` |
+| `rediss://store.example.test` | none                   | Session store | `store.example.test`           |
 
 ## Value rules
 
 ### Properties
 
-SPEC-CONFIG-018 follows from the third property and SPEC-CONFIG-009 from the fourth; the others are the rules for the session store settings that
-SPEC-CONFIG-004 applies:
+SPEC-CONFIG-021 follows from the third property and SPEC-CONFIG-009 from the fifth; the others are the rules for the
+session store settings that SPEC-CONFIG-004 applies:
 
 - The session store address is required in every resolution mode and has no default: a deployment with no session store
   can admit no session, so a default address would only hide a missing setting.
@@ -145,9 +145,13 @@ SPEC-CONFIG-004 applies:
   leading zeros, separated by dots. Any other host outside brackets is a name, as a `redis:` URL keeps the host as
   written. A port, when written, is from 1 to 65535. Letter case doesn't matter. Operators would notice which addresses
   are refused; this is kept free to change, because the form belongs to how a deployment reaches its store.
+- A `redis://` address is invalid unless its host is a loopback host, with a password or without one
+  (SPEC-CONFIG-021). So a developer's own session store needs neither TLS nor a password, and any other is reached
+  over TLS, which PREETS-SECURITY-005 asks for. Operators would notice that such an address is refused. It is kept
+  free to change, not promised, because it is stricter than that requirement: the application cannot tell where a host
+  that is not a loopback host runs, nor whether the hosting platform protects the connection.
 - The session store password is a [credential setting sent to a service](system_configuration.md#how-settings-are-written)
-  at the session store address, so a set password with a `redis://` address is invalid unless the address's host is a
-  loopback host (SPEC-CONFIG-018).
+  at the session store address. Every valid address is one a password may be sent to.
 - A session store address never carries a user name or password: one that does is invalid, as tenant resolution refuses
   a request host that carries credentials. The session
   store password is its own setting, so a credential sits only in a credential setting and the address is never one.
@@ -164,40 +168,42 @@ SPEC-CONFIG-004 applies:
 The session store settings are independent of the resolution mode, so these examples take a configuration that is
 otherwise valid.
 
-| Session store address                    | Session store password | Valid? | Why                                                 |
-| ---------------------------------------- | ---------------------- | ------ | --------------------------------------------------- |
-| `redis://store.example.test`             | none                   | Yes    | A host, and no password                             |
-| `redis://store.example.test:6379`        | none                   | Yes    | A host and a port                                   |
-| `rediss://store.example.test:6379`       | set                    | Yes    | TLS, so a password is allowed                       |
-| `redis://Store.Example.Test`             | none                   | Yes    | Letter case doesn't matter                          |
-| `redis://192.0.2.10:6379`                | none                   | Yes    | An IPv4 address is a host                           |
-| `redis://[2001:db8::10]:6379`            | none                   | Yes    | An IPv6 address, in brackets before a port          |
-| `redis://[2001:db8::10]`                 | none                   | Yes    | An IPv6 address is in brackets with no port too     |
-| `redis://2001:db8::10`                   | none                   | No     | An IPv6 address with no brackets                    |
-| `redis://localhost`                      | set                    | Yes    | A password is allowed to a loopback host            |
-| `redis://127.0.0.1`                      | set                    | Yes    | A loopback host                                     |
-| `redis://127.1`                          | set                    | No     | A name, not an IPv4 address, so not a loopback host |
-| `redis://store.example.test`             | set                    | No     | The password is not protected in transit            |
-| `redis://not a host`                     | set                    | No     | The address is named; the password waits for it     |
-| `store.example.test:6379`                | none                   | No     | Not a session store scheme                          |
-| `http://store.example.test`              | none                   | No     | Not a session store scheme                          |
-| `redis://store.example.test/0`           | none                   | No     | No path or other options                            |
-| `redis://store.example.test/`            | none                   | No     | A lone slash is a path                              |
-| `redis://store.example.test?`            | none                   | Yes    | An empty query is none                              |
-| none                                     | set                    | No     | Every deployment needs its session store            |
-| empty                                    | none                   | No     | Present but empty is invalid                        |
-| ` redis://store.example.test`            | none                   | Yes    | A URL parser drops surrounding spaces               |
-| `redis://store.example.test:99999`       | none                   | No     | A port is from 1 to 65535                           |
-| `redis://store.example.test:port`        | none                   | No     | A port is digits                                    |
-| `redis://store.example.test:0`           | none                   | No     | A port is from 1 to 65535                           |
-| `redis://store.example.test:06379`       | none                   | Yes    | The URL it parses to has port 6379                  |
-| `redis://store.example.test:`            | none                   | Yes    | An empty port is no port                            |
-| `redis://@store.example.test`            | none                   | Yes    | An empty user name is no user name                  |
-| `redis://:6379`                          | none                   | No     | An address names a host                             |
-| `redis://user:secret@store.example.test` | none                   | No     | An address never carries a user name or password    |
-| `redis://not a host`                     | none                   | No     | Not a host                                          |
-| `rediss://store.example.test`            | empty                  | No     | A set password must not be empty                    |
-| `rediss://store.example.test`            | ` secret`              | Yes    | A password is used exactly as given                 |
+| Session store address                     | Session store password | Valid? | Why                                                  |
+| ----------------------------------------- | ---------------------- | ------ | ---------------------------------------------------- |
+| `rediss://store.example.test`             | none                   | Yes    | A host, and no password                              |
+| `rediss://store.example.test:6379`        | none                   | Yes    | A host and a port                                    |
+| `rediss://store.example.test:6379`        | set                    | Yes    | TLS, so a password is allowed                        |
+| `rediss://Store.Example.Test`             | none                   | Yes    | Letter case doesn't matter                           |
+| `rediss://192.0.2.10:6379`                | none                   | Yes    | An IPv4 address is a host                            |
+| `rediss://[2001:db8::10]:6379`            | none                   | Yes    | An IPv6 address, in brackets before a port           |
+| `rediss://[2001:db8::10]`                 | none                   | Yes    | An IPv6 address is in brackets with no port too      |
+| `rediss://2001:db8::10`                   | none                   | No     | An IPv6 address with no brackets                     |
+| `redis://localhost`                       | set                    | Yes    | A password is allowed to a loopback host             |
+| `redis://127.0.0.1`                       | set                    | Yes    | A loopback host                                      |
+| `redis://127.1`                           | set                    | No     | A name, not an IPv4 address, so not a loopback host  |
+| `redis://store.example.test`              | set                    | No     | Neither TLS nor a loopback host                      |
+| `redis://store.example.test`              | none                   | No     | The same without a password                          |
+| `redis://127.0.0.1:6379`                  | none                   | Yes    | A developer's own store, with no TLS and no password |
+| `rediss://not a host`                     | set                    | No     | The address is named; the password waits for it      |
+| `store.example.test:6379`                 | none                   | No     | Not a session store scheme                           |
+| `http://store.example.test`               | none                   | No     | Not a session store scheme                           |
+| `rediss://store.example.test/0`           | none                   | No     | No path or other options                             |
+| `rediss://store.example.test/`            | none                   | No     | A lone slash is a path                               |
+| `rediss://store.example.test?`            | none                   | Yes    | An empty query is none                               |
+| none                                      | set                    | No     | Every deployment needs its session store             |
+| empty                                     | none                   | No     | Present but empty is invalid                         |
+| ` rediss://store.example.test`            | none                   | Yes    | A URL parser drops surrounding spaces                |
+| `rediss://store.example.test:99999`       | none                   | No     | A port is from 1 to 65535                            |
+| `rediss://store.example.test:port`        | none                   | No     | A port is digits                                     |
+| `rediss://store.example.test:0`           | none                   | No     | A port is from 1 to 65535                            |
+| `rediss://store.example.test:06379`       | none                   | Yes    | The URL it parses to has port 6379                   |
+| `rediss://store.example.test:`            | none                   | Yes    | An empty port is no port                             |
+| `rediss://@store.example.test`            | none                   | Yes    | An empty user name is no user name                   |
+| `rediss://:6379`                          | none                   | No     | An address names a host                              |
+| `rediss://user:secret@store.example.test` | none                   | No     | An address never carries a user name or password     |
+| `rediss://not a host`                     | none                   | No     | Not a host                                           |
+| `rediss://store.example.test`             | empty                  | No     | A set password must not be empty                     |
+| `rediss://store.example.test`             | ` secret`              | Yes    | A password is used exactly as given                  |
 
 ## What valid system configuration gives
 

@@ -105,6 +105,7 @@ every feature's decision tables and checks them together.
 | SPEC-SYS-003 | No telemetry or application log output, from the server or the browser, ever carries a value that PREETS-SECURITY-003 excludes from it                                                                                | Computation | PREETS-SECURITY-003 AC1, AC2, AC3, AC4; PREETS-OPS-010 AC4 | [system.md](system.md#what-telemetry-and-logs-carry)    |
 | SPEC-SYS-004 | No container ever sends a service credential over a connection that is neither protected in transit nor a same-machine connection                                                                                     | Computation | PREETS-SECURITY-004 AC1, AC2, AC3, AC4, AC5                | [system.md](system.md#how-service-credentials-are-sent) |
 | SPEC-SYS-005 | No container ever sends a service credential to a learned address that came over a connection that was neither a same-machine connection nor one to a verified service on which nobody could have altered the address | Computation | PREETS-SECURITY-004 AC2, AC5                               | [system.md](system.md#how-service-credentials-are-sent) |
+| SPEC-SYS-006 | No container ever reaches its session store over a connection that someone on the path can read or alter, or before the store is verified, unless it is a same-machine connection                                     | Computation | PREETS-SECURITY-005 AC1, AC2, AC3                          | [system.md](system.md#how-the-session-store-is-reached) |
 
 ### Claims with no ID
 

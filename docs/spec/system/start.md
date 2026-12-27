@@ -219,7 +219,7 @@ variable follows the shared rules of [how settings are written](../startup/syste
 | `TENANT_CONFIG_DIR`            | Configuration directory      | Tenant resolution | Required in every system configuration                                     | An absolute path; one that does not exist is still valid                           | [Valid system configuration](../tenant_resolution/settings.md#valid-system-configuration) |
 | `TENANT_CONFIG_CACHE_LIFETIME` | Cache lifetime               | Tenant resolution | Optional, used in every system configuration; 30 minutes when unset        | A duration, with no upper bound                                                    | [Cache lifetime](../tenant_resolution/settings.md#cache-lifetime)                         |
 | `SIGN_IN_TRANSACTION_LIFETIME` | Sign-in transaction lifetime | Sign-in           | Optional, used in every system configuration; 10 minutes when unset        | A duration, 10 minutes at most                                                     | [Sign-in transaction lifetime](../sign_in/settings.md#sign-in-transaction-lifetime)       |
-| `REDIS_URL`                    | Session store address        | Session store     | Required in every system configuration                                     | `redis://host[:port]` or `rediss://host[:port]`; `rediss://` is TLS                | [Value rules](../startup/session_store.md#value-rules)                                    |
+| `REDIS_URL`                    | Session store address        | Session store     | Required in every system configuration                                     | `rediss://host[:port]`, which is TLS, or `redis://host[:port]` to a loopback host  | [Value rules](../startup/session_store.md#value-rules)                                    |
 | `REDIS_PASSWORD`               | Session store password       | Session store     | Optional, used once the session store address gives a value                | Any non-empty text, used exactly as given                                          | [Value rules](../startup/session_store.md#value-rules)                                    |
 
 The service name is not a setting: the application sets its own.
@@ -453,7 +453,7 @@ valid.
 
 | Settings                                                             | Names                        | Never carries                                                                    | Why                                         |
 | -------------------------------------------------------------------- | ---------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------- |
-| Session store address `redis://user:secret@store.example.test`       | Session store address        | `user:secret@store.example.test`                                                 | An invalid value can hold a credential      |
+| Session store address `rediss://user:secret@store.example.test`      | Session store address        | `user:secret@store.example.test`                                                 | An invalid value can hold a credential      |
 | Session store password empty                                         | Session store password       | Any value                                                                        | A credential setting's value is never shown |
 | Session store password `secret`, sign-in transaction lifetime `soon` | Sign-in transaction lifetime | `soon`, `secret`                                                                 | No value at all, invalid or valid           |
 | Base hostname `example..test`                                        | Base hostname                | `example..test`                                                                  | Not even a value that holds no credential   |
@@ -466,14 +466,14 @@ the [startup health checks](../startup/health_checks.md) say, or reads the direc
 [tenant file check](../startup/tenant_files.md) says. One can serve instead: a session store that asks for no password
 may accept the one it is given.
 
-| Setting                                            | What it names                          | Valid? | Why                                            |
-| -------------------------------------------------- | -------------------------------------- | ------ | ---------------------------------------------- |
-| Session store address `redis://store.example.test` | The session store does not answer      | Yes    | Whether a service answers is not a value       |
-| Session store password set                         | The session store refuses the password | Yes    | A refused password is the service's answer     |
-| Session store password set                         | The session store asks for no password | Yes    | An unneeded password is still a value          |
-| Configuration directory named                      | The directory does not exist           | Yes    | Whether the directory is usable is not a value |
-| Collector endpoint valid                           | The collector does not answer          | Yes    | Whether a service answers is not a value       |
-| Collector headers set                              | The collector refuses the headers      | Yes    | A refused header is the collector's answer     |
+| Setting                                             | What it names                          | Valid? | Why                                            |
+| --------------------------------------------------- | -------------------------------------- | ------ | ---------------------------------------------- |
+| Session store address `rediss://store.example.test` | The session store does not answer      | Yes    | Whether a service answers is not a value       |
+| Session store password set                          | The session store refuses the password | Yes    | A refused password is the service's answer     |
+| Session store password set                          | The session store asks for no password | Yes    | An unneeded password is still a value          |
+| Configuration directory named                       | The directory does not exist           | Yes    | Whether the directory is usable is not a value |
+| Collector endpoint valid                            | The collector does not answer          | Yes    | Whether a service answers is not a value       |
+| Collector headers set                               | The collector refuses the headers      | Yes    | A refused header is the collector's answer     |
 
 ## Witnesses
 

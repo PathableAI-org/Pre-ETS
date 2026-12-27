@@ -159,23 +159,25 @@ SPEC-CONFIG-004, and the parts of SPEC-CONFIG-003, 015 and 020 that read which s
   to, so a rule beyond the parser would only refuse an address that reaches the intended service.
 - A host is a loopback host, as the [glossary](../../../GLOSSARY.md) defines it. An IPv6 host is in brackets, however its
   address is written, such as `[::1]` or `[0:0:0:0:0:0:0:1]`. The application cannot tell where any other host runs.
-- A **credential setting sent to a service**, such as a password, is only sent over a connection that is protected
-  in transit or a same-machine connection (SPEC-SYS-004). It is never sent over another when that one fails, nor to an
-  address the service names in its reply. Protection in transit needs the service verified as the one its address names before the credential
-  is sent. A connection that uses TLS is verified as the host its address names, and no setting turns that verification
-  off. So a set credential with an address that does not use TLS is invalid, unless the address's host is a loopback
-  host. The credential is the invalid setting, and it depends on the address, so it is judged once the address gives a
-  value, and the address never becomes invalid because of it (SPEC-CONFIG-018).
-- That rule is stricter than the requirement in four ways. The requirement accepts refusing the connection instead of
-  the start; system configuration is fixed for the deployment's lifetime, so a credential the address cannot carry could
-  never be sent, and refusing the start names it in the process output. The requirement also allows protection by the
-  hosting platform, and a same-machine connection to a host that is not loopback, such as another container on the same
-  host; the application cannot detect either, so such a deployment uses an address with TLS. And the requirement allows sending
-  the credential to a learned address that came safely (SPEC-SYS-005); never sending it to an address the service names in
-  its reply keeps it at the address the operator set, with no reply to judge. Operators would notice the
-  stricter rule when a start fails, or when a session store that sends its clients to other addresses cannot be used. It is
-  kept free to change, not promised, because a later version may give them a way to say that the platform protects the
-  connection, or may need such a session store.
+- A **credential setting sent to a service**, such as a password, is only sent over a connection that is protected in
+  transit or a same-machine connection (SPEC-SYS-004). It is never sent over another when that one fails, nor to an
+  address the service names in its reply. Protection in transit needs the service verified as the one its address
+  names before the credential is sent. A connection that uses TLS is verified as the host its address names, and no
+  setting turns that verification off. So set collector headers with an address that does not use TLS are invalid,
+  unless the address's host is a loopback host. The headers are the invalid setting, and they depend on the address,
+  so they are judged once the address gives a value, and the address never becomes invalid because of them
+  (SPEC-CONFIG-022). The session store address itself has to use TLS or name a loopback host, with a password or
+  without one, because what the store holds needs the same protection (SPEC-CONFIG-021, SPEC-SYS-006).
+- These rules are stricter than PREETS-SECURITY-004 and PREETS-SECURITY-005 in four ways. Each requirement accepts
+  refusing the connection instead of the start; system configuration is fixed for the deployment's lifetime, so a
+  credential the address cannot carry could never be sent, and refusing the start names it in the process output. Each
+  also allows protection by the hosting platform, and a same-machine connection to a host that is not loopback, such
+  as another container on the same host; the application cannot detect either, so such a deployment uses an address
+  with TLS. And PREETS-SECURITY-004 allows sending the credential to a learned address that came safely
+  (SPEC-SYS-005); never sending it to an address the service names in its reply keeps it at the address the operator
+  set, with no reply to judge. Operators would notice the stricter rule when a start fails, or when a session store
+  that sends its clients to other addresses cannot be used. It is kept free to change, not promised, because a later
+  version may give them a way to say that the platform protects the connection, or may need such a session store.
 
 ### Named examples
 
@@ -368,10 +370,10 @@ run dependentWaits {
   with room for every setting and setting owner the contributions declare. A contribution's own file checks its own
   settings within its stated scope. A setting's value is an atom; its contribution's value rules decide whether it is
   valid.
-- **Rules, not models.** SPEC-CONFIG-002, 005, 007, 008, 009, 012, 016 and 018 are about a setting's value or what is shown,
-  so they are properties and named examples in each contribution and the composition file, reviewed and not
-  tool-checked, for tests of the code to derive from. So are the named examples for the checked claims. SPEC-CONFIG-002
-  and 005 are also checked in [system/start.md](../system/start.md) for their given half.
+- **Rules, not models.** SPEC-CONFIG-002, 005, 007, 008, 009, 012, 016, 021 and 022 are about a setting's value or
+  what is shown, so they are properties and named examples in each contribution and the composition file, reviewed and
+  not tool-checked, for tests of the code to derive from. So are the named examples for the checked claims.
+  SPEC-CONFIG-002 and 005 are also checked in [system/start.md](../system/start.md) for their given half.
 - **Assumed, not modeled:** a stage acts only on what valid system configuration gives it. That is why a setting no stage
   is given (SPEC-CONFIG-020) never changes what the system does.
 - **Assumed, not modeled:** a deployment keeps the system configuration it started with for its whole lifetime, so no

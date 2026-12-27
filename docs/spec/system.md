@@ -12,7 +12,8 @@ tenant as given and guarding on `resolved` in a fact, not in a check. This file 
 so the facts of each hold at once, and checks the two claims about that hand-over, from the
 [claim map](README.md#system-claims). It also holds the claims about what every part of the system does, as rules:
 [what telemetry and logs carry](#what-telemetry-and-logs-carry) and
-[how service credentials are sent](#how-service-credentials-are-sent).
+[how service credentials are sent](#how-service-credentials-are-sent) and
+[how the session store is reached](#how-the-session-store-is-reached).
 
 ## What the model holds
 
@@ -183,4 +184,33 @@ service, and the connection to that address is protected in transit.
 - **Rules, not models.** SPEC-SYS-004 and SPEC-SYS-005 are reviewed against their properties and examples and not
   tool-checked, for tests of the code to derive from.
 - **Not covered:** what the system does instead when it does not send a credential. A start with one its address cannot
-  carry is refused (SPEC-CONFIG-018).
+  carry is refused (SPEC-CONFIG-021 and SPEC-CONFIG-022).
+
+## How the session store is reached
+
+### Properties
+
+SPEC-SYS-006 follows from these properties:
+
+- The rule holds with a password and without one, because what the store holds needs protecting either way: who is signed
+  in, and the one-time values of a sign-in in progress.
+- It covers every connection to the store, those of a start's check and of every request alike. When a protected connection
+  fails, no other one is used.
+- Where the store runs decides whether a plain connection is allowed, never a setting that says the environment is local.
+
+### Named examples
+
+Each example is a session store that asks for no password.
+
+| Session store                                                      | Reached? | Why                                         |
+| ------------------------------------------------------------------ | -------- | ------------------------------------------- |
+| On the developer's own computer, not encrypted                     | Yes      | It is a same-machine connection             |
+| Beside the container in one pod or task, not encrypted             | Yes      | It is a same-machine connection             |
+| On another machine, encrypted, with the store verified first       | Yes      | Nobody on the path can read or alter it     |
+| On another machine in a private network, not encrypted             | No       | Someone on the network can read or alter it |
+| On another machine, encrypted, with a certificate for another name | No       | The store is not verified                   |
+
+### Limits
+
+- **Rules, not models.** SPEC-SYS-006 is reviewed against its properties and examples and not tool-checked, for tests of
+  the code to derive from. The startup phase refuses an address that could not keep it (SPEC-CONFIG-021).
