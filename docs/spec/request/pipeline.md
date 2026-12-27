@@ -12,7 +12,7 @@ The claims about the tenant rows are in [tenant_resolution/README.md](../tenant_
 admission rows in [session_admission/README.md](../session_admission/README.md), and those about the sign-in rows in
 [sign_in/README.md](../sign_in/README.md); the claims this file holds itself are in the [claim map](README.md#claim-map).
 The pipeline's root evidence is the raw request, and the environment every stage runs in is a parameter, not a node: it
-is the [request environment](environment.md). SPEC-PIPE-001 and SPEC-PIPE-002 span the startup pipeline and this one, so the
+is the [request environment](environment.md). SPEC-PIPE-001 and SPEC-PIPE-005 span the startup pipeline and this one, so the
 [phase boundary](../system/start.md) holds them. The settings each stage uses are
 checked in the phase boundary too, where every feature's settings meet, and its claims are in the
 [process start claims](../README.md#process-start-claims).

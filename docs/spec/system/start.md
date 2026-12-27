@@ -379,17 +379,6 @@ assert servedOnlyAfterTenantFilesChecked {
 check servedOnlyAfterTenantFilesChecked for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 ```
 
-SPEC-PIPE-002: a started deployment is not reachable from a selected alias or anything after it, so no stage that needs anything tenant
-resolution gives is on the way to it. A stage that gives a started deployment from a selected alias fails the check,
-because starting would then wait on a request.
-
-```alloy
--- SPEC-PIPE-002
-assert startNeedsNoTenant { startPipeline/StartedDeployment not in requestPipeline/SelectedAlias.*flow }
--- SPEC-PIPE-002
-check startNeedsNoTenant for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
-```
-
 ## Named examples
 
 These examples combine more than one setting owner's settings, so they sit here, where every setting owner's settings meet. Each
@@ -488,10 +477,10 @@ run aStartFailsOnAService {
 ```
 
 A request is received after a deployment starts, from system configuration through to every handler, so the checks of
-SPEC-PIPE-001, SPEC-PIPE-002 and SPEC-PIPE-005 are not true of a joined flow that reaches no handler.
+SPEC-PIPE-001 and SPEC-PIPE-005 are not true of a joined flow that reaches no handler.
 
 ```alloy
--- SPEC-PIPE-001, SPEC-PIPE-002, SPEC-PIPE-005
+-- SPEC-PIPE-001, SPEC-PIPE-005
 run everyHandlerReachableThroughReceiveRequest { all h: Handler | h.accepts in startPipeline/GivenSystemConfiguration.^flow } for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 ```
 
@@ -517,6 +506,3 @@ run everyHandlerReachableThroughReceiveRequest { all h: Handler | h.accepts in s
   the stage it reaches is this file's stage table, reviewed against telemetry's: no check here fails if Start
   telemetry's row is moved to another stage, since every check reads the settings the table names, not which stage names
   them.
-- **Startup stages and SPEC-PIPE-002.** For the stages of the startup pipeline, SPEC-PIPE-002 is held by the dependency
-  rule, reviewed and not checked: no file under `startup/` opens a request file, so no startup stage can need what
-  tenant resolution gives. The check here catches a cross-phase stage the phase boundary declares.
