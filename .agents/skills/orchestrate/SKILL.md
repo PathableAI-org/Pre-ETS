@@ -200,8 +200,8 @@ moves it on its own.
      last one replies, run the [check step](build.md#check-step) yourself. Name each check pass in the round summary, and the
      tokens each reviewer, verifier or checker completion in the round reported, in one short clause.
    - **Test gate.** When a `test-gate` entry applies, build the tests first, uncommitted and before any check step, and
-     start the code only once the gate is clear, as the shared skill's `test-gate.md` says. A change to what a cleared
-     test asserts, at any later step, goes through the gate again. The gate's briefs and requests are in
+     start the code only once the gate is clear, as the shared skill's `test-gate.md` says. Its After
+     the gate section says which later changes go through the gate again. The gate's briefs and requests are in
      [build.md](build.md#implementer-brief) and [review.md](review.md#test-gate-requests).
    - If anything fails, see [When a check fails](check-fails.md).
    - Read and own the diff. Commit locally only when your check report shows every check passed, apart from checks

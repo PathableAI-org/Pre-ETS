@@ -54,8 +54,10 @@ committed after its own check pass or left uncommitted and listed under `earlier
 failures that still apply: all of them on a step-up or after about three resumes, none that a rewritten design makes
 moot. A fresh implementer on a committed tree gets `earlier work: none`.
 
-When the [test gate](SKILL.md#round) runs, the briefs of the tests part and the code part also carry `durable tests`
-and `protected`, the fields of the `role-implementer` skill's brief, filled as the shared skill's `test-gate.md` says.
+When the [test gate](SKILL.md#round) runs, both parts' briefs also carry two fields of the `role-implementer` skill's
+brief. In the tests part, `durable tests` lists each test the task adds or changes to protect a spec claim, with the
+claim's ID, and every other test the task commits; without it the implementer keeps its tests out of the tree. In the
+code part, `protected` is filled as the After the gate section of the shared skill's `test-gate.md` says.
 
 ## Resume or start fresh
 
