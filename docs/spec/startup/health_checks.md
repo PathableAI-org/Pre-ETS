@@ -44,7 +44,7 @@ fun configuredServices[c: SystemConfiguration]: set ExternalService {
 
 ### Properties
 
-SPEC-START-016, SPEC-START-019, SPEC-START-034, SPEC-START-035, SPEC-SYS-003 and SPEC-START-023 use these properties:
+SPEC-START-016, SPEC-START-019, SPEC-START-034, SPEC-START-035 and SPEC-SYS-003 use these properties:
 
 - **What is checked.** A start checks every external service its system configuration configures, and no other. An
   identity provider is never one, because only a tenant file names it. Whether the tenant files parse is the
@@ -68,17 +68,15 @@ SPEC-START-016, SPEC-START-019, SPEC-START-034, SPEC-START-035, SPEC-SYS-003 and
   during the check too, in the process output and through telemetry, and for everything else written about a failed
   start (SPEC-SYS-003). The detail is application log output, so it holds none of the other values PREETS-SECURITY-003
   keeps out either, such as a process ID or a command line.
-- **No hostname in the start's own report.** The start takes the service's hostname, and the rest of its address, out of
-  what it reports itself, the detail included (SPEC-START-023). What a library logs or traces may hold a hostname, which
-  PREETS-SECURITY-003 allows. Operators would notice that the hostname is missing. Leaving it out is kept free to change,
-  not promised, because the service's name already says where to look, and a later version may show a hostname.
+- **A hostname may be shown.** The detail may hold the service's hostname, which PREETS-SECURITY-003 allows, so an
+  operator can see that it was mistyped.
 - **A start is judged once.** The checks say whether a service answered when the container started, never that it still
   answers.
 
 ### Named examples
 
 SPEC-START-016 and SPEC-START-019: each example is one check, of a service at a valid address. The examples of what the output never
-carries (SPEC-SYS-003 and SPEC-START-023) are in each service's own file, with its settings.
+carries (SPEC-SYS-003) are in each service's own file, with its settings.
 
 | What happens during the check                                                      | Answered? |
 | ---------------------------------------------------------------------------------- | --------- |
@@ -110,7 +108,7 @@ run oneServiceConfiguredAndAnotherNot {
 ## Limits
 
 - **Scope:** the witness runs for 2, which is enough for one service of each kind it shows.
-- **Rules, not models.** What counts as an answer, the health check time limit (SPEC-START-016), and what is left out of what a start writes (SPEC-SYS-003 and SPEC-START-023) are properties and named examples, reviewed and not
+- **Rules, not models.** What counts as an answer, the health check time limit (SPEC-START-016), and what is left out of what a start writes (SPEC-SYS-003) are properties and named examples, reviewed and not
   tool-checked, for tests of the code to derive from. The model takes the reply a check ends with as given.
 - **Not decided here:** how often a check retries within its limit.
 - **Not covered:** whether a service still answers after the start, because this phase ends when the container starts.

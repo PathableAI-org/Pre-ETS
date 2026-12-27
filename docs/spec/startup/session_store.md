@@ -119,14 +119,14 @@ store's own:
   not answered (PREETS-OPS-006). The check knows only what the store replies, so a store that accepts a password it
   does not ask for has answered.
 
-SPEC-SYS-003 and SPEC-START-023: each example is a failed check with the settings shown, whose error repeats the
+SPEC-SYS-003: each example is a failed check with the settings shown, whose error repeats the
 address and the password. What the start reports carries none of the values shown, in the process output or through
 telemetry.
 
-| Session store address         | Session store password | Output names  | Never carries                  |
-| ----------------------------- | ---------------------- | ------------- | ------------------------------ |
-| `rediss://192.0.2.10:6379`    | `secret`               | Session store | `192.0.2.10`, `6379`, `secret` |
-| `rediss://store.example.test` | none                   | Session store | `store.example.test`           |
+| Session store address              | Session store password | Output names  | Never carries                              |
+| ---------------------------------- | ---------------------- | ------------- | ------------------------------------------ |
+| `rediss://192.0.2.10:6379`         | `secret`               | Session store | `192.0.2.10`, `6379`, `secret`             |
+| `rediss://store.example.test:6379` | `secret`               | Session store | `6379`, `secret`; it may show the hostname |
 
 ## Value rules
 

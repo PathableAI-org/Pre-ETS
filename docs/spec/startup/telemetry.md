@@ -200,14 +200,14 @@ own:
   collector stored the span.
 - With telemetry off, no collector is configured, so none is checked (SPEC-START-020).
 
-SPEC-SYS-003 and SPEC-START-023: each example is a failed start with telemetry on and the collector headers set, whose
+SPEC-SYS-003: each example is a failed start with telemetry on and the collector headers set, whose
 error repeats the endpoint and the headers. What the start reports carries none of the values shown, in the process output
 or through telemetry.
 
 | Collector endpoint                    | What fails          | Output names           | Never carries                                 |
 | ------------------------------------- | ------------------- | ---------------------- | --------------------------------------------- |
-| `https://collector.example.test:4318` | The collector       | Collector              | `collector.example.test`, `4318`, the headers |
-| `https://collector.example.test`      | A part of telemetry | That part of telemetry | `collector.example.test`, the headers         |
+| `https://collector.example.test:4318` | The collector       | Collector              | `4318`, the headers; it may show the hostname |
+| `https://collector.example.test`      | A part of telemetry | That part of telemetry | The headers; it may show the hostname         |
 
 ## Parts of telemetry
 
