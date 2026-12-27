@@ -132,14 +132,15 @@ telemetry.
 
 ### Properties
 
-SPEC-CONFIG-021 follows from the third property and SPEC-CONFIG-024 from the fifth; the others are the rules for the
+SPEC-CONFIG-026 follows from the second property, SPEC-CONFIG-021 from the third and SPEC-CONFIG-024 from the fifth; the others are the rules for the
 session store settings that SPEC-CONFIG-004 applies:
 
 - The session store address is required in every resolution mode and has no default: a deployment with no session store
   can admit no session, so a default address would only hide a missing setting.
 - A session store address is a `redis://host[:port]` or `rediss://host[:port]` URL, and `rediss://` means TLS. It is
   [judged by the URL it parses to](system_configuration.md#how-settings-are-written). It has no other part and the
-  session store's other options are not settable: a path, or a query or fragment that is not empty, makes it invalid. A
+  session store's other options are not settable: a path, or a query or fragment that is not empty, makes it invalid (SPEC-CONFIG-026). A path often picks a database by its number, so
+  one that was ignored could send a container to another database than the operator meant. A
   host is any host that a `redis:` URL accepts, such as a hostname or an IPv4 or IPv6 address, and an IPv6 address is
   always written in brackets, with or without a port. An IPv4 address here is four decimal numbers from 0 to 255, with no
   leading zeros, separated by dots. Any other host outside brackets is a name, as a `redis:` URL keeps the host as

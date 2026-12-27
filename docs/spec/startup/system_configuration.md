@@ -164,7 +164,7 @@ SPEC-CONFIG-004, and the parts of SPEC-CONFIG-003 and 020 that read which stage 
   application log output.
 - A **credential setting sent to a service**, such as a password, is only sent over a connection that is protected in
   transit or a same-machine connection (SPEC-SYS-004). It is never sent over another when that one fails, nor to an
-  address the service names in its reply. Protection in transit needs the service verified as the one its address
+  address the service names in its reply (SPEC-CONFIG-025). Protection in transit needs the service verified as the one its address
   names before the credential is sent. A connection that uses TLS is verified as the host its address names, and no
   setting turns that verification off. So system configuration never pairs a set credential with an address that neither
   uses TLS nor names a loopback host. Each contribution says which of the two settings is then the invalid one.
@@ -270,7 +270,7 @@ run severalSettingsAtFault { followsWhatItDependsOn and some c: SystemConfigurat
   with room for every setting and setting owner the contributions declare. A contribution's own file checks its own
   settings within its stated scope. A setting's value is an atom; its contribution's value rules decide whether it is
   valid.
-- **Rules, not models.** SPEC-CONFIG-002, 005, 007, 008, 012, 021, 022, 023 and 024 are about a setting's value, so they are properties and named examples in each contribution and the composition file, reviewed and
+- **Rules, not models.** SPEC-CONFIG-002, 005, 007, 008, 012 and 021 to 026 are about a setting's value, so they are properties and named examples in each contribution and the composition file, reviewed and
   not tool-checked, for tests of the code to derive from. So are the named examples for the checked claims.
   SPEC-CONFIG-002 and 005 are also checked in [system/start.md](../system/start.md) for their given half.
 - **Assumed, not modeled:** a stage acts only on what valid system configuration gives it. That is why a setting no stage
