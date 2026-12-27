@@ -20,9 +20,10 @@ request for any other cause has not answered.
 
 Each start also checks that every tenant file in the configuration directory can be read and is valid tenant
 configuration for the release being started. The start fails if any tenant file is unreadable or malformed, if the
-configuration directory is not usable or, in static mode, if the static alias has no tenant file.
+configuration directory is not usable or, in static mode, if the static alias has no tenant file. The tenant file check
+never contacts a service that a tenant file names, such as an identity provider.
 
-A container's start fails when its system configuration fails to parse, when it fails a startup health check or the
+A container's start fails when its system configuration is invalid, when it fails a startup health check or the
 tenant file check, or when another part of the start fails. A container whose start fails, whatever the cause, takes no traffic from that start and
 does not stop the deployment's other containers from starting or serving. A deployment starts when at least one of its
 containers does. A deployment that does not start never takes traffic, and the deployment it would replace keeps
@@ -76,16 +77,19 @@ that a deployment none of whose containers starts leaves the earlier deployment 
 
 ## Acceptance criteria
 
-1. A container whose system configuration is valid, whose startup health checks and tenant file check all pass and in
-   which no other part of the start fails starts.
+1. A container starts if all of the following are true: its system configuration is valid; it passes every startup health
+   check; it passes the tenant file check; and no other part of its start fails.
 2. A deployment none of whose containers starts, whatever the cause, never takes traffic, and the deployment it would
    replace keeps serving.
 3. Two deployments running side by side, such as an earlier and a later one, never use configuration the other cached.
 4. A container whose start fails, whatever the cause, at its first start or a later one, takes no traffic from that
    start and does not stop the deployment's other containers from starting or serving.
-5. A container's start fails when any tenant file in its configuration directory is unreadable, or malformed for the
-   release being started, when the configuration directory is not usable or, in static mode, when the static alias has no
-   tenant file.
+5. A container's start fails if any of the following is true:
+   - its system configuration is invalid;
+   - it fails a startup health check;
+   - any tenant file in its configuration directory is unreadable, or is malformed for the release being started;
+   - its configuration directory is not usable;
+   - it runs in static mode and the static alias has no tenant file.
 
 ## Verification Plan
 
