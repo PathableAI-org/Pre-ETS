@@ -30,17 +30,18 @@ Checker for orchestration guidance: [its request](verification.md#scenario-proce
 
 The coverage reviewer and the test reviewer check their own reading against a **blind reader**, an agent with no tools
 that sees only the text the reviewer wrote. A reviewer cannot start one, so it asks you with a stop reply, a
-`blind pass:` block. Do what the block says, line by line, as the
-Stop replies section of the shared skill's `review.md` sets, which also says when a review is finished and what a review
-that cannot be done leads to. A stop may already carry a requirement problem or a claim problem: put it to the person at
-once, and go on with the readers all the same.
+`blind pass:` block. Do what the block says, line by line, as the Stop replies section of the shared skill's `review.md`
+sets, which also says when a review is finished. The reader's prompt is the named file's whole content, word for word and
+with nothing added, and the reviewer gets the reader's reply word for word. When a reader cannot be started, tell the
+reviewer: its review is then not done, and that section says what follows. A stop may already carry a requirement problem
+or a claim problem: put it to the person at once, and go on with the readers all the same.
 
 ## Cheats
 
 The claim breaker plants a bug where a claim's code is built. Where it is not, it writes a **cheat**, code that breaks
 the claim while its tests pass. Pass a cheat it reports to the test reviewer under `cheats`, as the Evidence for another
-reviewer section of the shared skill's `review.md` says, with the fields the Cheats section of `formal-specs`'
-`agents/test-reviewer.md` sets. Then answer the claim breaker's finding by the test reviewer's verdict:
+reviewer section of the shared skill's `review.md` says: only the claim ID, the diff and the case, in the form the Cheats
+section of `formal-specs`' `agents/test-reviewer.md` sets. Then answer the claim breaker's finding by the test reviewer's verdict:
 
 - **Accepted and likely:** a fix to the tests.
 - **Accepted and not likely:** a reported-only gap, as the `formal-specs` plugin's `claim-coverage` skill defines it. Add
