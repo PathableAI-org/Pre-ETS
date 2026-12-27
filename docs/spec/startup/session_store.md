@@ -123,10 +123,10 @@ SPEC-SYS-003: each example is a failed check with the settings shown, whose erro
 address and the password. What the start reports carries none of the values shown, in the process output or through
 telemetry.
 
-| Session store address              | Session store password | Output names  | Never carries                              |
-| ---------------------------------- | ---------------------- | ------------- | ------------------------------------------ |
-| `rediss://192.0.2.10:6379`         | `secret`               | Session store | `192.0.2.10`, `6379`, `secret`             |
-| `rediss://store.example.test:6379` | `secret`               | Session store | `6379`, `secret`; it may show the hostname |
+| Session store address              | Session store password | Stage told          | Never carries                              |
+| ---------------------------------- | ---------------------- | ------------------- | ------------------------------------------ |
+| `rediss://192.0.2.10:6379`         | `secret`               | Check session store | `192.0.2.10`, `6379`, `secret`             |
+| `rediss://store.example.test:6379` | `secret`               | Check session store | `6379`, `secret`; it may show the hostname |
 
 ## Value rules
 

@@ -65,7 +65,7 @@ run defaultLifetimeGiven {
     and c.given[SignInTransactionLifetime] = DefaultSignInTransactionLifetime
 } for 2
 run invalidLifetimeNamed {
-  some c: SystemConfiguration | c.state[SignInTransactionLifetime] = SettingInvalid and SignInTransactionLifetime in named[c]
+  some c: SystemConfiguration | c.state[SignInTransactionLifetime] = SettingInvalid and SignInTransactionLifetime in atFaultIn[c]
 } for 2
 ```
 

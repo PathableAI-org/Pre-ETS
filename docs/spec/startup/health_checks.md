@@ -44,7 +44,7 @@ fun configuredServices[c: SystemConfiguration]: set ExternalService {
 
 ### Properties
 
-SPEC-START-016, SPEC-START-019, SPEC-START-034, SPEC-START-035 and SPEC-SYS-003 use these properties:
+SPEC-START-016, SPEC-START-019, SPEC-START-036 and SPEC-SYS-003 use these properties:
 
 - **What is checked.** A start checks every external service its system configuration configures, and no other. An
   identity provider is never one, because only a tenant file names it. Whether the tenant files parse is the
@@ -55,17 +55,17 @@ SPEC-START-016, SPEC-START-019, SPEC-START-034, SPEC-START-035 and SPEC-SYS-003 
   changes nothing anyone relies on, so a check can run while another deployment serves.
 - **Any other end is a failed check.** A service that gives no answer in time, that the connection cannot be made to or
   verified as the one its address names, that refuses the credentials, or that replies in any other way has not accepted
-  the request. The start tells none of these apart, because PREETS-OPS-010 promises only that the check failed; the
-  detail it logs may show which it was.
+  the request. The start tells none of these apart itself, because PREETS-OPS-010 promises only the
+  step that failed and its error; the error may show which it was.
 - **Health check time limit.** Each check has 10 seconds in total, every retry included (SPEC-START-016). It is a limit this spec names
   and not a setting, so every deployment waits as long. It is long enough to retry a service that is briefly away and
   short enough that a failed start is reported soon. Operators would notice how long a start can wait. It is kept free
   to change, not promised, because the value is a starting choice and not a measured one.
-- **What a failed check reports.** The process output names the service by its glossary term, says that its startup
-  health check failed, and gives the detail of the failure, such as its stack trace. An error can repeat what the service
-  sent, what the request held or where the service is, so what SPEC-SYS-003 keeps out is taken out of the detail before it
-  is written.
-- **A hostname may be shown.** The detail may hold the service's hostname, which PREETS-SECURITY-003 allows, so an
+- **What a failed check reports.** The process output tells that the check of that service failed, and the error it met,
+  as the [startup result](result.md#what-a-start-writes-to-the-process-output) says (SPEC-START-036). An error can repeat
+  what the service sent, what the request held or where the service is, so what SPEC-SYS-003 keeps out is taken out of it
+  before it is written.
+- **A hostname may be shown.** The error may hold the service's hostname, which PREETS-SECURITY-003 allows, so an
   operator can see that it was mistyped.
 - **A start is judged once.** The checks say whether a service answered when the container started, never that it still
   answers.

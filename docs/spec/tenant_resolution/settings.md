@@ -90,19 +90,6 @@ that a result builds an environment in each mode.
 The checks and witnesses here run for 2, up to two system configurations, which is enough for one resolution mode, one
 of its settings and an atom of each value.
 
-With no known resolution mode, neither the base hostname nor the static alias is named, whatever its state, because
-no mode's rule says whether it is needed (SPEC-CONFIG-015, and the producer's rule for a setting that depends on
-another). A resolution mode that is invalid yet still decided which settings are required would name the base hostname
-here. This is the resolution mode's instance of the producer's check that a setting depending on an unusable one is
-never named.
-
-```alloy
--- SPEC-CONFIG-015
-check noKnownModeNamesNoModeSetting {
-  all c: SystemConfiguration | c.state[Mode] != SettingValid implies no (BaseHostname + StaticAlias) & named[c]
-} for 2
-```
-
 A valid unused setting is harmless, and so is an invalid one: valid host mode with an invalid static alias shows the
 outcome SPEC-CONFIG-003 exists for. The [composition file](../system/start.md) checks the claim itself against its stage table.
 
@@ -113,13 +100,13 @@ run invalidUnusedSettingIsHarmless {
 } for 2
 ```
 
-Valid system configuration in each mode, and system configuration with no known resolution mode that still names
-other settings, show tenant resolution's settings keep to the producer's rules with each outcome reachable.
+Valid system configuration in each mode, and system configuration with no known resolution mode in which another setting
+is at fault too, show tenant resolution's settings keep to the producer's rules with each outcome reachable.
 
 ```alloy
 run validInHostMode { some c: SystemConfiguration | valid[c] and resolutionMode[c] = HostMode } for 2
 run validInStaticMode { some c: SystemConfiguration | valid[c] and resolutionMode[c] = StaticMode } for 2
-run noKnownMode { some c: SystemConfiguration | c.state[Mode] = SettingInvalid and some named[c] - Mode } for 2
+run noKnownMode { some c: SystemConfiguration | c.state[Mode] = SettingInvalid and some atFaultIn[c] - Mode } for 2
 ```
 
 ## Valid system configuration
@@ -151,8 +138,7 @@ SPEC-CONFIG-011 and SPEC-CONFIG-003 use these definitions and properties:
 - The configuration directory is valid when it is an absolute path. Whether it exists never decides that.
 - A static alias is never corrected: `Springfield` is refused, not lowercased.
 - With no known resolution mode, no stage can apply its mode's rule, so the base hostname and the static alias are used
-  by no stage and never named. The [process start](../system/start.md#settings-each-stage-requires-and-uses) composition
-  says which other settings are still named when invalid.
+  by no stage and never judged.
 
 ### Named examples
 
