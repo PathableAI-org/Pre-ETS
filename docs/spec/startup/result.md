@@ -117,7 +117,7 @@ fun givenValue[r: Result, s: Setting]: lone univ { startedWith[r].given[s] }
 | Completed                    |                                                                                            |
 | Invalid system configuration | Every setting that makes it invalid, and no value (SPEC-CONFIG-015, SPEC-CONFIG-016)       |
 | Telemetry failed to start    | Each part of telemetry that failed, and no setting (SPEC-START-032)                        |
-| Service did not answer       | Each service whose check failed (SPEC-START-021, SPEC-START-006)                           |
+| Service did not answer       | Each service whose check failed (SPEC-START-034, SPEC-START-035, SPEC-START-006)           |
 | Tenant file failed           | Each tenant file that failed its check, by its tenant alias (SPEC-START-027)               |
 | Another part failed          | The part of the start that failed, and no setting, service or tenant file (SPEC-START-030) |
 
@@ -168,21 +168,29 @@ check telemetryOffNeverFailsAStart {
 } for 1 but 5 Setting, 2 Owner
 ```
 
-SPEC-START-021: a start that a service made fail tells its operator which service to look at. A service that was not
-checked is never named, because nothing is known of it: when the collector fails, the start stops there and names the
-collector alone. A start that fails on its system configuration or on a part of telemetry stops before any service
-matters, so it names none, even when telemetry started and the collector would not have answered. The fourth line holds that a start that says a
-service did not answer names one, and had valid system configuration and a configured service that did not accept. A start
-that reported an invalid setting that way, or a failed part of telemetry, fails it. The last line holds that
-each failed start modeled here has a cause it can name.
+SPEC-START-034: a service that was not checked is never named, because nothing is known of it: when the collector fails,
+the start stops there and names the collector alone, which the second line holds. A start that fails on its system
+configuration or on a part of telemetry stops before any service matters, so it names none, even when telemetry started
+and the collector would not have answered.
 
 ```alloy
--- SPEC-START-021, SPEC-START-006
+-- SPEC-START-034, SPEC-START-006
 check aFailedStartNamesOnlyServicesThatFailed {
   all s: Start | failedChecks[s] in { v: configuredServices[s.configuration] | s.reply[v] != Accepted }
   all s: Start | (valid[s.configuration] and telemetryStarts[s] and s.reply[CollectorService] != Accepted) implies
     failedChecks[s] = CollectorService
   all s: Start | outcome[s] in InvalidSystemConfiguration + TelemetryFailedToStart implies no failedChecks[s]
+} for 1 but 5 Setting, 2 Owner
+```
+
+SPEC-START-035: a start that a service made fail tells its operator which service to look at. The first line holds that a
+start that says a service did not answer names one, and had valid system configuration and a configured service that did
+not accept. A start that reported an invalid setting that way, or a failed part of telemetry, fails it. The last line
+holds that each failed start modeled here has a cause it can name.
+
+```alloy
+-- SPEC-START-035
+check aStartAServiceMadeFailNamesAService {
   all s: Start | outcome[s] = ServiceDidNotAnswer implies
     (valid[s.configuration] and some failedChecks[s]
       and some v: configuredServices[s.configuration] | s.reply[v] != Accepted)
@@ -193,7 +201,7 @@ check aFailedStartNamesOnlyServicesThatFailed {
 
 SPEC-START-006: once telemetry is ready, an operator sees every service that failed in one start, not one for each
 failed start. A start that stopped at the first service that failed breaks this rule. The collector, which is checked before telemetry
-is ready, is held by the second line of the check above. Operators would notice that every
+is ready, is held by the second line of the check of SPEC-START-034. Operators would notice that every
 failure is reported at once. It is kept free to change, not promised, because a later check may only make sense once
 another has passed.
 
@@ -310,7 +318,7 @@ check anotherPartOnlyWhenNothingElseIsAtFault {
 
 ### Properties
 
-SPEC-START-030, SPEC-START-032 and SPEC-START-033 follow from these properties, and SPEC-START-021, SPEC-START-027, SPEC-CONFIG-015 and
+SPEC-START-030, SPEC-START-032 and SPEC-START-033 follow from these properties, and SPEC-START-034, SPEC-START-035, SPEC-START-027, SPEC-CONFIG-015 and
 SPEC-CONFIG-019 from the first two:
 
 - Every failed start writes its outcome and what it names to the process output, and does not end before it has. It is
@@ -348,7 +356,7 @@ the last two for each service. A part of telemetry fails to start while another 
 not true only of valid system configuration.
 
 ```alloy
--- SPEC-START-021, SPEC-START-006
+-- SPEC-START-034, SPEC-START-035, SPEC-START-006
 run aStartFailsOnItsConfiguration {
   some s: Start | outcome[s] = InvalidSystemConfiguration
 } for 1 but 5 Setting, 2 Owner
@@ -368,11 +376,11 @@ run aPartOfTelemetryFailsBeforeAnotherSettingIsJudged {
 run aStartFailsOnAPartOfTelemetry {
   some s: Start | outcome[s] = TelemetryFailedToStart
 } for 1 but 5 Setting, 2 Owner
--- SPEC-START-021
+-- SPEC-START-034, SPEC-START-035
 run aStartFailsOnItsCollector {
   some s: Start | outcome[s] = ServiceDidNotAnswer and CollectorService in failedChecks[s]
 } for 1 but 5 Setting, 2 Owner
--- SPEC-START-021, SPEC-START-006
+-- SPEC-START-034, SPEC-START-035, SPEC-START-006
 run aStartFailsOnItsSessionStore {
   some s: Start | outcome[s] = ServiceDidNotAnswer and SessionStoreService in failedChecks[s]
 } for 1 but 5 Setting, 2 Owner

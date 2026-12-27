@@ -15,7 +15,6 @@ change that builds the code removes it. A row gives the claim ID, the part that 
 | SPEC-START-017     | The application's own start      | The application starting through the startup pipeline, which only tests run               |
 | SPEC-START-019     | The application's own start      | The application starting through the startup pipeline, which only tests run               |
 | SPEC-START-020     | The application's own start      | The application starting through the startup pipeline, which only tests run               |
-| SPEC-START-021     | The process output               | A start that writes its process output                                                    |
 | SPEC-START-023     | all                              | A start that writes its process output, with those values taken out of a failure's detail |
 | SPEC-START-024     | all                              | A Start logging stage                                                                     |
 | SPEC-START-025     | The application's own start      | The application starting through the startup pipeline, which only tests run               |
@@ -27,6 +26,8 @@ change that builds the code removes it. A row gives the claim ID, the part that 
 | SPEC-START-031     | all                              | A tenant file check in the startup pipeline                                               |
 | SPEC-START-032     | all                              | A start that writes its process output                                                    |
 | SPEC-START-033     | all                              | A start that writes its process output                                                    |
+| SPEC-START-034     | all                              | A start that writes what it names                                                         |
+| SPEC-START-035     | all                              | A start that writes its process output                                                    |
 | SPEC-CONFIG-015    | The process output               | A start that writes its process output                                                    |
 | SPEC-CONFIG-016    | The process output and telemetry | A start that writes its process output                                                    |
 | SPEC-CONFIG-019    | The process output               | A start that writes its process output                                                    |

@@ -44,7 +44,7 @@ fun configuredServices[c: SystemConfiguration]: set ExternalService {
 
 ### Properties
 
-SPEC-START-016, SPEC-START-019, SPEC-START-021, SPEC-SYS-003 and SPEC-START-023 use these properties:
+SPEC-START-016, SPEC-START-019, SPEC-START-034, SPEC-START-035, SPEC-SYS-003 and SPEC-START-023 use these properties:
 
 - **What is checked.** A start checks every external service its system configuration configures, and no other. An
   identity provider is never one, because only a tenant file names it. Whether the tenant files parse is the

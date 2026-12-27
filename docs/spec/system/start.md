@@ -517,7 +517,7 @@ run aStartFailsOnAnotherPartOfTheStart {
   some s: Start | outcome[s] = AnotherPartFailed
 } for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 
--- SPEC-START-019, SPEC-START-021, SPEC-START-006
+-- SPEC-START-019, SPEC-START-034, SPEC-START-035, SPEC-START-006
 run aStartFailsOnAService {
   some s: Start | outcome[s] = ServiceDidNotAnswer
 } for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
