@@ -21,9 +21,9 @@ the settings it names against every contribution's rules; which stage they reach
 
 - Start logging uses both settings in every system configuration and requires neither, so neither is ever missing.
 - Start logging is the one stage that reads settings as they are written rather than as valid system configuration gives
-  them, because it runs before any setting is judged (SPEC-START-009). What it does with a logging setting that is
+  them, because it runs before any setting is judged (SPEC-START-024). What it does with a logging setting that is
   unset or invalid is its fallback, below. The fallback never makes an invalid setting valid: the validation stage that
-  stops the start names it, like any other invalid setting (SPEC-CONFIG-006).
+  stops the start names it, like any other invalid setting (SPEC-CONFIG-015).
 
 ## The settings in the model
 
@@ -58,7 +58,7 @@ fact loggingValues {
   }
 }
 
--- SPEC-LOGGING-001, SPEC-CONFIG-006: kept by Start logging reading both settings in every system configuration, and needing neither
+-- SPEC-LOGGING-001, SPEC-CONFIG-015: kept by Start logging reading both settings in every system configuration, and needing neither
 fact loggingUses {
   all c: SystemConfiguration | (LogLevel + RuntimeMode) in c.used - c.required
 }
@@ -66,7 +66,7 @@ fact loggingUses {
 
 Whether a logging setting that is unset or invalid is named is read from Start logging's row of the
 [composition file](../system/start.md#settings-each-stage-requires-and-uses)'s stage table, which checks it against these
-facts (SPEC-CONFIG-006), so this file holds no check of its own.
+facts (SPEC-CONFIG-015), so this file holds no check of its own.
 
 Valid system configuration with both logging settings unset, and system configuration whose log level alone is
 invalid, show the facts are satisfiable and each outcome is reachable.
@@ -77,7 +77,7 @@ run validWithLoggingUnset {
   some c: SystemConfiguration | valid[c] and c.state[LogLevel] = SettingUnset and c.given[LogLevel] = InfoLevel
     and c.state[RuntimeMode] = SettingUnset and no c.given[RuntimeMode]
 } for 1
--- SPEC-CONFIG-006
+-- SPEC-CONFIG-015
 run invalidLogLevelNamed {
   some c: SystemConfiguration | c.state[LogLevel] = SettingInvalid and named[c] = LogLevel
 } for 1
@@ -110,7 +110,7 @@ format, and SPEC-LOGGING-001 from their fallbacks together. SPEC-CONFIG-004 appl
 - Operators would notice the format and the fallbacks, since a log pipeline reads the process output. They are kept free
   to change, not promised, because no operations expectation says what format the process output has.
 - Neither setting is a credential setting, and what a start names for invalid system configuration never carries their
-  value either (SPEC-CONFIG-010).
+  value either (SPEC-CONFIG-016).
 
 ### Named examples
 
@@ -132,15 +132,17 @@ owner's, so these examples take system configuration that is otherwise valid.
 
 ### Properties
 
-SPEC-LOGGING-004 follows from the first property, and SPEC-LOGGING-005 from the second:
+SPEC-LOGGING-004 follows from the first property, and SPEC-LOGGING-006 from the second:
 
 - What PREETS-OPS-010 asks the process output for is never left out of it because of the log level, whatever level it
   is, `None` included, in a failed start, a completed one or a running process: each setting that makes system
-  configuration invalid, each part of telemetry that failed to start, each service that did not answer with its reason,
-  that telemetry is off (SPEC-TELEMETRY-009), and that telemetry cannot deliver to its collector. The log level decides
-  what else is written. An operator who turned the level down still needs to know why a start failed and whether
+  configuration invalid, each part of telemetry that failed to start, each service whose startup health check failed, another part of the start
+  that failed,
+  that telemetry is off (SPEC-TELEMETRY-011), and that telemetry cannot deliver to its collector. The log level decides
+  what else is written. An operator who turned the level down still needs to know what made a start fail and whether
   telemetry runs.
-- Once log export, the [part of telemetry](telemetry.md#parts-of-telemetry) that sends log records, has started, every
+- From when log export, the [part of telemetry](telemetry.md#parts-of-telemetry) that sends log records, has started until
+  the container stops, every
   log record the process output gets is also sent through telemetry, the lines the first property keeps included.
   Neither replaces the other. A record written before then is in the process output only, and is never sent through
   telemetry later, so nothing is held back waiting for telemetry to start.
@@ -149,14 +151,14 @@ SPEC-LOGGING-004 follows from the first property, and SPEC-LOGGING-005 from the 
 
 ### Named examples
 
-SPEC-LOGGING-004 and SPEC-LOGGING-005: each example has valid telemetry settings with telemetry on, unless its row says
+SPEC-LOGGING-004 and SPEC-LOGGING-006: each example has valid telemetry settings with telemetry on, unless its row says
 otherwise.
 
 | Log level | What happens                                    | Process output                                   | Through telemetry                  |
 | --------- | ----------------------------------------------- | ------------------------------------------------ | ---------------------------------- |
 | `None`    | Session store address unset                     | Names the session store address as missing       | Names it too, as the line is kept  |
 | `None`    | Telemetry off, otherwise valid                  | Says that telemetry is off                       | Nothing, as telemetry is off       |
-| `Error`   | The session store does not answer               | Names the session store and the reason           | Names them too                     |
+| `Error`   | The session store does not answer               | Names the session store                          | Names it too                       |
 | `Info`    | Telemetry switch `maybe`, base hostname invalid | Names the telemetry switch and the base hostname | Nothing, as telemetry cannot start |
 | `Info`    | Log export fails to start                       | Names log export                                 | Through tracing, not log export    |
 
@@ -165,7 +167,7 @@ otherwise.
 - **Rules, not models.** The value rules and named examples here and SPEC-LOGGING-001 to SPEC-LOGGING-004 are reviewed
   and not tool-checked, for tests of the code to derive from. The model tells no two values of a logging setting apart
   beyond Info. That a logging setting is never missing and is named when invalid is checked in the composition file.
-- **Not modeled: one run over time.** SPEC-LOGGING-005 is about the records of one run before and after log export
+- **Not modeled: one run over time.** SPEC-LOGGING-006 is about the records of one run before and after log export
   starts. The startup phase has no temporal model, because its other claims are about order and outcome alone, so this
   claim is reviewed against its property and examples, not checked.
 - **Witnesses run for 1,** one system configuration, as [Scope](#scope) says.
@@ -173,8 +175,8 @@ otherwise.
   the runtime mode but Start logging, and whether a deployed environment may set it to `development` is not decided here.
 - **Beyond the start.** The level and format Start logging fixes go on governing the process output once the deployment
   is started and running, which no phase models. The line that telemetry cannot deliver to its collector is written by
-  a running process, so the first property of [the process output and telemetry](#the-process-output-and-telemetry)
-  states it as a rule and no claim here models it.
+  a running process, so SPEC-TELEMETRY-010 and the first property of [the process output and
+  telemetry](#the-process-output-and-telemetry) state it as rules and nothing here models it.
 - **Reviewed, not checked:** that Start logging is the stage logging's settings reach, which rests on Start logging's
   row of the [composition file](../system/start.md)'s stage table.
 - **Not covered:** what a request writes to the process output, which the same level and format govern though no claim

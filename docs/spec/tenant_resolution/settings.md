@@ -20,6 +20,7 @@ The checked encoding of this table is `stageRequires` and `stageUses` in
 | Stage                     | Settings                                                                 |
 | ------------------------- | ------------------------------------------------------------------------ |
 | Select tenant             | Resolution mode, base hostname in host mode, static alias in static mode |
+| Start deployment          | Configuration directory                                                  |
 | Take tenant configuration | Configuration directory, cache lifetime                                  |
 
 - SPEC-CONFIG-011 is what SPEC-CONFIG-004 means for Select tenant, tenant resolution's stage.
@@ -89,13 +90,13 @@ The checks and witnesses here run for 2, up to two system configurations, which 
 of its settings and an atom of each value.
 
 With no known resolution mode, neither the base hostname nor the static alias is named, whatever its state, because
-no mode's rule says whether it is needed (SPEC-CONFIG-006, and the producer's rule for a setting that depends on
+no mode's rule says whether it is needed (SPEC-CONFIG-015, and the producer's rule for a setting that depends on
 another). A resolution mode that is invalid yet still decided which settings are required would name the base hostname
 here. This is the resolution mode's instance of the producer's check that a setting depending on an unusable one is
 never named.
 
 ```alloy
--- SPEC-CONFIG-006
+-- SPEC-CONFIG-015
 check noKnownModeNamesNoModeSetting {
   all c: SystemConfiguration | c.state[Mode] != SettingValid implies no (BaseHostname + StaticAlias) & named[c]
 } for 2
