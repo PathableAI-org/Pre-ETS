@@ -216,7 +216,7 @@ telemetry settings give all four what they need, and an invalid telemetry settin
 
 ### Properties
 
-SPEC-START-010 follows from the first property and SPEC-START-012 from the second:
+SPEC-START-010 follows from the first property and SPEC-START-032 and SPEC-START-033 from the second:
 
 - Each part starts on its own. A part that fails to start never stops another from starting, so whatever started can
   still report the failed start. A part that fails to start leaves no part that started without what it needs, because
@@ -398,7 +398,7 @@ SPEC-TELEMETRY-006 follows from these properties, checked [above](#the-settings-
 ## Limits
 
 - **Rules, not models.** The value rules and named examples here, SPEC-TELEMETRY-012, SPEC-TELEMETRY-013, SPEC-TELEMETRY-015, SPEC-TELEMETRY-016,
-  SPEC-TELEMETRY-010, SPEC-TELEMETRY-011, SPEC-START-010, SPEC-START-012 and SPEC-START-017, and the rules for the
+  SPEC-TELEMETRY-010, SPEC-TELEMETRY-011, SPEC-START-010, SPEC-START-017, SPEC-START-032 and SPEC-START-033, and the rules for the
   collector's health check are reviewed and not tool-checked, for tests of the code to derive from. The model tells no two endpoints or headers
   apart, so SPEC-TELEMETRY-006 is checked for whether a value is given, not for which one.
 - **Alloy checks are exhaustive within scope 1,** one system configuration, as

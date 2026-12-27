@@ -116,7 +116,7 @@ fun givenValue[r: Result, s: Setting]: lone univ { startedWith[r].given[s] }
 | ---------------------------- | ------------------------------------------------------------------------------------------ |
 | Completed                    |                                                                                            |
 | Invalid system configuration | Every setting that makes it invalid, and no value (SPEC-CONFIG-015, SPEC-CONFIG-016)       |
-| Telemetry failed to start    | Each part of telemetry that failed, and no setting (SPEC-START-012)                        |
+| Telemetry failed to start    | Each part of telemetry that failed, and no setting (SPEC-START-032)                        |
 | Service did not answer       | Each service whose check failed (SPEC-START-021, SPEC-START-006)                           |
 | Tenant file failed           | Each tenant file that failed its check, by its tenant alias (SPEC-START-027)               |
 | Another part failed          | The part of the start that failed, and no setting, service or tenant file (SPEC-START-030) |
@@ -210,14 +210,25 @@ SPEC-START-011's outcome half: the [startup pipeline](pipeline.md) holds that te
 are valid, and the outcome has to agree with that order, which no fact here makes it do. A start whose telemetry settings
 are invalid is told that system configuration is invalid, whatever its parts would do, so an operator with a bad
 collector endpoint or headers is sent to that setting (PREETS-OPS-010 AC1). An outcome that reported a failed part of
-telemetry ahead of an invalid telemetry setting fails this check, though every check of the pipeline's order still passes. The check also holds SPEC-START-012's outcome half: a start says
-that telemetry failed to start when a part of it did, and never otherwise.
+telemetry ahead of an invalid telemetry setting fails the first check. That check also holds SPEC-START-032's outcome
+half: a start that says telemetry failed to start had telemetry on and a part of it that failed.
+
+SPEC-START-033's outcome half: when a part of telemetry fails, the start says so, whatever else is wrong. Telemetry starts
+before any other setting is judged and before any service or tenant file is checked, so at that point nothing else is known.
+Operators would notice which cause they are told first. It is kept free to change, not promised, because PREETS-OPS-010
+AC1 asks for one of the causes, and a later version may tell both.
 
 ```alloy
--- SPEC-START-011, SPEC-START-012
+-- SPEC-START-011, SPEC-START-032
 check telemetryFailsToStartOnlyWithValidSettings {
-  all s: Start | outcome[s] = TelemetryFailedToStart iff
+  all s: Start | outcome[s] = TelemetryFailedToStart implies
     (telemetrySettingsValid[s.configuration] and telemetryOn[s.configuration] and s in TelemetryPartFails)
+} for 1 but 5 Setting, 2 Owner
+
+-- SPEC-START-033
+check aFailedPartOfTelemetryIsAlwaysTold {
+  all s: Start | (telemetrySettingsValid[s.configuration] and telemetryOn[s.configuration] and s in TelemetryPartFails)
+    implies outcome[s] = TelemetryFailedToStart
 } for 1 but 5 Setting, 2 Owner
 ```
 
@@ -299,7 +310,7 @@ check anotherPartOnlyWhenNothingElseIsAtFault {
 
 ### Properties
 
-SPEC-START-012 and SPEC-START-030 follow from these properties, and SPEC-START-021, SPEC-START-027, SPEC-CONFIG-015 and
+SPEC-START-030, SPEC-START-032 and SPEC-START-033 follow from these properties, and SPEC-START-021, SPEC-START-027, SPEC-CONFIG-015 and
 SPEC-CONFIG-019 from the first two:
 
 - Every failed start writes its outcome and what it names to the process output, and does not end before it has. It is
@@ -311,7 +322,7 @@ SPEC-CONFIG-019 from the first two:
 
 ### Named examples
 
-SPEC-START-012 and SPEC-START-030: each example has valid system configuration, services that accept and valid tenant files.
+SPEC-START-030, SPEC-START-032 and SPEC-START-033: each example has valid system configuration, services that accept and valid tenant files.
 The [tenant file check](tenant_files.md#named-examples) has its own examples.
 
 | What happens                        | Start | Process output                                         |
@@ -349,7 +360,7 @@ run aStartFailsOnItsTelemetrySettings {
 run aStartFailsOnAnotherSettingWithTelemetryStarted {
   some s: Start | outcome[s] = InvalidSystemConfiguration and telemetryStarts[s]
 } for 1 but 5 Setting, 2 Owner
--- SPEC-START-008
+-- SPEC-START-008, SPEC-START-033
 run aPartOfTelemetryFailsBeforeAnotherSettingIsJudged {
   some s: Start | outcome[s] = TelemetryFailedToStart and not valid[s.configuration]
 } for 1 but 5 Setting, 2 Owner
@@ -399,11 +410,11 @@ run aStartFailsOnAnotherPart {
   function of one start alone, and the [startup pipeline](pipeline.md#each-containers-start) states the rule.
 - **Not modeled:** which parts of telemetry failed (PREETS-OPS-010 AC2), and that each part starts on its own
   (SPEC-START-010). The table states that each part that failed is named, and [telemetry.md](telemetry.md) holds the
-  rule (SPEC-START-012); no check here holds either.
+  rule (SPEC-START-032); no check here holds either.
 - **Not modeled:** what reaches telemetry. Which failures telemetry can carry follows from the order of stages, which the
   [startup pipeline](pipeline.md) checks (SPEC-START-008); the paragraph under the table states it.
-- **Rules, not models.** What the process output says of each outcome (SPEC-START-012, SPEC-START-027,
-  SPEC-START-030) are properties and named examples, reviewed and not tool-checked, for tests of the code
+- **Rules, not models.** What the process output says of each outcome (SPEC-START-027, SPEC-START-030,
+  SPEC-START-032, SPEC-START-033) are properties and named examples, reviewed and not tool-checked, for tests of the code
   to derive from. The model holds when each outcome happens and which settings, services and tenant files it names, not where it is
   written or which other part failed.
 - **One service beside the collector.** That every remaining check runs whatever another gives is checked for the
