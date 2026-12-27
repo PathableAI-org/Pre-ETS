@@ -4,7 +4,7 @@ classifications:
   - Security
 ---
 
-# Keep credentials, session and sign-in values, identity claims and network addresses out of telemetry and logs
+# Keep credentials, session and sign-in values, personal information and network addresses out of telemetry and logs
 
 ## Owner / responsible boundary
 
@@ -28,7 +28,9 @@ An auditor, or anyone who can read what the system emits, finds none of the foll
   server calls, such as the session store and the identity provider. An IP address is a network address even when it is
   the request host. The host names of the services the server calls are not excluded, and neither is a request host that
   is a name, with its port. These are the only machine and process details this requirement excludes;
-- the identity claims of any person, whether or not their sign-in succeeded, including subject, name and email address;
+- personal information: anything that identifies a person, whether or not they signed in. It includes the subject, name,
+  email address and any other identifier or detail that an identity provider gives about them, and other details such as
+  a phone number or postal address;
 - any encoding or digest of a value above, and any part of one from which the value, or the person, session or client
   machine it belongs to, can be traced.
 
@@ -38,6 +40,12 @@ identifier; and a service-instance identifier. One is allowed even when it conta
 names.
 
 A file path, such as one in a stack trace, is allowed, even when it contains the name of the process owner.
+
+Telemetry and log output may point to a user only by an identifier that meets all of the following:
+
+- the application made it for that user;
+- it is random, and not derived from any information about the person;
+- on its own it does not identify the person, who can be found only by looking it up in the application's own storage.
 
 What the system emits is all of the following:
 
@@ -50,7 +58,7 @@ holds whatever produced the signal, including framework and library instrumentat
 even where they are also PHI. Other PHI and free text in these outputs are governed by
 [PREETS-HIPAA-003](PREETS-HIPAA-003.md). The audit, access and activity records that
 [PREETS-HIPAA-002](PREETS-HIPAA-002.md), [PREETS-HIPAA-004](PREETS-HIPAA-004.md) and
-[PREETS-HIPAA-008](PREETS-HIPAA-008.md) require may carry the identity claims of their actor and their target and the
+[PREETS-HIPAA-008](PREETS-HIPAA-008.md) require may carry the personal information that identifies their actor and their target and the
 client's network address; every other listed value stays excluded from
 them. The test runner's own output in an automated test run, such as assertion messages and test code output, is not
 what the system emits. The output and exported telemetry of the system's processes and pipelines that a test run starts
@@ -60,12 +68,15 @@ stay covered, as does the local verification mode.
 
 Telemetry and log output leave the application's access controls: they reach observability backends, consoles and the
 people and tools that read them. A credential, token, session identifier or sign-in value found there lets its reader
-act as a person or session. An identity claim, or any part, encoding or digest of a listed value, links records to a
+act as a person or session. Personal information, or any part, encoding or digest of a listed value, links records to a
 person or a session. A query string can carry any of these values. A client's network
 address and its browser's details can point to a person. A command line can hold a secret. The server's other process
 details and its network addresses help a reader target the system, and an operator does not need them to find where it
 runs. The names and identifiers that do say where the server runs are allowed, because an operator needs them to trace a
-problem to the copy of the system that had it. A violation discloses one of these values to everyone who can read the output, and an auditor finds it there.
+problem to the copy of the system that had it. An operator also needs to trace a failed request to its session and its
+user. An identifier that is only a key into the application's own storage lets them do that, while someone who has the
+output alone learns nothing about who the person is. It is still information about a person, so it does not make the
+output safe to publish. A violation discloses one of these values to everyone who can read the output, and an auditor finds it there.
 The rule holds in every environment and for every producer of a signal. Output from local development and the local
 verification mode is read by developers and agents and copied into issues, pull requests and other shared records. A
 value emitted there, or by instrumentation the team did not write, reaches those records as surely as it reaches a
@@ -89,7 +100,7 @@ Runtime telemetry and log assessment in the local verification mode, with synthe
 exports telemetry. Evidence covers sign-in, a request to a protected resource, a request with a query string, logout and
 session expiry. It reads the exported server and browser traces, metrics and logs and the captured application log
 output of the server and the browser. It shows that none of the following appears in them: the run's own credentials,
-tokens, cookie values and session identifiers, sign-in values, query strings and identity claims; any part, encoding or
+tokens, cookie values and session identifiers, sign-in values, query strings and personal information; any part, encoding or
 digest of any of them; and the network addresses, process details, user agent and platform of the machines
 that ran it, apart from the exceptions the Description makes. The assessment is one-off, with its result recorded in the
 pull request of each delivery that changes instrumentation, logging, or a dependency or framework that emits telemetry
@@ -102,5 +113,5 @@ covers local development only where local development shares the local verificat
 
 ## Open questions
 
-- "Local verification mode", "local development", "identity claims", "application log output" and "audit, access and
+- "Local verification mode", "local development", "application log output" and "audit, access and
   activity records" have no glossary entry yet.

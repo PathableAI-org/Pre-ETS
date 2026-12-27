@@ -61,6 +61,7 @@ Telemetry carries only these allowed data classes:
 | Non-secret policy and configuration values      |
 | Deadlines, timestamps, durations, and counts    |
 | Opaque identifiers generated only for telemetry |
+| The application's own random user identifiers   |
 | Tenant alias and route templates                |
 | Revision and environment names                  |
 
