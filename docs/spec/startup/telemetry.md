@@ -260,7 +260,7 @@ SPEC-TELEMETRY-010 follows from the first property, and SPEC-TELEMETRY-017 from 
 
 - A running container whose collector no longer accepts its telemetry says so in the process output, whatever the cause: a
   collector that cannot be reached, one that refuses the headers and one that replies in any other way look the same to an
-  operator who finds nothing in telemetry (PREETS-OPS-010 AC1). It says so only then, so an operator who reads
+  operator who finds nothing in telemetry (PREETS-OPS-010 AC3). It says so only then, so an operator who reads
   it knows that telemetry is lost.
 - The container goes on serving for as long as the collector is lost. No request waits for telemetry to be delivered, and
   none is refused or answered differently because it was not.
@@ -293,7 +293,7 @@ SPEC-TELEMETRY-016 from the seventh, and SPEC-CONFIG-022 from the fifth. SPEC-CO
 - Telemetry off is meant for local development and test environments, which may have no collector. Nothing stops a
   deployment that serves real users from running with it off, so the process output of every start with telemetry off
   says that it is off, no other start says so, and an operator never takes a silent deployment for one whose telemetry is broken
-  (PREETS-OPS-010 AC6).
+  (PREETS-OPS-010 AC4).
 - A collector endpoint is an absolute URL that names a host. A value that names no host, such as a path alone, or has a
   scheme other than `http` or `https`, is invalid. The endpoint has no query string or fragment that is not empty. A path
   is allowed. It is [judged by the URL it parses to](system_configuration.md#how-settings-are-written). A scheme the

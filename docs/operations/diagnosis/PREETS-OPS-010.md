@@ -3,48 +3,42 @@ id: PREETS-OPS-010
 area: Diagnosis
 ---
 
-# Tell what made a start fail or that telemetry stopped reaching its collector
+# Tell where a start failed, or that telemetry stopped reaching its collector
 
 ## Description
 
-An operator can tell from the process's own output, which works before telemetry has started and without it, which of
-three things happened: telemetry failed to start, the application failed to start for another reason, or telemetry
-started but cannot deliver to its collector while the application keeps serving. For either failed start, the output
-names at least one setting, service, tenant file or other part that failed. When a failure of telemetry and another cause both made
-one start fail, telling one of the two is enough.
+When a container's start ends in failure, an operator can tell from the process's own output which step of the start
+failed, and see the error that step met. The steps an operator can tell apart are all of the following:
 
-A deployment runs with telemetry on unless it is turned off, and an operator can tell from the process's own output
-when it is off. With telemetry on, a missing collector endpoint, or a malformed collector endpoint or collector
-headers, is invalid system configuration, named like any other setting, not a failure of telemetry to start. With
-telemetry off, neither setting makes system configuration invalid, and no collector is needed to start.
+- reading the system configuration;
+- starting telemetry;
+- checking each external service, such as the session store and, with telemetry on, the collector;
+- checking the tenant files;
+- beginning to serve.
 
-Telemetry fails to start only when its settings are valid and a part of it, other than the collector, still cannot
-start. A service that the start checks answers only when it accepts the harmless request the start makes of it, as
-[PREETS-OPS-006](../deployment/PREETS-OPS-006.md) says. With telemetry on, a collector that does not answer when the
-process starts fails the start, and counts as a service that failed. Telemetry that started but cannot deliver is
-therefore only a collector lost after the start. When the output names a service as what made the start fail, it says
-that the startup health check of that service failed. An operator is not promised why the check failed. The output that
-tells these outcomes apart, names what failed or gives any detail of the failure never carries a credential, and never the contents of a tenant file.
+The error may be whatever the language, framework or operating system reports. Its wording, its format and how much it
+explains are not promised. When several things are wrong, telling one of them is enough. A start that never ends is
+outside this expectation.
+
+An operator can also tell from the process's own output when a running container can no longer deliver telemetry to its
+collector, and when a deployment runs with telemetry off. A deployment runs with telemetry on unless it is turned off.
+[PREETS-SECURITY-003](../../requirements/security/PREETS-SECURITY-003.md) says what the output never carries, the errors
+in it included.
 
 ## Rationale
 
-Telemetry is how an operator usually sees a running deployment, so a failure in telemetry itself, or a failure before
-telemetry has started, leaves nothing there to look at. A process that does not start, or that serves while its
-telemetry goes nowhere, looks to the operator like a deployment that is silent. Each case needs a different fix: a
-telemetry failure to start is fixed in telemetry itself, a failed start with another cause is fixed in the setting or
-service that failed, whichever part of the system the setting belongs to, and a collector lost after the start is fixed
-where the collector runs, while the application goes on serving unobserved. A collector that does not answer at the
-start is the same as any other service the start needs: a new deployment that cannot reach it would serve unobserved
-from its first request, so it does not start, and the operator is told which service to look at. An operator who cannot
-tell the three apart, or which setting or service failed, cannot say what to change. The name of the service, and that
-its check failed, tell the operator where to look. Why the check failed is not promised, so that a start need not sort every failure into a fixed list; whatever detail the process writes can still show it. A deployment with telemetry turned off
-is silent too, so an operator who cannot tell that it is off takes it for one whose telemetry is broken. Naming what
-failed must not expose the secrets used to reach it.
+An operator whose deployment does not start has to understand what happened and take the next step. Knowing the step and
+the error it met is enough to begin: each step needs a different fix, and the error is what an operator would search for.
+Anything more exact, such as which setting, field or component the error is about, would make the application translate the
+errors of its language and framework into words this expectation chose, and would stop being true if either were replaced.
 
-[PREETS-OPS-006](../deployment/PREETS-OPS-006.md) keeps a container whose start fails from taking traffic; this
-expectation adds that the operator can tell which cause it was. [PREETS-OPS-008](PREETS-OPS-008.md) tells a session
-store outage apart for each request a running process serves; this expectation covers a session store that stops the
-application from starting.
+Telemetry is how an operator usually sees a running deployment, but a start can fail before telemetry works, so the
+process's own output is what is promised. The same error may appear in telemetry too. A deployment that serves while its
+telemetry goes nowhere, or with telemetry turned off, looks silent, so the output says which it is.
+
+[PREETS-OPS-006](../deployment/PREETS-OPS-006.md) says what makes a start fail and keeps a container whose start fails from
+taking traffic. [PREETS-OPS-008](PREETS-OPS-008.md) tells a session store outage apart for each request a running process
+serves.
 
 ## Sources
 
@@ -82,48 +76,35 @@ application from starting.
   the startup health check of that service failed; why it failed is not promised. This replaces the 2026-12-22 decision that the output
   gives one of four reasons. When more than one setting, service or part of telemetry failed, naming one of them is
   enough.
+- Decision: Maintainer decisions on 2026-12-27. The output tells which step of a start failed and the error that step
+  met, and nothing more exact is promised, so that no custom error translation is needed and the expectation stays true if
+  the application is rewritten in another language or framework. This replaces the earlier decisions on naming at least one
+  setting, service or part that failed, on telling a failed check of a service in set words, and on telling an invalid
+  telemetry setting apart from other failures of a start by name. A start that never ends is outside the expectation. What
+  the output never carries is left to PREETS-SECURITY-003.
 
 ## Acceptance criteria
 
-1. For each process that fails to start, or whose telemetry cannot deliver to its collector while the application
-   serves, an operator can tell from the process's own output alone each of the following that happened: telemetry
-   failed to start; the application failed to start for any other cause, including invalid telemetry settings and, with
-   telemetry on, a collector that does not answer at the start; or telemetry started but can no longer deliver to its
-   collector while the application keeps serving. When the first two both made one start fail, telling one of them is
-   enough.
-2. When the process's own output tells that telemetry failed to start, an operator can tell from it at least one part
-   of telemetry that failed to start.
-3. When the process's own output tells that the application failed to start for any other cause, an operator can tell
-   from it at least one setting, service or tenant file that failed, the collector included, or, when none is at fault, which
-   part of the start failed.
-4. No output that tells these outcomes apart, names what failed or gives any detail of the failure carries a credential,
-   such as a telemetry header value or a session store password. The output never carries the contents of a tenant file.
-5. When the process's own output names a service as what made the start fail, an operator can tell from it that the
-   startup health check of that service failed.
-6. An operator can tell from the process's own output when a deployment runs with telemetry off. A deployment whose
+1. When a container's start ends in failure, an operator can tell from the process's own output at least one step of the
+   start that failed, and see the error that step met.
+2. The steps an operator can tell apart are reading the system configuration, starting telemetry, checking each external
+   service, checking the tenant files, and beginning to serve.
+3. When a running container can no longer deliver telemetry to its collector, an operator can tell so from the process's
+   own output.
+4. An operator can tell from the process's own output when a deployment runs with telemetry off. A deployment whose
    operator has not turned telemetry off runs with it on.
 
 ## Verification Plan
 
-Check in the local verification mode that reads the process's own output alone, with a recognizable synthetic value set
-for the session store password and for the collector headers in each start. With telemetry on, evidence covers a start
-with malformed collector headers, a start with no collector endpoint, a start with another setting invalid, a start
-with the session store unreachable, a start with the collector unreachable from the start, and a running process whose
-collector is then stopped. At least one of these leaves the setting that turns telemetry on or off unset. Evidence also
-covers a start with telemetry off and no collector endpoint, which is not a failed start.
+Check in the local verification mode that reads the process's own output alone. With telemetry on, evidence covers a start
+with an invalid setting, a start with the session store unreachable, a start with the collector unreachable, a start with a
+malformed tenant file, a start that cannot begin to serve because its port is taken, and a running process whose collector
+is then stopped. At least one of these leaves the setting that turns telemetry on or off unset. Evidence also covers a
+start with telemetry off and no collector endpoint, which is not a failed start.
 
-It shows, from that output alone, that an operator can tell the failed starts it stages apart from telemetry that
-started but cannot deliver; that the output names the setting or service that failed for each failed start, the
-telemetry settings among the settings named as invalid system configuration and the collector as the service when it is
-unreachable from the start; that it says that the check of each unreachable service failed; that it says when telemetry
-is off; and that no staged credential value appears in it. It also shows that no configured service's network address
-appears in it, as [PREETS-SECURITY-003](../../requirements/security/PREETS-SECURITY-003.md) requires of application log
-output. The check is one-off, with its result recorded in the pull request that delivers it.
+It shows, from that output alone, that an operator can tell which step failed in each failed start and see an error for it,
+that telemetry cannot be delivered, and that telemetry is off. The evidence for PREETS-SECURITY-003 covers what the output
+never carries. The check is one-off, with its result recorded in the pull request that delivers it.
 
 Limits: it does not show what a deployed environment captures from process output; telemetry failing to start is not
-staged, so the evidence does not show that outcome told apart from the others and gives nothing for the second
-criterion; a service that refuses the credentials, gives an answer that cannot be read or does not accept the request
-for another cause is not staged, so the evidence does not show that the output for them names the service, says that
-its check failed or carries no credential; a failed start for another cause that is neither a setting nor a service is
-not staged; a start on which more than one setting, service or part of telemetry fails is not staged; and it is not a
-durable test suite.
+staged; a start on which more than one step fails is not staged; and it is not a durable test suite.

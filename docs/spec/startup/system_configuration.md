@@ -161,8 +161,8 @@ SPEC-CONFIG-004, and the parts of SPEC-CONFIG-003, 015 and 020 that read which s
 - A host is a loopback host, as the [glossary](../../../GLOSSARY.md) defines it. An IPv6 host is in brackets, however its
   address is written, such as `[::1]` or `[0:0:0:0:0:0:0:1]`. The application cannot tell where any other host runs.
 - An external service's address carries no credential (SPEC-CONFIG-024). A credential sits only in a credential setting, where the application knows to keep it out of what it
-  shows. Operators would notice this choice, since they write the address. It is not promised, because PREETS-OPS-010 AC4
-  already promises what operators rely on, no credential in what a failed start reports. Keeping credentials out of an
+  shows. Operators would notice this choice, since they write the address. It is not promised, because
+  PREETS-SECURITY-003 already promises what operators rely on, no credential in what a failed start reports. Keeping credentials out of an
   address does not make it fit to show: it may hold an IP address or a port, which PREETS-SECURITY-003 AC2 keeps out of
   application log output.
 - A **credential setting sent to a service**, such as a password, is only sent over a connection that is protected in
