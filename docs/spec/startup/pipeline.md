@@ -15,7 +15,7 @@ checks.
 Its root evidence is the system configuration a deployment is given, the phase's subject, and its final evidence is
 started deployment. The model names the root `GivenSystemConfiguration`: one atom that stands for the subject, whose states
 the [system configuration](system_configuration.md) model holds. SPEC-PIPE-001 and SPEC-PIPE-005, whose startup halves this file holds, are in the [pipeline claims](../README.md#pipeline-claims), and
-SPEC-START-001, SPEC-START-008, SPEC-START-024 and SPEC-START-011 are in the [claim map](README.md#container-start-claims).
+SPEC-START-001, SPEC-START-008, SPEC-START-011, SPEC-START-024 and the order half of SPEC-START-019 are in the [claim map](README.md#container-start-claims).
 
 | Stage                         | Needs                      | Gives                      | Fails with                                                                            | Note                                                                                                 |
 | ----------------------------- | -------------------------- | -------------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |

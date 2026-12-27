@@ -293,8 +293,8 @@ fifth. SPEC-CONFIG-004 applies them:
   scheme other than `http` or `https`, is invalid. The endpoint has no query string or fragment that is not empty. A path
   is allowed. It is [judged by the URL it parses to](system_configuration.md#how-settings-are-written). A scheme the
   container cannot send telemetry over would only fail later, and telemetry is sent to paths under the endpoint, which a
-  query string or fragment would break. Operators would notice which endpoints are refused. It is kept free to change, not
-  promised, because a later version may send telemetry another way.
+  query string or fragment would break. Operators would notice which schemes, query strings and fragments are
+  refused. That is kept free to change, not promised, because a later version may send telemetry another way.
 - The collector headers are a [credential setting sent to a service](system_configuration.md#how-settings-are-written)
   at the collector endpoint, so set headers with an `http://` endpoint are invalid unless the endpoint's host is a
   loopback host (SPEC-CONFIG-018). An IPv6 host is written in brackets, as in any URL.
