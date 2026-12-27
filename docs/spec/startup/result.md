@@ -181,19 +181,21 @@ check telemetryFailsToStartOnlyWithValidSettings {
 ```
 
 SPEC-CONFIG-006's outcome half: the [system configuration](system_configuration.md) model holds which settings make system
-configuration invalid, and this check that what a start that stops on it names is what the operator has to fix,
-once every setting another depends on gives the same value. A second start with every named setting fixed, and nothing
-else changed, does not stop on its system configuration. One that leaves a named setting as it is never completes. A
-start that named only telemetry's settings when Validate telemetry settings stopped it fails the first line, and one
-that named a setting that needs no change fails the second.
+configuration invalid, and this check that what a start that stops on it names is what the operator has to fix. A
+second start with every named setting fixed, and nothing else changed, names no setting but one that waited for a fixed one
+to give a value. No start names a valid setting. And a start that leaves a named setting as it is, while every setting
+another depends on gives the same value, never completes. A start that named only telemetry's settings when Validate
+telemetry settings stopped it fails the first line, and one that named a setting that needs no change fails the others.
 
 ```alloy
 -- SPEC-CONFIG-006
 check fixingWhatAStartNamesIsEnoughAndNeeded {
-  all s, t: Start | (outcome[s] = InvalidSystemConfiguration and sameDependedOn[s.configuration, t.configuration]
+  all s, t: Start | (outcome[s] = InvalidSystemConfiguration
       and (all x: namedSettings[s] | t.configuration.state[x] = SettingValid)
-      and (all x: Setting - namedSettings[s] | t.configuration.state[x] = s.configuration.state[x]))
-    implies outcome[t] != InvalidSystemConfiguration
+      and (all x: Setting - namedSettings[s] | t.configuration.state[x] = s.configuration.state[x]
+        and (some s.configuration.given[x] implies t.configuration.given[x] = s.configuration.given[x])))
+    implies namedSettings[t] in { x: Setting | some x.^dependsOn & namedSettings[s] }
+  all s: Start | no x: namedSettings[s] | s.configuration.state[x] = SettingValid
   all s, t: Start | (sameDependedOn[s.configuration, t.configuration]
       and some x: namedSettings[s] | t.configuration.state[x] = s.configuration.state[x])
     implies outcome[t] != Completed
