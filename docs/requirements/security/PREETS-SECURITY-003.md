@@ -36,10 +36,16 @@ An auditor, or anyone who can read what the system emits, finds none of the foll
 
 Names and identifiers that say where the server runs are allowed: a host name or identifier; a node, container, pod or
 task name or identifier; a namespace or deployment name; a cloud account, region, availability zone or cloud-resource
-identifier; and a service-instance identifier. One is allowed even when it contains the IP address of the machine it
-names.
+identifier; and a service-instance identifier. A file path, such as one in a stack trace, is allowed too.
 
-A file path, such as one in a stack trace, is allowed, even when it contains the name of the process owner.
+A name, identifier or file path that is allowed must not contain any other value listed above, with two exceptions: one
+that says where the server runs may contain the IP address of the machine it names, and a file path may contain the name
+of the process owner.
+
+The system must not put a listed value into a name, identifier or file path that it makes itself. It is not required to
+look for one in a name, identifier or file path that it is given from outside, such as a setting's value or the name of
+the machine it runs on. Keeping listed values out of those is the duty of whoever chooses them, such as the operator who
+sets a setting.
 
 Telemetry and log output may point to a user only by an identifier that meets all of the following:
 
@@ -73,7 +79,8 @@ person or a session. A query string can carry any of these values. A client's ne
 address and its browser's details can point to a person. A command line can hold a secret. The server's other process
 details and its network addresses help a reader target the system, and an operator does not need them to find where it
 runs. The names and identifiers that do say where the server runs are allowed, because an operator needs them to trace a
-problem to the copy of the system that had it. An operator also needs to trace a failed request to its session and its
+problem to the copy of the system that had it. Looking for a listed value inside every such name would need the system to
+know every person's name and every address, so the person who chooses a name from outside keeps them out. An operator also needs to trace a failed request to its session and its
 user. An identifier that is only a key into the application's own storage lets them do that, while someone who has the
 output alone learns nothing about who the person is. It is still information about a person, so it does not make the
 output safe to publish. A violation discloses one of these values to everyone who can read the output, and an auditor finds it there.
@@ -85,11 +92,11 @@ deployed environment's telemetry.
 ## Acceptance criteria
 
 1. Exported traces, metrics and logs from the server and from the browser contain none of the values the Description
-   lists, other than the exceptions the Description makes for the audit, access and activity records that
-   PREETS-HIPAA-002, PREETS-HIPAA-004 and PREETS-HIPAA-008 require.
+   lists, other than what the Description allows and a value inside a name, identifier or file path that the system was
+   given from outside.
 2. Application log output, such as the console, contains none of the values the Description lists, whatever its
-   destination, other than the exceptions the Description makes for the audit, access and activity records that
-   PREETS-HIPAA-002, PREETS-HIPAA-004 and PREETS-HIPAA-008 require.
+   destination, other than what the Description allows and a value inside a name, identifier or file path that the system
+   was given from outside.
 3. Criteria 1 and 2 hold in every environment the system runs in, including local development and the local verification
    mode.
 4. Criteria 1 and 2 hold whatever produced the signal, including framework and library instrumentation.
