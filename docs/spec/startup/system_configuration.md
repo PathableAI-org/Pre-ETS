@@ -379,8 +379,8 @@ run dependentWaits {
 - **Reviewed, not checked:** that no startup-phase consumer model holds a field of its own for a configuration value.
   Request-phase models read the request environment, whose fields the [phase boundary](../system/start.md)'s `builds` ties to
   `given`. Alloy cannot show that a stage reads only the settings its table lists, which the code must show.
-- **Not here:** what a start does when a service a setting names does not answer. Check collector and Check session
-  store ask, as the [startup pipeline](pipeline.md) and the [startup health checks](health_checks.md) say.
+- **Not here:** what a start does when a service a setting names does not answer. The [startup health
+  checks](health_checks.md) ask.
 - **Every contribution's settings are judged here.** A setting some stage requires that is missing, or a setting some
   stage uses that is invalid, makes system configuration invalid and is named like any other, whichever contribution
   declares it; what is named says which settings, not which setting owner they belong to. A setting no stage uses never

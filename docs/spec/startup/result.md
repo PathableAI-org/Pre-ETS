@@ -185,21 +185,23 @@ SPEC-START-011's outcome half: the [startup pipeline](pipeline.md) holds that te
 are valid, and the outcome has to agree with that order, which no fact here makes it do. A start whose telemetry settings
 are invalid is told that system configuration is invalid, whatever its parts would do, so an operator with a bad
 collector endpoint or headers is sent to that setting (PREETS-OPS-010 AC1). An outcome that reported a failed part of
-telemetry ahead of an invalid telemetry setting fails this check, though every check of the pipeline's order still
-passes.
+telemetry ahead of an invalid telemetry setting fails this check, though every check of the pipeline's order still passes. The check also holds SPEC-START-012's outcome half: a start says
+that telemetry failed to start when a part of it did, and never otherwise.
 
 ```alloy
--- SPEC-START-011
+-- SPEC-START-011, SPEC-START-012
 check telemetryFailsToStartOnlyWithValidSettings {
-  all s: Start | outcome[s] = TelemetryFailedToStart implies telemetrySettingsValid[s.configuration]
+  all s: Start | outcome[s] = TelemetryFailedToStart iff
+    (telemetrySettingsValid[s.configuration] and telemetryOn[s.configuration] and s in TelemetryPartFails)
 } for 1 but 5 Setting, 2 Owner
 ```
 
 SPEC-CONFIG-015's outcome half: the [system configuration](system_configuration.md) model holds which settings make system
 configuration invalid, and this check that what a start that stops on it names is what the operator has to fix. A
 second start with every named setting fixed, and nothing else changed, names no setting but one that waited for a fixed one
-to give a value. No start names a valid setting. And a start that leaves a named setting as it is, while every setting
-another depends on gives the same value, never completes. A start that named only telemetry's settings when Validate
+to give a value. A start that stops on it names at least one setting, and none that is valid. And a start that
+leaves a named setting as it is never completes, while each setting that others depend on, and that was not named, gives
+the same value. A start that named only telemetry's settings when Validate
 telemetry settings stopped it fails the first line, and one that named a setting that needs no change fails the others.
 
 ```alloy
@@ -210,8 +212,10 @@ check fixingWhatAStartNamesIsEnoughAndNeeded {
       and (all x: Setting - namedSettings[s] | t.configuration.state[x] = s.configuration.state[x]
         and (some s.configuration.given[x] implies t.configuration.given[x] = s.configuration.given[x])))
     implies namedSettings[t] in { x: Setting | some x.^dependsOn & namedSettings[s] }
+  all s: Start | outcome[s] = InvalidSystemConfiguration implies some namedSettings[s]
   all s: Start | no x: namedSettings[s] | s.configuration.state[x] = SettingValid
-  all s, t: Start | (sameDependedOn[s.configuration, t.configuration]
+  all s, t: Start | ((all y: Setting.dependsOn - namedSettings[s] | some s.configuration.given[y] implies
+        t.configuration.given[y] = s.configuration.given[y])
       and some x: namedSettings[s] | t.configuration.state[x] = s.configuration.state[x])
     implies outcome[t] != Completed
 } for 1 but 5 Setting, 2 Owner, 2 Start, 2 SystemConfiguration

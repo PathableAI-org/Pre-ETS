@@ -23,7 +23,7 @@ Files: [pipeline.md](pipeline.md), [result.md](result.md), [system_configuration
 ## Claim map
 
 Claims the startup files hold. SPEC-PIPE-001, SPEC-PIPE-003 and SPEC-PIPE-004, whose startup halves
-[pipeline.md](pipeline.md) holds, are in the [root pipeline claims](../README.md#pipeline-claims); the claims about the
+[pipeline.md](pipeline.md) holds, with [result.md](result.md) for SPEC-PIPE-001, are in the [root pipeline claims](../README.md#pipeline-claims); the claims about the
 settings a deployment starts with taken as a whole are in the [process start claims](../README.md#process-start-claims).
 
 ### Container start claims
@@ -114,7 +114,8 @@ directory that is not usable, SPEC-START-018.
 
 - **A line for each setting, by its variable:** an operator sets variables, so the line says which one to change and whether
   to add or correct it. Not promised, because a later version may rename a variable or add detail that holds no value.
-- **The detail of the failure:** PREETS-OPS-010 does not promise why a check failed, so the detail is where an operator
+- **The detail of the failure:** it is held to PREETS-SECURITY-003 as a whole, as all process output is. PREETS-OPS-010
+  does not promise why a check failed, so the detail is where an operator
   learns it. Not promised, because what an error holds differs from one service, library and release to another.
 - **Every part of telemetry that failed, at once:** an operator sees them all in one start. Not promised, because
   PREETS-OPS-010 asks for one, and a later part may only make sense once another has started.
