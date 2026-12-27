@@ -173,7 +173,8 @@ name returns is not one. PREETS-SECURITY-004 says when a deployment may send a s
 A connection from a container to a service whose traffic never leaves the machine the container runs on. A service that
 is itself packaged to run in isolation has one when it runs on the same host as the container and their traffic stays
 on that host; on two hosts of one cluster they do not. A developer's own computer is one machine, together with any
-virtual machine on it that runs its local services.
+virtual machine on it that runs its local services. In a deployed environment, each virtual machine is a machine of its
+own.
 _Avoid_: Local connection, internal connection
 
 **Loopback host**:

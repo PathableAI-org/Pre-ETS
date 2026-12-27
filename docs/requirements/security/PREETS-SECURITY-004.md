@@ -45,7 +45,8 @@ the network address of a service's name.
 Whether a connection is a same-machine connection depends on where the service runs and the path its traffic takes,
 never on a setting that says the environment is local. The rule holds in every environment. Local development and the
 local verification mode meet it with plain services because those run on the same machine: a developer's own computer is
-one machine, together with any virtual machine on it that runs its local services. A deployed environment, staging
+one machine, together with any virtual machine on it that runs its local services. In a deployed environment, each
+virtual machine is a machine of its own, even when several run on one physical host. A deployed environment, staging
 included, gets no exception of its own.
 
 A deployment must not send a service credential over any other connection, and must not fall back to one when it cannot
@@ -137,4 +138,3 @@ organization protects a credential behind the point where it accepts the connect
 
 - What a chosen hosting platform can supply as the evidence for platform encryption that the Verification Plan asks
   for. No platform is chosen yet.
-- Whether two virtual machines on one physical host of a deployed environment count as one machine.
