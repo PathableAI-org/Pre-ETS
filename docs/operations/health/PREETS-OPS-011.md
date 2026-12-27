@@ -10,11 +10,12 @@ serves:
 ## Description
 
 An operator starting or running a container, and whatever routes traffic to it, rely on a container reporting that it
-cannot serve while its session store cannot answer. A container whose session store cannot answer when it starts fails that start
-and takes no traffic from it, and an operator can tell that the session store is why. While a container runs, whatever
-routes traffic can tell a container that cannot serve because its session store cannot answer from one that is ready.
-Once the session store answers again, a running container whose session store could not answer is ready again
-without a restart. An answer that cannot be read counts as no answer.
+cannot serve while its session store cannot answer. A container whose session store cannot answer when it starts fails
+that start and takes no traffic from it. An operator can tell that the session store is why, unless another service,
+setting or part of telemetry also made that start fail; then the operator can tell at least one of them. While a
+container runs, whatever routes traffic can tell a container that cannot serve because its session store cannot answer
+from one that is ready. Once the session store answers again, a running container whose session store could not answer
+is ready again without a restart. An answer that cannot be read counts as no answer.
 
 ## Rationale
 
@@ -47,14 +48,17 @@ and leaves that diagnostic as it is.
   again without a restart applies to a running container. What clients receive when no container can reach the
   session store, and whether users' requests are served again after an outage with no operator action, are left to
   requirement work and recorded below as an open question.
+- Decision: Maintainer decision on 2026-12-27. When another service, setting or part of telemetry also made the start
+  fail, telling the operator one of them is enough, as PREETS-OPS-010 says of every failed start.
 - [PREETS-SESSION-006](../../requirements/session/PREETS-SESSION-006.md), whose AC4 answers a protected request or a
   logout with HTTP 500 while the session store cannot answer for its session. Its Description leaves how a request is
   answered once the storage answers again outside AC4 and AC5.
 
 ## Acceptance criteria
 
-1. A container whose session store cannot answer when it starts fails that start and takes no traffic from it, and
-   an operator can tell that the session store is why.
+1. A container whose session store cannot answer when it starts fails that start and takes no traffic from it. An
+   operator can tell that the session store is why, unless another service, setting or part of telemetry also made that
+   start fail, in which case the operator can tell at least one of them.
 2. While a container runs, whatever routes traffic can tell a container that cannot serve because its session store
    cannot answer from one that is ready.
 3. Once the session store answers again, a running container whose session store could not answer is ready
@@ -69,7 +73,8 @@ can tell the session store is why; that while the store is stopped, what the sec
 routes traffic tells it apart from a ready container; and that once the store is started again the second container
 reports ready, with no restart. The check is one-off, with its result recorded in the pull request that delivers it.
 Limits: it does not show how a deployed environment's traffic routing reads readiness; a session store that times out,
-or whose answer cannot be read, is not staged apart from one that is stopped; and it is not a durable test suite.
+or whose answer cannot be read, is not staged apart from one that is stopped; a start that also fails for another cause
+is not staged; and it is not a durable test suite.
 
 ## Open questions
 
