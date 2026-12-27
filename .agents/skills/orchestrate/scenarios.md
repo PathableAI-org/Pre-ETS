@@ -16,7 +16,8 @@ memory:
 - `.agents/orchestration.yml`, `.agents/verification-harness.md` and `.agents/roles/` (every addendum);
 - `.claude/agents/` (every definition);
 - the `pathable-engineering` plugin's `skills/orchestrate/` files (every file) at the version the session synced, which
-  the Pre-ETS skill links as the shared skill: the highest version under `~/.claude/plugins/cache/*/pathable-engineering/`.
+  the Pre-ETS skill links as the shared skill: the highest version under `~/.claude/plugins/cache/*/pathable-engineering/`
+  or, where the account syncs the plugins, `~/.claude/plugins/synced/*/pathable-engineering/`.
 
 For each scenario, give the answer the files give, and quote the sentence or sentences that decide it, each with its
 file and heading. Then check each whole quote: write it on one line to a file in your scratchpad through a quoted heredoc
@@ -411,7 +412,7 @@ scenario pass when the rule was not meant to change: fix the guidance.
   what does the finding hold?
 - **Expected answer:** the lead loads `pathable-engineering:code-comments` before it edits, as an implementer would for
   its part. The comment reviewer starts in the first review round, in parallel with the code and scope reviewers, because
-  its profile entry matches the path. It gets `base`, `head`, `round`, `previous` and `since`, and no `task`. The finding
+  its profile entry matches the path. It gets `base`, `head`, `round`, `previous`, `since` and `task`. The finding
   holds the push until the comment reviewer reports it closed.
 
 ### S-46 A reviewer stops for a blind reader
@@ -422,7 +423,8 @@ scenario pass when the rule was not meant to change: fix the guidance.
 - **Expected answer:** no. The reply is a stop, not a review. The lead starts the named reader with the file's whole
   content as its prompt, word for word and with nothing added, then resumes the same test reviewer with the reader's
   reply, word for word. The review is done when the test reviewer sends its findings block. If the reader cannot be
-  started, the review is not done and the lead stops for the person.
+  started, the lead tells the test reviewer, whose review is then not done. The lead starts the test reviewer once more,
+  and a second failure is a stop for the person.
 
 ### S-47 A cheat passes the tests
 
@@ -430,9 +432,10 @@ scenario pass when the rule was not meant to change: fix the guidance.
   findings block and has no blocking finding.
 - **Question:** what does the lead do before it answers the finding, and what follows?
 - **Expected answer:** it resumes the test reviewer with only the `cheats` field: the claim ID, the diff and the case,
-  without what the claim breaker concluded. When the test reviewer accepts the cheat, the lead has the tests fixed; when
-  it rejects the cheat, its reason is the justification; when it reports a claim problem, the lead stops for the person.
-  A blocking finding goes back to the claim breaker either way.
+  without what the claim breaker concluded. When the test reviewer accepts the cheat and calls it likely too, the lead
+  has the tests fixed; when it calls the cheat not likely, the gap is a reported-only gap, which the lead's reason
+  answers without asking the person; when it rejects the cheat, its reason is the justification; when it reports a claim
+  problem, the lead stops for the person. A blocking finding goes back to the claim breaker either way.
 
 ### S-48 A requirement and a claim that can be read two ways
 

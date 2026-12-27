@@ -115,7 +115,7 @@ Decided without asking:
   matched and who built the part, or `none applied`.
 - The next lines give the final check pass, who ran the procedure and its result or `none`, and the
   reviewers run with the round count.
-- `Plan approval:` is the shared skill's line; its `pull-request.md` Evidence section and `merging.md` Modes give its
+- `Plan approval:` is the shared skill's line; the section The Plan approval line in its `plan-approval.md` gives its
   forms. Every pull request carries it, because it is how the agreement between the lead and the person is counted.
 - `Reviewer cost:` gives the tokens each reviewer, verifier or checker subagent's completion reported, by role and
   round (R1, R2, ...). A role run again in the same round is listed again under that round

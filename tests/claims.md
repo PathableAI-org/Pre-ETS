@@ -37,8 +37,9 @@ is built.
 
 ## Accepted gaps
 
-A claim, or a part of one, that the person agreed to leave unprotected. Only the person accepts one, one claim at a
-time. A row gives the claim ID, the part left unprotected, the reason, and who accepted it and when. The change that
-protects or retires the claim removes the row.
+A claim, or a part of one, that the person agreed to leave open to a likely mistake, as `claim-coverage` defines one. A
+gap that only an unlikely mistake gets through is reported in review and has no row here. Only the person accepts one,
+one claim at a time. A row gives the claim ID, the part left open, the reason, and who accepted it and when. The change
+that protects or retires the claim removes the row.
 
 None recorded.

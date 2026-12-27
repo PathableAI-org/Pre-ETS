@@ -109,11 +109,9 @@ rules and the review checklist. These three of them apply to every Pre-ETS requi
   names the outcome; the seam is only how a test reaches it for now.
 - **No implementation.** A requirement names no tables, endpoints, libraries, metric or setting names, or test steps.
   The one exception is a design constraint a person explicitly approved, under Design constraints.
-- **Rule patterns.** Write and review the Description and each acceptance criterion with the `formal-specs` plugin's
-  `rule-writing` skill. Criteria stay outcome statements: apply its checks, not its "must" and "only" keywords. A
-  criterion embeds no threshold value or unnamed condition: name each as a term and record it in the
-  [glossary](../../GLOSSARY.md). A criterion with several conditions lists them under "the following" with a threshold,
-  such as any, all or exactly one.
+- **Rule patterns.** The skill's Wording section says which sentences of the Description and the acceptance criteria
+  take a sentence form of the `formal-specs` plugin's `rule-writing` skill, and which of its checks each sentence takes.
+  Record each term that names a threshold value or a condition in the [glossary](../../GLOSSARY.md).
 
 ## Public-source attribution
 
