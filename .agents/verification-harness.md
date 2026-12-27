@@ -268,13 +268,13 @@ Call `list_datasources` and use the returned UIDs. On the local `otel-lgtm` imag
 1. Traces: `search_tempo_traces` with `{ resource.service.name = "pre-ets-frontend" }`, then `get_tempo_trace` for a
    returned trace ID. Check that no span carries `url.query` or a query string in `url.full`, `http.url`, `http.target`,
    `next.span_name`, or its name; a query value there is forbidden data. Check that the trace's server resources carry no
-   `host.*`, `os.*`, or `process.*` attribute; one there is forbidden data. Do not copy a forbidden value or a collector
+   `host.ip`, `os.*`, or `process.*` attribute; one there is forbidden data. Do not copy a forbidden value or a collector
    header into the chat.
 2. Logs: with OTEL enabled, use `query_loki_logs` for exported Effect logs. Local console output remains on the Next
    process. An empty result alone is not evidence that the app logged nothing.
 3. Metrics: with OTEL enabled, use `query_prometheus` for Effect and Node runtime metrics. An empty result alone is not
    evidence that the app emitted none; allow for the 60-second reader interval. Resource attributes appear as
-   `target_info` labels; check that none is a `host_*`, `os_*`, or `process_*` label.
+   `target_info` labels; check that none is a `host_ip`, `os_*`, or `process_*` label.
 
 ### Suspending a tab
 

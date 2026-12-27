@@ -4,7 +4,7 @@ classifications:
   - Security
 ---
 
-# Keep credentials, session and sign-in values, and host identifiers out of telemetry and logs
+# Keep credentials, session and sign-in values, identity claims and network addresses out of telemetry and logs
 
 ## Owner / responsible boundary
 
@@ -22,17 +22,20 @@ An auditor, or anyone who can read what the system emits, finds none of the foll
 - sign-in values: authorization codes and a sign-in transaction's one-time values, such as state, nonce and PKCE
   verifiers;
 - the query string of any request the system receives or makes;
-- host and process attributes of any machine or process that runs the system, server or browser: host name and
-  identifier, including container, pod and cloud-resource identifiers and a service-instance identifier that names a
-  machine or process; network addresses; operating system, process owner, process ID, command line and executable path;
-  and the browser's user agent and platform. A network address is an IP address or port, including the client's, the
-  server's own and those of the services the server calls, such as the session store and the identity provider. An IP
-  address is a network address even when it is the request host. The host names of the services the server calls are not
-  host attributes, and neither is a request host that is a name, with its port. An opaque identifier generated only for
-  telemetry, which names no machine or process, is not a host identifier. These are the only host and process attributes
-  this requirement excludes;
+- network addresses, and these details of any machine or process that runs the system, server or browser: operating
+  system, process owner, process ID, command line and executable path; and the browser's user agent and platform. A
+  network address is an IP address or port, including the client's, the server's own and those of the services the
+  server calls, such as the session store and the identity provider. An IP address is a network address even when it is
+  the request host. The host names of the services the server calls are not excluded, and neither is a request host that
+  is a name, with its port. These are the only machine and process details this requirement excludes;
 - the identity claims of any person, whether or not their sign-in succeeded, including subject, name and email address;
-- any part, encoding or digest of a value above.
+- any encoding or digest of a value above, and any part of one from which the value, or the person, session or client
+  machine it belongs to, can be traced.
+
+Names and identifiers that say where the server runs are allowed: a host name or identifier; a node, container, pod or
+task name or identifier; a namespace or deployment name; a cloud account, region, availability zone or cloud-resource
+identifier; and a service-instance identifier. One is allowed even when it contains the IP address of the machine it
+names.
 
 What the system emits is all of the following:
 
@@ -56,9 +59,11 @@ stay covered, as does the local verification mode.
 Telemetry and log output leave the application's access controls: they reach observability backends, consoles and the
 people and tools that read them. A credential, token, session identifier or sign-in value found there lets its reader
 act as a person or session. An identity claim, or any part, encoding or digest of a listed value, links records to a
-person or a session. A query string can carry any of these values. Host and process attributes identify and fingerprint
-the machines and processes the system runs on, which tells a reader where and on what the system runs and helps them
-target it. A violation discloses one of these values to everyone who can read the output, and an auditor finds it there.
+person or a session. A query string can carry any of these values. A client's network
+address and its browser's details can point to a person. A command line can hold a secret. The server's other process
+details and its network addresses help a reader target the system, and an operator does not need them to find where it
+runs. The names and identifiers that do say where the server runs are allowed, because an operator needs them to trace a
+problem to the copy of the system that had it. A violation discloses one of these values to everyone who can read the output, and an auditor finds it there.
 The rule holds in every environment and for every producer of a signal. Output from local development and the local
 verification mode is read by developers and agents and copied into issues, pull requests and other shared records. A
 value emitted there, or by instrumentation the team did not write, reaches those records as surely as it reaches a
@@ -83,7 +88,7 @@ exports telemetry. Evidence covers sign-in, a request to a protected resource, a
 session expiry. It reads the exported server and browser traces, metrics and logs and the captured application log
 output of the server and the browser. It shows that none of the following appears in them: the run's own credentials,
 tokens, cookie values and session identifiers, sign-in values, query strings and identity claims; any part, encoding or
-digest of any of them; and the host and process attributes, network addresses, user agent and platform of the machines
+digest of any of them; and the network addresses, process details, user agent and platform of the machines
 that ran it, apart from the exceptions the Description makes. The assessment is one-off, with its result recorded in the
 pull request of each delivery that changes instrumentation, logging, or a dependency or framework that emits telemetry
 or log output; it is not a durable test. Limits: each result holds only for the revision assessed, so a dependency or
@@ -97,7 +102,3 @@ covers local development only where local development shares the local verificat
 
 - "Local verification mode", "local development", "identity claims", "application log output" and "audit, access and
   activity records" have no glossary entry yet.
-- Which part of a listed value counts as "any part": any fragment, or only one from which the value, or the person,
-  session or machine it belongs to, can be recovered or matched. The Description sets no limit.
-- Whether container-platform and cloud names, such as namespace, deployment, node and container names, a cloud account,
-  region or availability zone, count as host identifiers under the exhaustive list.
