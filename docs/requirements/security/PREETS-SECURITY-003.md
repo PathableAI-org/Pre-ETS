@@ -34,9 +34,10 @@ An auditor, or anyone who can read what the system emits, finds none of the foll
 - any encoding or digest of a value above, and any part of one from which the value, or the person, session or client
   machine it belongs to, can be traced.
 
-Names and identifiers that say where the server runs are allowed: a host name or identifier; a node, container, pod or
+Telemetry and log output may carry a name or identifier that says where the server runs: a host name or identifier; a node, container, pod or
 task name or identifier; a namespace or deployment name; a cloud account, region, availability zone or cloud-resource
-identifier; and a service-instance identifier. A file path, such as one in a stack trace, is allowed too.
+identifier; and a service-instance identifier. They may carry a file path too, such as
+one in a stack trace.
 
 A name, identifier or file path that is allowed must not contain any other value listed above, with two exceptions: one
 that says where the server runs may contain the IP address of the machine it names, and a file path may contain the name

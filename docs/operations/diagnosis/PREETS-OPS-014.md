@@ -26,7 +26,8 @@ The diagnostic never carries a service credential or any other value that
 
 ## Rationale
 
-Tenant files name the identity providers, and a start checks only that those files parse, never the providers they name, as
+Tenant files name the identity providers, and a start checks the tenant files themselves, never the providers they
+name, as
 [PREETS-OPS-006](../deployment/PREETS-OPS-006.md) says. A tenant whose identity provider cannot be reached over a
 connection PREETS-SECURITY-004 allows therefore shows up only while the deployment runs, as sign-ins that fail for that
 tenant. To an operator that looks like an outage of the identity provider, but the provider may be answering normally,

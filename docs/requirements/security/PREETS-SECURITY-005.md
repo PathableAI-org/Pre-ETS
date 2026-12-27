@@ -22,7 +22,7 @@ The protected path is the one [PREETS-SECURITY-004](PREETS-SECURITY-004.md) sets
 and the hosting platform does not carry the path to it, the path ends where that organization accepts the connection.
 Either the deployment or the platform encryption that protects the connection may verify the store.
 
-A private network alone does not protect the connection. No setting that says the environment is local changes this rule.
+A connection must not be considered protected only because it runs over a private network. No setting that says the environment is local changes this rule.
 Local development meets it with a plain session store and no password, because the store runs on the developer's own
 machine.
 

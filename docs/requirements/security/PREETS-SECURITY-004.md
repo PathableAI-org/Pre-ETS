@@ -45,8 +45,8 @@ the network address of a service's name.
 Whether a connection is a same-machine connection depends on where the service runs and the path its traffic takes,
 never on a setting that says the environment is local. The rule holds in every environment. Local development and the
 local verification mode meet it with plain services because those run on the same machine: a developer's own computer is
-one machine, together with any virtual machine on it that runs its local services. In a deployed environment, each
-virtual machine is a machine of its own, even when several run on one physical host. A deployed environment, staging
+one machine, together with any virtual machine on it that runs its local services. In a deployed environment, each virtual machine must be considered a
+machine of its own, even when several run on one physical host. A deployed environment, staging
 included, gets no exception of its own.
 
 A deployment must not send a service credential over any other connection, and must not fall back to one when it cannot
@@ -74,7 +74,8 @@ about where its services run, so it cannot stand in for that fact. A fallback to
 the credential away exactly when someone is interfering with the protected one.
 
 One outcome of a violation cannot fit every service. Tenant files name the identity providers, and
-[PREETS-OPS-006](../../operations/deployment/PREETS-OPS-006.md) has a start check only that those files parse, never the providers they name.
+[PREETS-OPS-006](../../operations/deployment/PREETS-OPS-006.md) has a start check the tenant files
+themselves, never the providers they name.
 
 This is a product decision, not a direct regulatory duty. HIPAA's transmission security standard, which is about ePHI,
 informs it. [PREETS-INFRA-003](../infrastructure/PREETS-INFRA-003.md) protects network hops that contain ePHI, whether
