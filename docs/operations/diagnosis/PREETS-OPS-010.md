@@ -10,7 +10,8 @@ area: Diagnosis
 An operator can tell from the process's own output, which works before telemetry has started and without it, which of
 three things happened: telemetry failed to start, the application failed to start for another reason, or telemetry
 started but cannot deliver to its collector while the application keeps serving. For either failed start, the output
-names at least one setting, service or other part that failed.
+names at least one setting, service or other part that failed. When a failure of telemetry and another cause both made
+one start fail, telling one of the two is enough.
 
 A deployment runs with telemetry on unless it is turned off, and an operator can tell from the process's own output
 when it is off. With telemetry on, a missing collector endpoint, or a malformed collector endpoint or collector
@@ -20,11 +21,10 @@ telemetry off, neither setting makes system configuration invalid, and no collec
 Telemetry fails to start only when its settings are valid and a part of it, other than the collector, still cannot
 start. A service that the start checks answers only when it accepts the harmless request the start makes of it, as
 [PREETS-OPS-006](../deployment/PREETS-OPS-006.md) says. With telemetry on, a collector that does not answer when the
-process starts fails the start, and the output names the collector as the service that failed. Telemetry that started
-but cannot deliver is therefore only a collector lost after the start. When the output names a service as what made the
-start fail, it says that the startup health check of that service failed. An operator is not promised why the check
-failed. The output that tells these outcomes apart, names what failed or gives any detail of the failure never carries
-a credential.
+process starts fails the start, and counts as a service that failed. Telemetry that started but cannot deliver is
+therefore only a collector lost after the start. When the output names a service as what made the start fail, it says
+that the startup health check of that service failed. An operator is not promised why the check failed. The output that
+tells these outcomes apart, names what failed or gives any detail of the failure never carries a credential.
 
 ## Rationale
 
@@ -89,12 +89,13 @@ serves; this expectation covers a session store that stops the application from 
    serves, an operator can tell from the process's own output alone each of the following that happened: telemetry
    failed to start; the application failed to start for any other cause, including invalid telemetry settings and, with
    telemetry on, a collector that does not answer at the start; or telemetry started but can no longer deliver to its
-   collector while the application keeps serving.
-2. When telemetry failed to start, an operator can tell from the process's own output at least one part of telemetry
-   that failed to start.
-3. When the application failed to start for any other cause, an operator can tell from the process's own output at
-   least one setting or service that failed, the collector included, or, when neither is at fault, which part of the
-   start failed.
+   collector while the application keeps serving. When the first two both made one start fail, telling one of them is
+   enough.
+2. When the process's own output tells that telemetry failed to start, an operator can tell from it at least one part
+   of telemetry that failed to start.
+3. When the process's own output tells that the application failed to start for any other cause, an operator can tell
+   from it at least one setting or service that failed, the collector included, or, when neither is at fault, which
+   part of the start failed.
 4. No output that tells these outcomes apart, names what failed or gives any detail of the failure carries a credential,
    such as a telemetry header value or a session store password.
 5. When the process's own output names a service as what made the start fail, an operator can tell from it that the

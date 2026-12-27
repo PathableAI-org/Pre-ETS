@@ -12,10 +12,10 @@ serves:
 An operator starting or running a container, and whatever routes traffic to it, rely on a container reporting that it
 cannot serve while its session store cannot answer. A container whose session store cannot answer when it starts fails
 that start and takes no traffic from it. An operator can tell that the session store is why, unless another service,
-setting or part of telemetry also made that start fail; then the operator can tell at least one of them. While a
-container runs, whatever routes traffic can tell a container that cannot serve because its session store cannot answer
-from one that is ready. Once the session store answers again, a running container whose session store could not answer
-is ready again without a restart. An answer that cannot be read counts as no answer.
+setting or part of telemetry also made that start fail; then the operator can tell at least one of the causes, the
+session store included. While a container runs, whatever routes traffic can tell a container that cannot serve because
+its session store cannot answer from one that is ready. Once the session store answers again, a running container whose
+session store could not answer is ready again without a restart. An answer that cannot be read counts as no answer.
 
 ## Rationale
 
@@ -58,7 +58,7 @@ and leaves that diagnostic as it is.
 
 1. A container whose session store cannot answer when it starts fails that start and takes no traffic from it. An
    operator can tell that the session store is why, unless another service, setting or part of telemetry also made that
-   start fail, in which case the operator can tell at least one of them.
+   start fail, in which case the operator can tell at least one of the causes, the session store included.
 2. While a container runs, whatever routes traffic can tell a container that cannot serve because its session store
    cannot answer from one that is ready.
 3. Once the session store answers again, a running container whose session store could not answer is ready
