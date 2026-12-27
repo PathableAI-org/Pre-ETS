@@ -131,7 +131,8 @@ SPEC-START-004: a start that a service made fail tells its operator which servic
 checked is never named, because nothing is known of it: when the collector fails, the start stops there and names the
 collector alone. A start that fails on its system configuration or on a part of telemetry stops before any service
 matters, so it names none, even when telemetry started and the collector would not have answered. The fourth line holds that a start that says a
-service did not answer had valid system configuration and a configured service that did not accept, so a start that
+service did not answer names one, and had valid system configuration and a configured
+service that did not accept, so a start that
 reported an invalid setting that way fails it. The last line holds that
 each failed start modeled here has a cause it can name.
 
@@ -143,7 +144,8 @@ check aFailedStartNamesOnlyServicesThatFailed {
     failedChecks[s].FailureReason = CollectorService
   all s: Start | outcome[s] in InvalidSystemConfiguration + TelemetryFailedToStart implies no failedChecks[s]
   all s: Start | outcome[s] = ServiceDidNotAnswer implies
-    (valid[s.configuration] and some v: configuredServices[s.configuration] | s.reply[v] != Accepted)
+    (valid[s.configuration] and some failedChecks[s]
+      and some v: configuredServices[s.configuration] | s.reply[v] != Accepted)
   all s: Start | (valid[s.configuration] and outcome[s] != Completed and no failedChecks[s]) implies
     (telemetryOn[s.configuration] and s in TelemetryPartFails)
 } for 1 but 5 Setting, 2 Owner
