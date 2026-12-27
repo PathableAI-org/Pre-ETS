@@ -80,7 +80,7 @@ reviewers:
     kind: static
   - agent: ux-reviewer
     kind: observer
-    extra-fields: [app, tenant, credentials, run instructions changed]
+    extra-fields: [app, tenant, credentials, procedure, flows, walk base, base app]
   - agent: checker
     kind: observer
     extra-fields: [procedure, app, tenant, credentials]

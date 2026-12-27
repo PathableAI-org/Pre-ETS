@@ -18,8 +18,9 @@ Independently assess:
   and failure outcomes, and criteria that distinguish meaningful violations. Split only independently meaningful
   obligations; do not demand fragmentation by component, criterion, or evidence type.
 - Sources, rationale, and classifications: judge them by the guide's [Requirement
-  format](../../../docs/requirements/README.md#requirement-format), with the severities the `formal-specs` plugin's
-  `requirement-writing` skill gives Sources in its `review-checklist.md`. Flag unsupported legal assertions. An
+  format](../../../docs/requirements/README.md#requirement-format), and by the
+  Sources and The whole contract items of the `formal-specs` plugin's `requirement-writing` `review-checklist.md`. A rule
+  stated only in Sources is blocking; any other Sources finding is advisory. Flag unsupported legal assertions. An
   inaccessible linked document limits assessment; it does not alone invalidate the link. Preserve approved design
   constraints.
 - Duplicates, conflicts, and dependencies: hard prerequisites, missing IDs, cycles, deprecated prerequisites,

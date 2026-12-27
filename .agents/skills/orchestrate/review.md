@@ -30,7 +30,7 @@ Checker for orchestration guidance: [its request](verification.md#scenario-proce
 
 The coverage reviewer and the test reviewer check their own reading against a **blind reader**, an agent with no tools
 that sees only the text the reviewer wrote. A reviewer cannot start one, so it asks you with a stop reply, a
-`blind pass:` block: the coverage reviewer twice, the test reviewer once. Do what the block says, line by line, as the
+`blind pass:` block. Do what the block says, line by line, as the
 Stop replies section of the shared skill's `review.md` sets, which also says when a review is finished and what a review
 that cannot be done leads to. A stop may already carry a requirement problem or a claim problem: put it to the person at
 once, and go on with the readers all the same.
@@ -38,14 +38,13 @@ once, and go on with the readers all the same.
 ## Cheats
 
 The claim breaker plants a bug where a claim's code is built. Where it is not, it writes a **cheat**, code that breaks
-the claim while its tests pass. When it reports a cheat that passed, wait until the test reviewer's review is finished,
-then resume the test reviewer with only the `cheats` field: for each cheat, the claim ID, the diff, and the case with its
-input and what the code gave. Leave out what the claim breaker concluded. Answer the claim breaker's finding by the test
-reviewer's verdict:
+the claim while its tests pass. Pass a cheat it reports to the test reviewer under `cheats`, as the Evidence for another
+reviewer section of the shared skill's `review.md` says, with the fields the Cheats section of `formal-specs`'
+`agents/test-reviewer.md` sets. Then answer the claim breaker's finding by the test reviewer's verdict:
 
-- **Accepted, and both call it likely:** a fix to the tests.
-- **Accepted, and either calls it not likely:** a reported-only gap, as the `formal-specs` plugin's `claim-coverage`
-  skill defines it. Add the case, or give the reason as the justification; the person is not asked.
+- **Accepted and likely:** a fix to the tests.
+- **Accepted and not likely:** a reported-only gap, as the `formal-specs` plugin's `claim-coverage` skill defines it. Add
+  the case, or give the reason as the justification; the person is not asked.
 - **Rejected:** the test reviewer's reason as the justification.
 - **A claim problem:** stop for the person (`claim-problem`).
 
