@@ -51,8 +51,8 @@ record, note or finding on GitHub. You answer each finding and write the pull re
 - Run a short lookup yourself (a git or `gh` command, a quick read of a check's output); use a lookup subagent only to
   digest a lot of material. The edit, build and check loop is not a lookup.
 - A reminder about uncommitted or unpushed work while a subagent runs is no reason to commit or push early: say so and end your turn.
-- In a cloud session, where GraphQL is blocked, take each pull request and issue step by its REST route in
-  [cloud-sessions.md](cloud-sessions.md).
+- In a cloud session, where GraphQL is blocked, take each pull request and issue step by its REST route in the shared
+  skill's `cloud-sessions.md`.
 - When another lead's merged work conflicts with yours on a shared file, resolve it by merging `origin/main`.
 - File an unrelated defect as [Agent rules](../../agent-rules.md#defects-found-along-the-way) says, including one the
   implementer, the checker or the verifier reports; name the issue in
@@ -124,22 +124,22 @@ risk value, or a floor that rises between rounds. A delivery-scope or requiremen
 
 ### Standing decisions
 
-When an epic session coordinates you, follow the shared skill's `parallel-delivery.md` Standing decisions section. A
-record it tells you to apply is the person's answer at the stops above, so do not stop for it; a record never approves
-a pull request. Pre-ETS adds one thing: when the record changes what the task file says, it is also the person's
-confirmation of that change, so write the record's words and its link into the section it changes, and update
-`confirmed` as [task-file.md](task-file.md) sets.
+When an epic session coordinates you, follow the shared skill's `standing-decisions.md`. A record it tells you to apply
+is the person's answer at the stops above, so do not stop for it; a record never approves a pull request. Pre-ETS adds
+one thing: when the record changes what the task file says, it is also the person's confirmation of that change, so
+write the record's words and its link into the section it changes, and update `confirmed` as
+[task-file.md](task-file.md) sets.
 
 ### Approval
 
-The shared skill's `merging.md` owns the person's approval of the pull request, and Pre-ETS adds nothing to what
-counts as one. Its Approval section says what approves a head, including the `approve <head SHA>` form for a pull
-request opened under the person's own account, and that an approval given in answer to a request stating it approves
-enqueueing that head is the person's ask to enqueue it. It also says that the request lists the Evidence section's
-`Decided without asking` entries, and how to handle and log one the person reverses. Its Asking a person for approval section says how exactly one
-session asks, once, naming the head; that no session writes a review, review comment, pull request comment or the
-`approve <head SHA>` form on GitHub; and that no session re-posts an unanswered approval request or reminds the person of
-one, except for the one reminder a coordinating session sends. In Pre-ETS terms:
+The shared skill's `merging.md` owns the person's approval of the pull request, and Pre-ETS adds nothing to what counts
+as one. Its Approval section says what approves a head, including the `approve <head SHA>` form for a pull request
+opened under the person's own account, and that an approval given in answer to a request stating it approves enqueueing
+that head is the person's ask to enqueue it. It also says how to handle and log a `Decided without asking` entry the
+person reverses. Its The approval request section says what the request carries. Its Asking a person for approval
+section says how exactly one session asks, once, naming the head; that no session writes a review, review comment, pull
+request comment or the `approve <head SHA>` form on GitHub; and that no session re-posts an unanswered approval request
+or reminds the person of one, except for the one reminder a coordinating session sends. In Pre-ETS terms:
 
 - A [caller](fresh-context.md#callers) is the plugin's coordinating session: when one routes your questions, it puts
   the approval request to the person and you do not ask as well.
@@ -148,7 +148,7 @@ one, except for the one reminder a coordinating session sends. In Pre-ETS terms:
 - [Merge timing](#merge-timing) gives the exact enqueue command.
 - **Plan approval.** The profile's `merge: plan-approved` and `plan-approval` block set the mode, the marker and the
   Pre-ETS person-only classes (`plan-approval.person-only` in `.agents/orchestration.yml` is their one list); the
-  shared skill's `merging.md` Plan approval says what you do in each mode. Record the result on the Evidence section's
+  shared skill's `plan-approval.md` Modes says what you do in each mode. Record the result on the Evidence section's
   `Plan approval:` line, naming a person-only class as the failing item when one covers the pull request.
 
 ### Notifications

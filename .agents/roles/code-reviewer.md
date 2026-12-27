@@ -3,13 +3,6 @@
 Read with the `role-common` and `role-code-reviewer` skills and [`.agents/agent-rules.md`](../agent-rules.md), the rules
 Pre-ETS reviewers share. These rules add to them and never loosen them.
 
-## Input
-
-One more request field:
-
-- `task`: the absolute path to the task file in the lead's clone. It is the one file you read there. Use it only to
-  judge `contract-drift`: the task's claims, plan-held items and acceptance criteria are the approved contract.
-
 ## Categories
 
 One more category:

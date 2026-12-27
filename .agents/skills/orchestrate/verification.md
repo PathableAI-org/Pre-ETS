@@ -6,7 +6,8 @@ guidance), and Round step 2 lets the observers start.
 
 ## UX reviewer and verifier requests
 
-UX reviewer:
+UX reviewer. Unlike every other reviewer, it is not sent `task`, on purpose: it judges the flows blind first, and
+`procedure` and `flows` carry the parts of the task file it needs.
 
 ```text
 base: <40-character base SHA>

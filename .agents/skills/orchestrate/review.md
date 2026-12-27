@@ -19,8 +19,8 @@ since: <40-character SHA it reviewed last round, or none>
 task: <absolute path to the task file>
 ```
 
-Leave `task` out of the comment reviewer's request: it compares comments with the code alone. Add `cheats: none` to the
-test reviewer's.
+Add `approvals` to the code reviewer's, filled as the Requests section of the shared skill's `review.md` says, and
+`cheats: none` to the test reviewer's.
 
 UX reviewer and verifier: [their requests](verification.md#ux-reviewer-and-verifier-requests), sent only when
 [Round](SKILL.md#round) step 2 lets the observers start.
@@ -29,35 +29,31 @@ Checker for orchestration guidance: [its request](verification.md#scenario-proce
 ## Blind readers
 
 The coverage reviewer and the test reviewer check their own reading against a **blind reader**, an agent with no tools
-that sees only the text the reviewer wrote. A reviewer cannot start one, so you do. A reply with a `blind pass:` block
-is a stop, not a review: it closes nothing, and the review is done only when the reviewer has sent its findings block.
-The coverage reviewer stops twice, the test reviewer once.
-
-At each stop, start the agent named under `start` with the whole content of the file named under `prompt` as its prompt,
-word for word and with nothing added, one new reader for each file. Then resume the same reviewer once with every
-reader's reply, word for word. For the rest, follow the Stops for a blind reader section of the `formal-specs` plugin's
-`skills/assess-spec/running-reviewers.md`. A stop may already carry a requirement problem or a claim problem: put it to
-the person at once, and go on with the readers all the same.
-
-A blind reader is not a role in the loop: it has no findings and no `core:` line. When one cannot be started, tell the
-reviewer. Its review is then not done, which is the `subagent` stop.
+that sees only the text the reviewer wrote. A reviewer cannot start one, so it asks you with a stop reply, a
+`blind pass:` block. Do what the block says, line by line, as the Stop replies section of the shared skill's `review.md`
+sets, which also says when a review is finished. The reader's prompt is the named file's whole content, word for word and
+with nothing added, and the reviewer gets the reader's reply word for word. When a reader cannot be started, tell the
+reviewer: its review is then not done, and that section says what follows. A stop may already carry a requirement problem
+or a claim problem: put it to the person at once, and go on with the readers all the same.
 
 ## Cheats
 
 The claim breaker plants a bug where a claim's code is built. Where it is not, it writes a **cheat**, code that breaks
-the claim while its tests pass. When it reports a cheat that passed, wait for the test reviewer's findings block, then
-resume the test reviewer with only the `cheats` field: for each cheat, the claim ID, the diff, and the case with its
-input and what the code gave. Leave out what the claim breaker concluded.
+the claim while its tests pass. Pass a cheat it reports to the test reviewer under `cheats`, as the Evidence for another
+reviewer section of the shared skill's `review.md` says: only the claim ID, the diff and the case, in the form the Cheats
+section of `formal-specs`' `agents/test-reviewer.md` sets. Then answer the claim breaker's finding by both agents' views:
 
-- **Accepted:** answer the claim breaker's finding with a fix to the tests.
-- **Rejected:** answer it with the test reviewer's reason as the justification.
+- **Accepted, and both call it likely:** a fix to the tests.
+- **Accepted, and either calls it not likely:** a reported-only gap, as the `formal-specs` plugin's `claim-coverage`
+  skill defines it. Add the case, or give the reason as the justification; the person is not asked.
+- **Rejected:** the test reviewer's reason as the justification.
 - **A claim problem:** stop for the person (`claim-problem`).
 
 ## Clean loop
 
-Repeat [Round](SKILL.md#round) steps 2 and 3 until no code, comment, formal-specs, security, architecture, UX or
-verification finding is open as blocking, every scope finding is answered, every advisory finding is fixed or justified,
-and every procedure check passed.
+Repeat [Round](SKILL.md#round) steps 2 and 3 until every review but the verifier's is finished, no code, comment,
+formal-specs, security, architecture, UX or verification finding is open as blocking, every scope finding is answered,
+every advisory finding is fixed or justified, and every procedure check passed.
 
 The verifier does not gate the push: it may report after it, while CI runs, as [Round](SKILL.md#round) step 4 allows,
 and its latest reply gates the hand-off at step 6, the request for the person's approval, instead. That reply passes
