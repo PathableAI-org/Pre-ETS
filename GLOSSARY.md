@@ -101,6 +101,10 @@ service the deployment is configured to use answers, the collector included when
 fails one takes no traffic from that start. PREETS-OPS-006 sets what counts as an answer.
 _Avoid_: Health check, which is the public route a running container answers; readiness check
 
+**Harmless request**:
+A request that a startup health check makes of an external service, and that leaves nothing changed that a user or
+another container relies on.
+
 **Health check time limit**:
 How long one startup health check may take in total, every retry included. The startup spec sets its value.
 _Avoid_: Timeout, when one attempt's could be meant

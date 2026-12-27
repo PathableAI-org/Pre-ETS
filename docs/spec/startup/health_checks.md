@@ -51,8 +51,8 @@ SPEC-START-016, SPEC-START-019, SPEC-START-034, SPEC-START-035 and SPEC-SYS-003 
   [tenant file check](tenant_files.md)'s to say.
 - **What counts as an answer.** A service has answered only when it accepts a harmless request suited to it, made with
   the container's own settings and credentials. An open connection is not enough: a connection can open to the wrong
-  service, or to one that refuses every request that follows. A harmless request leaves nothing changed that a user or
-  another container relies on, so a check can run while another deployment serves.
+  service, or to one that refuses every request that follows. A [harmless request](../../../GLOSSARY.md)
+  changes nothing anyone relies on, so a check can run while another deployment serves.
 - **Any other end is a failed check.** A service that gives no answer in time, that the connection cannot be made to or
   verified as the one its address names, that refuses the credentials, or that replies in any other way has not accepted
   the request. The start tells none of these apart, because PREETS-OPS-010 promises only that the check failed; the
