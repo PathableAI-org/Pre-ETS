@@ -95,9 +95,9 @@ abstract sig TenantDependent, TenantIndependent extends Handler {}
 one sig ProtectedPages, Actions, ProtectedEndpoints extends TenantDependent {} { accepts = AdmittedSession }
 one sig SignIn, Recovery, TestRoutes, Logout extends TenantDependent {} { accepts = ResolvedTenant }
 one sig SignInCompletion extends TenantDependent {} { accepts = EstablishedSession }
-one sig Assets, HealthChecks extends TenantIndependent {} { accepts = RawRequest }
+one sig Assets, StatusEndpoint extends TenantIndependent {} { accepts = RawRequest }
 
-fun designatedPublic: set Handler { SignIn + SignInCompletion + Recovery + TestRoutes + Logout + Assets + HealthChecks }
+fun designatedPublic: set Handler { SignIn + SignInCompletion + Recovery + TestRoutes + Logout + Assets + StatusEndpoint }
 ```
 
 ## Claims

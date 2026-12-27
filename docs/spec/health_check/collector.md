@@ -5,9 +5,9 @@ title: The collector as an external service
 # The collector: when it has answered a health check
 
 What the collector defines to be checked, as the
-[health check pipeline](pipeline.md#what-an-external-service-defines) asks of every external service. Its settings are in
-[telemetry's contribution to the system configuration](../startup/telemetry.md). A health check treats the collector like
-any other service. That a start checks it first is the [startup pipeline](../startup/pipeline.md)'s rule.
+[health check pipeline](pipeline.md#what-an-external-service-defines) asks of every external service. It takes as given
+the collector endpoint and, when they are set, the collector headers, from whoever runs the health check, and gives the
+service with its harmless request, what it accepts and its error conditions.
 
 ```alloy
 module health_check/collector
@@ -17,12 +17,14 @@ one sig CollectorService extends ExternalService {}
 
 -- SPEC-START-019
 run theCollectorCanFailAHealthCheck {
-  some reply: ExternalService -> one Reply | not healthCheckPasses[CollectorService, reply]
+  some failures: ExternalService -> Failure | not healthCheckPasses[CollectorService, failures]
 } for 1
 ```
 
+SPEC-START-019 uses these rules, and each error condition is a failure the check ends with (SPEC-HEALTH-001):
+
 - **Harmless request.** It is a real span that records something the container did, sent to the collector endpoint with
-  the collector headers valid system configuration gives. A real span, rather than a made-up one, leaves nothing in the
+  the collector headers, when they are given. A real span, rather than a made-up one, leaves nothing in the
   telemetry an operator has to tell apart from what the container did. Whoever runs the health check says which span it
   is.
 - **What it accepts.** The collector accepts that span. An accepted span shows that the collector takes this container's

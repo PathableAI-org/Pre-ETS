@@ -4,24 +4,24 @@ title: Health check pipeline
 
 # Health check pipeline: which external services answer
 
-A health check asks each **external service** it is given whether it answers, and reports what each one replied. This
-shared model is what every health check has in common, whoever runs it and whichever services it is given. It names no
-service and no stage that runs it.
+A health check asks each **external service** it is given whether it answers, and reports every failure those checks end
+with. This shared model is what every health check has in common, whoever runs it and whichever services it is given. It
+names no service and no stage that runs it.
 
-It takes as given a set of external services, the settings and credentials to reach each with, and a health check time
-limit. It gives a report: one reply for each service.
+It takes as given a set of external services, the settings and credentials to reach each with, a health check time limit,
+and the failures each service's check ends with. It gives a report: every failure, with the service it is of.
 
 ## The pipeline
 
-Each service given goes through the first two stages on its own, and the report gathers what they gave.
+Each service given goes through the first two stages on its own. The third gathers what every one of them gave.
 
-| Stage                     | Needs                 | Gives                | Fails with | Note                                                                      |
-| ------------------------- | --------------------- | -------------------- | ---------- | ------------------------------------------------------------------------- |
-| Make the harmless request | A service to check    | What the service did | never      | Ends at the time limit at the latest; no answer by then is an outcome too |
-| Judge what came back      | What the service did  | The service's reply  | never      | The service's own definition says what it accepts                         |
-| Report                    | Every service's reply | The report           | never      | Holds one reply for each service given, and none for any other            |
+| Stage                     | Needs                             | Gives                | Fails with | Note                                                                      |
+| ------------------------- | --------------------------------- | -------------------- | ---------- | ------------------------------------------------------------------------- |
+| Make the harmless request | A service to check                | What the service did | never      | Ends at the time limit at the latest; no answer by then is an outcome too |
+| Judge what came back      | What the service did              | The service's result | never      | The service's own definition gives its failures, or none if it accepted   |
+| Gather the results        | The result of every service given | The report           | never      | SPEC-HEALTH-001                                                           |
 
-No stage fails: a service that does not answer is a reply, not a failure of the health check. So a health check always
+No stage fails: a service that does not answer is a result, not a failure of the health check. So a health check always
 ends with a report, and only whoever runs it says what the report means.
 
 ## What an external service defines
@@ -31,62 +31,65 @@ A health check knows how to ask any external service because each one defines th
 - **Its harmless request:** one suited to the service, which changes nothing anyone relies on
   ([harmless request](../../../GLOSSARY.md)).
 - **What it accepts:** which answer to that request shows that the service does what Pre-ETS needs of it.
-- **Its error conditions:** the ways its request can end without being accepted. They belong to the service. The pipeline
-  reads none of them, so a service can have any, and change them, without a change here.
+- **Its error conditions:** the ways its request can end without being accepted, each of which gives a failure. They
+  belong to the service. The pipeline reports the failures and tells none apart, so a service can have any, and change
+  them, without a change here.
 
 ## What the model holds
 
-A check of one service ends with one **reply**: the service accepted the request, or it did not, whatever the cause. The
-model leaves free what every service would reply, and the **report** says what a health check makes of it. A health check
-**passes** when its report says that every service it was given accepted. A health check given no service passes.
+The check of one service ends with the **failures** the service's definition gives, and the service **accepted** its
+request exactly when there are none. The model leaves free which failures every service's check would end with, and the
+**report** says what a health check makes of them. A health check **passes** when its report holds no failure. A health
+check given no service passes.
 
 ```alloy
 module health_check/pipeline
 
 abstract sig ExternalService {}
 
-abstract sig Reply {}
-one sig Accepted extends Reply {}
-one sig NotAccepted extends Reply {}
+sig Failure {}
 
-fun report[given: set ExternalService, reply: ExternalService -> Reply]: ExternalService -> Reply {
-  given <: reply
+fun report[given: set ExternalService, failures: ExternalService -> Failure]: ExternalService -> Failure {
+  given <: failures
 }
 
-fun notAccepting[given: set ExternalService, reply: ExternalService -> Reply]: set ExternalService {
-  { v: given | report[given, reply][v] != Accepted }
+fun notAccepting[given: set ExternalService, failures: ExternalService -> Failure]: set ExternalService {
+  report[given, failures].Failure
 }
 
-pred healthCheckPasses[given: set ExternalService, reply: ExternalService -> Reply] {
-  no notAccepting[given, reply]
+pred healthCheckPasses[given: set ExternalService, failures: ExternalService -> Failure] {
+  no report[given, failures]
 }
 ```
 
 ## Claims
 
-SPEC-HEALTH-001: whoever runs a health check decides what it means from the report alone, so a service left out of the
-report would look like one that was never given, and nobody would learn that it did not answer. A report that held only
-the services that did not accept, or one on a service that was not given, fails this check.
+SPEC-HEALTH-001: whoever runs a health check decides what it means from the report alone, so a failure left out would
+read as a service that accepted, and one that no check ended with would send someone to mend a service that works. A
+report that held only the first failure, or a failure of a service that was not given, fails this check. Operators would
+notice how many failures are reported wherever a report is shown to them. It is kept free to change, not promised to
+them, because PREETS-OPS-010 lets a failed start tell only one.
 
 ```alloy
 -- SPEC-HEALTH-001
-check everyServiceGivenHasOneReply {
-  all reply: ExternalService -> one Reply, given: set ExternalService {
-    all v: given | one report[given, reply][v]
-    report[given, reply].Reply in given
+check everyFailureIsReportedAndNoOther {
+  all failures: ExternalService -> Failure, given: set ExternalService {
+    all v: given | failures[v] in report[given, failures][v]
+    all v: ExternalService, f: report[given, failures][v] | v in given and f in failures[v]
   }
 } for 3
 ```
 
-SPEC-HEALTH-002: a service that is down must not hide whether another answers, or whoever reads the report would mend one
-service only to find the next. The check gives one health check two worlds in which a service replies the same and the
-others need not. A health check that stopped at the first service that did not accept fails it.
+SPEC-HEALTH-002: a service that is down must not hide how another's check ended, or whoever reads the report would mend
+one service only to find the next. The check gives one health check two worlds in which the check of one service ends the
+same and the others need not. A health check that stopped at the first service that did not accept fails it. It is kept
+free to change for the reason SPEC-HEALTH-001 is.
 
 ```alloy
 -- SPEC-HEALTH-002
-check noServiceChangesTheReplyOfAnother {
-  all r1, r2: ExternalService -> one Reply, given: set ExternalService, v: given |
-    r1[v] = r2[v] implies report[given, r1][v] = report[given, r2][v]
+check noServiceChangesTheReportOfAnother {
+  all f1, f2: ExternalService -> Failure, given: set ExternalService, v: given |
+    f1[v] = f2[v] implies report[given, f1][v] = report[given, f2][v]
 } for 3
 ```
 
@@ -94,32 +97,33 @@ check noServiceChangesTheReplyOfAnother {
 
 ### Properties
 
+SPEC-START-016, SPEC-START-019, SPEC-START-036, SPEC-HEALTH-001 and SPEC-SYS-003 use these properties:
+
 - **What counts as an answer.** A service has answered only when it accepts its harmless request, made with the
   container's own settings and credentials. An open connection is not enough: a connection can open to the wrong service,
   or to one that refuses every request that follows. A harmless request changes nothing anyone relies on, so a check can
   run while any container serves.
-- **Any other end is not accepted.** A service that gives no answer in time, that the connection cannot be made to or
-  verified as the one its address names, that refuses the credentials, or that replies in any other way has not accepted
-  the request. An unexpected error during a check is that service's reply, not accepted.
+- **Any other end is not accepted.** A check that ends in any way but the service accepting the request within the time
+  limit ends with a failure, whether or not the service's own error conditions name that way. An unexpected error during
+  a check is a failure of that service.
 - **Time limit.** The check of each service ends within the health check time limit, every retry included.
 - **Each service on its own.** Each service has the whole time limit to itself, so a slow one takes no time from another
   (SPEC-HEALTH-002).
-- **The error goes with the reply.** The report holds, for a service that did not accept, the error its check met. An error
-  can repeat what the service sent, what the request held or where the service is, so whoever writes it out takes out what
+- **A failure carries its error.** Each failure in the report says which service it is of and holds the error the check
+  met (SPEC-HEALTH-001). An error can repeat what the service sent, what the request held or where the service is, so whoever writes it out takes out what
   SPEC-SYS-003 keeps out.
 - **A report says what was so.** It says whether a service answered when it was asked, never that it still answers.
 
 ### Named examples
 
-Each example is one check, of a service at a valid address.
+SPEC-START-019: each example is one check, of a service at a valid address. Whoever sets the time limit gives the examples
+of it.
 
 | What happens during the check                                                      | Accepted? |
 | ---------------------------------------------------------------------------------- | --------- |
 | The service accepts the request                                                    | Yes       |
-| The service accepts the request on a retry, inside the time limit                  | Yes       |
 | Nothing listens at the address                                                     | No        |
 | The service cannot be verified as the one its address names                        | No        |
-| A connection opens, and the service sends nothing until the time limit             | No        |
 | The service refuses the credentials                                                | No        |
 | The service asks for credentials, and none are set                                 | No        |
 | Another kind of service listens there, and its reply makes no sense                | No        |
@@ -129,26 +133,32 @@ Each example is one check, of a service at a valid address.
 
 ## Witnesses
 
-A health check can pass, and one can fail on one service while another accepts.
+A health check can pass, one can fail on one service while another accepts, and one can report the failures of two
+services at once.
 
 ```alloy
 -- SPEC-START-019
 run aHealthCheckPasses {
-  some reply: ExternalService -> one Reply, given: set ExternalService | some given and healthCheckPasses[given, reply]
+  some failures: ExternalService -> Failure, given: set ExternalService |
+    some given and healthCheckPasses[given, failures]
 } for 2
 -- SPEC-HEALTH-001, SPEC-HEALTH-002, SPEC-START-019
 run oneServiceAcceptsAndAnotherDoesNot {
-  some reply: ExternalService -> one Reply, given: set ExternalService |
-    some notAccepting[given, reply] and some given - notAccepting[given, reply]
+  some failures: ExternalService -> Failure, given: set ExternalService |
+    some notAccepting[given, failures] and some given - notAccepting[given, failures]
+} for 2
+-- SPEC-HEALTH-001, SPEC-HEALTH-002
+run twoServicesFailAtOnce {
+  some failures: ExternalService -> Failure, given: set ExternalService | #notAccepting[given, failures] = 2
 } for 2
 ```
 
 ## Limits
 
-- **Scope:** the witnesses run for 2, which is enough for one service of each reply, and the checks for 3, which adds a
-  service that is not given.
+- **Scope:** the witnesses run for 2, which is enough for one service that accepts and one that does not, and the
+  checks for 3, which adds a service that is not given.
 - **Rules, not models.** What counts as an answer, the time limit, that each service has it to itself, and the error a
-  reply comes with are properties and named examples, reviewed and not tool-checked, for tests of the code to derive from. The
-  model takes the reply a check ends with as given.
+  failure holds are properties and named examples, reviewed and not tool-checked, for tests of the code to derive from. The
+  model takes the failures a check ends with as given.
 - **Not decided here:** how often a check retries within its limit, and whether services are asked one after another or
-  at once.
+  at once. Either way every service given is asked, because its failures are reported (SPEC-HEALTH-001).

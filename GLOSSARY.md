@@ -97,7 +97,8 @@ collector. An identity provider is not one, because a tenant configuration names
 
 **Health check**:
 One pass that asks each external service it is given for an answer, with the service's own harmless request, and reports
-for each whether it accepted and, when it did not, the error met. Whoever runs it says which services it is given and what
+every failure the services' checks end with, each with its service and the error met. A service with no failure
+accepted. Whoever runs it says which services it is given and what
 the report means. A container's start runs two, the collector's first.
 _Avoid_: Status endpoint, which is a route
 

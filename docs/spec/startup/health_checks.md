@@ -9,12 +9,11 @@ System configuration that is valid says nothing about whether a container can re
 starts also checks every **external service** its system configuration configures, with the **startup health checks**
 the root [`GLOSSARY.md`](../../../GLOSSARY.md) defines. How a service is checked and when it has answered is the shared
 [health check pipeline](../health_check/pipeline.md)'s to say. This file holds what a start adds to it: which services it
-gives, in which order, how long a check may take and what a failed one means. It names no service but the collector, whose
-place in the order is its own.
+gives, how long a check may take and what a failed one means. It names no service.
 
-It takes as given what valid system configuration gives each setting and the reply each check ends with, and gives the
+It takes as given what valid system configuration gives each setting and the failures each check ends with, and gives the
 services a system configuration configures. The [startup pipeline](pipeline.md) orders the checks, and the
-[startup result](result.md) says how a start ends for each set of replies. Each claim's sentence is in the
+[startup result](result.md) says how a start ends for each set of failures. Each claim's sentence is in the
 [claim map](README.md#container-start-claims).
 
 ## What the model holds
@@ -40,18 +39,14 @@ fun configuredServices[c: SystemConfiguration]: set ExternalService {
 
 ### Properties
 
-SPEC-START-001, SPEC-START-016, SPEC-START-019, SPEC-START-036 and SPEC-SYS-003 use these properties:
+SPEC-START-016, SPEC-START-019, SPEC-START-036 and SPEC-SYS-003 use these properties:
 
 - **What is checked.** A start checks every external service its system configuration configures, and no other. An
   identity provider is never one, because only a tenant file names it. Whether the tenant files parse is the
   [tenant file check](tenant_files.md)'s to say.
-- **Two health checks, the collector first.** A start runs the health check twice. The first is given the collector alone,
-  or nothing with telemetry off, and the second every other configured service. The second runs only once the first has
-  passed, so that a failure of any other service appears in a trace as well (SPEC-START-001). The order is all that sets
-  the collector apart: both are the same health check.
-- **Any service that did not accept fails the start.** The start tells no error conditions apart itself, because
+- **Any failure fails the start.** The start tells no error conditions apart itself, because
   PREETS-OPS-010 promises only the step that failed and its error; the error may show which it was.
-- **Health check time limit.** Each startup health check has 10 seconds in total, every retry included (SPEC-START-016).
+- **Health check time limit.** Each external service a start checks has 10 seconds in total, every retry included (SPEC-START-016).
   It is a limit this spec names and not a setting, so every deployment waits as long. It is long enough to retry a service
   that is briefly away and short enough that a failed start is reported soon. Operators would notice how long a start can
   wait. It is kept free to change, not promised, because the value is a starting choice and not a measured one.

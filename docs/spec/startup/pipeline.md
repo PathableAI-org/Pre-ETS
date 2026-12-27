@@ -53,6 +53,9 @@ external service has answered.
 - **Check collector** runs the shared [health check](../health_check/README.md) on the collector alone, as the
   [startup health checks](health_checks.md) say: the collector has to accept the start's span. **Telemetry ready** means that telemetry started and its collector accepted the start's span, or that telemetry is
   off.
+- **Two health checks, the collector first.** A start runs the shared [health check](../health_check/pipeline.md) twice,
+  in Check collector and in Check other services. The second runs only once the first has passed (SPEC-START-001), and
+  that order is all that sets the collector apart.
 - **Check other services** runs the same health check on every other external service the system configuration configures,
   such as the session store, each with [its own settings](session_store.md). A service that is added is given to this
   stage and adds no stage. **External services answered** means that every one of them accepted its request, as the

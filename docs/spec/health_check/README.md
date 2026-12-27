@@ -6,7 +6,7 @@ it is no phase: a stage of a phase runs one, as part of its own run. The glossar
 
 - **Given:** the external services to check, the settings and credentials to reach each with, and a health check time
   limit. Whoever runs the health check gives all three.
-- **Gives:** a report with one reply for each service it was given.
+- **Gives:** a report of every failure those services' checks ended with.
 - **Left to whoever runs it:** which services it is given, when it runs, and what a service that did not accept means.
 
 Files:
@@ -27,10 +27,10 @@ of it, and its setting owner says which setting gives its address, as the
 
 ## Claim map
 
-| ID              | Claim                                                                                                   | Shape       | Serves | Held by                    |
-| --------------- | ------------------------------------------------------------------------------------------------------- | ----------- | ------ | -------------------------- |
-| SPEC-HEALTH-001 | Every health check reports one reply for each external service it is given, and never one for any other | Computation | design | [pipeline.md](pipeline.md) |
-| SPEC-HEALTH-002 | What one external service replies never changes what a health check reports of another                  | Computation | design | [pipeline.md](pipeline.md) |
+| ID              | Claim                                                                                                                             | Shape       | Serves          | Held by                    |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------- | ----------- | --------------- | -------------------------- |
+| SPEC-HEALTH-001 | Every health check reports every failure that the check of an external service it is given ends with, and never any other failure | Computation | design, visible | [pipeline.md](pipeline.md) |
+| SPEC-HEALTH-002 | How the check of one external service ends never changes what a health check reports of another                                   | Computation | design, visible | [pipeline.md](pipeline.md) |
 
 SPEC-START-019 and SPEC-START-038, in the [startup claim map](../startup/README.md#container-start-claims), rest on these
 files too.

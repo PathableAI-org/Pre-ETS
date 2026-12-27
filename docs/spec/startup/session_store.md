@@ -74,7 +74,7 @@ fact sessionStoreRequiresAndUses {
   }
 }
 
--- SPEC-START-019: the session store address says where the session store is, as an external service a start checks
+-- SPEC-START-019: kept by Check other services making the harmless request at the session store address
 fact sessionStoreIsAtItsAddress { ServiceAddresses.addressOf[SessionStoreService] = SessionStoreAddress }
 ```
 

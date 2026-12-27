@@ -85,7 +85,7 @@ fact telemetryRequiresAndUses {
   }
 }
 
--- SPEC-START-019, SPEC-START-020: the collector endpoint says where the collector is, as an external service a start checks, so it is configured
+-- SPEC-START-019, SPEC-START-020: kept by Check collector sending the harmless request to the collector endpoint, so the collector is configured
 -- exactly when telemetry is on
 fact collectorIsAtItsEndpoint { ServiceAddresses.addressOf[CollectorService] = CollectorEndpoint }
 ```
