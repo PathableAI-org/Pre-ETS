@@ -64,8 +64,9 @@ SPEC-START-014, SPEC-START-016, SPEC-START-019, SPEC-START-021, SPEC-START-022 a
 - **What a failed check reports.** The process output names the service by its glossary term, says that its startup
   health check failed, and gives the detail of the failure, such as its stack trace. An error can repeat what the service
   sent, what the request held or where the service is, so the detail is written only with every credential, IP address
-  and port taken out (PREETS-OPS-010 AC4, PREETS-SECURITY-003 AC2). That holds for what a library logs or traces during
-  the check too, in the process output and through telemetry (SPEC-START-022).
+  and port taken out (PREETS-OPS-010 AC4, PREETS-SECURITY-003 AC2). That holds for what a library logs or traces
+  during the check too, in the process output and through telemetry, and for everything else written about a failed start
+  (SPEC-START-022).
 - **No hostname in the start's own report.** The start takes the service's hostname, and the rest of its address, out of
   what it reports itself, the detail included (SPEC-START-023). What a library logs or traces may hold a hostname, which
   PREETS-SECURITY-003 allows. Operators would notice that the hostname is missing. Leaving it out is kept free to change,

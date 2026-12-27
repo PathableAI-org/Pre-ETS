@@ -226,12 +226,12 @@ run fixingWhatAStartNamesFixesIt {
 
 SPEC-START-013's outcome half: a start says that another part failed only when nothing with a name of its own is at fault,
 so an operator is never sent to a part of the start when a setting, a service or telemetry has to be fixed. The second line
-holds the other direction: a start on which nothing else is at fault says that another part failed when one did, and
+holds the other direction, and SPEC-START-025: a start on which nothing else is at fault says that another part failed when one did, and
 completes when none did. An outcome that reported another part ahead of a setting, a service or telemetry fails the first
 line, and one that reported a start that cannot begin to serve as completed fails the second.
 
 ```alloy
--- SPEC-START-013
+-- SPEC-START-013, SPEC-START-025
 check anotherPartOnlyWhenNothingElseIsAtFault {
   all s: Start | outcome[s] = AnotherPartFailed implies {
     valid[s.configuration]
@@ -250,10 +250,12 @@ check anotherPartOnlyWhenNothingElseIsAtFault {
 ### Properties
 
 SPEC-START-012, SPEC-START-013 and SPEC-START-018 follow from these properties, and SPEC-START-021 and SPEC-CONFIG-015
-from the first:
+from the first two:
 
 - Every failed start writes its outcome and what it names to the process output, and does not end before it has. It is
   written there whether or not telemetry carries it as well.
+- It writes no outcome but its own, and names nothing that did not fail, so an operator who reads that telemetry failed to
+  start is never looking at a start that another cause made fail.
 - A start that another part made fail names that part, such as beginning to serve, and gives the detail of the failure
   with the values SPEC-START-022 keeps out taken out.
 - A start that completes with a configuration directory that is not usable says so. It still completes, because

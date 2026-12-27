@@ -23,6 +23,7 @@ change that builds the code removes it. A row gives the claim ID, the part that 
 | SPEC-START-022     | all                              | A start that writes its process output, with those values taken out of a failure's detail       |
 | SPEC-START-023     | all                              | A start that writes its process output, with those values taken out of a failure's detail       |
 | SPEC-START-024     | all                              | A Start logging stage                                                                           |
+| SPEC-START-025     | The application's own start      | The application starting through the startup pipeline, which only tests run                     |
 | SPEC-CONFIG-015    | The process output               | A start that writes its process output                                                          |
 | SPEC-CONFIG-016    | The process output and telemetry | A start that writes its process output                                                          |
 | SPEC-CONFIG-017    | all                              | The application starting through the startup pipeline, which only tests run                     |
