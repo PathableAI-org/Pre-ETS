@@ -413,6 +413,9 @@ SPEC-TELEMETRY-006 follows from these properties, checked [above](#the-settings-
   [Scope](#scope) says.
 - **Reviewed, not checked:** that Start telemetry is the stage telemetry's settings reach (SPEC-TELEMETRY-006), which
   rests on Start telemetry's row of the [composition file](../system/start.md)'s stage table.
+- **Accepted gap:** a part of telemetry that never finishes starting. The start then neither completes nor fails, and the
+  process output does not say why. The container takes no traffic. Starting a part contacts nothing outside the container,
+  so this is unlikely, and a time limit might not fire, because setup that is stuck can block the timer as well.
 - **Not covered:** how telemetry chooses when it sends what it holds, which none of its settings governs. Start
   telemetry's row of the [composition file](../system/start.md)'s stage table names only telemetry's three settings, so
   it never reads the runtime mode.
