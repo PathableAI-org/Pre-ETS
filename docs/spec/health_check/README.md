@@ -32,7 +32,7 @@ of it, and its setting owner says which setting gives its address, as the
 | SPEC-HEALTH-001 | Every health check reports every failure that the check of an external service it is given ends with, and never any other failure | Computation | design, visible | [pipeline.md](pipeline.md) |
 | SPEC-HEALTH-002 | How the check of one external service ends never changes what a health check reports of another                                   | Computation | design, visible | [pipeline.md](pipeline.md) |
 
-SPEC-START-019 and SPEC-START-038, in the [startup claim map](../startup/README.md#container-start-claims), rest on these
+SPEC-START-016, SPEC-START-019 and SPEC-START-038, in the [startup claim map](../startup/README.md#container-start-claims), rest on these
 files too.
 
 ## Limits

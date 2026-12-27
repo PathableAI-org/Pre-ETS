@@ -38,8 +38,9 @@ mode, base hostname, static alias, configuration directory, cache lifetime, sign
 address and session store password), `5 Owner` for their five setting owners and `2 SystemConfiguration`, because SPEC-CONFIG-003 and 013 compare system configurations in pairs: two that differ only in an unused setting, or only in the value of a
 setting another depends on. One configuration cannot show either difference, and no check compares more than two. Values
 are not one signature, so each value type gets the 2 atoms of `for 2`. `2 ExternalService` covers the
-session store and the collector, the two services the contributions declare. `Start`,
-`Result` and `Environment` take the 2 atoms of `for 2`: a bridge relates one result with one environment, and a witness
+session store and the collector, the two services the contributions declare. No check here
+compares two failures, so `Failure` takes the 2 atoms of `for 2`, as do `Start`,
+`Result` and `Environment`: a bridge relates one result with one environment, and a witness
 that every result builds an environment needs a result for each of the two configurations. Every signature of both
 pipelines is `one`, so the pipeline checks are exhaustive at any scope and the scope only sizes the settings and
 configurations.

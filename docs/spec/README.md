@@ -26,7 +26,7 @@ subject and result, with its claim map. Feature folders are cross-cutting and st
   - [`startup/result.md`](startup/result.md): how a container's start ends, what a failed one names and what a
     completed one gives.
   - [`startup/health_checks.md`](startup/health_checks.md): what a start adds to the shared health check: which
-    external services it checks, the collector first, the time limit and what a failed check reports.
+    external services it checks, the time limit and what a failed check reports.
   - [`startup/system_configuration.md`](startup/system_configuration.md): the shared mechanism every setting follows,
     which names no setting: when the system configuration a deployment starts with is valid, what valid system
     configuration gives the stages that use settings, and what invalid system configuration names, without any value. Each

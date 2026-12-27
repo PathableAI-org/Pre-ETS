@@ -131,6 +131,16 @@ of it.
 | The service replies that it rejects what the request holds                         | No        |
 | The service accepts a request made with other credentials than the container's own | No        |
 
+SPEC-HEALTH-001 and SPEC-HEALTH-002: each example is one health check given two services, whether it asks them one after
+another or at once.
+
+| How the first service's check ends    | How the second's ends          | The report holds                      |
+| ------------------------------------- | ------------------------------ | ------------------------------------- |
+| It accepts                            | It accepts                     | Nothing, and the health check passes  |
+| Nothing listens at its address        | It accepts                     | The first's failure alone             |
+| Nothing listens at its address        | Nothing listens at its address | A failure of each, with its own error |
+| It sends nothing until the time limit | It refuses the credentials     | A failure of each, with its own error |
+
 ## Witnesses
 
 A health check can pass, one can fail on one service while another accepts, and one can report the failures of two
@@ -156,7 +166,7 @@ run twoServicesFailAtOnce {
 ## Limits
 
 - **Scope:** the witnesses run for 2, which is enough for one service that accepts and one that does not, and the
-  checks for 3, which adds a service that is not given.
+  checks for 3, which adds a service that is not given. More than one failure lets a report hold some and drop others.
 - **Rules, not models.** What counts as an answer, the time limit, that each service has it to itself, and the error a
   failure holds are properties and named examples, reviewed and not tool-checked, for tests of the code to derive from. The
   model takes the failures a check ends with as given.

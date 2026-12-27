@@ -40,6 +40,10 @@ open health_check/pipeline
 open startup/telemetry
 open startup/session_store
 
+-- an external service another setting owner adds. The session store and the collector are never checked together, so
+-- without one no start could meet two services that fail in one health check
+sig AddedService extends ExternalService {}
+
 sig Start {
   configuration: one SystemConfiguration,
   failures: ExternalService -> Failure,
@@ -95,9 +99,9 @@ pred nothingEarlierAtFault[s: Start] {
   no configuredServices[s.configuration] <: s.failures
 }
 
--- the services a failed start may name: the process output names at least one of them
-fun servicesTold[s: Start]: set ExternalService {
-  outcome[s] = ServiceDidNotAnswer => notAccepting[checkedServices[s], s.failures] else none
+-- the failures a failed start may tell, each with the service it is of: the process output tells at least one of them
+fun failuresTold[s: Start]: ExternalService -> Failure {
+  outcome[s] = ServiceDidNotAnswer => report[checkedServices[s], s.failures] else none -> none
 }
 
 sig Result { start: one Start }
@@ -155,7 +159,7 @@ service it is configured to use and never checked.
 -- SPEC-START-001, SPEC-START-038
 check aStartStoppedByItsCollectorNamesOnlyThat {
   all s: Start | (valid[s.configuration] and telemetryStarts[s] and some s.failures[CollectorService]) implies
-    servicesTold[s] = CollectorService
+    (checkedServices[s] = CollectorService and failuresTold[s].Failure = CollectorService)
 } for 1 but 5 Setting, 2 Owner
 ```
 
@@ -229,16 +233,18 @@ check aFailedStartTellsAStageThatFailed {
 
 SPEC-START-038: one stage can check several services, so the stage alone does not tell an operator which one to look at.
 The check reads how each named service's check ends from the world, so a start that named every service it checked, a
-collector that accepted included, fails it.
+collector that accepted included, fails it. So does one that named a service with the error another one met, which would
+send the operator to the right service for the wrong reason. The check runs with a service
+beside the two this spec declares and with two failures, so that two services checked together can fail differently.
 
 ```alloy
 -- SPEC-START-038
 check aFailedHealthCheckNamesItsService {
   all s: Start | outcome[s] = ServiceDidNotAnswer implies {
-    some servicesTold[s]
-    all v: servicesTold[s] | v in configuredServices[s.configuration] and some s.failures[v]
+    some failuresTold[s]
+    all v: ExternalService, f: failuresTold[s][v] | v in configuredServices[s.configuration] and f in s.failures[v]
   }
-} for 1 but 5 Setting, 2 Owner
+} for 1 but 5 Setting, 2 Owner, 3 ExternalService, 2 Failure
 ```
 
 ## What a start writes to the process output
@@ -319,8 +325,13 @@ run aStartFailsOnItsSessionStore {
 } for 1 but 5 Setting, 2 Owner
 -- SPEC-START-001, SPEC-START-038
 run aStartFailsWithBothItsServicesDown {
-  some s: Start | servicesTold[s] = CollectorService and some s.failures[SessionStoreService]
+  some s: Start | failuresTold[s].Failure = CollectorService and some s.failures[SessionStoreService]
 } for 1 but 5 Setting, 2 Owner
+-- SPEC-START-038
+run aStartFailsOnTwoServicesThatFailDifferently {
+  some s: Start | s.failures[SessionStoreService] != s.failures[AddedService]
+    and SessionStoreService + AddedService in failuresTold[s].Failure
+} for 1 but 5 Setting, 2 Owner, 3 ExternalService, 2 Failure
 -- SPEC-START-026
 run aStartFailsOnOneOfItsTenantFiles {
   some s: Start | outcome[s] = TenantFilesFailed and some s.files - FailingTenantFile
@@ -343,7 +354,8 @@ run aStartCannotBeginToServe {
 - **Alloy checks are exhaustive within scope 1:** one start, one result and one system configuration, with the five
   settings and two setting owners this file opens. Every check reads one start at a time and compares it with no other, so
   a second adds no case. The checks of tenant files run with two of them, so that one start holds a file that fails and
-  one that does not.
+  one that does not. One failure is enough wherever a check asks only whether a service has any. The check of SPEC-START-038
+  asks whose a failure is, so it runs with two, and with a third external service.
 - **Taken as given:** which tenant files fail. The model does not say why one does, nor which resolution mode a start has,
   so that a missing file fails only in static mode is the [tenant file check](tenant_files.md)'s rule (SPEC-START-031).
 - **Modeled as a fact:** that a result is of a completed start. The [startup pipeline](pipeline.md) checks the order of
@@ -354,6 +366,7 @@ run aStartCannotBeginToServe {
   telemetry starts on its own (SPEC-START-010). Each is a rule, here and in [telemetry.md](telemetry.md).
 - **Rules, not models.** That the stage, the service and the error are written to the process output, for SPEC-START-036,
   SPEC-START-037 and SPEC-START-038, is held by properties and named examples, reviewed and not tool-checked, for tests of the code to derive
-  from. The model holds which outcome a start has, and which services it may name. Where an outcome stands for two stages,
+  from. The model holds which outcome a start has, and which services it may name, each with which
+  failures. Where an outcome stands for two stages,
   which of the two is told is a rule: Validate telemetry settings when one of telemetry's settings is at fault, and
   Check collector when the collector is the service named.
