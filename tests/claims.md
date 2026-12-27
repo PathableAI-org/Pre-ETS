@@ -25,7 +25,6 @@ change that builds the code removes it. A row gives the claim ID, the part that 
 | SPEC-START-025     | The application's own start      | The application starting through the startup pipeline, which only tests run                     |
 | SPEC-CONFIG-015    | The process output               | A start that writes its process output                                                          |
 | SPEC-CONFIG-016    | The process output and telemetry | A start that writes its process output                                                          |
-| SPEC-CONFIG-017    | all                              | The application starting through the startup pipeline, which only tests run                     |
 | SPEC-CONFIG-018    | The application's own start      | The application starting through the startup pipeline, which only tests run                     |
 | SPEC-CONFIG-019    | The process output               | A start that writes its process output                                                          |
 | SPEC-TELEMETRY-010 | all                              | A running container that reports telemetry it cannot deliver                                    |
@@ -36,6 +35,8 @@ change that builds the code removes it. A row gives the claim ID, the part that 
 | SPEC-TELEMETRY-015 | The application's own start      | The application starting through the startup pipeline, which only tests run                     |
 | SPEC-TELEMETRY-016 | The application's own start      | The application starting through the startup pipeline, which only tests run                     |
 | SPEC-SYS-003       | all                              | Tests that read what the server and the browser export and write                                |
+| SPEC-SYS-004       | all                              | Tests that observe what a container sends to each kind of service                               |
+| SPEC-SYS-005       | all                              | Tests that observe what a container sends to an address a service gave it                       |
 | SPEC-PIPE-005      | The application's own start      | The application starting through the startup pipeline, which only tests run                     |
 | SPEC-LOGGING-006   | all                              | A Start logging stage and log export                                                            |
 

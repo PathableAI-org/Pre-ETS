@@ -10,8 +10,9 @@ hand-over between features is checked in neither: [outcomes.md](tenant_resolutio
 [admission.md](session_admission/admission.md) checks only requests that resolution resolved, taking their resolved
 tenant as given and guarding on `resolved` in a fact, not in a check. This file opens every feature's decision tables,
 so the facts of each hold at once, and checks the two claims about that hand-over, from the
-[claim map](README.md#system-claims). It also holds the one claim about what every part of the system writes or exports,
-as a [rule](#what-telemetry-and-logs-carry).
+[claim map](README.md#system-claims). It also holds the claims about what every part of the system does, as rules:
+[what telemetry and logs carry](#what-telemetry-and-logs-carry) and
+[how service credentials are sent](#how-service-credentials-are-sent).
 
 ## What the model holds
 
@@ -136,3 +137,50 @@ SPEC-SYS-003 follows from these properties:
   reviewed against its properties and examples and not tool-checked, for tests of the code to derive from.
 - **Not covered:** the audit, access and activity records that PREETS-SECURITY-003 makes an exception for, beyond that
   exception; and other protected health information and free text in the same output (PREETS-HIPAA-003).
+
+## How service credentials are sent
+
+### Properties
+
+SPEC-SYS-004 follows from the first three properties, and SPEC-SYS-005 from the last:
+
+- The rule covers every service credential, whichever part of the system sends it: the session store password, the
+  collector headers, an identity provider client secret, and a value issued for one person's sign-in, such as an
+  authorization code or an access token.
+- A service that cannot be verified gets no service credential, unless the connection to it is a same-machine
+  connection. When a protected connection fails, the credential is not sent over another one.
+- Where the service runs and the path the traffic takes decide which connections are allowed. No setting that says an
+  environment is local changes that, and a private network alone is not enough.
+- A learned address is trusted only as far as the way it came. The connection to the address must still be one
+  SPEC-SYS-004 allows.
+
+### Named examples
+
+SPEC-SYS-004: each example is one connection that a service credential would be sent over.
+
+| Connection                                                                                    | Sent? | Why                                                    |
+| --------------------------------------------------------------------------------------------- | ----- | ------------------------------------------------------ |
+| To a session store on another machine, encrypted, with the store verified first               | Yes   | It is protected in transit                             |
+| To a collector beside the container on one machine, not encrypted                             | Yes   | It is a same-machine connection                        |
+| To a session store on another machine in a private network, not encrypted                     | No    | A private network alone does not protect it            |
+| To a session store on another virtual machine of the same physical host, not encrypted        | No    | Each deployed virtual machine is a machine of its own  |
+| To a session store on another machine, encrypted, with a certificate for another name         | No    | The store is not verified                              |
+| To a session store whose protected connection fails, while it also accepts an unprotected one | No    | The credential never falls back                        |
+| To an identity provider on another machine, not encrypted, with a person's authorization code | No    | A value issued for one sign-in is a service credential |
+
+SPEC-SYS-005: in each example an identity provider's published description of itself gives the address of its token
+service, and the connection to that address is protected in transit.
+
+| How the description came                                         | Client secret sent there? | Why                                       |
+| ---------------------------------------------------------------- | ------------------------- | ----------------------------------------- |
+| From the verified provider, over a connection nobody could alter | Yes                       | The address is the provider's own         |
+| Over an unencrypted connection from another machine              | No                        | Someone on the path could have altered it |
+| From a service that was not verified                             | No                        | An impostor could have given the address  |
+| Over a same-machine connection                                   | Yes                       | Nobody else was on the path               |
+
+### Limits
+
+- **Rules, not models.** SPEC-SYS-004 and SPEC-SYS-005 are reviewed against their properties and examples and not
+  tool-checked, for tests of the code to derive from.
+- **Not covered:** what the system does instead when it does not send a credential. A start with one its address cannot
+  carry is refused (SPEC-CONFIG-018).

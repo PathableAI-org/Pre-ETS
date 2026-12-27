@@ -48,8 +48,8 @@ subject and result, with its claim map. Feature folders are cross-cutting and st
   well-formed, a check that every startup result fits one, Receive request, the claims that span both pipelines, and the stage
   table that says which stage uses which setting.
 - [`system.md`](system.md): the claims that span tenant resolution, session admission and the callback, checked with
-  every feature's decision tables open together, and the rule for what
-  telemetry and logs never carry, whichever part of the system produced them.
+  every feature's decision tables open together, and the rules for what
+  telemetry and logs never carry and how a service credential is sent, whichever part of the system does it.
 - [`tenant_resolution/`](tenant_resolution/README.md): how a request gets its one tenant, and its two failure outcomes,
   and tenant resolution's settings.
 - [`session_admission/`](session_admission/README.md): which requests a session lets in, and what a refused request
@@ -92,15 +92,17 @@ the session store's settings are in the [startup claim map](startup/README.md#cl
 ## System claims
 
 Claims that span features: each names the outcomes of more than one feature, which the `formal-specs` layout rule
-keeps out of every feature folder, holds only under more than one feature's tables, or is about output every part of the
-system produces. [system.md](system.md) opens
+keeps out of every feature folder, holds only under more than one feature's tables, or is about what every part of the
+system writes, exports or sends. [system.md](system.md) opens
 every feature's decision tables and checks them together.
 
-| ID           | Claim                                                                                                                                  | Shape       | Serves                                                     | Held by                                              |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ---------------------------------------------------------- | ---------------------------------------------------- |
-| SPEC-SYS-001 | An admitted request was resolved, and its session belongs to the tenant resolution selected                                            | Computation | PREETS-SESSION-005 AC3                                     | system.md                                            |
-| SPEC-SYS-002 | No request is admitted while the configuration directory is unusable                                                                   | Computation | PREETS-TENANT-004 AC2; PREETS-SESSION-005 AC3              | system.md                                            |
-| SPEC-SYS-003 | No telemetry or application log output, from the server or the browser, ever carries a value that PREETS-SECURITY-003 excludes from it | Computation | PREETS-SECURITY-003 AC1, AC2, AC3, AC4; PREETS-OPS-010 AC4 | [system.md](system.md#what-telemetry-and-logs-carry) |
+| ID           | Claim                                                                                                                                                                                                                 | Shape       | Serves                                                     | Held by                                                 |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ---------------------------------------------------------- | ------------------------------------------------------- |
+| SPEC-SYS-001 | An admitted request was resolved, and its session belongs to the tenant resolution selected                                                                                                                           | Computation | PREETS-SESSION-005 AC3                                     | system.md                                               |
+| SPEC-SYS-002 | No request is admitted while the configuration directory is unusable                                                                                                                                                  | Computation | PREETS-TENANT-004 AC2; PREETS-SESSION-005 AC3              | system.md                                               |
+| SPEC-SYS-003 | No telemetry or application log output, from the server or the browser, ever carries a value that PREETS-SECURITY-003 excludes from it                                                                                | Computation | PREETS-SECURITY-003 AC1, AC2, AC3, AC4; PREETS-OPS-010 AC4 | [system.md](system.md#what-telemetry-and-logs-carry)    |
+| SPEC-SYS-004 | No container ever sends a service credential over a connection that is neither protected in transit nor a same-machine connection                                                                                     | Computation | PREETS-SECURITY-004 AC1, AC2, AC3, AC4, AC5                | [system.md](system.md#how-service-credentials-are-sent) |
+| SPEC-SYS-005 | No container ever sends a service credential to a learned address that came over a connection that was neither a same-machine connection nor one to a verified service on which nobody could have altered the address | Computation | PREETS-SECURITY-004 AC2, AC5                               | [system.md](system.md#how-service-credentials-are-sent) |
 
 ### Claims with no ID
 
