@@ -19,10 +19,8 @@ answer before its check ends, refuses the credentials, gives an answer that cann
 request for any other cause has not answered.
 
 Starting never checks tenant files, so a missing or broken tenant file never prevents a container from starting. A
-container whose system configuration fails to parse, or that fails a startup health check, takes no traffic from that
-start and does not stop the deployment's other containers from starting or serving. A container whose start fails for
-any other cause takes no traffic from that start either. A deployment starts when at least one of its containers does. A
-deployment that does not start never takes traffic, and the deployment it would replace keeps serving. Two deployments
+container whose start fails, whatever the cause, takes no traffic from that start and does not stop the deployment's
+other containers from starting or serving. A deployment starts when at least one of its containers does. A deployment that does not start never takes traffic, and the deployment it would replace keeps serving. Two deployments
 running side by side never share cached tenant configuration.
 
 ## Rationale
@@ -58,19 +56,20 @@ expectation adds that a deployment none of whose containers starts leaves the ea
   new deployment's containers starts, and left a deployment that starts only some of its containers as an open
   question. This replaces the 2026-12-07 decision that startup validates system configuration only; what that decision
   says of tenant files stands.
-- Decision: Maintainer decision on 2026-12-27. A container whose start fails for a cause other than its system
-  configuration or a startup health check takes no traffic from that start either.
+- Decision: Maintainer decision on 2026-12-27. A container whose start fails, whatever the cause, takes no
+  traffic from that start and does not stop the others. A deployment none of whose containers starts, whatever the
+  cause, never takes traffic, and the one it would replace keeps serving.
 
 ## Acceptance criteria
 
-1. A container whose system configuration is valid and whose startup health checks all pass starts whatever the tenant
-   files hold, including when a selected tenant file is missing, unreadable or malformed.
-2. A deployment none of whose containers starts, because system configuration fails to parse or because each container
-   fails a startup health check, never takes traffic, and the deployment it would replace keeps serving.
+1. A container whose system configuration is valid, whose startup health checks all pass and in which no other part of
+   the start fails starts whatever the tenant files hold, including when a selected tenant file is missing, unreadable or
+   malformed.
+2. A deployment none of whose containers starts, whatever the cause, never takes traffic, and the deployment it would
+   replace keeps serving.
 3. Two deployments running side by side, such as an earlier and a later one, never use configuration the other cached.
-4. A container whose system configuration fails to parse, or that fails a startup health check, at its first start or a
-   later one, takes no traffic from that start and does not stop the deployment's other containers from starting or
-   serving. A container whose start fails for any other cause takes no traffic from that start either.
+4. A container whose start fails, whatever the cause, at its first start or a later one, takes no traffic from that
+   start and does not stop the deployment's other containers from starting or serving.
 
 ## Verification Plan
 
@@ -84,8 +83,9 @@ container, leaves the earlier deployment serving, and that two deployments runni
 configuration for one alias each serve their own. The deployed check covers the aliases and the deployment environment
 it exercises; a local startup check does not show how a deployed environment replaces one deployment with another.
 Telemetry that fails to start for a cause other than its collector, a service that refuses the deployment's
-credentials, gives an answer that cannot be read or does not accept the request for another cause, and a container that
-fails when it is restarted, are not staged.
+credentials, gives an answer that cannot be read or does not accept the request for another cause, a start that fails
+for a cause other than its system configuration or a startup health check, and a container that fails when it is
+restarted, are not staged.
 
 ## Open questions
 
