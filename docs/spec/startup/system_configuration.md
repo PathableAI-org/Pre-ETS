@@ -166,13 +166,16 @@ SPEC-CONFIG-004, and the parts of SPEC-CONFIG-003, 015 and 020 that read which s
   off. So a set credential with an address that does not use TLS is invalid, unless the address's host is a loopback
   host. The credential is the invalid setting, and it depends on the address, so it is judged once the address gives a
   value, and the address never becomes invalid because of it (SPEC-CONFIG-018).
-- That rule is stricter than the requirement in three ways. The requirement accepts refusing the connection instead of
+- That rule is stricter than the requirement in four ways. The requirement accepts refusing the connection instead of
   the start; system configuration is fixed for the deployment's lifetime, so a credential the address cannot carry could
   never be sent, and refusing the start names it in the process output. The requirement also allows protection by the
   hosting platform, and a same-machine connection to a host that is not loopback, such as another container on the same
-  host; the application cannot detect either, so such a deployment uses an address with TLS. Operators would notice the
-  stricter rule when a start fails. It is kept free to change, not promised, because a later version may give them a way
-  to say that the platform protects the connection.
+  host; the application cannot detect either, so such a deployment uses an address with TLS. And the requirement allows sending
+  the credential to a learned address that came safely (SPEC-SYS-005); never sending it to an address the service names in
+  its reply keeps it at the address the operator set, with no reply to judge. Operators would notice the
+  stricter rule when a start fails, or when a session store that sends its clients to other addresses cannot be used. It is
+  kept free to change, not promised, because a later version may give them a way to say that the platform protects the
+  connection, or may need such a session store.
 
 ### Named examples
 
