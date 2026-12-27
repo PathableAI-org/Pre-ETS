@@ -101,10 +101,19 @@ service the deployment is configured to use answers, the collector included when
 fails one takes no traffic from that start. PREETS-OPS-006 sets what counts as an answer.
 _Avoid_: Health check, which is the public route a running container answers; readiness check
 
+**Health check time limit**:
+How long one startup health check may take in total, every retry included. The startup spec sets its value.
+_Avoid_: Timeout, when one attempt's could be meant
+
 **Failed start**:
 A container's start that does not complete: its system configuration is invalid, or a startup health check or another
 part of the start fails. The container takes no traffic from it.
 _Avoid_: Crash, boot failure
+
+**Failed start send limit**:
+How long a failed start waits for the collector to accept the telemetry it still holds before the container exits. The
+startup spec sets its value. It is not the telemetry delivery limit, which is an orderly stop's.
+_Avoid_: Flush timeout
 
 **Process output**:
 What a container's own process writes, which an operator can read before telemetry has started and without it. It is
