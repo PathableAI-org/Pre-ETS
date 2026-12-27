@@ -25,6 +25,7 @@ change that builds the code removes it. A row gives the claim ID, the part that 
 | SPEC-START-028     | all                              | A tenant file check, and a start that writes its process output                           |
 | SPEC-START-029     | all                              | A tenant file check in the startup pipeline                                               |
 | SPEC-START-030     | all                              | A start that writes its process output                                                    |
+| SPEC-START-031     | all                              | A tenant file check in the startup pipeline                                               |
 | SPEC-CONFIG-015    | The process output               | A start that writes its process output                                                    |
 | SPEC-CONFIG-016    | The process output and telemetry | A start that writes its process output                                                    |
 | SPEC-CONFIG-018    | The application's own start      | The application starting through the startup pipeline, which only tests run               |

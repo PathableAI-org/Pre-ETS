@@ -59,8 +59,8 @@ store is the one such check, so the table is a chain. Check tenant files runs on
 - **Check session store** asks the session store with the [session store's settings](session_store.md). **Session store
   answered** means that it accepted the request, as the [startup health checks](health_checks.md) say.
 - **Check tenant files** reads and parses every tenant file in the configuration directory, as the
-  [tenant file check](tenant_files.md) says. **Tenant files checked** means that the directory is usable and every tenant
-  file in it is valid for this release (SPEC-START-026).
+  [tenant file check](tenant_files.md) says. **Tenant files checked** means that the directory is usable, every tenant
+  file in it is valid for this release (SPEC-START-026) and, in static mode, the static alias has one (SPEC-START-031).
 - **Start deployment** starts serving only once every check passed, so a container that failed a check never takes
   traffic from that start.
 

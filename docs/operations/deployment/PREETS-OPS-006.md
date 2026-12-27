@@ -19,8 +19,8 @@ answer before its check ends, refuses the credentials, gives an answer that cann
 request for any other cause has not answered.
 
 Each start also checks that every tenant file in the configuration directory can be read and is valid tenant
-configuration for the release being started. The start fails if any tenant file is unreadable or malformed, or if the
-configuration directory is not usable.
+configuration for the release being started. The start fails if any tenant file is unreadable or malformed, if the
+configuration directory is not usable or, in static mode, if the static alias has no tenant file.
 
 A container's start fails when its system configuration fails to parse, when it fails a startup health check or the
 tenant file check, or when another part of the start fails. A container whose start fails, whatever the cause, takes no traffic from that start and
@@ -34,7 +34,8 @@ A release can change the schema it parses tenant files with. A schema that canno
 bug in the release, so the new deployment does not start, and the deployment it would replace keeps serving with a
 schema that can. A running container is therefore known to have started with a schema that parsed every tenant file. If
 a file itself is broken, an earlier release does not help: the file has to be fixed, and until it is, no container that
-is restarted or added starts.
+is restarted or added starts. A static-mode deployment serves one tenant, so without that tenant's file it could answer
+nothing but errors.
 
 A new deployment can have different permissions or network access from the one it
 replaces, so valid system configuration alone does not show that it can reach the services it needs. A deployment that
@@ -69,7 +70,8 @@ that a deployment none of whose containers starts leaves the earlier deployment 
   traffic from that start and does not stop the others. A deployment none of whose containers starts, whatever the
   cause, never takes traffic, and the one it would replace keeps serving.
 - Decision: Maintainer decision on 2026-12-27. Each start checks that every tenant file can be read and parses, and fails
-  when one does not or when the configuration directory is not usable. This replaces what the 2026-12-07 and 2026-12-22
+  when one does not, when the configuration directory is not usable or, in static mode, when the static alias has no
+  tenant file. This replaces what the 2026-12-07 and 2026-12-22
   decisions say of tenant files.
 
 ## Acceptance criteria
@@ -82,7 +84,8 @@ that a deployment none of whose containers starts leaves the earlier deployment 
 4. A container whose start fails, whatever the cause, at its first start or a later one, takes no traffic from that
    start and does not stop the deployment's other containers from starting or serving.
 5. A container's start fails when any tenant file in its configuration directory is unreadable, or malformed for the
-   release being started, or when the configuration directory is not usable.
+   release being started, when the configuration directory is not usable or, in static mode, when the static alias has no
+   tenant file.
 
 ## Verification Plan
 
@@ -90,7 +93,7 @@ Startup check in the local verification mode must show that a container whose te
 system configuration is valid and its startup health checks pass; that each of the following prevents a container from
 starting: invalid system configuration, a session store that cannot be reached, with telemetry on, a collector that
 cannot be reached from the start, one malformed tenant file among valid ones, one unreadable tenant file among valid
-ones, and a configuration directory that does not exist; and that a container of a deployment keeps
+ones, a configuration directory that does not exist and, in static mode, a static alias with no tenant file; and that a container of a deployment keeps
 serving while another, added to it later, fails its start. A deployed-environment check must show that a deployment
 that fails to start, once for invalid system configuration, once for a failed startup health check and once
 for a malformed tenant file in every container, leaves the earlier deployment serving, and that two deployments running side by side with different

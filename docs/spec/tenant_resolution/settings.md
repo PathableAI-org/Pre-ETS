@@ -20,7 +20,7 @@ The checked encoding of this table is `stageRequires` and `stageUses` in
 | Stage                     | Settings                                                                 |
 | ------------------------- | ------------------------------------------------------------------------ |
 | Select tenant             | Resolution mode, base hostname in host mode, static alias in static mode |
-| Check tenant files        | Configuration directory                                                  |
+| Check tenant files        | Resolution mode, static alias in static mode, configuration directory    |
 | Take tenant configuration | Configuration directory, cache lifetime                                  |
 
 - SPEC-CONFIG-011 is what SPEC-CONFIG-004 means for Select tenant, tenant resolution's stage.

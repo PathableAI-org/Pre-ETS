@@ -42,7 +42,8 @@ sig Start {
   reply: ExternalService -> one Reply,
   files: set CheckedTenantFile
 }
--- a tenant file in the configuration directory as a start finds it, and those that are unreadable or malformed for this release
+-- a tenant file a start checks: each one in the configuration directory and, in static mode, the static alias's, there or
+-- not. Those that fail are unreadable, malformed for this release or, the static alias's, missing
 sig CheckedTenantFile {}
 sig FailingTenantFile in CheckedTenantFile {}
 -- the starts whose configuration directory is not usable
@@ -252,7 +253,8 @@ run fixingWhatAStartNamesFixesIt {
 } for 1 but 5 Setting, 2 Owner, 2 Start, 2 SystemConfiguration
 ```
 
-SPEC-START-026's outcome half: a completed start found a usable configuration directory and no tenant file that failed.
+SPEC-START-026's outcome half, and SPEC-START-031's: a completed start found a usable configuration directory and no
+tenant file that failed, a static alias's missing one included.
 The check reads the files from the world, so an outcome that went on after a failing file fails it. A deployment that
 took traffic with a file its release cannot parse would fail that tenant's requests, where the one it replaces serves
 them.
@@ -262,7 +264,7 @@ operator knows which file to look at. The second line holds that such a start is
 of them are named is a [visible outcome](README.md#visible-outcomes).
 
 ```alloy
--- SPEC-START-026
+-- SPEC-START-026, SPEC-START-031
 check aResultHasOnlyValidTenantFiles {
   all r: Result | r.start not in DirectoryNotUsable and no r.start.files & FailingTenantFile
 } for 1 but 5 Setting, 2 Owner, 2 CheckedTenantFile
@@ -389,6 +391,8 @@ run aStartFailsOnAnotherPart {
   compares it with no other, so a second adds no case. That one compares two starts, and runs with two starts and two
   system configurations. The checks of tenant files run with two of them, so that one start holds a file that fails and
   one that does not.
+- **Taken as given:** which tenant files fail. The model does not say why one does, nor which resolution mode a start has,
+  so that a missing file fails only in static mode is the [tenant file check](tenant_files.md)'s rule (SPEC-START-031).
 - **Modeled as a fact:** that a result is of a completed start. The [startup pipeline](pipeline.md) checks the order of
   stages the fact rests on.
 - **Reviewed, not checked:** that a container's outcome never depends on another container's start. An outcome here is a

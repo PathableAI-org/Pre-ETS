@@ -62,8 +62,8 @@ open startup/logging
 one sig ReceiveRequest extends Stage {} { needs = startPipeline/StartedDeployment and gives = requestPipeline/RawRequest }
 
 fun stageRequires[c: SystemConfiguration, st: Stage]: set Setting {
-  (st = SelectTenant => Mode + (resolutionMode[c] = HostMode => BaseHostname else none)
-                          + (resolutionMode[c] = StaticMode => StaticAlias else none) else none)
+  (st in SelectTenant + CheckTenantFiles => Mode + (resolutionMode[c] = StaticMode => StaticAlias else none) else none)
+    + ((st = SelectTenant and resolutionMode[c] = HostMode) => BaseHostname else none)
     + (st in TakeTenantConfiguration + CheckTenantFiles => ConfigurationDirectory else none)
     + (st in sessionStoreStages => SessionStoreAddress else none)
     + ((st = StartTelemetry and telemetryOn[c]) => CollectorEndpoint else none)

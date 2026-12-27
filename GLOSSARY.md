@@ -107,7 +107,8 @@ _Avoid_: Timeout, when one attempt's could be meant
 
 **Tenant file check**:
 The check each container makes at each of its own starts that every tenant file in the configuration directory can be
-read and is valid tenant configuration for the release being started. A container that fails it takes no traffic from
+read and is valid tenant configuration for the release being started and, in static mode, that the static alias has a
+tenant file. A container that fails it takes no traffic from
 that start. It never contacts the services a tenant file names.
 _Avoid_: Tenant scan, startup health check
 
