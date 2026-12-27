@@ -109,6 +109,9 @@ format, and SPEC-LOGGING-001 from their fallbacks together. SPEC-CONFIG-004 appl
   machine reads, so the format a log pipeline expects is the one it gets unless an operator chose otherwise.
 - Operators would notice the format and the fallbacks, since a log pipeline reads the process output. They are kept free
   to change, not promised, because no operations expectation says what format the process output has.
+- Start logging never fails, because a start whose logging failed would have nowhere to report why. Operators would
+  notice a start stopped by its logging. It is kept free to change, not promised, because PREETS-OPS-010 promises what a
+  failed start tells an operator, not that this stage cannot fail.
 - Neither setting is a credential setting, and what a start names for invalid system configuration never carries their
   value either (SPEC-CONFIG-016).
 

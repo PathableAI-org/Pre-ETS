@@ -14,9 +14,8 @@ checks.
 
 Its root evidence is the system configuration a deployment is given, the phase's subject, and its final evidence is
 started deployment. The model names the root `GivenSystemConfiguration`: one atom that stands for the subject, whose states
-the [system configuration](system_configuration.md) model holds. SPEC-PIPE-001, SPEC-PIPE-003 and
-SPEC-PIPE-004, whose startup halves this file holds, are in the [pipeline claims](../README.md#pipeline-claims), and
-SPEC-START-001, SPEC-START-008, SPEC-START-024 and SPEC-START-011 are in the [claim map](README.md#container-start-claims).
+the [system configuration](system_configuration.md) model holds. SPEC-PIPE-001 and SPEC-PIPE-005, whose startup halves this file holds, are in the [pipeline claims](../README.md#pipeline-claims), and
+SPEC-START-001, SPEC-START-008, SPEC-START-011, SPEC-START-024 and the order half of SPEC-START-019 are in the [claim map](README.md#container-start-claims).
 
 | Stage                         | Needs                      | Gives                      | Fails with                                                                            | Note                                                                                                 |
 | ----------------------------- | -------------------------- | -------------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
@@ -114,25 +113,25 @@ assert startedOnlyAfterValidation {
 check startedOnlyAfterValidation
 ```
 
-SPEC-PIPE-003's and SPEC-PIPE-004's startup halves: a started deployment is not reachable without a session store
+SPEC-START-019's order half, which SPEC-PIPE-005 rests on: a started deployment is not reachable without a session store
 answer, nor without telemetry ready. The first line of each holds that one stage alone gives the evidence, so it always
 means the check ran: a stage that handed out a session store answer without asking the store fails it.
 
 ```alloy
--- SPEC-PIPE-003
+-- SPEC-START-019, SPEC-PIPE-005
 assert startedOnlyAfterSessionStoreAnswered {
   gives.SessionStoreAnswered = CheckSessionStore
   StartedDeployment not in (Evidence - Stage.gives).*(flow - (Evidence -> SessionStoreAnswered))
 }
--- SPEC-PIPE-003
+-- SPEC-START-019, SPEC-PIPE-005
 check startedOnlyAfterSessionStoreAnswered
 
--- SPEC-PIPE-004
+-- SPEC-START-019, SPEC-PIPE-005
 assert startedOnlyAfterTelemetryReady {
   gives.TelemetryReady = CheckCollector
   StartedDeployment not in (Evidence - Stage.gives).*(flow - (Evidence -> TelemetryReady))
 }
--- SPEC-PIPE-004
+-- SPEC-START-019, SPEC-PIPE-005
 check startedOnlyAfterTelemetryReady
 ```
 
@@ -214,7 +213,7 @@ A started deployment is reachable from system configuration, through every stage
 that starts nothing.
 
 ```alloy
--- SPEC-PIPE-001, SPEC-PIPE-003, SPEC-PIPE-004, SPEC-START-001, SPEC-START-008, SPEC-START-024, SPEC-START-011
+-- SPEC-PIPE-001, SPEC-PIPE-005, SPEC-START-019, SPEC-START-001, SPEC-START-008, SPEC-START-024, SPEC-START-011
 run startedDeploymentReachable { StartedDeployment in GivenSystemConfiguration.^flow }
 ```
 

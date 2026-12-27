@@ -86,6 +86,12 @@ fun usedByAStage[c: SystemConfiguration]: set Setting {
   { s: Setting | some st: Stage | s in stageUses[c, st] }
 }
 
+-- each setting a stage requires that is unset, and each setting a stage uses that is invalid
+fun atFault[c: SystemConfiguration]: set Setting {
+  { s: Setting | some st: Stage | s in stageRequires[c, st] and c.state[s] = SettingUnset }
+    + { s: Setting | some st: Stage | s in stageUses[c, st] and c.state[s] = SettingInvalid }
+}
+
 pred differOnlyInUnused[c, d: SystemConfiguration] {
   resolutionMode[c] = resolutionMode[d]
   c.given[TelemetrySwitch] = d.given[TelemetrySwitch]
@@ -159,10 +165,23 @@ held here and not in tenant resolution's contribution, which sees only its own s
 ```alloy
 -- SPEC-CONFIG-015
 check namesReadFromTheStageTable {
-  all c: SystemConfiguration | named[c] =
-    { s: Setting | some st: Stage | s in stageRequires[c, st] and c.state[s] = SettingUnset }
-    + { s: Setting | some st: Stage | s in stageUses[c, st] and c.state[s] = SettingInvalid }
+  all c: SystemConfiguration | named[c] = atFault[c]
   all c, d: SystemConfiguration | differOnlyInUnused[c, d] implies named[c] = named[d]
+} for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
+```
+
+A start acts on every setting, whichever contribution holds it. The [startup result](../startup/result.md) checks what a
+start names and when it completes for the settings that file opens, and only this file opens them all. The check reads
+each setting's state against the stage table, not what the mechanism names. A start that stopped on an invalid base
+hostname and named nothing fails the first line, and one that completed, or blamed another part, with an invalid log
+level fails the second. A start that stopped on settings that are all valid fails the first line too.
+
+```alloy
+-- SPEC-CONFIG-015, SPEC-CONFIG-019, SPEC-PIPE-001, SPEC-START-013, SPEC-START-025
+check everyStartActsOnEverySetting {
+  all s: Start | outcome[s] = InvalidSystemConfiguration implies
+    (some namedSettings[s] and namedSettings[s] = atFault[s.configuration])
+  all s: Start | outcome[s] in Completed + AnotherPartFailed implies no atFault[s.configuration]
 } for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 ```
 
@@ -316,49 +335,58 @@ both tables and that stage is the joined flow.
 | Receive request | Started deployment | Raw request | none       |
 
 SPEC-PIPE-001: the first line holds that no stage of the joined flow, Receive request included, gives valid system
-configuration but Validate system configuration. In the third line, `Evidence - Stage.gives` is every root evidence of the joined flow, the evidence no
-stage gives, and `flow - (Evidence -> StartedDeployment)` removes every step into a started deployment, so what it still
-reaches from a root, the root included, is reachable without starting the deployment, and no handler may accept any of
-it. A stage that gives a raw request from anything but a started deployment fails the third line. The second line adds
-that a handler accepts nothing a started deployment does not lead to, so a handler that accepts valid system
-configuration, or a started deployment itself, fails it. In the fourth line, `flow - (Evidence -> ValidSystemConfiguration)`
-removes every step into valid system configuration, so what it still reaches from any root is reachable without
-validating it, and no handler may accept any of it. The [startup pipeline](../startup/pipeline.md) holds the check that a
-started deployment itself is not reachable without valid system configuration.
+configuration but Validate system configuration. The second line holds that a handler accepts nothing a started
+deployment does not lead to, so a handler that accepts valid system configuration, or a started deployment itself, fails
+it. In the third line, `Evidence - Stage.gives` is every root evidence of the joined flow, the evidence no stage gives,
+and `flow - (Evidence -> ValidSystemConfiguration)` removes every step into valid system configuration, so what it still
+reaches from a root, the root included, is reachable without validating it, and no handler may accept any of it. That no
+handler accepts anything reachable without a started deployment is checked for SPEC-PIPE-005 below, and SPEC-PIPE-001
+rests on it too. The [startup pipeline](../startup/pipeline.md) holds the check that a started deployment itself is not
+reachable without valid system configuration.
 
 ```alloy
 -- SPEC-PIPE-001
 assert servedOnlyAfterValidation {
   gives.(startPipeline/ValidSystemConfiguration) = startPipeline/ValidateSystemConfiguration
   all h: Handler | h.accepts in startPipeline/StartedDeployment.^flow
-  all h: Handler | h.accepts not in (Evidence - Stage.gives).*(flow - (Evidence -> startPipeline/StartedDeployment))
   all h: Handler | h.accepts not in (Evidence - Stage.gives).*(flow - (Evidence -> startPipeline/ValidSystemConfiguration))
 }
 -- SPEC-PIPE-001
 check servedOnlyAfterValidation for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 ```
 
-SPEC-PIPE-003 and SPEC-PIPE-004: no handler accepts evidence reachable without a session store answer, or without
-telemetry ready. The first line of each holds that no stage of the joined flow but the check itself gives that evidence. A
+SPEC-PIPE-005: no handler accepts evidence reachable without a started deployment, a session store answer or telemetry
+ready. The first line of each holds that no stage of the joined flow but the stage named gives that evidence. The second
+line of the first check holds that Receive request alone gives the raw request, so a stage that handed one out without a
+started deployment fails it. A
 handler that took a request from a container whose session store never answered would fail every
 request in a session, and one from a container whose collector never accepted its telemetry would serve unobserved from
 its first request. The [startup pipeline](../startup/pipeline.md#claims) holds the same of a started deployment itself.
 
 ```alloy
--- SPEC-PIPE-003
+-- SPEC-PIPE-001, SPEC-PIPE-005
+assert servedOnlyAfterACompletedStart {
+  gives.(startPipeline/StartedDeployment) = startPipeline/StartDeployment
+  gives.(requestPipeline/RawRequest) = ReceiveRequest
+  all h: Handler | h.accepts not in (Evidence - Stage.gives).*(flow - (Evidence -> startPipeline/StartedDeployment))
+}
+-- SPEC-PIPE-001, SPEC-PIPE-005
+check servedOnlyAfterACompletedStart for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
+
+-- SPEC-PIPE-005
 assert servedOnlyAfterSessionStoreAnswered {
   gives.(startPipeline/SessionStoreAnswered) = startPipeline/CheckSessionStore
   all h: Handler | h.accepts not in (Evidence - Stage.gives).*(flow - (Evidence -> startPipeline/SessionStoreAnswered))
 }
--- SPEC-PIPE-003
+-- SPEC-PIPE-005
 check servedOnlyAfterSessionStoreAnswered for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 
--- SPEC-PIPE-004
+-- SPEC-PIPE-005
 assert servedOnlyAfterTelemetryReady {
   gives.(startPipeline/TelemetryReady) = startPipeline/CheckCollector
   all h: Handler | h.accepts not in (Evidence - Stage.gives).*(flow - (Evidence -> startPipeline/TelemetryReady))
 }
--- SPEC-PIPE-004
+-- SPEC-PIPE-005
 check servedOnlyAfterTelemetryReady for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 ```
 
@@ -469,9 +497,14 @@ With every contribution open, one start still fails on its system configuration 
 told apart (SPEC-CONFIG-008).
 
 ```alloy
--- SPEC-CONFIG-015
+-- SPEC-CONFIG-015, SPEC-CONFIG-019
 run aStartFailsOnInvalidSystemConfiguration {
   some s: Start | outcome[s] = InvalidSystemConfiguration
+} for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
+
+-- SPEC-START-013
+run aStartFailsOnAnotherPartOfTheStart {
+  some s: Start | outcome[s] = AnotherPartFailed
 } for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 
 -- SPEC-START-019, SPEC-START-021, SPEC-START-006
@@ -481,10 +514,10 @@ run aStartFailsOnAService {
 ```
 
 A request is received after a deployment starts, from system configuration through to every handler, so the checks of
-SPEC-PIPE-001 to SPEC-PIPE-004 are not true of a joined flow that reaches no handler.
+SPEC-PIPE-001, SPEC-PIPE-002 and SPEC-PIPE-005 are not true of a joined flow that reaches no handler.
 
 ```alloy
--- SPEC-PIPE-001, SPEC-PIPE-002, SPEC-PIPE-003, SPEC-PIPE-004
+-- SPEC-PIPE-001, SPEC-PIPE-002, SPEC-PIPE-005
 run everyHandlerReachableThroughReceiveRequest { all h: Handler | h.accepts in startPipeline/GivenSystemConfiguration.^flow } for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 ```
 
@@ -498,6 +531,8 @@ run everyHandlerReachableThroughReceiveRequest { all h: Handler | h.accepts in s
   stage takes it as given, and when it is used, set and valid the mechanism gives it; telemetry's own file checks the
   headers half of SPEC-TELEMETRY-006.
 - **Not covered:** which settings each handler reads.
+- **One started deployment.** The model has no container, so the checks of SPEC-PIPE-005 take the started deployment
+  behind a request to be that of the container that receives it.
 - **The logging settings need no bridge.** No request claim reads them, and that Start logging is the stage they reach
   is this file's stage table, reviewed against logging's, as for Start telemetry below.
 - **SPEC-CONFIG-001 and Start logging.** `unusedSettingIsNeverGiven` holds that system configuration gives no

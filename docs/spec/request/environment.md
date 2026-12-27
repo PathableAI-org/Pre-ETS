@@ -81,7 +81,7 @@ run wellFormedInStaticMode { some e: Environment | wellFormed[e] and e.mode = St
 ## Limits
 
 - **Not modeled:** that the session store or the collector answers a request's stages. A well-formed environment has a
-  session store, which answered when the container started (SPEC-PIPE-003), and it may stop answering at any time after
+  session store, which answered when the container started (SPEC-START-019), and it may stop answering at any time after
   that.
 - **Assumed, not modeled:** an environment never changes while the deployment runs, so no two requests to one
   deployment see different environments.

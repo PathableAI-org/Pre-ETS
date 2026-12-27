@@ -196,7 +196,7 @@ check telemetryFailsToStartOnlyWithValidSettings {
 } for 1 but 5 Setting, 2 Owner
 ```
 
-SPEC-CONFIG-015's outcome half: the [system configuration](system_configuration.md) model holds which settings make system
+SPEC-CONFIG-015's outcome half, and SPEC-CONFIG-019's: the [system configuration](system_configuration.md) model holds which settings make system
 configuration invalid, and this check that what a start that stops on it names is what the operator has to fix. A
 second start with every named setting fixed, and nothing else changed, names no setting but one that waited for a fixed one
 to give a value. A start that stops on it names at least one setting, and none that is valid. And a start that
@@ -205,7 +205,7 @@ the same value. A start that named only telemetry's settings when Validate
 telemetry settings stopped it fails the first line, and one that named a setting that needs no change fails the others.
 
 ```alloy
--- SPEC-CONFIG-015
+-- SPEC-CONFIG-015, SPEC-CONFIG-019
 check fixingWhatAStartNamesIsEnoughAndNeeded {
   all s, t: Start | (outcome[s] = InvalidSystemConfiguration
       and (all x: namedSettings[s] | t.configuration.state[x] = SettingValid)
@@ -220,7 +220,7 @@ check fixingWhatAStartNamesIsEnoughAndNeeded {
     implies outcome[t] != Completed
 } for 1 but 5 Setting, 2 Owner, 2 Start, 2 SystemConfiguration
 
--- SPEC-CONFIG-015
+-- SPEC-CONFIG-015, SPEC-CONFIG-019
 run fixingWhatAStartNamesFixesIt {
   some s, t: Start | outcome[s] = InvalidSystemConfiguration and outcome[t] = Completed
     and sameDependedOn[s.configuration, t.configuration]
@@ -253,8 +253,8 @@ check anotherPartOnlyWhenNothingElseIsAtFault {
 
 ### Properties
 
-SPEC-START-012, SPEC-START-013 and SPEC-START-018 follow from these properties, and SPEC-START-021 and SPEC-CONFIG-015
-from the first two:
+SPEC-START-012, SPEC-START-013 and SPEC-START-018 follow from these properties, and SPEC-START-021, SPEC-CONFIG-015
+and SPEC-CONFIG-019 from the first two:
 
 - Every failed start writes its outcome and what it names to the process output, and does not end before it has. It is
   written there whether or not telemetry carries it as well.
