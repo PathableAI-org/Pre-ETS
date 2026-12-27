@@ -54,6 +54,11 @@ test enforces the claim it cites, and the claim breaker shows it by running brok
 also compare their reading with that of a blind reader, an agent that sees only the text it is given, so that knowing
 what a claim or a test was meant to say does not hide what it does say.
 
+A weak test is cheapest to fix while no code depends on it. So when a task writes tests that protect a spec claim, the
+test reviewer and the claim breaker first review those tests on their own, before the code that makes them pass is
+written. This is the test gate. Both run again once the code exists, because only then can a planted bug show whether a
+test fails when it should.
+
 The core roles take their rules from the plugin's role skills, so a change to them reaches every PathAble repository at
 once, and Pre-ETS adds only its own rules in [`.agents/roles/`](../../.agents/roles/). The
 comment and `formal-specs` reviewers are plugin agents too. The other reviewers are repository agents in

@@ -54,6 +54,9 @@ committed after its own check pass or left uncommitted and listed under `earlier
 failures that still apply: all of them on a step-up or after about three resumes, none that a rewritten design makes
 moot. A fresh implementer on a committed tree gets `earlier work: none`.
 
+When the [test gate](SKILL.md#round) runs, the briefs of the tests part and the code part also carry `durable tests`
+and `protected`, the fields of the `role-implementer` skill's brief, filled as the shared skill's `test-gate.md` says.
+
 ## Resume or start fresh
 
 Run one implementer at a time, and run the check step only after the implementer has replied. From
