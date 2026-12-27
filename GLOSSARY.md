@@ -105,9 +105,18 @@ _Avoid_: Health check, which is the public route a running container answers; re
 How long one startup health check may take in total, every retry included. The startup spec sets its value.
 _Avoid_: Timeout, when one attempt's could be meant
 
+**Tenant file check**:
+The check each container makes at each of its own starts that every tenant file in the configuration directory can be
+read and is valid tenant configuration for the release being started. A container that fails it takes no traffic from
+that start. It never contacts the services a tenant file names.
+_Avoid_: Tenant scan, startup health check
+
+**Tenant file check time limit**:
+How long one tenant file check may take in total. The startup spec sets its value.
+
 **Failed start**:
-A container's start that does not complete: its system configuration is invalid, or a startup health check or another
-part of the start fails. The container takes no traffic from it.
+A container's start that does not complete: its system configuration is invalid, or a startup health check, the tenant
+file check or another part of the start fails. The container takes no traffic from it.
 _Avoid_: Crash, boot failure
 
 **Failed start send limit**:
