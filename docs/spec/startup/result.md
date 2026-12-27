@@ -103,6 +103,10 @@ whose service did not answer, and one that another part made fail. One whose tel
 
 ## Claims
 
+SPEC-PIPE-001's outcome half: the [startup pipeline](pipeline.md) holds that a deployment starts only after its system
+configuration was validated, and the first check that a completed start's system configuration is valid. An outcome that
+tolerated one invalid setting fails it.
+
 SPEC-START-019: a result exists only for a start whose every check passed. The check reads the services from the system
 configuration and their replies from the world, not from which services the start checked, so a start that skipped a
 configured service, or completed whatever one replied, fails it. So does one that completed with telemetry on and not
@@ -110,6 +114,11 @@ started, whatever kept it from starting. A deployment that took traffic without 
 configured to use would fail requests, or serve unobserved, where the deployment it replaces does not.
 
 ```alloy
+-- SPEC-PIPE-001
+check aResultHasValidSystemConfiguration {
+  all r: Result | valid[startedWith[r]]
+} for 1 but 5 Setting, 2 Owner
+
 -- SPEC-START-019
 check everyConfiguredServiceAcceptedBeforeAResult {
   all r: Result, v: configuredServices[startedWith[r]] | r.start.reply[v] = Accepted
