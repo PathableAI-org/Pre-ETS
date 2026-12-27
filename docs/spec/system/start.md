@@ -39,7 +39,8 @@ address and session store password), `5 Owner` for their five setting owners and
 setting another depends on. One configuration cannot show either difference, and no check compares more than two. Values
 are not one signature, so each value type gets the 2 atoms of `for 2`. `2 ExternalService` covers the
 session store and the collector, the two services the contributions declare. The added service that [result.md](../startup/result.md) declares
-gets no atom, because no check here looks at two services that fail in one health check. No check here
+gets no atom: the checks there cover a start that has one, and no check here depends on how many services a start
+checks. No check here
 compares two failures, so `Failure` takes the 2 atoms of `for 2`, as do `Start`,
 `Result` and `Environment`: a bridge relates one result with one environment, and a witness
 that every result builds an environment needs a result for each of the two configurations. Every signature of both
