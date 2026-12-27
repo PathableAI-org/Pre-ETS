@@ -114,5 +114,4 @@ run oneServiceConfiguredAndAnotherNot {
   (SPEC-START-014), and what is left out of what a start writes (SPEC-START-022 and SPEC-START-023) are properties and named examples, reviewed and not
   tool-checked, for tests of the code to derive from. The model takes the reply a check ends with as given.
 - **Not decided here:** how often a check retries within its limit.
-- **Not covered:** whether a service still answers after the start, and whether a running container reports that it is
-  ready then (PREETS-OPS-011 AC2 and AC3), because this phase ends when the container starts.
+- **Not covered:** whether a service still answers after the start, because this phase ends when the container starts.

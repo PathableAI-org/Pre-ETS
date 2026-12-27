@@ -239,7 +239,7 @@ run startedDeploymentReachable { StartedDeployment in GivenSystemConfiguration.^
   which PREETS-OPS-006 leaves open; and how a deployment is replaced, retried or reverted.
 - **Not evidence:** that Start deployment itself fails, with neither a setting nor a service at fault. The [startup
   result](result.md) says what that failed start names (SPEC-START-013).
-- **Not covered:** a container's health after its start (PREETS-OPS-011 AC2 and AC3), because this phase ends when the
+- **Not covered:** a container's health after its start, because this phase ends when the
   container starts; and whether adjacent releases read each other's session records (PREETS-OPS-013), because a start
   reads and writes none.
 - **Assumed, not modeled:** a deployment keeps the system configuration it started with, as the

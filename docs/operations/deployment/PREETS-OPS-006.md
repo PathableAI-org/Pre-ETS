@@ -33,9 +33,8 @@ replaces, so valid system configuration alone does not show that it can reach th
 can't start must leave the one serving traffic in place. An earlier and a later deployment may parse tenant
 configuration differently, so neither may use what the other cached.
 
-[PREETS-OPS-011](../health/PREETS-OPS-011.md) has a container whose session store cannot answer at its start fail that
-start, and [PREETS-OPS-010](../diagnosis/PREETS-OPS-010.md) lets an operator tell what made a start fail; this
-expectation adds that a deployment none of whose containers starts leaves the earlier deployment serving.
+[PREETS-OPS-010](../diagnosis/PREETS-OPS-010.md) lets an operator tell what made a start fail; this expectation adds
+that a deployment none of whose containers starts leaves the earlier deployment serving.
 
 ## Sources
 
