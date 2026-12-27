@@ -35,7 +35,7 @@ compare two encodings of one design, and a wrong row in either breaks them.
 Every command here runs with an explicit scope for each extension point: `13 Setting` for the thirteen settings the
 contributions declare (the log level, runtime mode, telemetry switch, collector endpoint, collector headers, resolution
 mode, base hostname, static alias, configuration directory, cache lifetime, sign-in transaction lifetime, session store
-address and session store password), `5 Owner` for their five setting owners and `2 SystemConfiguration`, because SPEC-CONFIG-001, 003, 013 and 015 compare system configurations in pairs: two that differ only in an unused setting, or only in the value of a
+address and session store password), `5 Owner` for their five setting owners and `2 SystemConfiguration`, because SPEC-CONFIG-003, 013 and 015 compare system configurations in pairs: two that differ only in an unused setting, or only in the value of a
 setting another depends on. One configuration cannot show either difference, and no check compares more than two. Values
 are not one signature, so each value type gets the 2 atoms of `for 2`. `2 ExternalService` covers the
 session store and the collector, the two services the contributions declare. `Start`,
@@ -185,12 +185,13 @@ check everyStartActsOnEverySetting {
 } for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 ```
 
-System configuration gives only settings some stage uses, so no stage is given a setting it does not use. The check reads
+SPEC-CONFIG-020: system configuration gives only settings some stage uses. A stage could act on a setting it was given, so
+a leftover one, such as a static alias in host mode, stays without effect because no stage gets it. The check reads
 invalid system configuration too, because Start telemetry takes its settings before the rest is judged. That it
 gives every setting a stage uses is checked under SPEC-CONFIG-004 above.
 
 ```alloy
--- SPEC-CONFIG-001
+-- SPEC-CONFIG-020
 check unusedSettingIsNeverGiven {
   all c: SystemConfiguration | c.given.univ in usedByAStage[c]
 } for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
@@ -279,10 +280,10 @@ check everyResultFitsAnEnvironment {
 Every environment a result builds is well-formed. A well-formed environment is what the request phase's claims assume, so a
 request phase claim never rests on an environment no start builds. Being well-formed is the conjunction of what the
 bridges below conclude, a setting at a time, plus the other resolution mode's setting never being given
-(SPEC-CONFIG-001), so this check cites them and SPEC-CONFIG-001.
+(SPEC-CONFIG-020), so this check cites them and SPEC-CONFIG-020.
 
 ```alloy
--- SPEC-CONFIG-001, SPEC-CONFIG-002, SPEC-CONFIG-004, SPEC-CONFIG-005, SPEC-CONFIG-011
+-- SPEC-CONFIG-020, SPEC-CONFIG-002, SPEC-CONFIG-004, SPEC-CONFIG-005, SPEC-CONFIG-011
 check everyBuiltEnvironmentIsWellFormed {
   all r: Result, e: Environment | builds[r, e] implies wellFormed[e]
 } for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
@@ -476,10 +477,10 @@ may accept the one it is given.
 
 ## Witnesses
 
-Two different system configurations that differ only in an unused setting exist, so the checks of SPEC-CONFIG-001, 003 and 015 that assume it are not vacuous.
+Two different system configurations that differ only in an unused setting exist, so the checks of SPEC-CONFIG-003 and 015 that assume it are not vacuous.
 
 ```alloy
--- SPEC-CONFIG-001, SPEC-CONFIG-003, SPEC-CONFIG-004, SPEC-CONFIG-015
+-- SPEC-CONFIG-003, SPEC-CONFIG-004, SPEC-CONFIG-015
 run twoConfigurationsDifferOnlyInUnused {
   some disj c, d: SystemConfiguration | differOnlyInUnused[c, d] and c.state != d.state and valid[c]
 } for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
@@ -544,7 +545,7 @@ run everyHandlerReachableThroughReceiveRequest { all h: Handler | h.accepts in s
   behind a request to be that of the container that receives it.
 - **The logging settings need no bridge.** No request claim reads them, and that Start logging is the stage they reach
   is this file's stage table, reviewed against logging's, as for Start telemetry below.
-- **SPEC-CONFIG-001 and Start logging.** `unusedSettingIsNeverGiven` holds that system configuration gives no
+- **SPEC-CONFIG-020 and Start logging.** `unusedSettingIsNeverGiven` holds that system configuration gives no
   unused setting, and a stage acts only on what it is given. Start logging reads its settings as written instead;
   that it reads only the log level and the runtime mode is its row of the stage table, reviewed and not checked.
 - **The collector endpoint needs no bridge here.** Telemetry's own check of SPEC-TELEMETRY-006 holds that valid system

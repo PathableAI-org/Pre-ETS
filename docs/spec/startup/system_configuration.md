@@ -135,7 +135,7 @@ pred keepsToTheProducer { followsWhatItDependsOn and waitsForWhatItDependsOn }
 ```
 
 The [composition file](../system/start.md) holds the stage table on the pipelines' stages, and checks it against each contribution's rules:
-SPEC-CONFIG-004, and the parts of SPEC-CONFIG-001, 003 and 015 that read which stage uses which setting.
+SPEC-CONFIG-004, and the parts of SPEC-CONFIG-003, 015 and 020 that read which stage uses which setting.
 
 ## How settings are written
 
@@ -219,7 +219,7 @@ setting owner's settings.
   unset. An optional setting that is unset and has no default is given as absent.
 - It gives no setting that no stage uses, whatever was set. A stage acts only on what it is given, so an unused setting
   never changes what a stage does.
-- Each contribution says what its settings give and what they default to, SPEC-CONFIG-001, 002 and 005 among them, in
+- Each contribution says what its settings give and what they default to, SPEC-CONFIG-002, 005 and 020 among them, in
   its own file.
 
 ### What valid system configuration gives, in the model
@@ -230,7 +230,7 @@ validation stages takes what the settings judged first give, whatever any other 
 what valid system configuration gives. Only a stage that runs before any setting is judged takes its settings as written.
 
 ```alloy
--- SPEC-CONFIG-001, SPEC-CONFIG-004: kept by the validation stages' hand-over of what each setting gives
+-- SPEC-CONFIG-020, SPEC-CONFIG-004: kept by the validation stages' hand-over of what each setting gives
 fact givenIsWhatUsedSettingsHold {
   all c: SystemConfiguration, s: Setting {
     some c.given[s] implies s in c.used
@@ -243,7 +243,7 @@ fact givenIsWhatUsedSettingsHold {
 
 The [composition file](../system/start.md) checks against its stage table that system configuration gives only
 settings some stage uses, and
-every setting a stage uses (SPEC-CONFIG-001, 004).
+every setting a stage uses (SPEC-CONFIG-004, 020).
 
 ## What invalid system configuration names
 
@@ -360,7 +360,7 @@ run dependentWaits {
 
 - **Alloy checks are exhaustive within scope 3, and 2 system configurations.** SPEC-CONFIG-015 is checked here for any
   three settings that keep to the producer, one of them depending on another, and no check compares more than two
-  configurations. The [composition file](../system/start.md) checks SPEC-CONFIG-001, 003, 004, 013 and 015 over every
+  configurations. The [composition file](../system/start.md) checks SPEC-CONFIG-003, 004, 013, 015 and 020 over every
   contribution's settings, exhaustively within scope 2: two system configurations and two atoms of each value type,
   with room for every setting and setting owner the contributions declare. A contribution's own file checks its own
   settings within its stated scope. A setting's value is an atom; its contribution's value rules decide whether it is
@@ -369,10 +369,8 @@ run dependentWaits {
   so they are properties and named examples in each contribution and the composition file, reviewed and not
   tool-checked, for tests of the code to derive from. So are the named examples for the checked claims. SPEC-CONFIG-002
   and 005 are also checked in [system/start.md](../system/start.md) for their given half.
-- **SPEC-CONFIG-001 is held in two halves.** The composition file's Alloy check holds that system configuration
-  never gives a setting no stage uses. That no stage then behaves differently is held by the named examples in each
-  contribution that has them, and rests on an assumption, not modeled: a stage acts only on what valid system
-  configuration gives it, so a setting it is not given never changes what it does.
+- **Assumed, not modeled:** a stage acts only on what valid system configuration gives it. That is why a setting no stage
+  is given (SPEC-CONFIG-020) never changes what the system does.
 - **Assumed, not modeled:** a deployment keeps the system configuration it started with for its whole lifetime, so no
   two requests to one deployment see different system configuration.
 - **Reviewed, not checked:** that no startup-phase consumer model holds a field of its own for a configuration value.

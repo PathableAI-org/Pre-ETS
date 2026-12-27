@@ -224,7 +224,7 @@ configuration is valid (SPEC-CONFIG-008). A start whose directory is not usable 
 [tenant file check](../startup/tenant_files.md) (SPEC-START-026), and [outcomes.md](outcomes.md) decides it again for each
 request.
 
-SPEC-CONFIG-001 follows from these properties:
+SPEC-CONFIG-020 follows from these properties:
 
 - Valid system configuration gives the stages after Validate system configuration its resolution mode, the name of its
   configuration directory and its cache lifetime, and also its base hostname in host mode and its static alias in
@@ -232,7 +232,8 @@ SPEC-CONFIG-001 follows from these properties:
 - It gives no setting its resolution mode does not use: no static alias in host mode and no base hostname in static
   mode, whatever was set. A stage acts only on what it is given, so an unused setting never changes what a stage does.
   This keeps a leftover static alias from ever standing in for a host that selects no alias in host mode, so a
-  request that names no tenant never gets the static tenant's configuration, which PREETS-TENANT-005 AC3 promises.
+  request that names no tenant never gets the static tenant's configuration (SPEC-TENANT-024), which PREETS-TENANT-005 AC3
+  promises.
 
 SPEC-CONFIG-002 follows from these properties:
 
@@ -261,7 +262,7 @@ The last row gives the base hostname as it was set. Selecting a tenant alias ign
 
 ### Behaves the same
 
-SPEC-CONFIG-001: each pair of rows differs only in an unused setting, and its requests end the same.
+SPEC-TENANT-002 and SPEC-TENANT-024: each pair of rows differs only in an unused setting, and its requests end the same.
 
 | Resolution mode | Settings                                                 | Request host             | Outcome                             |
 | --------------- | -------------------------------------------------------- | ------------------------ | ----------------------------------- |

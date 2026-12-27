@@ -122,7 +122,7 @@ telemetry off by changing one setting and leaves the others as they are. A contr
 endpoint, or still gave the headers, fails this check.
 
 ```alloy
--- SPEC-TELEMETRY-014, SPEC-CONFIG-001, SPEC-START-020
+-- SPEC-TELEMETRY-014, SPEC-CONFIG-020, SPEC-START-020
 check switchedOffIgnoresTheCollectorSettings {
   all c: SystemConfiguration | telemetryOff[c] implies {
     no (CollectorEndpoint + CollectorHeaders) & named[c]
@@ -392,7 +392,7 @@ SPEC-TELEMETRY-006 follows from these properties, checked [above](#the-settings-
 - What Start telemetry is given for each of telemetry's settings is what the producer gives every used setting: the
   value that is set, or the default when it is unset. An unset telemetry switch is given as on. The collector's settings
   have no default, so an unset endpoint is never given, and unset headers are given as absent.
-- With telemetry off, neither of the collector's settings is given, whatever was set (SPEC-CONFIG-001).
+- With telemetry off, neither of the collector's settings is given, whatever was set (SPEC-CONFIG-020).
 - Telemetry never makes up headers, so a collector that asks for none is never sent any.
 
 ## Limits
