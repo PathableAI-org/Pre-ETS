@@ -10,7 +10,8 @@ hand-over between features is checked in neither: [outcomes.md](tenant_resolutio
 [admission.md](session_admission/admission.md) checks only requests that resolution resolved, taking their resolved
 tenant as given and guarding on `resolved` in a fact, not in a check. This file opens every feature's decision tables,
 so the facts of each hold at once, and checks the two claims about that hand-over, from the
-[claim map](README.md#system-claims).
+[claim map](README.md#system-claims). It also holds the one claim about what every part of the system writes or exports,
+as a [rule](#what-telemetry-and-logs-carry).
 
 ## What the model holds
 
@@ -103,3 +104,35 @@ run unusableDirectoryNotAdmitted {
   some r: Request | ConfigurationFailure in r.outcome and Admitted not in r.admissionOutcome
 } for 2
 ```
+
+## What telemetry and logs carry
+
+### Properties
+
+SPEC-SYS-003 follows from these properties:
+
+- The rule covers all telemetry and application log output, the process output and the browser's console included, in
+  every environment. It covers what a request, a sign-in, a start or background work writes or exports, whether it
+  succeeds or fails.
+- It holds whatever produced the output. What a framework or library records is held to it as much as what the system
+  writes itself, so a value is taken out, or never recorded, wherever it comes from.
+- What is excluded, and what is allowed, is what PREETS-SECURITY-003 says. No setting and no log level changes it.
+
+### Named examples
+
+| What happens                                                       | What it may carry                                                         | What it never carries                                              |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| A request whose query string holds a person's name succeeds        | That it succeeded, and the server's host name                             | The query string, the name in it, the client's IP address and port |
+| A request in a session fails                                       | The application's own random identifier for its user                      | The session identifier, the user's name and email address          |
+| A framework traces a request that carries a cookie                 | That the request was served                                               | The cookie's value                                                 |
+| A sign-in fails, and the identity provider's error repeats a token | That the sign-in failed, and for which tenant                             | The token, the authorization code, the person's subject            |
+| A running container's session store refuses its password           | The session store's name, and the error's stack trace with its file paths | The password, and any encoding or digest of it                     |
+| A script fails in the browser                                      | The error and its stack trace                                             | An access token, the browser's user agent                          |
+| A library adds details of its process to every signal it exports   | A container or task identifier                                            | The process ID, the process owner, the command line                |
+
+### Limits
+
+- **Rules, not models.** SPEC-SYS-003 is about the text of what is written or exported, and no model holds text, so it is
+  reviewed against its properties and examples and not tool-checked, for tests of the code to derive from.
+- **Not covered:** the audit, access and activity records that PREETS-SECURITY-003 makes an exception for, beyond that
+  exception; and other protected health information and free text in the same output (PREETS-HIPAA-003).

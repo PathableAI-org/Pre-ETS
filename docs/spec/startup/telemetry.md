@@ -251,7 +251,7 @@ SPEC-START-010: each example has valid telemetry settings with telemetry on, and
   value is a starting choice and not a measured one.
 - Operators would notice whether a failed start has a trace. It is kept free to change, not promised, because they rely
   on the process output, which works without telemetry (PREETS-OPS-010).
-- What that telemetry carries is held to PREETS-SECURITY-003, as every signal is, and never carries a setting's value
+- What that telemetry carries is held to SPEC-SYS-003, as every signal is, and never carries a setting's value
   (SPEC-CONFIG-016).
 
 ## Telemetry that is not delivered
@@ -409,5 +409,5 @@ SPEC-TELEMETRY-006 follows from these properties, checked [above](#the-settings-
   telemetry's row of the [composition file](../system/start.md)'s stage table names only telemetry's three settings, so
   it never reads the runtime mode.
 - **Not covered:** where the browser sends its telemetry, and which settings it uses; what an orderly stop delivers
-  (PREETS-OPS-012); what a signal may carry (PREETS-SECURITY-003), because every part of the system emits signals; and how
+  (PREETS-OPS-012); what a signal may carry, which SPEC-SYS-003 says for every part of the system; and how
   soon a container notices that telemetry is not delivered.

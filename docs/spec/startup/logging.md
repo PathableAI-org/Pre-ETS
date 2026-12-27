@@ -187,4 +187,5 @@ otherwise.
   row of the [composition file](../system/start.md)'s stage table.
 - **Not covered:** what a request writes to the process output, which the same level and format govern though no claim
   here or in the request phase reads them; whether a record an operations expectation relies on, such as a request's
-  diagnostics, is ever a log record the level can drop; and what any signal may carry (PREETS-SECURITY-003).
+  diagnostics, is ever a log record the level can drop; and what telemetry and logs may carry, which SPEC-SYS-003 says
+  for every part of the system.
