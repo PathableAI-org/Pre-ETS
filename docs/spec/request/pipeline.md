@@ -63,7 +63,7 @@ Failure policy: first failure. Each failing stage ends the request there, as the
 | Protected pages, actions, protected endpoints | Admitted session    | Protected |
 | Sign-in, recovery, test routes, logout        | Resolved tenant     | Public    |
 | Sign-in completion                            | Established session | Public    |
-| Assets, health checks                         | Raw request         | Public    |
+| Assets, status endpoint                       | Raw request         | Public    |
 
 The first three rows' handlers are tenant-dependent; so is any data lookup, since the tenant decides which tenant's data
 it reads. Assets are the content-hashed build output. The last row's handlers are tenant-independent only while their

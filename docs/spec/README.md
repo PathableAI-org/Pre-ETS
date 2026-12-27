@@ -13,14 +13,20 @@ subject and result, with its claim map. Feature folders are cross-cutting and st
 
 - [`model/pipeline.md`](model/pipeline.md): the one model both phases need, the evidence and stage vocabulary both
   pipelines and the phase boundary extend.
+- [`health_check/`](health_check/README.md): the health check, the one shared way to find out whether external services
+  answer. It is no phase: a stage of a phase runs it, and it opens no phase's files.
+  - [`health_check/pipeline.md`](health_check/pipeline.md): the pipeline every health check goes through, what each external
+    service defines to be checked, and when a health check passes. It names no service.
+  - [`health_check/session_store.md`](health_check/session_store.md) and
+    [`health_check/collector.md`](health_check/collector.md): each external service's harmless request, what it accepts
+    and its error conditions.
 - [`startup/`](startup/README.md): the startup phase, one run for each container's start.
   - [`startup/pipeline.md`](startup/pipeline.md): the one startup pipeline each container passes through at each of its
     starts before it takes traffic, which gives the started deployment.
   - [`startup/result.md`](startup/result.md): how a container's start ends, what a failed one names and what a
     completed one gives.
-  - [`startup/health_checks.md`](startup/health_checks.md): the rules every startup health check shares, which name no
-    service: which external services a start checks, what counts as an answer, the time limit and what a failed check
-    reports.
+  - [`startup/health_checks.md`](startup/health_checks.md): what a start adds to the shared health check: which
+    external services it checks, the collector first, the time limit and what a failed check reports.
   - [`startup/system_configuration.md`](startup/system_configuration.md): the shared mechanism every setting follows,
     which names no setting: when the system configuration a deployment starts with is valid, what valid system
     configuration gives the stages that use settings, and what invalid system configuration names, without any value. Each
@@ -28,7 +34,7 @@ subject and result, with its claim map. Feature folders are cross-cutting and st
   - [`startup/tenant_files.md`](startup/tenant_files.md): the rules of the tenant file check: which files a start reads,
     when one passes, the time limit and what a failed check reports.
   - [`startup/session_store.md`](startup/session_store.md): the session store's settings, which several features use,
-    as a contribution to the system configuration, and its startup health check.
+    as a contribution to the system configuration, and where a start finds the session store.
   - [`startup/telemetry.md`](startup/telemetry.md): telemetry's settings, the telemetry switch, collector endpoint and
     collector headers, as a contribution to the system configuration, what valid telemetry settings give the Start
     telemetry stage, its parts, and the collector's startup health check.

@@ -8,8 +8,8 @@ Telemetry's contribution to the [system configuration](system_configuration.md):
 endpoint and the collector headers. Every feature emits telemetry, so telemetry, not any one feature, is these settings'
 setting owner, and its contribution is a shared model. They are judged before every other owner's settings, and valid
 telemetry settings give them to the Start telemetry stage of the [startup pipeline](pipeline.md), whatever any other
-setting holds. Telemetry also contributes the collector to the
-[startup health checks](health_checks.md). Each claim's sentence is in the [claim map](README.md#telemetry-claims).
+setting holds. Telemetry also says that the collector endpoint is where the
+[startup health checks](health_checks.md) find the collector. Each claim's sentence is in the [claim map](README.md#telemetry-claims).
 
 ## The stage that uses them
 
@@ -39,6 +39,7 @@ settings only.
 module startup/telemetry
 open startup/system_configuration
 open startup/health_checks
+open health_check/collector
 
 one sig TelemetryOwner extends Owner {}
 
@@ -84,8 +85,9 @@ fact telemetryRequiresAndUses {
   }
 }
 
--- the collector, as an external service a start checks: it is configured exactly when telemetry is on
-one sig CollectorService extends ExternalService {} { address = CollectorEndpoint }
+-- SPEC-START-019, SPEC-START-020: the collector endpoint says where the collector is, as an external service a start checks, so it is configured
+-- exactly when telemetry is on
+fact collectorIsAtItsEndpoint { ServiceAddresses.addressOf[CollectorService] = CollectorEndpoint }
 ```
 
 SPEC-TELEMETRY-005: only an operator who turned telemetry off runs a deployment with nowhere to send its telemetry. The
@@ -173,16 +175,12 @@ each other value type. Each check reads one system configuration at a time and c
 one adds no case. The model tells no two endpoints or headers apart, and every check asks only whether one is given, so
 a second value adds no case either. Every check is exhaustive within this scope.
 
-## The collector's health check
+## The collector's startup health check
 
-The rules every check follows are the [startup health checks](health_checks.md)' properties. These are the collector's
-own:
+The [collector](../health_check/collector.md) defines its own harmless request, what it accepts and its error conditions,
+and the [startup health checks](health_checks.md) say when a start makes that request. These rules are a start's own:
 
-- The harmless request is a real span that records this container's start, sent to the collector endpoint with the
-  collector headers valid system configuration gives. The collector has answered when it accepts that span. A real span,
-  rather than a made-up one, leaves nothing in the telemetry an operator has to tell apart from what the container did.
-- An accepted span shows that the collector takes this container's telemetry. It never shows that anything behind the
-  collector stored the span.
+- The span a start sends is the one that records this container's start.
 - With telemetry off, no collector is configured, so none is checked (SPEC-START-020).
 
 SPEC-SYS-003: each example is a failed start with telemetry on and the collector headers set, whose
@@ -393,7 +391,7 @@ SPEC-TELEMETRY-006: each example has an otherwise valid system configuration.
 
 - **Rules, not models.** The value rules and named examples here, SPEC-TELEMETRY-012, SPEC-TELEMETRY-015, SPEC-TELEMETRY-016, SPEC-TELEMETRY-018,
   SPEC-TELEMETRY-010, SPEC-TELEMETRY-017, SPEC-TELEMETRY-011, SPEC-START-010 and SPEC-START-017, and the rules for the
-  collector's health check are reviewed and not tool-checked, for tests of the code to derive from. The model tells no two endpoints or headers
+  collector's startup health check are reviewed and not tool-checked, for tests of the code to derive from. The model tells no two endpoints or headers
   apart, so SPEC-TELEMETRY-006 is checked for whether a value is given, not for which one. Nor does it tie the value the
   telemetry switch gives to the one that was set, so SPEC-TELEMETRY-005 and SPEC-TELEMETRY-008 are checked for a switch that
   gives off, and the named examples hold how each written value is read.

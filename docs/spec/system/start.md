@@ -79,7 +79,7 @@ fun stageUses[c: SystemConfiguration, st: Stage]: set Setting {
 }
 
 fun sessionStoreStages: set Stage {
-  CheckSessionStore + AdmitSession + MatchSignInTransaction + ConsumeSignInTransaction + EstablishSession
+  CheckOtherServices + AdmitSession + MatchSignInTransaction + ConsumeSignInTransaction + EstablishSession
 }
 
 fun usedByAStage[c: SystemConfiguration]: set Setting {
@@ -336,7 +336,7 @@ assert servedOnlyAfterValidation {
 check servedOnlyAfterValidation for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 ```
 
-SPEC-PIPE-005: no handler accepts evidence reachable without a started deployment, a session store answer, telemetry
+SPEC-PIPE-005: no handler accepts evidence reachable without a started deployment, external services answered, telemetry
 ready or the tenant files checked. The first line of each holds that no stage of the joined flow but the stage named gives that evidence. The second
 line of the first check holds that Receive request alone gives the raw request, so a stage that handed one out without a
 started deployment fails it. A
@@ -355,12 +355,12 @@ assert servedOnlyAfterACompletedStart {
 check servedOnlyAfterACompletedStart for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 
 -- SPEC-PIPE-005
-assert servedOnlyAfterSessionStoreAnswered {
-  gives.(startPipeline/SessionStoreAnswered) = startPipeline/CheckSessionStore
-  all h: Handler | h.accepts not in (Evidence - Stage.gives).*(flow - (Evidence -> startPipeline/SessionStoreAnswered))
+assert servedOnlyAfterExternalServicesAnswered {
+  gives.(startPipeline/ExternalServicesAnswered) = startPipeline/CheckOtherServices
+  all h: Handler | h.accepts not in (Evidence - Stage.gives).*(flow - (Evidence -> startPipeline/ExternalServicesAnswered))
 }
 -- SPEC-PIPE-005
-check servedOnlyAfterSessionStoreAnswered for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
+check servedOnlyAfterExternalServicesAnswered for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 
 -- SPEC-PIPE-005
 assert servedOnlyAfterTelemetryReady {

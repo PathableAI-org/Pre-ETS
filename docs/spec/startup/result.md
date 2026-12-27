@@ -27,13 +27,15 @@ From those, a start's course follows. Telemetry's settings are judged first, and
 valid, it is on and none of its parts fails to start, whatever any other setting holds. The rest of the system
 configuration is judged after that, so a start that stops on it stops with telemetry running. **Telemetry is ready**
 when the system configuration is valid and telemetry is off, or when it has started and its collector accepted the
-start's span. The other configured services are checked only once telemetry is ready. The tenant files are checked once
+start's span. The other configured services are checked only once telemetry is ready, by the same
+[health check](../health_check/pipeline.md). The tenant files are checked once
 every service has accepted, as the [tenant file check](tenant_files.md) says, and the container begins to serve last.
 
 ```alloy
 module startup/result
 open startup/system_configuration
 open startup/health_checks
+open health_check/pipeline
 open startup/telemetry
 open startup/session_store
 
@@ -59,7 +61,7 @@ pred telemetryStarts[s: Start] {
 
 pred telemetryReady[s: Start] {
   valid[s.configuration]
-  telemetryOn[s.configuration] implies (telemetryStarts[s] and s.reply[CollectorService] = Accepted)
+  telemetryOn[s.configuration] implies (telemetryStarts[s] and healthCheckPasses[CollectorService, s.reply])
 }
 
 fun checkedServices[s: Start]: set ExternalService {
@@ -79,7 +81,7 @@ fun outcome[s: Start]: one Outcome {
   not telemetrySettingsValid[s.configuration] => InvalidSystemConfiguration
   else (telemetryOn[s.configuration] and s in TelemetryPartFails) => TelemetryFailedToStart
   else not valid[s.configuration] => InvalidSystemConfiguration
-  else (some v: checkedServices[s] | s.reply[v] = NotAccepted) => ServiceDidNotAnswer
+  else not healthCheckPasses[checkedServices[s], s.reply] => ServiceDidNotAnswer
   else tenantFilesFail[s] => TenantFilesFailed
   else s in ServingFails => ServingDidNotBegin
   else Completed
@@ -108,7 +110,7 @@ stages of the [startup pipeline](pipeline.md) that make up that step:
 | ---------------------------- | -------------------------------- | ------------------------------------------------------------ |
 | Invalid system configuration | Reading the system configuration | Validate telemetry settings or Validate system configuration |
 | Telemetry failed to start    | Starting telemetry               | Start telemetry                                              |
-| Service did not answer       | Checking that external service   | Check collector or Check session store                       |
+| Service did not answer       | Checking that external service   | Check collector or Check other services, for that service    |
 | Tenant files failed          | Checking the tenant files        | Check tenant files                                           |
 | Serving did not begin        | Beginning to serve               | Start deployment                                             |
 
@@ -119,8 +121,8 @@ configuration was validated, and the first check that a completed start's system
 tolerated one invalid setting fails it.
 
 SPEC-START-019: a result exists only for a start whose every check passed. The check reads the services from the system
-configuration and their replies from the world, not from which services the start checked, so a start that skipped a
-configured service, or completed whatever one replied, fails it. So does one that completed with telemetry on and not
+configuration and their replies from the world, not from which services the start checked or whether a health check
+passed, so a start that skipped a configured service, or completed whatever one replied, fails it. So does one that completed with telemetry on and not
 started, whatever kept it from starting. A deployment that took traffic without a service it is
 configured to use would fail requests, or serve unobserved, where the deployment it replaces does not.
 
@@ -134,6 +136,19 @@ check aResultHasValidSystemConfiguration {
 check everyConfiguredServiceAcceptedBeforeAResult {
   all r: Result, v: configuredServices[startedWith[r]] | r.start.reply[v] = Accepted
   all r: Result | telemetryOn[startedWith[r]] implies telemetryStarts[r.start]
+} for 1 but 5 Setting, 2 Owner
+```
+
+SPEC-START-001's outcome half: the [startup pipeline](pipeline.md) holds that telemetry is ready before any other service
+is checked, and which services a start checks has to agree with that order. The check reads the collector's reply from
+the world, so a start that checked another service though telemetry had not started, or though its collector did not
+accept, fails it.
+
+```alloy
+-- SPEC-START-001
+check otherServicesCheckedOnlyAfterTheCollectorAccepts {
+  all s: Start | (telemetryOn[s.configuration] and some checkedServices[s] - CollectorService) implies
+    (telemetryStarts[s] and s.reply[CollectorService] = Accepted)
 } for 1 but 5 Setting, 2 Owner
 ```
 
@@ -218,23 +233,25 @@ SPEC-START-036 and SPEC-START-037 follow from these properties:
   detail, tenant file or part it speaks of, is not set here. An error may repeat what a stage was given, so what
   SPEC-SYS-003 keeps out is taken out of it.
 - An unexpected error inside a stage is that stage's failure.
+- A stage that runs a health check is told together with a service that did not accept, because PREETS-OPS-010 AC2 lets an
+  operator tell the check of each external service apart, and one stage can check several.
 - A stage that did not fail, or did not run, is never said to have failed.
 - A failed start whose telemetry started also sends its log records through telemetry (SPEC-LOGGING-006). One that stops
   on telemetry's own settings has no telemetry to send them through, and a collector that did not answer receives none.
 
 ### Named examples
 
-| What happens                                            | Stage told                                      | An error that would do                                   |
-| ------------------------------------------------------- | ----------------------------------------------- | -------------------------------------------------------- |
-| The log level is `bogus`                                | Validate system configuration                   | The validation error for that setting                    |
-| The collector endpoint is unset, with telemetry on      | Validate telemetry settings                     | The validation error for that setting                    |
-| Metrics cannot start                                    | Start telemetry                                 | The error metrics met                                    |
-| The session store refuses the password                  | Check session store                             | The store's own refusal, without the password            |
-| The configuration directory does not exist              | Check tenant files                              | No such file or directory                                |
-| A tenant file does not parse                            | Check tenant files                              | The parser's error                                       |
-| Two settings are invalid                                | Validate system configuration                   | The error for either one, or for both                    |
-| The session store does not answer, and a file is broken | Check session store, and not Check tenant files | A connection error, without the store's address and port |
-| The port to listen on is taken                          | Start deployment                                | Address already in use, without the port                 |
+| What happens                                            | Stage told                                                              | An error that would do                                   |
+| ------------------------------------------------------- | ----------------------------------------------------------------------- | -------------------------------------------------------- |
+| The log level is `bogus`                                | Validate system configuration                                           | The validation error for that setting                    |
+| The collector endpoint is unset, with telemetry on      | Validate telemetry settings                                             | The validation error for that setting                    |
+| Metrics cannot start                                    | Start telemetry                                                         | The error metrics met                                    |
+| The session store refuses the password                  | Check other services, for the session store                             | The store's own refusal, without the password            |
+| The configuration directory does not exist              | Check tenant files                                                      | No such file or directory                                |
+| A tenant file does not parse                            | Check tenant files                                                      | The parser's error                                       |
+| Two settings are invalid                                | Validate system configuration                                           | The error for either one, or for both                    |
+| The session store does not answer, and a file is broken | Check other services, for the session store, and not Check tenant files | A connection error, without the store's address and port |
+| The port to listen on is taken                          | Start deployment                                                        | Address already in use, without the port                 |
 
 ## Witnesses
 
