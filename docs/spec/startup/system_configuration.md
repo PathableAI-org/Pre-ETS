@@ -157,8 +157,8 @@ SPEC-CONFIG-004, and the parts of SPEC-CONFIG-001, 003 and 015 that read which s
   drops or normalizes (spaces and control characters around the value, tabs and newlines in it, a port's leading zeros,
   an empty port, user name, password, query or fragment) never makes it invalid. The connection is made with the URL a value parses
   to, so a rule beyond the parser would only refuse an address that reaches the intended service.
-- A host is a loopback host, as the [glossary](../../../GLOSSARY.md) defines it, however it is written. An IPv6 host is in
-  brackets, such as `[::1]` or `[0:0:0:0:0:0:0:1]`. The application cannot tell where any other host runs.
+- A host is a loopback host, as the [glossary](../../../GLOSSARY.md) defines it. An IPv6 host is in brackets, however its
+  address is written, such as `[::1]` or `[0:0:0:0:0:0:0:1]`. The application cannot tell where any other host runs.
 - A **credential setting sent to a service**, such as a password, is only sent over a connection that is protected
   in transit or a same-machine connection (SPEC-CONFIG-017). It is never sent over another when that one fails, nor to an
   address the service names in its reply. Protection in transit needs the service verified as the one its address names before the credential

@@ -174,10 +174,10 @@ A start acts on every setting, whichever contribution holds it. The [startup res
 start names and when it completes for the settings that file opens, and only this file opens them all. The check reads
 each setting's state against the stage table, not what the mechanism names. A start that stopped on an invalid base
 hostname and named nothing fails the first line, and one that completed, or blamed another part, with an invalid log
-level fails the second.
+level fails the second. A start that stopped on settings that are all valid fails the first line too.
 
 ```alloy
--- SPEC-CONFIG-015, SPEC-CONFIG-019, SPEC-PIPE-001, SPEC-START-013
+-- SPEC-CONFIG-015, SPEC-CONFIG-019, SPEC-PIPE-001, SPEC-START-013, SPEC-START-025
 check everyStartActsOnEverySetting {
   all s: Start | outcome[s] = InvalidSystemConfiguration implies
     (some namedSettings[s] and namedSettings[s] = atFault[s.configuration])
@@ -497,9 +497,14 @@ With every contribution open, one start still fails on its system configuration 
 told apart (SPEC-CONFIG-008).
 
 ```alloy
--- SPEC-CONFIG-015
+-- SPEC-CONFIG-015, SPEC-CONFIG-019
 run aStartFailsOnInvalidSystemConfiguration {
   some s: Start | outcome[s] = InvalidSystemConfiguration
+} for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
+
+-- SPEC-START-013
+run aStartFailsOnAnotherPartOfTheStart {
+  some s: Start | outcome[s] = AnotherPartFailed
 } for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 
 -- SPEC-START-019, SPEC-START-021, SPEC-START-006
