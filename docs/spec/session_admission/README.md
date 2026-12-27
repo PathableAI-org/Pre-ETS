@@ -26,7 +26,7 @@ resolution gives the request.
 | SPEC-SESSION-041 | An unauthenticated request starts sign-in only when it is a document entry                                                                                                                             | Computation | PREETS-SESSION-007 AC1; PREETS-SESSION-004 AC2; design                 | responses.md; rules.md for which requests are document entries                                                 |
 | SPEC-SESSION-042 | Every unauthenticated document entry starts its tenant's sign-in                                                                                                                                       | Computation | PREETS-SESSION-004 AC1                                                 | responses.md; rules.md for which requests are document entries; [sign-in](../sign_in/README.md) for its tenant |
 
-The public resources other than assets and health checks take a resolved tenant (PREETS-SESSION-001 AC2) because the
+The public resources other than assets and the status endpoint take a resolved tenant (PREETS-SESSION-001 AC2) because the
 pipeline classes their handlers tenant-dependent, so SPEC-TENANT-007 in
 [tenant-resolution](../tenant_resolution/README.md) holds it for them.
 

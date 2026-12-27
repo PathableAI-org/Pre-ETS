@@ -223,7 +223,8 @@ AGENTS.md](../docs/spec/AGENTS.md) link here.
   - **Dependency rule:** no file under one phase opens a file under another phase. The phase boundary opens both. Feature
     folders are cross-cutting and stay where they are; a feature file may open files of both phases.
     Both pipelines extend one shared vocabulary of evidence and stages in `model/pipeline.md`, the one file kept under
-    `model/` because both phases need it.
+    `model/` because both phases need it. The health check (`health_check/`) is a shared model too: a stage of any phase may
+    run it, so any phase may open its files, and they open no phase's.
     This layout overrides the `formal-specs` layout, pipeline and producers rules it conflicts with ("each pipeline is
     one file at the spec root"; "a later pipeline takes an earlier one's final evidence as given"; "no free field for a
     produced value", for the request environment, whose fields hold the values the system configuration gives, because

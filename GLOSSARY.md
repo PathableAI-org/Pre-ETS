@@ -95,18 +95,31 @@ setting a stage uses. A start that does not complete gives none.
 A service outside Pre-ETS that a setting of the system configuration says how to reach: the session store or the
 collector. An identity provider is not one, because a tenant configuration names it.
 
+**Health check**:
+One pass that asks each external service it is given for an answer, with the service's own harmless request, and reports
+every failure the services' checks end with, each with its service and the error met. A service with no failure
+accepted. Whoever runs it says which services it is given and what
+the report means. A container's start runs two, the collector's first.
+_Avoid_: Status endpoint, which is a route
+
+**Status endpoint**:
+The public route a running container answers without a session. PREETS-SESSION-001 and PREETS-TENANT-003 call it a health
+check.
+_Avoid_: Health check, readiness check
+
 **Startup health check**:
 A check each container makes at each of its own starts, after its system configuration is valid, that an external
 service the deployment is configured to use answers, the collector included when telemetry is on. A container that
 fails one takes no traffic from that start. PREETS-OPS-006 sets what counts as an answer.
-_Avoid_: Health check, which is the public route a running container answers; readiness check
+_Avoid_: Health check, when one service's check at a start could be meant; readiness check
 
 **Harmless request**:
-A request that a startup health check makes of an external service, and that leaves nothing changed that a user or
+A request that a health check makes of an external service, and that leaves nothing changed that a user or
 another container relies on.
 
 **Health check time limit**:
-How long one startup health check may take in total, every retry included. The startup spec sets its value.
+How long a health check may take over one external service in total, every retry included. Whoever runs the health check
+sets it; the startup spec sets the value for a startup health check.
 _Avoid_: Timeout, when one attempt's could be meant
 
 **Tenant file check**:
@@ -246,7 +259,7 @@ PREETS-TENANT-005 sets what a request for it receives.
 **Tenant-dependent behavior**:
 Anything a request does that needs its tenant, such as authenticated pages, sign-in and any
 data lookup, since the tenant decides which tenant's data is read. Behavior that needs no tenant, usually assets,
-health checks and framework requests designated public, is **tenant-independent**.
+the status endpoint and framework requests designated public, is **tenant-independent**.
 
 ## Sessions
 

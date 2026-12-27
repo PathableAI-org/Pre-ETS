@@ -6,8 +6,8 @@ title: Session store settings
 
 The session store's contribution to the [system configuration](system_configuration.md): the session store address and
 the session store password. Session admission, session lifetime and sign-in all reach the session store, so the session
-store, not any one of them, is these settings' setting owner. It also contributes the session store to the [startup
-health checks](health_checks.md). Their value rules are properties in plain words and tables of named examples, reviewed
+store, not any one of them, is these settings' setting owner. It also says that the session store address is
+where the [startup health checks](health_checks.md) find the session store. Their value rules are properties in plain words and tables of named examples, reviewed
 and not tool-checked, for tests of the code to derive from. Each claim's sentence is in the [claim
 map](README.md#claim-map).
 
@@ -18,7 +18,7 @@ The checked encoding of this table is `stageRequires` and `stageUses` in
 
 | Stage                       | Settings                                      |
 | --------------------------- | --------------------------------------------- |
-| Check session store         | Session store address, session store password |
+| Check other services        | Session store address, session store password |
 | Admit session               | Session store address, session store password |
 | Match sign-in transaction   | Session store address, session store password |
 | Consume sign-in transaction | Session store address, session store password |
@@ -42,6 +42,7 @@ system configuration for its own settings only.
 module startup/session_store
 open startup/system_configuration
 open startup/health_checks
+open health_check/session_store
 
 one sig SessionStoreOwner extends Owner {}
 
@@ -73,8 +74,8 @@ fact sessionStoreRequiresAndUses {
   }
 }
 
--- the session store, as an external service a start checks
-one sig SessionStoreService extends ExternalService {} { address = SessionStoreAddress }
+-- SPEC-START-019: kept by Check other services making the harmless request at the session store address
+fact sessionStoreIsAtItsAddress { ServiceAddresses.addressOf[SessionStoreService] = SessionStoreAddress }
 ```
 
 Every system configuration requires the session store address, so every deployment is configured to use its session
@@ -105,28 +106,20 @@ run validWithPassword {
 } for 2
 ```
 
-## The session store's health check
+## The session store's startup health check
 
-The rules every check follows are the [startup health checks](health_checks.md)' properties. These are the session
-store's own:
-
-- The harmless request only reads. It never writes, changes or removes the record of a session or a sign-in transaction,
-  because a new deployment starts beside one whose sessions are in the same store, and no step of a deployment touches
-  them (PREETS-OPS-013 AC3).
-- It is made at the session store address, with the session store password when valid system configuration gives one. A
-  store that refuses the password, or asks for one when none is set, has not answered. That holds too for a store that
-  asks for no password and refuses the one it is given, because a service that refuses the container's own credentials has
-  not answered (PREETS-OPS-006). The check knows only what the store replies, so a store that accepts a password it
-  does not ask for has answered.
+The [session store](../health_check/session_store.md) defines its own harmless request, what it accepts and its error
+conditions, and the [startup health checks](health_checks.md) say when a start makes that request. A start makes it with
+the settings above.
 
 SPEC-SYS-003: each example is a failed check with the settings shown, whose error repeats the
 address and the password. What the start reports carries none of the values shown, in the process output or through
 telemetry.
 
-| Session store address              | Session store password | Stage told          | Never carries                              |
-| ---------------------------------- | ---------------------- | ------------------- | ------------------------------------------ |
-| `rediss://192.0.2.10:6379`         | `secret`               | Check session store | `192.0.2.10`, `6379`, `secret`             |
-| `rediss://store.example.test:6379` | `secret`               | Check session store | `6379`, `secret`; it may show the hostname |
+| Session store address              | Session store password | Stage told                                  | Never carries                              |
+| ---------------------------------- | ---------------------- | ------------------------------------------- | ------------------------------------------ |
+| `rediss://192.0.2.10:6379`         | `secret`               | Check other services, for the session store | `192.0.2.10`, `6379`, `secret`             |
+| `rediss://store.example.test:6379` | `secret`               | Check other services, for the session store | `6379`, `secret`; it may show the hostname |
 
 ## Value rules
 
@@ -212,7 +205,7 @@ otherwise valid.
 - **Alloy checks are exhaustive within scope 2:** two system configurations, and two values each of the session store
   address and password. The check reads one configuration at a time and asks only whether a value is given, so a third of
   either adds no case.
-- **Rules, not models.** The value rules, the named examples and the rules for the session store's health check here are
+- **Rules, not models.** The value rules and the named examples here are
   reviewed and not tool-checked, for tests of the code to derive from. The model tells no two addresses or passwords
   apart.
 - **Not covered:** how the session store's records are kept apart from other data in it.

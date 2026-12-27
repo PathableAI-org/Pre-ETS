@@ -63,7 +63,7 @@ Failure policy: first failure. Each failing stage ends the request there, as the
 | Protected pages, actions, protected endpoints | Admitted session    | Protected |
 | Sign-in, recovery, test routes, logout        | Resolved tenant     | Public    |
 | Sign-in completion                            | Established session | Public    |
-| Assets, health checks                         | Raw request         | Public    |
+| Assets, status endpoint                       | Raw request         | Public    |
 
 The first three rows' handlers are tenant-dependent; so is any data lookup, since the tenant decides which tenant's data
 it reads. Assets are the content-hashed build output. The last row's handlers are tenant-independent only while their
@@ -95,9 +95,9 @@ abstract sig TenantDependent, TenantIndependent extends Handler {}
 one sig ProtectedPages, Actions, ProtectedEndpoints extends TenantDependent {} { accepts = AdmittedSession }
 one sig SignIn, Recovery, TestRoutes, Logout extends TenantDependent {} { accepts = ResolvedTenant }
 one sig SignInCompletion extends TenantDependent {} { accepts = EstablishedSession }
-one sig Assets, HealthChecks extends TenantIndependent {} { accepts = RawRequest }
+one sig Assets, StatusEndpoint extends TenantIndependent {} { accepts = RawRequest }
 
-fun designatedPublic: set Handler { SignIn + SignInCompletion + Recovery + TestRoutes + Logout + Assets + HealthChecks }
+fun designatedPublic: set Handler { SignIn + SignInCompletion + Recovery + TestRoutes + Logout + Assets + StatusEndpoint }
 ```
 
 ## Claims

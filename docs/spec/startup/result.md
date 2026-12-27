@@ -12,34 +12,42 @@ none. This file says which **outcome** a start has, in startup's own words and w
 [startup pipeline](pipeline.md) orders the stages.
 
 How a request phase takes what a result gives is not here. The [phase boundary](../system/start.md) opens this file and
-the request phase's environment and holds that hand-over, so this file opens only files under `startup/`. Each claim's
+the request phase's environment and holds that hand-over, so this file opens only files under `startup/` and the shared
+[health check](../health_check/README.md), and none of another phase. Each claim's
 sentence is in the [claim map](README.md#container-start-claims).
 
 ## What the model holds
 
-A start has a system configuration and meets a world the model leaves free: what each external service would reply if the
-start checked it, whether a part of telemetry fails to start, which tenant files the start finds and which of them fail
+A start has a system configuration and meets a world the model leaves free: which failures the check of each external service would end with if the
+start ran it, whether a part of telemetry fails to start, which tenant files the start finds and which of them fail
 their check, whether the configuration directory is usable, whether the tenant file check runs out of time, and whether
-the container can begin to serve. Every reply and every failure is possible, so no claim here rests on a service that
+the container can begin to serve. Every failure is possible, and so is none, so no claim here rests on a service that
 always answers.
 
 From those, a start's course follows. Telemetry's settings are judged first, and telemetry **starts** when they are
 valid, it is on and none of its parts fails to start, whatever any other setting holds. The rest of the system
 configuration is judged after that, so a start that stops on it stops with telemetry running. **Telemetry is ready**
 when the system configuration is valid and telemetry is off, or when it has started and its collector accepted the
-start's span. The other configured services are checked only once telemetry is ready. The tenant files are checked once
+start's span. The other configured services are checked only once telemetry is ready, by the same
+[health check](../health_check/pipeline.md). The tenant files are checked once
 every service has accepted, as the [tenant file check](tenant_files.md) says, and the container begins to serve last.
 
 ```alloy
 module startup/result
 open startup/system_configuration
 open startup/health_checks
+open health_check/pipeline
 open startup/telemetry
 open startup/session_store
 
+-- an external service another setting owner adds. Without one, a start that only ever checked the session store and the
+-- collector would pass every check, and no start could meet two services that fail in one health check, because those two
+-- are never checked together
+sig AddedService extends ExternalService {}
+
 sig Start {
   configuration: one SystemConfiguration,
-  reply: ExternalService -> one Reply,
+  failures: ExternalService -> Failure,
   files: set CheckedTenantFile
 }
 -- a tenant file a start checks: each one in the configuration directory and, in static mode, the static alias's, there or
@@ -59,7 +67,7 @@ pred telemetryStarts[s: Start] {
 
 pred telemetryReady[s: Start] {
   valid[s.configuration]
-  telemetryOn[s.configuration] implies (telemetryStarts[s] and s.reply[CollectorService] = Accepted)
+  telemetryOn[s.configuration] implies (telemetryStarts[s] and healthCheckPasses[CollectorService, s.failures])
 }
 
 fun checkedServices[s: Start]: set ExternalService {
@@ -79,7 +87,7 @@ fun outcome[s: Start]: one Outcome {
   not telemetrySettingsValid[s.configuration] => InvalidSystemConfiguration
   else (telemetryOn[s.configuration] and s in TelemetryPartFails) => TelemetryFailedToStart
   else not valid[s.configuration] => InvalidSystemConfiguration
-  else (some v: checkedServices[s] | s.reply[v] = NotAccepted) => ServiceDidNotAnswer
+  else not healthCheckPasses[checkedServices[s], s.failures] => ServiceDidNotAnswer
   else tenantFilesFail[s] => TenantFilesFailed
   else s in ServingFails => ServingDidNotBegin
   else Completed
@@ -89,7 +97,12 @@ fun outcome[s: Start]: one Outcome {
 pred nothingEarlierAtFault[s: Start] {
   valid[s.configuration]
   telemetryOn[s.configuration] implies telemetryStarts[s]
-  all v: configuredServices[s.configuration] | s.reply[v] = Accepted
+  no configuredServices[s.configuration] <: s.failures
+}
+
+-- the failures a failed start may tell, each with the service it is of: the process output tells at least one of them
+fun failuresTold[s: Start]: ExternalService -> Failure {
+  outcome[s] = ServiceDidNotAnswer => report[checkedServices[s], s.failures] else none -> none
 }
 
 sig Result { start: one Start }
@@ -108,7 +121,7 @@ stages of the [startup pipeline](pipeline.md) that make up that step:
 | ---------------------------- | -------------------------------- | ------------------------------------------------------------ |
 | Invalid system configuration | Reading the system configuration | Validate telemetry settings or Validate system configuration |
 | Telemetry failed to start    | Starting telemetry               | Start telemetry                                              |
-| Service did not answer       | Checking that external service   | Check collector or Check session store                       |
+| Service did not answer       | Checking that external service   | Check collector or Check other services, for that service    |
 | Tenant files failed          | Checking the tenant files        | Check tenant files                                           |
 | Serving did not begin        | Beginning to serve               | Start deployment                                             |
 
@@ -119,8 +132,8 @@ configuration was validated, and the first check that a completed start's system
 tolerated one invalid setting fails it.
 
 SPEC-START-019: a result exists only for a start whose every check passed. The check reads the services from the system
-configuration and their replies from the world, not from which services the start checked, so a start that skipped a
-configured service, or completed whatever one replied, fails it. So does one that completed with telemetry on and not
+configuration and how their checks end from the world, not from which services the start checked or whether a health check
+passed, so a start that skipped a configured service, one another setting owner adds included, or completed whatever failure one gave, fails it. So does one that completed with telemetry on and not
 started, whatever kept it from starting. A deployment that took traffic without a service it is
 configured to use would fail requests, or serve unobserved, where the deployment it replaces does not.
 
@@ -132,9 +145,23 @@ check aResultHasValidSystemConfiguration {
 
 -- SPEC-START-019
 check everyConfiguredServiceAcceptedBeforeAResult {
-  all r: Result, v: configuredServices[startedWith[r]] | r.start.reply[v] = Accepted
+  all r: Result, v: configuredServices[startedWith[r]] | no r.start.failures[v]
   all r: Result | telemetryOn[startedWith[r]] implies telemetryStarts[r.start]
-} for 1 but 5 Setting, 2 Owner
+} for 1 but 5 Setting, 2 Owner, 3 ExternalService
+```
+
+SPEC-START-001's outcome half, and part of SPEC-START-038: the [startup pipeline](pipeline.md) holds that telemetry is
+ready before any other service is checked, so a start whose collector fails has checked nothing else, and its collector
+is the only service it can name. The check reads the collector's failure from the world and leaves every other service's
+free. A start that went on to the other services whatever its collector did fails it, and so does one that named a
+service it is configured to use and never checked.
+
+```alloy
+-- SPEC-START-001, SPEC-START-038
+check aStartStoppedByItsCollectorNamesOnlyThat {
+  all s: Start | (valid[s.configuration] and telemetryStarts[s] and some s.failures[CollectorService]) implies
+    (checkedServices[s] = CollectorService and failuresTold[s].Failure = CollectorService)
+} for 1 but 5 Setting, 2 Owner, 3 ExternalService
 ```
 
 SPEC-START-020: with telemetry off, a start never waits on telemetry, so a developer or a test runs Pre-ETS with no
@@ -147,11 +174,11 @@ collector.
 check telemetryOffNeverFailsAStart {
   all s: Start | (valid[s.configuration] and telemetryOff[s.configuration]
       and s not in ServingFails and not tenantFilesFail[s]
-      and all v: configuredServices[s.configuration] - CollectorService | s.reply[v] = Accepted)
+      and all v: configuredServices[s.configuration] - CollectorService | no s.failures[v])
     implies (outcome[s] = Completed and CollectorService not in checkedServices[s])
   all s: Start | telemetryOff[s.configuration] implies
     (outcome[s] != TelemetryFailedToStart and CollectorService not in checkedServices[s])
-} for 1 but 5 Setting, 2 Owner
+} for 1 but 5 Setting, 2 Owner, 3 ExternalService
 ```
 
 SPEC-START-011's outcome half: the [startup pipeline](pipeline.md) holds that telemetry starts only after its settings
@@ -196,20 +223,36 @@ check aFailedStartTellsAStageThatFailed {
   all s: Start | outcome[s] = InvalidSystemConfiguration implies not valid[s.configuration]
   all s: Start | outcome[s] = ServiceDidNotAnswer implies (valid[s.configuration]
     and (telemetryOn[s.configuration] implies telemetryStarts[s])
-    and some v: configuredServices[s.configuration] | s.reply[v] != Accepted)
+    and some v: configuredServices[s.configuration] | some s.failures[v])
   all s: Start | outcome[s] = TenantFilesFailed implies (nothingEarlierAtFault[s] and tenantFilesFail[s])
   all s: Start | outcome[s] = ServingDidNotBegin implies
     (nothingEarlierAtFault[s] and not tenantFilesFail[s] and s in ServingFails)
   all s: Start | (nothingEarlierAtFault[s] and not tenantFilesFail[s] and s not in ServingFails) iff
     outcome[s] = Completed
-} for 1 but 5 Setting, 2 Owner, 2 CheckedTenantFile
+} for 1 but 5 Setting, 2 Owner, 3 ExternalService, 2 CheckedTenantFile
+```
+
+SPEC-START-038: one stage can check several services, so the stage alone does not tell an operator which one to look at.
+The check reads how each named service's check ends from the world, so a start that named every service it checked, a
+collector that accepted included, fails it. So does one that named a service with the error another one met, which would
+send the operator to the right service for the wrong reason. The check runs with a service
+beside the two this spec declares and with two failures, so that two services checked together can fail differently.
+
+```alloy
+-- SPEC-START-038
+check aFailedHealthCheckNamesItsService {
+  all s: Start | outcome[s] = ServiceDidNotAnswer implies {
+    some failuresTold[s]
+    all v: ExternalService, f: failuresTold[s][v] | v in configuredServices[s.configuration] and f in s.failures[v]
+  }
+} for 1 but 5 Setting, 2 Owner, 3 ExternalService, 2 Failure
 ```
 
 ## What a start writes to the process output
 
 ### Properties
 
-SPEC-START-036 and SPEC-START-037 follow from these properties:
+SPEC-START-036, SPEC-START-037 and SPEC-START-038 follow from these properties:
 
 - A failed start writes to the process output which stage failed and the error that stage met, and does not end before it
   has. When several things are wrong, one stage that failed is enough. It is written there whether or not telemetry
@@ -218,23 +261,28 @@ SPEC-START-036 and SPEC-START-037 follow from these properties:
   detail, tenant file or part it speaks of, is not set here. An error may repeat what a stage was given, so what
   SPEC-SYS-003 keeps out is taken out of it.
 - An unexpected error inside a stage is that stage's failure.
+- A stage that runs a health check is told together with a service that did not accept, because PREETS-OPS-010 AC2 lets an
+  operator tell the check of each external service apart, and one stage can check several
+  (SPEC-START-038). When several did not accept, naming one is enough, and naming each is allowed. A
+  service that is named comes with the error its own check met, as the health check reports it (SPEC-HEALTH-001).
 - A stage that did not fail, or did not run, is never said to have failed.
 - A failed start whose telemetry started also sends its log records through telemetry (SPEC-LOGGING-006). One that stops
   on telemetry's own settings has no telemetry to send them through, and a collector that did not answer receives none.
 
 ### Named examples
 
-| What happens                                            | Stage told                                      | An error that would do                                   |
-| ------------------------------------------------------- | ----------------------------------------------- | -------------------------------------------------------- |
-| The log level is `bogus`                                | Validate system configuration                   | The validation error for that setting                    |
-| The collector endpoint is unset, with telemetry on      | Validate telemetry settings                     | The validation error for that setting                    |
-| Metrics cannot start                                    | Start telemetry                                 | The error metrics met                                    |
-| The session store refuses the password                  | Check session store                             | The store's own refusal, without the password            |
-| The configuration directory does not exist              | Check tenant files                              | No such file or directory                                |
-| A tenant file does not parse                            | Check tenant files                              | The parser's error                                       |
-| Two settings are invalid                                | Validate system configuration                   | The error for either one, or for both                    |
-| The session store does not answer, and a file is broken | Check session store, and not Check tenant files | A connection error, without the store's address and port |
-| The port to listen on is taken                          | Start deployment                                | Address already in use, without the port                 |
+| What happens                                            | Stage told                                                              | An error that would do                                   |
+| ------------------------------------------------------- | ----------------------------------------------------------------------- | -------------------------------------------------------- |
+| The log level is `bogus`                                | Validate system configuration                                           | The validation error for that setting                    |
+| The collector endpoint is unset, with telemetry on      | Validate telemetry settings                                             | The validation error for that setting                    |
+| Metrics cannot start                                    | Start telemetry                                                         | The error metrics met                                    |
+| The session store refuses the password                  | Check other services, for the session store                             | The store's own refusal, without the password            |
+| The configuration directory does not exist              | Check tenant files                                                      | No such file or directory                                |
+| A tenant file does not parse                            | Check tenant files                                                      | The parser's error                                       |
+| Two settings are invalid                                | Validate system configuration                                           | The error for either one, or for both                    |
+| The session store does not answer, and a file is broken | Check other services, for the session store, and not Check tenant files | A connection error, without the store's address and port |
+| The collector and the session store are both down       | Check collector, for the collector, and nothing of the session store    | A connection error, without the address and port         |
+| The port to listen on is taken                          | Start deployment                                                        | Address already in use, without the port                 |
 
 ## Witnesses
 
@@ -242,7 +290,7 @@ A start completes with telemetry on and with telemetry off, so SPEC-START-019 is
 nothing, and SPEC-START-020's assumption is met.
 
 ```alloy
--- SPEC-START-019
+-- SPEC-START-001, SPEC-START-019
 run aStartCompletesWithTelemetryOn { some r: Result | telemetryOn[startedWith[r]] } for 1 but 5 Setting, 2 Owner
 -- SPEC-START-019, SPEC-START-020
 run aStartCompletesWithTelemetryOff { some r: Result | telemetryOff[startedWith[r]] } for 1 but 5 Setting, 2 Owner
@@ -268,14 +316,23 @@ run aPartOfTelemetryFailsBeforeAnotherSettingIsJudged {
 run aStartFailsOnAPartOfTelemetry {
   some s: Start | outcome[s] = TelemetryFailedToStart
 } for 1 but 5 Setting, 2 Owner
--- SPEC-START-036, SPEC-START-037
+-- SPEC-START-036, SPEC-START-037, SPEC-START-038
 run aStartFailsOnItsCollector {
-  some s: Start | outcome[s] = ServiceDidNotAnswer and s.reply[CollectorService] = NotAccepted
+  some s: Start | outcome[s] = ServiceDidNotAnswer and some s.failures[CollectorService]
 } for 1 but 5 Setting, 2 Owner
--- SPEC-START-036, SPEC-START-037
+-- SPEC-START-036, SPEC-START-037, SPEC-START-038
 run aStartFailsOnItsSessionStore {
   some s: Start | outcome[s] = ServiceDidNotAnswer and SessionStoreService in checkedServices[s]
 } for 1 but 5 Setting, 2 Owner
+-- SPEC-START-001, SPEC-START-038
+run aStartFailsWithBothItsServicesDown {
+  some s: Start | failuresTold[s].Failure = CollectorService and some s.failures[SessionStoreService]
+} for 1 but 5 Setting, 2 Owner
+-- SPEC-START-038
+run aStartFailsOnTwoServicesThatFailDifferently {
+  some s: Start | s.failures[SessionStoreService] != s.failures[AddedService]
+    and SessionStoreService + AddedService in failuresTold[s].Failure
+} for 1 but 5 Setting, 2 Owner, 3 ExternalService, 2 Failure
 -- SPEC-START-026
 run aStartFailsOnOneOfItsTenantFiles {
   some s: Start | outcome[s] = TenantFilesFailed and some s.files - FailingTenantFile
@@ -298,7 +355,9 @@ run aStartCannotBeginToServe {
 - **Alloy checks are exhaustive within scope 1:** one start, one result and one system configuration, with the five
   settings and two setting owners this file opens. Every check reads one start at a time and compares it with no other, so
   a second adds no case. The checks of tenant files run with two of them, so that one start holds a file that fails and
-  one that does not.
+  one that does not. Every check that reads the configured services runs with a third external service, so that it covers a
+  service another setting owner adds. One failure is enough wherever a check asks only whether a service has any. The check
+  of SPEC-START-038 asks whose a failure is, so it runs with two.
 - **Taken as given:** which tenant files fail. The model does not say why one does, nor which resolution mode a start has,
   so that a missing file fails only in static mode is the [tenant file check](tenant_files.md)'s rule (SPEC-START-031).
 - **Modeled as a fact:** that a result is of a completed start. The [startup pipeline](pipeline.md) checks the order of
@@ -307,6 +366,9 @@ run aStartCannotBeginToServe {
   function of one start alone, and the [startup pipeline](pipeline.md#each-containers-start) states the rule.
 - **Not modeled:** an unexpected error inside a stage, such as one while the settings are read, and that each part of
   telemetry starts on its own (SPEC-START-010). Each is a rule, here and in [telemetry.md](telemetry.md).
-- **Rules, not models.** That the stage and its error are written to the process output, for SPEC-START-036 and
-  SPEC-START-037, is held by properties and named examples, reviewed and not tool-checked, for tests of the code to derive
-  from. The model holds which stage's failure a start has.
+- **Rules, not models.** That the stage, the service and the error are written to the process output, for SPEC-START-036,
+  SPEC-START-037 and SPEC-START-038, is held by properties and named examples, reviewed and not tool-checked, for tests of the code to derive
+  from. The model holds which outcome a start has, and which services it may name, each with which
+  failures. Where an outcome stands for two stages,
+  which of the two is told is a rule: Validate telemetry settings when one of telemetry's settings is at fault, and
+  Check collector when the collector is the service named.

@@ -30,7 +30,7 @@ its handler then gets.
 - SPEC-SESSION-010: no public resource, and no response admission gives a request that ends forbidden or
   unauthenticated (the forbidden page, recovery content, the start of sign-in, the 401 for an application request), holds
   protected information.
-- SPEC-TENANT-007: every public resource except assets and health checks takes a resolved tenant, so a request for one
+- SPEC-TENANT-007: every public resource except assets and the status endpoint takes a resolved tenant, so a request for one
   whose host names no tenant still ends as tenant not found.
 
 ### Named examples
@@ -46,7 +46,7 @@ Designated public:
 | Logout and the signed-out page                      | Logout             | Signing out needs no valid session                             |
 | Every test route                                    | Test routes        | Verification runs before sign-in                               |
 | Content-hashed build output                         | Assets             | It is never tenant-specific and holds no protected information |
-| Health checks                                       | Health checks      | Operators probe a deployment without a session                 |
+| Status endpoint                                     | Status endpoint    | Operators probe a deployment without a session                 |
 
 Not designated, so protected:
 

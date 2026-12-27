@@ -2,41 +2,36 @@
 title: Startup health checks
 ---
 
-# Startup health checks: when an external service has answered a start
+# Startup health checks: which external services a start checks
 
 System configuration that is valid says nothing about whether a container can reach what its settings name
 (SPEC-CONFIG-008). A container can have different permissions or network access from the one it replaces, so each of its
 starts also checks every **external service** its system configuration configures, with the **startup health checks**
-the root [`GLOSSARY.md`](../../../GLOSSARY.md) defines. This shared model is what every such check has in common: which
-services a start checks, what counts as an answer, how long a check may take and what a failed one reports. It names no
-service. Each setting owner whose settings say where a service is contributes that service, and the harmless request its
-check makes, in its own file.
+the root [`GLOSSARY.md`](../../../GLOSSARY.md) defines. How a service is checked and when it has answered is the shared
+[health check pipeline](../health_check/pipeline.md)'s to say. This file holds what a start adds to it: which services it
+gives, how long a check may take and what a failed one means. It names no service.
 
-It takes as given what valid system configuration gives each setting, and gives the services a system configuration
-configures and the replies a check can end with. The [startup pipeline](pipeline.md) orders the checks, and the
-[startup result](result.md) says how a start ends for each set of replies. Each claim's sentence is in the
+It takes as given what valid system configuration gives each setting and the failures each check ends with, and gives the
+services a system configuration configures. The [startup pipeline](pipeline.md) orders the checks, and the
+[startup result](result.md) says how a start ends for each set of failures. Each claim's sentence is in the
 [claim map](README.md#container-start-claims).
 
 ## What the model holds
 
 Each external service has one setting that gives its **address**. A system configuration configures a service exactly
 when it gives that setting a value, so a service whose setting no stage uses is not configured, and a new service is
-checked as soon as its setting owner contributes it.
-
-A check ends with one **reply**: the service accepted the request, or it did not, whatever the cause.
+checked as soon as its setting owner says which setting gives its address. The link is here and not in the health check
+pipeline, because settings belong to the startup phase.
 
 ```alloy
 module startup/health_checks
 open startup/system_configuration
+open health_check/pipeline
 
-abstract sig Reply {}
-one sig Accepted extends Reply {}
-one sig NotAccepted extends Reply {}
-
-abstract sig ExternalService { address: one Setting }
+one sig ServiceAddresses { addressOf: ExternalService -> one Setting }
 
 fun configuredServices[c: SystemConfiguration]: set ExternalService {
-  { v: ExternalService | some c.given[v.address] }
+  { v: ExternalService | some c.given[ServiceAddresses.addressOf[v]] }
 }
 ```
 
@@ -49,22 +44,15 @@ SPEC-START-016, SPEC-START-019, SPEC-START-036 and SPEC-SYS-003 use these proper
 - **What is checked.** A start checks every external service its system configuration configures, and no other. An
   identity provider is never one, because only a tenant file names it. Whether the tenant files parse is the
   [tenant file check](tenant_files.md)'s to say.
-- **What counts as an answer.** A service has answered only when it accepts a harmless request suited to it, made with
-  the container's own settings and credentials. An open connection is not enough: a connection can open to the wrong
-  service, or to one that refuses every request that follows. A [harmless request](../../../GLOSSARY.md)
-  changes nothing anyone relies on, so a check can run while another deployment serves.
-- **Any other end is a failed check.** A service that gives no answer in time, that the connection cannot be made to or
-  verified as the one its address names, that refuses the credentials, or that replies in any other way has not accepted
-  the request. The start tells none of these apart itself, because PREETS-OPS-010 promises only the
-  step that failed and its error; the error may show which it was.
-- **Health check time limit.** Each check has 10 seconds in total, every retry included (SPEC-START-016). It is a limit this spec names
-  and not a setting, so every deployment waits as long. It is long enough to retry a service that is briefly away and
-  short enough that a failed start is reported soon. Operators would notice how long a start can wait. It is kept free
-  to change, not promised, because the value is a starting choice and not a measured one.
+- **Any failure fails the start.** The start tells no error conditions apart itself, because
+  PREETS-OPS-010 promises only the step that failed and its error; the error may show which it was.
+- **Health check time limit.** Each external service a start checks has 10 seconds in total, every retry included (SPEC-START-016).
+  It is a limit this spec names and not a setting, so every deployment waits as long. It is long enough to retry a service
+  that is briefly away and short enough that a failed start is reported soon. Operators would notice how long a start can
+  wait. It is kept free to change, not promised, because the value is a starting choice and not a measured one.
 - **What a failed check reports.** The process output tells that the check of that service failed, and the error it met,
-  as the [startup result](result.md#what-a-start-writes-to-the-process-output) says (SPEC-START-036). An error can repeat
-  what the service sent, what the request held or where the service is, so what SPEC-SYS-003 keeps out is taken out of it
-  before it is written.
+  as the [startup result](result.md#what-a-start-writes-to-the-process-output) says (SPEC-START-036). What SPEC-SYS-003
+  keeps out is taken out of the error before it is written.
 - **A hostname may be shown.** The error may hold the service's hostname, which PREETS-SECURITY-003 allows, so an
   operator can see that it was mistyped.
 - **A start is judged once.** The checks say whether a service answered when the container started, never that it still
@@ -72,23 +60,15 @@ SPEC-START-016, SPEC-START-019, SPEC-START-036 and SPEC-SYS-003 use these proper
 
 ### Named examples
 
-SPEC-START-016 and SPEC-START-019: each example is one check, of a service at a valid address. The examples of what the output never
-carries (SPEC-SYS-003) are in each service's own file, with its settings.
+SPEC-START-016 and SPEC-START-019: each example is one check during a start, of a service at a valid address. The other
+ways a check can end are the [health check pipeline](../health_check/pipeline.md#named-examples)'s examples, and the
+examples of what the output never carries (SPEC-SYS-003) are with each service's settings.
 
-| What happens during the check                                                      | Answered? |
-| ---------------------------------------------------------------------------------- | --------- |
-| The service accepts the request                                                    | Yes       |
-| The service accepts the request on a retry, 9 seconds in                           | Yes       |
-| Nothing listens at the address                                                     | No        |
-| The service cannot be verified as the one its address names                        | No        |
-| A connection opens, and the service sends nothing for 10 seconds                   | No        |
-| The service would accept the request 11 seconds in                                 | No        |
-| The service refuses the credentials                                                | No        |
-| The service asks for credentials, and none are set                                 | No        |
-| Another kind of service listens there, and its reply makes no sense                | No        |
-| The service replies that it is unavailable until the check ends                    | No        |
-| The service replies that it rejects what the request holds                         | No        |
-| The service accepts a request made with other credentials than the container's own | No        |
+| What happens during the check                                    | Answered? |
+| ---------------------------------------------------------------- | --------- |
+| The service accepts the request on a retry, 9 seconds in         | Yes       |
+| A connection opens, and the service sends nothing for 10 seconds | No        |
+| The service would accept the request 11 seconds in               | No        |
 
 ## Witness
 
@@ -105,7 +85,6 @@ run oneServiceConfiguredAndAnotherNot {
 ## Limits
 
 - **Scope:** the witness runs for 2, which is enough for one service of each kind it shows.
-- **Rules, not models.** What counts as an answer, the health check time limit (SPEC-START-016), and what is left out of what a start writes (SPEC-SYS-003) are properties and named examples, reviewed and not
-  tool-checked, for tests of the code to derive from. The model takes the reply a check ends with as given.
-- **Not decided here:** how often a check retries within its limit.
+- **Rules, not models.** The health check time limit (SPEC-START-016), and what is left out of what a start writes
+  (SPEC-SYS-003) are properties and named examples, reviewed and not tool-checked, for tests of the code to derive from.
 - **Not covered:** whether a service still answers after the start, because this phase ends when the container starts.

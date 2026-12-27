@@ -38,8 +38,11 @@ mode, base hostname, static alias, configuration directory, cache lifetime, sign
 address and session store password), `5 Owner` for their five setting owners and `2 SystemConfiguration`, because SPEC-CONFIG-003 and 013 compare system configurations in pairs: two that differ only in an unused setting, or only in the value of a
 setting another depends on. One configuration cannot show either difference, and no check compares more than two. Values
 are not one signature, so each value type gets the 2 atoms of `for 2`. `2 ExternalService` covers the
-session store and the collector, the two services the contributions declare. `Start`,
-`Result` and `Environment` take the 2 atoms of `for 2`: a bridge relates one result with one environment, and a witness
+session store and the collector, the two services the contributions declare. The added service that [result.md](../startup/result.md) declares
+gets no atom: the checks there cover a start that has one, and no check here depends on how many services a start
+checks. No check here
+compares two failures, so `Failure` takes the 2 atoms of `for 2`, as do `Start`,
+`Result` and `Environment`: a bridge relates one result with one environment, and a witness
 that every result builds an environment needs a result for each of the two configurations. Every signature of both
 pipelines is `one`, so the pipeline checks are exhaustive at any scope and the scope only sizes the settings and
 configurations.
@@ -79,7 +82,7 @@ fun stageUses[c: SystemConfiguration, st: Stage]: set Setting {
 }
 
 fun sessionStoreStages: set Stage {
-  CheckSessionStore + AdmitSession + MatchSignInTransaction + ConsumeSignInTransaction + EstablishSession
+  CheckOtherServices + AdmitSession + MatchSignInTransaction + ConsumeSignInTransaction + EstablishSession
 }
 
 fun usedByAStage[c: SystemConfiguration]: set Setting {
@@ -336,7 +339,7 @@ assert servedOnlyAfterValidation {
 check servedOnlyAfterValidation for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 ```
 
-SPEC-PIPE-005: no handler accepts evidence reachable without a started deployment, a session store answer, telemetry
+SPEC-PIPE-005: no handler accepts evidence reachable without a started deployment, external services answered, telemetry
 ready or the tenant files checked. The first line of each holds that no stage of the joined flow but the stage named gives that evidence. The second
 line of the first check holds that Receive request alone gives the raw request, so a stage that handed one out without a
 started deployment fails it. A
@@ -355,12 +358,12 @@ assert servedOnlyAfterACompletedStart {
 check servedOnlyAfterACompletedStart for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 
 -- SPEC-PIPE-005
-assert servedOnlyAfterSessionStoreAnswered {
-  gives.(startPipeline/SessionStoreAnswered) = startPipeline/CheckSessionStore
-  all h: Handler | h.accepts not in (Evidence - Stage.gives).*(flow - (Evidence -> startPipeline/SessionStoreAnswered))
+assert servedOnlyAfterExternalServicesAnswered {
+  gives.(startPipeline/ExternalServicesAnswered) = startPipeline/CheckOtherServices
+  all h: Handler | h.accepts not in (Evidence - Stage.gives).*(flow - (Evidence -> startPipeline/ExternalServicesAnswered))
 }
 -- SPEC-PIPE-005
-check servedOnlyAfterSessionStoreAnswered for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
+check servedOnlyAfterExternalServicesAnswered for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 
 -- SPEC-PIPE-005
 assert servedOnlyAfterTelemetryReady {
