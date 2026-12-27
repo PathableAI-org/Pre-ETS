@@ -23,7 +23,7 @@ An auditor, or anyone who can read what the system emits, finds none of the foll
   verifiers;
 - the query string of any request the system receives or makes;
 - network addresses, and these details of any machine or process that runs the system, server or browser: operating
-  system, process owner, process ID, command line and executable path; and the browser's user agent and platform. A
+  system, process owner, process ID and command line; and the browser's user agent and platform. A
   network address is an IP address or port, including the client's, the server's own and those of the services the
   server calls, such as the session store and the identity provider. An IP address is a network address even when it is
   the request host. The host names of the services the server calls are not excluded, and neither is a request host that
@@ -36,6 +36,8 @@ Names and identifiers that say where the server runs are allowed: a host name or
 task name or identifier; a namespace or deployment name; a cloud account, region, availability zone or cloud-resource
 identifier; and a service-instance identifier. One is allowed even when it contains the IP address of the machine it
 names.
+
+A file path, such as one in a stack trace, is allowed, even when it contains the name of the process owner.
 
 What the system emits is all of the following:
 

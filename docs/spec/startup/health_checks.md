@@ -67,7 +67,7 @@ SPEC-START-014, SPEC-START-016, SPEC-START-019, SPEC-START-021, SPEC-START-022 a
   and port taken out (PREETS-OPS-010 AC4, PREETS-SECURITY-003 AC2). That holds for what a library logs or traces
   during the check too, in the process output and through telemetry, and for everything else written about a failed
   start (SPEC-START-022). The detail is application log output, so it holds none of the other values PREETS-SECURITY-003
-  keeps out either, such as a process ID or an executable path.
+  keeps out either, such as a process ID or a command line.
 - **No hostname in the start's own report.** The start takes the service's hostname, and the rest of its address, out of
   what it reports itself, the detail included (SPEC-START-023). What a library logs or traces may hold a hostname, which
   PREETS-SECURITY-003 allows. Operators would notice that the hostname is missing. Leaving it out is kept free to change,
