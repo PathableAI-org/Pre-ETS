@@ -20,7 +20,7 @@ The checked encoding of this table is `stageRequires` and `stageUses` in
 | Stage                     | Settings                                                                 |
 | ------------------------- | ------------------------------------------------------------------------ |
 | Select tenant             | Resolution mode, base hostname in host mode, static alias in static mode |
-| Start deployment          | Configuration directory                                                  |
+| Check tenant files        | Configuration directory                                                  |
 | Take tenant configuration | Configuration directory, cache lifetime                                  |
 
 - SPEC-CONFIG-011 is what SPEC-CONFIG-004 means for Select tenant, tenant resolution's stage.
@@ -219,10 +219,10 @@ The cache lifetime is independent of the resolution mode, so its examples take a
 
 ### Properties
 
-The configuration directory is given by its name only. Whether it is usable is decided for each request, as
-[outcomes.md](outcomes.md) decides it, so a directory that is missing at startup never stops a
-deployment from starting, as SPEC-PIPE-002 in the [phase boundary](../system/start.md) requires. A start only reports it
-(SPEC-START-018).
+The configuration directory is given by its name only. Whether it is usable is no part of whether system
+configuration is valid (SPEC-CONFIG-008). A start whose directory is not usable fails its
+[tenant file check](../startup/tenant_files.md) (SPEC-START-026), and [outcomes.md](outcomes.md) decides it again for each
+request.
 
 SPEC-CONFIG-001 follows from these properties:
 

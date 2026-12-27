@@ -44,11 +44,11 @@ fun configuredServices[c: SystemConfiguration]: set ExternalService {
 
 ### Properties
 
-SPEC-START-014, SPEC-START-016, SPEC-START-019, SPEC-START-021, SPEC-SYS-003 and SPEC-START-023 use these properties:
+SPEC-START-016, SPEC-START-019, SPEC-START-021, SPEC-SYS-003 and SPEC-START-023 use these properties:
 
-- **What is checked.** A start checks every external service its system configuration configures, and no other. Tenant
-  files are never checked, so neither is an identity provider, which only a tenant file names; a problem with one tenant
-  never stops a start (SPEC-START-014).
+- **What is checked.** A start checks every external service its system configuration configures, and no other. An
+  identity provider is never one, because only a tenant file names it. Whether the tenant files parse is the
+  [tenant file check](tenant_files.md)'s to say.
 - **What counts as an answer.** A service has answered only when it accepts a harmless request suited to it, made with
   the container's own settings and credentials. An open connection is not enough: a connection can open to the wrong
   service, or to one that refuses every request that follows. A harmless request leaves nothing changed that a user or
@@ -110,8 +110,7 @@ run oneServiceConfiguredAndAnotherNot {
 ## Limits
 
 - **Scope:** the witness runs for 2, which is enough for one service of each kind it shows.
-- **Rules, not models.** What counts as an answer, the health check time limit (SPEC-START-016), that no tenant file is read
-  (SPEC-START-014), and what is left out of what a start writes (SPEC-SYS-003 and SPEC-START-023) are properties and named examples, reviewed and not
+- **Rules, not models.** What counts as an answer, the health check time limit (SPEC-START-016), and what is left out of what a start writes (SPEC-SYS-003 and SPEC-START-023) are properties and named examples, reviewed and not
   tool-checked, for tests of the code to derive from. The model takes the reply a check ends with as given.
 - **Not decided here:** how often a check retries within its limit.
 - **Not covered:** whether a service still answers after the start, because this phase ends when the container starts.

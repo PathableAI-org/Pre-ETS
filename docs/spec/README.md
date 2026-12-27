@@ -25,6 +25,8 @@ subject and result, with its claim map. Feature folders are cross-cutting and st
     which names no setting: when the system configuration a deployment starts with is valid, what valid system
     configuration gives the stages that use settings, and what invalid system configuration names, without any value. Each
     setting owner contributes its own settings by opening it.
+  - [`startup/tenant_files.md`](startup/tenant_files.md): the rules of the tenant file check: which files a start reads,
+    when one passes, the time limit and what a failed check reports.
   - [`startup/session_store.md`](startup/session_store.md): the session store's settings, which several features use,
     as a contribution to the system configuration, and its startup health check.
   - [`startup/telemetry.md`](startup/telemetry.md): telemetry's settings, the telemetry switch, collector endpoint and

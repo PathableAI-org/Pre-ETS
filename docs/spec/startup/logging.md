@@ -139,10 +139,9 @@ SPEC-LOGGING-004 follows from the first property, and SPEC-LOGGING-006 from the 
 
 - What PREETS-OPS-010 asks the process output for is never left out of it because of the log level, whatever level it
   is, `None` included, in a failed start, a completed one or a running process: each setting that makes system
-  configuration invalid, each part of telemetry that failed to start, each service whose startup health check failed, another part of the start
-  that failed,
-  that telemetry is off (SPEC-TELEMETRY-011), and that telemetry cannot deliver to its collector. The line that the
-  configuration directory is not usable is kept in the same way (SPEC-START-018). The log level decides what else is
+  configuration invalid, each part of telemetry that failed to start, each service whose startup health check failed, each tenant file that
+  failed its check, another part of the start that failed,
+  that telemetry is off (SPEC-TELEMETRY-011), and that telemetry cannot deliver to its collector. The log level decides what else is
   written. An operator who turned the level down still needs to know what made a start fail and whether
   telemetry runs.
 - From when log export, the [part of telemetry](telemetry.md#parts-of-telemetry) that sends log records, has started until
@@ -162,7 +161,7 @@ otherwise.
 | --------- | ----------------------------------------------- | ------------------------------------------------ | ---------------------------------- |
 | `None`    | Session store address unset                     | Names the session store address as missing       | Names it too, as the line is kept  |
 | `None`    | Telemetry off, otherwise valid                  | Says that telemetry is off                       | Nothing, as telemetry is off       |
-| `None`    | The configuration directory does not exist      | Says that the directory is not usable            | Says it too, as the line is kept   |
+| `None`    | One tenant file is malformed                    | Names the tenant file                            | Names it too, as the line is kept  |
 | `Error`   | The session store does not answer               | Names the session store                          | Names it too                       |
 | `Info`    | Telemetry switch `maybe`, base hostname invalid | Names the telemetry switch and the base hostname | Nothing, as telemetry cannot start |
 | `Info`    | Log export fails to start                       | Names log export                                 | Through tracing, not log export    |

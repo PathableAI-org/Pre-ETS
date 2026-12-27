@@ -8,37 +8,39 @@ The record the [Tests](../.agents/planning.md#tests) section of the planning fil
 A claim whose code is not built and that no marked test holds. The change that adds the claim adds its row, and the
 change that builds the code removes it. A row gives the claim ID, the part that waits (or "all") and what it waits for.
 
-| Claim              | Part that waits                  | Waits for                                                                                       |
-| ------------------ | -------------------------------- | ----------------------------------------------------------------------------------------------- |
-| SPEC-START-012     | all                              | A start that writes its process output                                                          |
-| SPEC-START-013     | all                              | A start that writes its process output                                                          |
-| SPEC-START-014     | all                              | The application starting through the startup pipeline, which only tests run                     |
-| SPEC-START-015     | all                              | The application starting through the startup pipeline, which only tests run                     |
-| SPEC-START-016     | The application's own start      | The application starting through the startup pipeline, which only tests run                     |
-| SPEC-START-017     | The application's own start      | The application starting through the startup pipeline, which only tests run                     |
-| SPEC-START-018     | all                              | A start that writes its process output, and looks whether the configuration directory is usable |
-| SPEC-START-019     | The application's own start      | The application starting through the startup pipeline, which only tests run                     |
-| SPEC-START-020     | The application's own start      | The application starting through the startup pipeline, which only tests run                     |
-| SPEC-START-021     | The process output               | A start that writes its process output                                                          |
-| SPEC-START-023     | all                              | A start that writes its process output, with those values taken out of a failure's detail       |
-| SPEC-START-024     | all                              | A Start logging stage                                                                           |
-| SPEC-START-025     | The application's own start      | The application starting through the startup pipeline, which only tests run                     |
-| SPEC-CONFIG-015    | The process output               | A start that writes its process output                                                          |
-| SPEC-CONFIG-016    | The process output and telemetry | A start that writes its process output                                                          |
-| SPEC-CONFIG-018    | The application's own start      | The application starting through the startup pipeline, which only tests run                     |
-| SPEC-CONFIG-019    | The process output               | A start that writes its process output                                                          |
-| SPEC-TELEMETRY-010 | all                              | A running container that reports telemetry it cannot deliver                                    |
-| SPEC-TELEMETRY-011 | all                              | A start that writes its process output                                                          |
-| SPEC-TELEMETRY-012 | The application's own start      | The application starting through the startup pipeline, which only tests run                     |
-| SPEC-TELEMETRY-013 | The application's own start      | The application starting through the startup pipeline, which only tests run                     |
-| SPEC-TELEMETRY-014 | The application's own start      | The application starting through the startup pipeline, which only tests run                     |
-| SPEC-TELEMETRY-015 | The application's own start      | The application starting through the startup pipeline, which only tests run                     |
-| SPEC-TELEMETRY-016 | The application's own start      | The application starting through the startup pipeline, which only tests run                     |
-| SPEC-SYS-003       | all                              | Tests that read what the server and the browser export and write                                |
-| SPEC-SYS-004       | all                              | Tests that observe what a container sends to each kind of service                               |
-| SPEC-SYS-005       | all                              | Tests that observe what a container sends to an address a service gave it                       |
-| SPEC-PIPE-005      | The application's own start      | The application starting through the startup pipeline, which only tests run                     |
-| SPEC-LOGGING-006   | all                              | A Start logging stage and log export                                                            |
+| Claim              | Part that waits                  | Waits for                                                                                 |
+| ------------------ | -------------------------------- | ----------------------------------------------------------------------------------------- |
+| SPEC-START-012     | all                              | A start that writes its process output                                                    |
+| SPEC-START-015     | all                              | The application starting through the startup pipeline, which only tests run               |
+| SPEC-START-016     | The application's own start      | The application starting through the startup pipeline, which only tests run               |
+| SPEC-START-017     | The application's own start      | The application starting through the startup pipeline, which only tests run               |
+| SPEC-START-019     | The application's own start      | The application starting through the startup pipeline, which only tests run               |
+| SPEC-START-020     | The application's own start      | The application starting through the startup pipeline, which only tests run               |
+| SPEC-START-021     | The process output               | A start that writes its process output                                                    |
+| SPEC-START-023     | all                              | A start that writes its process output, with those values taken out of a failure's detail |
+| SPEC-START-024     | all                              | A Start logging stage                                                                     |
+| SPEC-START-025     | The application's own start      | The application starting through the startup pipeline, which only tests run               |
+| SPEC-START-026     | all                              | A tenant file check in the startup pipeline                                               |
+| SPEC-START-027     | all                              | A tenant file check, and a start that writes its process output                           |
+| SPEC-START-028     | all                              | A tenant file check, and a start that writes its process output                           |
+| SPEC-START-029     | all                              | A tenant file check in the startup pipeline                                               |
+| SPEC-START-030     | all                              | A start that writes its process output                                                    |
+| SPEC-CONFIG-015    | The process output               | A start that writes its process output                                                    |
+| SPEC-CONFIG-016    | The process output and telemetry | A start that writes its process output                                                    |
+| SPEC-CONFIG-018    | The application's own start      | The application starting through the startup pipeline, which only tests run               |
+| SPEC-CONFIG-019    | The process output               | A start that writes its process output                                                    |
+| SPEC-TELEMETRY-010 | all                              | A running container that reports telemetry it cannot deliver                              |
+| SPEC-TELEMETRY-011 | all                              | A start that writes its process output                                                    |
+| SPEC-TELEMETRY-012 | The application's own start      | The application starting through the startup pipeline, which only tests run               |
+| SPEC-TELEMETRY-013 | The application's own start      | The application starting through the startup pipeline, which only tests run               |
+| SPEC-TELEMETRY-014 | The application's own start      | The application starting through the startup pipeline, which only tests run               |
+| SPEC-TELEMETRY-015 | The application's own start      | The application starting through the startup pipeline, which only tests run               |
+| SPEC-TELEMETRY-016 | The application's own start      | The application starting through the startup pipeline, which only tests run               |
+| SPEC-SYS-003       | all                              | Tests that read what the server and the browser export and write                          |
+| SPEC-SYS-004       | all                              | Tests that observe what a container sends to each kind of service                         |
+| SPEC-SYS-005       | all                              | Tests that observe what a container sends to an address a service gave it                 |
+| SPEC-PIPE-005      | The application's own start      | The application starting through the startup pipeline, which only tests run               |
+| SPEC-LOGGING-006   | all                              | A Start logging stage and log export                                                      |
 
 The claims accepted before this record began have not been sorted yet, so a missing row does not show that a claim's code
 is built.

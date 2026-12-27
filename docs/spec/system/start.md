@@ -64,7 +64,7 @@ one sig ReceiveRequest extends Stage {} { needs = startPipeline/StartedDeploymen
 fun stageRequires[c: SystemConfiguration, st: Stage]: set Setting {
   (st = SelectTenant => Mode + (resolutionMode[c] = HostMode => BaseHostname else none)
                           + (resolutionMode[c] = StaticMode => StaticAlias else none) else none)
-    + (st in TakeTenantConfiguration + StartDeployment => ConfigurationDirectory else none)
+    + (st in TakeTenantConfiguration + CheckTenantFiles => ConfigurationDirectory else none)
     + (st in sessionStoreStages => SessionStoreAddress else none)
     + ((st = StartTelemetry and telemetryOn[c]) => CollectorEndpoint else none)
 }
@@ -177,11 +177,11 @@ hostname and named nothing fails the first line, and one that completed, or blam
 level fails the second. A start that stopped on settings that are all valid fails the first line too.
 
 ```alloy
--- SPEC-CONFIG-015, SPEC-CONFIG-019, SPEC-PIPE-001, SPEC-START-013, SPEC-START-025
+-- SPEC-CONFIG-015, SPEC-CONFIG-019, SPEC-PIPE-001, SPEC-START-030, SPEC-START-025
 check everyStartActsOnEverySetting {
   all s: Start | outcome[s] = InvalidSystemConfiguration implies
     (some namedSettings[s] and namedSettings[s] = atFault[s.configuration])
-  all s: Start | outcome[s] in Completed + AnotherPartFailed implies no atFault[s.configuration]
+  all s: Start | outcome[s] in Completed + TenantFileFailed + AnotherPartFailed implies no atFault[s.configuration]
 } for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 ```
 
@@ -355,8 +355,8 @@ assert servedOnlyAfterValidation {
 check servedOnlyAfterValidation for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 ```
 
-SPEC-PIPE-005: no handler accepts evidence reachable without a started deployment, a session store answer or telemetry
-ready. The first line of each holds that no stage of the joined flow but the stage named gives that evidence. The second
+SPEC-PIPE-005: no handler accepts evidence reachable without a started deployment, a session store answer, telemetry
+ready or the tenant files checked. The first line of each holds that no stage of the joined flow but the stage named gives that evidence. The second
 line of the first check holds that Receive request alone gives the raw request, so a stage that handed one out without a
 started deployment fails it. A
 handler that took a request from a container whose session store never answered would fail every
@@ -388,6 +388,14 @@ assert servedOnlyAfterTelemetryReady {
 }
 -- SPEC-PIPE-005
 check servedOnlyAfterTelemetryReady for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
+
+-- SPEC-PIPE-005, SPEC-START-026
+assert servedOnlyAfterTenantFilesChecked {
+  gives.(startPipeline/TenantFilesChecked) = startPipeline/CheckTenantFiles
+  all h: Handler | h.accepts not in (Evidence - Stage.gives).*(flow - (Evidence -> startPipeline/TenantFilesChecked))
+}
+-- SPEC-PIPE-005, SPEC-START-026
+check servedOnlyAfterTenantFilesChecked for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 ```
 
 SPEC-PIPE-002: a started deployment is not reachable from a selected alias or anything after it, so no stage that needs anything tenant
@@ -453,17 +461,18 @@ valid.
 | Log level `bogus`                                                    | Log level                    | `bogus`, in the process output and through telemetry                             | Not even where telemetry carries the name   |
 
 SPEC-CONFIG-008: each example is otherwise valid. The start that has it fails later, when a stage asks the service, as
-the [startup health checks](../startup/health_checks.md) say. Two can serve instead: a missing directory fails no
-start, though the start says that it is not usable (SPEC-START-018), and a session store that asks for no password may accept the one it is given.
+the [startup health checks](../startup/health_checks.md) say, or reads the directory, as the
+[tenant file check](../startup/tenant_files.md) says. One can serve instead: a session store that asks for no password
+may accept the one it is given.
 
-| Setting                                            | What it names                          | Valid? | Why                                                                |
-| -------------------------------------------------- | -------------------------------------- | ------ | ------------------------------------------------------------------ |
-| Session store address `redis://store.example.test` | The session store does not answer      | Yes    | Whether a service answers is not a value                           |
-| Session store password set                         | The session store refuses the password | Yes    | A refused password is the service's answer                         |
-| Session store password set                         | The session store asks for no password | Yes    | An unneeded password is still a value                              |
-| Configuration directory named                      | The directory does not exist           | Yes    | Usability is decided for each request, and a start only reports it |
-| Collector endpoint valid                           | The collector does not answer          | Yes    | Whether a service answers is not a value                           |
-| Collector headers set                              | The collector refuses the headers      | Yes    | A refused header is the collector's answer                         |
+| Setting                                            | What it names                          | Valid? | Why                                            |
+| -------------------------------------------------- | -------------------------------------- | ------ | ---------------------------------------------- |
+| Session store address `redis://store.example.test` | The session store does not answer      | Yes    | Whether a service answers is not a value       |
+| Session store password set                         | The session store refuses the password | Yes    | A refused password is the service's answer     |
+| Session store password set                         | The session store asks for no password | Yes    | An unneeded password is still a value          |
+| Configuration directory named                      | The directory does not exist           | Yes    | Whether the directory is usable is not a value |
+| Collector endpoint valid                           | The collector does not answer          | Yes    | Whether a service answers is not a value       |
+| Collector headers set                              | The collector refuses the headers      | Yes    | A refused header is the collector's answer     |
 
 ## Witnesses
 
@@ -502,7 +511,7 @@ run aStartFailsOnInvalidSystemConfiguration {
   some s: Start | outcome[s] = InvalidSystemConfiguration
 } for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService
 
--- SPEC-START-013
+-- SPEC-START-030
 run aStartFailsOnAnotherPartOfTheStart {
   some s: Start | outcome[s] = AnotherPartFailed
 } for 2 but 13 Setting, 5 Owner, 2 SystemConfiguration, 2 ExternalService

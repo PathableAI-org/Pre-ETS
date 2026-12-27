@@ -17,8 +17,9 @@ sentence is in the [claim map](README.md#container-start-claims).
 
 ## What the model holds
 
-A start has a system configuration and meets a world the model leaves free: what each external service would reply if the start checked it, whether a part of telemetry other than the collector fails to start, and whether another part of
-the start fails once every check has passed. Every reply and every
+A start has a system configuration and meets a world the model leaves free: what each external service would reply if the start checked it, whether a part of telemetry other than the collector fails to start, which tenant files the
+configuration directory holds and which of them fail their check, whether that directory is usable, and whether another
+part of the start fails once every service has accepted. Every reply and every
 broken part is possible, so no claim here rests on a service that always answers.
 
 From those, a start's course follows. Telemetry's settings are judged first, and telemetry **starts** when they are
@@ -26,7 +27,8 @@ valid, it is on and none of its parts fails to start, whatever any other setting
 configuration is judged after that, so a start that stops on it stops with telemetry running. **Telemetry is ready**
 when the system configuration is valid and telemetry is off, or when it has started and its collector accepted the
 start's span. The other configured services are checked only once telemetry is ready, and then all of them are,
-whatever each replies.
+whatever each replies. The tenant files are checked once every service has accepted, as the
+[tenant file check](tenant_files.md) says.
 
 ```alloy
 module startup/result
@@ -37,11 +39,18 @@ open startup/session_store
 
 sig Start {
   configuration: one SystemConfiguration,
-  reply: ExternalService -> one Reply
+  reply: ExternalService -> one Reply,
+  files: set CheckedTenantFile
 }
+-- a tenant file in the configuration directory as a start finds it, and those that are unreadable or malformed for this release
+sig CheckedTenantFile {}
+sig FailingTenantFile in CheckedTenantFile {}
+-- the starts whose configuration directory is not usable
+sig DirectoryNotUsable in Start {}
 -- the starts in which a part of telemetry other than its collector cannot start
 sig TelemetryPartFails in Start {}
--- the starts in which another part fails once every check has passed, such as beginning to serve
+-- the starts in which another part fails once every service has accepted, such as the tenant file check running out of
+-- time, or beginning to serve
 sig OtherPartFails in Start {}
 
 pred telemetryStarts[s: Start] {
@@ -63,13 +72,15 @@ fun failedChecks[s: Start]: set ExternalService { { v: checkedServices[s] | s.re
 
 abstract sig Outcome {}
 one sig Completed, InvalidSystemConfiguration, TelemetryFailedToStart, ServiceDidNotAnswer,
-  AnotherPartFailed extends Outcome {}
+  TenantFileFailed, AnotherPartFailed extends Outcome {}
 
 fun outcome[s: Start]: one Outcome {
   not telemetrySettingsValid[s.configuration] => InvalidSystemConfiguration
   else (telemetryOn[s.configuration] and s in TelemetryPartFails) => TelemetryFailedToStart
   else not valid[s.configuration] => InvalidSystemConfiguration
   else some failedChecks[s] => ServiceDidNotAnswer
+  else s in DirectoryNotUsable => AnotherPartFailed
+  else some (s.files & FailingTenantFile) => TenantFileFailed
   else s in OtherPartFails => AnotherPartFailed
   else Completed
 }
@@ -79,26 +90,39 @@ fun namedSettings[s: Start]: set Setting {
   outcome[s] = InvalidSystemConfiguration => named[s.configuration] else none
 }
 
+-- what a failed start names: each tenant file that failed its check
+fun namedTenantFiles[s: Start]: set CheckedTenantFile {
+  outcome[s] = TenantFileFailed => s.files & FailingTenantFile else none
+}
+
+-- a start on which no setting, service or part of telemetry is at fault
+pred nothingEarlierAtFault[s: Start] {
+  valid[s.configuration]
+  telemetryOn[s.configuration] implies telemetryStarts[s]
+  all v: configuredServices[s.configuration] | s.reply[v] = Accepted
+}
+
 sig Result { start: one Start }
 
--- SPEC-START-019: kept by Start deployment, which runs only once every earlier stage has passed
+-- SPEC-START-019, SPEC-START-026: kept by Start deployment, which runs only once every earlier stage has passed
 fact aResultIsOfACompletedStart { all r: Result | outcome[r.start] = Completed }
 
 fun startedWith[r: Result]: one SystemConfiguration { r.start.configuration }
 fun givenValue[r: Result, s: Setting]: lone univ { startedWith[r].given[s] }
 ```
 
-| Outcome                      | What the failed start names                                                          |
-| ---------------------------- | ------------------------------------------------------------------------------------ |
-| Completed                    |                                                                                      |
-| Invalid system configuration | Every setting that makes it invalid, and no value (SPEC-CONFIG-015, SPEC-CONFIG-016) |
-| Telemetry failed to start    | Each part of telemetry that failed, and no setting (SPEC-START-012)                  |
-| Service did not answer       | Each service whose check failed (SPEC-START-021, SPEC-START-006)                     |
-| Another part failed          | The part of the start that failed, and no setting or service (SPEC-START-013)        |
+| Outcome                      | What the failed start names                                                                |
+| ---------------------------- | ------------------------------------------------------------------------------------------ |
+| Completed                    |                                                                                            |
+| Invalid system configuration | Every setting that makes it invalid, and no value (SPEC-CONFIG-015, SPEC-CONFIG-016)       |
+| Telemetry failed to start    | Each part of telemetry that failed, and no setting (SPEC-START-012)                        |
+| Service did not answer       | Each service whose check failed (SPEC-START-021, SPEC-START-006)                           |
+| Tenant file failed           | Each tenant file that failed its check, by its tenant alias (SPEC-START-027)               |
+| Another part failed          | The part of the start that failed, and no setting, service or tenant file (SPEC-START-030) |
 
 Every failed start writes what it names to the process output. A failed start whose telemetry started also sends it
 through telemetry: one that stops on invalid system configuration after telemetry started (SPEC-START-008), one
-whose service did not answer, and one that another part made fail. One whose telemetry failed to start sends it through each part that did start
+whose service did not answer, one that a tenant file made fail, and one that another part made fail. One whose telemetry failed to start sends it through each part that did start
 (SPEC-START-010). One that stops on telemetry's own settings has no telemetry to send it through.
 
 ## Claims
@@ -135,7 +159,7 @@ collector.
 -- SPEC-START-020
 check telemetryOffNeverFailsAStart {
   all s: Start | (valid[s.configuration] and telemetryOff[s.configuration]
-      and s not in OtherPartFails
+      and s not in OtherPartFails + DirectoryNotUsable and no s.files & FailingTenantFile
       and all v: configuredServices[s.configuration] - CollectorService | s.reply[v] = Accepted)
     implies (outcome[s] = Completed and CollectorService not in checkedServices[s])
   all s: Start | telemetryOff[s.configuration] implies
@@ -162,7 +186,7 @@ check aFailedStartNamesOnlyServicesThatFailed {
     (valid[s.configuration] and some failedChecks[s]
       and some v: configuredServices[s.configuration] | s.reply[v] != Accepted)
   all s: Start | (valid[s.configuration] and outcome[s] != Completed and no failedChecks[s]) implies
-    ((telemetryOn[s.configuration] and s in TelemetryPartFails) or outcome[s] = AnotherPartFailed)
+    ((telemetryOn[s.configuration] and s in TelemetryPartFails) or outcome[s] in TenantFileFailed + AnotherPartFailed)
 } for 1 but 5 Setting, 2 Owner
 ```
 
@@ -228,33 +252,53 @@ run fixingWhatAStartNamesFixesIt {
 } for 1 but 5 Setting, 2 Owner, 2 Start, 2 SystemConfiguration
 ```
 
-SPEC-START-013's outcome half: a start says that another part failed only when nothing with a name of its own is at fault,
-so an operator is never sent to a part of the start when a setting, a service or telemetry has to be fixed. The second line
+SPEC-START-026's outcome half: a completed start found a usable configuration directory and no tenant file that failed.
+The check reads the files from the world, so an outcome that went on after a failing file fails it. A deployment that
+took traffic with a file its release cannot parse would fail that tenant's requests, where the one it replaces serves
+them.
+
+SPEC-START-027's outcome half: a start that a tenant file made fail names at least one, and only ones that failed, so an
+operator knows which file to look at. The second line holds that such a start is never blamed on another part. That all
+of them are named is a [visible outcome](README.md#visible-outcomes).
+
+```alloy
+-- SPEC-START-026
+check aResultHasOnlyValidTenantFiles {
+  all r: Result | r.start not in DirectoryNotUsable and no r.start.files & FailingTenantFile
+} for 1 but 5 Setting, 2 Owner, 2 CheckedTenantFile
+
+-- SPEC-START-027
+check aStartNamesTheTenantFilesThatFailed {
+  all s: Start | outcome[s] = TenantFileFailed implies
+    (some namedTenantFiles[s] and namedTenantFiles[s] in s.files & FailingTenantFile)
+  all s: Start | (nothingEarlierAtFault[s] and s not in DirectoryNotUsable and some s.files & FailingTenantFile)
+    implies outcome[s] = TenantFileFailed
+} for 1 but 5 Setting, 2 Owner, 2 CheckedTenantFile
+```
+
+SPEC-START-030's outcome half: a start says that another part failed only when nothing with a name of its own is at fault,
+so an operator is never sent to a part of the start when a setting, a service, a tenant file or telemetry has to be
+fixed. A configuration directory that is not usable is such a part's failure: no file in it could be checked. The second line
 holds the other direction, and SPEC-START-025: a start on which nothing else is at fault says that another part failed when one did, and
-completes when none did. An outcome that reported another part ahead of a setting, a service or telemetry fails the first
+completes when none did. An outcome that reported another part ahead of a setting, a service, a tenant file or telemetry fails the first
 line, and one that reported a start that cannot begin to serve as completed fails the second.
 
 ```alloy
--- SPEC-START-013, SPEC-START-025
+-- SPEC-START-030, SPEC-START-025
 check anotherPartOnlyWhenNothingElseIsAtFault {
-  all s: Start | outcome[s] = AnotherPartFailed implies {
-    valid[s.configuration]
-    telemetryOn[s.configuration] implies telemetryStarts[s]
-    all v: configuredServices[s.configuration] | s.reply[v] = Accepted
-    s in OtherPartFails
-  }
-  all s: Start | (valid[s.configuration] and (telemetryOn[s.configuration] implies telemetryStarts[s])
-      and (all v: configuredServices[s.configuration] | s.reply[v] = Accepted))
-    implies outcome[s] = (s in OtherPartFails => AnotherPartFailed else Completed)
-} for 1 but 5 Setting, 2 Owner
+  all s: Start | outcome[s] = AnotherPartFailed implies (nothingEarlierAtFault[s]
+    and (s in DirectoryNotUsable or (s in OtherPartFails and no s.files & FailingTenantFile)))
+  all s: Start | (nothingEarlierAtFault[s] and (s in DirectoryNotUsable or no s.files & FailingTenantFile))
+    implies outcome[s] = (s in DirectoryNotUsable + OtherPartFails => AnotherPartFailed else Completed)
+} for 1 but 5 Setting, 2 Owner, 2 CheckedTenantFile
 ```
 
 ## What a start writes to the process output
 
 ### Properties
 
-SPEC-START-012, SPEC-START-013 and SPEC-START-018 follow from these properties, and SPEC-START-021, SPEC-CONFIG-015
-and SPEC-CONFIG-019 from the first two:
+SPEC-START-012 and SPEC-START-030 follow from these properties, and SPEC-START-021, SPEC-START-027, SPEC-CONFIG-015 and
+SPEC-CONFIG-019 from the first two:
 
 - Every failed start writes its outcome and what it names to the process output, and does not end before it has. It is
   written there whether or not telemetry carries it as well.
@@ -262,24 +306,17 @@ and SPEC-CONFIG-019 from the first two:
   start is never looking at a start that another cause made fail.
 - A start that another part made fail names that part, such as beginning to serve, and gives the detail of the failure
   with the values SPEC-SYS-003 keeps out taken out.
-- A start that completes with a configuration directory that is not usable says so. It still completes, because
-  PREETS-OPS-006 never has a tenant file stop a start, and the directory may become usable while the container runs. Every
-  request that needs a tenant fails until then, so whoever ships the change learns of it before a user does. Operators
-  would notice the line. It is kept free to change, not promised, because a later version may report the directory
-  another way.
 
 ### Named examples
 
-SPEC-START-012, SPEC-START-013 and SPEC-START-018: each example has valid system configuration, and services that accept.
+SPEC-START-012 and SPEC-START-030: each example has valid system configuration, services that accept and valid tenant files.
+The [tenant file check](tenant_files.md#named-examples) has its own examples.
 
-| What happens                               | Start     | Process output                                           |
-| ------------------------------------------ | --------- | -------------------------------------------------------- |
-| Metrics cannot start                       | Fails     | Says that telemetry failed to start, and names metrics   |
-| Tracing and log export cannot start        | Fails     | Says that telemetry failed to start, and names both      |
-| The container cannot begin to serve        | Fails     | Names beginning to serve as the part that failed         |
-| The configuration directory does not exist | Completes | Says that the configuration directory is not usable      |
-| The configuration directory cannot be read | Completes | Says that the configuration directory is not usable      |
-| One tenant file is malformed               | Completes | Says nothing of it, as a start never reads a tenant file |
+| What happens                        | Start | Process output                                         |
+| ----------------------------------- | ----- | ------------------------------------------------------ |
+| Metrics cannot start                | Fails | Says that telemetry failed to start, and names metrics |
+| Tracing and log export cannot start | Fails | Says that telemetry failed to start, and names both    |
+| The container cannot begin to serve | Fails | Names beginning to serve as the part that failed       |
 
 ## Witnesses
 
@@ -329,8 +366,20 @@ run aStartFailsOnItsSessionStore {
 ```
 
 ```alloy
--- SPEC-START-013
-run aStartFailsOnAnotherPart { some s: Start | outcome[s] = AnotherPartFailed } for 1 but 5 Setting, 2 Owner
+-- SPEC-START-026, SPEC-START-027
+run aStartFailsOnOneOfItsTenantFiles {
+  some s: Start | outcome[s] = TenantFileFailed and some s.files - FailingTenantFile
+} for 1 but 5 Setting, 2 Owner, 2 CheckedTenantFile
+-- SPEC-START-026
+run aStartCompletesWithATenantFile { some r: Result | some r.start.files } for 1 but 5 Setting, 2 Owner
+-- SPEC-START-026, SPEC-START-030
+run aStartFailsOnItsConfigurationDirectory {
+  some s: Start | outcome[s] = AnotherPartFailed and s in DirectoryNotUsable
+} for 1 but 5 Setting, 2 Owner
+-- SPEC-START-030
+run aStartFailsOnAnotherPart {
+  some s: Start | outcome[s] = AnotherPartFailed and s not in DirectoryNotUsable
+} for 1 but 5 Setting, 2 Owner
 ```
 
 ## Limits
@@ -338,7 +387,8 @@ run aStartFailsOnAnotherPart { some s: Start | outcome[s] = AnotherPartFailed } 
 - **Alloy checks are exhaustive within scope 1:** one start, one result and one system configuration, with the five
   settings and two setting owners this file opens. Every check but the one of SPEC-CONFIG-015 reads one start at a time and
   compares it with no other, so a second adds no case. That one compares two starts, and runs with two starts and two
-  system configurations.
+  system configurations. The checks of tenant files run with two of them, so that one start holds a file that fails and
+  one that does not.
 - **Modeled as a fact:** that a result is of a completed start. The [startup pipeline](pipeline.md) checks the order of
   stages the fact rests on.
 - **Reviewed, not checked:** that a container's outcome never depends on another container's start. An outcome here is a
@@ -348,9 +398,9 @@ run aStartFailsOnAnotherPart { some s: Start | outcome[s] = AnotherPartFailed } 
   rule (SPEC-START-012); no check here holds either.
 - **Not modeled:** what reaches telemetry. Which failures telemetry can carry follows from the order of stages, which the
   [startup pipeline](pipeline.md) checks (SPEC-START-008); the paragraph under the table states it.
-- **Rules, not models.** What the process output says of each outcome and of the configuration directory (SPEC-START-012,
-  SPEC-START-013, SPEC-START-018) are properties and named examples, reviewed and not tool-checked, for tests of the code
-  to derive from. The model holds when each outcome happens and which settings and services it names, not where it is
+- **Rules, not models.** What the process output says of each outcome (SPEC-START-012, SPEC-START-027,
+  SPEC-START-030) are properties and named examples, reviewed and not tool-checked, for tests of the code
+  to derive from. The model holds when each outcome happens and which settings, services and tenant files it names, not where it is
   written or which other part failed.
 - **One service beside the collector.** That every remaining check runs whatever another gives is checked for the
   services contributed here, and only the session store is checked after telemetry, so no start here fails on two
