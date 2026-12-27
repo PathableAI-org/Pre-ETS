@@ -85,8 +85,8 @@ theirs. These properties relate the two:
 
 - Each container runs the whole pipeline at each of its own starts, including one added or restarted later, because its
   permissions and network access are its own. It never relies on a check another container passed.
-- A container whose start fails takes no traffic from that start and never stops another container of the deployment
-  from starting or serving (SPEC-START-015).
+- A container whose start fails takes no traffic from that start. A start shares nothing with another container's, waits
+  for none and ends only its own container, so a failed one changes nothing for the others (SPEC-START-015).
 - A deployment starts when at least one of its containers does. So a started deployment, the evidence, is given by one
   container's completed start and stands for the deployment as that container serves it. A request is received by one
   container, so the evidence it rests on is that container's.

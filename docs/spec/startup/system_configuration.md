@@ -201,8 +201,9 @@ SPEC-CONFIG-008 follows from these properties:
 - Validate system configuration judges each setting by its own value and the values of the settings it depends on. It
   never asks anything a setting names, such as a service or a directory, whether it answers, accepts the setting or
   exists.
-- So a bad setting and a service that cannot answer are always told apart: a container that does not start because its
-  session store cannot answer started with valid system configuration, and PREETS-OPS-011 AC1 owns that failed start,
+- So a bad setting and a service that cannot answer are always told apart: a container that does not start because a
+  service a setting names cannot answer started with valid system configuration, and the
+  [startup health checks](health_checks.md) own that failed start,
   while invalid system configuration is SPEC-PIPE-001. Operators would notice this choice. It is kept free to change,
   not promised, because PREETS-OPS-010 AC3 already promises what operators rely on, naming which setting or which
   service failed, and keeping the two apart is one way the system keeps that promise.
@@ -225,10 +226,9 @@ setting owner's settings.
 ### What valid system configuration gives, in the model
 
 What a configuration gives is defined for every configuration, valid or not, so that a contribution can decide from it
-whether a setting that depends on another is required. A stage takes what a validation stage hands on: Start telemetry
-what valid telemetry settings give, whatever any other setting holds, and every stage after Validate system
-configuration what valid system configuration gives. Start logging alone takes its settings as written, before any is
-judged.
+whether a setting that depends on another is required. A stage takes what a validation stage hands on: one that runs between the two
+validation stages takes what the settings judged first give, whatever any other setting holds, and every stage after both
+what valid system configuration gives. Only a stage that runs before any setting is judged takes its settings as written.
 
 ```alloy
 -- SPEC-CONFIG-001, SPEC-CONFIG-004: kept by the validation stages' hand-over of what each setting gives
@@ -257,8 +257,8 @@ SPEC-CONFIG-015 and SPEC-CONFIG-016 follow from these properties:
   is never sent to change a setting that needs no change.
 - It names them all at once, not the first one found, so once every setting another depends on gives a value an
   operator fixes every setting in one change rather than one setting for each failed start, and the names never depend
-  on the order the settings are checked in. Whichever validation stage stops the start names them all: Validate
-  telemetry settings judges every other setting too before it stops. An operator would notice this choice. It is kept free to change, not
+  on the order the settings are checked in. Whichever validation stage stops the start names them all: the
+  first judges every other setting too before it stops. An operator would notice this choice. It is kept free to change, not
   promised beyond what PREETS-OPS-010 asks, because a later setting may only be checked once another is valid.
 - The process output, and telemetry when it has started, has one line for each setting named, saying whether it is missing or invalid, in the order of the
   [environment variable table](../system/start.md#the-environment-variables), and with no value. A setting is missing
@@ -386,10 +386,8 @@ run dependentWaits {
   declares it; what is named says which settings, not which setting owner they belong to. A setting no stage uses never
   makes it invalid (SPEC-CONFIG-003).
 - **Process output and telemetry:** what invalid system configuration names is held to the rules for application log
-  output (PREETS-SECURITY-003 AC2) in the process output, and to the same rules through telemetry. A start that fails on
-  telemetry's own settings sends nothing through telemetry, because Start telemetry needs valid telemetry settings; one
-  that fails on any other setting with telemetry's valid sends what it names through telemetry as well
-  (SPEC-START-008).
+  output (PREETS-SECURITY-003 AC2) in the process output, and to the same rules through telemetry. The
+  [startup result](result.md) says which failed starts telemetry carries.
 - **Not covered:** a credential presented to an identity provider and the addresses a provider gives
   (PREETS-SECURITY-004), because a tenant file names the provider and no start reaches it; secrets a setting would hold, and where a secret lives; switches for local development that no
   contribution declares; where the environment's variables come from; and, of what a deployment that fails to start

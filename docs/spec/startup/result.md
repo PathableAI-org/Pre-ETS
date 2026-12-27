@@ -119,7 +119,8 @@ check everyConfiguredServiceAcceptedBeforeAResult {
 
 SPEC-START-020: with telemetry off, a start never waits on telemetry, so a developer or a test runs Pre-ETS with no
 collector. A start that asked the collector anyway, or needed telemetry's parts to start, fails this check. The second line
-holds the same of a start that fails for another cause: it never blames telemetry or its collector.
+holds the same of a start that fails for another cause: it never blames telemetry, nor checks the
+collector.
 
 ```alloy
 -- SPEC-START-020
@@ -129,7 +130,7 @@ check telemetryOffNeverFailsAStart {
       and all v: configuredServices[s.configuration] - CollectorService | s.reply[v] = Accepted)
     implies (outcome[s] = Completed and CollectorService not in checkedServices[s])
   all s: Start | telemetryOff[s.configuration] implies
-    (outcome[s] != TelemetryFailedToStart and CollectorService not in failedChecks[s])
+    (outcome[s] != TelemetryFailedToStart and CollectorService not in checkedServices[s])
 } for 1 but 5 Setting, 2 Owner
 ```
 
@@ -137,8 +138,8 @@ SPEC-START-021: a start that a service made fail tells its operator which servic
 checked is never named, because nothing is known of it: when the collector fails, the start stops there and names the
 collector alone. A start that fails on its system configuration or on a part of telemetry stops before any service
 matters, so it names none, even when telemetry started and the collector would not have answered. The fourth line holds that a start that says a
-service did not answer had valid system configuration and a configured service that did not accept, so a start that
-reported an invalid setting that way fails it. The last line holds that
+service did not answer names one, and had valid system configuration and a configured service that did not accept. A start
+that reported an invalid setting that way, or a failed part of telemetry, fails it. The last line holds that
 each failed start modeled here has a cause it can name.
 
 ```alloy
@@ -149,7 +150,8 @@ check aFailedStartNamesOnlyServicesThatFailed {
     failedChecks[s] = CollectorService
   all s: Start | outcome[s] in InvalidSystemConfiguration + TelemetryFailedToStart implies no failedChecks[s]
   all s: Start | outcome[s] = ServiceDidNotAnswer implies
-    (valid[s.configuration] and some v: configuredServices[s.configuration] | s.reply[v] != Accepted)
+    (valid[s.configuration] and some failedChecks[s]
+      and some v: configuredServices[s.configuration] | s.reply[v] != Accepted)
   all s: Start | (valid[s.configuration] and outcome[s] != Completed and no failedChecks[s]) implies
     ((telemetryOn[s.configuration] and s in TelemetryPartFails) or outcome[s] = AnotherPartFailed)
 } for 1 but 5 Setting, 2 Owner

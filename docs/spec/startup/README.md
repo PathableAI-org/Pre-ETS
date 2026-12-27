@@ -49,7 +49,7 @@ Claims about the order of one container's start, how it runs its startup health 
 | SPEC-START-021 | A failed start never names an external service whose startup health check did not fail, and the process output of one that fails because of an external service always names at least one whose check did                                  | Computation | PREETS-OPS-010 AC3, AC5; PREETS-OPS-011 AC1           | [result.md](result.md); [health_checks.md](health_checks.md)                                             |
 | SPEC-START-022 | Nothing written during a start about a startup health check or a failed part of telemetry, whatever produced it, ever carries a credential, an IP address or a port                                                                        | Computation | PREETS-OPS-010 AC4; PREETS-SECURITY-003 AC1, AC2, AC4 | [health_checks.md](health_checks.md); [session_store.md](session_store.md); [telemetry.md](telemetry.md) |
 | SPEC-START-023 | What a start itself reports about a startup health check or a failed part of telemetry never carries the external service's hostname, or any other part of its address                                                                     | Computation | design, visible                                       | [health_checks.md](health_checks.md); [session_store.md](session_store.md); [telemetry.md](telemetry.md) |
-| SPEC-START-024 | No other stage of a start ever runs before logging has started                                                                                                                                                                             | Order       | design, visible                                       | [pipeline.md](pipeline.md)                                                                               |
+| SPEC-START-024 | No stage of a start other than Start logging ever runs before logging has started                                                                                                                                                          | Order       | design, visible                                       | [pipeline.md](pipeline.md)                                                                               |
 
 ### System configuration claims
 
@@ -69,7 +69,8 @@ holds SPEC-CONFIG-002 and 012, and [sign-in](../sign_in/README.md#claim-map) hol
 
 ### Telemetry claims
 
-Claims about telemetry's settings, held by its contribution to the system configuration. The
+Claims about telemetry's settings and what the process output says of telemetry, held by its contribution to the system
+configuration. SPEC-TELEMETRY-010 is about a container after its start, which no phase models, so it is held as a rule. The
 [phase boundary](../system/start.md#settings-each-stage-requires-and-uses) checks that contribution with every other one.
 
 | ID                 | Claim                                                                                                                                                                        | Shape       | Serves                              | Held by                                                                                                                 |

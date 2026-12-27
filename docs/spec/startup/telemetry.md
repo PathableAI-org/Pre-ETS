@@ -260,7 +260,8 @@ SPEC-TELEMETRY-010 follows from these properties:
 - A running container whose collector no longer accepts its telemetry says so in the process output, whatever the cause: a
   collector that cannot be reached, one that refuses the headers and one that replies in any other way look the same to an
   operator who finds nothing in telemetry (PREETS-OPS-010 AC1). The container goes on serving.
-- What it says carries no credential (PREETS-OPS-010 AC4), so the collector headers are taken out of any detail it gives.
+- What it says carries no credential, IP address or port, so the collector headers and the collector's network address are
+  taken out of any detail it gives (PREETS-OPS-010 AC4, PREETS-SECURITY-003 AC2).
 
 | What happens while the container runs         | Process output                          |
 | --------------------------------------------- | --------------------------------------- |

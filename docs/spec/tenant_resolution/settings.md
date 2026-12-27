@@ -69,7 +69,8 @@ fact tenantResolutionValues {
 
 fun resolutionMode[c: SystemConfiguration]: lone ResolutionMode { c.given[Mode] }
 
--- kept by Select tenant and Take tenant configuration needing these settings to apply their rules
+-- kept by Select tenant and Take tenant configuration needing these settings to apply their rules, and Start
+-- deployment needing the directory to report on it
 fact tenantResolutionRequiresAndUses {
   all c: SystemConfiguration {
     Mode + ConfigurationDirectory in c.required
@@ -147,7 +148,7 @@ SPEC-CONFIG-011 and SPEC-CONFIG-003 use these definitions and properties:
   settings are written as the [environment variable table](../system/start.md#the-environment-variables) says, and the
   [shared rules](../startup/system_configuration.md#how-settings-are-written) make leading or trailing whitespace
   invalid in every one of them.
-- The configuration directory is valid when it is an absolute path. Whether it exists is not checked.
+- The configuration directory is valid when it is an absolute path. Whether it exists never decides that.
 - A static alias is never corrected: `Springfield` is refused, not lowercased.
 - With no known resolution mode, no stage can apply its mode's rule, so the base hostname and the static alias are used
   by no stage and never named. The [process start](../system/start.md#settings-each-stage-requires-and-uses) composition
@@ -220,7 +221,8 @@ The cache lifetime is independent of the resolution mode, so its examples take a
 
 The configuration directory is given by its name only. Whether it is usable is decided for each request, as
 [outcomes.md](outcomes.md) decides it, so a directory that is missing at startup never stops a
-deployment from starting, as SPEC-PIPE-002 in the [phase boundary](../system/start.md) requires.
+deployment from starting, as SPEC-PIPE-002 in the [phase boundary](../system/start.md) requires. A start only reports it
+(SPEC-START-018).
 
 SPEC-CONFIG-001 follows from these properties:
 

@@ -138,8 +138,9 @@ SPEC-LOGGING-004 follows from the first property, and SPEC-LOGGING-006 from the 
   is, `None` included, in a failed start, a completed one or a running process: each setting that makes system
   configuration invalid, each part of telemetry that failed to start, each service whose startup health check failed, another part of the start
   that failed,
-  that telemetry is off (SPEC-TELEMETRY-011), and that telemetry cannot deliver to its collector. The log level decides
-  what else is written. An operator who turned the level down still needs to know what made a start fail and whether
+  that telemetry is off (SPEC-TELEMETRY-011), and that telemetry cannot deliver to its collector. The line that the
+  configuration directory is not usable is kept in the same way (SPEC-START-018). The log level decides what else is
+  written. An operator who turned the level down still needs to know what made a start fail and whether
   telemetry runs.
 - From when log export, the [part of telemetry](telemetry.md#parts-of-telemetry) that sends log records, has started until
   the container stops, every
@@ -158,6 +159,7 @@ otherwise.
 | --------- | ----------------------------------------------- | ------------------------------------------------ | ---------------------------------- |
 | `None`    | Session store address unset                     | Names the session store address as missing       | Names it too, as the line is kept  |
 | `None`    | Telemetry off, otherwise valid                  | Says that telemetry is off                       | Nothing, as telemetry is off       |
+| `None`    | The configuration directory does not exist      | Says that the directory is not usable            | Says it too, as the line is kept   |
 | `Error`   | The session store does not answer               | Names the session store                          | Names it too                       |
 | `Info`    | Telemetry switch `maybe`, base hostname invalid | Names the telemetry switch and the base hostname | Nothing, as telemetry cannot start |
 | `Info`    | Log export fails to start                       | Names log export                                 | Through tracing, not log export    |
@@ -168,8 +170,9 @@ otherwise.
   and not tool-checked, for tests of the code to derive from. The model tells no two values of a logging setting apart
   beyond Info. That a logging setting is never missing and is named when invalid is checked in the composition file.
 - **Not modeled: one run over time.** SPEC-LOGGING-006 is about the records of one run before and after log export
-  starts. The startup phase has no temporal model, because its other claims are about order and outcome alone, so this
-  claim is reviewed against its property and examples, not checked.
+  starts. A model of it would say that a record written after that moment is sent, which is the rule itself, because
+  no design step comes between writing a record and sending it that a wrong order could break. So this claim is reviewed
+  against its property and examples, not checked.
 - **Witnesses run for 1,** one system configuration, as [Scope](#scope) says.
 - **Not covered:** what a runtime mode of `development` changes beyond the process output's format. No stage here reads
   the runtime mode but Start logging, and whether a deployed environment may set it to `development` is not decided here.
