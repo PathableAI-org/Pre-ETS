@@ -256,20 +256,26 @@ SPEC-START-010: each example has valid telemetry settings with telemetry on, and
 
 ## Telemetry that is not delivered
 
-SPEC-TELEMETRY-010 follows from these properties:
+SPEC-TELEMETRY-010 follows from the first property, and SPEC-TELEMETRY-017 from the second and third:
 
 - A running container whose collector no longer accepts its telemetry says so in the process output, whatever the cause: a
   collector that cannot be reached, one that refuses the headers and one that replies in any other way look the same to an
-  operator who finds nothing in telemetry (PREETS-OPS-010 AC1). The container goes on serving. It says so only then, so an operator who reads
+  operator who finds nothing in telemetry (PREETS-OPS-010 AC1). It says so only then, so an operator who reads
   it knows that telemetry is lost.
+- The container goes on serving for as long as the collector is lost. No request waits for telemetry to be delivered, and
+  none is refused or answered differently because it was not.
+- The container holds a limited amount of telemetry that waits to be delivered and drops what does not fit, so a long loss
+  never uses up its memory. How much it holds is not set here.
 - What it says carries no credential, IP address or port, so the collector headers and the collector's network address are
   taken out of any detail it gives (SPEC-SYS-003).
 
-| What happens while the container runs         | Process output                          |
-| --------------------------------------------- | --------------------------------------- |
-| The collector's machine is shut down          | Says that telemetry cannot be delivered |
-| The collector refuses the headers it accepted | Says that telemetry cannot be delivered |
-| The collector accepts everything              | Says nothing of it                      |
+| What happens while the container runs               | Process output                          | Requests                                 |
+| --------------------------------------------------- | --------------------------------------- | ---------------------------------------- |
+| The collector's machine is shut down                | Says that telemetry cannot be delivered | Answered as before                       |
+| The collector refuses the headers it accepted       | Says that telemetry cannot be delivered | Answered as before                       |
+| The collector accepts connections and never replies | Says that telemetry cannot be delivered | Answered as before, with no wait for it  |
+| The collector stays lost for days                   | Says that telemetry cannot be delivered | Answered as before; telemetry is dropped |
+| The collector accepts everything                    | Says nothing of it                      | Answered                                 |
 
 ## Value rules
 
@@ -401,7 +407,7 @@ SPEC-TELEMETRY-006 follows from these properties, checked [above](#the-settings-
 ## Limits
 
 - **Rules, not models.** The value rules and named examples here, SPEC-TELEMETRY-012, SPEC-TELEMETRY-013, SPEC-TELEMETRY-015, SPEC-TELEMETRY-016,
-  SPEC-TELEMETRY-010, SPEC-TELEMETRY-011, SPEC-START-010, SPEC-START-017, SPEC-START-032 and SPEC-START-033, and the rules for the
+  SPEC-TELEMETRY-010, SPEC-TELEMETRY-017, SPEC-TELEMETRY-011, SPEC-START-010, SPEC-START-017, SPEC-START-032 and SPEC-START-033, and the rules for the
   collector's health check are reviewed and not tool-checked, for tests of the code to derive from. The model tells no two endpoints or headers
   apart, so SPEC-TELEMETRY-006 is checked for whether a value is given, not for which one.
 - **Alloy checks are exhaustive within scope 1,** one system configuration, as

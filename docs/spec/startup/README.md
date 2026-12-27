@@ -75,7 +75,8 @@ holds SPEC-CONFIG-002 and 012, and [sign-in](../sign_in/README.md#claim-map) hol
 ### Telemetry claims
 
 Claims about telemetry's settings and what the process output says of telemetry, held by its contribution to the system
-configuration. SPEC-TELEMETRY-010 is about a container after its start, which no phase models, so it is held as a rule. The
+configuration. SPEC-TELEMETRY-010 and SPEC-TELEMETRY-017 are about a container after its start, which no phase models, so they are held as
+rules. The
 [phase boundary](../system/start.md#settings-each-stage-requires-and-uses) checks that contribution with every other one.
 
 | ID                 | Claim                                                                                                                                                                                                                             | Shape       | Serves                  | Held by                                                                                                                 |
@@ -90,6 +91,7 @@ configuration. SPEC-TELEMETRY-010 is about a container after its start, which no
 | SPEC-TELEMETRY-014 | With telemetry off, neither the collector endpoint nor the collector headers ever makes system configuration invalid                                                                                                              | Computation | PREETS-OPS-010          | [telemetry.md](telemetry.md)                                                                                            |
 | SPEC-TELEMETRY-015 | Collector headers that are set but are not a list of name and value pairs are never valid                                                                                                                                         | Computation | PREETS-OPS-010          | [telemetry.md](telemetry.md)                                                                                            |
 | SPEC-TELEMETRY-016 | Collector headers that are set but hold no pair, or hold a pair with an empty name, are never valid                                                                                                                               | Computation | design, visible         | [telemetry.md](telemetry.md)                                                                                            |
+| SPEC-TELEMETRY-017 | The loss of its collector never makes a running container stop, or answer a request differently                                                                                                                                   | Computation | PREETS-OPS-015 AC1, AC2 | [telemetry.md](telemetry.md#telemetry-that-is-not-delivered)                                                            |
 
 ### Logging claims
 

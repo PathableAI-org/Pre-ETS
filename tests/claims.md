@@ -39,6 +39,7 @@ change that builds the code removes it. A row gives the claim ID, the part that 
 | SPEC-TELEMETRY-014 | The application's own start      | The application starting through the startup pipeline, which only tests run               |
 | SPEC-TELEMETRY-015 | The application's own start      | The application starting through the startup pipeline, which only tests run               |
 | SPEC-TELEMETRY-016 | The application's own start      | The application starting through the startup pipeline, which only tests run               |
+| SPEC-TELEMETRY-017 | all                              | A running container that serves requests while its collector is lost                      |
 | SPEC-SYS-003       | all                              | Tests that read what the server and the browser export and write                          |
 | SPEC-SYS-004       | all                              | Tests that observe what a container sends to each kind of service                         |
 | SPEC-SYS-005       | all                              | Tests that observe what a container sends to an address a service gave it                 |
