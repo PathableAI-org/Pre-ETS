@@ -36,6 +36,7 @@ above the floor. An R3 line names the irreversible change. -->
 
 Risk: floors R? B? D?, required: <reviewers>
 Specialists: <each profile `builders` and `reviewers` entry that applied, the path or `when` reason it matched, and who built the part; or none applied>
+Test gate: <entries that applied>; <n> gate rounds; <each time it ran again after it was clear, and why>, or did not run: <reason>
 Checks: final `pnpm check:task` pass green on <short SHA>
 Procedure: <verifier, UX reviewer or checker> <result>, or none
 Reviews: <reviewers run>; <n> rounds

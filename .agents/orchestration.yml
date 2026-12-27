@@ -120,9 +120,22 @@ reviewers:
       - "tests/claims.md"
       - "fixtures/**"
     when: The task adds or changes a type or a stored constraint that cites a spec claim.
+    extra-fields: [earlier-tests]
   - agent: pathable-engineering:comment-reviewer
     kind: static
     paths: ["**/*.ts", "**/*.tsx"]
+
+# Reviews of the tests before the code that makes them pass. The shared skill's
+# test-gate.md says how the gate runs. Both entries have the same `when` and no
+# `paths`, so a task whose tests protect no spec claim has no gate. Both agents
+# are also under `reviewers`, because the gate replaces no later review.
+test-gate:
+  - agent: formal-specs:test-reviewer
+    when: The task adds or changes a test, a type or a stored constraint that protects a spec claim or is meant to.
+    extra-fields: [cheats]
+  - agent: formal-specs:claim-breaker
+    when: The task adds or changes a test, a type or a stored constraint that protects a spec claim or is meant to.
+    extra-fields: [earlier-tests]
 
 brief-extras: [app]
 request-extras:

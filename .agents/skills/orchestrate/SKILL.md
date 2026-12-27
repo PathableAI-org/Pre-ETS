@@ -104,7 +104,8 @@ it under:
 - A check that still fails after the implementer worked on it at the ceiling of
   [the ladder](models-and-effort.md#the-ladder) and you took it back (`ladder`). Send your check report and what you tried.
 - A subagent that failed or hit a usage limit twice running, or replied twice running without its `core:` line, or a
-  `builders` or `reviewers` entry that is malformed or names an agent or skill this session does not have (`subagent`).
+  `builders`, `reviewers` or `test-gate` entry that is malformed or names an agent or skill this session does not have
+  (`subagent`).
 - A problem in an accepted requirement or operations expectation (`requirement-problem`): its text can be read in ways
   that give different outcomes, or it contradicts itself or another. Follow the shared skill's `requirement-problem.md`:
   tell the person at once, stop the work that depends on it, finish only what is already under way, and start nothing
@@ -112,6 +113,8 @@ it under:
   discovery instead.
 - A problem in a spec claim (`claim-problem`), such as one that can be tested in different ways, as the shared skill's
   `review.md` Claim problems section says. Only the work that depends on the claim waits.
+- A blocking finding still open at the end of the [test gate](#round)'s round three (`test-gate`), counted and put to
+  the person as the shared skill's `test-gate.md` Clear section says. Gate rounds count apart from review rounds.
 - Any other question a formal-specs reviewer marks `for the person` (`profile`), as [Round](#round) step 3 says.
 - A forbidden-data finding (`profile`).
 
@@ -186,6 +189,8 @@ moves it on its own.
    `--head` at the branch's head, instead.
 6. Check and match the profile's `builders` entries, and any `reviewers` entry with `paths` or `when`, and assign the
    parts, as the shared skill's `specialists.md` says. Tell the person which entries apply.
+7. Check and match the profile's `test-gate` entries, as the At Start section of the shared skill's `test-gate.md` says,
+   and tell the person whether the gate runs.
 
 ## Round
 
@@ -194,6 +199,10 @@ moves it on its own.
      part's builder in turn when a `builders` entry names an agent, as the shared skill's `specialists.md` says. When the
      last one replies, run the [check step](build.md#check-step) yourself. Name each check pass in the round summary, and the
      tokens each reviewer, verifier or checker completion in the round reported, in one short clause.
+   - **Test gate.** When a `test-gate` entry applies, build the tests first, uncommitted and before any check step, and
+     start the code only once the gate is clear, as the shared skill's `test-gate.md` says. Its After
+     the gate section says which later changes go through the gate again. The gate's briefs and requests are in
+     [build.md](build.md#implementer-brief) and [review.md](review.md#test-gate-requests).
    - If anything fails, see [When a check fails](check-fails.md).
    - Read and own the diff. Commit locally only when your check report shows every check passed, apart from checks
      carried forward from the last full pass as [Full pass and fix round](build.md#full-pass-and-fix-round) allows,

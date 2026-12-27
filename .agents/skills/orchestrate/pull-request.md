@@ -57,6 +57,7 @@ Every pull request body has an **Evidence** section in this fixed format, so the
 
 Risk: floors R2 B3 D1, required: code, scope, security, architecture, verifier
 Specialists: `requirements-bdd-author` skill entry (path `tests/bdd/requirements/session.feature`), built by the implementer
+Test gate: did not run: no test protects a spec claim
 Checks: final `pnpm check:task` pass green on <short SHA>
 Procedure: <verifier, UX reviewer or checker> <result>, or none
 Reviews: code, scope, security, architecture, verifier; 2 rounds
@@ -113,6 +114,8 @@ Decided without asking:
   `pnpm classify` JSON, collapsed.
 - `Specialists:` names each profile `builders` and `reviewers` entry that applied, with the path or the `when` reason it
   matched and who built the part, or `none applied`.
+- `Test gate:` names the entries that applied, the number of gate rounds, and each time the gate ran again after it was
+  clear and why, or says `did not run:` and the reason. Its findings are rows of the table.
 - The next lines give the final check pass, who ran the procedure and its result or `none`, and the
   reviewers run with the round count.
 - `Plan approval:` is the shared skill's line; the section The Plan approval line in its `plan-approval.md` gives its

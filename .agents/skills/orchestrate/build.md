@@ -37,6 +37,8 @@ task: <bounded behavior to implement>
 files: <files to change or add>
 constraints: <owning docs, public contracts and explicit exclusions>
 skills: <the skills of every profile `builders` entry that applies to the work in this brief; or none>
+durable tests: <each test the task commits, with the ID of the spec claim it protects, if any; or none>
+protected: <the spec claims the task cites, and the existing tests, fixtures and scenarios it must keep; or none>
 build: <build command to run before replying, or none>
 context: <path to the digest for this task>
 quick checks: <fast, targeted commands the implementer may run before replying, or none>
@@ -53,6 +55,10 @@ leave it in place and say under `earlier work` what to do with each file. Code y
 committed after its own check pass or left uncommitted and listed under `earlier work`. Under `report`, pass only the
 failures that still apply: all of them on a step-up or after about three resumes, none that a rewritten design makes
 moot. A fresh implementer on a committed tree gets `earlier work: none`.
+
+Without a test in `durable tests`, the implementer keeps it out of the tree. When the [test gate](SKILL.md#round) runs,
+the shared skill's `test-gate.md` says what each part's brief adds: The tests part for the first, After the gate for the
+second.
 
 ## Resume or start fresh
 

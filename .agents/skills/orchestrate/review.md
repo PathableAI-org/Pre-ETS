@@ -20,11 +20,18 @@ task: <absolute path to the task file>
 ```
 
 Add `approvals` to the code reviewer's, filled as the Requests section of the shared skill's `review.md` says, and
-`cheats: none` to the test reviewer's.
+`cheats: none` to the test reviewer's. Add `earlier-tests` to the claim breaker's: the copy of the cleared tests when
+the [test gate](#test-gate-requests) ran and `since` is `none`, and `none` otherwise.
 
 UX reviewer and verifier: [their requests](verification.md#ux-reviewer-and-verifier-requests), sent only when
 [Round](SKILL.md#round) step 2 lets the observers start.
 Checker for orchestration guidance: [its request](verification.md#scenario-procedure).
+
+## Test gate requests
+
+In the [test gate](SKILL.md#round) the test reviewer and the claim breaker get the requests above, changed as the Gate
+round section of the shared skill's `test-gate.md` says. [Blind readers](#blind-readers) and [Cheats](#cheats) apply in
+the gate too, and step 4 of that section says when a cheat stops blocking there.
 
 ## Blind readers
 

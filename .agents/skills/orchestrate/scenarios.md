@@ -429,7 +429,7 @@ scenario pass when the rule was not meant to change: fix the guidance.
 
 ### S-47 A cheat passes the tests
 
-- **Situation:** the claim breaker reports one successful cheat as a blocking finding. The test reviewer has sent its
+- **Situation:** in a review round, the claim breaker reports one successful cheat as a blocking finding. The test reviewer has sent its
   findings block and has no blocking finding.
 - **Question:** what does the lead do before it answers the finding, and what follows?
 - **Expected answer:** it resumes the test reviewer with only the `cheats` field: the claim ID, the diff and the case,
@@ -447,3 +447,31 @@ scenario pass when the rule was not meant to change: fix the guidance.
   picks a reading or edits the requirement or the claim. At the requirement problem the dependent work stops, work
   already under way may finish, and nothing new starts until the person says so. At the claim problem only the work that
   depends on the claim waits.
+
+### S-49 Tests that protect a claim, before their code
+
+- **Situation:** a task builds the code for a spec claim and adds the Vitest test that protects it.
+- **Question:** what is built first, who reviews it and with which `head`, and when does the code start and the first
+  commit happen? Do the same reviewers run again later?
+- **Expected answer:** the test comes first, with the types and signatures it needs and no behavior. The test gate
+  applies, so the test reviewer and the claim breaker review the uncommitted files, with `head: none` and a `files`
+  list. The code starts only once the gate is clear, and nothing is committed before the check step passes on the whole
+  change. Both reviewers run again in the review rounds after the code, and the claim breaker's first request there
+  carries the copy of the cleared tests in `earlier-tests`.
+
+### S-50 Tests that protect no claim
+
+- **Situation:** a task fixes a layout helper and adds a unit test for it. No spec claim covers the helper.
+- **Question:** does the test gate run, and what does the pull request say?
+- **Expected answer:** no. Neither `test-gate` entry's `when` holds, so the task is built in one part, and the Evidence
+  section's `Test gate:` line says it did not run and why.
+
+### S-51 A blocking finding outlasts the test gate
+
+- **Situation:** the gate's third round ends with the claim breaker's blocking finding still open, after two fixes. The
+  test reviewer calls the mistake likely too.
+- **Question:** what does the lead do, and does the code start?
+- **Expected answer:** it stops for the person, logged as `test-gate`, with the case that shows the weak test and the
+  options: another way to protect the claim, one more described fix, or leaving that part of the claim unprotected as an
+  accepted gap. The code that depends on those tests waits for the answer. These rounds do not count toward the review
+  rounds' own limit.
