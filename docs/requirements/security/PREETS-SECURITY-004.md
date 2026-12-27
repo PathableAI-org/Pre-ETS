@@ -74,7 +74,7 @@ about where its services run, so it cannot stand in for that fact. A fallback to
 the credential away exactly when someone is interfering with the protected one.
 
 One outcome of a violation cannot fit every service. Tenant files name the identity providers, and
-[PREETS-OPS-006](../../operations/deployment/PREETS-OPS-006.md) has tenant files never prevent a start.
+[PREETS-OPS-006](../../operations/deployment/PREETS-OPS-006.md) has a start check only that those files parse, never the providers they name.
 
 This is a product decision, not a direct regulatory duty. HIPAA's transmission security standard, which is about ePHI,
 informs it. [PREETS-INFRA-003](../infrastructure/PREETS-INFRA-003.md) protects network hops that contain ePHI, whether

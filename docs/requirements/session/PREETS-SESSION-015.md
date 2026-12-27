@@ -31,7 +31,7 @@ reason, such as an identity provider that does not answer or a denied callback.
 ## Rationale
 
 PREETS-SECURITY-004 stops the credential from being sent but does not say what the person then gets. Tenant files name
-the identity providers and never prevent a start, so a refused connection first shows itself to a person trying to sign
+the identity providers, and a start checks only that those files parse, never the providers they name, so a refused connection first shows itself to a person trying to sign
 in. Without this contract, that person could be left at an error with no way on, or be told that their own
 authentication failed.
 

@@ -10,7 +10,7 @@ area: Diagnosis
 An operator can tell from the process's own output, which works before telemetry has started and without it, which of
 three things happened: telemetry failed to start, the application failed to start for another reason, or telemetry
 started but cannot deliver to its collector while the application keeps serving. For either failed start, the output
-names at least one setting, service or other part that failed. When a failure of telemetry and another cause both made
+names at least one setting, service, tenant file or other part that failed. When a failure of telemetry and another cause both made
 one start fail, telling one of the two is enough.
 
 A deployment runs with telemetry on unless it is turned off, and an operator can tell from the process's own output
@@ -24,7 +24,7 @@ start. A service that the start checks answers only when it accepts the harmless
 process starts fails the start, and counts as a service that failed. Telemetry that started but cannot deliver is
 therefore only a collector lost after the start. When the output names a service as what made the start fail, it says
 that the startup health check of that service failed. An operator is not promised why the check failed. The output that
-tells these outcomes apart, names what failed or gives any detail of the failure never carries a credential.
+tells these outcomes apart, names what failed or gives any detail of the failure never carries a credential, and never the contents of a tenant file.
 
 ## Rationale
 
@@ -94,10 +94,10 @@ application from starting.
 2. When the process's own output tells that telemetry failed to start, an operator can tell from it at least one part
    of telemetry that failed to start.
 3. When the process's own output tells that the application failed to start for any other cause, an operator can tell
-   from it at least one setting or service that failed, the collector included, or, when neither is at fault, which
+   from it at least one setting, service or tenant file that failed, the collector included, or, when none is at fault, which
    part of the start failed.
 4. No output that tells these outcomes apart, names what failed or gives any detail of the failure carries a credential,
-   such as a telemetry header value or a session store password.
+   such as a telemetry header value or a session store password. The output never carries the contents of a tenant file.
 5. When the process's own output names a service as what made the start fail, an operator can tell from it that the
    startup health check of that service failed.
 6. An operator can tell from the process's own output when a deployment runs with telemetry off. A deployment whose
