@@ -242,8 +242,8 @@ SPEC-TELEMETRY-010 follows from the first property, and SPEC-TELEMETRY-017 from 
   collector that cannot be reached, one that refuses the headers and one that replies in any other way look the same to an
   operator who finds nothing in telemetry (PREETS-OPS-010 AC3). It says so only then, so an operator who reads
   it knows that telemetry is lost.
-- The container goes on serving for as long as the collector is lost. No request waits for telemetry to be delivered, and
-  none is refused or answered differently because it was not.
+- The container goes on serving for as long as the collector is lost. No request is refused or
+  answered differently because telemetry was not delivered, though an answer may take longer.
 - The container holds a limited amount of telemetry that waits to be delivered and drops what does not fit, so a long loss
   never uses up its memory. How much it holds is not set here.
 - Any detail it gives is held to SPEC-SYS-003, as all process output is.
@@ -252,7 +252,7 @@ SPEC-TELEMETRY-010 follows from the first property, and SPEC-TELEMETRY-017 from 
 | --------------------------------------------------- | --------------------------------------- | ---------------------------------------- |
 | The collector's machine is shut down                | Says that telemetry cannot be delivered | Answered as before                       |
 | The collector refuses the headers it accepted       | Says that telemetry cannot be delivered | Answered as before                       |
-| The collector accepts connections and never replies | Says that telemetry cannot be delivered | Answered as before, with no wait for it  |
+| The collector accepts connections and never replies | Says that telemetry cannot be delivered | Answered as before, perhaps later        |
 | The collector stays lost for days                   | Says that telemetry cannot be delivered | Answered as before; telemetry is dropped |
 | The collector accepts everything                    | Says nothing of it                      | Answered                                 |
 

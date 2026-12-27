@@ -8,8 +8,8 @@ area: Health
 ## Description
 
 An operator relies on a lost collector never becoming an outage of the application. When a running container can no longer
-deliver telemetry to its collector, for any reason and for however long, the container keeps running and keeps answering
-requests as it would with the collector available. Telemetry that cannot be delivered may be lost.
+deliver telemetry to its collector, for any reason and for however long, the container keeps running and gives each request
+the same answer as it would with the collector available, though the answer may take longer. Telemetry that cannot be delivered may be lost.
 
 ## Rationale
 
@@ -24,15 +24,15 @@ process still holds.
 
 ## Sources
 
-- Decision: Maintainer decision on 2026-12-27, made while reviewing the startup specs. A running container that loses its
-  collector keeps serving, for any cause and however long the loss lasts, and telemetry that cannot be delivered may be
-  lost.
+- Decision: Maintainer decision on 2026-12-27. A running container that loses its
+  collector keeps serving, for any cause and however long the loss lasts, and telemetry that cannot be delivered may be lost. Answers may take longer meanwhile.
 
 ## Acceptance criteria
 
 1. A running container that can no longer deliver telemetry to its collector does not stop because of it, whatever the
    cause and however long it lasts.
-2. While it cannot deliver telemetry, the container answers each request as it would with the collector available.
+2. While it cannot deliver telemetry, the container gives each request the same answer as it would with the collector
+   available, though the answer may take longer.
 
 ## Verification Plan
 
