@@ -20,8 +20,9 @@ request for any other cause has not answered.
 
 Starting never checks tenant files, so a missing or broken tenant file never prevents a container from starting. A
 container whose start fails, whatever the cause, takes no traffic from that start and does not stop the deployment's
-other containers from starting or serving. A deployment starts when at least one of its containers does. A deployment that does not start never takes traffic, and the deployment it would replace keeps serving. Two deployments
-running side by side never share cached tenant configuration.
+other containers from starting or serving. A deployment starts when at least one of its containers does. A deployment
+that does not start never takes traffic, and the deployment it would replace keeps serving. Two deployments running side
+by side never share cached tenant configuration.
 
 ## Rationale
 

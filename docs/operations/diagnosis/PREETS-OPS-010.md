@@ -42,8 +42,9 @@ is silent too, so an operator who cannot tell that it is off takes it for one wh
 failed must not expose the secrets used to reach it.
 
 [PREETS-OPS-006](../deployment/PREETS-OPS-006.md) keeps a container whose start fails from taking traffic; this
-expectation adds that the operator can tell which cause it was. [PREETS-OPS-008](PREETS-OPS-008.md) tells a session store outage apart for each request a running process
-serves; this expectation covers a session store that stops the application from starting.
+expectation adds that the operator can tell which cause it was. [PREETS-OPS-008](PREETS-OPS-008.md) tells a session
+store outage apart for each request a running process serves; this expectation covers a session store that stops the
+application from starting.
 
 ## Sources
 
