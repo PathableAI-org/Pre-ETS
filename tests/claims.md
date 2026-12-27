@@ -34,6 +34,8 @@ change that builds the code removes it. A row gives the claim ID, the part that 
 | SPEC-TELEMETRY-012 | The application's own start      | The application starting through the startup pipeline, which only tests run                     |
 | SPEC-TELEMETRY-013 | The application's own start      | The application starting through the startup pipeline, which only tests run                     |
 | SPEC-TELEMETRY-014 | The application's own start      | The application starting through the startup pipeline, which only tests run                     |
+| SPEC-TELEMETRY-015 | The application's own start      | The application starting through the startup pipeline, which only tests run                     |
+| SPEC-TELEMETRY-016 | The application's own start      | The application starting through the startup pipeline, which only tests run                     |
 | SPEC-PIPE-005      | The application's own start      | The application starting through the startup pipeline, which only tests run                     |
 | SPEC-LOGGING-006   | all                              | A Start logging stage and log export                                                            |
 

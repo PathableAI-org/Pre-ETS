@@ -20,9 +20,10 @@ request for any other cause has not answered.
 
 Starting never checks tenant files, so a missing or broken tenant file never prevents a container from starting. A
 container whose system configuration fails to parse, or that fails a startup health check, takes no traffic from that
-start and does not stop the deployment's other containers from starting or serving. A deployment starts when at least
-one of its containers does. A deployment that does not start never takes traffic, and the deployment it would replace
-keeps serving. Two deployments running side by side never share cached tenant configuration.
+start and does not stop the deployment's other containers from starting or serving. A container whose start fails for
+any other cause takes no traffic from that start either. A deployment starts when at least one of its containers does. A
+deployment that does not start never takes traffic, and the deployment it would replace keeps serving. Two deployments
+running side by side never share cached tenant configuration.
 
 ## Rationale
 
@@ -57,6 +58,8 @@ expectation adds that a deployment none of whose containers starts leaves the ea
   new deployment's containers starts, and left a deployment that starts only some of its containers as an open
   question. This replaces the 2026-12-07 decision that startup validates system configuration only; what that decision
   says of tenant files stands.
+- Decision: Maintainer decision on 2026-12-27. A container whose start fails for a cause other than its system
+  configuration or a startup health check takes no traffic from that start either.
 
 ## Acceptance criteria
 
@@ -67,7 +70,7 @@ expectation adds that a deployment none of whose containers starts leaves the ea
 3. Two deployments running side by side, such as an earlier and a later one, never use configuration the other cached.
 4. A container whose system configuration fails to parse, or that fails a startup health check, at its first start or a
    later one, takes no traffic from that start and does not stop the deployment's other containers from starting or
-   serving.
+   serving. A container whose start fails for any other cause takes no traffic from that start either.
 
 ## Verification Plan
 

@@ -526,6 +526,8 @@ run everyHandlerReachableThroughReceiveRequest { all h: Handler | h.accepts in s
   stage takes it as given, and when it is used, set and valid the mechanism gives it; telemetry's own file checks the
   headers half of SPEC-TELEMETRY-006.
 - **Not covered:** which settings each handler reads.
+- **One started deployment.** The model has no container, so the checks of SPEC-PIPE-005 take the started deployment
+  behind a request to be that of the container that receives it.
 - **The logging settings need no bridge.** No request claim reads them, and that Start logging is the stage they reach
   is this file's stage table, reviewed against logging's, as for Start telemetry below.
 - **SPEC-CONFIG-001 and Start logging.** `unusedSettingIsNeverGiven` holds that system configuration gives no

@@ -276,7 +276,7 @@ SPEC-TELEMETRY-010 follows from these properties:
 ### Properties
 
 SPEC-TELEMETRY-005 and SPEC-TELEMETRY-008 follow from the first two properties, SPEC-TELEMETRY-011 from the third,
-SPEC-TELEMETRY-012 from the fourth, SPEC-TELEMETRY-013 from the fourth and sixth, SPEC-TELEMETRY-003 from the seventh, and SPEC-CONFIG-018 from the
+SPEC-TELEMETRY-012 from the fourth, SPEC-TELEMETRY-013 from the fourth and sixth, SPEC-TELEMETRY-015 and SPEC-TELEMETRY-016 from the seventh, and SPEC-CONFIG-018 from the
 fifth. SPEC-CONFIG-004 applies them:
 
 - The telemetry switch holds one of two values, on and off, and is on unless it is set to off. It is written `true` to
@@ -308,9 +308,9 @@ fifth. SPEC-CONFIG-004 applies them:
 - The collector headers are optional, so a collector that asks for no headers needs none. Set collector headers are a
   list of one or more pairs, each a name and a value, written `name=value,name=value` with values percent-encoded, and each
   pair's name is not empty. Any other set value is
-  invalid, an empty one included, as every set setting that is empty is. Operators would notice which values are
-  refused, since they write the headers. It is kept free to change, not promised, because how a collector wants its
-  headers sent may change.
+  invalid, an empty one included, as every set setting that is empty is. Operators would notice that
+  a list with no pair, or a pair with an empty name, is refused, and how the pairs are written, since they write the
+  headers. Both are kept free to change, not promised, because how a collector wants its headers sent may change.
 - The collector headers are a credential setting, so what a start names for invalid system configuration never carries
   their value (SPEC-CONFIG-016). None of telemetry's settings is judged by whether the collector answers or accepts it
   (SPEC-CONFIG-008).
@@ -339,7 +339,7 @@ configuration that is otherwise valid, with the telemetry switch and the collect
 | ` https://collector.example.test`            | Yes    | A URL parser drops surrounding spaces             |
 | `not a url`                                  | No     | Not a URL                                         |
 
-SPEC-TELEMETRY-003: each example takes a configuration that is otherwise valid, with telemetry on and a valid collector
+SPEC-TELEMETRY-015 and SPEC-TELEMETRY-016: each example takes a configuration that is otherwise valid, with telemetry on and a valid collector
 endpoint.
 
 | Collector endpoint | Collector headers                     | Valid? | Why                                                 |
@@ -397,7 +397,7 @@ SPEC-TELEMETRY-006 follows from these properties, checked [above](#the-settings-
 
 ## Limits
 
-- **Rules, not models.** The value rules and named examples here, SPEC-TELEMETRY-003, SPEC-TELEMETRY-012, SPEC-TELEMETRY-013,
+- **Rules, not models.** The value rules and named examples here, SPEC-TELEMETRY-012, SPEC-TELEMETRY-013, SPEC-TELEMETRY-015, SPEC-TELEMETRY-016,
   SPEC-TELEMETRY-010, SPEC-TELEMETRY-011, SPEC-START-010, SPEC-START-012 and SPEC-START-017, and the rules for the
   collector's health check are reviewed and not tool-checked, for tests of the code to derive from. The model tells no two endpoints or headers
   apart, so SPEC-TELEMETRY-006 is checked for whether a value is given, not for which one.
