@@ -394,6 +394,9 @@ SPEC-TELEMETRY-006 follows from these properties, checked [above](#the-settings-
   have no default, so an unset endpoint is never given, and unset headers are given as absent.
 - With telemetry off, neither of the collector's settings is given, whatever was set (SPEC-CONFIG-020).
 - Telemetry never makes up headers, so a collector that asks for none is never sent any.
+- Operators would notice if telemetry went to another address or without its headers, since they set both. It is kept free
+  to change, not promised, because PREETS-OPS-010 already promises what operators rely on, being told when telemetry fails
+  to start or cannot be delivered.
 
 ## Limits
 
