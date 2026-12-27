@@ -100,13 +100,12 @@ rules. The
 Claims about logging's settings and the process output, held by logging's contribution to the system configuration. The
 [phase boundary](../system/start.md#settings-each-stage-requires-and-uses) checks that contribution with every other one.
 
-| ID               | Claim                                                                                                                                | Shape         | Serves                                 | Held by                  |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------- | -------------------------------------- | ------------------------ |
-| SPEC-LOGGING-001 | Start logging never fails, whatever the logging settings hold                                                                        | Computation   | design, visible                        | [logging.md](logging.md) |
-| SPEC-LOGGING-002 | A deployment that leaves the log level unset always has its process output written at Info and above                                 | Computation   | design, visible                        | [logging.md](logging.md) |
-| SPEC-LOGGING-003 | The process output is never written in the pretty format unless the runtime mode is set to development                               | Computation   | design, visible                        | [logging.md](logging.md) |
-| SPEC-LOGGING-004 | No line PREETS-OPS-010 asks the process output for is ever left out of it because of the log level                                   | Computation   | PREETS-OPS-010 AC1, AC2, AC3, AC5, AC6 | [logging.md](logging.md) |
-| SPEC-LOGGING-006 | Every log record the process output gets, from when log export has started until the container stops, is also sent through telemetry | Run over time | design, visible                        | [logging.md](logging.md) |
+| ID               | Claim                                                                                                                                | Shape         | Serves          | Held by                  |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------- | --------------- | ------------------------ |
+| SPEC-LOGGING-001 | Start logging never fails, whatever the logging settings hold                                                                        | Computation   | design, visible | [logging.md](logging.md) |
+| SPEC-LOGGING-002 | A deployment that leaves the log level unset always has its process output written at Info and above                                 | Computation   | design, visible | [logging.md](logging.md) |
+| SPEC-LOGGING-003 | The process output is never written in the pretty format unless the runtime mode is set to development                               | Computation   | design, visible | [logging.md](logging.md) |
+| SPEC-LOGGING-006 | Every log record the process output gets, from when log export has started until the container stops, is also sent through telemetry | Run over time | design, visible | [logging.md](logging.md) |
 
 ## Visible outcomes
 

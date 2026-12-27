@@ -134,7 +134,8 @@ owner's, so these examples take system configuration that is otherwise valid.
 
 ### Properties
 
-SPEC-LOGGING-004 follows from the first property, and SPEC-LOGGING-006 from the second:
+SPEC-LOGGING-006 follows from the second property. The first says what the claims on the process output mean for the log
+level:
 
 - What PREETS-OPS-010 asks the process output for is never left out of it because of the log level, whatever level it
   is, `None` included, in a failed start, a completed one or a running process: each setting that makes system
@@ -142,7 +143,8 @@ SPEC-LOGGING-004 follows from the first property, and SPEC-LOGGING-006 from the 
   failed its check, another part of the start that failed,
   that telemetry is off (SPEC-TELEMETRY-011), and that telemetry cannot deliver to its collector. The log level decides what else is
   written. An operator who turned the level down still needs to know what made a start fail and whether
-  telemetry runs.
+  telemetry runs. No claim of its own says so, because SPEC-CONFIG-019, SPEC-START-027, SPEC-START-030, SPEC-START-032, SPEC-START-035, SPEC-TELEMETRY-010 and SPEC-TELEMETRY-011 say what the output always
+  holds, at any log level.
 - From when log export, the [part of telemetry](telemetry.md#parts-of-telemetry) that sends log records, has started until
   the container stops, every
   log record the process output gets is also sent through telemetry, the lines the first property keeps included.
@@ -153,7 +155,7 @@ SPEC-LOGGING-004 follows from the first property, and SPEC-LOGGING-006 from the 
 
 ### Named examples
 
-SPEC-LOGGING-004 and SPEC-LOGGING-006: each example has valid telemetry settings with telemetry on, unless its row says
+SPEC-LOGGING-006, and SPEC-CONFIG-019, SPEC-START-027, SPEC-START-032, SPEC-START-035 and SPEC-TELEMETRY-011 at each log level: each example has valid telemetry settings with telemetry on, unless its row says
 otherwise.
 
 | Log level | What happens                                    | Process output                                   | Through telemetry                  |
@@ -167,7 +169,7 @@ otherwise.
 
 ## Limits
 
-- **Rules, not models.** The value rules and named examples here and SPEC-LOGGING-001 to SPEC-LOGGING-004 are reviewed
+- **Rules, not models.** The value rules and named examples here and SPEC-LOGGING-001 to SPEC-LOGGING-003 are reviewed
   and not tool-checked, for tests of the code to derive from. The model tells no two values of a logging setting apart
   beyond Info. That a logging setting is never missing and is named when invalid is checked in the composition file.
 - **Not modeled: one run over time.** SPEC-LOGGING-006 is about the records of one run before and after log export
