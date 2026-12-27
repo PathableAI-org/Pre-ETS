@@ -101,6 +101,9 @@ format, and SPEC-LOGGING-001 from their fallbacks together. SPEC-CONFIG-004 appl
 - The process output's minimum level is the log level when it is valid, and Info when it is unset. While a start
   whose log level is invalid runs on to the validation stage that stops it, the records it writes on the way are written
   at Info. That stage names the log level and stops the start, so a mistyped level is never quietly read as Info.
+- Info is the default because it shows what a container did without the detail meant for finding a fault, which would bury
+  it and cost more to keep. Operators would notice the default. It is not promised, because the lines operators rely on
+  are written at any log level.
 - The runtime mode is one of `development`, `production` and `test`, lower case only. Any other set value is invalid.
 - The process output is written in the pretty format when the runtime mode is `development`, and in the JSON format,
   one record a line, when it is `production` or `test`, unset or invalid. An invalid runtime mode is still named and
@@ -108,7 +111,8 @@ format, and SPEC-LOGGING-001 from their fallbacks together. SPEC-CONFIG-004 appl
   machine reads, so the format a log pipeline expects is the one it gets unless an operator chose otherwise.
 - Operators would notice the format and the fallbacks, since a log pipeline reads the process output. They are kept free
   to change, not promised, because no operations expectation says what format the process output has.
-- Start logging never fails, because a start whose logging failed would have nowhere to report why. Operators would
+- A start whose logging failed would have nowhere to report why, so Start logging has a fallback for every value
+  (SPEC-LOGGING-001). Operators would
   notice a start stopped by its logging. It is kept free to change, not promised, because PREETS-OPS-010 promises what a
   failed start tells an operator, not that this stage cannot fail.
 - Neither setting is a credential setting, and what a start names for invalid system configuration never carries their
@@ -148,7 +152,9 @@ level:
 - From when log export, the [part of telemetry](telemetry.md#parts-of-telemetry) that sends log records, has started until
   the container stops, every
   log record the process output gets is also sent through telemetry, the lines the first property keeps included.
-  Neither replaces the other. A record written before then is in the process output only, and is never sent through
+  Neither replaces the other: the process output works when telemetry
+  does not, and telemetry shows a record beside the trace it belongs to. Sending the same records to both means neither has
+  to be checked for what the other lacks. A record written before then is in the process output only, and is never sent through
   telemetry later, so nothing is held back waiting for telemetry to start.
 - Operators would notice that log records reach the collector as well as the process output. It is kept free to
   change, not promised, because operators rely on the process output, which works without telemetry (PREETS-OPS-010).
@@ -158,14 +164,14 @@ level:
 SPEC-LOGGING-006, and SPEC-CONFIG-019, SPEC-START-027, SPEC-START-032, SPEC-START-035 and SPEC-TELEMETRY-011 at each log level: each example has valid telemetry settings with telemetry on, unless its row says
 otherwise.
 
-| Log level | What happens                                    | Process output                                   | Through telemetry                  |
-| --------- | ----------------------------------------------- | ------------------------------------------------ | ---------------------------------- |
-| `None`    | Session store address unset                     | Names the session store address as missing       | Names it too, as the line is kept  |
-| `None`    | Telemetry off, otherwise valid                  | Says that telemetry is off                       | Nothing, as telemetry is off       |
-| `None`    | One tenant file is malformed                    | Names the tenant file                            | Names it too, as the line is kept  |
-| `Error`   | The session store does not answer               | Names the session store                          | Names it too                       |
-| `Info`    | Telemetry switch `maybe`, base hostname invalid | Names the telemetry switch and the base hostname | Nothing, as telemetry cannot start |
-| `Info`    | Log export fails to start                       | Names log export                                 | Through tracing, not log export    |
+| Log level | What happens                                    | Process output                | Through telemetry                  |
+| --------- | ----------------------------------------------- | ----------------------------- | ---------------------------------- |
+| `None`    | A required setting unset                        | Names that setting as missing | Names it too, as the line is kept  |
+| `None`    | Telemetry off, otherwise valid                  | Says that telemetry is off    | Nothing, as telemetry is off       |
+| `None`    | One tenant file is malformed                    | Names the tenant file         | Names it too, as the line is kept  |
+| `Error`   | A service does not answer                       | Names that service            | Names it too                       |
+| `Info`    | A telemetry setting and another setting invalid | Names both settings           | Nothing, as telemetry cannot start |
+| `Info`    | Log export fails to start                       | Names log export              | Through tracing, not log export    |
 
 ## Limits
 

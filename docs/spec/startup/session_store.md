@@ -208,6 +208,9 @@ otherwise valid.
 
 ## Limits
 
+- **Alloy checks are exhaustive within scope 2:** two system configurations, and two values each of the session store
+  address and password. The check reads one configuration at a time and asks only whether a value is given, so a third of
+  either adds no case.
 - **Rules, not models.** The value rules, the named examples and the rules for the session store's health check here are
   reviewed and not tool-checked, for tests of the code to derive from. The model tells no two addresses or passwords
   apart.

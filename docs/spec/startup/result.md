@@ -53,6 +53,10 @@ sig TelemetryPartFails in Start {}
 -- the starts in which another part fails once every service has accepted, such as the tenant file check running out of
 -- time, or beginning to serve
 sig OtherPartFails in Start {}
+-- a service checked after telemetry beside the session store, which a later setting owner may add. None is contributed
+-- today; it lets a check meet a start on which two services fail
+sig LaterService extends ExternalService {} { address = SessionStoreAddress }
+
 
 pred telemetryStarts[s: Start] {
   telemetrySettingsValid[s.configuration] and telemetryOn[s.configuration] and s not in TelemetryPartFails
@@ -200,7 +204,8 @@ check aStartAServiceMadeFailNamesAService {
 ```
 
 SPEC-START-006: once telemetry is ready, an operator sees every service that failed in one start, not one for each
-failed start. A start that stopped at the first service that failed breaks this rule. The collector, which is checked before telemetry
+failed start. A start that stopped at the first service that failed breaks this rule. The check runs with a third service, so it meets
+a start on which two fail. The collector, which is checked before telemetry
 is ready, is held by the second line of the check of SPEC-START-034. Operators would notice that every
 failure is reported at once. It is kept free to change, not promised, because a later check may only make sense once
 another has passed.
@@ -210,8 +215,11 @@ another has passed.
 check aFailedStartNamesEveryServiceThatFailed {
   all s: Start | telemetryReady[s] implies
     { v: configuredServices[s.configuration] | s.reply[v] != Accepted } in failedChecks[s]
-  
-} for 1 but 5 Setting, 2 Owner
+} for 1 but 5 Setting, 2 Owner, 3 ExternalService
+-- SPEC-START-006
+run aStartFailsOnTwoServices {
+  some s: Start | outcome[s] = ServiceDidNotAnswer and #failedChecks[s] = 2
+} for 1 but 5 Setting, 2 Owner, 3 ExternalService
 ```
 
 SPEC-START-011's outcome half: the [startup pipeline](pipeline.md) holds that telemetry starts only after its settings
@@ -428,6 +436,6 @@ run aStartFailsOnAnotherPart {
   SPEC-START-032, SPEC-START-033) are properties and named examples, reviewed and not tool-checked, for tests of the code
   to derive from. The model holds when each outcome happens and which settings, services and tenant files it names, not where it is
   written or which other part failed.
-- **One service beside the collector.** That every remaining check runs whatever another gives is checked for the
-  services contributed here, and only the session store is checked after telemetry, so no start here fails on two
-  services at once, and the check of SPEC-START-006 never meets a start that names one of two failures.
+- **Two services checked after telemetry at most.** Only the session store is contributed. The check of SPEC-START-006 adds
+  a second one, so it meets starts on which two services fail. That second service is no part of the system today, and no
+  setting owner contributes it.

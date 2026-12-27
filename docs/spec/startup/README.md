@@ -132,3 +132,12 @@ another part of the start failed, SPEC-START-030 says in full.
 
 What telemetry shows of a failed start follows from SPEC-LOGGING-006: the log records that name what failed are sent through it once log
 export has started. When the collector is the service that did not answer, it receives none of them.
+
+## Limits
+
+- **Each file's own limits:** what a file leaves out, and how big its checks were, is in its Limits section, and what the
+  checks of the whole start leave out is in the [composition file](../system/start.md#limits).
+- **Not covered:** how a container behaves after its start, but for what the process output says and that a lost collector
+  never stops it (SPEC-TELEMETRY-010, SPEC-TELEMETRY-017).
+- **Not covered:** whether the earlier deployment keeps serving when a new one does not start (PREETS-OPS-006 AC2),
+  because whatever replaces a deployment keeps that, not a start.

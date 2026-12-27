@@ -218,8 +218,7 @@ telemetry settings give all four what they need, and an invalid telemetry settin
 
 SPEC-START-010 follows from the first property and SPEC-START-032 and SPEC-START-033 from the second:
 
-- Each part starts on its own. A part that fails to start never stops another from starting, so whatever started can
-  still report the failed start. A part that fails to start leaves no part that started without what it needs, because
+- Each part starts on its own, so whatever started can still report the failed start. A part that fails to start leaves no part that started without what it needs, because
   no part needs another to start. Operators would notice what a failed start leaves in telemetry. It is kept free to
   change, not promised, because PREETS-OPS-010 asks only for the process output.
 - A start one of whose parts failed is a failed start whose outcome is telemetry failed to start. It names each part
@@ -232,15 +231,15 @@ SPEC-START-010 follows from the first property and SPEC-START-032 and SPEC-START
 
 ### Named examples
 
-SPEC-START-010: each example has valid telemetry settings with telemetry on, and an invalid session store address.
+SPEC-START-010: each example has valid telemetry settings with telemetry on, and one invalid setting that is not telemetry's.
 
-| Parts that fail to start | Outcome                      | Named                 | Reported through                        | Why                                       |
-| ------------------------ | ---------------------------- | --------------------- | --------------------------------------- | ----------------------------------------- |
-| Tracing                  | Telemetry failed to start    | Tracing               | The process output and log export       | Log export started without tracing        |
-| Log export               | Telemetry failed to start    | Log export            | The process output and tracing          | Tracing started without log export        |
-| Tracing, log export      | Telemetry failed to start    | Tracing, log export   | The process output alone                | Metrics carry no names                    |
-| Metrics                  | Telemetry failed to start    | Metrics               | The process output, tracing, log export | No session store address is judged        |
-| none                     | Invalid system configuration | Session store address | The process output, tracing, log export | The rest is judged once telemetry started |
+| Parts that fail to start | Outcome                      | Named               | Reported through                        | Why                                       |
+| ------------------------ | ---------------------------- | ------------------- | --------------------------------------- | ----------------------------------------- |
+| Tracing                  | Telemetry failed to start    | Tracing             | The process output and log export       | Log export started without tracing        |
+| Log export               | Telemetry failed to start    | Log export          | The process output and tracing          | Tracing started without log export        |
+| Tracing, log export      | Telemetry failed to start    | Tracing, log export | The process output alone                | Metrics carry no names                    |
+| Metrics                  | Telemetry failed to start    | Metrics             | The process output, tracing, log export | The other setting is not judged           |
+| none                     | Invalid system configuration | The other setting   | The process output, tracing, log export | The rest is judged once telemetry started |
 
 ## Telemetry of a failed start
 
@@ -294,7 +293,7 @@ SPEC-TELEMETRY-016 from the seventh, and SPEC-CONFIG-022 from the fifth. SPEC-CO
   that, and a default endpoint would only hide a missing setting.
 - Telemetry off is meant for local development and test environments, which may have no collector. Nothing stops a
   deployment that serves real users from running with it off, so the process output of every start with telemetry off
-  says that it is off, and an operator never takes a silent deployment for one whose telemetry is broken
+  says that it is off, no other start says so, and an operator never takes a silent deployment for one whose telemetry is broken
   (PREETS-OPS-010 AC6).
 - A collector endpoint is an absolute URL that names a host. A value that names no host, such as a path alone, or has a
   scheme other than `http` or `https`, is invalid. The endpoint has no query string or fragment that is not empty. A path
@@ -309,7 +308,9 @@ SPEC-TELEMETRY-016 from the seventh, and SPEC-CONFIG-022 from the fifth. SPEC-CO
   with a user name or password is invalid (SPEC-CONFIG-024). The collector headers are telemetry's credential setting.
 - The collector headers are optional, so a collector that asks for no headers needs none. Set collector headers are a
   list of one or more pairs, each a name and a value, written `name=value,name=value` with values percent-encoded, and each
-  pair's name is not empty. Any other set value is invalid. Operators would notice that
+  pair's name is not empty. Any other set value is invalid. A header cannot be sent without a name, so such a pair is a
+  mistake in the setting. Refusing it at the start names that setting, where ignoring it could leave the collector refusing
+  telemetry for a reason nobody can see. Operators would notice that
   a list with no pair, or a pair with an empty name, is refused, and how the pairs are written, since they write the
   headers. Both are kept free to change, not promised, because how a collector wants its headers sent may change.
 - The collector headers are a credential setting, so what a start names for invalid system configuration never carries
@@ -380,11 +381,11 @@ valid.
 
 SPEC-TELEMETRY-011: each example has otherwise valid system configuration.
 
-| Telemetry switch | How the start ends         | Process output                                              |
-| ---------------- | -------------------------- | ----------------------------------------------------------- |
-| `true`           | Completes                  | Says that telemetry is off                                  |
-| `true`           | Fails on the session store | Says that telemetry is off, and names the session store too |
-| none             | Completes                  | Does not say telemetry is off                               |
+| Telemetry switch | How the start ends | Process output                                        |
+| ---------------- | ------------------ | ----------------------------------------------------- |
+| `true`           | Completes          | Says that telemetry is off                            |
+| `true`           | Fails on a service | Says that telemetry is off, and names the service too |
+| none             | Completes          | Does not say telemetry is off                         |
 
 ## What valid system configuration gives
 
@@ -398,6 +399,16 @@ SPEC-TELEMETRY-006 follows from these properties, checked [above](#the-settings-
 - Operators would notice if telemetry went to another address or without its headers, since they set both. It is kept free
   to change, not promised, because PREETS-OPS-010 already promises what operators rely on, being told when telemetry fails
   to start or cannot be delivered.
+
+### Named examples
+
+SPEC-TELEMETRY-006: each example has an otherwise valid system configuration.
+
+| Telemetry switch | Collector endpoint               | Collector headers | Start telemetry is given                               |
+| ---------------- | -------------------------------- | ----------------- | ------------------------------------------------------ |
+| none             | `https://collector.example.test` | `x-api-key=k`     | On, that endpoint and one header, `x-api-key` with `k` |
+| none             | `https://collector.example.test` | none              | On, that endpoint and no headers                       |
+| `true`           | `https://collector.example.test` | `x-api-key=k`     | Off alone                                              |
 
 ## Limits
 

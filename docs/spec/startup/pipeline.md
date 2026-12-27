@@ -29,7 +29,7 @@ SPEC-START-001, SPEC-START-008, SPEC-START-011, SPEC-START-024 and the order hal
 | Start deployment              | Tenant files checked       | Started deployment         | Another part failed, naming the part of the start that failed                             | Serves only once every check passed                                                                  |
 
 Failure policy: every independent failure. Stages that do not need each other's evidence all run, and every failure is
-reported. Start logging never fails. Each stage from Validate telemetry settings to Check collector is needed by
+reported. Start logging has a fallback for every value (SPEC-LOGGING-001). Each stage from Validate telemetry settings to Check collector is needed by
 everything after it, so a start stops at the first of them that fails. Every other check of an external service needs only
 telemetry ready, so all of them run whatever another gives, and each failure is reported (SPEC-START-006). Check session
 store is the one such check, so the table is a chain. Check tenant files runs once those services have answered.
