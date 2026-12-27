@@ -27,8 +27,13 @@ of it, and its setting owner says which setting gives its address, as the
 
 ## Claim map
 
-This folder holds no claim of its own. SPEC-START-019, in the [startup claim map](../startup/README.md#container-start-claims),
-rests on these files.
+| ID              | Claim                                                                                                   | Shape       | Serves | Held by                    |
+| --------------- | ------------------------------------------------------------------------------------------------------- | ----------- | ------ | -------------------------- |
+| SPEC-HEALTH-001 | Every health check reports one reply for each external service it is given, and never one for any other | Computation | design | [pipeline.md](pipeline.md) |
+| SPEC-HEALTH-002 | What one external service replies never changes what a health check reports of another                  | Computation | design | [pipeline.md](pipeline.md) |
+
+SPEC-START-019 and SPEC-START-038, in the [startup claim map](../startup/README.md#container-start-claims), rest on these
+files too.
 
 ## Limits
 

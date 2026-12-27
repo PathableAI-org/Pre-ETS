@@ -94,6 +94,11 @@ pred nothingEarlierAtFault[s: Start] {
   all v: configuredServices[s.configuration] | s.reply[v] = Accepted
 }
 
+-- the services a failed start may name: the process output names at least one of them
+fun servicesTold[s: Start]: set ExternalService {
+  outcome[s] = ServiceDidNotAnswer => notAccepting[checkedServices[s], s.reply] else none
+}
+
 sig Result { start: one Start }
 
 -- SPEC-START-019, SPEC-START-026: kept by Start deployment, which runs only once every earlier stage has passed
@@ -220,11 +225,25 @@ check aFailedStartTellsAStageThatFailed {
 } for 1 but 5 Setting, 2 Owner, 2 CheckedTenantFile
 ```
 
+SPEC-START-038: one stage can check several services, so the stage alone does not tell an operator which one to look at.
+The check reads each named service's reply from the world, so a start that failed on a service and had none to name fails
+it, and so does one that named every service it checked, a collector that accepted included.
+
+```alloy
+-- SPEC-START-038
+check aFailedHealthCheckNamesItsService {
+  all s: Start | outcome[s] = ServiceDidNotAnswer implies {
+    some servicesTold[s]
+    all v: servicesTold[s] | v in configuredServices[s.configuration] and s.reply[v] = NotAccepted
+  }
+} for 1 but 5 Setting, 2 Owner
+```
+
 ## What a start writes to the process output
 
 ### Properties
 
-SPEC-START-036 and SPEC-START-037 follow from these properties:
+SPEC-START-036, SPEC-START-037 and SPEC-START-038 follow from these properties:
 
 - A failed start writes to the process output which stage failed and the error that stage met, and does not end before it
   has. When several things are wrong, one stage that failed is enough. It is written there whether or not telemetry
@@ -234,7 +253,8 @@ SPEC-START-036 and SPEC-START-037 follow from these properties:
   SPEC-SYS-003 keeps out is taken out of it.
 - An unexpected error inside a stage is that stage's failure.
 - A stage that runs a health check is told together with a service that did not accept, because PREETS-OPS-010 AC2 lets an
-  operator tell the check of each external service apart, and one stage can check several.
+  operator tell the check of each external service apart, and one stage can check several
+  (SPEC-START-038). When several did not accept, naming one is enough.
 - A stage that did not fail, or did not run, is never said to have failed.
 - A failed start whose telemetry started also sends its log records through telemetry (SPEC-LOGGING-006). One that stops
   on telemetry's own settings has no telemetry to send them through, and a collector that did not answer receives none.
@@ -285,11 +305,11 @@ run aPartOfTelemetryFailsBeforeAnotherSettingIsJudged {
 run aStartFailsOnAPartOfTelemetry {
   some s: Start | outcome[s] = TelemetryFailedToStart
 } for 1 but 5 Setting, 2 Owner
--- SPEC-START-036, SPEC-START-037
+-- SPEC-START-036, SPEC-START-037, SPEC-START-038
 run aStartFailsOnItsCollector {
   some s: Start | outcome[s] = ServiceDidNotAnswer and s.reply[CollectorService] = NotAccepted
 } for 1 but 5 Setting, 2 Owner
--- SPEC-START-036, SPEC-START-037
+-- SPEC-START-036, SPEC-START-037, SPEC-START-038
 run aStartFailsOnItsSessionStore {
   some s: Start | outcome[s] = ServiceDidNotAnswer and SessionStoreService in checkedServices[s]
 } for 1 but 5 Setting, 2 Owner
@@ -324,6 +344,6 @@ run aStartCannotBeginToServe {
   function of one start alone, and the [startup pipeline](pipeline.md#each-containers-start) states the rule.
 - **Not modeled:** an unexpected error inside a stage, such as one while the settings are read, and that each part of
   telemetry starts on its own (SPEC-START-010). Each is a rule, here and in [telemetry.md](telemetry.md).
-- **Rules, not models.** That the stage and its error are written to the process output, for SPEC-START-036 and
-  SPEC-START-037, is held by properties and named examples, reviewed and not tool-checked, for tests of the code to derive
-  from. The model holds which stage's failure a start has.
+- **Rules, not models.** That the stage, the service and the error are written to the process output, for SPEC-START-036,
+  SPEC-START-037 and SPEC-START-038, is held by properties and named examples, reviewed and not tool-checked, for tests of the code to derive
+  from. The model holds which stage's failure a start has, and which services it may name.
