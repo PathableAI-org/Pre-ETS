@@ -86,3 +86,21 @@ Claims about logging's settings and the process output, held by logging's contri
 | SPEC-LOGGING-003 | The process output is never written in the pretty format unless the runtime mode is set to development | Computation   | design, visible                        | [logging.md](logging.md) |
 | SPEC-LOGGING-004 | No line PREETS-OPS-010 asks the process output for is ever left out of it because of the log level     | Computation   | PREETS-OPS-010 AC1, AC2, AC3, AC5, AC6 | [logging.md](logging.md) |
 | SPEC-LOGGING-005 | Every log record the process output gets once log export has started is also sent through telemetry    | Run over time | design, visible                        | [logging.md](logging.md) |
+
+## Visible outcomes
+
+What an operator sees for each way a start fails, in the outcome names of the [startup result](result.md). The claims say
+when each one happens. What a completed start with telemetry off shows, SPEC-TELEMETRY-009 says in full.
+
+| Outcome                                                            | Claims                                           | What an outsider sees                                                                                     | Serves                  |
+| ------------------------------------------------------------------ | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------- | ----------------------- |
+| Invalid system configuration                                       | SPEC-CONFIG-006                                  | The process output names a setting at fault                                                               | PREETS-OPS-010 AC3      |
+| Invalid system configuration                                       | SPEC-CONFIG-006, SPEC-CONFIG-010                 | Each setting named has a line of its own, which gives its variable and says that it is missing or invalid | design, visible         |
+| Telemetry failed to start                                          | SPEC-START-011                                   | The process output says that telemetry failed to start, and names a part of telemetry that failed         | PREETS-OPS-010 AC1, AC2 |
+| Service did not answer                                             | SPEC-START-002, SPEC-START-004                   | The process output names a service whose startup health check failed                                      | PREETS-OPS-010 AC3      |
+| Any of these, after a part of telemetry that carries names started | SPEC-START-008, SPEC-START-010, SPEC-LOGGING-005 | Telemetry carries what the process output names                                                           | design, visible         |
+
+- **A line for each setting, by its variable:** an operator sets variables, so the line says which one to change and whether
+  to add or correct it. Not promised, because a later version may rename a variable or add detail that holds no value.
+- **The same names in telemetry:** an operator who looks in telemetry first finds the failed start there. Not promised,
+  because operators rely on the process output, which works without telemetry.
