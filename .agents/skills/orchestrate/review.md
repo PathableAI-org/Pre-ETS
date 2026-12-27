@@ -41,11 +41,11 @@ or a claim problem: put it to the person at once, and go on with the readers all
 The claim breaker plants a bug where a claim's code is built. Where it is not, it writes a **cheat**, code that breaks
 the claim while its tests pass. Pass a cheat it reports to the test reviewer under `cheats`, as the Evidence for another
 reviewer section of the shared skill's `review.md` says: only the claim ID, the diff and the case, in the form the Cheats
-section of `formal-specs`' `agents/test-reviewer.md` sets. Then answer the claim breaker's finding by the test reviewer's verdict:
+section of `formal-specs`' `agents/test-reviewer.md` sets. Then answer the claim breaker's finding by both agents' views:
 
-- **Accepted and likely:** a fix to the tests.
-- **Accepted and not likely:** a reported-only gap, as the `formal-specs` plugin's `claim-coverage` skill defines it. Add
-  the case, or give the reason as the justification; the person is not asked.
+- **Accepted, and both call it likely:** a fix to the tests.
+- **Accepted, and either calls it not likely:** a reported-only gap, as the `formal-specs` plugin's `claim-coverage`
+  skill defines it. Add the case, or give the reason as the justification; the person is not asked.
 - **Rejected:** the test reviewer's reason as the justification.
 - **A claim problem:** stop for the person (`claim-problem`).
 
