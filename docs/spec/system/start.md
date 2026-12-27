@@ -11,7 +11,7 @@ This is the one file that joins the two phases. It opens the [startup result](..
 [sign-in's](../sign_in/settings.md) and [the session store's](../startup/session_store.md)) and both pipelines, so it sees each phase and nothing under `startup/` or
 `request/` sees the other. Both pipelines extend the one [pipeline vocabulary](../model/pipeline.md), so one `flow` runs
 over both tables. It holds `builds`, which says when a startup result builds a request environment, the check
-that a built environment is well-formed, a witness that every startup result builds one, Receive request, the stage that joins the pipelines, the claims that
+that a built environment is well-formed, a check that every startup result fits one, Receive request, the stage that joins the pipelines, the claims that
 span both pipelines, and the stage table that says which stage uses which setting. A claim about the whole set of settings is here,
 because a contribution checked alone sees only its own settings. Each claim's sentence is in the
 [process start claims](../README.md#process-start-claims) and the
@@ -502,7 +502,7 @@ run everyHandlerReachableThroughReceiveRequest { all h: Handler | h.accepts in s
 - **Not covered:** which settings each handler reads.
 - **The logging settings need no bridge.** No request claim reads them, and that Start logging is the stage they reach
   is this file's stage table, reviewed against logging's, as for Start telemetry below.
-- **SPEC-CONFIG-001 and Start logging.** `unusedSettingIsNeverGiven` holds that valid system configuration gives no
+- **SPEC-CONFIG-001 and Start logging.** `unusedSettingIsNeverGiven` holds that system configuration gives no
   unused setting, and a stage acts only on what it is given. Start logging reads its settings as written instead;
   that it reads only the log level and the runtime mode is its row of the stage table, reviewed and not checked.
 - **The collector endpoint needs no bridge here.** Telemetry's own check of SPEC-TELEMETRY-006 holds that valid system

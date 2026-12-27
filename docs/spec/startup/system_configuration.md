@@ -7,14 +7,13 @@ title: System configuration
 System configuration is the settings a deployment starts with and keeps for its lifetime, as the root
 [`GLOSSARY.md`](../../../GLOSSARY.md) defines it. This shared model is the mechanism every setting follows: when system
 configuration is valid, what valid system configuration gives the stages that use settings, and what invalid system
-configuration names. It declares no setting and no setting owner. Each setting owner brings its settings in
+configuration names. It names no setting and no setting owner. Each setting owner brings its settings in
 its own **contribution**, which opens this model and declares each setting, its values, when it is required and used,
 its default and its value rules.
 
-The startup pipeline's two validation stages apply these rules to every contribution's settings: Validate telemetry
-settings to telemetry's first, and Validate system configuration to every other setting once telemetry has started.
-When telemetry's settings are invalid, Validate telemetry settings applies them to every other setting too, so either
-stage that stops a start names the same settings. The
+The startup pipeline's two validation stages apply these rules to every contribution's settings, one of them
+to the settings that are judged first and the other to the rest. When a setting judged first is invalid, that stage
+applies them to every other setting too, so either stage that stops a start names the same settings. The
 [composition file](../system/start.md#settings-each-stage-requires-and-uses) opens every contribution, so it is where
 the hand-over is checked: each stage's settings against each contribution's rules. This file checks SPEC-CONFIG-006 for
 every setting a contribution may declare. Each claim's sentence is in the
@@ -99,13 +98,12 @@ SPEC-CONFIG-004 uses these definitions and follows from these properties:
   setting's validity depends on a setting with another setting owner, so each setting owner's settings can be read, and
   changed, on their own. An operator would notice this choice. It is kept free to change, so that a later rule may tie
   two setting owners' settings together, such as one lifetime that must outlast another.
-- Because no setting's validity depends on another setting owner's, telemetry's settings are judged before every other
-  setting owner's without changing whether any setting is valid. Telemetry starts in between, so a start that stops on
-  another setting stops with telemetry running (SPEC-START-008), and what is named does not depend on that order.
-- Start logging is the one stage that reads settings as they are written, before any is judged, because it starts the
-  process output every other stage reports to (SPEC-START-009). Its fallback for a logging setting that is unset or
-  invalid never stands for a valid value: an invalid logging setting is still named, as the
-  [logging settings](logging.md#value-rules) say.
+- Because no setting's validity depends on another setting owner's, one setting owner's settings can be judged before
+  every other's without changing whether any setting is valid, and what is named does not depend on that order. The
+  [startup pipeline](pipeline.md) says whose are judged first, and why.
+- A stage that runs before any setting is judged reads its settings as they are written, and has a fallback for one that
+  is unset or invalid. The fallback never stands for a valid value: an invalid setting is still named. The contribution
+  says when one of its settings is read this way.
 - What happens to invalid system configuration is SPEC-PIPE-001, in the [startup pipeline](pipeline.md).
 
 ### Every setting a stage uses, in the model
@@ -162,8 +160,8 @@ SPEC-CONFIG-004, and the parts of SPEC-CONFIG-001, 003 and 006 that read which s
 - A host is **a loopback host** when it is `localhost`, an IPv4 address from `127.0.0.0` to `127.255.255.255`, or the
   IPv6 address `::1` in brackets, however it is written, such as `[::1]` or `[0:0:0:0:0:0:0:1]`. The application cannot
   tell where any other host runs.
-- A **credential setting sent to a service**, such as a password, is never sent over a connection that is not protected
-  in transit (PREETS-SECURITY-004), which needs the service verified as the one its address names before the credential
+- A **credential setting sent to a service**, such as a password, is only sent over a connection that is protected
+  in transit or a same-machine connection (PREETS-SECURITY-004). Protection in transit needs the service verified as the one its address names before the credential
   is sent. A connection that uses TLS is verified as the host its address names, and no setting turns that verification
   off. So a set credential with an address that does not use TLS is invalid, unless the address's host is a loopback
   host. The credential is the invalid setting, and it depends on the address, so it is judged once the address gives a
@@ -172,7 +170,9 @@ SPEC-CONFIG-004, and the parts of SPEC-CONFIG-001, 003 and 006 that read which s
   the start; system configuration is fixed for the deployment's lifetime, so a credential the address cannot carry could
   never be sent, and refusing the start names it in the process output. The requirement also allows protection by the
   hosting platform, and a same-machine connection to a host that is not loopback, such as another container on the same
-  host; the application cannot detect either, so such a deployment uses an address with TLS.
+  host; the application cannot detect either, so such a deployment uses an address with TLS. Operators would notice the
+  stricter rule when a start fails. It is kept free to change, not promised, because a later version may give them a way
+  to say that the platform protects the connection.
 
 ### Named examples
 
@@ -241,7 +241,8 @@ fact givenIsWhatUsedSettingsHold {
 }
 ```
 
-The [composition file](../system/start.md) checks against its stage table that valid system configuration gives only settings some stage uses, and
+The [composition file](../system/start.md) checks against its stage table that system configuration gives only
+settings some stage uses, and
 every setting a stage uses (SPEC-CONFIG-001, 004).
 
 ## What invalid system configuration names
@@ -368,7 +369,7 @@ run dependentWaits {
   so they are properties and named examples in each contribution and the composition file, reviewed and not
   tool-checked, for tests of the code to derive from. So are the named examples for the checked claims. SPEC-CONFIG-002
   and 005 are also checked in [system/start.md](../system/start.md) for their given half.
-- **SPEC-CONFIG-001 is held in two halves.** The composition file's Alloy check holds that valid system configuration
+- **SPEC-CONFIG-001 is held in two halves.** The composition file's Alloy check holds that system configuration
   never gives a setting no stage uses. That no stage then behaves differently is held by the named examples in each
   contribution that has them, and rests on an assumption, not modeled: a stage acts only on what valid system
   configuration gives it, so a setting it is not given never changes what it does.

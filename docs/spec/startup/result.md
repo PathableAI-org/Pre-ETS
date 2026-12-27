@@ -131,25 +131,27 @@ SPEC-START-004: a start that a service made fail tells its operator which servic
 checked is never named, because nothing is known of it: when the collector fails, the start stops there and names the
 collector alone. A start that fails on its system configuration or on a part of telemetry stops before any service
 matters, so it names none, even when telemetry started and the collector would not have answered. The fourth line holds that a start that says a
-service did not answer names one, so a start that reported an invalid setting that way fails it. The last line holds that
+service did not answer had valid system configuration and a configured service that did not accept, so a start that
+reported an invalid setting that way fails it. The last line holds that
 each failed start modeled here has a cause it can name.
 
 ```alloy
--- SPEC-START-004
+-- SPEC-START-004, SPEC-START-006
 check aFailedStartNamesOnlyServicesThatFailed {
   all s: Start | failedChecks[s].FailureReason in { v: configuredServices[s.configuration] | s.reply[v] != Accepted }
   all s: Start | (valid[s.configuration] and telemetryStarts[s] and s.reply[CollectorService] != Accepted) implies
     failedChecks[s].FailureReason = CollectorService
   all s: Start | outcome[s] in InvalidSystemConfiguration + TelemetryFailedToStart implies no failedChecks[s]
-  all s: Start | outcome[s] = ServiceDidNotAnswer implies some failedChecks[s]
+  all s: Start | outcome[s] = ServiceDidNotAnswer implies
+    (valid[s.configuration] and some v: configuredServices[s.configuration] | s.reply[v] != Accepted)
   all s: Start | (valid[s.configuration] and outcome[s] != Completed and no failedChecks[s]) implies
     (telemetryOn[s.configuration] and s in TelemetryPartFails)
 } for 1 but 5 Setting, 2 Owner
 ```
 
 SPEC-START-006: once telemetry is ready, an operator sees every service that failed in one start, not one for each
-failed start. A start that stopped at the first service that failed breaks this rule. The second line holds the same of
-the collector, which is checked before telemetry is ready. Operators would notice that every
+failed start. A start that stopped at the first service that failed breaks this rule. The collector, which is checked before telemetry
+is ready, is held by the second line of the check above. Operators would notice that every
 failure is reported at once. It is kept free to change, not promised, because a later check may only make sense once
 another has passed.
 
@@ -158,7 +160,7 @@ another has passed.
 check aFailedStartNamesEveryServiceThatFailed {
   all s: Start | telemetryReady[s] implies
     { v: configuredServices[s.configuration] | s.reply[v] != Accepted } in failedChecks[s].FailureReason
-  all s: Start, v: checkedServices[s] | s.reply[v] != Accepted implies v in failedChecks[s].FailureReason
+  
 } for 1 but 5 Setting, 2 Owner
 ```
 
@@ -177,16 +179,30 @@ check telemetryFailsToStartOnlyWithValidSettings {
 ```
 
 SPEC-CONFIG-006's outcome half: the [system configuration](system_configuration.md) model holds which settings make system
-configuration invalid, and this check that a start that stops on it names those settings and no other, read from each
-setting's own state. A start that named only telemetry's settings when Validate telemetry settings stopped it, or named a
-setting when telemetry or a service was at fault, fails it.
+configuration invalid, and this check that what a start that stops on it names is what the operator has to fix,
+once every setting another depends on gives the same value. A second start with every named setting fixed, and nothing
+else changed, does not stop on its system configuration. One that leaves a named setting as it is never completes. A
+start that named only telemetry's settings when Validate telemetry settings stopped it fails the first line, and one
+that named a setting that needs no change fails the second.
 
 ```alloy
 -- SPEC-CONFIG-006
-check aFailedStartNamesEverySettingAtFault {
-  all s: Start, x: Setting | let c = s.configuration | x in namedSettings[s] iff (outcome[s] = InvalidSystemConfiguration
-    and ((x in c.required and c.state[x] = SettingUnset) or (x in c.used and c.state[x] = SettingInvalid)))
-} for 1 but 5 Setting, 2 Owner
+check fixingWhatAStartNamesIsEnoughAndNeeded {
+  all s, t: Start | (outcome[s] = InvalidSystemConfiguration and sameDependedOn[s.configuration, t.configuration]
+      and (all x: namedSettings[s] | t.configuration.state[x] = SettingValid)
+      and (all x: Setting - namedSettings[s] | t.configuration.state[x] = s.configuration.state[x]))
+    implies outcome[t] != InvalidSystemConfiguration
+  all s, t: Start | (sameDependedOn[s.configuration, t.configuration]
+      and some x: namedSettings[s] | t.configuration.state[x] = s.configuration.state[x])
+    implies outcome[t] != Completed
+} for 1 but 5 Setting, 2 Owner, 2 Start, 2 SystemConfiguration
+
+-- SPEC-CONFIG-006
+run fixingWhatAStartNamesFixesIt {
+  some s, t: Start | outcome[s] = InvalidSystemConfiguration and outcome[t] = Completed
+    and sameDependedOn[s.configuration, t.configuration]
+    and (all x: Setting - namedSettings[s] | t.configuration.state[x] = s.configuration.state[x])
+} for 1 but 5 Setting, 2 Owner, 2 Start, 2 SystemConfiguration
 ```
 
 ## Witnesses
@@ -239,8 +255,9 @@ run aStartFailsOnItsSessionStore {
 ## Limits
 
 - **Alloy checks are exhaustive within scope 1:** one start, one result and one system configuration, with the five
-  settings and two setting owners this file opens. Every check reads one start at a time and compares it with no other,
-  so a second adds no case.
+  settings and two setting owners this file opens. Every check but the one of SPEC-CONFIG-006 reads one start at a time and
+  compares it with no other, so a second adds no case. That one compares two starts, and runs with two starts and two
+  system configurations.
 - **Modeled as a fact:** that a result is of a completed start. The [startup pipeline](pipeline.md) checks the order of
   stages the fact rests on.
 - **Reviewed, not checked:** that a container's outcome never depends on another container's start. An outcome here is a
