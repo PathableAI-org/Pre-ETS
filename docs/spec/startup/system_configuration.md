@@ -160,6 +160,12 @@ SPEC-CONFIG-004, and the parts of SPEC-CONFIG-003, 015 and 020 that read which s
   to, so a rule beyond the parser would only refuse an address that reaches the intended service.
 - A host is a loopback host, as the [glossary](../../../GLOSSARY.md) defines it. An IPv6 host is in brackets, however its
   address is written, such as `[::1]` or `[0:0:0:0:0:0:0:1]`. The application cannot tell where any other host runs.
+- A setting that gives an external service's address is invalid when the address carries a user name or password
+  (SPEC-CONFIG-024). A credential sits only in a credential setting, where the application knows to keep it out of what it
+  shows. Operators would notice this choice, since they write the address. It is not promised, because PREETS-OPS-010 AC4
+  already promises what operators rely on, no credential in what a failed start reports. Keeping credentials out of an
+  address does not make it fit to show: it may hold an IP address or a port, which PREETS-SECURITY-003 AC2 keeps out of
+  application log output.
 - A **credential setting sent to a service**, such as a password, is only sent over a connection that is protected in
   transit or a same-machine connection (SPEC-SYS-004). It is never sent over another when that one fails, nor to an
   address the service names in its reply. Protection in transit needs the service verified as the one its address
@@ -371,7 +377,7 @@ run dependentWaits {
   with room for every setting and setting owner the contributions declare. A contribution's own file checks its own
   settings within its stated scope. A setting's value is an atom; its contribution's value rules decide whether it is
   valid.
-- **Rules, not models.** SPEC-CONFIG-002, 005, 007, 008, 009, 012, 016, 021, 022 and 023 are about a setting's value or
+- **Rules, not models.** SPEC-CONFIG-002, 005, 007, 008, 012, 016, 021, 022, 023 and 024 are about a setting's value or
   what is shown, so they are properties and named examples in each contribution and the composition file, reviewed and
   not tool-checked, for tests of the code to derive from. So are the named examples for the checked claims.
   SPEC-CONFIG-002 and 005 are also checked in [system/start.md](../system/start.md) for their given half.

@@ -132,7 +132,7 @@ telemetry.
 
 ### Properties
 
-SPEC-CONFIG-021 follows from the third property and SPEC-CONFIG-009 from the fifth; the others are the rules for the
+SPEC-CONFIG-021 follows from the third property and SPEC-CONFIG-024 from the fifth; the others are the rules for the
 session store settings that SPEC-CONFIG-004 applies:
 
 - The session store address is required in every resolution mode and has no default: a deployment with no session store
@@ -152,13 +152,8 @@ session store settings that SPEC-CONFIG-004 applies:
   that is not a loopback host runs, nor whether the hosting platform protects the connection.
 - The session store password is a [credential setting sent to a service](system_configuration.md#how-settings-are-written)
   at the session store address. Every valid address is one a password may be sent to.
-- A session store address never carries a user name or password: one that does is invalid, as tenant resolution refuses
-  a request host that carries credentials. The session
-  store password is its own setting, so a credential sits only in a credential setting and the address is never one.
-  Operators would notice this choice, since they write the address. It is kept free to change, not promised, because
-  PREETS-OPS-010 AC4 already promises what operators rely on, no credential in what a failed start reports. Keeping
-  credentials out of the address does not make it fit to show: an address may hold an IP address or a port, which
-  PREETS-SECURITY-003 AC2 keeps out of application log output.
+- The session store address is the [address of an external service](system_configuration.md#how-settings-are-written), so
+  one with a user name or password is invalid (SPEC-CONFIG-024). The session store password has a setting of its own.
 - The session store password is optional, so a session store that asks for none needs none. Whether a store asks for a
   password is a deployment's choice, so this is kept free to change. An empty
   password is no password, as every empty setting is unset (SPEC-CONFIG-023). A set one is any text, and is used exactly

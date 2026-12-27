@@ -282,7 +282,7 @@ SPEC-TELEMETRY-010 follows from the first property, and SPEC-TELEMETRY-017 from 
 ### Properties
 
 SPEC-TELEMETRY-005 and SPEC-TELEMETRY-008 follow from the first two properties, SPEC-TELEMETRY-011 from the third,
-SPEC-TELEMETRY-012 from the fourth, SPEC-TELEMETRY-013 from the fourth and sixth, SPEC-TELEMETRY-015 and
+SPEC-TELEMETRY-012 and SPEC-TELEMETRY-018 from the fourth, SPEC-CONFIG-024 from the sixth, SPEC-TELEMETRY-015 and
 SPEC-TELEMETRY-016 from the seventh, and SPEC-CONFIG-022 from the fifth. SPEC-CONFIG-004 applies them:
 
 - The telemetry switch holds one of two values, on and off, and is on unless it is set to off. It is written `true` to
@@ -304,13 +304,8 @@ SPEC-TELEMETRY-016 from the seventh, and SPEC-CONFIG-022 from the fifth. SPEC-CO
 - The collector headers are a [credential setting sent to a service](system_configuration.md#how-settings-are-written)
   at the collector endpoint, so set headers with an `http://` endpoint are invalid unless the endpoint's host is a
   loopback host (SPEC-CONFIG-022). An IPv6 host is written in brackets, as in any URL.
-- A collector endpoint never carries a user name or password: one that does is invalid, as a session store address that
-  does is (SPEC-CONFIG-009). The collector headers are telemetry's credential
-  setting, so a credential sits only there and the endpoint is never one. Operators would notice this choice, since they
-  write the endpoint. It is kept free to change, not promised, because PREETS-OPS-010 AC4 already promises what
-  operators rely on, no credential in what a failed start reports. Keeping credentials out of the endpoint does not make
-  it fit to show: an endpoint may hold an IP address or a port, which PREETS-SECURITY-003 AC2 keeps out of application
-  log output.
+- The collector endpoint is the [address of an external service](system_configuration.md#how-settings-are-written), so one
+  with a user name or password is invalid (SPEC-CONFIG-024). The collector headers are telemetry's credential setting.
 - The collector headers are optional, so a collector that asks for no headers needs none. Set collector headers are a
   list of one or more pairs, each a name and a value, written `name=value,name=value` with values percent-encoded, and each
   pair's name is not empty. Any other set value is invalid. Operators would notice that
@@ -322,7 +317,7 @@ SPEC-TELEMETRY-016 from the seventh, and SPEC-CONFIG-022 from the fifth. SPEC-CO
 
 ### Named examples
 
-SPEC-TELEMETRY-012 and SPEC-TELEMETRY-013: telemetry's settings are independent of every other setting owner's, so these examples take a
+SPEC-TELEMETRY-012, SPEC-TELEMETRY-018 and SPEC-CONFIG-024: telemetry's settings are independent of every other setting owner's, so these examples take a
 configuration that is otherwise valid, with the telemetry switch and the collector headers unset.
 
 | Collector endpoint                           | Valid? | Why                                               |
@@ -405,7 +400,7 @@ SPEC-TELEMETRY-006 follows from these properties, checked [above](#the-settings-
 
 ## Limits
 
-- **Rules, not models.** The value rules and named examples here, SPEC-TELEMETRY-012, SPEC-TELEMETRY-013, SPEC-TELEMETRY-015, SPEC-TELEMETRY-016,
+- **Rules, not models.** The value rules and named examples here, SPEC-TELEMETRY-012, SPEC-TELEMETRY-015, SPEC-TELEMETRY-016, SPEC-TELEMETRY-018,
   SPEC-TELEMETRY-010, SPEC-TELEMETRY-017, SPEC-TELEMETRY-011, SPEC-START-010, SPEC-START-017, SPEC-START-032 and SPEC-START-033, and the rules for the
   collector's health check are reviewed and not tool-checked, for tests of the code to derive from. The model tells no two endpoints or headers
   apart, so SPEC-TELEMETRY-006 is checked for whether a value is given, not for which one.
