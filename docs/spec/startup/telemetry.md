@@ -286,7 +286,7 @@ SPEC-TELEMETRY-012 from the fourth, SPEC-TELEMETRY-013 from the fourth and sixth
 SPEC-TELEMETRY-016 from the seventh, and SPEC-CONFIG-022 from the fifth. SPEC-CONFIG-004 applies them:
 
 - The telemetry switch holds one of two values, on and off, and is on unless it is set to off. It is written `true` to
-  turn telemetry off and `false` to leave it on. Any other set value is invalid, an empty one included, so a mistyped switch stops the start rather than leaving the operator to guess which
+  turn telemetry off and `false` to leave it on. Any other set value is invalid, so a mistyped switch stops the start rather than leaving the operator to guess which
   way it was read. Like every setting, it is fixed for the deployment's lifetime.
 - The collector endpoint is required with telemetry on and has no default. Telemetry is how an operator
   usually sees a running deployment, so a deployment never starts with nowhere to send it unless its operator chose
@@ -313,8 +313,7 @@ SPEC-TELEMETRY-016 from the seventh, and SPEC-CONFIG-022 from the fifth. SPEC-CO
   log output.
 - The collector headers are optional, so a collector that asks for no headers needs none. Set collector headers are a
   list of one or more pairs, each a name and a value, written `name=value,name=value` with values percent-encoded, and each
-  pair's name is not empty. Any other set value is
-  invalid, an empty one included, as every set setting that is empty is. Operators would notice that
+  pair's name is not empty. Any other set value is invalid. Operators would notice that
   a list with no pair, or a pair with an empty name, is refused, and how the pairs are written, since they write the
   headers. Both are kept free to change, not promised, because how a collector wants its headers sent may change.
 - The collector headers are a credential setting, so what a start names for invalid system configuration never carries
@@ -353,7 +352,7 @@ endpoint.
 | valid              | none                                  | Yes    | Headers are optional                                |
 | valid              | One pair, named `x-api-key`           | Yes    | A list of one pair                                  |
 | valid              | Two pairs, each with a name           | Yes    | A list of pairs                                     |
-| valid              | empty                                 | No     | Set headers must not be empty                       |
+| valid              | empty                                 | Yes    | Empty is unset, and headers are optional            |
 | valid              | One pair with an empty name           | No     | Each pair has a name                                |
 | `http://not a url` | `x-api-key=k`                         | No     | Only the endpoint is named; the headers wait for it |
 | valid              | Text that is not name and value pairs | No     | Headers are a list of pairs                         |
@@ -376,12 +375,12 @@ valid.
 | none             | valid                         | none              | Yes    | On        | On unless it is turned off                       |
 | `false`          | valid                         | none              | Yes    | On        | The default, set                                 |
 | none             | none                          | none              | No     |           | Telemetry is on, so it needs its collector       |
-| `false`          | empty                         | none              | No     |           | Present but empty is invalid                     |
+| `false`          | empty                         | none              | No     |           | Empty is unset, and the endpoint is required     |
 | `true`           | none                          | none              | Yes    | Off       | No collector is needed                           |
 | `true`           | `collector.example.test:4318` | empty             | Yes    | Off       | The collector's settings are ignored             |
 | `TRUE`           | valid                         | none              | No     |           | Only lower case `true` and `false`               |
 | `maybe`          | none                          | none              | No     |           | Names the telemetry switch, and not the endpoint |
-| empty            | valid                         | none              | No     |           | An empty switch is not the default               |
+| empty            | valid                         | none              | Yes    | On        | An empty switch is unset, so telemetry is on     |
 
 SPEC-TELEMETRY-011: each example has otherwise valid system configuration.
 

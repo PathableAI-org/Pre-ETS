@@ -32,6 +32,7 @@ change that builds the code removes it. A row gives the claim ID, the part that 
 | SPEC-CONFIG-019    | The process output               | A start that writes its process output                                                    |
 | SPEC-CONFIG-021    | The application's own start      | The application starting through the startup pipeline, which only tests run               |
 | SPEC-CONFIG-022    | The application's own start      | The application starting through the startup pipeline, which only tests run               |
+| SPEC-CONFIG-023    | The application's own start      | The application starting through the startup pipeline, which only tests run               |
 | SPEC-TELEMETRY-010 | all                              | A running container that reports telemetry it cannot deliver                              |
 | SPEC-TELEMETRY-011 | all                              | A start that writes its process output                                                    |
 | SPEC-TELEMETRY-012 | The application's own start      | The application starting through the startup pipeline, which only tests run               |

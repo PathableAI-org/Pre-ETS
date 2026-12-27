@@ -97,12 +97,11 @@ SPEC-LOGGING-002 follows from the rules for the log level, SPEC-LOGGING-003 from
 format, and SPEC-LOGGING-001 from their fallbacks together. SPEC-CONFIG-004 applies them:
 
 - The log level is one of `All`, `Fatal`, `Error`, `Warn`, `Info`, `Debug`, `Trace` and `None`, written exactly so. Any
-  other set value is invalid, an empty one included, as every set setting that is empty is.
+  other set value is invalid.
 - The process output's minimum level is the log level when it is valid, and Info when it is unset. While a start
   whose log level is invalid runs on to the validation stage that stops it, the records it writes on the way are written
   at Info. That stage names the log level and stops the start, so a mistyped level is never quietly read as Info.
-- The runtime mode is one of `development`, `production` and `test`, lower case only. Any other set value is invalid,
-  an empty one included.
+- The runtime mode is one of `development`, `production` and `test`, lower case only. Any other set value is invalid.
 - The process output is written in the pretty format when the runtime mode is `development`, and in the JSON format,
   one record a line, when it is `production` or `test`, unset or invalid. An invalid runtime mode is still named and
   still stops the start. A container that is started without a runtime mode, or with a mistyped one, writes what a
@@ -127,7 +126,7 @@ owner's, so these examples take system configuration that is otherwise valid.
 | `Warn`    | `production`  | Warn          | JSON           | Completes                      | Production writes JSON                              |
 | none      | `test`        | Info          | JSON           | Completes                      | Test writes JSON                                    |
 | `bogus`   | `production`  | Info          | JSON           | Fails, naming the log level    | Records before the start stops are written at Info  |
-| empty     | none          | Info          | JSON           | Fails, naming the log level    | Present but empty is invalid                        |
+| empty     | none          | Info          | JSON           | Completes                      | Empty is unset                                      |
 | `debug`   | none          | Info          | JSON           | Fails, naming the log level    | The level is written exactly so                     |
 | none      | `Development` | Info          | JSON           | Fails, naming the runtime mode | Lower case only, and an invalid mode writes JSON    |
 

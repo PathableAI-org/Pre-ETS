@@ -160,8 +160,9 @@ session store settings that SPEC-CONFIG-004 applies:
   credentials out of the address does not make it fit to show: an address may hold an IP address or a port, which
   PREETS-SECURITY-003 AC2 keeps out of application log output.
 - The session store password is optional, so a session store that asks for none needs none. Whether a store asks for a
-  password is a deployment's choice, so this is kept free to change. A set password must not be empty, as every set
-  setting must not be. It is used exactly as given, whitespace included, and is any non-empty text. These rules never judge a password by whether the session store accepts it (SPEC-CONFIG-008).
+  password is a deployment's choice, so this is kept free to change. An empty
+  password is no password, as every empty setting is unset (SPEC-CONFIG-023). A set one is any text, and is used exactly
+  as given, whitespace included. These rules never judge a password by whether the session store accepts it (SPEC-CONFIG-008).
 
 ### Named examples
 
@@ -191,7 +192,7 @@ otherwise valid.
 | `rediss://store.example.test/`            | none                   | No     | A lone slash is a path                               |
 | `rediss://store.example.test?`            | none                   | Yes    | An empty query is none                               |
 | none                                      | set                    | No     | Every deployment needs its session store             |
-| empty                                     | none                   | No     | Present but empty is invalid                         |
+| empty                                     | none                   | No     | Empty is unset, and the address is required          |
 | ` rediss://store.example.test`            | none                   | Yes    | A URL parser drops surrounding spaces                |
 | `rediss://store.example.test:99999`       | none                   | No     | A port is from 1 to 65535                            |
 | `rediss://store.example.test:port`        | none                   | No     | A port is digits                                     |
@@ -202,7 +203,7 @@ otherwise valid.
 | `rediss://:6379`                          | none                   | No     | An address names a host                              |
 | `rediss://user:secret@store.example.test` | none                   | No     | An address never carries a user name or password     |
 | `rediss://not a host`                     | none                   | No     | Not a host                                           |
-| `rediss://store.example.test`             | empty                  | No     | A set password must not be empty                     |
+| `rediss://store.example.test`             | empty                  | Yes    | An empty password is no password                     |
 | `rediss://store.example.test`             | ` secret`              | Yes    | A password is used exactly as given                  |
 
 ## What valid system configuration gives

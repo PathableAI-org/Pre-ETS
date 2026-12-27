@@ -21,8 +21,8 @@ every setting a contribution may declare. Each claim's sentence is in the
 
 ## What the model holds
 
-A system configuration has a state for each setting: unset, invalid or valid. A value that is present but empty is
-invalid, as the [properties below](#every-setting-a-stage-uses) say, so the model needs no state for it. Whether a
+A system configuration has a state for each setting: unset, invalid or valid. A setting whose value is empty is
+unset, as the [properties below](#every-setting-a-stage-uses) say, so the model needs no state for it. Whether a
 value is valid is the value rule its contribution states; the model takes that state as given.
 
 Each setting has one **setting owner**, as the glossary defines it. It also lists the settings it **depends on**: the other settings
@@ -89,10 +89,11 @@ SPEC-CONFIG-004 uses these definitions and follows from these properties:
   so invalid system configuration always stops the deployment before it takes traffic. An operator would notice this
   choice: a bad setting stops a deployment instead of failing requests later. It is kept free to change, not promised,
   because a later setting whose value parses may be safe to refuse on first use instead.
-- A setting that is present but empty is set, and invalid: no empty value is a valid value for any setting. An empty
-  value never stands for an unset one, so a half-edited setting is never replaced by its default without the operator
-  knowing. An operator would notice this choice. It is kept free to change, so that a later version may read an empty
-  value as unset where a deployment tool can only write empty values.
+- A setting whose value is empty is unset, exactly as if it had not been provided (SPEC-CONFIG-023). So an empty setting
+  that is required stops the start and is named, and an empty one that is optional takes its default, or is not given when
+  it has none. Deployment tools often write an empty value for a setting left blank, and an operator who leaves one blank
+  means to set nothing. A value of whitespace alone is not empty. An operator would notice this choice. It is not promised,
+  because no contract needs it.
 - Whether a setting is valid depends only on its own value and the values of the settings it depends on, so a value rule
   never reads a setting no stage uses (SPEC-CONFIG-003). Those settings have the same setting owner. No
   setting's validity depends on a setting with another setting owner, so each setting owner's settings can be read, and
@@ -370,7 +371,7 @@ run dependentWaits {
   with room for every setting and setting owner the contributions declare. A contribution's own file checks its own
   settings within its stated scope. A setting's value is an atom; its contribution's value rules decide whether it is
   valid.
-- **Rules, not models.** SPEC-CONFIG-002, 005, 007, 008, 009, 012, 016, 021 and 022 are about a setting's value or
+- **Rules, not models.** SPEC-CONFIG-002, 005, 007, 008, 009, 012, 016, 021, 022 and 023 are about a setting's value or
   what is shown, so they are properties and named examples in each contribution and the composition file, reviewed and
   not tool-checked, for tests of the code to derive from. So are the named examples for the checked claims.
   SPEC-CONFIG-002 and 005 are also checked in [system/start.md](../system/start.md) for their given half.

@@ -220,7 +220,7 @@ variable follows the shared rules of [how settings are written](../startup/syste
 | `TENANT_CONFIG_CACHE_LIFETIME` | Cache lifetime               | Tenant resolution | Optional, used in every system configuration; 30 minutes when unset        | A duration, with no upper bound                                                    | [Cache lifetime](../tenant_resolution/settings.md#cache-lifetime)                         |
 | `SIGN_IN_TRANSACTION_LIFETIME` | Sign-in transaction lifetime | Sign-in           | Optional, used in every system configuration; 10 minutes when unset        | A duration, 10 minutes at most                                                     | [Sign-in transaction lifetime](../sign_in/settings.md#sign-in-transaction-lifetime)       |
 | `REDIS_URL`                    | Session store address        | Session store     | Required in every system configuration                                     | `rediss://host[:port]`, which is TLS, or `redis://host[:port]` to a loopback host  | [Value rules](../startup/session_store.md#value-rules)                                    |
-| `REDIS_PASSWORD`               | Session store password       | Session store     | Optional, used once the session store address gives a value                | Any non-empty text, used exactly as given                                          | [Value rules](../startup/session_store.md#value-rules)                                    |
+| `REDIS_PASSWORD`               | Session store password       | Session store     | Optional, used once the session store address gives a value                | Any text, used exactly as given                                                    | [Value rules](../startup/session_store.md#value-rules)                                    |
 
 The service name is not a setting: the application sets its own.
 
@@ -425,13 +425,13 @@ the telemetry switch unset, and changes only what its row names.
 | Host            | Base hostname `example.test`                                        | `soon`                       | No     | Sign-in uses its lifetime in every resolution mode |
 | Static          | Static alias `springfield`                                          | 0 seconds                    | No     | Sign-in uses its lifetime in every resolution mode |
 | Host            | Base hostname `example..test`                                       | 2 minutes                    | No     | A valid lifetime never makes up for an invalid one |
-| Host            | Base hostname empty                                                 | none                         | No     | Present but empty is invalid                       |
-| Host            | Base hostname `example.test`, cache lifetime empty                  | none                         | No     | An empty cache lifetime is not the default         |
-| Host            | Base hostname `example.test`, static alias empty                    | none                         | Yes    | An unused setting is ignored, even empty           |
-| Host            | Base hostname `example.test`, session store password empty          | none                         | No     | A password that is set must not be empty           |
+| Host            | Base hostname empty                                                 | none                         | No     | Empty is unset, and host mode needs it             |
+| Host            | Base hostname `example.test`, cache lifetime empty                  | none                         | Yes    | An empty cache lifetime is the default             |
+| Host            | Base hostname `example.test`, static alias empty                    | none                         | Yes    | An unused setting is ignored, set or not           |
+| Host            | Base hostname `example.test`, session store password empty          | none                         | Yes    | An empty password is no password                   |
 | Static          | Static alias `springfield`, collector endpoint unset                | none                         | No     | Telemetry is on and needs its collector            |
 | Static          | Static alias `springfield`, telemetry off, collector endpoint unset | none                         | Yes    | With telemetry off, no stage needs the collector   |
-| Static          | Static alias `springfield`, collector headers empty                 | none                         | No     | Headers that are set must not be empty             |
+| Static          | Static alias `springfield`, collector headers empty                 | none                         | Yes    | Empty headers are no headers                       |
 
 SPEC-CONFIG-015: each example sets a valid session store address and collector endpoint, and otherwise only what its
 row names.
@@ -442,24 +442,24 @@ row names.
 | Host            | named                   | Base hostname `example..test`, cache lifetime 0 seconds, sign-in transaction lifetime `soon`      | Base hostname, cache lifetime, sign-in transaction lifetime | Every invalid setting, not the first         |
 | Host            | named                   | Base hostname `example.test`, static alias `Spring field`, sign-in transaction lifetime 0 seconds | Sign-in transaction lifetime                                | An unused setting is never named             |
 | `subdomain`     | none                    | Base hostname `example..test`                                                                     | Resolution mode, configuration directory                    | No known mode uses the base hostname         |
-| Static          | empty                   | Static alias `springfield`                                                                        | Configuration directory                                     | An empty directory is named as invalid       |
+| Static          | empty                   | Static alias `springfield`                                                                        | Configuration directory                                     | Named as any missing setting is              |
 | Host            | named                   | Base hostname `example..test`, collector endpoint `collector.example.test:4318`                   | Collector endpoint, base hostname                           | Telemetry's settings are named too           |
 | Host            | named                   | Base hostname `example..test`, telemetry switch `maybe`, collector endpoint unset                 | Telemetry switch, base hostname                             | An invalid switch never names the endpoint   |
 | Host            | named                   | Base hostname `example..test`, log level `bogus`                                                  | Log level, base hostname                                    | A logging setting is named like any other    |
-| Host            | named                   | Base hostname `example.test`, runtime mode empty, telemetry switch `maybe`                        | Runtime mode, telemetry switch                              | Named at once, though telemetry cannot start |
+| Host            | named                   | Base hostname `example.test`, runtime mode `bogus`, telemetry switch `maybe`                      | Runtime mode, telemetry switch                              | Named at once, though telemetry cannot start |
 
 SPEC-CONFIG-016: each example shows what is named and the values that never appear beside it. Each example is otherwise
 valid.
 
-| Settings                                                             | Names                        | Never carries                                                                    | Why                                         |
-| -------------------------------------------------------------------- | ---------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------- |
-| Session store address `rediss://user:secret@store.example.test`      | Session store address        | `user:secret@store.example.test`                                                 | An invalid value can hold a credential      |
-| Session store password empty                                         | Session store password       | Any value                                                                        | A credential setting's value is never shown |
-| Session store password `secret`, sign-in transaction lifetime `soon` | Sign-in transaction lifetime | `soon`, `secret`                                                                 | No value at all, invalid or valid           |
-| Base hostname `example..test`                                        | Base hostname                | `example..test`                                                                  | Not even a value that holds no credential   |
-| Collector endpoint `https://user:secret@collector.example.test`      | Collector endpoint           | `https://user:secret@collector.example.test`, `collector.example.test`, `secret` | An invalid value can hold a credential      |
-| Collector headers set, sign-in transaction lifetime `soon`           | Sign-in transaction lifetime | The headers, `soon`                                                              | No value at all, invalid or valid           |
-| Log level `bogus`                                                    | Log level                    | `bogus`, in the process output and through telemetry                             | Not even where telemetry carries the name   |
+| Settings                                                             | Names                        | Never carries                                                                    | Why                                       |
+| -------------------------------------------------------------------- | ---------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------- |
+| Session store address `rediss://user:secret@store.example.test`      | Session store address        | `user:secret@store.example.test`                                                 | An invalid value can hold a credential    |
+| Collector headers `secret`, with no name and value                   | Collector headers            | `secret`                                                                         | An invalid value can hold a credential    |
+| Session store password `secret`, sign-in transaction lifetime `soon` | Sign-in transaction lifetime | `soon`, `secret`                                                                 | No value at all, invalid or valid         |
+| Base hostname `example..test`                                        | Base hostname                | `example..test`                                                                  | Not even a value that holds no credential |
+| Collector endpoint `https://user:secret@collector.example.test`      | Collector endpoint           | `https://user:secret@collector.example.test`, `collector.example.test`, `secret` | An invalid value can hold a credential    |
+| Collector headers set, sign-in transaction lifetime `soon`           | Sign-in transaction lifetime | The headers, `soon`                                                              | No value at all, invalid or valid         |
+| Log level `bogus`                                                    | Log level                    | `bogus`, in the process output and through telemetry                             | Not even where telemetry carries the name |
 
 SPEC-CONFIG-008: each example is otherwise valid. The start that has it fails later, when a stage asks the service, as
 the [startup health checks](../startup/health_checks.md) say, or reads the directory, as the

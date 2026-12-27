@@ -158,33 +158,33 @@ SPEC-CONFIG-011 and SPEC-CONFIG-003 use these definitions and properties:
 
 Each example also sets a valid session store address.
 
-| Resolution mode | Configuration directory | Base hostname       | Static alias   | Valid? | Why                                           |
-| --------------- | ----------------------- | ------------------- | -------------- | ------ | --------------------------------------------- |
-| Host            | named                   | `example.test`      | none           | Yes    | Host mode with its base hostname              |
-| Host            | named                   | none                | none           | No     | Host mode needs a base hostname               |
-| Host            | named                   | `example.test`      | `springfield`  | Yes    | An unused static alias is harmless            |
-| Host            | named                   | `example.test`      | `Spring field` | Yes    | An unused static alias is ignored             |
-| Host            | named                   | `example..test`     | none           | No     | The base hostname must be valid               |
-| Host            | named                   | `localhost`         | none           | Yes    | One label is a hostname                       |
-| Host            | named                   | `Example.Test`      | none           | Yes    | Letter case doesn't matter                    |
-| Host            | named                   | `example.test.`     | none           | No     | A base hostname has no final dot              |
-| Host            | named                   | `192.0.2.300`       | none           | No     | Only digit labels                             |
-| Host            | named                   | `192.0.2.10`        | none           | No     | An IP address has no tenant subdomains        |
-| Host            | named                   | `example.test:3000` | none           | No     | A base hostname has no port                   |
-| Static          | named                   | `example..test`     | `springfield`  | Yes    | An unused base hostname is ignored            |
-| Static          | named                   | none                | `Springfield`  | No     | A static alias is never lowercased            |
-| Static          | named                   | none                | `springfield`  | Yes    | Static mode needs no base hostname            |
-| Static          | named                   | `example.test`      | none           | No     | Static mode needs a static alias              |
-| Host            | none                    | `example.test`      | none           | No     | Every mode needs a directory                  |
-| none            | named                   | `example.test`      | `springfield`  | No     | A resolution mode must be named               |
-| `subdomain`     | named                   | `example.test`      | none           | No     | Not a known resolution mode                   |
-| Static          | named                   | none                | `north shore`  | No     | The static alias must be a valid tenant alias |
-| `Host`          | named                   | `example.test`      | none           | No     | A resolution mode is lower case only          |
-| `host `         | named                   | `example.test`      | none           | No     | Surrounding whitespace is invalid             |
-| Host            | `/etc/tenants`          | `example.test`      | none           | Yes    | An absolute path                              |
-| Host            | `tenants/config`        | `example.test`      | none           | No     | A relative path                               |
-| Host            | named                   | ` example.test`     | none           | No     | Surrounding whitespace is invalid             |
-| Host            | empty                   | `example.test`      | none           | No     | An empty directory is set but invalid         |
+| Resolution mode | Configuration directory | Base hostname       | Static alias   | Valid? | Why                                              |
+| --------------- | ----------------------- | ------------------- | -------------- | ------ | ------------------------------------------------ |
+| Host            | named                   | `example.test`      | none           | Yes    | Host mode with its base hostname                 |
+| Host            | named                   | none                | none           | No     | Host mode needs a base hostname                  |
+| Host            | named                   | `example.test`      | `springfield`  | Yes    | An unused static alias is harmless               |
+| Host            | named                   | `example.test`      | `Spring field` | Yes    | An unused static alias is ignored                |
+| Host            | named                   | `example..test`     | none           | No     | The base hostname must be valid                  |
+| Host            | named                   | `localhost`         | none           | Yes    | One label is a hostname                          |
+| Host            | named                   | `Example.Test`      | none           | Yes    | Letter case doesn't matter                       |
+| Host            | named                   | `example.test.`     | none           | No     | A base hostname has no final dot                 |
+| Host            | named                   | `192.0.2.300`       | none           | No     | Only digit labels                                |
+| Host            | named                   | `192.0.2.10`        | none           | No     | An IP address has no tenant subdomains           |
+| Host            | named                   | `example.test:3000` | none           | No     | A base hostname has no port                      |
+| Static          | named                   | `example..test`     | `springfield`  | Yes    | An unused base hostname is ignored               |
+| Static          | named                   | none                | `Springfield`  | No     | A static alias is never lowercased               |
+| Static          | named                   | none                | `springfield`  | Yes    | Static mode needs no base hostname               |
+| Static          | named                   | `example.test`      | none           | No     | Static mode needs a static alias                 |
+| Host            | none                    | `example.test`      | none           | No     | Every mode needs a directory                     |
+| none            | named                   | `example.test`      | `springfield`  | No     | A resolution mode must be named                  |
+| `subdomain`     | named                   | `example.test`      | none           | No     | Not a known resolution mode                      |
+| Static          | named                   | none                | `north shore`  | No     | The static alias must be a valid tenant alias    |
+| `Host`          | named                   | `example.test`      | none           | No     | A resolution mode is lower case only             |
+| `host `         | named                   | `example.test`      | none           | No     | Surrounding whitespace is invalid                |
+| Host            | `/etc/tenants`          | `example.test`      | none           | Yes    | An absolute path                                 |
+| Host            | `tenants/config`        | `example.test`      | none           | No     | A relative path                                  |
+| Host            | named                   | ` example.test`     | none           | No     | Surrounding whitespace is invalid                |
+| Host            | empty                   | `example.test`      | none           | No     | Empty is unset, and every mode needs a directory |
 
 ## Cache lifetime
 
