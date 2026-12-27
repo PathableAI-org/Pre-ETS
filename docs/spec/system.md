@@ -202,13 +202,15 @@ SPEC-SYS-006 follows from these properties:
 
 Each example is a session store that asks for no password.
 
-| Session store                                                      | Reached? | Why                                         |
-| ------------------------------------------------------------------ | -------- | ------------------------------------------- |
-| On the developer's own computer, not encrypted                     | Yes      | It is a same-machine connection             |
-| Beside the container in one pod or task, not encrypted             | Yes      | It is a same-machine connection             |
-| On another machine, encrypted, with the store verified first       | Yes      | Nobody on the path can read or alter it     |
-| On another machine in a private network, not encrypted             | No       | Someone on the network can read or alter it |
-| On another machine, encrypted, with a certificate for another name | No       | The store is not verified                   |
+| Session store                                                                            | Reached? | Why                                         |
+| ---------------------------------------------------------------------------------------- | -------- | ------------------------------------------- |
+| On the developer's own computer, not encrypted                                           | Yes      | It is a same-machine connection             |
+| Beside the container in one pod or task, not encrypted                                   | Yes      | It is a same-machine connection             |
+| On another machine, encrypted, with the store verified first                             | Yes      | Nobody on the path can read or alter it     |
+| Run by another organization, encrypted and verified up to its entry point, not behind it | Yes      | The protected path ends at the entry point  |
+| On another machine, reached through a proxy that passes the traffic on unencrypted       | No       | The protected path runs to the store        |
+| On another machine in a private network, not encrypted                                   | No       | Someone on the network can read or alter it |
+| On another machine, encrypted, with a certificate for another name                       | No       | The store is not verified                   |
 
 ### Limits
 
