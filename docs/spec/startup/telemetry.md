@@ -223,7 +223,8 @@ SPEC-START-010 follows from the first property and SPEC-START-032 and SPEC-START
   no part needs another to start. Operators would notice what a failed start leaves in telemetry. It is kept free to
   change, not promised, because PREETS-OPS-010 asks only for the process output.
 - A start one of whose parts failed is a failed start whose outcome is telemetry failed to start. It names each part
-  that failed, never what a part was given, which may hold the collector headers (PREETS-OPS-010 AC4), in the process output and through each part that started. It judges no
+  that failed, never what a part was given, which may hold the collector headers (PREETS-OPS-010 AC4), in the process output and
+  through tracing and log export, whichever of them started. Metrics and instrumentation carry no names. It judges no
   setting beyond telemetry's and checks no service, so the operator is sent to telemetry itself (PREETS-OPS-010 AC1 and
   AC2).
 - Operators would notice which part reports a failed part. It is kept free to change, not promised, because they rely

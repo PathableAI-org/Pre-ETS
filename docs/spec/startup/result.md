@@ -123,7 +123,7 @@ fun givenValue[r: Result, s: Setting]: lone univ { startedWith[r].given[s] }
 
 Every failed start writes what it names to the process output. A failed start whose telemetry started also sends it
 through telemetry: one that stops on invalid system configuration after telemetry started (SPEC-START-008), one
-whose service did not answer, one that a tenant file made fail, and one that another part made fail. One whose telemetry failed to start sends it through each part that did start
+whose service did not answer, one that a tenant file made fail, and one that another part made fail. One whose telemetry failed to start sends it through tracing and log export, whichever of them started
 (SPEC-START-010). One that stops on telemetry's own settings has no telemetry to send it through.
 
 ## Claims
@@ -419,6 +419,9 @@ run aStartFailsOnAnotherPart {
 - **Not modeled:** which parts of telemetry failed (PREETS-OPS-010 AC2), and that each part starts on its own
   (SPEC-START-010). The table states that each part that failed is named, and [telemetry.md](telemetry.md) holds the
   rule (SPEC-START-032); no check here holds either.
+- **Not modeled:** a part of the start that fails before every service has accepted, such as an unexpected error between
+  two stages. The model lets another part fail only after that. SPEC-START-030 holds for an earlier failure too, as a rule
+  for tests of the code to derive from.
 - **Not modeled:** what reaches telemetry. Which failures telemetry can carry follows from the order of stages, which the
   [startup pipeline](pipeline.md) checks (SPEC-START-008); the paragraph under the table states it.
 - **Rules, not models.** What the process output says of each outcome (SPEC-START-027, SPEC-START-030,
