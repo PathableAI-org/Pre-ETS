@@ -55,15 +55,15 @@ Every telemetry contract row, and the instrumentation that implements it, follow
 
 Telemetry carries only these allowed data classes:
 
-| Allowed                                         |
-| ----------------------------------------------- |
-| Outcomes and decisions from closed sets         |
-| Non-secret policy and configuration values      |
-| Deadlines, timestamps, durations, and counts    |
-| Opaque identifiers generated only for telemetry |
-| The application's own random user identifiers   |
-| Tenant alias and route templates                |
-| Revision and environment names                  |
+| Allowed                                             |
+| --------------------------------------------------- |
+| Outcomes and decisions from closed sets             |
+| Non-secret policy and configuration values          |
+| Deadlines, timestamps, durations, and counts        |
+| Opaque identifiers generated only for telemetry     |
+| The application's own random identifiers for people |
+| Tenant alias and route templates                    |
+| Revision and environment names                      |
 
 Forbidden data is any value that [PREETS-SECURITY-003](../docs/requirements/security/PREETS-SECURITY-003.md) keeps out
 of telemetry and log output, and any other personal data, PHI, client record content, or free text from users or the

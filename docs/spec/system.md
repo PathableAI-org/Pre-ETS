@@ -124,16 +124,16 @@ SPEC-SYS-003 follows from these properties:
 
 ### Named examples
 
-| What happens                                                                | What it may carry                                                         | What it never carries                                                   |
-| --------------------------------------------------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| A request whose query string holds a person's name succeeds                 | That it succeeded, and the server's host name                             | The query string, the name in it, the client's IP address and port      |
-| A request in a session fails                                                | The application's own random identifier for its user                      | The session identifier, the user's name and email address               |
-| A tenant file is malformed, in a directory an operator named after a person | The file's path, as the operator set it                                   | The contents of the file, or a person's name in a path the system makes |
-| A framework traces a request that carries a cookie                          | That the request was served                                               | The cookie's value                                                      |
-| A sign-in fails, and the identity provider's error repeats a token          | That the sign-in failed, and for which tenant                             | The token, the authorization code, the person's subject                 |
-| A running container's session store refuses its password                    | The session store's name, and the error's stack trace with its file paths | The password, and any encoding or digest of it                          |
-| A script fails in the browser                                               | The error and its stack trace                                             | An access token, the browser's user agent                               |
-| A library adds details of its process to every signal it exports            | A container or task identifier                                            | The process ID, the process owner, the command line                     |
+| What happens                                                                | What it may carry                                                                             | What it never carries                                                   |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| A request whose query string holds a person's name succeeds                 | That it succeeded, and the server's host name                                                 | The query string, the name in it, the client's IP address and port      |
+| A request in a session fails                                                | The application's own random identifier for its user, or for the person the request was about | The session identifier, the user's name and email address               |
+| A tenant file is malformed, in a directory an operator named after a person | The file's path, as the operator set it                                                       | The contents of the file, or a person's name in a path the system makes |
+| A framework traces a request that carries a cookie                          | That the request was served                                                                   | The cookie's value                                                      |
+| A sign-in fails, and the identity provider's error repeats a token          | That the sign-in failed, and for which tenant                                                 | The token, the authorization code, the person's subject                 |
+| A running container's session store refuses its password                    | The session store's name, and the error's stack trace with its file paths                     | The password, and any encoding or digest of it                          |
+| A script fails in the browser                                               | The error and its stack trace                                                                 | An access token, the browser's user agent                               |
+| A library adds details of its process to every signal it exports            | A container or task identifier                                                                | The process ID, the process owner, the command line                     |
 
 ### Limits
 

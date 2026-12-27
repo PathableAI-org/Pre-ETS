@@ -47,9 +47,10 @@ look for one in a name, identifier or file path that it is given from outside, s
 the machine it runs on. Keeping listed values out of those is the duty of whoever chooses them, such as the operator who
 sets a setting.
 
-Telemetry and log output may point to a user only by an identifier that meets all of the following:
+Telemetry and log output may point to a person, whether or not they are a user, only by an identifier that
+meets all of the following:
 
-- the application made it for that user;
+- the application made it for that person;
 - it is random, and not derived from any information about the person;
 - on its own it does not identify the person, who can be found only by looking it up in the application's own storage.
 
@@ -74,14 +75,13 @@ stay covered, as does the local verification mode.
 
 Telemetry and log output leave the application's access controls: they reach observability backends, consoles and the
 people and tools that read them. A credential, token, session identifier or sign-in value found there lets its reader
-act as a person or session. Personal information, or any part, encoding or digest of a listed value, links records to a
+act as a person or session. Personal information, or an encoding, digest or traceable part of a listed value, links records to a
 person or a session. A query string can carry any of these values. A client's network
 address and its browser's details can point to a person. A command line can hold a secret. The server's other process
 details and its network addresses help a reader target the system, and an operator does not need them to find where it
 runs. The names and identifiers that do say where the server runs are allowed, because an operator needs them to trace a
 problem to the copy of the system that had it. Looking for a listed value inside every such name would need the system to
-know every person's name and every address, so the person who chooses a name from outside keeps them out. An operator also needs to trace a failed request to its session and its
-user. An identifier that is only a key into the application's own storage lets them do that, while someone who has the
+know every person's name and every address, so the person who chooses a name from outside keeps them out. An operator also needs to trace a failed request to its session and to the person it was about. An identifier that is only a key into the application's own storage lets them do that, while someone who has the
 output alone learns nothing about who the person is. It is still information about a person, so it does not make the
 output safe to publish. A violation discloses one of these values to everyone who can read the output, and an auditor finds it there.
 The rule holds in every environment and for every producer of a signal. Output from local development and the local
@@ -100,6 +100,9 @@ deployed environment's telemetry.
 3. Criteria 1 and 2 hold in every environment the system runs in, including local development and the local verification
    mode.
 4. Criteria 1 and 2 hold whatever produced the signal, including framework and library instrumentation.
+5. Where telemetry or application log output points to a person, outside the audit, access and activity records that
+   PREETS-HIPAA-002, PREETS-HIPAA-004 and PREETS-HIPAA-008 require, it does so only by an identifier that meets every
+   condition the Description lists.
 
 ## Verification Plan
 
@@ -107,9 +110,11 @@ Runtime telemetry and log assessment in the local verification mode, with synthe
 exports telemetry. Evidence covers sign-in, a request to a protected resource, a request with a query string, logout and
 session expiry. It reads the exported server and browser traces, metrics and logs and the captured application log
 output of the server and the browser. It shows that none of the following appears in them: the run's own credentials,
-tokens, cookie values and session identifiers, sign-in values, query strings and personal information; any part, encoding or
-digest of any of them; and the network addresses, process details, user agent and platform of the machines
-that ran it, apart from the exceptions the Description makes. The assessment is one-off, with its result recorded in the
+tokens, cookie values and session identifiers, sign-in values, query strings and
+personal information, that of a synthetic person who never signs in included; any encoding or digest of any of them, or
+part from which one can be traced; and the network addresses, process details, user agent and platform of the machines
+that ran it, apart from the exceptions the Description makes. It also shows that
+each identifier that points to a person is one the application made, at random. The assessment is one-off, with its result recorded in the
 pull request of each delivery that changes instrumentation, logging, or a dependency or framework that emits telemetry
 or log output; it is not a durable test. Limits: each result holds only for the revision assessed, so a dependency or
 framework upgrade that changes instrumentation is not covered until it is assessed; it covers only the staged flows, so
