@@ -98,6 +98,10 @@ whose service did not answer. One whose telemetry failed to start sends it throu
 
 ## Claims
 
+SPEC-PIPE-001's outcome half: the [startup pipeline](pipeline.md) holds that a deployment starts only after its system
+configuration was validated, and the first check that a completed start's system configuration is valid. An outcome that
+tolerated one invalid setting fails it.
+
 SPEC-START-002: a result exists only for a start whose every check passed. The check reads the services from the system
 configuration and their replies from the world, not from which services the start checked, so a start that skipped a
 configured service, or completed whatever one replied, fails it. So does one that completed with telemetry on and not
@@ -105,6 +109,11 @@ started, whatever kept it from starting. A deployment that took traffic without 
 configured to use would fail requests, or serve unobserved, where the deployment it replaces does not.
 
 ```alloy
+-- SPEC-PIPE-001
+check aResultHasValidSystemConfiguration {
+  all r: Result | valid[startedWith[r]]
+} for 1 but 5 Setting, 2 Owner
+
 -- SPEC-START-002
 check everyConfiguredServiceAcceptedBeforeAResult {
   all r: Result, v: configuredServices[startedWith[r]] | r.start.reply[v] = Accepted
@@ -266,6 +275,8 @@ run aStartFailsOnItsSessionStore {
   stages the fact rests on.
 - **Reviewed, not checked:** that a container's outcome never depends on another container's start. An outcome here is a
   function of one start alone, and the [startup pipeline](pipeline.md#each-containers-start) states the rule.
+- **Reviewed, not checked:** that a failed start gives one reason for each service it names, and the right one
+  (SPEC-START-004). The checks read which services are named.
 - **Not modeled:** which parts of telemetry failed (PREETS-OPS-010 AC2), and that each part starts on its own
   (SPEC-START-010). The table states that each part that failed is named, and [telemetry.md](telemetry.md) holds the
   rule; no check here holds either.
