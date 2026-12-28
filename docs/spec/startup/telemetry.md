@@ -335,9 +335,9 @@ endpoint.
 | valid              | One pair with an empty name           | No     |                                               | Each pair has a name                                 |
 | `http://not a url` | `x-api-key=k`                         | No     |                                               | The endpoint is invalid, and the headers wait for it |
 | valid              | Text that is not name and value pairs | No     |                                               | Headers are a list of pairs                          |
-<!-- cspell:ignore -->
 | valid              | `x-api-key=a%20b,x-team=7`            | Yes    | `x-api-key` with `a b`, and `x-team` with `7` | Percent-encoded values                               |
 | valid              | `Authorization=Bearer test-token`     | Yes    | `Authorization` with `Bearer test-token`      | A plain space is part of the value                   |
+| valid              | `Authorization=Basic dXNlcjpwdw==`    | Yes    | `Authorization` with `Basic dXNlcjpwdw==`     | The first `=` ends the name                          |
 | valid              | `x-api-key=a%2`                       | No     |                                               | Malformed percent-encoding                           |
 
 SPEC-CONFIG-022: each example takes a configuration that is otherwise valid, with telemetry on and collector headers
