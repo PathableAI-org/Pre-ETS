@@ -37,7 +37,7 @@ task: <bounded behavior to implement>
 files: <files to change or add>
 constraints: <owning docs, public contracts and explicit exclusions>
 skills: <the skills of every profile `builders` entry that applies to the work in this brief; or none>
-durable tests: <each test the task commits, with the ID of the spec claim it protects, if any; or none>
+durable tests: <each test the task commits, named by the rule it protects, with its spec claim ID or its consumer; or none>
 protected: <the spec claims the task cites, and the existing tests, fixtures and scenarios it must keep; or none>
 build: <build command to run before replying, or none>
 context: <path to the digest for this task>
