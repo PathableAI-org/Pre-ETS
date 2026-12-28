@@ -62,7 +62,8 @@ const spaceArb = literals(" ", "\t", "%20", "%09")
  */
 const visibleValueCharacterArb = character(
   Schema.Union([oneOfCharacters("=,;%\"\u0085"), codePoints(0x21, 0x7e), beyondAscii]),
-  // Other whitespace is encoded, since plain it cannot end the setting. `\s` leaves out U+0085.
+  // Other whitespace is encoded, since plain it may make the setting invalid at its end. U+0085 is encoded with it: the
+  // spec does not say whether it is whitespace.
   /[,%\s\u0085]/
 )
 
@@ -78,7 +79,10 @@ const badValueCharacterArb = oneOf({
 
 // Percent-encoding
 
-/** SPEC-TELEMETRY-016: malformed whatever follows, as it is not hexadecimal or its bytes are no UTF-8. */
+/**
+ * SPEC-TELEMETRY-016: malformed before anything the generators put after it, as it is not hexadecimal or its bytes are
+ * no UTF-8. `%E0` begins a longer character, whose other bytes never follow here.
+ */
 const badEncodingArb = literals("%zz", "%2g", "%FF", "%E0")
 
 /** SPEC-TELEMETRY-016: malformed only where the name or value ends, as it is too short. */
@@ -100,6 +104,7 @@ const nameMistakes = (text: Arbitrary.Arbitrary<string>) => ({
 
 const badNameArb = oneOf({ ...nameMistakes(someNameCharactersArb), empty: Arbitrary.Constant("") })
 
+/** SPEC-TELEMETRY-016: a value may be empty, and neither begins nor ends with a space or a tab. */
 const valueArb = oneOf({
   empty: Arbitrary.Constant(""),
   one: visibleValueCharacterArb,
@@ -200,6 +205,7 @@ const headersWithSpacedName = (value: Arbitrary.Arbitrary<string>) =>
  */
 export const badHeadersArb = oneOf({
   badPair: headersWithBadPairArb,
+  blank: outerSpaceArb,
   spaceAfter: joined(anyHeadersArb, outerSpaceArb),
   spaceBefore: joined(outerSpaceArb, anyHeadersArb),
   spacedName: headersWithSpacedName(valueArb)
@@ -208,7 +214,7 @@ export const badHeadersArb = oneOf({
 const secretPairArb = joined(nameArb, equalsArb, secretValueArb)
 
 /**
- * SPEC-SYS-003: bad headers that hold `secret`, in a good pair or where a mistake put it.
+ * SPEC-SYS-003: bad headers that hold `secret`: as the value of a good or a bad pair, or where a name goes.
  *
  * @internal
  */

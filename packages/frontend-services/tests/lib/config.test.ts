@@ -580,11 +580,14 @@ describe("StartupConfig collector headers", () => {
   it.effect("gives each header its decoded name and value", () =>
     Effect.gen(function*() {
       const otel = otelOf(
-        yield* startupWith({ ...otelOn, OTEL_EXPORTER_OTLP_HEADERS: "x%2Dapi-key=a%20b,Authorization=Basic dGVzdA==" })
+        yield* startupWith({
+          ...otelOn,
+          OTEL_EXPORTER_OTLP_HEADERS: "x%2Dapi-key=a%20b,Authorization=Basic a+b/c==,x-note=a;b"
+        })
       )
       assert.deepStrictEqual(
         otel?.disabled === false ? otel.headers : undefined,
-        { Authorization: "Basic dGVzdA==", "x-api-key": "a b" }
+        { Authorization: "Basic a+b/c==", "x-api-key": "a b", "x-note": "a;b" }
       )
     }))
 

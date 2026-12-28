@@ -9,6 +9,7 @@ import { otelConfig } from "./config/otel.js"
 import { TenantResolutionConfig } from "./config/tenant-resolution.js"
 
 export { type AuthenticationSettings, permittedUrl, type TransactionStoreSettings } from "./config/authentication.js"
+export { HeaderPairs } from "./config/collector-headers.js"
 export {
   type BrowserTracingSettings,
   effectiveExportTiming,
