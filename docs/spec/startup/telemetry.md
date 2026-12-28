@@ -285,12 +285,15 @@ SPEC-TELEMETRY-016 from the seventh, and SPEC-CONFIG-022 from the fifth. SPEC-CO
 - The collector endpoint is the [address of an external service](system_configuration.md#how-settings-are-written), so one
   with a user name or password is invalid (SPEC-CONFIG-024). The collector headers are telemetry's credential setting.
 - The collector headers are optional, so a collector that asks for no headers needs none. Set collector headers are a
-  list of one or more pairs, each a name and a value, written `name=value,name=value` with values percent-encoded, and each
-  pair's name is not empty. Any other set value is invalid. A header cannot be sent without a name, so such a pair is a
-  mistake in the setting. Refusing it at the start tells an operator so, where ignoring it could leave the collector refusing
-  telemetry for a reason nobody can see. Operators would notice that
-  a list with no pair, or a pair with an empty name, is refused, and how the pairs are written, since they write the
-  headers. Both are kept free to change, not promised, because how a collector wants its headers sent may change.
+  list of one or more pairs separated by commas, each written `name=value`. The first `=` in a pair ends its name, so a
+  value may hold `=`. A value may hold any character except a comma, including a plain space, and a comma inside a value
+  is written `%2C`. Names and values are percent-decoded, and a pair whose percent-encoding is malformed is invalid. Each
+  pair's name is not empty. Any other set value is invalid. A header cannot be sent without a name, and malformed
+  percent-encoding gives no one value to send, so such a pair is a mistake in the setting. Refusing it at the start tells
+  an operator so, where ignoring it could leave the collector refusing telemetry for a reason nobody can see. Operators
+  would notice that a list with no pair, a pair with an empty name or a pair whose percent-encoding is malformed is
+  refused, and how the pairs are written, since they write the headers. Both are kept free to change, not promised,
+  because how a collector wants its headers sent may change.
 - The collector headers are a credential setting, so no output ever carries their value (SPEC-SYS-003). None of telemetry's settings is judged by whether the collector answers or accepts it
   (SPEC-CONFIG-008).
 
@@ -321,16 +324,18 @@ configuration that is otherwise valid, with the telemetry switch and the collect
 SPEC-TELEMETRY-015 and SPEC-TELEMETRY-016: each example takes a configuration that is otherwise valid, with telemetry on and a valid collector
 endpoint.
 
-| Collector endpoint | Collector headers                     | Valid? | Why                                                  |
-| ------------------ | ------------------------------------- | ------ | ---------------------------------------------------- |
-| valid              | none                                  | Yes    | Headers are optional                                 |
-| valid              | One pair, named `x-api-key`           | Yes    | A list of one pair                                   |
-| valid              | Two pairs, each with a name           | Yes    | A list of pairs                                      |
-| valid              | empty                                 | Yes    | Empty is unset, and headers are optional             |
-| valid              | One pair with an empty name           | No     | Each pair has a name                                 |
-| `http://not a url` | `x-api-key=k`                         | No     | The endpoint is invalid, and the headers wait for it |
-| valid              | Text that is not name and value pairs | No     | Headers are a list of pairs                          |
-| valid              | `x-api-key=a%20b,x-team=7`            | Yes    | Percent-encoded values                               |
+| Collector endpoint | Collector headers                     | Valid? | Gives                                         | Why                                                  |
+| ------------------ | ------------------------------------- | ------ | --------------------------------------------- | ---------------------------------------------------- |
+| valid              | none                                  | Yes    | No headers                                    | Headers are optional                                 |
+| valid              | One pair, named `x-api-key`           | Yes    | That pair                                     | A list of one pair                                   |
+| valid              | Two pairs, each with a name           | Yes    | Both pairs                                    | A list of pairs                                      |
+| valid              | empty                                 | Yes    | No headers                                    | Empty is unset, and headers are optional             |
+| valid              | One pair with an empty name           | No     |                                               | Each pair has a name                                 |
+| `http://not a url` | `x-api-key=k`                         | No     |                                               | The endpoint is invalid, and the headers wait for it |
+| valid              | Text that is not name and value pairs | No     |                                               | Headers are a list of pairs                          |
+| valid              | `x-api-key=a%20b,x-team=7`            | Yes    | `x-api-key` with `a b`, and `x-team` with `7` | Percent-encoded values                               |
+| valid              | `Authorization=Bearer test-token`     | Yes    | `Authorization` with `Bearer test-token`      | A plain space is part of the value                   |
+| valid              | `x-api-key=a%2`                       | No     |                                               | Malformed percent-encoding                           |
 
 SPEC-CONFIG-022: each example takes a configuration that is otherwise valid, with telemetry on and collector headers
 set.
