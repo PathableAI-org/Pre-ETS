@@ -321,6 +321,8 @@ configuration that is otherwise valid, with the telemetry switch and the collect
 | ` https://collector.example.test`            | Yes    | A URL parser drops surrounding spaces             |
 | `not a url`                                  | No     | Not a URL                                         |
 
+<!-- cspell:ignore dXNlcjpwdw -->
+
 SPEC-TELEMETRY-015 and SPEC-TELEMETRY-016: each example takes a configuration that is otherwise valid, with telemetry on and a valid collector
 endpoint.
 
@@ -333,6 +335,7 @@ endpoint.
 | valid              | One pair with an empty name           | No     |                                               | Each pair has a name                                 |
 | `http://not a url` | `x-api-key=k`                         | No     |                                               | The endpoint is invalid, and the headers wait for it |
 | valid              | Text that is not name and value pairs | No     |                                               | Headers are a list of pairs                          |
+<!-- cspell:ignore -->
 | valid              | `x-api-key=a%20b,x-team=7`            | Yes    | `x-api-key` with `a b`, and `x-team` with `7` | Percent-encoded values                               |
 | valid              | `Authorization=Bearer test-token`     | Yes    | `Authorization` with `Bearer test-token`      | A plain space is part of the value                   |
 | valid              | `x-api-key=a%2`                       | No     |                                               | Malformed percent-encoding                           |
