@@ -111,8 +111,10 @@ it under:
   tell the person at once, stop the work that depends on it, finish only what is already under way, and start nothing
   new until the person says to go on. Behavior that no accepted requirement covers is a delivery-scope or requirement
   discovery instead.
-- A problem in a spec claim (`claim-problem`), such as one that can be tested in different ways, as the shared skill's
-  `review.md` Claim problems section says. Only the work that depends on the claim waits.
+- A problem in a spec claim (`claim-problem`), such as one that can be tested in different ways, a missing claim or a
+  spec gap, as the shared skill's `review.md` Claim problems section says. Only the work that depends on the claim or the
+  missing rule waits. A missing claim is this stop, not a delivery-scope or requirement discovery, even though no
+  accepted requirement covers the rule.
 - A blocking finding still open at the end of the [test gate](#round)'s round three (`test-gate`), counted and put to
   the person as the shared skill's `test-gate.md` Clear section says. Gate rounds count apart from review rounds.
 - Any other question a formal-specs reviewer marks `for the person` (`profile`), as [Round](#round) step 3 says.
