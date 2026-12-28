@@ -123,6 +123,15 @@ describe("The telemetry settings", () => {
         }))
     }
 
+    it.effect("SPEC-TELEMETRY-006: gives a repeated collector header the value of its last pair", () =>
+      Effect.gen(function*() {
+        const { telemetry } = yield* validateConfiguration({
+          ...base,
+          OTEL_EXPORTER_OTLP_HEADERS: "x-team=1,x-team=2"
+        })
+        expect(telemetry.disabled ? undefined : telemetry.headers).toStrictEqual({ "x-team": "2" })
+      }))
+
     for (const written of ["", "=k", "not pairs"]) {
       it.effect(
         `V-002 names invalid collector headers ${JSON.stringify(written)}`,

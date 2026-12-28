@@ -286,15 +286,15 @@ SPEC-TELEMETRY-016 from the seventh, and SPEC-CONFIG-022 from the fifth. SPEC-CO
   with a user name or password is invalid (SPEC-CONFIG-024). The collector headers are telemetry's credential setting.
 - The collector headers are optional, so a collector that asks for no headers needs none. Set collector headers are a
   list of one or more pairs separated by commas, each written `name=value`. The first `=` in a pair ends its name, so a
-  value may hold `=`. A plain space in a value is written as it is, and a comma inside a value is written `%2C`. Names
-  and values are percent-decoded, and a pair whose percent-encoding is malformed is invalid. Each pair's name, once
-  decoded, is not empty and holds only the characters an HTTP header name may hold: the letters `A` to `Z` and `a` to
-  `z`, the digits `0` to `9`, and ``!#$%&'*+-.^_`|~``. Each pair's value, once decoded, is one an HTTP header value may
-  be: it neither begins nor ends with a space or a tab, and holds no control character, U+0000 to U+001F or U+007F,
-  other than a tab. It also holds only ASCII characters, whether a character beyond ASCII is written as it is or
-  percent-encoded. Most of those cannot be sent in a header, and HTTP does not say how a collector reads the few that
-  can, such as `é`. When pairs repeat a name, the last of them gives the header's value, so a pair added at the end
-  replaces an earlier one. Names that differ only in case are the same name, as in any HTTP header. The collector
+  value may hold `=`. A plain space in a value may be written as it is or percent-encoded, and a comma inside a value is
+  always written `%2C`. Names and values are percent-decoded, and a pair whose percent-encoding is malformed is invalid.
+  Each pair's name, once decoded, is not empty and holds only the characters an HTTP header name may hold: the letters
+  `A` to `Z` and `a` to `z`, the digits `0` to `9`, and ``!#$%&'*+-.^_`|~``. Each pair's value, once decoded, is one an
+  HTTP header value may be: it neither begins nor ends with a space or a tab, and holds no control character, U+0000 to
+  U+001F or U+007F, other than a tab. It also holds only ASCII characters, whether a character beyond ASCII is written
+  as it is or percent-encoded. Most of those cannot be sent in a header, and HTTP does not say how a collector reads the
+  few that can, such as `é`. When pairs repeat a name, the last of them gives the header's value, so a pair added at the
+  end replaces an earlier one. Names that differ only in case are the same name, as in any HTTP header. The collector
   headers are not used exactly as given, so leading or trailing whitespace in the setting makes it invalid; a plain
   space may stand inside a pair. Whitespace here is every Unicode space separator, such as a plain space or a no-break
   space, and U+0009 to U+000D, U+2028, U+2029 and U+FEFF. Any other set value is invalid. A header cannot be sent

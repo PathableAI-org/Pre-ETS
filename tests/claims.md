@@ -31,6 +31,7 @@ change that builds the code removes it. A row gives the claim ID, the part that 
 | SPEC-CONFIG-024    | The application's own start                                                                   | The application starting through the startup pipeline, which only tests run |
 | SPEC-CONFIG-025    | all                                                                                           | Tests that observe where a container sends a credential                     |
 | SPEC-CONFIG-026    | The application's own start                                                                   | The application starting through the startup pipeline, which only tests run |
+| SPEC-TELEMETRY-006 | The application's own start                                                                   | The application starting through the startup pipeline, which only tests run |
 | SPEC-TELEMETRY-006 | Header names that differ only in case                                                         | A startup pipeline that gives one header for names that differ only in case |
 | SPEC-TELEMETRY-010 | all                                                                                           | A running container that reports telemetry it cannot deliver                |
 | SPEC-TELEMETRY-011 | all                                                                                           | A start that writes its process output                                      |
