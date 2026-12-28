@@ -8,9 +8,6 @@ export type TestRun =
   | { readonly env: NodeJS.ProcessEnv; readonly runId: string; readonly telemetry: "on" }
   | { readonly env: NodeJS.ProcessEnv; readonly telemetry: "off" }
 
-/** The values the application's off switch, `OTEL_SDK_DISABLED`, decodes as true. */
-const trueLiterals: ReadonlySet<string> = new Set(["1", "on", "true", "y", "yes"])
-
 /** The local stack's defaults, used only where a setting is absent or empty. */
 const localDefaults = {
   OTEL_EXPORTER_OTLP_ENDPOINT: "http://127.0.0.1:4318/",
@@ -61,14 +58,15 @@ const suppliedRunId = (entries: readonly string[]): string | undefined => {
 }
 
 /**
- * The environment a test command runs with. `telemetry` is `off`, with `env` unchanged, when `OTEL_SDK_DISABLED` holds
- * a true literal. Otherwise absent or empty settings get the local defaults and `TEST_TELEMETRY` is `true`. Existing
- * `OTEL_RESOURCE_ATTRIBUTES` entries are kept, and one `service.instance.id` entry is appended only when the list has
- * no usable one; `runId` is that entry's value, supplied or generated. A list with another malformed entry is kept as
- * supplied; the SDK then ignores the whole list. The input is not mutated.
+ * The environment a test command runs with. `telemetry` is `off`, with `env` unchanged, when `OTEL_SDK_DISABLED` is
+ * `true`, the one value that turns the application's telemetry off. Otherwise absent or empty settings get the local
+ * defaults and `TEST_TELEMETRY` is `true`. Existing `OTEL_RESOURCE_ATTRIBUTES` entries are kept, and one
+ * `service.instance.id` entry is appended only when the list has no usable one; `runId` is that entry's value, supplied
+ * or generated. A list with another malformed entry is kept as supplied; the SDK then ignores the whole list. The input
+ * is not mutated.
  */
 export function testRunEnvironment(env: NodeJS.ProcessEnv, generateRunId: () => string): TestRun {
-  if (trueLiterals.has(env.OTEL_SDK_DISABLED ?? "")) return { env, telemetry: "off" }
+  if (env.OTEL_SDK_DISABLED === "true") return { env, telemetry: "off" }
   const entries = (env.OTEL_RESOURCE_ATTRIBUTES ?? "").split(",").filter((entry) => entry.trim() !== "")
   const existingRunId = suppliedRunId(entries)
   const runId = existingRunId ?? generateRunId()

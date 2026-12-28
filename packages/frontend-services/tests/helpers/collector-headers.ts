@@ -1,0 +1,226 @@
+/**
+ * Arbitrary collector headers, valid and bad, by the value rules of docs/spec/startup/telemetry.md. Each one is text as
+ * an operator writes it, and is built from the smaller ones above it: characters, names and values, pairs, headers. A
+ * bad one breaks at least one of the rules that its valid counterpart keeps. The claim IDs name the spec claims whose
+ * rules an arbitrary restates: when such a rule changes, so does the arbitrary, and the other way round.
+ */
+import { Arbitrary, Record, Schema } from "effect"
+
+/** One of the options, each as likely as the others. */
+const oneOf = <K extends string, A>(options: Readonly<Record<K, Arbitrary.Arbitrary<A>>>) =>
+  Arbitrary.schema(Schema.Literals(Record.keys(options))).pipe(Arbitrary.flatMap((name) => options[name]))
+
+const literals = (...texts: readonly string[]) => Arbitrary.schema(Schema.Literals(texts))
+
+/** The parts one after another. */
+const joined = (...parts: readonly Arbitrary.Arbitrary<string>[]) =>
+  Arbitrary.all(parts).pipe(Arbitrary.map((texts) => texts.join("")))
+
+const repeated = (part: Arbitrary.Arbitrary<string>, options: Arbitrary.ArrayOptions) =>
+  Arbitrary.array(part, options).pipe(Arbitrary.map((texts) => texts.join("")))
+
+const codePoints = (minimum: number, maximum: number) => Schema.Int.check(Schema.isBetween({ maximum, minimum }))
+
+// The gap leaves out surrogates, which are no characters of their own.
+const beyondAscii = Schema.Union([codePoints(0x80, 0xd7ff), codePoints(0xe000, 0x10ffff)])
+
+/** A character, plain or percent-encoded, and always encoded where `encodeOnly` matches it. */
+const character = (points: Schema.Codec<number>, encodeOnly: RegExp) =>
+  Arbitrary.all([Arbitrary.schema(points), Arbitrary.schema(Schema.Boolean)]).pipe(
+    Arbitrary.map(([point, encode]) => {
+      const text = String.fromCodePoint(point)
+      return encode || encodeOnly.test(text) ? encodeURIComponent(text) : text
+    })
+  )
+
+const oneOfCharacters = (characters: string) => Schema.Literals(characters.split("").map((text) => text.charCodeAt(0)))
+
+// Characters
+
+/** SPEC-TELEMETRY-016: the characters a header name may hold. */
+const nameCharacterArb = character(
+  oneOfCharacters("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!#$%&'*+-.^_`|~"),
+  /%/
+)
+
+/** SPEC-TELEMETRY-016: every other character. Plain, a comma or `=` would end the name instead. */
+const badNameCharacterArb = oneOf({
+  accentedLetter: character(codePoints(0xc0, 0x24f), /[,=]/),
+  beyondAscii: character(beyondAscii, /[,=]/),
+  control: character(Schema.Union([codePoints(0x00, 0x1f), Schema.Literal(0x7f)]), /[,=]/),
+  // The separators a hand-written check most easily lets through, so they come up often.
+  nearSymbols: character(oneOfCharacters(",/:"), /[,=]/),
+  separator: character(oneOfCharacters(" \"(),/:;<=>?@[\\]{}"), /[,=]/)
+})
+
+/** SPEC-TELEMETRY-016: what a value neither begins nor ends with. */
+const spaceArb = literals(" ", "\t", "%20", "%09")
+
+/**
+ * SPEC-TELEMETRY-016: what a header value may hold, other than a space or a tab. Characters a value can be split or cut
+ * at come up often.
+ */
+const visibleValueCharacterArb = character(
+  Schema.Union([oneOfCharacters("=,;%\"\u0085"), codePoints(0x21, 0x7e), beyondAscii]),
+  // Other whitespace is encoded, since plain it cannot end the setting. `\s` leaves out U+0085.
+  /[,%\s\u0085]/
+)
+
+const valueCharacterArb = oneOf({ space: spaceArb, visible: visibleValueCharacterArb })
+
+/** SPEC-TELEMETRY-016: the ASCII control characters but the tab, which a header value cannot hold. */
+const badValueCharacterArb = oneOf({
+  control: character(Schema.Union([codePoints(0x00, 0x08), codePoints(0x0a, 0x1f)]), /[,=]/),
+  // These two are often left out of a check for control characters.
+  delete: literals("\u007f", "%7F"),
+  lineBreak: literals("\n", "\r", "%0A", "%0D")
+})
+
+// Percent-encoding
+
+/** SPEC-TELEMETRY-016: malformed whatever follows, as it is not hexadecimal or its bytes are no UTF-8. */
+const badEncodingArb = literals("%zz", "%2g", "%FF", "%E0")
+
+/** SPEC-TELEMETRY-016: malformed only where the name or value ends, as it is too short. */
+const cutEncodingArb = literals("%", "%2")
+
+// Names and values
+
+/** SPEC-TELEMETRY-016: a name is not empty. */
+const nameArb = repeated(nameCharacterArb, { maxLength: 12, minLength: 1 })
+
+const someNameCharactersArb = repeated(nameCharacterArb, { maxLength: 6 })
+
+/** SPEC-TELEMETRY-016: the mistakes a name can hold beside `text`. */
+const nameMistakes = (text: Arbitrary.Arbitrary<string>) => ({
+  character: joined(text, badNameCharacterArb, someNameCharactersArb),
+  cutEncoding: joined(text, cutEncodingArb),
+  encoding: joined(text, badEncodingArb, someNameCharactersArb)
+})
+
+const badNameArb = oneOf({ ...nameMistakes(someNameCharactersArb), empty: Arbitrary.Constant("") })
+
+const valueArb = oneOf({
+  empty: Arbitrary.Constant(""),
+  one: visibleValueCharacterArb,
+  several: joined(visibleValueCharacterArb, repeated(valueCharacterArb, { maxLength: 10 }), visibleValueCharacterArb)
+})
+
+/** SPEC-TELEMETRY-016: the mistakes a value can hold beside `value`. */
+const valueMistakes = (value: Arbitrary.Arbitrary<string>) => ({
+  character: joined(value, badValueCharacterArb, valueArb),
+  cutEncoding: joined(value, cutEncodingArb),
+  encoding: joined(value, badEncodingArb, valueArb),
+  spaceAfter: joined(value, spaceArb),
+  spaceBefore: joined(spaceArb, value)
+})
+
+const badValueArb = oneOf(valueMistakes(valueArb))
+
+// Secrets
+
+/**
+ * SPEC-SYS-003: a header's value, which no output shows. It is fixed, since a generated secret could turn up in an error by chance, and
+ * reads the same plain and percent-encoded.
+ *
+ * @internal
+ */
+export const secret = "synthetic-collector-token"
+
+const secretArb = Arbitrary.Constant(secret)
+
+const secretValueArb = joined(valueArb, secretArb, valueArb)
+
+const badSecretValueArb = oneOf(valueMistakes(secretValueArb))
+
+/** A secret written where a name goes, as when its own name is left out or a comma splits it. */
+const misplacedSecretArb = joined(someNameCharactersArb, secretArb, someNameCharactersArb)
+
+const badMisplacedSecretArb = oneOf(nameMistakes(misplacedSecretArb))
+
+// Pairs
+
+const equalsArb = Arbitrary.Constant("=")
+
+const commaArb = Arbitrary.Constant(",")
+
+/** SPEC-TELEMETRY-015: `name=value`. */
+const pairArb = joined(nameArb, equalsArb, valueArb)
+
+/** SPEC-TELEMETRY-015, SPEC-TELEMETRY-016: a pair with no `=`, no text at all, or a mistake in its name or value. */
+const badPairArb = oneOf({
+  empty: Arbitrary.Constant(""),
+  name: joined(badNameArb, equalsArb, valueArb),
+  nameAndValue: joined(badNameArb, equalsArb, badValueArb),
+  noEquals: nameArb,
+  value: joined(nameArb, equalsArb, badValueArb)
+})
+
+// Headers
+
+/**
+ * SPEC-TELEMETRY-015, SPEC-TELEMETRY-016: valid collector headers, one or more pairs.
+ *
+ * @internal
+ */
+export const headersArb = Arbitrary.array(pairArb, { maxLength: 4, minLength: 1 }).pipe(
+  Arbitrary.map((pairs) => pairs.join(","))
+)
+
+const otherPairsArb = Arbitrary.array(oneOf({ bad: badPairArb, valid: pairArb }), { maxLength: 1 })
+
+const among = (pair: Arbitrary.Arbitrary<string>) =>
+  Arbitrary.all([otherPairsArb, pair, otherPairsArb]).pipe(
+    Arbitrary.map(([before, one, after]) => [...before, one, ...after].join(","))
+  )
+
+// An empty pair alone would be an empty setting, which is valid, so it becomes two.
+const headersWithBadPairArb = among(badPairArb).pipe(Arbitrary.map((headers) => headers || ","))
+
+const anyHeadersArb = oneOf({ valid: headersArb, withBadPair: headersWithBadPairArb })
+
+/** SPEC-TELEMETRY-016: whitespace that makes the setting invalid at either end. */
+const outerSpaceArb = literals(" ", "\t", "\n", "\u00a0")
+
+/**
+ * SPEC-TELEMETRY-016: a space beside a name, which is part of the name. Decoders often trim it, so it has its own place among the mistakes
+ * and is not left to `badNameCharacterArb`.
+ */
+const headersWithSpacedName = (value: Arbitrary.Arbitrary<string>) =>
+  oneOf({
+    afterComma: joined(pairArb, commaArb, spaceArb, nameArb, equalsArb, value),
+    beforeEquals: joined(nameArb, spaceArb, equalsArb, value)
+  })
+
+/**
+ * SPEC-TELEMETRY-015, SPEC-TELEMETRY-016: headers with one mistake or more, whitespace around the whole setting among
+ * them.
+ *
+ * @internal
+ */
+export const badHeadersArb = oneOf({
+  badPair: headersWithBadPairArb,
+  spaceAfter: joined(anyHeadersArb, outerSpaceArb),
+  spaceBefore: joined(outerSpaceArb, anyHeadersArb),
+  spacedName: headersWithSpacedName(valueArb)
+})
+
+const secretPairArb = joined(nameArb, equalsArb, secretValueArb)
+
+/**
+ * SPEC-SYS-003: bad headers that hold `secret`, in a good pair or where a mistake put it.
+ *
+ * @internal
+ */
+export const badSecretHeadersArb = oneOf({
+  afterBadPair: among(joined(badPairArb, commaArb, secretPairArb)),
+  badName: among(joined(badNameArb, equalsArb, secretValueArb)),
+  badValue: among(joined(nameArb, equalsArb, badSecretValueArb)),
+  beforeBadPair: among(joined(secretPairArb, commaArb, badPairArb)),
+  inBadName: among(joined(badMisplacedSecretArb, equalsArb, valueArb)),
+  inName: among(joined(misplacedSecretArb, equalsArb, badValueArb)),
+  noEquals: among(misplacedSecretArb),
+  spaceAfter: joined(among(secretPairArb), outerSpaceArb),
+  spaceBefore: joined(outerSpaceArb, among(secretPairArb)),
+  spacedName: headersWithSpacedName(secretValueArb)
+})

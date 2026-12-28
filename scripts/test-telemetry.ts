@@ -3,8 +3,8 @@
  *
  *   pnpm test:telemetry <command> [args…]
  *
- * Absent or empty OTEL settings get the local stack's defaults, explicit ones win, and `OTEL_SDK_DISABLED` set to a
- * true literal keeps telemetry off. Prints the run identifier on stderr, forwards SIGINT and SIGTERM to the command,
+ * Absent or empty OTEL settings get the local stack's defaults, explicit ones win, and `OTEL_SDK_DISABLED` set to
+ * `true` keeps telemetry off. Prints the run identifier on stderr, forwards SIGINT and SIGTERM to the command,
  * and exits with its status.
  */
 import { spawn } from "node:child_process"
@@ -23,7 +23,7 @@ if (command === undefined) {
   process.stderr.write(
     run.telemetry === "on"
       ? `test:telemetry: run ${run.runId}; select its records by service.instance.id="${run.runId}"\n`
-      : "test:telemetry: OTEL_SDK_DISABLED is set, so telemetry stays off\n"
+      : "test:telemetry: OTEL_SDK_DISABLED is true, so telemetry stays off\n"
   )
   const child = spawn(command, args, { env: run.env, stdio: "inherit" })
   const forward = (signal: NodeJS.Signals) => {
