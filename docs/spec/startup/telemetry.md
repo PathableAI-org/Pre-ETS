@@ -287,19 +287,23 @@ SPEC-TELEMETRY-016 from the seventh, and SPEC-CONFIG-022 from the fifth. SPEC-CO
 - The collector headers are optional, so a collector that asks for no headers needs none. Set collector headers are a
   list of one or more pairs separated by commas, each written `name=value`. The first `=` in a pair ends its name, so a
   value may hold `=`. A value may hold any character except a comma, including a plain space, and a comma inside a value
-  is written `%2C`. Names and values are percent-decoded, and a pair whose percent-encoding is malformed is invalid. Each
-  pair's name, once decoded, is not empty and holds only the characters an HTTP header name may hold: the letters `A` to
-  `Z` and `a` to `z`, the digits `0` to `9`, and ``!#$%&'*+-.^_`|~``. Each pair's value, once decoded, is one an HTTP
-  header value may be: it neither begins nor ends with a space or a tab, and holds no character from U+0000 to U+001F
-  other than a tab, and no U+007F. The collector headers are not used exactly as given, so leading or trailing
-  whitespace in the setting makes it invalid; a plain space may stand inside a pair. Any other set value is invalid. A
-  header cannot be sent without a name, or with a name or a value a header cannot carry, and malformed percent-encoding
-  gives no one value to send, so such a pair is a mistake in the setting. Refusing it at the start tells an operator so,
-  where ignoring it could leave the collector refusing telemetry for a reason nobody can see. Operators would notice
-  that a list with no pair, a pair whose name is empty or holds a character a header name cannot hold, a pair whose value
-  a header cannot carry, or a pair whose percent-encoding is malformed is refused, and how the pairs are written, since
-  they write the headers. Both are kept free to change, not promised, because how a collector wants its headers sent may
-  change.
+  is written `%2C`. Names and values are percent-decoded, and a pair whose percent-encoding is malformed is invalid.
+  Each pair's name, once decoded, is not empty and holds only the characters an HTTP header name may hold: the letters
+  `A` to `Z` and `a` to `z`, the digits `0` to `9`, and ``!#$%&'*+-.^_`|~``. Each pair's value, once decoded, is one a
+  header can carry: it holds only ASCII characters, neither begins nor ends with a space or a tab, and holds no control
+  character, U+0000 to U+001F or U+007F, other than a tab. Most characters beyond ASCII cannot be sent in a header, and
+  HTTP does not say how a collector reads the few that can, such as `é`, so none is taken. When pairs repeat a name, the
+  last of them gives the header's value, so a pair added at the end replaces an earlier one. Names that differ only in
+  case are the same name, as in any HTTP header. The collector headers are not used exactly as given, so leading or
+  trailing whitespace in the setting makes it invalid; a plain space may stand inside a pair. Whitespace here is every
+  character that `\s` matches in a JavaScript regular expression, a no-break space included. Any other set value is
+  invalid. A header cannot be sent without a name, or with a name or a value a header cannot carry, and malformed
+  percent-encoding gives no one value to send, so such a pair is a mistake in the setting. Refusing it at the start
+  tells an operator so, where ignoring it could leave the collector refusing telemetry for a reason nobody can see.
+  Operators would notice that a list with no pair, a pair whose name is empty or holds a character a header name cannot
+  hold, a pair whose value a header cannot carry, or a pair whose percent-encoding is malformed is refused, which pair a
+  repeated name takes its value from, and how the pairs are written, since they write the headers. All are kept free to
+  change, not promised, because how a collector wants its headers sent may change.
 - The collector headers are a credential setting, so no output ever carries their value (SPEC-SYS-003). None of telemetry's settings is judged by whether the collector answers or accepts it
   (SPEC-CONFIG-008).
 
@@ -332,26 +336,30 @@ configuration that is otherwise valid, with the telemetry switch and the collect
 SPEC-TELEMETRY-015 and SPEC-TELEMETRY-016, and SPEC-TELEMETRY-006 for what each valid example gives: each example takes
 a configuration that is otherwise valid, with telemetry on and a valid collector endpoint.
 
-| Collector endpoint | Collector headers                     | Valid? | Gives                                         | Why                                                                                  |
-| ------------------ | ------------------------------------- | ------ | --------------------------------------------- | ------------------------------------------------------------------------------------ |
-| valid              | none                                  | Yes    | No headers                                    | Headers are optional                                                                 |
-| valid              | One pair, named `x-api-key`           | Yes    | That pair                                     | A list of one pair                                                                   |
-| valid              | Two pairs, each with a name           | Yes    | Both pairs                                    | A list of pairs                                                                      |
-| valid              | empty                                 | Yes    | No headers                                    | Empty is unset, and headers are optional                                             |
-| valid              | One pair with an empty name           | No     |                                               | Each pair has a name                                                                 |
-| `http://not a url` | `x-api-key=k`                         | No     |                                               | The endpoint is invalid, and the headers wait for it                                 |
-| valid              | Text that is not name and value pairs | No     |                                               | Headers are a list of pairs                                                          |
-| valid              | `x-api-key=a%20b,x-team=7`            | Yes    | `x-api-key` with `a b`, and `x-team` with `7` | Percent-encoded values                                                               |
-| valid              | `Authorization=Bearer test-token`     | Yes    | `Authorization` with `Bearer test-token`      | A plain space is part of the value                                                   |
-| valid              | `Authorization=Basic dXNlcjpwdw==`    | Yes    | `Authorization` with `Basic dXNlcjpwdw==`     | The first `=` ends the name                                                          |
-| valid              | `x-api-key=a%2`                       | No     |                                               | Malformed percent-encoding                                                           |
-| valid              | `x-api-key=k `                        | No     |                                               | Trailing whitespace makes the setting invalid                                        |
-| valid              | `x-api-key=k, x-team=7`               | No     |                                               | The space after the comma is part of the next name, and a header name holds no space |
-| valid              | `x%20team=7`                          | No     |                                               | A header name holds no space, even percent-encoded                                   |
-| valid              | `café=1`                              | No     |                                               | A header name holds only ASCII letters, digits and the listed symbols                |
-| valid              | `x-api-key=a%0Ab`                     | No     |                                               | A header value holds no line break                                                   |
-| valid              | `x-api-key=k ,x-team=7`               | No     |                                               | A header value neither begins nor ends with a space                                  |
-| valid              | `x-api-key=a%C2%85b`                  | Yes    | `x-api-key` with `a`, U+0085, `b`             | Only ASCII control characters are refused                                            |
+| Collector endpoint | Collector headers                       | Valid? | Gives                                         | Why                                                                                  |
+| ------------------ | --------------------------------------- | ------ | --------------------------------------------- | ------------------------------------------------------------------------------------ |
+| valid              | none                                    | Yes    | No headers                                    | Headers are optional                                                                 |
+| valid              | One pair, named `x-api-key`             | Yes    | That pair                                     | A list of one pair                                                                   |
+| valid              | Two pairs, each with a name             | Yes    | Both pairs                                    | A list of pairs                                                                      |
+| valid              | empty                                   | Yes    | No headers                                    | Empty is unset, and headers are optional                                             |
+| valid              | One pair with an empty name             | No     |                                               | Each pair has a name                                                                 |
+| `http://not a url` | `x-api-key=k`                           | No     |                                               | The endpoint is invalid, and the headers wait for it                                 |
+| valid              | Text that is not name and value pairs   | No     |                                               | Headers are a list of pairs                                                          |
+| valid              | `x-api-key=a%20b,x-team=7`              | Yes    | `x-api-key` with `a b`, and `x-team` with `7` | Percent-encoded values                                                               |
+| valid              | `Authorization=Bearer test-token`       | Yes    | `Authorization` with `Bearer test-token`      | A plain space is part of the value                                                   |
+| valid              | `Authorization=Basic dXNlcjpwdw==`      | Yes    | `Authorization` with `Basic dXNlcjpwdw==`     | The first `=` ends the name                                                          |
+| valid              | `x-api-key=a%2`                         | No     |                                               | Malformed percent-encoding                                                           |
+| valid              | `x-api-key=k `                          | No     |                                               | Trailing whitespace makes the setting invalid                                        |
+| valid              | `x-api-key=k, x-team=7`                 | No     |                                               | The space after the comma is part of the next name, and a header name holds no space |
+| valid              | `x%20team=7`                            | No     |                                               | A header name holds no space, even percent-encoded                                   |
+| valid              | `café=1`                                | No     |                                               | A header name holds only ASCII letters, digits and the listed symbols                |
+| valid              | `x-api-key=a%0Ab`                       | No     |                                               | A header value holds no line break                                                   |
+| valid              | `x-api-key=k ,x-team=7`                 | No     |                                               | A header value neither begins nor ends with a space                                  |
+| valid              | `x-api-key=a%C2%85b`                    | No     |                                               | A header value holds only ASCII characters, and U+0085 is not one                    |
+| valid              | `x-api-key=caf%C3%A9`                   | No     |                                               | A header value holds only ASCII characters, and `é` is not one                       |
+| valid              | `x-api-key=k` and then a no-break space | No     |                                               | A no-break space is whitespace, so it makes the setting invalid                      |
+| valid              | `x-team=1,x-team=2`                     | Yes    | `x-team` with `2`                             | The last pair with a name gives its value                                            |
+| valid              | `x-team=1,X-Team=2`                     | Yes    | `X-Team` with `2`                             | Case does not tell two header names apart                                            |
 
 SPEC-CONFIG-022: each example takes a configuration that is otherwise valid, with telemetry on and collector headers
 set.
