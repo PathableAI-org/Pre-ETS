@@ -21,7 +21,8 @@ task: <absolute path to the task file>
 
 Add `approvals` to the code reviewer's, filled as the Requests section of the shared skill's `review.md` says, and
 `cheats: none` to the test reviewer's. Add `earlier-tests` to the claim breaker's: the copy of the cleared tests when
-the [test gate](#test-gate-requests) ran and `since` is `none`, and `none` otherwise.
+the [test gate](#test-gate-requests) ran and `since` is `none`, and `none` otherwise. Add `stated-claims` to both, in
+the test gate too, filled as the Stated claims section of the shared skill's `review.md` says.
 
 UX reviewer and verifier: [their requests](verification.md#ux-reviewer-and-verifier-requests), sent only when
 [Round](SKILL.md#round) step 2 lets the observers start.
@@ -47,8 +48,9 @@ or a claim problem: put it to the person at once, and go on with the readers all
 
 The claim breaker plants a bug where a claim's code is built. Where it is not, it writes a **cheat**, code that breaks
 the claim while its tests pass. Pass a cheat it reports to the test reviewer under `cheats`, as the Evidence for another
-reviewer section of the shared skill's `review.md` says: only the claim ID, the diff and the case, in the form the Cheats
-section of `formal-specs`' `agents/test-reviewer.md` sets. Then answer the claim breaker's finding by both agents' views:
+reviewer section of the shared skill's `review.md` says: only the claim ID or the stated claim's words, the diff and the
+case, in the form the Cheats section of `formal-specs`' `agents/test-reviewer.md` sets. Then answer the claim breaker's
+finding by both agents' views:
 
 - **Accepted, and both call it likely:** a fix to the tests.
 - **Accepted, and either calls it not likely:** a reported-only gap, as the `formal-specs` plugin's `claim-coverage`
