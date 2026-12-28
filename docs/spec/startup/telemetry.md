@@ -289,16 +289,17 @@ SPEC-TELEMETRY-016 from the seventh, and SPEC-CONFIG-022 from the fifth. SPEC-CO
   value may hold `=`. A value may hold any character except a comma, including a plain space, and a comma inside a value
   is written `%2C`. Names and values are percent-decoded, and a pair whose percent-encoding is malformed is invalid. Each
   pair's name, once decoded, is not empty and holds only the characters an HTTP header name may hold: the letters `A` to
-  `Z` and `a` to `z`, the digits `0` to `9`, and ``!#$%&'*+-.^_`|~``. Each pair's value, once decoded, holds no control
-  character other than a tab, as an HTTP header value holds none. The collector headers are not used exactly as given,
-  so leading or trailing whitespace in the setting makes it invalid; a plain space may stand inside a pair. Any other set
-  value is invalid. A header cannot be sent without a name, or with a name or a value a header cannot carry, and
-  malformed percent-encoding gives no one value to send, so such a pair is a mistake in the setting. Refusing it at the
-  start tells an operator so, where ignoring it could leave the collector refusing telemetry for a reason nobody can
-  see. Operators would notice that a list with no pair, a pair whose name is empty or holds a character a header name
-  cannot hold, a pair whose value holds a character a header value cannot hold, or a pair whose percent-encoding is
-  malformed is refused, and how the pairs are written, since they write the headers. Both are kept free to change, not
-  promised, because how a collector wants its headers sent may change.
+  `Z` and `a` to `z`, the digits `0` to `9`, and ``!#$%&'*+-.^_`|~``. Each pair's value, once decoded, is one an HTTP
+  header value may be: it neither begins nor ends with a space or a tab, and holds no character from U+0000 to U+001F
+  other than a tab, and no U+007F. The collector headers are not used exactly as given, so leading or trailing
+  whitespace in the setting makes it invalid; a plain space may stand inside a pair. Any other set value is invalid. A
+  header cannot be sent without a name, or with a name or a value a header cannot carry, and malformed percent-encoding
+  gives no one value to send, so such a pair is a mistake in the setting. Refusing it at the start tells an operator so,
+  where ignoring it could leave the collector refusing telemetry for a reason nobody can see. Operators would notice
+  that a list with no pair, a pair whose name is empty or holds a character a header name cannot hold, a pair whose value
+  a header cannot carry, or a pair whose percent-encoding is malformed is refused, and how the pairs are written, since
+  they write the headers. Both are kept free to change, not promised, because how a collector wants its headers sent may
+  change.
 - The collector headers are a credential setting, so no output ever carries their value (SPEC-SYS-003). None of telemetry's settings is judged by whether the collector answers or accepts it
   (SPEC-CONFIG-008).
 
@@ -349,6 +350,8 @@ a configuration that is otherwise valid, with telemetry on and a valid collector
 | valid              | `x%20team=7`                          | No     |                                               | A header name holds no space, even percent-encoded                                   |
 | valid              | `café=1`                              | No     |                                               | A header name holds only ASCII letters, digits and the listed symbols                |
 | valid              | `x-api-key=a%0Ab`                     | No     |                                               | A header value holds no line break                                                   |
+| valid              | `x-api-key=k ,x-team=7`               | No     |                                               | A header value neither begins nor ends with a space                                  |
+| valid              | `x-api-key=a%C2%85b`                  | Yes    | `x-api-key` with `a`, U+0085, `b`             | Only ASCII control characters are refused                                            |
 
 SPEC-CONFIG-022: each example takes a configuration that is otherwise valid, with telemetry on and collector headers
 set.
