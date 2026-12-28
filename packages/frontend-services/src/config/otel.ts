@@ -1,5 +1,7 @@
 import { Config, Option, Schema, SchemaIssue } from "effect"
 
+import { CollectorHeaders } from "./collector-headers.js"
+
 /** What a protected document may tell the browser. It never carries collector headers. */
 export interface BrowserTracingSettings {
   /** The OTLP base URL the server exports to; the browser builds its `v1/traces` URL from it. */
@@ -36,29 +38,31 @@ export interface OtelEnabled {
 
 export type OtelSettings = OtelDisabled | OtelEnabled
 
-const headers = Config.Record(
-  Schema.String,
-  Schema.String,
-  "OTEL_EXPORTER_OTLP_HEADERS",
-  { trim: true }
-)
 const serviceName = Config.NonEmptyString("OTEL_SERVICE_NAME")
 const serviceVersion = Config.NonEmptyString("OTEL_SERVICE_VERSION")
 /** Exactly `immediate` or `batch`; any other spelling fails startup. An empty value counts as absent. */
 const exportTiming = Config.option(Config.Literals(["immediate", "batch"], "TELEMETRY_EXPORT_TIMING"))
 
+/** Decodes a setting so that no error shows the value it was given. */
+type WithoutEcho = <A>(name: string, codec: Schema.Codec<A, string>) => Config.Config<A>
+
+/** Exactly `true` or `false`; any other spelling fails startup. An empty value counts as absent. */
+const disabled = Config.Literals(["true", "false"], "OTEL_SDK_DISABLED").pipe(
+  Config.map((written) => written === "true"),
+  Config.withDefault(false)
+)
+
 const rawConfig = (
-  withoutEcho: <A>(name: string, codec: Schema.Codec<A, string>) => Config.Config<A>,
+  withoutEcho: WithoutEcho,
   env: Config.Config<"development" | "production" | "test">
 ) =>
   Config.all({
     /** Off by default: browser tracing runs on client devices, and a deployment may turn it on. */
     browserTracing: Config.withDefault(Config.Boolean("BROWSER_TRACING_ENABLED"), false),
-    disabled: Config.withDefault(Config.Boolean("OTEL_SDK_DISABLED"), false),
+    disabled,
     endpoint: Config.option(withoutEcho("OTEL_EXPORTER_OTLP_ENDPOINT", Schema.URLFromString)),
     env,
     exportTiming,
-    headers: Config.withDefault(headers, {}),
     /** Owned by the Node SDK, which reads it again; only `service.instance.id` is taken here. */
     resourceAttributes: Config.withDefault(Config.String("OTEL_RESOURCE_ATTRIBUTES"), ""),
     serviceName: Config.option(serviceName),
@@ -125,7 +129,7 @@ export const effectiveExportTiming = (config: {
   readonly exportTiming: Option.Option<ExportTiming>
 }): ExportTiming => Option.getOrElse(config.exportTiming, () => config.env === "production" ? "batch" : "immediate")
 
-const parseRawConfig = (config: RawConfig): Config.Config<OtelSettings> => {
+const parseRawConfig = (config: RawConfig, withoutEcho: WithoutEcho): Config.Config<OtelSettings> => {
   if (config.disabled) {
     return Config.succeed({ disabled: true } as const)
   }
@@ -143,12 +147,16 @@ const parseRawConfig = (config: RawConfig): Config.Config<OtelSettings> => {
     exportTiming: effectiveExportTiming(config),
     serviceName: config.serviceName.value
   }
-  return parseBrowserTracing(config, server).pipe(
-    Config.map((browserTracing) => ({
+  return Config.all({
+    browserTracing: parseBrowserTracing(config, server),
+    // Read only here, so that no header fails a startup that has telemetry off or no endpoint.
+    headers: withoutEcho("OTEL_EXPORTER_OTLP_HEADERS", CollectorHeaders).pipe(Config.withDefault([]))
+  }).pipe(
+    Config.map(({ browserTracing, headers }) => ({
       ...server,
       browserTracing,
       disabled: false as const,
-      headers: config.headers,
+      headers: Object.fromEntries(headers),
       serviceVersion: config.serviceVersion
     }))
   )
@@ -159,6 +167,7 @@ const parseRawConfig = (config: RawConfig): Config.Config<OtelSettings> => {
  * decoded `NODE_ENV`, which sets the default export timing.
  */
 export const otelConfig = (
-  withoutEcho: <A>(name: string, codec: Schema.Codec<A, string>) => Config.Config<A>,
+  withoutEcho: WithoutEcho,
   env: Config.Config<"development" | "production" | "test">
-): Config.Config<OtelSettings> => rawConfig(withoutEcho, env).pipe(Config.flatMap(parseRawConfig))
+): Config.Config<OtelSettings> =>
+  rawConfig(withoutEcho, env).pipe(Config.flatMap((config) => parseRawConfig(config, withoutEcho)))

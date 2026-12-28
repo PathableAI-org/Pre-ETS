@@ -36,9 +36,7 @@ change that builds the code removes it. A row gives the claim ID, the part that 
 | SPEC-TELEMETRY-010 | all                                                                                           | A running container that reports telemetry it cannot deliver                |
 | SPEC-TELEMETRY-011 | all                                                                                           | A start that writes its process output                                      |
 | SPEC-TELEMETRY-012 | The application's own start                                                                   | The application starting through the startup pipeline, which only tests run |
-| SPEC-TELEMETRY-014 | The application's own start                                                                   | The application starting through the startup pipeline, which only tests run |
-| SPEC-TELEMETRY-015 | The application's own start                                                                   | The application starting through the startup pipeline, which only tests run |
-| SPEC-TELEMETRY-016 | The application's own start                                                                   | The application starting through the startup pipeline, which only tests run |
+| SPEC-TELEMETRY-014 | A malformed collector endpoint, in the application's own start                                | The application starting through the startup pipeline, which only tests run |
 | SPEC-TELEMETRY-016 | A name or a value that a header cannot carry, and a value that holds a character beyond ASCII | A startup pipeline that refuses them                                        |
 | SPEC-TELEMETRY-017 | all                                                                                           | A running container that serves requests while its collector is lost        |
 | SPEC-TELEMETRY-018 | The application's own start                                                                   | The application starting through the startup pipeline, which only tests run |

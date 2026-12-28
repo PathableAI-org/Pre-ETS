@@ -4,6 +4,7 @@ import { inspect } from "node:util"
 import { describe } from "vitest"
 
 import { type OtelSettings, StartupConfig } from "../../src/config.ts"
+import { badHeadersArb, badSecretHeadersArb, headersArb, secret } from "../helpers/collector-headers.ts"
 
 const BaseConfigProvider = ConfigProvider.fromUnknown({
   BASE_HOSTNAME: "example.test",
@@ -487,6 +488,158 @@ const endpointRefusal =
 
 const trueLiterals = ["true", "yes", "on", "1", "y"] as const
 const falseLiterals = ["false", "no", "off", "0", "n"] as const
+
+const otelOf = (exit: Exit.Exit<{ readonly otel: OtelSettings }, unknown>) =>
+  Exit.isSuccess(exit) ? exit.value.otel : undefined
+
+/** Starts with the switch left to `overrides`. The base turns it off, and an empty override would fall through to that. */
+const startupWithoutSwitch = (overrides: Record<string, unknown>) =>
+  Effect.exit(StartupConfig).pipe(
+    Effect.provideService(
+      ConfigProvider.ConfigProvider,
+      ConfigProvider.fromUnknown(overrides).pipe(ConfigProvider.orElse(withoutKeys("OTEL_SDK_DISABLED")))
+    )
+  )
+
+describe("StartupConfig telemetry switch", () => {
+  it.effect.each(
+    [
+      ["unset", {}],
+      ["empty", { OTEL_SDK_DISABLED: "" }],
+      ["false", { OTEL_SDK_DISABLED: "false" }]
+    ] as const
+  )("leaves telemetry on when the switch is %s", ([, overrides]) =>
+    Effect.gen(function*() {
+      const exit = yield* startupWithoutSwitch({
+        OTEL_EXPORTER_OTLP_ENDPOINT: "http://127.0.0.1:4318/",
+        OTEL_SERVICE_NAME: "pre-ets-frontend",
+        ...overrides
+      })
+      assert.strictEqual(otelOf(exit)?.disabled, false)
+    }))
+
+  it.effect.each(["1", "yes", "on", "y", "0", "no", "off", "n", "TRUE", "maybe", " true"])(
+    "refuses the switch \"%s\"",
+    (value) =>
+      Effect.gen(function*() {
+        const exit = yield* startupWith({ ...otelOn, OTEL_SDK_DISABLED: value })
+        assert.isTrue(configError(exit))
+        assert.include(failureText(exit), "OTEL_SDK_DISABLED")
+      })
+  )
+})
+
+describe("StartupConfig collector endpoint", () => {
+  const missingEndpoints = [
+    ["unset", {}],
+    ["empty", { OTEL_EXPORTER_OTLP_ENDPOINT: "" }]
+  ] as const
+
+  it.effect.each(missingEndpoints)(
+    "refuses an %s endpoint with telemetry on",
+    ([, overrides]) =>
+      Effect.gen(function*() {
+        const exit = yield* startupWith({
+          OTEL_SDK_DISABLED: "false",
+          OTEL_SERVICE_NAME: "pre-ets-frontend",
+          ...overrides
+        })
+        assert.isTrue(configError(exit))
+        assert.include(failureText(exit), "OTEL_EXPORTER_OTLP_ENDPOINT")
+      })
+  )
+
+  it.effect.each(missingEndpoints)(
+    "refuses an %s endpoint with the switch unset",
+    ([, overrides]) =>
+      Effect.gen(function*() {
+        const exit = yield* startupWithoutSwitch({ OTEL_SERVICE_NAME: "pre-ets-frontend", ...overrides })
+        assert.isTrue(configError(exit))
+        assert.include(failureText(exit), "OTEL_EXPORTER_OTLP_ENDPOINT")
+      })
+  )
+
+  it.effect.each(missingEndpoints)(
+    "starts with an %s endpoint with telemetry off",
+    ([, overrides]) =>
+      Effect.gen(function*() {
+        const exit = yield* startupWith({
+          OTEL_SDK_DISABLED: "true",
+          OTEL_SERVICE_NAME: "pre-ets-frontend",
+          ...overrides
+        })
+        assert.isTrue(Exit.isSuccess(exit))
+      })
+  )
+})
+
+describe("StartupConfig collector headers", () => {
+  it.effect.each(
+    [
+      ["unset", {}],
+      ["empty", { OTEL_EXPORTER_OTLP_HEADERS: "" }]
+    ] as const
+  )("gives no headers when they are %s", ([, overrides]) =>
+    Effect.gen(function*() {
+      const otel = otelOf(yield* startupWith({ ...otelOn, ...overrides }))
+      assert.deepStrictEqual(otel?.disabled === false ? otel.headers : undefined, {})
+    }))
+
+  it.effect.prop("accepts arbitrary header pairs", [headersArb], ([headers]) =>
+    Effect.gen(function*() {
+      const exit = yield* startupWith({ ...otelOn, OTEL_EXPORTER_OTLP_HEADERS: headers })
+      assert.strictEqual(otelOf(exit)?.disabled, false)
+    }))
+
+  it.effect("gives each header its decoded name and value", () =>
+    Effect.gen(function*() {
+      const otel = otelOf(
+        yield* startupWith({
+          ...otelOn,
+          OTEL_EXPORTER_OTLP_HEADERS: "x%2Dapi-key=a%20b,Authorization=Basic a+b/c==,x-note=a;b"
+        })
+      )
+      assert.deepStrictEqual(
+        otel?.disabled === false ? otel.headers : undefined,
+        { Authorization: "Basic a+b/c==", "x-api-key": "a b", "x-note": "a;b" }
+      )
+    }))
+
+  it.effect.prop(
+    "turns telemetry off on true, ignoring bad headers and a missing endpoint",
+    [badHeadersArb],
+    ([headers]) =>
+      Effect.gen(function*() {
+        const exit = yield* startupWith({ OTEL_EXPORTER_OTLP_HEADERS: headers, OTEL_SDK_DISABLED: "true" })
+        assert.deepStrictEqual(otelOf(exit), { disabled: true })
+      })
+  )
+
+  it.effect.prop(
+    "refuses arbitrary bad headers",
+    [badHeadersArb],
+    ([headers]) =>
+      Effect.gen(function*() {
+        const exit = yield* startupWith({ ...otelOn, OTEL_EXPORTER_OTLP_HEADERS: headers })
+        assert.isTrue(configError(exit))
+        assert.include(failureText(exit), "OTEL_EXPORTER_OTLP_HEADERS")
+      }),
+    // Enough for the slips the generators single out, such as a check that lets only a line break through.
+    { arbitrary: { runs: 5000 }, timeout: 20_000 }
+  )
+
+  it.effect.prop(
+    "refuses arbitrary bad headers without showing a secret",
+    [badSecretHeadersArb],
+    ([headers]) =>
+      Effect.gen(function*() {
+        const exit = yield* startupWith({ ...otelOn, OTEL_EXPORTER_OTLP_HEADERS: headers })
+        assert.isTrue(configError(exit))
+        assert.notInclude(failureText(exit), secret)
+      }),
+    { arbitrary: { runs: 5000 }, timeout: 20_000 }
+  )
+})
 
 describe("StartupConfig browser tracing switch (V-007)", () => {
   it.effect.each(

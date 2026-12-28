@@ -105,19 +105,26 @@ void describe("test run environment (#475 V-014)", () => {
     })
   }
 
-  for (const value of ["true", "yes", "on", "1", "y"]) {
-    void it(`leaves the environment unchanged when OTEL_SDK_DISABLED is ${value}`, () => {
-      const env = Object.freeze({ OTEL_EXPORTER_OTLP_ENDPOINT: "http://127.0.0.1:14318/", OTEL_SDK_DISABLED: value })
-      assert.deepEqual(run(env), {
-        env: { OTEL_EXPORTER_OTLP_ENDPOINT: "http://127.0.0.1:14318/", OTEL_SDK_DISABLED: value },
-        telemetry: "off"
-      })
+  void it("leaves the environment unchanged when OTEL_SDK_DISABLED is true", () => {
+    const env = Object.freeze({ OTEL_EXPORTER_OTLP_ENDPOINT: "http://127.0.0.1:14318/", OTEL_SDK_DISABLED: "true" })
+    assert.deepEqual(run(env), {
+      env: { OTEL_EXPORTER_OTLP_ENDPOINT: "http://127.0.0.1:14318/", OTEL_SDK_DISABLED: "true" },
+      telemetry: "off"
+    })
+  })
+
+  for (const value of ["false", "0", "", "TRUE", " true"]) {
+    void it(`turns telemetry on when OTEL_SDK_DISABLED is ${JSON.stringify(value)}`, () => {
+      assert.equal(run({ OTEL_SDK_DISABLED: value }).telemetry, "on")
     })
   }
 
-  for (const value of ["false", "0", "", "TRUE"]) {
-    void it(`turns telemetry on when OTEL_SDK_DISABLED is ${JSON.stringify(value)}`, () => {
-      assert.equal(run({ OTEL_SDK_DISABLED: value }).telemetry, "on")
+  // The application refuses these spellings, so the run must reach it and not report telemetry as off.
+  for (const value of ["yes", "on", "1", "y"]) {
+    void it(`does not read OTEL_SDK_DISABLED ${value} as off, and passes it on`, () => {
+      const result = run({ OTEL_SDK_DISABLED: value })
+      assert.equal(result.telemetry, "on")
+      assert.equal(result.env.OTEL_SDK_DISABLED, value)
     })
   }
 

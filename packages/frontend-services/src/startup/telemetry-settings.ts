@@ -1,9 +1,9 @@
 /** The telemetry settings: the codecs of the collector's, and how each is read from the environment record. */
-import { Effect, Option, Result, Schema, SchemaGetter, SchemaIssue } from "effect"
+import { Option, Result, Schema, SchemaGetter } from "effect"
 
 import type { EnvironmentSettings } from "./environment.js"
 
-import { effectiveExportTiming, type ExportTiming, serviceInstanceId } from "../config.js"
+import { effectiveExportTiming, type ExportTiming, HeaderPairs, serviceInstanceId } from "../config.js"
 import { hostFromUrl, isLoopbackHost } from "./host.js"
 import { collect, type Judged, type Problem } from "./invalid-configuration.js"
 
@@ -64,27 +64,13 @@ const CollectorEndpoint = Schema.URLFromString.check(
   encode: SchemaGetter.transform((url) => url)
 }))
 
-/** One `name=value` pair, percent-decoded. A pair with no `=` has no name. Malformed percent-encoding throws. */
-const headerPair = (pair: string) => {
-  const [, name = "", value = ""] = /^([^=]*)=(.*)$/s.exec(pair) ?? []
-  return [decodeURIComponent(name), decodeURIComponent(value)] as const
-}
-
 /** Headers are refused where the endpoint would send them unprotected to another machine. */
 const collectorHeaders = (endpoint: URL) =>
   Schema.String.check(
-    Schema.isPattern(/^\S(?:.*\S)?$/s),
     Schema.makeFilter(() => endpoint.protocol === "https:" || isLoopbackHost(hostFromUrl(endpoint)))
   ).pipe(
-    Schema.decodeTo(Schema.Array(Schema.Tuple([Schema.NonEmptyString, Schema.String])), {
-      decode: SchemaGetter.transformEffect((written) =>
-        Effect.try({
-          catch: () => new SchemaIssue.InvalidValue({ message: "Malformed percent-encoding" }),
-          try: () => written.split(",").map(headerPair)
-        })
-      ),
-      encode: SchemaGetter.forbidden(() => "Collector headers are only decoded")
-    })
+    Schema.decodeTo(HeaderPairs),
+    Schema.decodeTo(Schema.Array(Schema.Tuple([Schema.NonEmptyString, Schema.String])))
   )
 
 const Switch = Schema.Literals(["true", "false"])

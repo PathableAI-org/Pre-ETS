@@ -132,7 +132,7 @@ describe("The telemetry settings", () => {
         expect(telemetry.disabled ? undefined : telemetry.headers).toStrictEqual({ "x-team": "2" })
       }))
 
-    for (const written of ["", "=k", "not pairs"]) {
+    for (const written of ["", "=k", "not pairs", "x-api-key=k "]) {
       it.effect(
         `V-002 names invalid collector headers ${JSON.stringify(written)}`,
         () => expectNamed({ ...base, OTEL_EXPORTER_OTLP_HEADERS: written }, ["OTEL_EXPORTER_OTLP_HEADERS", "Invalid"])
