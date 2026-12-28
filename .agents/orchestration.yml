@@ -109,7 +109,7 @@ reviewers:
       - "tests/claims.md"
       - "fixtures/**"
     when: The task changes product code that could break a spec claim, or a type or stored constraint that cites one.
-    extra-fields: [cheats]
+    extra-fields: [cheats, stated-claims]
   - agent: formal-specs:claim-breaker
     kind: static
     paths:
@@ -120,7 +120,7 @@ reviewers:
       - "tests/claims.md"
       - "fixtures/**"
     when: The task adds or changes a type or a stored constraint that cites a spec claim.
-    extra-fields: [earlier-tests]
+    extra-fields: [earlier-tests, stated-claims]
   - agent: pathable-engineering:comment-reviewer
     kind: static
     paths: ["**/*.ts", "**/*.tsx"]
@@ -132,10 +132,10 @@ reviewers:
 test-gate:
   - agent: formal-specs:test-reviewer
     when: The task adds or changes a test, a type or a stored constraint that protects a spec claim or is meant to.
-    extra-fields: [cheats]
+    extra-fields: [cheats, stated-claims]
   - agent: formal-specs:claim-breaker
     when: The task adds or changes a test, a type or a stored constraint that protects a spec claim or is meant to.
-    extra-fields: [earlier-tests]
+    extra-fields: [earlier-tests, stated-claims]
 
 brief-extras: [app]
 request-extras:

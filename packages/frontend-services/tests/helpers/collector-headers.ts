@@ -61,20 +61,21 @@ const spaceArb = literals(" ", "\t", "%20", "%09")
  * at come up often.
  */
 const visibleValueCharacterArb = character(
-  Schema.Union([oneOfCharacters("=,;%\"\u0085"), codePoints(0x21, 0x7e), beyondAscii]),
-  // Other whitespace is encoded, since plain it may make the setting invalid at its end. U+0085 is encoded with it: the
-  // spec does not say whether it is whitespace.
-  /[,%\s\u0085]/
+  Schema.Union([oneOfCharacters("=,;%\"+"), codePoints(0x21, 0x7e)]),
+  /[,%]/
 )
 
 const valueCharacterArb = oneOf({ space: spaceArb, visible: visibleValueCharacterArb })
 
-/** SPEC-TELEMETRY-016: the ASCII control characters but the tab, which a header value cannot hold. */
+/** SPEC-TELEMETRY-016: what a header value cannot hold: the ASCII control characters but the tab, and all beyond ASCII. */
 const badValueCharacterArb = oneOf({
+  beyondAscii: character(beyondAscii, /[,=]/),
   control: character(Schema.Union([codePoints(0x00, 0x08), codePoints(0x0a, 0x1f)]), /[,=]/),
   // These two are often left out of a check for control characters.
   delete: literals("\u007f", "%7F"),
-  lineBreak: literals("\n", "\r", "%0A", "%0D")
+  lineBreak: literals("\n", "\r", "%0A", "%0D"),
+  // Node sends these, so a check of what can be sent lets them through.
+  sendable: character(codePoints(0x80, 0xff), /[,=]/)
 })
 
 // Percent-encoding
