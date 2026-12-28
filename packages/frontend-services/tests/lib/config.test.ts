@@ -492,6 +492,15 @@ const falseLiterals = ["false", "no", "off", "0", "n"] as const
 const otelOf = (exit: Exit.Exit<{ readonly otel: OtelSettings }, unknown>) =>
   Exit.isSuccess(exit) ? exit.value.otel : undefined
 
+/** Starts with the switch left to `overrides`. The base turns it off, and an empty override would fall through to that. */
+const startupWithoutSwitch = (overrides: Record<string, unknown>) =>
+  Effect.exit(StartupConfig).pipe(
+    Effect.provideService(
+      ConfigProvider.ConfigProvider,
+      ConfigProvider.fromUnknown(overrides).pipe(ConfigProvider.orElse(withoutKeys("OTEL_SDK_DISABLED")))
+    )
+  )
+
 describe("StartupConfig telemetry switch", () => {
   it.effect.each(
     [
@@ -501,16 +510,11 @@ describe("StartupConfig telemetry switch", () => {
     ] as const
   )("leaves telemetry on when the switch is %s", ([, overrides]) =>
     Effect.gen(function*() {
-      const settings = ConfigProvider.fromUnknown({
+      const exit = yield* startupWithoutSwitch({
         OTEL_EXPORTER_OTLP_ENDPOINT: "http://127.0.0.1:4318/",
         OTEL_SERVICE_NAME: "pre-ets-frontend",
         ...overrides
       })
-      // The base turns the switch off, and an empty override would fall through to it.
-      const provider = settings.pipe(ConfigProvider.orElse(withoutKeys("OTEL_SDK_DISABLED")))
-      const exit = yield* Effect.exit(StartupConfig).pipe(
-        Effect.provideService(ConfigProvider.ConfigProvider, provider)
-      )
       assert.strictEqual(otelOf(exit)?.disabled, false)
     }))
 
@@ -540,6 +544,16 @@ describe("StartupConfig collector endpoint", () => {
           OTEL_SERVICE_NAME: "pre-ets-frontend",
           ...overrides
         })
+        assert.isTrue(configError(exit))
+        assert.include(failureText(exit), "OTEL_EXPORTER_OTLP_ENDPOINT")
+      })
+  )
+
+  it.effect.each(missingEndpoints)(
+    "refuses an %s endpoint with the switch unset",
+    ([, overrides]) =>
+      Effect.gen(function*() {
+        const exit = yield* startupWithoutSwitch({ OTEL_SERVICE_NAME: "pre-ets-frontend", ...overrides })
         assert.isTrue(configError(exit))
         assert.include(failureText(exit), "OTEL_EXPORTER_OTLP_ENDPOINT")
       })

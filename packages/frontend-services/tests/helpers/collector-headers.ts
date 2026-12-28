@@ -155,6 +155,8 @@ const pairArb = joined(nameArb, equalsArb, valueArb)
 /** SPEC-TELEMETRY-015, SPEC-TELEMETRY-016: a pair with no `=`, no text at all, or a mistake in its name or value. */
 const badPairArb = oneOf({
   empty: Arbitrary.Constant(""),
+  // Percent-encoded, the `=` is part of the name and ends nothing.
+  encodedEquals: joined(nameArb, literals("%3D"), valueArb),
   name: joined(badNameArb, equalsArb, valueArb),
   nameAndValue: joined(badNameArb, equalsArb, badValueArb),
   noEquals: nameArb,
