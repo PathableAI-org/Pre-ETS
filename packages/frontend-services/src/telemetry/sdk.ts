@@ -96,7 +96,7 @@ const makeExporter = <Internal, Response>(
       ...overrides,
       agentFactory,
       headers: () => Promise.resolve({ ...settings.headers, "Content-Type": "application/x-protobuf" }),
-      url: new URL(`${settings.endpoint.toString()}v1/${signal.path}`).href
+      url: new URL(`${settings.endpoint.href.replace(/\/$/, "")}/v1/${signal.path}`).href
     },
     signal.serializer,
     signal.componentType,
