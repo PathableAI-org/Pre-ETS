@@ -11,20 +11,23 @@ scope and comment reviewers (`pathable-engineering`) and for the formal-specs re
 the profile's `models` key. Pre-ETS's agents in `.claude/agents/` carry the others in their frontmatter; change a row
 and its definition together.
 
-| Role                                                               | Model                                                                     | Effort   | Steps up                                                                      |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------- |
-| Lead                                                               | `claude-opus-5-5`                                                         | `medium` | No; a person sets it, from [intake](intake.md)'s recommendation               |
-| Implementer                                                        | `sonnet` (`claude-sonnet-5-5`)                                            | `low`    | On a [failed round](#which-roles-step-up), effort only: `medium`, then `high` |
-| Checker                                                            | `sonnet` (`claude-sonnet-5-5`)                                            | `medium` | When a run [did too little](#which-roles-step-up), once, to `high`            |
-| Code, scope, formal-specs, security, architecture and UX reviewers | `opus` (`claude-opus-5-5`)                                                | `high`   | No; [fixed](#which-roles-step-up)                                             |
-| Comment reviewer                                                   | `sonnet` (`claude-sonnet-5-5`)                                            | `medium` | No; [fixed](#which-roles-step-up)                                             |
-| Blind readers                                                      | `opus` (`claude-opus-5-5`)                                                | `medium` | No; [fixed](#which-roles-step-up)                                             |
-| Verifier                                                           | `opus` (`claude-opus-5-5`)                                                | `medium` | When a run [did too little](#which-roles-step-up), once, to `high`            |
-| Lookups                                                            | `claude-haiku-5-5`, or `claude-sonnet-5-5` when the lookup needs judgment | `low`    | No                                                                            |
-| Drift review, guidance retrospective                               | `claude-opus-5-5`                                                         | `high`   | No                                                                            |
+| Role                                                               | Model                                               | Effort   | Steps up                                                                      |
+| ------------------------------------------------------------------ | --------------------------------------------------- | -------- | ----------------------------------------------------------------------------- |
+| Lead                                                               | `opus`                                              | `medium` | No; a person sets it, from [intake](intake.md)'s recommendation               |
+| Implementer                                                        | `sonnet`                                            | `low`    | On a [failed round](#which-roles-step-up), effort only: `medium`, then `high` |
+| Checker                                                            | `sonnet`                                            | `medium` | When a run [did too little](#which-roles-step-up), once, to `high`            |
+| Code, scope, formal-specs, security, architecture and UX reviewers | `opus`                                              | `high`   | No; [fixed](#which-roles-step-up)                                             |
+| Comment reviewer                                                   | `sonnet`                                            | `medium` | No; [fixed](#which-roles-step-up)                                             |
+| Blind readers                                                      | `opus`                                              | `medium` | No; [fixed](#which-roles-step-up)                                             |
+| Verifier                                                           | `opus`                                              | `medium` | When a run [did too little](#which-roles-step-up), once, to `high`            |
+| Lookups                                                            | `haiku`, or `sonnet` when the lookup needs judgment | `low`    | No                                                                            |
+| Drift review, guidance retrospective                               | `opus`                                              | `high`   | No                                                                            |
 
-Set effort explicitly. `claude-opus-5-5` defaults to `medium`. A person starts the lead session at its row:
-`claude --model claude-opus-5-5 --effort medium`, or the model and effort pickers in the app.
+By default, a family name selects that family's latest version. A subagent in the same family as the lead runs on the
+lead's version instead, so start the lead with the family name too, never a pinned version.
+
+Set effort explicitly. A person starts the lead session at its row: `claude --model opus --effort medium`, or the model
+and effort pickers in the app.
 
 ## Stepping up
 

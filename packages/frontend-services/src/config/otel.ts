@@ -2,7 +2,7 @@ import { Config, Option, Schema, SchemaIssue } from "effect"
 
 /** What a protected document may tell the browser. It never carries collector headers. */
 export interface BrowserTracingSettings {
-  /** The OTLP base URL the server exports to; the browser appends `v1/traces` the same way. */
+  /** The OTLP base URL the server exports to; the browser builds its `v1/traces` URL from it. */
   readonly endpoint: URL
   /** The server's effective export timing; the page has no other source for it. */
   readonly exportTiming: ExportTiming

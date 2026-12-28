@@ -57,7 +57,7 @@ export const makeNodeSdkConfiguration = (
   Effect.try({
     catch: (cause) => new OtelSdkError({ cause }),
     try: () => {
-      const url: SignalUrl = (signal) => `${settings.endpoint.toString()}v1/${signal}`
+      const url: SignalUrl = (signal) => `${settings.endpoint.href.replace(/\/$/, "")}/v1/${signal}`
       const processors = exportProcessors(settings.exportTiming, url)
       // Query removal runs in front of either span processor, so both timings export the same span content.
       const spanProcessor = new QueryFreeSpanProcessor(processors.spanProcessor)
