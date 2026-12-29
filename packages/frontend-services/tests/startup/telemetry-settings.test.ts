@@ -34,7 +34,7 @@ describe("The telemetry settings", () => {
 
   describe("telemetry switch", () => {
     for (const value of [undefined, "false"]) {
-      it.effect(`leaves telemetry on when the switch is ${value ?? "unset"}`, () =>
+      it.effect(`SPEC-TELEMETRY-006, SPEC-TELEMETRY-008: leaves telemetry on when the switch is ${value ?? "unset"}`, () =>
         Effect.gen(function*() {
           const { telemetry } = yield* validateConfiguration({ ...base, OTEL_SDK_DISABLED: value })
           // The other enabled settings are not decided by the spec, so each decided part is checked on its own.
@@ -44,7 +44,7 @@ describe("The telemetry settings", () => {
         }))
     }
 
-    it.effect("ignores the collector's settings when telemetry is off", () =>
+    it.effect("SPEC-START-020, SPEC-TELEMETRY-014: ignores the collector's settings when telemetry is off", () =>
       Effect.gen(function*() {
         const { telemetry } = yield* validateConfiguration({
           OTEL_EXPORTER_OTLP_ENDPOINT: "collector.example.test:4318",
@@ -55,12 +55,18 @@ describe("The telemetry settings", () => {
         expect(telemetry).toStrictEqual({ disabled: true })
       }))
 
-    for (const value of ["TRUE", "maybe", ""]) {
+    for (const value of ["TRUE", "maybe"]) {
       it.effect(
-        `names the switch ${JSON.stringify(value)} and not the unset endpoint`,
+        `SPEC-CONFIG-004, SPEC-TELEMETRY-008: names the switch ${JSON.stringify(value)} and not the unset endpoint`,
         () => expectNamed({ OTEL_SDK_DISABLED: value, REDIS_URL: storeUrl }, ["OTEL_SDK_DISABLED", "Invalid"])
       )
     }
+
+    // Today's behaviour, which the spec contradicts: an empty setting counts as unset. Issue #1010 changes it.
+    it.effect(
+      "names an empty switch and not the unset endpoint",
+      () => expectNamed({ OTEL_SDK_DISABLED: "", REDIS_URL: storeUrl }, ["OTEL_SDK_DISABLED", "Invalid"])
+    )
   })
 
   describe("collector endpoint", () => {
@@ -72,7 +78,7 @@ describe("The telemetry settings", () => {
         ["https://collector.example.test?#", "https://collector.example.test/"]
       ] as const
     ) {
-      it.effect(`gives the collector endpoint ${JSON.stringify(url)} as ${given}`, () =>
+      it.effect(`SPEC-TELEMETRY-006: gives the collector endpoint ${JSON.stringify(url)} as ${given}`, () =>
         Effect.gen(function*() {
           const { telemetry } = yield* validateConfiguration({ ...base, OTEL_EXPORTER_OTLP_ENDPOINT: url })
           expect(!telemetry.disabled && telemetry.endpoint.href).toBe(given)
@@ -81,26 +87,53 @@ describe("The telemetry settings", () => {
 
     for (
       const url of [
-        "",
         "collector.example.test:4318",
         "/v1/traces",
         "https://",
-        "not a url",
-        "https://user:secret@collector.example.test",
-        "https://user@collector.example.test",
+        "not a url"
+      ]
+    ) {
+      it.effect(
+        `SPEC-TELEMETRY-012: names a collector endpoint that is no absolute URL with a host, ${JSON.stringify(url)}`,
+        () => expectNamed({ ...base, OTEL_EXPORTER_OTLP_ENDPOINT: url }, ["OTEL_EXPORTER_OTLP_ENDPOINT", "Invalid"])
+      )
+    }
+
+    for (
+      const url of [
         "ftp://collector.example.test",
         "https://collector.example.test?x=1",
         "https://collector.example.test#top"
       ]
     ) {
       it.effect(
-        `names an invalid collector endpoint ${JSON.stringify(url)}`,
+        `SPEC-TELEMETRY-018: names a collector endpoint with another scheme, a query or a fragment, ${
+          JSON.stringify(url)
+        }`,
         () => expectNamed({ ...base, OTEL_EXPORTER_OTLP_ENDPOINT: url }, ["OTEL_EXPORTER_OTLP_ENDPOINT", "Invalid"])
       )
     }
 
+    for (
+      const url of [
+        "https://user:secret@collector.example.test",
+        "https://user@collector.example.test"
+      ]
+    ) {
+      it.effect(
+        `SPEC-CONFIG-024: names a collector endpoint with a user name or password, ${JSON.stringify(url)}`,
+        () => expectNamed({ ...base, OTEL_EXPORTER_OTLP_ENDPOINT: url }, ["OTEL_EXPORTER_OTLP_ENDPOINT", "Invalid"])
+      )
+    }
+
+    // Today's behaviour, which the spec contradicts: an empty setting counts as unset. Issue #1010 changes it.
     it.effect(
-      "names a missing collector endpoint when telemetry is on",
+      "names an empty collector endpoint as invalid",
+      () => expectNamed({ ...base, OTEL_EXPORTER_OTLP_ENDPOINT: "" }, ["OTEL_EXPORTER_OTLP_ENDPOINT", "Invalid"])
+    )
+
+    it.effect(
+      "SPEC-TELEMETRY-005: names a missing collector endpoint when telemetry is on",
       () =>
         expectNamed(
           { OTEL_SERVICE_NAME: "pre-ets-frontend", REDIS_URL: storeUrl },
@@ -116,7 +149,7 @@ describe("The telemetry settings", () => {
         ["x-api-key=a%20b,x-team=7", { "x-api-key": "a b", "x-team": "7" }]
       ] as const
     ) {
-      it.effect(`reads the collector headers ${written}`, () =>
+      it.effect(`SPEC-TELEMETRY-006: reads the collector headers ${written}`, () =>
         Effect.gen(function*() {
           const { telemetry } = yield* validateConfiguration({ ...base, OTEL_EXPORTER_OTLP_HEADERS: written })
           expect(telemetry.disabled ? undefined : telemetry.headers).toStrictEqual(expected)
@@ -132,12 +165,23 @@ describe("The telemetry settings", () => {
         expect(telemetry.disabled ? undefined : telemetry.headers).toStrictEqual({ "x-team": "2" })
       }))
 
-    for (const written of ["", "=k", "not pairs", "x-api-key=k "]) {
+    it.effect(
+      "SPEC-TELEMETRY-015: names collector headers that are not name and value pairs",
+      () => expectNamed({ ...base, OTEL_EXPORTER_OTLP_HEADERS: "not pairs" }, ["OTEL_EXPORTER_OTLP_HEADERS", "Invalid"])
+    )
+
+    for (const written of ["=k", "x-api-key=k "]) {
       it.effect(
-        `names invalid collector headers ${JSON.stringify(written)}`,
+        `SPEC-TELEMETRY-016: names invalid collector headers ${JSON.stringify(written)}`,
         () => expectNamed({ ...base, OTEL_EXPORTER_OTLP_HEADERS: written }, ["OTEL_EXPORTER_OTLP_HEADERS", "Invalid"])
       )
     }
+
+    // Today's behaviour, which the spec contradicts: an empty setting counts as unset. Issue #1010 changes it.
+    it.effect(
+      "names empty collector headers as invalid",
+      () => expectNamed({ ...base, OTEL_EXPORTER_OTLP_HEADERS: "" }, ["OTEL_EXPORTER_OTLP_HEADERS", "Invalid"])
+    )
   })
 
   const plainEndpoint = boundaryHost.chain((host) =>

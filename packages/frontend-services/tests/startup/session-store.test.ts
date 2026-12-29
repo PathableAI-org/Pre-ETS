@@ -39,15 +39,18 @@ describe("The session store settings", () => {
     }))
   })
 
-  it.each([undefined, "secret", ""])("names an unset address as missing, with password %j", (password) => {
-    expect(validate({ REDIS_PASSWORD: password })).toStrictEqual(named("REDIS_URL", "Missing"))
-  })
+  it.each([undefined, "secret", ""])(
+    "SPEC-CONFIG-004: names an unset address as missing, with password %j",
+    (password) => {
+      expect(validate({ REDIS_PASSWORD: password })).toStrictEqual(named("REDIS_URL", "Missing"))
+    }
+  )
 
   it.each([undefined, "secret", ""])("names an empty address as invalid, with password %j", (password) => {
     expect(validate({ REDIS_PASSWORD: password, REDIS_URL: "" })).toStrictEqual(named("REDIS_URL", "Invalid"))
   })
 
-  it.each(["secret", ""])("names an invalid address alone, with password %j", (password) => {
+  it.each(["secret", ""])("SPEC-CONFIG-004: names an invalid address alone, with password %j", (password) => {
     expect(validate({ REDIS_PASSWORD: password, REDIS_URL: "redis://not a host" }))
       .toStrictEqual(named("REDIS_URL", "Invalid"))
   })

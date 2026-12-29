@@ -98,7 +98,7 @@ const failureFor = (check: HealthChecked<"redis">) => pastTheLimit(Effect.flip(c
 const failureOf = (reason: FailureReason) => new ServicesDidNotAnswer({ services: [{ reason, service: "redis" }] })
 
 describe("The health check runner", () => {
-  it("gives each check 10 seconds", () => {
+  it("SPEC-START-016: gives each check 10 seconds", () => {
     expect(Duration.toMillis(healthCheckTimeLimit)).toBe(10_000)
   })
 
@@ -136,13 +136,13 @@ describe("The health check runner", () => {
       yield* pastTheLimit(checkHealth(check))
     }))
 
-  it.effect("gives no answer in time to an attempt that never ends", () =>
+  it.effect("SPEC-START-016: gives no answer in time to an attempt that never ends", () =>
     Effect.gen(function*() {
       expect(yield* failureFor(redisCheck(Effect.never))).toStrictEqual(failureOf("NoAnswerInTime"))
     }))
 
   it.effect(
-    "gives no answer in time to a service that would accept 11 seconds in",
+    "SPEC-START-016: gives no answer in time to a service that would accept 11 seconds in",
     () =>
       Effect.gen(function*() {
         const slow = redisCheck(Effect.sleep("11 seconds"))
@@ -151,7 +151,7 @@ describe("The health check runner", () => {
   )
 
   for (const reason of ["NoAnswerInTime", "RefusedCredentials", "UnreadableAnswer", "RequestNotAccepted"] as const) {
-    it.effect(`names the service with ${reason} when every attempt fails so`, () =>
+    it.effect(`SPEC-START-019: names the service with ${reason} when every attempt fails so`, () =>
       Effect.gen(function*() {
         expect(yield* failureFor(redisCheck(failing(reason)))).toStrictEqual(failureOf(reason))
       }))
@@ -221,7 +221,7 @@ describe("The health check runner", () => {
       }))
   }
 
-  it.effect("gives the reason of the last attempt that finished when a retry never ends", () =>
+  it.effect("SPEC-START-016: ends a check whose retry never ends, with the last finished attempt's reason", () =>
     Effect.gen(function*() {
       let attempts = 0
       const check = redisCheck(Effect.suspend(() => {
@@ -274,14 +274,14 @@ const setEnv = (name: string, value: string) =>
   )
 
 describe("Checking the collector", () => {
-  it.live("completes only once the collector has accepted the start span", () =>
+  it.live("SPEC-START-019: completes only once the collector has accepted the start span", () =>
     Effect.gen(function*() {
       const server = yield* fakeCollector()
       yield* runHealthChecks(yield* starting(server.url, { TELEMETRY_EXPORT_TIMING: "batch" }))
       expect(server.requests.map(({ path }) => path)).toContain("/v1/traces")
     }))
 
-  it.live("fails with the collector's reason and resets the OpenTelemetry globals", () =>
+  it.live("SPEC-START-019: fails with the collector's reason and resets the OpenTelemetry globals", () =>
     Effect.gen(function*() {
       const server = yield* fakeCollector({ behavior: 401 })
       const failure = yield* Effect.flip(runHealthChecks(yield* starting(server.url)))
@@ -289,7 +289,7 @@ describe("Checking the collector", () => {
       expect(globals()).toStrictEqual(allGlobals(false))
     }))
 
-  it.effect("ends an attempt still unfinished at 10 seconds with NoAnswerInTime", () =>
+  it.effect("SPEC-START-016: ends an attempt still unfinished at 10 seconds with NoAnswerInTime", () =>
     Effect.gen(function*() {
       // Answers the first request, made here, and never the start span.
       const server = yield* fakeCollector({ behavior: "silent-after-first" })
@@ -306,7 +306,7 @@ describe("Checking the collector", () => {
       expect(yield* Fiber.join(fiber)).toStrictEqual(refusedBy("NoAnswerInTime"))
     }))
 
-  it.live("sends nothing and gives no browser tracing settings with telemetry off", () =>
+  it.live("SPEC-START-020: sends nothing and gives no browser tracing settings with telemetry off", () =>
     Effect.gen(function*() {
       const server = yield* fakeCollector()
       // Disabled settings hold no endpoint, so the collector is configured where an SDK reads it for itself.
