@@ -103,7 +103,7 @@ describe("The startup pipeline", () => {
     }), timeout)
 
   it.live(
-    "SPEC-START-019: releases what a failed start opened and sends the telemetry it holds",
+    "SPEC-START-019: fails when Redis refuses, releasing what it opened and sending the telemetry it holds",
     () =>
       Effect.gen(function*() {
         // Asks for a password that is not set, so the check connects and is refused.

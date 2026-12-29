@@ -188,23 +188,20 @@ describe("The telemetry settings", () => {
     writtenHost(host).map((written) => ({ host, url: `http://${written}:4318` }))
   )
 
-  fastCheck.prop([plainEndpoint])(
-    "takes headers over http:// exactly for a loopback host",
-    ({ host, url }) => {
-      const env = { ...base, OTEL_EXPORTER_OTLP_ENDPOINT: url, OTEL_EXPORTER_OTLP_HEADERS: "x-api-key=k" }
-      const headers = Result.map(
-        Effect.runSync(Effect.result(validateConfiguration(env))),
-        ({ telemetry }) => telemetry.disabled ? undefined : telemetry.headers
-      )
-      expect(headers).toStrictEqual(
-        isLoopbackByRule(host)
-          ? Result.succeed({ "x-api-key": "k" })
-          : Result.fail(
-            new InvalidConfiguration({ settings: [{ problem: "Invalid", setting: "OTEL_EXPORTER_OTLP_HEADERS" }] })
-          )
-      )
-    }
-  )
+  fastCheck.prop([plainEndpoint])("takes headers over http:// exactly for a loopback host", ({ host, url }) => {
+    const env = { ...base, OTEL_EXPORTER_OTLP_ENDPOINT: url, OTEL_EXPORTER_OTLP_HEADERS: "x-api-key=k" }
+    const headers = Result.map(
+      Effect.runSync(Effect.result(validateConfiguration(env))),
+      ({ telemetry }) => telemetry.disabled ? undefined : telemetry.headers
+    )
+    expect(headers).toStrictEqual(
+      isLoopbackByRule(host)
+        ? Result.succeed({ "x-api-key": "k" })
+        : Result.fail(
+          new InvalidConfiguration({ settings: [{ problem: "Invalid", setting: "OTEL_EXPORTER_OTLP_HEADERS" }] })
+        )
+    )
+  })
 
   describe("browser tracing switch (provisional)", () => {
     it.effect("turns browser tracing on when the switch is true", () =>

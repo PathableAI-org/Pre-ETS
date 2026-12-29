@@ -221,7 +221,7 @@ describe("The health check runner", () => {
       }))
   }
 
-  it.effect("SPEC-START-016: gives the reason of the last attempt that finished when a retry never ends", () =>
+  it.effect("SPEC-START-016: ends a check whose retry never ends, with the last finished attempt's reason", () =>
     Effect.gen(function*() {
       let attempts = 0
       const check = redisCheck(Effect.suspend(() => {

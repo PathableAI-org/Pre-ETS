@@ -6,7 +6,7 @@ import { collect, InvalidConfiguration } from "./invalid-configuration.js"
 import { judgeSessionStore, type SessionStoreSettings } from "./session-store.js"
 import { judgeTelemetry, type TelemetrySettings } from "./telemetry-settings.js"
 
-/** SPEC-START-011: made only by `validateConfiguration`, and all that `buildRuntime` starts telemetry from. */
+/** SPEC-START-011: made only by `validateConfiguration`, and the only thing `buildRuntime` takes. */
 export type ValidConfiguration = Brand.Branded<
   { readonly redis: SessionStoreSettings; readonly telemetry: TelemetrySettings },
   "ValidConfiguration"
