@@ -16,7 +16,7 @@ manual requirement-file updates. No such tooling is introduced here.
 
 Retire a requirement by moving it to `deprecated/`, preserving its ID and historical content. Record the
 reason and replacement requirement IDs when applicable. A replacement does not link back to the retired ID: this
-guide departs there from the `formal-specs` plugin's `requirement-writing` lifecycle, and wins for this repository.
+guide departs there from the `requirements` plugin's `requirement-writing` lifecycle, and wins for this repository.
 Exclude deprecated files from ordinary active discovery, but include them for history, ID uniqueness,
 supersession, and dependency review. Never reuse an ID. Agents may propose deprecation; only humans may
 explicitly authorize permanent deletion of requirement files.
@@ -76,7 +76,7 @@ dependencies:
 
 This example illustrates syntax, not a decision to establish a dependency. Keep substantive content in Markdown:
 a human-readable title, Description, Rationale, Acceptance criteria and Verification Plan, plus the optional Sources
-and Open questions sections, each holding what the `formal-specs` plugin's `requirement-writing` skill sets out in its
+and Open questions sections, each holding what the `requirements` plugin's `requirement-writing` skill sets out in its
 format. Do not duplicate Git-derived
 information in metadata. Acceptance criteria need no independent stable IDs; the requirement is the durable
 traceability unit.
@@ -93,15 +93,16 @@ Observability section either, as [Operator needs](#operator-needs) says. A retir
 its deprecation reason and replacements, and keeps its historical content, as [Authority and history](#authority-and-history)
 says.
 
-Classifications describe the nature of the obligation and may include Functional, Security, Regulatory,
-Contractual, and Product. The `requirement-writing` skill's Sections and its `sources.md` own what the Description,
+Classifications describe the nature of the obligation; the [planning file](../../.agents/planning.md#requirements) lists
+the allowed ones. A file under `docs/operations/` has the Operations classification from its folder and lists none.
+The `requirement-writing` skill's Sections and its `sources.md` own what the Description,
 the acceptance criteria, the Rationale and Sources each hold: the Description and the criteria state the whole
 contract, the Rationale holds the reason, and Sources is optional and holds only links. The history of a decision
 stays in the pull request, as [Authority and history](#authority-and-history) says.
 
 ## Writing rules
 
-Write and review each requirement with the `formal-specs` plugin's `requirement-writing` skill, which owns the writing
+Write and review each requirement with the `requirements` plugin's `requirement-writing` skill, which owns the writing
 rules and the review checklist. These three of them apply to every Pre-ETS requirement:
 
 - **No test seams.** A requirement never names a [test seam](../../GLOSSARY.md), its path or its switch, as the
@@ -110,25 +111,26 @@ rules and the review checklist. These three of them apply to every Pre-ETS requi
 - **No implementation.** A requirement names no tables, endpoints, libraries, metric or setting names, or test steps.
   The one exception is a design constraint a person explicitly approved, under Design constraints.
 - **Rule patterns.** The skill's Wording section says which sentences of the Description and the acceptance criteria
-  take a sentence form of the `formal-specs` plugin's `rule-writing` skill, and which of its checks each sentence takes.
+  take a sentence form of the `requirements` plugin's `rule-writing` skill, and which of its checks each sentence takes.
   Record each term that names a threshold value or a condition in the [glossary](../../GLOSSARY.md).
 
 ## Public-source attribution
 
-The `formal-specs` plugin's `requirement-writing` skill owns this rule, in its `sources.md` reference: what a link
+The `requirements` plugin's `requirement-writing` skill owns this rule, in its `sources.md` reference: what a link
 holds, linking repository documents with relative links and external documents with full URLs, keeping a link that
 cannot be reached and saying what limits access, and its Confidentiality section, under which public files, issue and
 pull request titles and bodies never name a specific client or partner.
 
 ## Operator needs
 
-A requirement states what users, API clients, and auditors rely on. What operators, on-call, or a developer
-deploying or setting up the system must detect, distinguish, measure, or do is an operations expectation that
-serves the requirement, never a section of it. The [planning file](../../.agents/planning.md#operations) owns
-the Pre-ETS rules for expectations. A duty that answers to an auditor or regulator stays a
-requirement even when operators carry it out.
+A requirement with any other classification states what users, API clients, and auditors rely on. What
+operators, on-call, or a developer deploying or setting up the system must detect, distinguish, measure, or do is an
+operations expectation: a requirement with the Operations classification, in its own file under `docs/operations/`. It
+serves the requirements it supports and is never a section of one of them. The
+[planning file](../../.agents/planning.md#operations) owns the Pre-ETS rules for expectations. A duty that answers to
+an auditor or regulator is never an expectation, even when operators carry it out.
 
-A requirement has no Observability section. The operator obligations that requirements once held in one are now
+No requirement has an Observability section. The operator obligations that requirements once held in one are now
 operations expectations; do not add the section to a new or changed requirement.
 
 ## Verification plans

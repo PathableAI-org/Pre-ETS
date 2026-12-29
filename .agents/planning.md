@@ -50,14 +50,15 @@ Seed the design tree from the `pathable-engineering` `to-milestone` skill's desc
 5. **Out of scope**: adjacent work and undecided policy left out.
 6. **Draft specs** and their blocked-by order.
 
-### Operations expectation
+### Requirement
 
-Seed the design tree in this order. The `formal-specs` plugin's `operations-writing` skill holds the method and
-[Operations](#operations) holds the Pre-ETS rules; do not restate them.
+For a requirement with the Operations classification, seed the design tree in this order. The `requirements` plugin's
+`operations-writing` skill holds the method and [Operations](#operations) holds the Pre-ETS rules; do not restate them.
+For any other requirement, use the kind's default tree.
 
 1. **Who runs the system and what they rely on**: an operator, on-call, or a developer deploying or setting up
-   Pre-ETS, and the one [area](#operations) the need falls in. A need a user, API client or auditor would notice is a
-   requirement: stop and route it as [Decisions](#decisions) says.
+   Pre-ETS, and the one [area](#operations) the need falls in. A need a user, API client or auditor would have to be
+   told about has another classification: stop and route it as [Decisions](#decisions) says.
 2. **What they must tell apart**: the outcomes the person names and tells apart, or the state they rely on, with no
    signal named. Look up the outcomes in the accepted requirements and the [glossary](../GLOSSARY.md).
 3. **What a deploy or rollback must preserve**: ordering, compatibility between releases, and any limit, as a named
@@ -77,9 +78,9 @@ The **Verification Plan** follows from the earlier answers; confirm it last.
   2. Then run `/pathable-engineering:to-epic` to draft the spec issue.
   3. When the spec needs more than one pull request, run `/pathable-engineering:to-tickets`.
 - Milestone: run `/pathable-engineering:to-milestone`, then `/pathable-engineering:epic-milestone`.
-- Operations expectation: run the `formal-specs` plugin's `write-operations-expectation` skill to propose it in its own
-  pull request. When it serves a requirement that is not yet accepted, it waits until that requirement's pull request
-  merges.
+- Requirement with the Operations classification: run the `requirements` plugin's `write-requirement` skill to propose
+  it in its own pull request. When it serves a requirement that is not yet accepted, it waits until that requirement's
+  pull request merges.
 
 ## Issues
 
@@ -136,8 +137,8 @@ Route each decision to its owner:
 - **Product behavior**: a new or changed requirement, proposed through the `requirements-author` skill in a
   requirements pull request. Never edit a requirement directly.
 - **What operators, on-call or a developer running the system rely on**: a new or changed operations expectation,
-  proposed through the `formal-specs` plugin's `write-operations-expectation` skill, which serves the requirements it
-  supports. It is never a section of a requirement.
+  proposed through the `requirements` plugin's `write-requirement` skill, which serves the requirements it
+  supports. It is never a section of another requirement.
 - **Design**: a design claim goes to the formal specs, and a design note to the owning workspace's `AGENTS.md`, in
   the change that makes the design true.
 - **Process, roles, models or tooling**: the agent-facing owner that the
@@ -157,41 +158,54 @@ propose
 
 ## Requirements
 
-The `formal-specs` plugin's `requirement-writing` skill reads this section. The
+The `requirements` plugin's skills (such as `requirement-writing` and `write-requirement`) and its
+`requirements-reviewer` agent read this section. The
 [requirements guide](../docs/requirements/README.md) owns each rule it points to:
 
 - **Root, layout and IDs:** `docs/requirements/`, IDs `PREETS-AREA-NNN`:
   [organization and discovery](../docs/requirements/README.md#organization-and-discovery).
-- **Template and classifications:** [`docs/requirements/templates/area.md`](../docs/requirements/templates/area.md):
+- **Template:** [`docs/requirements/templates/area.md`](../docs/requirements/templates/area.md):
   [requirement format](../docs/requirements/README.md#requirement-format).
-- **Retired:** `docs/requirements/deprecated/`: [authority and history](../docs/requirements/README.md#authority-and-history).
+- Verification Plan: on
+- Retired folder: `docs/requirements/deprecated/`
+- Retired folder: `docs/operations/deprecated/`
+- **Retiring:** [authority and history](../docs/requirements/README.md#authority-and-history).
 - **Evidence:** [evidence ownership and
   traceability](../docs/requirements/README.md#evidence-ownership-and-traceability) for evidence outside the automated
   tests. An automated test cites spec claims, as [Tests](#tests) says.
 - **Operator needs:** [operator needs](../docs/requirements/README.md#operator-needs).
 - **Extra rules:** [writing rules](../docs/requirements/README.md#writing-rules) and the allowed optional sections in
   [requirement format](../docs/requirements/README.md#requirement-format).
+- **Classifications:** the ones below. Where a cell is empty, the rules above hold.
 
-## Operations
+| Classification | Who relies on it                                                   | Folder             | ID format        | Template                                                        | Extra fields                                 | Writing guide                     |
+| -------------- | ------------------------------------------------------------------ | ------------------ | ---------------- | --------------------------------------------------------------- | -------------------------------------------- | --------------------------------- |
+| Functional     | Users, API clients and auditors                                    |                    |                  |                                                                 |                                              |                                   |
+| Security       | Users, API clients and auditors                                    |                    |                  |                                                                 |                                              |                                   |
+| Regulatory     | Users, API clients and auditors                                    |                    |                  |                                                                 |                                              |                                   |
+| Contractual    | Users, API clients and auditors                                    |                    |                  |                                                                 |                                              |                                   |
+| Product        | Users, API clients and auditors                                    |                    |                  |                                                                 |                                              |                                   |
+| Operations     | Operators, on-call, and developers who deploy Pre-ETS or set it up | `docs/operations/` | `PREETS-OPS-NNN` | [`expectation.md`](../docs/operations/templates/expectation.md) | `area`; `serves`; an optional Limits section | `requirements:operations-writing` |
 
-The `formal-specs` plugin's skills (`operations-writing`, `write-operations-expectation`) and its `operations-reviewer`
-agent read this section. It is the one owner of these rules; the [operations guide](../docs/operations/README.md)
-links here.
+### Operations
 
-- **Root:** `docs/operations/`. One expectation per Markdown file, named by its ID alone, in its area's subfolder:
+The rules of the Operations classification beyond its row above. This is their one owner; the
+[operations guide](../docs/operations/README.md) links here. A requirement with this classification is called an
+**operations expectation**.
+
+- **Layout:** one expectation per Markdown file, named by its ID alone, in its area's subfolder:
   `diagnosis/`, `health/`, `deployment/`, `environments/` or `recovery/`. The filesystem is the index; no list of
   expectations is kept.
 - **ID format:** `PREETS-OPS-NNN`, such as `PREETS-OPS-001`. Numbers are allocated in one sequence from `001` across
   active and retired expectations, whatever their area, and never reused. An expectation keeps its ID when it moves.
   `OPS` is reserved for operations expectations and is never a requirement area token.
 - **Areas:** the plugin's five defaults: Diagnosis, Health, Deployment, Environments and Recovery.
-- **Template:** [`docs/operations/templates/expectation.md`](../docs/operations/templates/expectation.md). A template
-  allocates no ID.
-- **Retired:** `docs/operations/deprecated/<area>/`, keeping the ID and historical content, with the reason and any
-  replacement IDs.
-- **Serves:** requirement IDs under the [requirements root](#requirements).
+- **Template:** it allocates no ID.
+- **Retiring:** move the file to `docs/operations/deprecated/<area>/`, keeping the ID and historical content, with the
+  reason and any replacement IDs.
+- **Serves:** IDs of requirements with any other classification.
 - **Extra rules:**
-  - The [requirements guide](../docs/requirements/README.md) applies to expectations as to requirements for
+  - The [requirements guide](../docs/requirements/README.md) applies to expectations as to any other requirement for
     authority by merge, public-source attribution, verification plans, evidence ownership, and its ban on structural
     validators.
   - Engineering design says which signal meets an expectation: the
@@ -277,10 +291,11 @@ AGENTS.md](../docs/spec/AGENTS.md) link here.
 
 ## Tests
 
-The `formal-specs` plugin's `claim-coverage`, `claims-in-...` and `assess-tests` skills and its `test-reviewer` and
-`claim-breaker` agents read this section. `claim-coverage` holds the rules: when a claim is covered, which protection it
-needs, and that an automated test cites the claims it protects and never a requirement or operations expectation. This
-section holds only what is specific to Pre-ETS.
+The `requirements` plugin's `claim-coverage`, `claims-in-...` and `assess-tests` skills and its `test-reviewer` and
+`claim-breaker` agents, and the `formal-specs` plugin's `spec-tests` skill, read this section. `claim-coverage` holds
+the rules: when a claim is covered and which protection it needs. `spec-tests` adds what a spec changes, such as that an
+automated test cites the spec claims it protects and never a requirement or operations expectation. This section holds
+only what is specific to Pre-ETS.
 
 - **Where tests live, and how each kind cites a claim.** Write the claim ID exactly as the claim map does, in upper
   case, so that one search finds every citation:
@@ -300,8 +315,8 @@ section holds only what is specific to Pre-ETS.
 - **Accepted gaps:** recorded in the same file, under Accepted gaps. Only the person accepts one.
 - **Static check:** none. Find citations and unprotected claims by searching.
 - **Tests that still cite a requirement or operations expectation,** by an ID in a `describe` title or a lower-case tag
-  such as `@preets-tenant-003`, are being moved to claims one at a time, as `claim-coverage`'s `moving-citations.md`
-  says. Do not move one as a side effect of another task.
+  such as `@preets-tenant-003`, are being moved to claims one at a time, as the `moving-citations.md` reference of
+  `formal-specs:spec-tests` says. Do not move one as a side effect of another task.
 
 ## Test seams
 

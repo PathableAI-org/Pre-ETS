@@ -9,13 +9,14 @@ Read [Conventions](#conventions) below, the `review-evidence` skill, and the
 [BDD command guide](../../../features/README.md). Follow the requirements register's
 [public-source attribution rule](../../../docs/requirements/README.md#public-source-attribution).
 
-Load the `formal-specs` plugin's `claim-coverage` and `claims-in-cucumber` skills. Find the claims that state the
-requested outcomes in the claim maps under `docs/spec/`. Resolve the requirement IDs those claims serve, any supplied
-requirement IDs and the slice context against current `origin/main` as [Main-branch baseline](#main-branch-baseline)
-says. Inspect existing scenarios and steps before adding evidence. If an ID or slice outcome is missing,
-ask for the necessary scope; if current baseline access is unavailable, report the limitation and defer dependent
-assertions. Do not substitute PR-only promises, code behavior, or issue text for requirements.
-Read explicitly linked spec or child issues when accessible; report unavailable context without inventing it.
+Load the `requirements` plugin's `claim-coverage` and `claims-in-cucumber` skills and the `formal-specs` plugin's
+`spec-tests` skill. Find the claims that state the requested outcomes in the claim maps under `docs/spec/`. Resolve the
+requirement IDs those claims serve, any supplied requirement IDs and the slice context against current `origin/main` as
+[Main-branch baseline](#main-branch-baseline) says. Inspect existing scenarios and steps before adding evidence. If an
+ID or slice outcome is missing, ask for the necessary scope; if current baseline access is unavailable, report the
+limitation and defer dependent assertions. Do not substitute PR-only promises, code behavior, or issue text for
+requirements. Read explicitly linked spec or child issues when accessible; report unavailable context without inventing
+it.
 
 Write or update only the requested scenarios under `tests/bdd/requirements/`. Tag each new scenario with the claims it
 would fail for, as [Claim tags](#claim-tags) says. Describe the claimed outcome and choose distinct observations within
@@ -61,8 +62,8 @@ A new scenario cites the spec claims it protects, in the form the planning file'
 section gives, such as `@SPEC-TENANT-002`, and no requirement. The claim map's `Serves` column leads from the claim to
 the requirement. Read the claim as it is on the branch, and each requirement it serves by the
 [baseline](#main-branch-baseline) above. When a requirement promises what the scenario would check and no claim states
-it, report the spec gap to the person, as `claim-coverage` says. Until they answer, the scenario may carry the
-[requirement's tag](#requirement-tags).
+it, report the spec gap to the person, as the `moving-citations.md` reference of `formal-specs:spec-tests` says.
+Until they answer, the scenario may carry the [requirement's tag](#requirement-tags).
 
 ### Requirement tags
 

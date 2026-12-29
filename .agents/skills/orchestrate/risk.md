@@ -76,7 +76,7 @@ whose own `paths` or `when` matches, in the first review round; [Round](SKILL.md
 round starts. The classifier's code and tests in [`scripts/risk/`](../../../scripts/risk/) decide that list; this
 section describes what they decide, so a person can tell when each reviewer runs. The code reviewer and the scope
 reviewer always run, and the others run on the final values, each a floor or a value raised above it. The comment and
-formal-specs reviewers are not in the classifier's list: their profile entries add them. The comment reviewer runs for a
+claim reviewers are not in the classifier's list: their profile entries add them. The comment reviewer runs for a
 change to a `.ts` or `.tsx` file. The spec and translation reviewers run for a change to a spec, the coverage reviewer
 also for a requirement or operations expectation, and the test reviewer and claim breaker for a change to a spec or to a
 test, with the glossary, fixtures and code that the entries in [the profile](../../orchestration.yml) add.

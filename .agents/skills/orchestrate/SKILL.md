@@ -34,11 +34,12 @@ pass](verification.md#check-report-for-the-verifier)) from the agent the profile
 preloads the plugin's role skills and reads its addendum in `.agents/roles/`. Check that each core role's reply ends
 with its `core:` line, as the shared skill's Roles section says, and do not use a reply without it. Start each other
 role from its `.claude/agents/` definition, or from the plugin agent its profile `reviewers` entry names (the comment
-reviewer, `pathable-engineering:comment-reviewer`, and the **formal-specs reviewers**: the spec, translation, coverage
-and test reviewers and the claim breaker, each `formal-specs:<name>`), and a lookup as a read-only subagent or Explore
-at its [row](models-and-effort.md#roles); never a fork. Pass only its request fields, never a description of the change,
-its intent, what to check or another reviewer's findings. Subagents reply only to you; none writes a git note or posts a
-record, note or finding on GitHub. You answer each finding and write the pull request body.
+reviewer, `pathable-engineering:comment-reviewer`, and the **claim reviewers**: the spec, translation and coverage
+reviewers, each `formal-specs:<name>`, and the test reviewer and the claim breaker, each `requirements:<name>`), and a
+lookup as a read-only subagent or Explore at its [row](models-and-effort.md#roles); never a fork. Pass only its request
+fields, never a description of the change, its intent, what to check or another reviewer's findings. Subagents reply
+only to you; none writes a git note or posts a record, note or finding on GitHub. You answer each finding and write the
+pull request body.
 
 ## Working rules
 
@@ -87,7 +88,7 @@ it under:
   the claims, procedure, user flows and plan-held items you draft from a spec or child issue's acceptance criteria as
   [Intake](intake.md) step 3 says.
 - The counted files are estimated above the profile's `size-limit` (`size`). Propose a split.
-- A round ends with a code, comment, formal-specs, security, architecture, UX or verification finding open as blocking
+- A round ends with a code, comment, claim, security, architecture, UX or verification finding open as blocking
   in round three or later, whether new or carried (`review-round-three`). Rounds on the fix of findings Copilot raised
   after the push are counted apart: the first review round on that fix is round one of a new count. A UX or verification
   finding counts its rounds from the first round, in its count, in which the observer that raised it ran, which is its
@@ -117,10 +118,10 @@ it under:
   accepted requirement covers the rule.
 - A blocking finding still open at the end of the [test gate](#round)'s round three (`test-gate`), counted and put to
   the person as the shared skill's `test-gate.md` Clear section says. Gate rounds count apart from review rounds.
-- Any other question a formal-specs reviewer marks `for the person` (`profile`), as [Round](#round) step 3 says.
+- Any other question a claim reviewer marks `for the person` (`profile`), as [Round](#round) step 3 says.
 - A forbidden-data finding (`profile`).
 
-A correction, a delivery-scope or requirement discovery, a formal-specs reviewer's question and a forbidden-data finding
+A correction, a delivery-scope or requirement discovery, a claim reviewer's question and a forbidden-data finding
 have no category in the shared skill, so the profile names them under `stop-points` and you log them as `profile`. A
 lead never decides one of them itself.
 
@@ -215,17 +216,17 @@ moves it on its own.
    roles in its `required` list plus each profile `reviewers` entry whose `paths` or `when` matches the committed diff,
    as the shared skill's `specialists.md` says; a match never removes a role. In a later round, start the roles step 3
    names. Start each in a fresh context with only its [request fields](review.md#requests):
-   - the code, scope, comment, formal-specs, security and architecture reviewers among them, in parallel. A coverage or
+   - the code, scope, comment, claim, security and architecture reviewers among them, in parallel. A coverage or
      test reviewer first stops for a [blind reader](review.md#blind-readers), which is not its review;
    - the `verifier`, the `ux-reviewer` and a procedure's checker, when required, not alongside them: start them in the
      first round, whichever it is, in which every code, security and architecture reviewer that the latest classifier
-     run requires, and the comment and formal-specs reviewers when their entries match, has reviewed and none of their
+     run requires, and the comment and claim reviewers when their entries match, has reviewed and none of their
      blocking findings is open once step 3 has answered that round's replies. Start them on the head step 3 leaves, as
      [verification.md](verification.md) sets, with that round's number; step 3 answers their replies. Pass the verifier
      the [check report](verification.md#check-report-for-the-verifier) for that head. The verifier may still be running
      when you push in step 4; the UX reviewer and a procedure's checker report before the push.
 3. **Answer.** Read every reply. Answer every finding with a fix, which goes through step 1, or a written justification,
-   and record each in the Evidence table. Put accepted fixes in one batch. An `escalation` item a formal-specs reviewer
+   and record each in the Evidence table. Put accepted fixes in one batch. An `escalation` item a claim reviewer
    marks `for the person` is a question only the person settles: put it to them as written, as a `requirement-problem`,
    `claim-problem` or `profile` stop, and pass their answer back under `previous`. Before you answer a cheat the claim
    breaker reports, have the test reviewer [judge it](review.md#cheats). Then:
@@ -239,7 +240,7 @@ moves it on its own.
      it reviews only what changed.
    - A fix of either kind on a head that a verifier, UX reviewer or procedure checker has observed takes that observer
      again on the new head, once any review round these bullets set for the fix commits leaves no blocking code,
-     comment, formal-specs, security or architecture finding open. The verifier and the UX reviewer re-establish only
+     comment, claim, security or architecture finding open. The verifier and the UX reviewer re-establish only
      what the change since they last observed could affect; a procedure checker runs the whole procedure again.
    - Rerun the classifier on the new head as step 2 does, and paste it in the round summary for the Evidence section.
      Match the profile's `reviewers` entries again too. When the `required` list or the matches gain a role, run that

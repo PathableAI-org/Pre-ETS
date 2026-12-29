@@ -45,7 +45,7 @@ reviewers and a verifier that observes the running head. Which of these a change
 classifier reads from the changed paths; the skill's [risk reference](../../.agents/skills/orchestrate/risk.md) holds
 the matrix and the reviewer table. Two more run by the kind of file changed: a comment reviewer on TypeScript, which
 holds the push for comments the change made false or added false and advises on lost reasons, needless comments and
-undocumented new exports, and the `formal-specs` plugin's reviewers on specs and tests.
+undocumented new exports, and the `formal-specs` and `requirements` plugins' reviewers on specs and tests.
 
 Those last reviewers follow a promise from the requirement to the test. The coverage reviewer asks whether the spec's
 claims promise everything the requirements and operations expectations do. The spec reviewer judges the spec itself, and
@@ -61,7 +61,7 @@ test fails when it should.
 
 The core roles take their rules from the plugin's role skills, so a change to them reaches every PathAble repository at
 once, and Pre-ETS adds only its own rules in [`.agents/roles/`](../../.agents/roles/). The
-comment and `formal-specs` reviewers are plugin agents too. The other reviewers are repository agents in
+comment, spec and test reviewers are plugin agents too. The other reviewers are repository agents in
 [`.claude/agents/`](../../.claude/agents/). [Code review](code-review.md) explains the code reviewer, and
 [the verification harness](verification-harness.md) explains the verifier.
 

@@ -1,6 +1,6 @@
 # Spec claims that tests do not fully protect
 
-The record the [Tests](../.agents/planning.md#tests) section of the planning file names. The `formal-specs` plugin's
+The record the [Tests](../.agents/planning.md#tests) section of the planning file names. The `requirements` plugin's
 `claim-coverage` skill says when a claim is pending and what an accepted gap is.
 
 ## Pending claims
