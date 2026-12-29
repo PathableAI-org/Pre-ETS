@@ -9,6 +9,7 @@ import {
   type TelemetrySettings,
   validateConfiguration
 } from "../../src/startup.ts"
+import { headersWithNonPairArb, headersWithUndecodablePairArb } from "../helpers/collector-headers.ts"
 import { boundaryHost, isLoopbackByRule, writtenHost } from "../helpers/hosts.ts"
 
 const endpoint = "https://collector.example.test"
@@ -44,6 +45,39 @@ describe("The telemetry settings", () => {
         }))
     }
 
+    for (const mode of ["development", "production", "test"]) {
+      it.effect(`SPEC-TELEMETRY-008: leaves telemetry on with the switch unset and NODE_ENV ${mode}`, () =>
+        Effect.gen(function*() {
+          const { telemetry } = yield* validateConfiguration({ ...base, NODE_ENV: mode })
+          expect(telemetry.disabled).toBe(false)
+        }))
+    }
+
+    for (
+      const [url, headers] of [
+        [endpoint, "not pairs"],
+        // With telemetry on, a deployed environment refuses headers over http:// to another machine.
+        ["http://collector.example.test", "x-api-key=k"]
+      ] as const
+    ) {
+      it.effect(`SPEC-TELEMETRY-014: ignores the headers ${headers} beside ${url} when telemetry is off`, () =>
+        Effect.gen(function*() {
+          const { telemetry } = yield* validateConfiguration({
+            ...base,
+            OTEL_EXPORTER_OTLP_ENDPOINT: url,
+            OTEL_EXPORTER_OTLP_HEADERS: headers,
+            OTEL_SDK_DISABLED: "true"
+          })
+          expect(telemetry).toStrictEqual({ disabled: true })
+        }))
+    }
+
+    it.effect("SPEC-START-020, SPEC-TELEMETRY-014: takes telemetry off with no collector endpoint set", () =>
+      Effect.gen(function*() {
+        const { telemetry } = yield* validateConfiguration({ OTEL_SDK_DISABLED: "true", REDIS_URL: storeUrl })
+        expect(telemetry).toStrictEqual({ disabled: true })
+      }))
+
     it.effect("SPEC-START-020, SPEC-TELEMETRY-014: ignores the collector's settings when telemetry is off", () =>
       Effect.gen(function*() {
         const { telemetry } = yield* validateConfiguration({
@@ -55,7 +89,7 @@ describe("The telemetry settings", () => {
         expect(telemetry).toStrictEqual({ disabled: true })
       }))
 
-    for (const value of ["TRUE", "maybe"]) {
+    for (const value of ["TRUE", "maybe", "1", "yes"]) {
       it.effect(
         `SPEC-CONFIG-004, SPEC-TELEMETRY-005, SPEC-TELEMETRY-008: names the switch ${
           JSON.stringify(value)
@@ -119,7 +153,8 @@ describe("The telemetry settings", () => {
     for (
       const url of [
         "https://user:secret@collector.example.test",
-        "https://user@collector.example.test"
+        "https://user@collector.example.test",
+        "https://:secret@collector.example.test"
       ]
     ) {
       it.effect(
@@ -148,7 +183,8 @@ describe("The telemetry settings", () => {
     for (
       const [written, expected] of [
         ["x-api-key=k,x-team=7", { "x-api-key": "k", "x-team": "7" }],
-        ["x-api-key=a%20b,x-team=7", { "x-api-key": "a b", "x-team": "7" }]
+        ["x-api-key=a%20b,x-team=7", { "x-api-key": "a b", "x-team": "7" }],
+        ["Authorization=Basic a+b/c==,x-note=a%2Cb", { Authorization: "Basic a+b/c==", "x-note": "a,b" }]
       ] as const
     ) {
       it.effect(`SPEC-TELEMETRY-006: reads the collector headers ${written}`, () =>
@@ -179,6 +215,25 @@ describe("The telemetry settings", () => {
       )
     }
 
+    it.effect.prop(
+      "SPEC-TELEMETRY-015: names collector headers with one pair that is no name and value pair",
+      [headersWithNonPairArb],
+      ([written]) =>
+        expectNamed({ ...base, OTEL_EXPORTER_OTLP_HEADERS: written }, ["OTEL_EXPORTER_OTLP_HEADERS", "Invalid"])
+    )
+
+    it.effect.prop(
+      "SPEC-TELEMETRY-016: names collector headers with one pair that has an empty name or malformed percent-encoding",
+      [headersWithUndecodablePairArb],
+      ([written]) =>
+        expectNamed({ ...base, OTEL_EXPORTER_OTLP_HEADERS: written }, ["OTEL_EXPORTER_OTLP_HEADERS", "Invalid"])
+    )
+
+    it.effect(
+      "SPEC-TELEMETRY-015, SPEC-TELEMETRY-016: names collector headers that are a lone comma",
+      () => expectNamed({ ...base, OTEL_EXPORTER_OTLP_HEADERS: "," }, ["OTEL_EXPORTER_OTLP_HEADERS", "Invalid"])
+    )
+
     // Today's behaviour, which the spec contradicts: an empty setting counts as unset. Issue #1010 changes it.
     it.effect(
       "names empty collector headers as invalid",
@@ -190,8 +245,8 @@ describe("The telemetry settings", () => {
     writtenHost(host).map((written) => ({ host, url: `http://${written}:4318` }))
   )
 
-  // The pipeline applies the deployed environment's rule for headers to every start. Local development will take them
-  // for any host.
+  // The pipeline applies the deployed environment's rule for headers to every start, here and in the address tests
+  // below. Local development will take them for any host.
   fastCheck.prop([plainEndpoint])(
     "SPEC-CONFIG-028: takes headers over http:// exactly for a loopback host",
     ({ host, url }) => {
@@ -208,6 +263,19 @@ describe("The telemetry settings", () => {
           )
       )
     }
+  )
+
+  for (const address of ["10.0.0.5", "172.16.0.1", "192.168.0.1", "0.0.0.0"]) {
+    it.effect(`SPEC-CONFIG-028: refuses headers over http:// to ${address}, which is no loopback host`, () =>
+      expectNamed(
+        { ...base, OTEL_EXPORTER_OTLP_ENDPOINT: `http://${address}:4318`, OTEL_EXPORTER_OTLP_HEADERS: "x-api-key=k" },
+        ["OTEL_EXPORTER_OTLP_HEADERS", "Invalid"]
+      ))
+  }
+
+  it.effect(
+    "SPEC-CONFIG-004: names an unknown runtime mode when telemetry is on",
+    () => expectNamed({ ...base, NODE_ENV: "staging" }, ["NODE_ENV", "Invalid"])
   )
 
   describe("browser tracing switch (provisional)", () => {

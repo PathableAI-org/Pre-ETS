@@ -1,6 +1,6 @@
 /** The whole pipeline: only what joining the steps adds. Each step's own rules are tested beside that step. */
 import { describe, expect, expectTypeOf, it } from "@effect/vitest"
-import { Context, Duration, Effect } from "effect"
+import { Context, Duration, Effect, Result } from "effect"
 
 import { BrowserTracing } from "../src/observability.ts"
 import { RedisService } from "../src/redis.ts"
@@ -178,6 +178,58 @@ describe("The startup pipeline", () => {
       }),
     timeout
   )
+
+  it.live(
+    "SPEC-TELEMETRY-006, SPEC-START-019: sends the collector every header that is set, each value whole",
+    () =>
+      Effect.gen(function*() {
+        const redis = yield* fakeRedis()
+        const collector = yield* fakeCollector()
+        yield* started({
+          OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href,
+          OTEL_EXPORTER_OTLP_HEADERS: "Authorization=Basic dXNlcjpwdw==,x-team=7",
+          OTEL_SERVICE_NAME: serviceName,
+          REDIS_URL: redis.url.href
+        })
+        const requests = [...collector.requests]
+        expect(requests.map(({ path }) => path)).toContain("/v1/traces")
+        expect(requests.map(({ headers }) => [headers.authorization, headers["x-team"]])).toStrictEqual(
+          requests.map(() => ["Basic dXNlcjpwdw==", "7"])
+        )
+      }),
+    timeout
+  )
+
+  it.live("SPEC-CONFIG-008: takes a password that Redis refuses as a failed check", () =>
+    Effect.gen(function*() {
+      const redis = yield* fakeRedis({ password: "secret" })
+      const collector = yield* fakeCollector()
+      const outcome = yield* Effect.result(started({
+        OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href,
+        OTEL_SERVICE_NAME: serviceName,
+        REDIS_PASSWORD: "another",
+        REDIS_URL: redis.url.href
+      }))
+      expect(outcome).toStrictEqual(Result.fail(
+        new StartupFailed({
+          reason: new ServicesDidNotAnswer({ services: [{ reason: "RefusedCredentials", service: "redis" }] })
+        })
+      ))
+    }), timeout)
+
+  it.live("SPEC-START-019: gives Redis the password that is set", () =>
+    Effect.gen(function*() {
+      const redis = yield* fakeRedis({ password: "secret" })
+      const collector = yield* fakeCollector()
+      const outcome = yield* Effect.result(started({
+        OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href,
+        OTEL_SERVICE_NAME: serviceName,
+        REDIS_PASSWORD: "secret",
+        REDIS_URL: redis.url.href
+      }))
+      // The fake Redis refuses every command until it is given this password.
+      expect(Result.map(outcome, () => "completed")).toStrictEqual(Result.succeed("completed"))
+    }), timeout)
 
   it.live("SPEC-START-025: gives a runtime that can use Redis", () =>
     Effect.gen(function*() {
