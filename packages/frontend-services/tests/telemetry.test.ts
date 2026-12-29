@@ -46,7 +46,7 @@ const attemptAgainst = Effect.fnUntraced(function*(behavior: FakeCollectorOption
 const exporterTimeout = 15_000
 
 describe("The collector's health check", () => {
-  it.live("V-003 leaves the retries to the exporter", () =>
+  it.live("leaves the retries to the exporter", () =>
     Effect.gen(function*() {
       const port = yield* unusedPort
       const retries = yield* collectorRetries(new URL(`http://127.0.0.1:${port.toString()}`))
@@ -62,14 +62,14 @@ describe("The collector's health check", () => {
       ["rejects what the request holds", 400, "RequestNotAccepted"]
     ] as const
   ) {
-    it.live(`V-003 fails with ${reason} when the collector ${name}`, () =>
+    it.live(`fails with ${reason} when the collector ${name}`, () =>
       Effect.gen(function*() {
         const failure = yield* Effect.flip(attemptAgainst(behavior))
         expect(failure.reason).toBe(reason)
       }), exporterTimeout)
   }
 
-  it.live("V-003 fails with NoAnswerInTime when nothing listens", () =>
+  it.live("fails with NoAnswerInTime when nothing listens", () =>
     Effect.gen(function*() {
       const port = yield* unusedPort
       const failure = yield* Effect.flip(attempt(new URL(`http://127.0.0.1:${port.toString()}`)))
@@ -79,7 +79,7 @@ describe("The collector's health check", () => {
 
 /** What must not compile. `pnpm typecheck` judges these assertions; running them shows nothing more. */
 describe("The pipeline's types", () => {
-  it("V-007 gives the browser tracing settings no field that can carry the collector headers", () => {
+  it("gives the browser tracing settings no field that can carry the collector headers", () => {
     expectTypeOf<BrowserTracing["Service"]["settings"]>().toEqualTypeOf<BrowserTracingSettings | undefined>()
     expectTypeOf<keyof BrowserTracingSettings>().toEqualTypeOf<
       "endpoint" | "exportTiming" | "serviceInstanceId" | "serviceName" | "serviceVersion"
@@ -96,9 +96,9 @@ describe("The pipeline's types", () => {
 })
 
 describe("The browser tracing settings", () => {
-  it.effect("V-006 are absent with telemetry off", () =>
+  it.effect("are absent with telemetry off", () =>
     Effect.gen(function*() {
-      // That nothing is contacted with telemetry off is the pipeline's V-006 test, which configures an endpoint.
+      // That nothing is contacted with telemetry off is a test of the whole pipeline, which configures an endpoint.
       const browserTracing = yield* Telemetry.use(({ check }) => check).pipe(
         Effect.andThen(BrowserTracing),
         Effect.provide(telemetryLayer({ disabled: true }))
@@ -106,7 +106,7 @@ describe("The browser tracing settings", () => {
       expect(browserTracing.settings).toBeUndefined()
     }))
 
-  it.live("V-007 hold the endpoint and never the collector headers", () =>
+  it.live("hold the endpoint and never the collector headers", () =>
     Effect.gen(function*() {
       const endpoint = new URL("https://collector.example.test")
       const browserTracing = yield* BrowserTracing.pipe(

@@ -16,7 +16,7 @@ const build = (env: EnvironmentRecord) =>
   )
 
 describe("Building the runtime", () => {
-  it.live("V-001 builds with nothing listening at any address", () =>
+  it.live("builds with nothing listening at any address", () =>
     Effect.gen(function*() {
       const storePort = yield* unusedPort
       const collectorPort = yield* unusedPort
@@ -27,7 +27,7 @@ describe("Building the runtime", () => {
       })
     }))
 
-  it.live("V-001 opens no connection to a service that is listening", () =>
+  it.live("opens no connection to a service that is listening", () =>
     Effect.gen(function*() {
       const redis = yield* fakeRedis()
       const collector = yield* fakeCollector()

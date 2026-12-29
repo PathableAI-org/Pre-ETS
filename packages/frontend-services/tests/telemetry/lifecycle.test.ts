@@ -37,13 +37,13 @@ const releaseMillis = <E>(endpoint: URL, use: Effect.Effect<void, E, Telemetry>)
   })
 
 describe("Building the telemetry layer", () => {
-  it.live("V-001 builds with nothing listening at the collector endpoint", () =>
+  it.live("builds with nothing listening at the collector endpoint", () =>
     Effect.gen(function*() {
       const endpoint = yield* nothingListening
       yield* Layer.build(telemetryLayer(settings(endpoint)))
     }))
 
-  it.live("V-001 opens no connection to a listening collector", () =>
+  it.live("opens no connection to a listening collector", () =>
     Effect.gen(function*() {
       const server = yield* fakeCollector()
       // Read before release, which sends what telemetry holds.
@@ -63,7 +63,7 @@ describe("Building the telemetry layer", () => {
       expect(globals()).toStrictEqual(allGlobals(false))
     }), 10_000)
 
-  it.live("V-011 sends an Effect.log run inside the layer to the collector's logs endpoint", () =>
+  it.live("sends an Effect.log run inside the layer to the collector's logs endpoint", () =>
     Effect.gen(function*() {
       const server = yield* fakeCollector()
       yield* Effect.log("synthetic log line").pipe(Effect.provide(telemetryLayer(settings(server.url))))
@@ -149,14 +149,14 @@ describe("The collector headers", () => {
 })
 
 describe("Releasing the telemetry layer", () => {
-  it.live("V-005 sends a span it still holds", () =>
+  it.live("sends a span it still holds", () =>
     Effect.gen(function*() {
       const server = yield* fakeCollector()
       yield* releaseMillis(server.url, heldSpan)
       expect(server.requests.map(({ path }) => path)).toContain("/v1/traces")
     }))
 
-  it.live("V-005 waits at most 3 seconds for a collector that never answers", () =>
+  it.live("waits at most 3 seconds for a collector that never answers", () =>
     Effect.gen(function*() {
       const server = yield* fakeCollector({ behavior: "silent-after-first" })
       const millis = yield* releaseMillis(

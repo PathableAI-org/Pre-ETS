@@ -32,7 +32,7 @@ import {
 } from "./expiration.ts"
 import { setTenantPolicy } from "./tenant.ts"
 
-/** The warning's name and the alert after a Continue that did not renew (#156 research D9). */
+/** The warning's name and the alert after a Continue that did not renew. */
 const WARNING = {
   action: "Continue",
   explanation: "For your security, your session will end soon because of inactivity. Select Continue to keep working.",
@@ -114,7 +114,7 @@ const changeAfter = async (tab: Tab, open: boolean, from: number, until: number)
   }
 }
 
-/** The tab's warning threshold on the test's clock: its held deadline minus its held lead (#156 research D2). */
+/** The tab's warning threshold on the test's clock: its held deadline minus its held lead. */
 const heldThreshold = async (tab: Tab): Promise<number> => {
   const lead = Number(await sessionHeader(tab.page).getAttribute("data-session-warning-lead"))
   assert.ok(lead > 0, "expected the tab to hold a positive warning lead")
@@ -141,7 +141,7 @@ const reachThresholds = async (world: AppWorld, names: readonly string[]) => {
   await untilBefore(Math.max(...thresholds), 0)
 }
 
-/** Long enough for the default policy's threshold, 25 minutes after the session's last renewal (#156 slice D). */
+/** Long enough for the default policy's threshold, 25 minutes after the session's last renewal. */
 const LONG_IDLE_TIMEOUT = 32 * 60_000
 
 When("tabs {} reach their warning threshold", { timeout: LONG_IDLE_TIMEOUT }, async function(
@@ -159,7 +159,7 @@ When("tab {string} reaches its warning threshold", { timeout: LONG_IDLE_TIMEOUT 
 })
 
 /**
- * FR-005, FR-006, FR-015 (focus entry): each tab opened the warning no earlier than its threshold and within 2 s of
+ * Each tab opened the warning no earlier than its threshold and within 2 s of
  * it, and Continue has focus.
  */
 const assertWarnedAtThreshold = async (world: AppWorld, names: readonly string[]) => {
@@ -208,14 +208,14 @@ const assertDeadlineUnchanged = async (tab: Tab, name: string) => {
   assert.ok(drift <= OFFSET_TOLERANCE_MILLISECONDS, `the deadline of tab "${name}" moved by ${String(drift)} ms`)
 }
 
-/** FR-018: nothing of another session's warning or renewal reached the tab. */
+/** Nothing of another session's warning or renewal reached the tab. */
 Then("tab {string} shows no warning and holds its deadline unchanged", async function(this: AppWorld, name: string) {
   const tab = tabOf(this, name)
   await assertNoWarning(tab, name)
   await assertDeadlineUnchanged(tab, name)
 })
 
-/** FR-009, FR-011: the warning is still open in each tab, it never closed, and no renewal moved the deadline. */
+/** The warning is still open in each tab, it never closed, and no renewal moved the deadline. */
 const assertWarningStaysOpen = async (world: AppWorld, names: readonly string[]) => {
   for (const name of names) {
     const tab = tabOf(world, name)
@@ -244,7 +244,7 @@ When("the visitor presses Escape and clicks outside the warning in tab {string}"
   await pressEscapeAndClickOutside(tabOf(this, name).page)
 })
 
-/** Request routing answers the tab's next activity report with 503, as a server error would (research D14). */
+/** Request routing answers the tab's next activity report with 503, as a server error would. */
 When("the next activity report from tab {string} fails with a server error", async function(
   this: AppWorld,
   name: string
@@ -280,7 +280,7 @@ When("the visitor activates Continue with {word} in tab {string}", async functio
 })
 
 /**
- * FR-008–FR-010: Continue renewed the session, and every named tab closed its warning within 2 s of the renewal
+ * Continue renewed the session, and every named tab closed its warning within 2 s of the renewal
  * response and holds the same deadline, later than before.
  */
 Then(
@@ -321,8 +321,8 @@ When("the visitor opens a protected page in a new tab {string}", async function(
 })
 
 /**
- * FR-009, FR-010 with gap G2: a page-load renewal reaches other tabs only when the new page's coordinator starts, so
- * the close is required but its delay is recorded rather than held to 2 s (verification.md, VL-2).
+ * A page-load renewal reaches other tabs only when the new page's coordinator starts, so
+ * the close is required but its delay is recorded rather than held to 2 s.
  */
 Then(
   "tabs {} close their warning and adopt the deadline of tab {string}",
@@ -339,7 +339,7 @@ Then(
         renewedAt - OBSERVATION_MILLISECONDS,
         renewedAt + OBSERVATION_MILLISECONDS
       )
-      this.attach(`tab "${name}" closed ${String(closed - renewedAt)} ms after the page-load response (gap G2)`)
+      this.attach(`tab "${name}" closed ${String(closed - renewedAt)} ms after the page-load response`)
       tab.deadline = await heldDeadline(tab.page)
       const drift = Math.abs(tab.deadline - renewing.deadline)
       assert.ok(drift <= OFFSET_TOLERANCE_MILLISECONDS, `tab "${name}" did not adopt the deadline of tab "${source}"`)
@@ -362,7 +362,7 @@ When(
 )
 
 /**
- * FR-006 (V-007): the tab learned of no renewal, reached its stale threshold, and confirmed with the server; it showed
+ * The tab learned of no renewal, reached its stale threshold, and confirmed with the server; it showed
  * no warning, and it holds the later deadline of the tab that renewed.
  */
 Then(
@@ -380,7 +380,7 @@ Then(
   }
 )
 
-/** Accessible blocking (#156 slice B, quickstart §B). */
+/** Accessible blocking. */
 
 /** The roster's attendance-note field; programmatic focus there is not activity, so nothing renews. */
 const ATTENDANCE_NOTE = "Attendance note"
@@ -394,13 +394,13 @@ Given(
     await tab.page.getByRole("textbox", { name: ATTENDANCE_NOTE }).focus()
     tab.deadline = await heldDeadline(tab.page)
     const sharing = tabOf(this, other)
-    // The page load renewed the session, and the other tab adopts it from the broadcast after hydration (gap G2).
+    // The page load renewed the session, and the other tab adopts it from the broadcast after hydration.
     await untilHolding(sharing.page, tab.deadline, 10_000)
     sharing.deadline = await heldDeadline(sharing.page)
   }
 )
 
-/** FR-014 in part (V-014): one modal dialog, named and described, whose only control is Continue (workaround 2). */
+/** One modal dialog, named and described, whose only control is Continue. */
 Then(
   "the warning in tab {string} is a modal dialog that explains itself, with Continue as its only control",
   async function(this: AppWorld, name: string) {
@@ -417,7 +417,7 @@ Then(
   }
 )
 
-/** FR-015 (V-015): focus is on the warning's Continue, and with `indicated`, its focus indicator is drawn. */
+/** Focus is on the warning's Continue, and with `indicated`, its focus indicator is drawn. */
 const assertFocusOnContinue = async (world: AppWorld, name: string, indicated: boolean) => {
   const { page } = tabOf(world, name)
   assert.equal(await focusedOnContinue(page), true, `expected focus on Continue in tab "${name}"`)
@@ -452,7 +452,7 @@ When("another window takes focus from tab {string} and gives it back", async fun
   }
 })
 
-/** FR-016 (V-015): the accessibility tree exposes Continue and nothing else, so no header or control behind it. */
+/** The accessibility tree exposes Continue and nothing else, so no header or control behind it. */
 Then("nothing behind the warning in tab {string} is exposed", async function(this: AppWorld, name: string) {
   assert.deepEqual(await exposedControls(tabOf(this, name).page), [`button: ${WARNING.action}`])
 })
@@ -492,14 +492,14 @@ Then("tab {string} navigated nowhere and started no logout", async function(this
   await warningIn(page).waitFor({ state: "visible" })
 })
 
-/** FR-017 (V-015): focus returned to the element that had it, which is still present and focusable. */
+/** Focus returned to the element that had it, which is still present and focusable. */
 Then("focus in tab {string} is back on its attendance note", async function(this: AppWorld, name: string) {
   const { page } = tabOf(this, name)
   assert.equal(await page.evaluate(() => document.activeElement?.id), "roster-attendance-note")
 })
 
 /**
- * FR-017 (V-015): with nothing focused before, focus goes to the page's main content. The pages have no `main`
+ * With nothing focused before, focus goes to the page's main content. The pages have no `main`
  * landmark, so that is the protected content's container: it holds the page heading and not the header.
  */
 Then("focus in tab {string} is on its main content", async function(this: AppWorld, name: string) {
@@ -523,7 +523,7 @@ Then("tabs {} expose their header and controls again", async function(this: AppW
   }
 })
 
-/** Expiration still wins (#156 slice C, quickstart §C). */
+/** Expiration still wins. */
 
 When(
   "the visitor waits until {int} seconds after the warning threshold of tab {string}",
@@ -574,7 +574,7 @@ const statusAnswerSince = async (tab: Tab, from: number) => {
 }
 
 /**
- * FR-007, FR-012 (V-012, V-013): after resuming, the tab confirmed with the server, which answered the session usable,
+ * After resuming, the tab confirmed with the server, which answered the session usable,
  * and only then opened the warning, within 2 s of the resume, over its protected content and with no expiration modal.
  * The confirmation was held, and no warning was open while it waited.
  */
@@ -594,7 +594,7 @@ Then(
   }
 )
 
-/** FR-006, FR-012 (V-012): the tab confirmed, learned of the later renewal, and shows no warning. */
+/** The tab confirmed, learned of the later renewal, and shows no warning. */
 Then(
   "tab {string} confirms with the server, shows no warning, and adopts the deadline of tab {string}",
   async function(this: AppWorld, name: string, source: string) {
@@ -618,7 +618,7 @@ const lateContinues = new WeakMap<AppWorld, LateContinue>()
 
 /**
  * Activates Continue shortly before the tab's deadline; request routing holds the request until a second after the
- * deadline, then releases it to the server unchanged (V-011). The hold is shorter than Continue's 10 s limit.
+ * deadline, then releases it to the server unchanged. The hold is shorter than Continue's 10 s limit.
  */
 When(
   "the visitor activates Continue in tab {string} {int} seconds before its deadline, and the request reaches the server after it",
@@ -654,7 +654,7 @@ Then("the late Continue in tab {string} was answered 401 after its deadline", fu
 })
 
 /**
- * FR-011, FR-012 (V-017): each tab shows the expiration modal and no warning, and its warning, once last opened, stayed
+ * Each tab shows the expiration modal and no warning, and its warning, once last opened, stayed
  * open until the deadline: no tab closed it as renewed.
  */
 Then(
@@ -705,7 +705,7 @@ When("the visitor presses character keys and Escape in tab {string}", async func
   for (const key of ["a", "1", "Escape"]) await tab.page.keyboard.press(key)
 })
 
-/** FR-012 (V-013): no interaction since revived the ended session; nothing the tab sent was answered 200. */
+/** No interaction since revived the ended session; nothing the tab sent was answered 200. */
 Then("no request from tab {string} was answered 200 since then", async function(this: AppWorld, name: string) {
   const recorded = answeredAfterInteraction.get(this)
   assert.ok(recorded, `expected interaction in tab "${name}"`)
@@ -715,7 +715,7 @@ Then("no request from tab {string} was answered 200 since then", async function(
 })
 
 /**
- * FR-003 with a disabled warning (V-016): no dialog was in each tab before its deadline, and the first was the
+ * With a disabled warning, no dialog was in each tab before its deadline, and the first was the
  * expiration modal, within 2 s of it. Read from the dialog watcher, so the tabs need not be watched while other steps
  * run.
  */
@@ -777,7 +777,7 @@ Given("{word}'s tenant file sets no idle timeout and no warning lead", async fun
 })
 
 /**
- * FR-001, FR-002, FR-004 (V-001 to V-005): each named tab holds the warning lead its session last adopted. A tab
+ * Each named tab holds the warning lead its session last adopted. A tab
  * renders an adopted snapshot after the answer, and a sharing tab after the broadcast, so each gets 5 seconds.
  */
 const assertHeldLead = async (world: AppWorld, names: readonly string[], lead: number) => {
@@ -795,7 +795,7 @@ const assertHeldLead = async (world: AppWorld, names: readonly string[], lead: n
 }
 
 /**
- * FR-004 (V-005): the renewal the visitor's activity made reached each tab: it holds a deadline later than the one last
+ * The renewal the visitor's activity made reached each tab: it holds a deadline later than the one last
  * read, and the lead of the policy current at that renewal.
  */
 Then("tabs {} adopt that renewal with a warning lead of {int}", async function(
@@ -817,7 +817,7 @@ Then("tabs {} adopt that renewal with a warning lead of {int}", async function(
   await assertHeldLead(this, namesOf(list), lead)
 })
 
-/** FR-004 (V-005): with a lead of 0 adopted at the Continue, no tab opened a warning since that renewal. */
+/** With a lead of 0 adopted at the Continue, no tab opened a warning since that renewal. */
 Then("tabs {} opened no warning since Continue renewed the session", async function(this: AppWorld, list: string) {
   const renewedAt = measuredOf(this).renewedAt
   assert.ok(renewedAt !== undefined, "expected a renewal")

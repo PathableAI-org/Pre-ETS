@@ -158,7 +158,7 @@ export const sessionWorld: Layer.Layer<SessionRedis | SessionService, Redis.Redi
   })
 )
 
-/** Public session state without the store observation time, which differs per transition by design (research D6). */
+/** Public session state without the store observation time, which differs per transition by design. */
 export const sessionState = (session: NoUsableSession | UsableSession) => {
   if (session._tag === "NoUsableSession") return session
   const { observedAtEpochMilliseconds, ...state } = session

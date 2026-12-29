@@ -98,19 +98,19 @@ const failureFor = (check: HealthChecked<"redis">) => pastTheLimit(Effect.flip(c
 const failureOf = (reason: FailureReason) => new ServicesDidNotAnswer({ services: [{ reason, service: "redis" }] })
 
 describe("The health check runner", () => {
-  it("V-003 gives each check 10 seconds", () => {
+  it("gives each check 10 seconds", () => {
     expect(Duration.toMillis(healthCheckTimeLimit)).toBe(10_000)
   })
 
-  it.effect("V-003 passes a service that accepts the request", () => checkHealth(redisCheck(Effect.void)))
+  it.effect("passes a service that accepts the request", () => checkHealth(redisCheck(Effect.void)))
 
   it.effect(
-    "V-003 passes a service that accepts on a retry 9 seconds in",
+    "passes a service that accepts on a retry 9 seconds in",
     () => pastTheLimit(checkHealth(acceptsAfter(9)))
   )
 
   it.effect(
-    "V-003 attempts a check that owns its retries once, within the time limit",
+    "attempts a check that owns its retries once, within the time limit",
     () =>
       Effect.gen(function*() {
         let attempts = 0
@@ -126,7 +126,7 @@ describe("The health check runner", () => {
       })
   )
 
-  it.effect("V-003 retries an attempt that got no answer in time", () =>
+  it.effect("retries an attempt that got no answer in time", () =>
     Effect.gen(function*() {
       let attempts = 0
       const check = redisCheck(Effect.suspend(() => {
@@ -136,13 +136,13 @@ describe("The health check runner", () => {
       yield* pastTheLimit(checkHealth(check))
     }))
 
-  it.effect("V-003 gives no answer in time to an attempt that never ends", () =>
+  it.effect("gives no answer in time to an attempt that never ends", () =>
     Effect.gen(function*() {
       expect(yield* failureFor(redisCheck(Effect.never))).toStrictEqual(failureOf("NoAnswerInTime"))
     }))
 
   it.effect(
-    "V-003 gives no answer in time to a service that would accept 11 seconds in",
+    "gives no answer in time to a service that would accept 11 seconds in",
     () =>
       Effect.gen(function*() {
         const slow = redisCheck(Effect.sleep("11 seconds"))
@@ -151,14 +151,14 @@ describe("The health check runner", () => {
   )
 
   for (const reason of ["NoAnswerInTime", "RefusedCredentials", "UnreadableAnswer", "RequestNotAccepted"] as const) {
-    it.effect(`V-003 names the service with ${reason} when every attempt fails so`, () =>
+    it.effect(`names the service with ${reason} when every attempt fails so`, () =>
       Effect.gen(function*() {
         expect(yield* failureFor(redisCheck(failing(reason)))).toStrictEqual(failureOf(reason))
       }))
   }
 
   it.effect(
-    "V-003 names every listed service that did not answer, each with its reason",
+    "names every listed service that did not answer, each with its reason",
     () =>
       Effect.gen(function*() {
         const services = Layer.mergeAll(
@@ -176,7 +176,7 @@ describe("The health check runner", () => {
       })
   )
 
-  it.effect("V-003 gives the listed checks their 10 seconds at the same time", () =>
+  it.effect("gives the listed checks their 10 seconds at the same time", () =>
     Effect.gen(function*() {
       const services = Layer.mergeAll(
         Layer.succeed(FirstService, redisCheck(Effect.never)),
@@ -196,7 +196,7 @@ describe("The health check runner", () => {
       ))
     }))
 
-  it.effect("V-003 names only the service that failed", () =>
+  it.effect("names only the service that failed", () =>
     Effect.gen(function*() {
       const services = Layer.mergeAll(
         Layer.succeed(FirstService, redisCheck(Effect.void)),
@@ -209,7 +209,7 @@ describe("The health check runner", () => {
     }))
 
   for (const reason of ["RefusedCredentials", "UnreadableAnswer"] as const) {
-    it.effect(`V-002 attempts a check that fails with ${reason} once`, () =>
+    it.effect(`attempts a check that fails with ${reason} once`, () =>
       Effect.gen(function*() {
         let attempts = 0
         const check = redisCheck(Effect.suspend(() => {
@@ -221,7 +221,7 @@ describe("The health check runner", () => {
       }))
   }
 
-  it.effect("V-003 gives the reason of the last attempt that finished when a retry never ends", () =>
+  it.effect("gives the reason of the last attempt that finished when a retry never ends", () =>
     Effect.gen(function*() {
       let attempts = 0
       const check = redisCheck(Effect.suspend(() => {
@@ -232,7 +232,7 @@ describe("The health check runner", () => {
       expect(attempts).toBe(2)
     }))
 
-  it.effect("V-004 fails a check that owns its retries at once, without waiting for the time limit", () =>
+  it.effect("fails a check that owns its retries at once, without waiting for the time limit", () =>
     Effect.gen(function*() {
       const fiber = yield* Effect.forkChild(Effect.flip(checkHealth(collectorCheck(failing("RequestNotAccepted")))))
       yield* TestClock.adjust("1 milli")
@@ -306,7 +306,7 @@ describe("Checking the collector", () => {
       expect(yield* Fiber.join(fiber)).toStrictEqual(refusedBy("NoAnswerInTime"))
     }))
 
-  it.live("V-006 sends nothing and gives no browser tracing settings with telemetry off", () =>
+  it.live("sends nothing and gives no browser tracing settings with telemetry off", () =>
     Effect.gen(function*() {
       const server = yield* fakeCollector()
       // Disabled settings hold no endpoint, so the collector is configured where an SDK reads it for itself.

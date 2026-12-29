@@ -228,7 +228,7 @@ export const documentText = (page: Page): Promise<string> => page.evaluate(() =>
 
 /**
  * Stops the page's timers under Playwright's clock: installed before the page loads, paused right after it, so no
- * timer fires while its clock stands still (research D13). The page keeps receiving events.
+ * timer fires while its clock stands still. The page keeps receiving events.
  */
 export const suspendTimers = {
   afterLoad: async (page: Page): Promise<void> => {

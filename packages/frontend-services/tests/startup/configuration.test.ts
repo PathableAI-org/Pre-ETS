@@ -5,7 +5,7 @@ import { InvalidConfiguration, validateConfiguration } from "../../src/startup.t
 
 describe("Validating the configuration", () => {
   it.effect(
-    "V-002 names every setting at fault at once, in the environment variable table's order",
+    "names every setting at fault at once, in the environment variable table's order",
     () =>
       Effect.gen(function*() {
         const failure = yield* Effect.flip(validateConfiguration({

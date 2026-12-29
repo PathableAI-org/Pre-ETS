@@ -62,7 +62,7 @@ const link = element("A", { href: "/coordination/roster" }, main)
 const roleButton = element("DIV", { role: "button" }, main)
 const editable = element("DIV", { contenteditable: "true" }, main)
 
-describe("classifySessionActivity (research D4) [PREETS-SESSION-009]", () => {
+describe("classifySessionActivity [PREETS-SESSION-009]", () => {
   it.each([
     ["a click on a button", domEvent("click", button), "intentional-control-activation"],
     ["a click inside a link", domEvent("click", element("SPAN", {}, link)), "intentional-control-activation"],
@@ -208,7 +208,7 @@ const windowRecordAt = fc.option(
   { nil: undefined }
 )
 
-describe("decideActivityCommunication (research D5, AC5) [PREETS-SESSION-009]", () => {
+describe("decideActivityCommunication (AC5) [PREETS-SESSION-009]", () => {
   it.prop([
     interactionTimes,
     fc.integer({ max: 1_800_000, min: -60_000 }),
@@ -275,7 +275,7 @@ const snapshot = (revision: number, idleDeadlineEpochMilliseconds: number, obser
   warningLeadMinutes: 2
 })
 
-describe("adoptSnapshot (research D6) [PREETS-SESSION-010]", () => {
+describe("adoptSnapshot [PREETS-SESSION-010]", () => {
   it("adopts a higher revision even when a policy refresh shortened the deadline", () => {
     expect(adoptSnapshot(snapshot(1, 1_800_000), snapshot(2, 300_000))).toBe(true)
   })
@@ -299,7 +299,7 @@ describe("adoptSnapshot (research D6) [PREETS-SESSION-010]", () => {
   })
 })
 
-describe("calibrateClockOffset (research D6, R29) [PREETS-SESSION-010]", () => {
+describe("calibrateClockOffset [PREETS-SESSION-010]", () => {
   const SERVER_AHEAD = 7_000
   const deadline = 2_000_000
   const sample = (sentAt: number, receivedAt: number, builtAt: number) => ({
@@ -394,7 +394,7 @@ const runFallback = (interactions: readonly number[], received: readonly (readon
   return sends
 }
 
-describe("applyCommunication (research D5, R32, R36) [PREETS-SESSION-009]", () => {
+describe("applyCommunication [PREETS-SESSION-009]", () => {
   it.prop([
     interactionTimes,
     fc.array(fc.tuple(fc.integer({ max: 600_000, min: 0 }), fc.integer({ max: 5_000, min: 0 })), { maxLength: 10 })
@@ -435,7 +435,7 @@ describe("applyCommunication (research D5, R32, R36) [PREETS-SESSION-009]", () =
   })
 })
 
-describe("openTabChannel (research D8) [PREETS-SESSION-010]", () => {
+describe("openTabChannel [PREETS-SESSION-010]", () => {
   it("accepts a well-formed message that carries the telemetry-only telemetryId field, without that field", async () => {
     let channel: ReturnType<typeof openTabChannel> | undefined
     const received = new Promise<TabMessage>((resolve) => {
@@ -461,7 +461,7 @@ describe("openTabChannel (research D8) [PREETS-SESSION-010]", () => {
   })
 })
 
-describe("readActionDenial (#157 research D3) [PREETS-SESSION-007]", () => {
+describe("readActionDenial [PREETS-SESSION-007]", () => {
   it.each(
     [
       ["expired", new Error(ACTION_DENIAL_BODY.expired)],
@@ -483,7 +483,7 @@ describe("readActionDenial (#157 research D3) [PREETS-SESSION-007]", () => {
   })
 })
 
-describe("knownExpiration (#157 research D7) [PREETS-SESSION-007]", () => {
+describe("knownExpiration [PREETS-SESSION-007]", () => {
   it.each([
     ["the deadline passed on the tab's estimate", { serverTimes: [1_000, undefined] }, true],
     ["the deadline passed on the status response's date", { serverTimes: [500, 1_000] }, true],
@@ -533,7 +533,7 @@ const NOW = Date.UTC(2026, 10, 13, 12, 0, 0)
 const DEADLINE = NOW + 60_000
 const COORDINATED_TAG = "tag-coordinated"
 const ENDED_KEY = `preets-session-ended:v1:${COORDINATED_TAG}`
-/** A session one minute from its deadline with the warning disabled, so only expiry acts (#156 FR-003). */
+/** A session one minute from its deadline with the warning disabled, so only expiry acts. */
 const coordinated: SessionCoordinationSnapshot = {
   coordinationTag: COORDINATED_TAG,
   idleDeadlineEpochMilliseconds: DEADLINE,
@@ -630,7 +630,7 @@ const protectedContent = () => {
   }
 }
 
-describe("TabCoordination near-deadline activity (research D5, AC5) [PREETS-SESSION-009]", () => {
+describe("TabCoordination near-deadline activity (AC5) [PREETS-SESSION-009]", () => {
   const { start } = coordinationHarness()
 
   /**
@@ -660,7 +660,7 @@ describe("TabCoordination near-deadline activity (research D5, AC5) [PREETS-SESS
   })
 })
 
-describe("TabCoordination.deny (#157 research D6, D7) [PREETS-SESSION-007]", () => {
+describe("TabCoordination.deny [PREETS-SESSION-007]", () => {
   const { harness, start, statusAnswers: answers } = coordinationHarness()
   const usable = { snapshot: { ...coordinated, revision: 2 } }
   const statusAnswers = (answer: "usable" | { readonly date: string }) => answers(answer === "usable" ? usable : answer)
@@ -738,12 +738,12 @@ describe("TabCoordination.deny (#157 research D6, D7) [PREETS-SESSION-007]", () 
   })
 })
 
-describe("knownExpiration property (#157 research D7) [PREETS-SESSION-012]", () => {
+describe("knownExpiration property [PREETS-SESSION-012]", () => {
   const time = fc.integer({ max: 4_000_000_000_000, min: 0 })
   const estimates = fc.array(fc.option(time, { nil: undefined }), { maxLength: 3 })
 
   it.prop([time, estimates], { numRuns: 500 })(
-    "is never known while every server-time estimate is before the deadline (FR-010)",
+    "is never known while every server-time estimate is before the deadline",
     (deadline, serverTimes) => {
       const early = serverTimes.map((value) => value === undefined ? undefined : Math.min(value, deadline - 1))
       expect(knownExpiration({ deadline, logoutObserved: false, serverTimes: early })).toBe(false)
@@ -751,7 +751,7 @@ describe("knownExpiration property (#157 research D7) [PREETS-SESSION-012]", () 
   )
 
   it.prop([time, estimates, fc.nat({ max: 86_400_000 })], { numRuns: 500 })(
-    "is known once any estimate reaches the deadline, unless a logout was observed (FR-019)",
+    "is known once any estimate reaches the deadline, unless a logout was observed",
     (deadline, serverTimes, past) => {
       const reached = [...serverTimes, deadline + past]
       expect(knownExpiration({ deadline, logoutObserved: false, serverTimes: reached })).toBe(true)
@@ -760,7 +760,7 @@ describe("knownExpiration property (#157 research D7) [PREETS-SESSION-012]", () 
   )
 })
 
-describe("TabCoordination expiry (#157 research D7–D10) [PREETS-SESSION-012]", () => {
+describe("TabCoordination expiry [PREETS-SESSION-012]", () => {
   const { harness, start, statusAnswers } = coordinationHarness()
   const expiredAnswer = { date: new Date(DEADLINE).toUTCString() }
   const recorded = () => JSON.parse(harness.storage.getItem(ENDED_KEY) ?? "null") as unknown
@@ -885,7 +885,7 @@ describe("TabCoordination expiry (#157 research D7–D10) [PREETS-SESSION-012]",
         await deliveries()
       }
     ]
-  ])("lets %s observed while it waits for the deadline end the tab signed out (FR-019)", async (_label, observe) => {
+  ])("lets %s observed while it waits for the deadline end the tab signed out", async (_label, observe) => {
     await reachDeadlineEarly({ date: new Date(DEADLINE - 1_000).toUTCString() })
     await observe()
 
@@ -919,7 +919,7 @@ describe("TabCoordination expiry (#157 research D7–D10) [PREETS-SESSION-012]",
     expect(latest()?.view).toBe(view)
   })
 
-  it("keeps the signed-out view over an expired record once it observed a logout attempt (FR-019)", async () => {
+  it("keeps the signed-out view over an expired record once it observed a logout attempt", async () => {
     statusAnswers(expiredAnswer)
     start()
     const otherTab = new BroadcastChannel("preets-session-coordination")
@@ -938,7 +938,7 @@ describe("TabCoordination expiry (#157 research D7–D10) [PREETS-SESSION-012]",
     expect(latest()?.view).toBe("ended")
   })
 
-  it("stays signed out across the former deadline (V-017)", async () => {
+  it("stays signed out across the former deadline", async () => {
     const fetch = statusAnswers(expiredAnswer)
     start()
     harness.storage.setItem(ENDED_KEY, JSON.stringify({ cause: "ended", endedAt: NOW }))
@@ -969,7 +969,7 @@ describe("TabCoordination expiry (#157 research D7–D10) [PREETS-SESSION-012]",
     expect(harness.states).toHaveLength(seen)
   })
 
-  it("hides the modal when the expired page enters the back/forward cache (FR-018)", () => {
+  it("hides the modal when the expired page enters the back/forward cache", () => {
     statusAnswers(expiredAnswer)
     start()
     harness.storage.setItem(ENDED_KEY, JSON.stringify({ cause: "expired", endedAt: NOW }))
@@ -981,7 +981,7 @@ describe("TabCoordination expiry (#157 research D7–D10) [PREETS-SESSION-012]",
   })
 })
 
-describe("warning period (#156 research D2) [PREETS-SESSION-011]", () => {
+describe("warning period [PREETS-SESSION-011]", () => {
   const MINUTE = 60_000
   const deadline = fc.integer({ max: 4_000_000_000_000, min: 0 })
   const lead = fc.integer({ max: 29, min: 1 })
@@ -1014,7 +1014,7 @@ describe("warning period (#156 research D2) [PREETS-SESSION-011]", () => {
   })
 })
 
-describe("TabCoordination warning (#156 research D3–D7) [PREETS-SESSION-011]", () => {
+describe("TabCoordination warning [PREETS-SESSION-011]", () => {
   const { harness, start } = coordinationHarness()
   const TIMEOUT = 5 * 60_000
   const LEAD_MINUTES = 4
@@ -1452,7 +1452,7 @@ const blockingDom = () => {
 
 const asElement = (fake: FakeNode) => fake as unknown as HTMLElement
 
-describe("blockBackground and restoreFocus (#156 research D8) [PREETS-SESSION-011]", () => {
+describe("blockBackground and restoreFocus [PREETS-SESSION-011]", () => {
   afterEach(() => {
     vi.unstubAllGlobals()
   })
@@ -1523,7 +1523,7 @@ describe("blockBackground and restoreFocus (#156 research D8) [PREETS-SESSION-01
   })
 })
 
-describe("focusRestorationStep (#156 FR-017, review R-001) [PREETS-SESSION-011]", () => {
+describe("focusRestorationStep [PREETS-SESSION-011]", () => {
   const shown = { active: true, closed: false, concealed: false, focusLost: true, open: false }
 
   it.each([

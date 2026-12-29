@@ -10,8 +10,8 @@ Feature: Expiration warning in every sharing tab, closed only by a renewal
   inside the warning. Continue by keyboard renews the session, and every sharing tab closes its
   warning within two seconds of the renewal response and holds the renewed deadline, while the
   other tenant's tab and the other browser are unchanged. A protected page opened in a new tab
-  also closes the warning in every sharing tab; that delay is recorded, not held to two seconds
-  (gap G2). A tab that learned of no renewal confirms at its stale threshold, shows no warning,
+  also closes the warning in every sharing tab; that delay is recorded, not held to two seconds.
+  A tab that learned of no renewal confirms at its stale threshold, shows no warning,
   and adopts the later deadline. The warning is one modal dialog, named and described, whose only
   control is Continue; nothing behind it is exposed or reachable by keyboard or pointer, focus
   stays on Continue, Space renews as Enter does, and focus returns afterwards to the control that
@@ -22,9 +22,9 @@ Feature: Expiration warning in every sharing tab, closed only by a renewal
   the warning disabled, by an omitted lead under a five-minute timeout or by an explicit 0, sessions
   end at their deadline with no dialog before it.
   Not established here: the default and disabled policies' other settings, invalid settings, and
-  policy adoption (slice D); what assistive technology announces, which the accessibility tree does
+  policy adoption; what assistive technology announces, which the accessibility tree does
   not show and which, by the maintainer decision in PREETS-SESSION-011's
-  Verification Plan, no evidence is required to observe (L-3).
+  Verification Plan, no evidence is required to observe.
 
   Background:
     Given production tenant sites for Springfield and Shelbyville

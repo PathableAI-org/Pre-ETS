@@ -44,11 +44,11 @@ describe("The pipeline's types", () => {
 })
 
 describe("The startup pipeline", () => {
-  it("V-005 sets the failed start send limit to 3 seconds", () => {
+  it("sets the failed start send limit to 3 seconds", () => {
     expect(Duration.toMillis(failedStartSendLimit)).toBe(3000)
   })
 
-  it.live("V-002 asks no service when the configuration is invalid", () =>
+  it.live("asks no service when the configuration is invalid", () =>
     Effect.gen(function*() {
       const redis = yield* fakeRedis()
       const collector = yield* fakeCollector()
@@ -67,7 +67,7 @@ describe("The startup pipeline", () => {
       expect(collector.connections()).toBe(0)
     }))
 
-  it.live("V-004 never contacts Redis when the collector's check fails", () =>
+  it.live("never contacts Redis when the collector's check fails", () =>
     Effect.gen(function*() {
       const redis = yield* fakeRedis()
       const collector = yield* fakeCollector({ behavior: 401 })
@@ -84,7 +84,7 @@ describe("The startup pipeline", () => {
       expect(redis.connections()).toBe(0)
     }), timeout)
 
-  it.live("V-004 contacts the collector before Redis", () =>
+  it.live("contacts the collector before Redis", () =>
     Effect.gen(function*() {
       const contacts: string[] = []
       const redis = yield* fakeRedis({ contacts })
@@ -99,7 +99,7 @@ describe("The startup pipeline", () => {
     }), timeout)
 
   it.live(
-    "V-005 releases what a failed start opened and sends the telemetry it holds",
+    "releases what a failed start opened and sends the telemetry it holds",
     () =>
       Effect.gen(function*() {
         // Asks for a password that is not set, so the check connects and is refused.
@@ -129,7 +129,7 @@ describe("The startup pipeline", () => {
   )
 
   it.live(
-    "V-005 gives up sending a failed start's telemetry when the collector stops answering",
+    "gives up sending a failed start's telemetry when the collector stops answering",
     () =>
       Effect.gen(function*() {
         const contacts: string[] = []
@@ -155,7 +155,7 @@ describe("The startup pipeline", () => {
   )
 
   it.live(
-    "V-006 contacts no collector and gives the browser no settings with telemetry off",
+    "contacts no collector and gives the browser no settings with telemetry off",
     () =>
       Effect.gen(function*() {
         const redis = yield* fakeRedis()
@@ -175,7 +175,7 @@ describe("The startup pipeline", () => {
     timeout
   )
 
-  it.live("V-008 gives a runtime that can use Redis", () =>
+  it.live("gives a runtime that can use Redis", () =>
     Effect.gen(function*() {
       const redis = yield* fakeRedis()
       const collector = yield* fakeCollector()

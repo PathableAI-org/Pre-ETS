@@ -12,7 +12,7 @@ const on = (env: NodeJS.ProcessEnv) => {
   return result
 }
 
-void describe("test run environment (#475 V-014)", () => {
+void describe("test run environment", () => {
   void it("fills the local defaults, a generated run identifier, and the marker when nothing is set", () => {
     const result = on({ PATH: "/usr/bin" })
     assert.equal(result.runId, generated)
