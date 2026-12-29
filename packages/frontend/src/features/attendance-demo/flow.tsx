@@ -8,15 +8,17 @@ import {
   areasFor,
   canRecord,
   changeFlow,
-  checkpointMinute,
   checkpoints,
   type FlowEntry,
   type FlowRow,
   initialFlow,
+  nextSampleTime,
   profiles,
+  sampleTime,
   type Staff,
   type Step
 } from "./flow-day.ts"
+import { RileyStory } from "./flow-story.tsx"
 import { timeLabel } from "./model.ts"
 import { Portrait, Status } from "./shared.tsx"
 import { ImportPanel } from "./spreadsheet.tsx"
@@ -25,6 +27,7 @@ import "./flow.css"
 
 interface RosterProps {
   readonly rows: readonly FlowRow[]
+  readonly sampleAt: number | undefined
   readonly staff: Staff
   readonly update: (next: readonly FlowRow[]) => void
 }
@@ -50,7 +53,8 @@ export function AttendanceFlow({ sample }: { readonly sample: boolean }) {
     setStaff(next)
     focus("flow-title")
   }
-  if (!staff) return <StaffSignIn signIn={switchStaff} source={source} />
+  const sampleAt = source === "Sample day" ? sampleTime(rows) : undefined
+  if (!staff) return <StaffSignIn rows={rows} sampleAt={sampleAt} signIn={switchStaff} source={source} />
   return (
     <StaffDay
       initialSource={initialSource}
@@ -62,6 +66,7 @@ export function AttendanceFlow({ sample }: { readonly sample: boolean }) {
         setSource(initialSource)
       }}
       rows={rows}
+      sampleAt={sampleAt}
       signOut={() => {
         switchStaff()
       }}
@@ -94,7 +99,7 @@ function AreaSummary({ rows, view }: { readonly rows: readonly FlowRow[]; readon
   )
 }
 
-function AttendanceList({ rows, staff, update, view }: RosterProps & { readonly view: View }) {
+function AttendanceList({ rows, sampleAt, staff, update, view }: RosterProps & { readonly view: View }) {
   const [query, setQuery] = useState("")
   const [message, setMessage] = useState<{ step?: Step | undefined; text: string }>({ text: "" })
   const term = query.toLowerCase().trim()
@@ -102,7 +107,8 @@ function AttendanceList({ rows, staff, update, view }: RosterProps & { readonly 
     `${person.name} ${person.code} ${person.destinationName}`.toLowerCase().includes(term)
   )
   function record(row: FlowRow, action: "Undo" | Step) {
-    const recording = { at: Date.now(), staff }
+    const at = sampleAt === undefined ? Date.now() : nextSampleTime(sampleAt, row, action)
+    const recording = { at, staff }
     const changed = changeFlow(row, action, recording)
     if (changed === row) return
     update(rows.map((current) => current === row ? changed : current))
@@ -139,32 +145,33 @@ function AttendanceList({ rows, staff, update, view }: RosterProps & { readonly 
 }
 
 function Correction({ row, step, undo }: { readonly row: FlowRow; readonly step: Step; readonly undo: () => void }) {
-  const latest = latestStep(row)
-  if (!latest) return null
-  if (latest !== step) {
-    return <small>Any {recorderRole[latest]} can undo this entry on the {latest} tab.</small>
-  }
   return (
     <Button
       aria-label={`Undo ${step.toLowerCase()} for ${row.person.name} · ${row.person.code}`}
       onClick={undo}
       type="button"
-      variant="outline"
+      variant="low-emphasis"
     >
       Undo {step.toLowerCase()}
     </Button>
   )
 }
 
-function DayClock() {
-  const now = useSyncExternalStore(subscribeClock, () => calendar.format(Date.now()), () => "")
-  return <div className="flow-clock">{now && `${now} ET`}</div>
+function CorrectionHint({ latest, step }: { readonly latest: Step | undefined; readonly step: Step }) {
+  if (!latest || latest === step) return null
+  return <small>Any {recorderRole[latest]} can undo this entry on the {latest} tab.</small>
+}
+
+function DayClock({ sampleAt }: { readonly sampleAt: number | undefined }) {
+  if (sampleAt === undefined) return <LiveClock />
+  return <div className="flow-clock">Demo time · {calendar.format(sampleAt)} ET</div>
 }
 
 function DayHeader(
-  { initialSource, reset, showReset }: {
+  { initialSource, reset, sampleAt, showReset }: {
     readonly initialSource: string
     readonly reset: () => void
+    readonly sampleAt: number | undefined
     readonly showReset: boolean
   }
 ) {
@@ -174,7 +181,7 @@ function DayHeader(
       <div id="flow-title" tabIndex={-1}>
         <small>PathAble AI · CVR staff demo</small>
         <Heading level={1}>On-site attendance</Heading>
-        <DayClock />
+        <DayClock sampleAt={sampleAt} />
       </div>
       {showReset && (
         <div className="mini-actions">
@@ -198,6 +205,10 @@ function DayHeader(
       )}
     </header>
   )
+}
+
+function eventTitle(entry: FlowEntry) {
+  return `${entry.step} · ${checkpoints[entry.step].status}${entry.undoneBy ? " (undone)" : ""}`
 }
 
 function FlowPerson({ record, row, staff, step }: {
@@ -227,30 +238,29 @@ function FlowPerson({ record, row, staff, step }: {
           <HistoryLabel />
         </summary>
         <PersonHistory row={row}>
-          <Correction
-            row={row}
-            step={step}
-            undo={() => {
-              apply("Undo")
-            }}
-          />
+          <CorrectionHint latest={latest} step={step} />
         </PersonHistory>
       </details>
       <div className="mini-next">
         {canRecord(row, step, staff) ?
           (
-            <Button
-              aria-label={`${checkpoints[step].action} ${person.name} · ${person.code}`}
-              data-step={step}
-              onClick={() => {
+            <MarkButton
+              mark={() => {
                 apply(step)
               }}
-              type="button"
-            >
-              {checkpoints[step].action}
-            </Button>
+              row={row}
+              step={step}
+            />
           ) :
-          <StepStatus row={row} step={step} />}
+          (
+            <StepStatus
+              row={row}
+              step={step}
+              undo={() => {
+                apply("Undo")
+              }}
+            />
+          )}
       </div>
     </article>
   )
@@ -277,21 +287,52 @@ function latestStep(row: FlowRow) {
   return activeEntries(row).at(-1)?.step
 }
 
+function LiveClock() {
+  const now = useSyncExternalStore(subscribeClock, () => calendar.format(Date.now()), () => "")
+  return <div className="flow-clock">{now && `${now} ET`}</div>
+}
+
+function MarkButton({ mark, row, step }: { readonly mark: () => void; readonly row: FlowRow; readonly step: Step }) {
+  const noteId = useId()
+  const afterGroup = step === "Departure" && latestStep(row) === "Group"
+  return (
+    <>
+      {afterGroup && (
+        <small className="flow-departure-note" id={noteId}>
+          Last: Group. Leaving now? Check out as usual.
+        </small>
+      )}
+      <Button
+        aria-describedby={afterGroup ? noteId : undefined}
+        aria-label={`${checkpoints[step].action} ${row.person.name} · ${row.person.code}`}
+        data-step={step}
+        onClick={mark}
+        type="button"
+      >
+        {checkpoints[step].action}
+      </Button>
+    </>
+  )
+}
+
 function PersonHistory({ children, row }: { readonly children?: ReactNode; readonly row: FlowRow }) {
   const { history, person } = row
+  // Corrections can come after several other marks. List them in time order, not under the original mark.
+  const timeline = history.flatMap((entry) => {
+    const events = [{ at: entry.at, correction: false, entry, staff: entry.staff }]
+    if (entry.undoneBy) events.push({ ...entry.undoneBy, correction: true, entry })
+    return events
+  }).sort((a, b) => a.at - b.at)
   return (
     <div className="mini-review">
       <strong>History · {person.name} · {person.code}</strong>
       {!history.length && <small>No attendance recorded.</small>}
       <ol className="mini-timeline">
-        {history.map((entry, index) => (
+        {timeline.map(({ at, correction, entry, staff }, index) => (
           <li data-step={entry.step} key={index}>
-            <strong>{entry.undoneBy && "Undone · "}{entry.step} · {checkpoints[entry.step].status}</strong>
-            <small>{recordedTime(row, entry, true)}</small>
-            <small>Recorded by {entry.staff}</small>
-            {entry.undoneBy && (
-              <small>Undone by {entry.undoneBy.staff} · {calendar.format(entry.undoneBy.at)} ET</small>
-            )}
+            <strong>{correction ? `Correction · ${entry.step}` : eventTitle(entry)}</strong>
+            <small>{correction ? `${calendar.format(at)} ET` : recordedTime(entry, true)}</small>
+            <small>{correction ? "Undone by" : "Recorded by"} {staff}</small>
           </li>
         ))}
       </ol>
@@ -300,9 +341,9 @@ function PersonHistory({ children, row }: { readonly children?: ReactNode; reado
   )
 }
 
-function recordedTime(row: FlowRow, entry: FlowEntry, full: boolean) {
-  if (entry.at === null) return `Sample · ${timeLabel(checkpointMinute(row.person, entry.step))} ET`
-  return full ? `${calendar.format(entry.at)} ET` : clock.format(entry.at)
+function recordedTime(entry: FlowEntry, full: boolean) {
+  const time = full ? calendar.format(entry.at) : clock.format(entry.at)
+  return `${entry.seeded ? "Sample · " : ""}${time} ET`
 }
 
 function RosterPerson({ row }: { readonly row: FlowRow }) {
@@ -321,7 +362,7 @@ function RosterPerson({ row }: { readonly row: FlowRow }) {
               (
                 <>
                   <Status>{`Last recorded: ${checkpoints[last.step].status}`}</Status>
-                  <small>{recordedTime(row, last, true)} · {last.staff}</small>
+                  <small>{recordedTime(last, true)} · {last.staff}</small>
                 </>
               ) :
               <Status>No check-in recorded</Status>}
@@ -412,7 +453,7 @@ function Schedule({ row }: { readonly row: FlowRow }) {
   )
 }
 
-function StaffDay({ initialSource, onImport, reset, rows, signOut, source, staff, update }: RosterProps & {
+function StaffDay({ initialSource, onImport, reset, rows, sampleAt, signOut, source, staff, update }: RosterProps & {
   readonly initialSource: string
   readonly onImport: () => void
   readonly reset: () => void
@@ -452,6 +493,7 @@ function StaffDay({ initialSource, onImport, reset, rows, signOut, source, staff
                 reset()
                 restart()
               }}
+              sampleAt={sampleAt}
               showReset={rows.length > 0}
             />
             <div className="mini-head flow-session">
@@ -467,7 +509,7 @@ function StaffDay({ initialSource, onImport, reset, rows, signOut, source, staff
               }}
               source={source}
             />
-            <Walkthrough key={`day-${String(run)}`} rows={rows} staff={staff} update={update} />
+            <Walkthrough key={`day-${String(run)}`} rows={rows} sampleAt={sampleAt} staff={staff} update={update} />
           </Stack>
         </Page>
       </div>
@@ -475,16 +517,22 @@ function StaffDay({ initialSource, onImport, reset, rows, signOut, source, staff
   )
 }
 
-function StaffSignIn({ signIn, source }: { readonly signIn: (staff: Staff) => void; readonly source: string }) {
+function StaffSignIn(
+  { rows, sampleAt, signIn, source }: Pick<RosterProps, "rows" | "sampleAt"> & {
+    readonly signIn: (staff: Staff) => void
+    readonly source: string
+  }
+) {
   return (
     <Page className="cvr-mini cvr-flow flow-login">
       <Stack gap="md">
         <header id="flow-title" tabIndex={-1}>
           <small>PathAble AI · CVR staff demo · {source}</small>
           <Heading level={1}>Staff sign-in</Heading>
-          <DayClock />
+          <DayClock sampleAt={sampleAt} />
         </header>
-        <Text>Choose a fictional profile to sign in without a password. Start at the front desk for arrivals.</Text>
+        <Text>Choose a fictional profile to sign in without a password. Fictional data only.</Text>
+        {sampleAt !== undefined && <RileyStory rows={rows} />}
         <div className="flow-profiles">
           {profiles.map((name) => {
             const areas = areasFor(name)
@@ -511,21 +559,24 @@ function StaffSignIn({ signIn, source }: { readonly signIn: (staff: Staff) => vo
   )
 }
 
-function StepStatus({ row, step }: { readonly row: FlowRow; readonly step: Step }) {
+function StepStatus({ row, step, undo }: { readonly row: FlowRow; readonly step: Step; readonly undo: () => void }) {
   const entries = activeEntries(row)
   const mark = entries.find((entry) => entry.step === step)
   if (mark) {
     return (
-      <small data-step={step}>
-        <strong>
-          <span aria-hidden="true">✓ </span>
-          {step} recorded
-        </strong>
-        <br />
-        {recordedTime(row, mark, false)}
-        <br />
-        {mark.staff.split(" · ")[0]}
-      </small>
+      <>
+        <small data-step={step}>
+          <strong>
+            <span aria-hidden="true">✓ </span>
+            {step} recorded
+          </strong>
+          <br />
+          {recordedTime(mark, false)}
+          <br />
+          {mark.staff.split(" · ")[0]}
+        </small>
+        {entries.at(-1) === mark && <Correction row={row} step={step} undo={undo} />}
+      </>
     )
   }
   if (entries.some((entry) => entry.step === "Departure")) return <small>Already left</small>
@@ -539,7 +590,7 @@ function subscribeClock(refresh: () => void) {
   }
 }
 
-function Walkthrough({ rows, staff, update }: RosterProps) {
+function Walkthrough({ rows, sampleAt, staff, update }: RosterProps) {
   const views: View[] = [...areasFor(staff), "Roster"]
   const [view, setView] = useState<View>(views[0] ?? "Roster")
   return (
@@ -561,7 +612,10 @@ function Walkthrough({ rows, staff, update }: RosterProps) {
         ))}
       </nav>
       <AreaSummary rows={rows} view={view} />
-      {rows.length > 0 && <AttendanceList key={view} rows={rows} staff={staff} update={update} view={view} />}
+      {sampleAt !== undefined && <RileyStory rows={rows} staff={staff} view={view} />}
+      {rows.length > 0 && (
+        <AttendanceList key={view} rows={rows} sampleAt={sampleAt} staff={staff} update={update} view={view} />
+      )}
     </>
   )
 }

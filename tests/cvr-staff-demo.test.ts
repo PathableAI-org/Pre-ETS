@@ -18,12 +18,12 @@ async function csv(page: Page, text: string) {
   })
 }
 
-async function demo(t: TestContext, mode: "empty" | "sample", width: number) {
+async function demo(t: TestContext, mode: "empty" | "sample", width: number, timezoneId = "America/New_York") {
   const browser = await chromium.launch()
   t.after(async () => {
     await browser.close()
   })
-  const page = await browser.newPage({ serviceWorkers: "block", viewport: { height: 900, width } })
+  const page = await browser.newPage({ serviceWorkers: "block", timezoneId, viewport: { height: 900, width } })
   page.setDefaultTimeout(8000)
   await page.route(
     "**/*",
@@ -199,4 +199,74 @@ void test("enforces the import limit and finds the last participant without losi
   assert.equal(await page.getByRole("article").count(), 200)
   assert.match(await page.getByRole("article").last().innerText(), /Last recorded: Checked in/)
   assert.match(await page.locator("main").innerText(), /199 awaiting arrival · 1 checked in · 0 checked out/)
+})
+
+for (const zone of ["Asia/Tokyo", "America/Los_Angeles"]) {
+  void test(`Riley's guided day keeps one Eastern timeline in ${zone}`, async (t) => {
+    const page = await demo(t, "sample", 820, zone)
+    await page.setViewportSize({ height: 1180, width: 820 })
+    const guide = page.getByRole("complementary", { name: "Riley Park walkthrough" })
+    const riley = page.getByRole("article", { name: /Riley Park/ })
+    assert.match(await guide.innerText(), /Choose Renee/)
+    await signIn(page, "Renee", ["Arrival", "Departure"])
+    await button(page, /^Check in Riley/).press("Enter")
+    await riley.locator("summary:focus").waitFor()
+    assert.match(await guide.innerText(), /Sign out and choose Alex/)
+    await button(page, "Sign out").click()
+    await signIn(page, "Alex", ["Group"])
+    assert.match(await guide.innerText(), /mistake/)
+    await button(page, /^Mark present Riley/).press("Enter")
+    await riley.locator("summary:focus").waitFor()
+    assert.match(await guide.innerText(), /Undo group/)
+    await page.keyboard.press("Tab")
+    assert.ok(await button(page, /^Undo group for Riley/).evaluate((el) => el === document.activeElement))
+    await page.keyboard.press("Enter")
+    await riley.locator("summary:focus").waitFor()
+    assert.match(await guide.innerText(), /Mark present again/)
+    await button(page, /^Mark present Riley/).click()
+    await button(page, "Sign out").click()
+    await signIn(page, "Jordan", ["Work"])
+    await button(page, /^Mark at work Riley/).click()
+    await button(page, "Sign out").click()
+    await signIn(page, "Renee", ["Arrival", "Departure"])
+    await button(page, "Departure").click()
+    assert.equal(await button(page, /^Check out Riley/).getAttribute("aria-describedby"), null)
+    await button(page, /^Check out Riley/).click()
+    assert.match(await guide.innerText(), /Riley checked out/)
+    await riley.locator("summary").press("Enter")
+    const timeline = await riley.locator("ol li").allInnerTexts()
+    assert.deepEqual(
+      timeline.map((line) => line.split("\n")[1]),
+      ["11:35 AM", "11:45 AM", "11:46 AM", "11:47 AM", "12:45 PM", "1:45 PM"].map((time) => `Dec 15, 2026, ${time} ET`)
+    )
+    assert.match(
+      timeline.join(" "),
+      /group counseling \(undone\).*Undone by Alex.*Recorded by Jordan.*Recorded by Renee/s
+    )
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+    await button(page, "Reset demo").click()
+    await button(page, "Confirm reset").click()
+    await page.getByText(/Demo time.*11:30 AM ET/).waitFor()
+    assert.match(await guide.innerText(), /Riley arrives/)
+  })
+}
+
+void test("Group context allows direct departure and an immediate, audited undo on a seeded row", async (t) => {
+  const page = await demo(t, "sample", 320, "Pacific/Honolulu")
+  await signIn(page, "Sam", ["Arrival", "Departure"])
+  await button(page, "Departure").click()
+  const morgan = page.getByRole("article", { name: /Morgan Ellis/ })
+  const checkout = button(page, /^Check out Morgan/)
+  const hint = await checkout.getAttribute("aria-describedby")
+  assert.ok(hint)
+  assert.match(await page.evaluate((id) => document.getElementById(id)?.textContent ?? "", hint), /Last: Group/)
+  await checkout.click()
+  assert.match(await morgan.innerText(), /Last recorded: Checked out/)
+  await button(page, /^Undo departure for Morgan/).click()
+  await checkout.waitFor()
+  await morgan.locator("summary").press("Space")
+  assert.match(
+    await morgan.innerText(),
+    /Last recorded: Present at group counseling.*9:15 AM ET.*11:31 AM ET.*11:32 AM ET.*Undone by Sam/s
+  )
 })

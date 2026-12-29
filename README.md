@@ -170,15 +170,19 @@ Both links open **Staff sign-in**. Choose a fictional profile, then use **Sign o
 to hand the same day to the next staff member in this tab. No password is needed.
 
 1. **Arrival:** Choose Renee or Sam at the front desk. Check Riley in.
-2. **Group:** Sign out and choose Alex or Dana, a counselor. Mark Riley present
-   at the Peer Support counseling session.
+2. **Group:** Sign out and choose Alex or Dana. In the fictional walkthrough,
+   mark Riley present too early, select **Undo group** beside Riley, then mark
+   Riley present when they join Peer Support. Open **History** to see the correction.
 3. **Work:** Switch to Jordan or Casey, a job coach. Select **Mark at work**.
    After arrival, Group and Work can be recorded independently, in either order.
 4. **Departure:** Switch back to the front desk and select **Departure** to check Riley out.
 
 Expand a participant’s name to review who recorded each entry or correction.
-Undo is available in the area of the latest active entry. New entries use the
-current Eastern date and time (ET). Prefilled examples are labeled **Sample**.
+Undo is available beside the latest active entry in its assigned area. A reminder
+after Group does not block departure. The sample uses a simulated Eastern clock
+on December 15, 2026. It advances to the next scheduled step or by at least one
+minute per action, including corrections. Prefilled events are labeled **Sample**.
+Imported days use the live Eastern clock and have no walkthrough prompts.
 Use fictional data only. Profiles simulate roles without verifying identity.
 Files are read locally. Signing out keeps the roster and history in tab memory.
 Reset restores the starting roster. Reload also signs out.
