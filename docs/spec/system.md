@@ -218,9 +218,9 @@ SPEC-SYS-009 follows from these properties:
 
 - The rule holds with a password and without one, because what the store holds needs protecting either way: who is signed
   in, and the one-time values of a sign-in in progress.
-- It covers every connection to the store, those of a start's check and of every request alike. When the store's address
-  asks for a protected connection, only a protected one to the verified store is used, on the same machine and in local
-  development too.
+- It covers every connection to the store, those of a start's check and of every request alike. When the session store address asks for
+  a protected connection, only a protected one to the verified store is used, on the same machine and in local development
+  too. An address the store gives that asks for one gets only a protected one as well.
 - For a store whose address asks for an unprotected connection, in a deployed environment, where the store runs decides
   whether a plain connection is allowed. In a local development
   environment, a store whose address asks for a plain connection is reached over one wherever it runs.
@@ -229,18 +229,19 @@ SPEC-SYS-009 follows from these properties:
 
 Each example is a session store that asks for no password, in a deployed environment unless it says otherwise.
 
-| Session store                                                                                                | Reached? | Why                                         |
-| ------------------------------------------------------------------------------------------------------------ | -------- | ------------------------------------------- |
-| On the developer's own computer, not encrypted                                                               | Yes      | It is a same-machine connection             |
-| Beside the container in one pod or task, not encrypted                                                       | Yes      | It is a same-machine connection             |
-| On another machine, encrypted, with the store verified first                                                 | Yes      | Nobody on the path can read or alter it     |
-| Run by another organization, encrypted and verified up to its entry point, not behind it                     | Yes      | The protected path ends at the entry point  |
-| On another machine, reached through a proxy that passes the traffic on unencrypted                           | No       | The protected path runs to the store        |
-| On another machine in a private network, not encrypted                                                       | No       | Someone on the network can read or alter it |
-| On another machine, encrypted, with a certificate for another name                                           | No       | The store is not verified                   |
-| On the developer's own computer, encrypted, with a certificate that cannot be verified                       | No       | The address asks for a protected connection |
-| In local development, on another machine, not encrypted                                                      | Yes      | It is a local development connection        |
-| In local development, on another machine, whose protected connection fails while it also accepts a plain one | No       | No unprotected connection is used instead   |
+| Session store                                                                                                | Reached? | Why                                                       |
+| ------------------------------------------------------------------------------------------------------------ | -------- | --------------------------------------------------------- |
+| On the developer's own computer, not encrypted                                                               | Yes      | It is a same-machine connection                           |
+| Beside the container in one pod or task, not encrypted                                                       | Yes      | It is a same-machine connection                           |
+| On another machine, encrypted, with the store verified first                                                 | Yes      | Nobody on the path can read or alter it                   |
+| Run by another organization, encrypted and verified up to its entry point, not behind it                     | Yes      | The protected path ends at the entry point                |
+| On another machine, reached through a proxy that passes the traffic on unencrypted                           | No       | The protected path runs to the store                      |
+| On another machine in a private network, not encrypted                                                       | No       | Someone on the network can read or alter it               |
+| On another machine, encrypted, with a certificate for another name                                           | No       | The store is not verified                                 |
+| On the developer's own computer, at a plain address, after the connection to its `rediss://` address failed  | No       | The session store address asks for a protected connection |
+| On the developer's own computer, encrypted, with a certificate that cannot be verified                       | No       | The address asks for a protected connection               |
+| In local development, on another machine, not encrypted                                                      | Yes      | It is a local development connection                      |
+| In local development, on another machine, whose protected connection fails while it also accepts a plain one | No       | No unprotected connection is used instead                 |
 
 ### Limits
 

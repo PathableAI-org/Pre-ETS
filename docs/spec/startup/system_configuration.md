@@ -170,8 +170,9 @@ SPEC-CONFIG-004, and the parts of SPEC-CONFIG-003 and 020 that read which stage 
   address does not make it fit to show: it may hold an IP address or a port, which PREETS-SECURITY-003 AC2 keeps out of
   application log output.
 - A **credential setting sent to a service**, such as a password, is only sent over a connection that is protected in
-  transit, a same-machine connection or a local development connection (SPEC-SYS-007). It is never sent over another when that one fails, nor to an
-  address the service names in its reply (SPEC-CONFIG-025). Protection in transit needs the service verified as the one its address
+  transit, a same-machine connection or a local development connection (SPEC-SYS-007), and a failed
+  protected connection never leads to an unprotected one (SPEC-SYS-011). It is never sent to an address the service names
+  in its reply (SPEC-CONFIG-025). Protection in transit needs the service verified as the one its address
   names before the credential is sent. A connection that uses TLS is verified as the host its address names, and no
   setting turns that verification off. So in a deployed environment system configuration never pairs a set credential with an address that neither
   uses TLS nor names a loopback host. Each contribution says which of the two settings is then the invalid one. In a
