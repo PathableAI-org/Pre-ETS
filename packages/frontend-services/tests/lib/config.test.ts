@@ -346,7 +346,7 @@ describe("StartupConfig settings", () => {
   })
 })
 
-// StartupConfig contract: one Config failure before infrastructure, without URL or protocol selection (V-006).
+// StartupConfig contract: one Config failure before infrastructure, without URL or protocol selection.
 describe("StartupConfig [PREETS-TENANT-004]", () => {
   it.effect("fails with ConfigError when TENANT_CONFIG_DIR is omitted", () => {
     return Effect.gen(function*() {
@@ -641,7 +641,7 @@ describe("StartupConfig collector headers", () => {
   )
 })
 
-describe("StartupConfig browser tracing switch (V-007)", () => {
+describe("StartupConfig browser tracing switch", () => {
   it.effect.each(
     [
       ["OTEL on, switch unset", otelOn, false],
@@ -684,7 +684,7 @@ describe("StartupConfig browser tracing switch (V-007)", () => {
   )
 })
 
-describe("StartupConfig browser tracing settings (V-009)", () => {
+describe("StartupConfig browser tracing settings", () => {
   const on = { ...otelOn, BROWSER_TRACING_ENABLED: "true" }
 
   it.effect("carries exactly the server's endpoint, export timing, name, version, and run identifier, and no headers", () =>
@@ -715,7 +715,7 @@ describe("StartupConfig browser tracing settings (V-009)", () => {
       ["batch", "development"]
     ] as const
   )(
-    "carries the server's %s export timing, set over the %s default (#475 V-022)",
+    "carries the server's %s export timing, set over the %s default",
     ([timing, mode]) =>
       Effect.gen(function*() {
         const exit = yield* startupWith({ ...on, NODE_ENV: mode, TELEMETRY_EXPORT_TIMING: timing })
@@ -814,7 +814,7 @@ const UnrecognizedTiming = Schema.Union([
   Schema.String.pipe(Schema.check(Schema.makeFilter((value) => !["", "batch", "immediate"].includes(value))))
 ])
 
-describe("StartupConfig export timing (#475 V-007, V-008)", () => {
+describe("StartupConfig export timing", () => {
   it.effect.each(
     [
       ["production", "absent", "batch"],

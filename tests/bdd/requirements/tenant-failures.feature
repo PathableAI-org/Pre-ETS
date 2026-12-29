@@ -66,7 +66,6 @@ Feature: Unavailable tenant login outcomes
       | unknown.example.test |
       | 127.0.0.1            |
 
-  @preets-tenant-006
   Scenario Outline: Directory failures produce server failures in both interfaces
     Given production tenant sites for Springfield and Shelbyville
     And tenant resolution uses "<mode>" mode
@@ -94,7 +93,6 @@ Feature: Unavailable tenant login outcomes
       | host   | unreadable      |
       | static | unreadable      |
 
-  @preets-tenant-006
   Scenario Outline: Unusable selected files are ordinary missing tenants in both interfaces
     Given production tenant sites for Springfield and Shelbyville
     And tenant resolution uses "<mode>" mode
@@ -122,7 +120,6 @@ Feature: Unavailable tenant login outcomes
       | host   | schema-invalid |
       | static | schema-invalid |
 
-  @preets-tenant-006
   Scenario Outline: Missing selected files retain the mode-specific response in both interfaces
     Given production tenant sites for Springfield and Shelbyville
     And tenant resolution uses "<mode>" mode

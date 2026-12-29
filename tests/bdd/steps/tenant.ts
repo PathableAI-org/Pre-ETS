@@ -203,7 +203,7 @@ Given("the selected Springfield tenant file is {string}", async function(this: A
     "an idle timeout of 10, as text": () => setInvalidTimeout(this, "10"),
     "an idle timeout of 31": () => setInvalidTimeout(this, 31),
     "an idle timeout of null": () => setInvalidTimeout(this, null),
-    // Invalid warning leads (#156 FR-003, V-004): each fails the selected document as schema-invalid.
+    // Invalid warning leads: each fails the selected document as schema-invalid.
     "a warning lead above its idle timeout": () =>
       setTenantPolicy(this, "springfield", { idleTimeoutMinutes: 5, warningLeadMinutes: 6 }),
     "a warning lead equal to its idle timeout": () =>

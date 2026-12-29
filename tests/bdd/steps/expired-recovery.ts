@@ -88,7 +88,7 @@ Given("the visitor has signed in at {string} through the provider", async functi
 
 /**
  * Another browser holding a copy of the session cookie logs out, so the server removes the record while the visitor's
- * own browser receives no notice of it (research D13). The visitor's reference stays in the world.
+ * own browser receives no notice of it. The visitor's reference stays in the world.
  */
 When("the visitor's session record is removed by logging out in another browser", async function(this: AppWorld) {
   const visitor = visitorOf(this)
@@ -177,7 +177,7 @@ Then("the response is the recovery document explaining {string}", function(this:
   assert.equal(assertRecoveryDocument(this), heading)
 })
 
-/** Exactly `text/plain`: Next's client reads the body as the rejection only for that type (research D3, L-4). */
+/** Exactly `text/plain`: Next's client reads the body as the rejection only for that type. */
 Then("the response is the action denial token {string}", function(this: AppWorld, token: string) {
   assert.ok(this.response, "expected an HTTP response")
   assert.equal(this.response.headers["content-type"], "text/plain")
@@ -213,7 +213,7 @@ const openEntry = async (world: AppWorld, host: string, options: {
   await page.goto(`http://${host}/`)
   await page.getByRole("button", { name: "Record reference operation" }).waitFor({ state: "visible" })
   visitor.renewedAt = Date.now()
-  // Timers stop from here on; the tab's clock stands still until a step sets it (research D13).
+  // Timers stop from here on; the tab's clock stands still until a step sets it.
   if (options.suspendTimers) await suspendTimers.afterLoad(page)
   visitor.entry = { page }
 }

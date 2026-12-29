@@ -34,7 +34,7 @@ describe("The telemetry settings", () => {
 
   describe("telemetry switch", () => {
     for (const value of [undefined, "false"]) {
-      it.effect(`V-002 leaves telemetry on when the switch is ${value ?? "unset"}`, () =>
+      it.effect(`leaves telemetry on when the switch is ${value ?? "unset"}`, () =>
         Effect.gen(function*() {
           const { telemetry } = yield* validateConfiguration({ ...base, OTEL_SDK_DISABLED: value })
           // The other enabled settings are not decided by the spec, so each decided part is checked on its own.
@@ -44,7 +44,7 @@ describe("The telemetry settings", () => {
         }))
     }
 
-    it.effect("V-002 ignores the collector's settings when telemetry is off", () =>
+    it.effect("ignores the collector's settings when telemetry is off", () =>
       Effect.gen(function*() {
         const { telemetry } = yield* validateConfiguration({
           OTEL_EXPORTER_OTLP_ENDPOINT: "collector.example.test:4318",
@@ -57,7 +57,7 @@ describe("The telemetry settings", () => {
 
     for (const value of ["TRUE", "maybe", ""]) {
       it.effect(
-        `V-002 names the switch ${JSON.stringify(value)} and not the unset endpoint`,
+        `names the switch ${JSON.stringify(value)} and not the unset endpoint`,
         () => expectNamed({ OTEL_SDK_DISABLED: value, REDIS_URL: storeUrl }, ["OTEL_SDK_DISABLED", "Invalid"])
       )
     }
@@ -72,7 +72,7 @@ describe("The telemetry settings", () => {
         ["https://collector.example.test?#", "https://collector.example.test/"]
       ] as const
     ) {
-      it.effect(`V-002 gives the collector endpoint ${JSON.stringify(url)} as ${given}`, () =>
+      it.effect(`gives the collector endpoint ${JSON.stringify(url)} as ${given}`, () =>
         Effect.gen(function*() {
           const { telemetry } = yield* validateConfiguration({ ...base, OTEL_EXPORTER_OTLP_ENDPOINT: url })
           expect(!telemetry.disabled && telemetry.endpoint.href).toBe(given)
@@ -94,13 +94,13 @@ describe("The telemetry settings", () => {
       ]
     ) {
       it.effect(
-        `V-002 names an invalid collector endpoint ${JSON.stringify(url)}`,
+        `names an invalid collector endpoint ${JSON.stringify(url)}`,
         () => expectNamed({ ...base, OTEL_EXPORTER_OTLP_ENDPOINT: url }, ["OTEL_EXPORTER_OTLP_ENDPOINT", "Invalid"])
       )
     }
 
     it.effect(
-      "V-002 names a missing collector endpoint when telemetry is on",
+      "names a missing collector endpoint when telemetry is on",
       () =>
         expectNamed(
           { OTEL_SERVICE_NAME: "pre-ets-frontend", REDIS_URL: storeUrl },
@@ -116,7 +116,7 @@ describe("The telemetry settings", () => {
         ["x-api-key=a%20b,x-team=7", { "x-api-key": "a b", "x-team": "7" }]
       ] as const
     ) {
-      it.effect(`V-002 reads the collector headers ${written}`, () =>
+      it.effect(`reads the collector headers ${written}`, () =>
         Effect.gen(function*() {
           const { telemetry } = yield* validateConfiguration({ ...base, OTEL_EXPORTER_OTLP_HEADERS: written })
           expect(telemetry.disabled ? undefined : telemetry.headers).toStrictEqual(expected)
@@ -134,7 +134,7 @@ describe("The telemetry settings", () => {
 
     for (const written of ["", "=k", "not pairs", "x-api-key=k "]) {
       it.effect(
-        `V-002 names invalid collector headers ${JSON.stringify(written)}`,
+        `names invalid collector headers ${JSON.stringify(written)}`,
         () => expectNamed({ ...base, OTEL_EXPORTER_OTLP_HEADERS: written }, ["OTEL_EXPORTER_OTLP_HEADERS", "Invalid"])
       )
     }
@@ -144,7 +144,7 @@ describe("The telemetry settings", () => {
     writtenHost(host).map((written) => ({ host, url: `http://${written}:4318` }))
   )
 
-  fastCheck.prop([plainEndpoint])("V-002 takes headers over http:// exactly for a loopback host", ({ host, url }) => {
+  fastCheck.prop([plainEndpoint])("takes headers over http:// exactly for a loopback host", ({ host, url }) => {
     const env = { ...base, OTEL_EXPORTER_OTLP_ENDPOINT: url, OTEL_EXPORTER_OTLP_HEADERS: "x-api-key=k" }
     const headers = Result.map(
       Effect.runSync(Effect.result(validateConfiguration(env))),
@@ -160,7 +160,7 @@ describe("The telemetry settings", () => {
   })
 
   describe("browser tracing switch (provisional)", () => {
-    it.effect("V-002 turns browser tracing on when the switch is true", () =>
+    it.effect("turns browser tracing on when the switch is true", () =>
       Effect.gen(function*() {
         const { telemetry } = yield* validateConfiguration({ ...base, BROWSER_TRACING_ENABLED: "true" })
         expect(!telemetry.disabled && telemetry.browserTracing !== undefined).toBe(true)
@@ -168,7 +168,7 @@ describe("The telemetry settings", () => {
 
     for (const value of ["", "maybe", " true"]) {
       it.effect(
-        `V-002 names the browser tracing switch ${JSON.stringify(value)}`,
+        `names the browser tracing switch ${JSON.stringify(value)}`,
         () => expectNamed({ ...base, BROWSER_TRACING_ENABLED: value }, ["BROWSER_TRACING_ENABLED", "Invalid"])
       )
     }

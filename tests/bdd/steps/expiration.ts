@@ -28,7 +28,7 @@ export const PROTECTED_CONTROL = "Record reference operation"
 export const SIGNED_OUT_HEADING = "You are signed out"
 /** Protected text the reference page renders, and the header's Log out; none may remain behind the modal. */
 const PROTECTED_TEXT = /Reference session|Record reference operation|springfield|shelbyville|Log out/i
-/** The expired recovery copy that the modal must share with in-tab recovery (#157 FR-020, research D12). */
+/** The expired recovery copy that the modal must share with in-tab recovery. */
 export const EXPIRED_COPY = {
   explanation: "For your security, your session ended after a period of inactivity.",
   heading: "Your session expired",
@@ -1106,7 +1106,7 @@ When("tab {string} reaches its deadline", { timeout: 7 * 60_000 }, async functio
 })
 
 /**
- * Log in from recovery content and the expiration modal (#157 slice C; PREETS-SESSION-013). Each tab's browser
+ * Log in from recovery content and the expiration modal (PREETS-SESSION-013). Each tab's browser
  * signed in through the application, so it holds a provider single sign-on session that Log in must not reuse.
  */
 
@@ -1267,7 +1267,7 @@ Then("a request presenting the earlier session of tab {string} is not admitted",
 })
 
 /**
- * FR-024: after another tab's login established a new session in the same browser, this tab, which the visitor has
+ * After another tab's login established a new session in the same browser, this tab, which the visitor has
  * not touched, still shows the modal and no protected content, and received no protected document. The tabs
  * exchange messages at once; the observation lasts a few seconds beyond that.
  */

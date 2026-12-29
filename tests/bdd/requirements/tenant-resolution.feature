@@ -1,4 +1,3 @@
-@preets-tenant-006
 Feature: Tenant diagnostic observation
   The diagnostic HTTP endpoint returns the complete parsed tenant
   configuration selected for the request.

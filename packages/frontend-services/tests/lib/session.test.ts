@@ -21,7 +21,7 @@ import { SessionRedis, sessionState, sessionWorld, type StoredSessionRecord } fr
 const alias = Schema.decodeSync(TenantAlias)("alpha")
 const otherAlias = Schema.decodeSync(TenantAlias)("beta")
 const noUsableSession: NoUsableSession = { _tag: "NoUsableSession" }
-/** The store returned the record past its deadline, before eviction (#157 research D2). */
+/** The store returned the record past its deadline, before eviction. */
 const expiredSession: NoUsableSession = { _tag: "NoUsableSession", expired: true }
 
 const publicDiagnostic = (value: unknown): string => {
@@ -314,7 +314,7 @@ describe("SessionService read outcomes [PREETS-SESSION-008]", () => {
       })
     ))
 
-  it.effect("flags a record read at its deadline as expired, and the evicted reference after it as missing [#157 V-004]", () =>
+  it.effect("flags a record read at its deadline as expired, and the evicted reference after it as missing", () =>
     scenario(
       Effect.gen(function*() {
         yield* TestClock.setTime(BASE_TIME)
@@ -867,7 +867,7 @@ describe("SessionService.refreshForTenant expiration [PREETS-SESSION-008, PREETS
   )
 
   it.effect.prop(
-    "renews a continue-session refresh exactly when it is received before the deadline (#156 research D15, V-011)",
+    "renews a continue-session refresh exactly when it is received before the deadline",
     [ValidPolicy, ValidPolicy, ReceivedFromDeadline],
     ([establishedPolicy, refreshPolicy, fromDeadline]) =>
       scenario(

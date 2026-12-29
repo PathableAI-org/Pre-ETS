@@ -94,7 +94,7 @@ Then(
 /**
  * AC1: one idle state. The session the tabs share (the reference the first tab opened with, which every tab's browser
  * presents) has one authoritative deadline in its own status read, and each tab holds it. A page load's renewal reaches
- * the other tabs only once that page is interactive (gap G2), so the tabs have until the observation timeout to hold
+ * the other tabs only once that page is interactive, so the tabs have until the observation timeout to hold
  * it, not the 2-second bound.
  */
 Then(

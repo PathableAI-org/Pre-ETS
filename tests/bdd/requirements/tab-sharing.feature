@@ -22,8 +22,8 @@ Feature: One session shared by a browser's tabs, renewed and logged out together
   elsewhere (AC3) and that a tab suspended across a renewal restores its content on resuming, which
   the expiration protection feature establishes; where a refused page request leads instead, which
   is fresh entry (PREETS-SESSION-004); and the notice's content beyond its heading. A renewal by a page load
-  reaches other tabs only once that page is interactive (gap G2), so a joining tab's deadline is
-  compared with the server's, not timed; a tab still loading when the logout happens (gap G1) is
+  reaches other tabs only once that page is interactive, so a joining tab's deadline is
+  compared with the server's, not timed; a tab still loading when the logout happens is
   not exercised. Suspension is emulated, as in the expiration protection feature, by a tab of
   another browser that presents the visitor's session with its timers suspended, so no message
   from the visitor's tabs reaches it.

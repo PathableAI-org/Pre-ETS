@@ -51,7 +51,7 @@ describe("The Redis service's types", () => {
 })
 
 describe("The Redis health check", () => {
-  it.live("V-003 passes when Redis accepts the request, which only reads", () =>
+  it.live("passes when Redis accepts the request, which only reads", () =>
     Effect.gen(function*() {
       const server = yield* attemptAgainst({})
       const sent = server.commands.map(commandName)
@@ -59,7 +59,7 @@ describe("The Redis health check", () => {
       expect(sent.filter((name) => !readOnlyCommands.has(name))).toStrictEqual([])
     }))
 
-  it.live("V-003 passes with the password Redis asks for", () => attemptAgainst({ password: "secret" }, "secret"))
+  it.live("passes with the password Redis asks for", () => attemptAgainst({ password: "secret" }, "secret"))
 
   for (
     const [name, options, password, reason] of [
@@ -71,14 +71,14 @@ describe("The Redis health check", () => {
       ["Redis rejects what the request holds", { behavior: "rejects" }, undefined, "RequestNotAccepted"]
     ] as const
   ) {
-    it.live(`V-003 fails with ${reason} when ${name}`, () =>
+    it.live(`fails with ${reason} when ${name}`, () =>
       Effect.gen(function*() {
         const failure = yield* Effect.flip(attemptAgainst(options, password))
         expect(failure.reason).toBe(reason)
       }))
   }
 
-  it.live("V-003 fails with NoAnswerInTime when nothing listens", () =>
+  it.live("fails with NoAnswerInTime when nothing listens", () =>
     Effect.gen(function*() {
       const port = yield* unusedPort
       const failure = yield* Effect.flip(
@@ -115,13 +115,13 @@ const until = (condition: () => boolean) =>
   })
 
 describe("The Redis service's connection", () => {
-  it.live("V-001 builds with nothing listening", () =>
+  it.live("builds with nothing listening", () =>
     Effect.gen(function*() {
       const port = yield* unusedPort
       yield* withService(at(port), () => Effect.void)
     }))
 
-  it.live("V-001 contacts Redis only at the first use", () =>
+  it.live("contacts Redis only at the first use", () =>
     Effect.gen(function*() {
       const server = yield* fakeRedis()
       yield* withService(at(server.port), (service) =>
@@ -133,7 +133,7 @@ describe("The Redis service's connection", () => {
         }))
     }))
 
-  it.live("V-008 (at the service) runs a SET and a GET against the local Redis", () =>
+  it.live("runs a SET and a GET against the local Redis", () =>
     withService({ address: localRedisAddress, password: undefined }, ({ redis }) =>
       Effect.gen(function*() {
         const key = `redis-service-test:${randomUUID()}`
@@ -143,7 +143,7 @@ describe("The Redis service's connection", () => {
         expect(value).toBe("stored")
       })))
 
-  it.live("V-003 passes against the local Redis", () =>
+  it.live("passes against the local Redis", () =>
     withService({ address: localRedisAddress, password: undefined }, (service) => service.check))
 
   it.live("shares one connection between first uses made together", () =>
@@ -159,7 +159,7 @@ describe("The Redis service's connection", () => {
 
   // With `rediss` the socket is still connecting, in its TLS handshake; with `redis` it awaits the first reply.
   for (const scheme of ["redis", "rediss"]) {
-    it.live(`V-005 closes a ${scheme} connection interrupted while opening, and opens a new one next`, () =>
+    it.live(`closes a ${scheme} connection interrupted while opening, and opens a new one next`, () =>
       Effect.gen(function*() {
         const server = yield* recordingServer()
         yield* withService(at(server.port, scheme), (service) =>
@@ -175,7 +175,7 @@ describe("The Redis service's connection", () => {
       }))
   }
 
-  it.live("V-005 keeps an opening connection while another caller still waits for it", () =>
+  it.live("keeps an opening connection while another caller still waits for it", () =>
     Effect.gen(function*() {
       const server = yield* recordingServer()
       yield* withService(at(server.port), (service) =>
@@ -192,7 +192,7 @@ describe("The Redis service's connection", () => {
       expect(server.connections()).toBe(1)
     }))
 
-  it.live("V-005 keeps an open connection when a check is interrupted", () =>
+  it.live("keeps an open connection when a check is interrupted", () =>
     Effect.gen(function*() {
       const server = yield* fakeRedis({ holdFirstPing: true })
       yield* withService(at(server.port), (service) =>
@@ -206,7 +206,7 @@ describe("The Redis service's connection", () => {
       expect(server.connections()).toBe(1)
     }))
 
-  it.live("V-005 closes the connection when the layer is released", () =>
+  it.live("closes the connection when the layer is released", () =>
     Effect.gen(function*() {
       const server = yield* fakeRedis()
       yield* withService(at(server.port), (service) => service.check)
@@ -214,7 +214,7 @@ describe("The Redis service's connection", () => {
       expect(server.connections()).toBe(1)
     }))
 
-  it.live("V-010 fails at once while Redis is away and works again when it is back", () =>
+  it.live("fails at once while Redis is away and works again when it is back", () =>
     Effect.gen(function*() {
       const port = yield* unusedPort
       yield* withService(at(port), (service) =>
@@ -236,7 +236,7 @@ describe("The Redis service's connection", () => {
         }))
     }))
 
-  it.live("V-010 replaces a lost connection at once while a reservation on it is still held", () =>
+  it.live("replaces a lost connection at once while a reservation on it is still held", () =>
     withService({ address: localRedisAddress, password: undefined }, ({ check, redis }) =>
       Effect.gen(function*() {
         const lost = yield* redis.send<number>("CLIENT", "ID")
@@ -262,7 +262,7 @@ describe("A failed Redis health check", () => {
   ] as const
 
   for (const [name, serverPort, reason] of failures) {
-    it.live(`V-012 holds the reason alone after ${name}`, () =>
+    it.live(`holds the reason alone after ${name}`, () =>
       Effect.gen(function*() {
         const port = yield* serverPort
         const exit = yield* Effect.exit(
@@ -313,7 +313,7 @@ const trust = (certificate: string) =>
   )
 
 describe("The Redis service with a rediss address", () => {
-  it.live("V-011 sends the password over TLS to a server proved to be the named host", () =>
+  it.live("sends the password over TLS to a server proved to be the named host", () =>
     Effect.gen(function*() {
       const certificate = yield* selfSignedCertificate("localhost")
       yield* trust(certificate.cert)
@@ -330,7 +330,7 @@ describe("The Redis service with a rediss address", () => {
       ["names another host", "other.example.test", true]
     ] as const
   ) {
-    it.live(`V-011 sends nothing to a server whose certificate ${name}`, () =>
+    it.live(`sends nothing to a server whose certificate ${name}`, () =>
       Effect.gen(function*() {
         const certificate = yield* selfSignedCertificate(host)
         if (trusted) yield* trust(certificate.cert)
@@ -345,7 +345,7 @@ describe("The Redis service with a rediss address", () => {
       }))
   }
 
-  it.live("V-011 never falls back to a plain connection", () =>
+  it.live("never falls back to a plain connection", () =>
     Effect.gen(function*() {
       const server = yield* recordingServer("+OK\r\n")
       const failure = yield* Effect.flip(

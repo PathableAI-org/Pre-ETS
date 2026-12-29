@@ -22,7 +22,6 @@ Feature: Public authentication and diagnostic resources
       | /auth/callback     |
       | /login-unavailable |
 
-  @preets-tenant-006
   Scenario: Diagnostics return full selected JSON without a session or provider
     Given production tenant sites for Springfield and Shelbyville
     And host resolution uses base hostname "example.test"

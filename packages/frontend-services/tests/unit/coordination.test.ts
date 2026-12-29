@@ -165,7 +165,7 @@ afterEach(() => {
 })
 
 const reference = fc.stringMatching(/^[A-Za-z0-9_-]{43}$/)
-/** Every kind a tab may send: the in-page kinds and the warning's Continue (#156 research D1). */
+/** Every kind a tab may send: the in-page kinds and the warning's Continue. */
 const kind = fc.constantFrom<TabActivity>(
   "continue-session",
   "intentional-control-activation",
@@ -332,7 +332,7 @@ describe("activity handler outcomes [PREETS-SESSION-009, PREETS-SESSION-011]", (
     expect(recorded.refreshes).toEqual([])
   })
 
-  describe("Continue at the deadline (#156 research D15, V-011)", () => {
+  describe("Continue at the deadline", () => {
     const deadline = NOW + 60_000
     const renewed: UsableSession = {
       ...usableSession,
