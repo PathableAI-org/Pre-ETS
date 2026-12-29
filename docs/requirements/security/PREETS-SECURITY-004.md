@@ -8,15 +8,16 @@ classifications:
 
 ## Description
 
-An auditor can rely on a deployment never exposing a service credential on the way to the service it calls. A service
-credential is a credential the deployment presents to a service so that the service accepts it, such as the one its
-session store, its collector or an identity provider asks for, or a value issued for one person's sign-in that the
-deployment presents to an identity provider. These are examples, not the limit.
+An auditor can rely on a deployment in a deployed environment never exposing a service credential on the way to the
+service it calls. A service credential is a credential the deployment presents to a service so that the service accepts
+it, such as the one its session store, its collector or an identity provider asks for, or a value issued for one
+person's sign-in that the deployment presents to an identity provider. These are examples, not the limit.
 
 A connection over which a deployment sends a service credential must be at least one of the following:
 
 - protected in transit;
-- a same-machine connection.
+- a same-machine connection;
+- a local development connection.
 
 A connection is protected in transit only if all of the following hold for its whole protected path:
 
@@ -37,21 +38,40 @@ deployment was configured to reach only if at least one of the following holds:
 
 - the address came from a verified service, and nobody could have altered it on the protected path of the connection it
   came over;
-- the address came over a same-machine connection.
+- the address came over a same-machine connection;
+- the address came over a local development connection.
 
 This holds even when the connection the address came over carries no service credential. It does not cover looking up
 the network address of a service's name.
 
 Whether a connection is a same-machine connection depends on where the service runs and the path its traffic takes,
-never on a setting that says the environment is local. The rule holds in every environment. Local development and the
-local verification mode meet it with plain services because those run on the same machine: a developer's own computer is
-one machine, together with any virtual machine on it that runs its local services. In a deployed environment, each virtual machine must be considered a
-machine of its own, even when several run on one physical host. A deployed environment, staging
-included, gets no exception of its own.
+never on which environment the deployment is in. A developer's own computer is one machine, together with any virtual
+machine on it that runs its local services. Any other virtual machine must be considered a machine of its own, even when
+several run on one physical host.
 
-A deployment must not send a service credential over any other connection, and must not fall back to one when it cannot
-protect the connection it was configured to use. This requirement does not say whether the deployment then refuses to
-start or refuses the connection: either meets it, as long as the credential is not sent.
+An environment must be considered a local development environment if the deployment's system configuration says that it
+is one, and a deployed environment if the system configuration says that. Nothing else about the deployment decides it.
+
+A connection must be considered a local development connection if all of the following hold:
+
+- the deployment is in a local development environment;
+- the address the deployment uses for the service, whether configured or learned, asks for an unprotected connection;
+- the deployment is not falling back to that address from a protected connection that failed.
+
+A connection must not be considered a local development connection if any of those conditions does not hold. The service
+may run on any machine.
+
+A credential must be considered a development credential if a local development environment uses it to reach a service
+or to sign in. A development credential need not be kept secret. A development credential must not give its holder
+access to any of the following:
+
+- a deployed environment;
+- anything a service holds for a deployed environment.
+
+A deployment that cannot protect a connection it was configured to protect must not send the credential over an
+unprotected connection instead, a same-machine connection included, whichever environment it is in. This requirement
+does not say whether the deployment then refuses to start or refuses the connection: either meets it, as long as the
+credential is not sent.
 
 The rule applies whether or not the connection also carries ePHI. Apart from what it says of learned addresses, a
 connection that carries no service credential is outside it, and so is the browser's connection to the application.
@@ -69,9 +89,16 @@ lookup returned.
 A private network limits who is on the path but hides nothing from anyone who is, and platform encryption may cover only
 part of the path or verify nothing about the service. Traffic that never leaves one machine crosses no network, so there
 is no path between machines to protect. Where another organization runs the service, the path behind its entry point is
-that organization's to protect, and nobody outside it can see it. A setting that calls an environment local says nothing
-about where its services run, so it cannot stand in for that fact. A fallback to an unprotected connection would give
-the credential away exactly when someone is interfering with the protected one.
+that organization's to protect, and nobody outside it can see it.
+
+A developer needs services, users and credentials that are ready to use, and should have to think about protecting a
+connection only when their work is about that. Development credentials are tools, not secrets: they can be published
+with the code, and whoever learns one gains nothing. That holds only while none of them opens anything of a deployed
+environment's, so the exception comes with that rule. A connection a developer does configure as protected behaves as it
+would in a deployed environment, so what they test there is what a deployment does. The system configuration says which
+environment a deployment is in, so an auditor can read whether a deployment may use the exception. A fallback to an
+unprotected connection would give the credential away exactly when someone is interfering with the protected one, and in
+local development it would hide a broken protected connection until it was deployed.
 
 One outcome of a violation cannot fit every service. Tenant files name the identity providers, and
 [PREETS-OPS-006](../../operations/deployment/PREETS-OPS-006.md) has a start check the tenant files
@@ -86,18 +113,23 @@ or not a credential crosses them, so both requirements can apply to one connecti
 
 1. Every connection over which a deployment sends a service credential is at least one of the following:
    - protected in transit;
-   - a same-machine connection.
+   - a same-machine connection;
+   - a local development connection.
 2. A service that has not been verified to be the one the deployment was configured to reach receives no service
-   credential, except over a same-machine connection. A service at a learned address has been verified to be that one
-   only if at least one of the following also holds:
+   credential, unless the connection to it is a same-machine connection or a local development connection. A service at
+   a learned address has been verified to be that one only if at least one of the following also holds:
    - the address came from a verified service, and nobody could have altered it on the protected path of the connection
      it came over;
-   - the address came over a same-machine connection.
-3. A connection between two machines whose only protection is a private network, or platform encryption that does not
-   make it protected in transit for its whole protected path, carries no service credential.
+   - the address came over a same-machine connection;
+   - the address came over a local development connection.
+3. In a deployed environment, a connection between two machines whose only protection is a private network, or platform
+   encryption that does not make it protected in transit for its whole protected path, carries no service credential.
 4. When a deployment cannot reach a service over a connection that criterion 1 allows, it does not send that service's
-   credential, and does not fall back to a connection that criterion 1 does not allow.
-5. Criteria 1 to 4 hold in every environment. A setting that says an environment is local exempts no connection.
+   credential. When it cannot protect a connection it was configured to protect, it does not send the credential over an
+   unprotected connection instead, a same-machine connection included.
+5. Whoever holds a development credential gains access to none of the following with it:
+   - a deployed environment;
+   - anything a service holds for a deployed environment.
 
 ## Verification Plan
 
@@ -105,20 +137,26 @@ A local check and a deployed environment support different claims, and neither r
 
 **What a local check can show.** Runtime observation at the application's boundary, with a synthetic credential for each
 kind of service the deployment calls, shows how the application itself behaves toward services that stand in for ones on
-another machine. Evidence covers a service that is verified over a protected connection, one that offers no protection,
-one that cannot be verified as the configured service, one at a learned address that someone could have altered, one at
-a learned address that came from a service that was not verified, and a protected connection that fails while an
-unprotected one is available. It shows that the credential reaches only the first, and that a setting naming the
-environment local changes none of this. Limits: the stand-ins may run on the same machine as the application, so the
-check shows how the application treats a service it takes to be on another machine, not a connection between two
-machines; it covers only the kinds of service staged; and it shows nothing about where a deployed service runs or about
-encryption a hosting platform adds.
+another machine. With a system configuration that says the environment is a deployed one, evidence covers a service that
+is verified over a protected connection, one that offers no protection, one that cannot be verified as the configured
+service, one at a learned address that someone could have altered, one at a learned address that came from a service
+that was not verified, and a protected connection that fails while an unprotected one is available. It shows that the
+credential reaches only the first. With a system configuration that says the environment is a local development one,
+evidence shows that the credential reaches a service whose address asks for an unprotected connection, at a configured
+and at a learned address, and that it does not reach a service whose address asks for a protected connection when that
+service cannot be verified or when that connection fails while an unprotected one is available. Limits: the stand-ins
+may run on the same machine as the application, so the check shows how the application treats a service it takes to be
+on another machine, not a connection between two machines; it covers only the kinds of service staged; and it shows
+nothing about where a deployed service runs or about encryption a hosting platform adds.
 
-**What needs evidence from a deployed environment.** A configuration assessment together with a deployed-environment
-check shows, for each service the deployment sends a credential to, which part of criterion 1 its connection meets. For
-a same-machine connection, the evidence shows that the service runs on the same machine and that the traffic stays
-there. For a connection that relies on platform encryption, the application's own settings show nothing, so the evidence
-comes from the platform and shows all of the following:
+**What needs evidence from a deployed environment.** A configuration assessment shows which environment the system
+configuration of each deployment says it is in. An assessment of the development credentials, those published with the
+code included, shows that no deployed environment accepts one and that none gives access to what a service holds for a
+deployed environment. A configuration assessment together with a deployed-environment check shows, for each service the
+deployment sends a credential to, which part of criterion 1 its connection meets. For a same-machine connection, the
+evidence shows that the service runs on the same machine and that the traffic stays there. For a connection that relies
+on platform encryption, the application's own settings show nothing, so the evidence comes from the platform and shows
+all of the following:
 
 - where the encryption starts and ends, and that no part of the protected path is left out;
 - that nobody who can observe or alter that path can learn the credential;
@@ -137,5 +175,7 @@ organization protects a credential behind the point where it accepts the connect
 
 ## Open questions
 
-- What a chosen hosting platform can supply as the evidence for platform encryption that the Verification Plan asks
-  for. No platform is chosen yet.
+- Which environment a deployment is in when its system configuration does not say, or whether such a system
+  configuration is invalid.
+- What a chosen hosting platform can supply as the evidence for platform encryption that the Verification Plan asks for.
+  No platform is chosen yet.
