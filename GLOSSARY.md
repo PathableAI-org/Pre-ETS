@@ -47,9 +47,9 @@ _Avoid_: Demo user, test account
 A person on our team who maintains a deployment's system configuration and tenant files.
 
 **Operations expectation**:
-A durable contract that says what the people who run and change Pre-ETS rely on: operators, on-call, and developers
-who deploy it or set it up. It names the requirements it serves; what users, API clients and auditors rely on stays a
-requirement.
+A requirement with the Operations classification. It says what the people who run and change Pre-ETS rely on:
+operators, on-call, and developers who deploy it or set it up. It names the requirements it serves; what users, API
+clients and auditors rely on belongs to a requirement with another classification.
 _Avoid_: Observability requirement, operational requirement
 
 **Tenant alias**:

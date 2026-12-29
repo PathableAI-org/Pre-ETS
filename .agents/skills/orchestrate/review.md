@@ -7,7 +7,7 @@ Read this at [Round](SKILL.md#round) step 2 to build each reviewer request, and 
 Pass these fields and nothing else to each reviewer. Reviewers read the local commits (`git diff <base>...<head>`);
 nothing has been pushed. Pass full SHAs from `git rev-parse`.
 
-Code reviewer, scope reviewer, comment reviewer, [formal-specs reviewers](SKILL.md#subagents), security reviewer and
+Code reviewer, scope reviewer, comment reviewer, [claim reviewers](SKILL.md#subagents), security reviewer and
 architecture reviewer:
 
 ```text
@@ -49,11 +49,11 @@ or a claim problem: put it to the person at once, and go on with the readers all
 The claim breaker plants a bug where a claim's code is built. Where it is not, it writes a **cheat**, code that breaks
 the claim while its tests pass. Pass a cheat it reports to the test reviewer under `cheats`, as the Evidence for another
 reviewer section of the shared skill's `review.md` says: only the claim ID or the stated claim's words, the diff and the
-case, in the form the Cheats section of `formal-specs`' `agents/test-reviewer.md` sets. Then answer the claim breaker's
+case, in the form the Cheats section of `requirements`' `agents/test-reviewer.md` sets. Then answer the claim breaker's
 finding by both agents' views:
 
 - **Accepted, and both call it likely:** a fix to the tests.
-- **Accepted, and either calls it not likely:** a reported-only gap, as the `formal-specs` plugin's `claim-coverage`
+- **Accepted, and either calls it not likely:** a reported-only gap, as the `requirements` plugin's `claim-coverage`
   skill defines it. Add the case, or give the reason as the justification; the person is not asked.
 - **Rejected:** the test reviewer's reason as the justification.
 - **A claim problem:** stop for the person (`claim-problem`).
@@ -61,7 +61,7 @@ finding by both agents' views:
 ## Clean loop
 
 Repeat [Round](SKILL.md#round) steps 2 and 3 until every review but the verifier's is finished, no code, comment,
-formal-specs, security, architecture, UX or verification finding is open as blocking, every scope finding is answered,
+claim, security, architecture, UX or verification finding is open as blocking, every scope finding is answered,
 every advisory finding is fixed or justified, and every procedure check passed.
 
 The verifier does not gate the push: it may report after it, while CI runs, as [Round](SKILL.md#round) step 4 allows,
@@ -72,7 +72,7 @@ every assigned claim part, or a result its approved limitation covers, as [Proce
 sets) and every approved telemetry row `present`. Any other result is a blocking verification finding, fixed through
 [Round](SKILL.md#round) steps 1 to 3 and pushed as step 5 sets. A procedure checker's failure goes through step 1 like
 any check failure (fix, the check step, a review round on the fix commits, then a fresh procedure checker on the new
-head once that round leaves no blocking code, comment, formal-specs, security or architecture finding open). A fix after
+head once that round leaves no blocking code, comment, claim, security or architecture finding open). A fix after
 a verifier or UX reviewer finding takes, in that order, any review round [Round](SKILL.md#round) step 3 sets for the fix
 commits and then that observer again on the new head, once step 3 lets it, re-establishing only what the change since it
 last observed could affect. The loop is clean only when every scenario of the [scenario

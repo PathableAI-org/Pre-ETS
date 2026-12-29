@@ -41,7 +41,7 @@ removal with runtime verification.
 When tests, manual procedures, policies, configuration assessments, runtime checks, or other associated evidence
 change, inspect the artifact and the claim or requirement it cites in context. A new automated test cites the spec
 claims it protects and no requirement, unless it names an open spec gap, as the Tests section of `.agents/planning.md`
-and the `claim-coverage` skill say; never ask for a requirement ID in one.
+and the `formal-specs` plugin's `spec-tests` skill say; never ask for a requirement ID in one.
 
 - Determine which behavioral claims remain supported at the execution boundary and relevant conditions.
   An ID reference alone does not establish the entire contract.

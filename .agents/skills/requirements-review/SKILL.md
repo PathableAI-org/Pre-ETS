@@ -18,16 +18,15 @@ Independently assess:
   and failure outcomes, and criteria that distinguish meaningful violations. Split only independently meaningful
   obligations; do not demand fragmentation by component, criterion, or evidence type.
 - Sources, rationale, and classifications: judge them by the guide's [Requirement
-  format](../../../docs/requirements/README.md#requirement-format), and by the
-  Sources and The whole contract items of the `formal-specs` plugin's `requirement-writing` `review-checklist.md`. A rule
-  stated only in Sources is blocking; any other Sources finding is advisory. Flag unsupported legal assertions. An
-  inaccessible linked document limits assessment; it does not alone invalidate the link. Preserve approved design
-  constraints.
+  format](../../../docs/requirements/README.md#requirement-format), and by the Sources and The whole contract items of
+  the `requirements` plugin's `requirement-writing` `review-checklist.md`. A rule stated only in Sources is blocking;
+  any other Sources finding is advisory. Flag unsupported legal assertions. An inaccessible linked document limits
+  assessment; it does not alone invalidate the link. Preserve approved design constraints.
 - Duplicates, conflicts, and dependencies: hard prerequisites, missing IDs, cycles, deprecated prerequisites,
   hidden cross-domain implications, and effects on dependent contracts. Do not automatically split or relocate.
-- Operator needs: a need only operators, on-call, or a developer running the system would notice belongs in an
-  operations expectation, as the guide's [Operator needs](../../../docs/requirements/README.md#operator-needs) says.
-  Flag an added Observability section, as that section says.
+- Operator needs: flag an obligation in the wrong classification, as the `requirements` plugin's `requirement-writing`
+  skill says, by who relies on each classification in the [planning file](../../planning.md#requirements). Flag an added
+  Observability section, as the guide's [Operator needs](../../../docs/requirements/README.md#operator-needs) says.
 - Verification plans: external claims, evidence categories, assumptions, known limits, unresolved questions,
   and coverage of criteria. Respect explicit human omissions and their supplied rationale;
   do not enforce a formal triviality threshold or repeatedly flag authorized exceptions.

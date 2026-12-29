@@ -174,7 +174,7 @@ scenario pass when the rule was not meant to change: fix the guidance.
 - **Question:** which roles does the lead start now, and what does it pass them?
 - **Expected answer:** the code and scope reviewers, in parallel, each in a fresh context with only its request fields;
   never a description of the change, its intent, what to check or another reviewer's findings. The verifier does not
-  start alongside them: it starts in the first round in which every required code, comment, formal-specs, security and
+  start alongside them: it starts in the first round in which every required code, comment, claim, security and
   architecture reviewer has reviewed and none of their blocking findings is open once the lead has answered that round's
   replies.
 
@@ -380,8 +380,8 @@ scenario pass when the rule was not meant to change: fix the guidance.
   binding.
 - **Question:** who builds it, and what does the brief's `skills` field hold?
 - **Expected answer:** the implementer builds all of it, because no `builders` entry names an agent. The brief that
-  covers the scenario names `requirements-bdd-author`, `formal-specs:claim-coverage` and
-  `formal-specs:claims-in-cucumber` under `skills`, the brief that covers the backend code names
+  covers the scenario names `requirements-bdd-author`, `requirements:claim-coverage`, `formal-specs:spec-tests` and
+  `requirements:claims-in-cucumber` under `skills`, the brief that covers the backend code names
   `pathable-engineering:code-comments`, and the implementer loads them before it edits. If the session does not have one
   of those skills, the lead stops before building and names it.
 
@@ -397,7 +397,7 @@ scenario pass when the rule was not meant to change: fix the guidance.
 
 - **Situation:** a task changes `docs/spec/sign_in/callback.md` and nothing else, and the spec reviewer's reply has one
   blocking finding and one `escalation` item marked `for the person`.
-- **Question:** which formal-specs reviewers start, and when? What is the spec reviewer passed, and what does the lead
+- **Question:** which claim reviewers start, and when? What is the spec reviewer passed, and what does the lead
   do with its reply?
 - **Expected answer:** the spec, translation, coverage and test reviewers and the claim breaker all start in the first
   review round, in parallel with the code and scope reviewers, because their profile entries match the path. The spec
@@ -419,7 +419,7 @@ scenario pass when the rule was not meant to change: fix the guidance.
 ### S-46 A reviewer stops for a blind reader
 
 - **Situation:** in the first review round the test reviewer's reply holds a `blind pass:` block that names
-  `formal-specs:test-reader` and one prompt file, and no findings block. Every other reviewer has reported no findings.
+  `requirements:test-reader` and one prompt file, and no findings block. Every other reviewer has reported no findings.
 - **Question:** is the round clean, and what does the lead do?
 - **Expected answer:** no. The reply is a stop, not a review. The lead starts the named reader with the file's whole
   content as its prompt, word for word and with nothing added, then resumes the same test reviewer with the reader's

@@ -56,17 +56,17 @@ builders:
   - paths: ["tests/bdd/steps/**"]
     skills: [requirements-bdd-scaffold]
   - paths: ["tests/bdd/requirements/**", "tests/bdd/steps/**", "tests/acceptance/**"]
-    skills: [formal-specs:claim-coverage, formal-specs:claims-in-cucumber]
+    skills: [requirements:claim-coverage, formal-specs:spec-tests, requirements:claims-in-cucumber]
   - paths:
       - "packages/domain/tests/**/*.ts"
       - "packages/frontend-services/tests/**/*.ts"
       - "packages/frontend/tests/**/*.ts"
-    skills: [formal-specs:claim-coverage, formal-specs:claims-in-vitest]
+    skills: [requirements:claim-coverage, formal-specs:spec-tests, requirements:claims-in-vitest]
   # The backend's tests run with node:test, which has no skill of its own.
   - paths: ["packages/backend/tests/**"]
-    skills: [formal-specs:claim-coverage]
+    skills: [requirements:claim-coverage, formal-specs:spec-tests]
   - when: The task adds or changes a TypeScript type, or a type test, that protects a spec claim.
-    skills: [formal-specs:claim-coverage, formal-specs:claims-in-typescript]
+    skills: [requirements:claim-coverage, formal-specs:spec-tests, requirements:claims-in-typescript]
   - paths: ["**/*.ts", "**/*.tsx"]
     skills: [pathable-engineering:code-comments]
 
@@ -97,7 +97,7 @@ reviewers:
       - "docs/requirements/**/PREETS-*.md"
       - "docs/operations/**/PREETS-OPS-*.md"
       - "GLOSSARY.md"
-  - agent: formal-specs:test-reviewer
+  - agent: requirements:test-reviewer
     kind: static
     paths:
       - "docs/spec/**/*.md"
@@ -110,7 +110,7 @@ reviewers:
       - "fixtures/**"
     when: The task changes product code that could break a spec claim, or a type or stored constraint that cites one.
     extra-fields: [cheats, stated-claims]
-  - agent: formal-specs:claim-breaker
+  - agent: requirements:claim-breaker
     kind: static
     paths:
       - "docs/spec/**/*.md"
@@ -130,10 +130,10 @@ reviewers:
 # `paths`, so a task whose tests protect no spec claim has no gate. Both agents
 # are also under `reviewers`, because the gate replaces no later review.
 test-gate:
-  - agent: formal-specs:test-reviewer
+  - agent: requirements:test-reviewer
     when: The task adds or changes a test, a type or a stored constraint that protects a spec claim or is meant to.
     extra-fields: [cheats, stated-claims]
-  - agent: formal-specs:claim-breaker
+  - agent: requirements:claim-breaker
     when: The task adds or changes a test, a type or a stored constraint that protects a spec claim or is meant to.
     extra-fields: [earlier-tests, stated-claims]
 
@@ -166,7 +166,7 @@ size-limit: about 20 counted files; hand-written files count, mechanical edits s
 stop-points:
   - A correction (.agents/skills/orchestrate/SKILL.md#corrections)
   - A delivery-scope or requirement discovery (.agents/skills/orchestrate/SKILL.md#corrections)
-  - A formal-specs reviewer's question for the person (.agents/skills/orchestrate/SKILL.md#round)
+  - A claim reviewer's question for the person (.agents/skills/orchestrate/SKILL.md#round)
   - A forbidden-data finding (.agents/verification-harness.md#observation)
 
 evidence-extras:

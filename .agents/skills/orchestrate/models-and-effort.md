@@ -6,22 +6,22 @@ failure, a blocking finding or failed claim in implementer code, or a failed sub
 ## Roles
 
 This table records each role's model and effort. Plugin agent frontmatter sets them for the implementer and the code,
-scope and comment reviewers (`pathable-engineering`) and for the formal-specs reviewers and their blind readers
-(`formal-specs`), and these rows mirror it: check them against the plugin when it updates, and change one only through
-the profile's `models` key. Pre-ETS's agents in `.claude/agents/` carry the others in their frontmatter; change a row
-and its definition together.
+scope and comment reviewers (`pathable-engineering`) and for the claim reviewers and their blind readers (`formal-specs`
+and `requirements`), and these rows mirror it: check them against the plugins when they update, and change one only
+through the profile's `models` key. Pre-ETS's agents in `.claude/agents/` carry the others in their frontmatter; change
+a row and its definition together.
 
-| Role                                                               | Model                                               | Effort   | Steps up                                                                      |
-| ------------------------------------------------------------------ | --------------------------------------------------- | -------- | ----------------------------------------------------------------------------- |
-| Lead                                                               | `opus`                                              | `medium` | No; a person sets it, from [intake](intake.md)'s recommendation               |
-| Implementer                                                        | `sonnet`                                            | `low`    | On a [failed round](#which-roles-step-up), effort only: `medium`, then `high` |
-| Checker                                                            | `sonnet`                                            | `medium` | When a run [did too little](#which-roles-step-up), once, to `high`            |
-| Code, scope, formal-specs, security, architecture and UX reviewers | `opus`                                              | `high`   | No; [fixed](#which-roles-step-up)                                             |
-| Comment reviewer                                                   | `sonnet`                                            | `medium` | No; [fixed](#which-roles-step-up)                                             |
-| Blind readers                                                      | `opus`                                              | `medium` | No; [fixed](#which-roles-step-up)                                             |
-| Verifier                                                           | `opus`                                              | `medium` | When a run [did too little](#which-roles-step-up), once, to `high`            |
-| Lookups                                                            | `haiku`, or `sonnet` when the lookup needs judgment | `low`    | No                                                                            |
-| Drift review, guidance retrospective                               | `opus`                                              | `high`   | No                                                                            |
+| Role                                                        | Model                                               | Effort   | Steps up                                                                      |
+| ----------------------------------------------------------- | --------------------------------------------------- | -------- | ----------------------------------------------------------------------------- |
+| Lead                                                        | `opus`                                              | `medium` | No; a person sets it, from [intake](intake.md)'s recommendation               |
+| Implementer                                                 | `sonnet`                                            | `low`    | On a [failed round](#which-roles-step-up), effort only: `medium`, then `high` |
+| Checker                                                     | `sonnet`                                            | `medium` | When a run [did too little](#which-roles-step-up), once, to `high`            |
+| Code, scope, claim, security, architecture and UX reviewers | `opus`                                              | `high`   | No; [fixed](#which-roles-step-up)                                             |
+| Comment reviewer                                            | `sonnet`                                            | `medium` | No; [fixed](#which-roles-step-up)                                             |
+| Blind readers                                               | `opus`                                              | `medium` | No; [fixed](#which-roles-step-up)                                             |
+| Verifier                                                    | `opus`                                              | `medium` | When a run [did too little](#which-roles-step-up), once, to `high`            |
+| Lookups                                                     | `haiku`, or `sonnet` when the lookup needs judgment | `low`    | No                                                                            |
+| Drift review, guidance retrospective                        | `opus`                                              | `high`   | No                                                                            |
 
 By default, a family name selects that family's latest version. A subagent in the same family as the lead runs on the
 lead's version instead, so start the lead with the family name too, never a pinned version.
@@ -59,7 +59,7 @@ definition, is fixed there, not with effort.
 - **The verifier** steps up only when a run did too little: it leaves a claim or a procedure step unobserved, or
   reports a claim without the evidence its channel names. A failing claim, or a head that does not build, is a result
   about the code. It steps up once, to `high`.
-- **The reviewers** (code, scope, comment, formal-specs, security, architecture and UX) and the blind readers never
+- **The reviewers** (code, scope, comment, claim, security, architecture and UX) and the blind readers never
   change.
 
 ## The ladder
