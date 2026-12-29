@@ -1,5 +1,5 @@
 // Starts the application as one process and reports how the start ended. It observes what an operator can: the exit
-// status, the output and whether a request is answered.
+// status, the output and the status a request is answered with.
 
 import { type ChildProcess, spawn } from "node:child_process"
 import { once } from "node:events"
@@ -19,7 +19,7 @@ export interface StartedProcess {
 export type StartOutcome =
   | { readonly state: "exited"; readonly status: number | string }
   | { readonly state: "neither" }
-  | { readonly state: "serving" }
+  | { readonly state: "serving"; readonly status: number }
 
 export interface StartRequest {
   readonly command: string
@@ -81,16 +81,17 @@ const killOnInterrupt = (child: ChildProcess) => {
   }
 }
 
-const answers = async (port: number, timeoutMs: number) => {
+/** The status of the answer, or undefined when nothing answered. */
+const answerStatus = async (port: number, timeoutMs: number) => {
   try {
     const response = await fetch(`http://127.0.0.1:${String(port)}/`, {
       redirect: "manual",
       signal: AbortSignal.timeout(timeoutMs)
     })
     await response.body?.cancel()
-    return true
+    return response.status
   } catch {
-    return false
+    return undefined
   }
 }
 
@@ -106,8 +107,9 @@ const awaitOutcome = async (child: ChildProcess, { deadlineMs, port }: StartRequ
     if (exited !== undefined) {
       return exited
     }
-    if (await answers(port, Math.max(1, deadline - Date.now()))) {
-      return { state: "serving" }
+    const status = await answerStatus(port, Math.max(1, deadline - Date.now()))
+    if (status !== undefined) {
+      return { state: "serving", status }
     }
     await sleep(pollMs)
   }
