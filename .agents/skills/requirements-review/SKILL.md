@@ -24,10 +24,9 @@ Independently assess:
   assessment; it does not alone invalidate the link. Preserve approved design constraints.
 - Duplicates, conflicts, and dependencies: hard prerequisites, missing IDs, cycles, deprecated prerequisites,
   hidden cross-domain implications, and effects on dependent contracts. Do not automatically split or relocate.
-- Operator needs: a need that only operators, on-call, or a developer running the system would have to be told about
-  before it changed belongs in an operations expectation, as the guide's
-  [Operator needs](../../../docs/requirements/README.md#operator-needs) says. Flag an
-  added Observability section, as that section says.
+- Operator needs: flag an obligation in the wrong classification, as the `requirements` plugin's `requirement-writing`
+  skill says, by who relies on each classification in the [planning file](../../planning.md#requirements). Flag an added
+  Observability section, as the guide's [Operator needs](../../../docs/requirements/README.md#operator-needs) says.
 - Verification plans: external claims, evidence categories, assumptions, known limits, unresolved questions,
   and coverage of criteria. Respect explicit human omissions and their supplied rationale;
   do not enforce a formal triviality threshold or repeatedly flag authorized exceptions.
