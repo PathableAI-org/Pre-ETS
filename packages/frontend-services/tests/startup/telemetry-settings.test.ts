@@ -188,7 +188,8 @@ describe("The telemetry settings", () => {
     writtenHost(host).map((written) => ({ host, url: `http://${written}:4318` }))
   )
 
-  // The pipeline judges every start as one in a deployed environment. Local development will take headers for any host.
+  // The pipeline applies the deployed environment's rule for headers to every start. Local development will take them
+  // for any host.
   fastCheck.prop([plainEndpoint])(
     "SPEC-CONFIG-028: takes headers over http:// exactly for a loopback host",
     ({ host, url }) => {
