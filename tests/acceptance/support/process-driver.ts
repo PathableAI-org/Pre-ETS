@@ -1,5 +1,5 @@
 // Starts the application as one process and reports how the start ended. It observes what an operator can: the exit
-// status, the output and whether a request is answered.
+// status, the output and the status a request is answered with.
 
 import { type ChildProcess, spawn } from "node:child_process"
 import { once } from "node:events"

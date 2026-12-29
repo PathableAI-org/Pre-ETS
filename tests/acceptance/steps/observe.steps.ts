@@ -1,4 +1,4 @@
-// What an operator observes: the exit status, the output and whether a request is answered.
+// What an operator observes: the exit status, the output and the status a request is answered with.
 
 import { Then } from "@cucumber/cucumber"
 import assert from "node:assert/strict"
