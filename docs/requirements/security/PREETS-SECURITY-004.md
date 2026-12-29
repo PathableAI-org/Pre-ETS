@@ -73,11 +73,11 @@ development credential must not let its holder do any of the following:
 - use a deployed environment;
 - read, add to or change anything a service holds for a deployed environment.
 
-If the address of a service, whether configured or learned, asks for a protected connection, a deployment must not send
-that service a credential over any connection that is not protected in transit, a same-machine connection included,
-whichever environment it is in. A deployment must not use another address for a service because a protected connection
-to it failed. This requirement does not say whether the deployment then refuses to start or refuses the connection:
-either meets it, as long as the credential is not sent.
+A connection to an address that asks for a protected connection, whether configured or learned, must not carry a service
+credential unless the connection is protected in transit. This holds for a same-machine connection too, whichever
+environment the deployment is in. If such a connection fails, the deployment must not send the credential to an address
+that asks for an unprotected connection instead. This requirement does not say whether the deployment then refuses to
+start or refuses the connection: either meets it, as long as the credential is not sent.
 
 The rule applies whether or not the connection also carries ePHI. Apart from what it says of learned addresses, a
 connection that carries no service credential is outside it, and so is the browser's connection to the application.
@@ -132,8 +132,9 @@ or not a credential crosses them, so both requirements can apply to one connecti
 3. In a deployed environment, a connection between two machines whose only protection is a private network, or platform
    encryption that does not make it protected in transit for its whole protected path, carries no service credential.
 4. When a deployment cannot reach a service over a connection that criterion 1 allows, it does not send that service's
-   credential. When the service's address asks for a protected connection, it sends the credential over no connection
-   that is not protected in transit, a same-machine connection included.
+   credential. A connection to an address that asks for a protected connection carries no service credential unless it
+   is protected in transit, a same-machine connection included. When such a connection fails, the credential is not sent
+   to an address that asks for an unprotected connection instead, a same-machine connection included.
 5. Whoever holds a development credential can do none of the following with it:
    - use a deployed environment;
    - read, add to or change anything a service holds for a deployed environment.

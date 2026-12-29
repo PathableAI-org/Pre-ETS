@@ -155,9 +155,9 @@ from the last:
 - A service that cannot be verified gets no service credential, unless its address asks for an unprotected connection
   and the connection is a same-machine connection or a local development connection.
 - SPEC-SYS-010 holds on the same machine and in local development too, so a developer who
-  tests a protected connection sees what a deployed environment would do. No other address is used when
-  the protected connection fails. The [session store's connection](#how-the-session-store-is-reached) follows the same rule.
-- For a service whose address asks for an unprotected connection, in a deployed environment where the service runs and
+  tests a protected connection sees what a deployed environment would do. When the protected
+  connection fails, the credential is not sent to an address that asks for an unprotected connection instead. The [session store's connection](#how-the-session-store-is-reached) follows the same rule.
+- For a service whose address asks for an unprotected connection, in a deployed environment, where the service runs and
   the path the traffic takes decide which connections are allowed, and a private network alone is not enough.
 - In a local development environment, a service whose address asks for an unprotected connection gets the credential
   wherever it runs. A development credential may be published with the code, and a developer whose work is not about
@@ -217,7 +217,7 @@ SPEC-SYS-009 follows from these properties:
 - It covers every connection to the store, those of a start's check and of every request alike. When the store's address
   asks for a protected connection, only a protected one to the verified store is used, on the same machine and in local
   development too.
-- For a store whose address asks for an unprotected connection, in a deployed environment where the store runs decides
+- For a store whose address asks for an unprotected connection, in a deployed environment, where the store runs decides
   whether a plain connection is allowed. In a local development
   environment, a store whose address asks for a plain connection is reached over one wherever it runs.
 
