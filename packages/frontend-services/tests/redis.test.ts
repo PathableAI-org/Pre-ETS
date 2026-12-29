@@ -51,7 +51,7 @@ describe("The Redis service's types", () => {
 })
 
 describe("The Redis health check", () => {
-  it.live("passes when Redis accepts the request, which only reads", () =>
+  it.live("SPEC-START-019: passes when Redis accepts the request, which only reads", () =>
     Effect.gen(function*() {
       const server = yield* attemptAgainst({})
       const sent = server.commands.map(commandName)
@@ -71,14 +71,14 @@ describe("The Redis health check", () => {
       ["Redis rejects what the request holds", { behavior: "rejects" }, undefined, "RequestNotAccepted"]
     ] as const
   ) {
-    it.live(`fails with ${reason} when ${name}`, () =>
+    it.live(`SPEC-START-019: fails with ${reason} when ${name}`, () =>
       Effect.gen(function*() {
         const failure = yield* Effect.flip(attemptAgainst(options, password))
         expect(failure.reason).toBe(reason)
       }))
   }
 
-  it.live("fails with NoAnswerInTime when nothing listens", () =>
+  it.live("SPEC-START-019: fails with NoAnswerInTime when nothing listens", () =>
     Effect.gen(function*() {
       const port = yield* unusedPort
       const failure = yield* Effect.flip(
@@ -330,7 +330,7 @@ describe("The Redis service with a rediss address", () => {
       ["names another host", "other.example.test", true]
     ] as const
   ) {
-    it.live(`sends nothing to a server whose certificate ${name}`, () =>
+    it.live(`SPEC-START-019: sends nothing to a server whose certificate ${name}`, () =>
       Effect.gen(function*() {
         const certificate = yield* selfSignedCertificate(host)
         if (trusted) yield* trust(certificate.cert)

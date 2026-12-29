@@ -31,7 +31,7 @@ const started = (env: EnvironmentRecord) => Effect.acquireRelease(start(env), (r
 
 /** What must not compile. `pnpm typecheck` judges these assertions; running them shows nothing more. */
 describe("The pipeline's types", () => {
-  it("takes each step's input only from the step before it", () => {
+  it("SPEC-START-011: takes each step's input only from the step before it", () => {
     expectTypeOf<EnvironmentRecord>().not.toExtend<Parameters<typeof buildRuntime>[0]>()
     expectTypeOf<EnvironmentRecord>().not.toExtend<Parameters<typeof runHealthChecks>[0]>()
     expectTypeOf<ValidConfiguration>().not.toExtend<Parameters<typeof runHealthChecks>[0]>()
@@ -44,7 +44,7 @@ describe("The pipeline's types", () => {
 })
 
 describe("The startup pipeline", () => {
-  it("sets the failed start send limit to 3 seconds", () => {
+  it("SPEC-START-017: sets the failed start send limit to 3 seconds", () => {
     expect(Duration.toMillis(failedStartSendLimit)).toBe(3000)
   })
 
@@ -67,24 +67,28 @@ describe("The startup pipeline", () => {
       expect(collector.connections()).toBe(0)
     }))
 
-  it.live("never contacts Redis when the collector's check fails", () =>
-    Effect.gen(function*() {
-      const redis = yield* fakeRedis()
-      const collector = yield* fakeCollector({ behavior: 401 })
-      const failure = yield* Effect.flip(
-        started({
-          OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href,
-          OTEL_SERVICE_NAME: serviceName,
-          REDIS_URL: redis.url.href
-        })
-      )
-      expect(failure.reason).toStrictEqual(
-        new ServicesDidNotAnswer({ services: [{ reason: "RefusedCredentials", service: "collector" }] })
-      )
-      expect(redis.connections()).toBe(0)
-    }), timeout)
+  it.live(
+    "SPEC-START-001, SPEC-START-019: never contacts Redis when the collector's check fails",
+    () =>
+      Effect.gen(function*() {
+        const redis = yield* fakeRedis()
+        const collector = yield* fakeCollector({ behavior: 401 })
+        const failure = yield* Effect.flip(
+          started({
+            OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href,
+            OTEL_SERVICE_NAME: serviceName,
+            REDIS_URL: redis.url.href
+          })
+        )
+        expect(failure.reason).toStrictEqual(
+          new ServicesDidNotAnswer({ services: [{ reason: "RefusedCredentials", service: "collector" }] })
+        )
+        expect(redis.connections()).toBe(0)
+      }),
+    timeout
+  )
 
-  it.live("contacts the collector before Redis", () =>
+  it.live("SPEC-START-001: contacts the collector before Redis", () =>
     Effect.gen(function*() {
       const contacts: string[] = []
       const redis = yield* fakeRedis({ contacts })
@@ -99,7 +103,7 @@ describe("The startup pipeline", () => {
     }), timeout)
 
   it.live(
-    "releases what a failed start opened and sends the telemetry it holds",
+    "SPEC-START-019: releases what a failed start opened and sends the telemetry it holds",
     () =>
       Effect.gen(function*() {
         // Asks for a password that is not set, so the check connects and is refused.
@@ -129,7 +133,7 @@ describe("The startup pipeline", () => {
   )
 
   it.live(
-    "gives up sending a failed start's telemetry when the collector stops answering",
+    "SPEC-START-017: gives up sending a failed start's telemetry when the collector stops answering",
     () =>
       Effect.gen(function*() {
         const contacts: string[] = []
@@ -155,7 +159,7 @@ describe("The startup pipeline", () => {
   )
 
   it.live(
-    "contacts no collector and gives the browser no settings with telemetry off",
+    "SPEC-START-020: contacts no collector and gives the browser no settings with telemetry off",
     () =>
       Effect.gen(function*() {
         const redis = yield* fakeRedis()
@@ -175,7 +179,7 @@ describe("The startup pipeline", () => {
     timeout
   )
 
-  it.live("gives a runtime that can use Redis", () =>
+  it.live("SPEC-START-025: gives a runtime that can use Redis", () =>
     Effect.gen(function*() {
       const redis = yield* fakeRedis()
       const collector = yield* fakeCollector()

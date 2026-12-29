@@ -105,23 +105,27 @@ const exportEachSignal = (endpoint: URL) =>
 const everySignalPath = new Set(["/v1/logs", "/v1/metrics", "/v1/traces"])
 
 describe("The collector headers", () => {
-  it.live("come from the settings and never from the process environment", () =>
-    Effect.gen(function*() {
-      yield* setEnvironment(
-        Object.fromEntries(
-          Object.entries(environmentHeaders).map((
-            [variable, header]
-          ) => [variable, `${header}=synthetic-environment-value`])
+  it.live(
+    "SPEC-TELEMETRY-006: come from the settings and never from the process environment",
+    () =>
+      Effect.gen(function*() {
+        yield* setEnvironment(
+          Object.fromEntries(
+            Object.entries(environmentHeaders).map((
+              [variable, header]
+            ) => [variable, `${header}=synthetic-environment-value`])
+          )
         )
-      )
-      const server = yield* fakeCollector()
-      yield* exportEachSignal(server.url)
-      expect(new Set(server.requests.map(({ path }) => path))).toStrictEqual(everySignalPath)
-      for (const { headers } of server.requests) {
-        expect(headers["x-api-key"]).toBe("synthetic-key")
-        for (const header of Object.values(environmentHeaders)) expect(headers).not.toHaveProperty(header)
-      }
-    }), 10_000)
+        const server = yield* fakeCollector()
+        yield* exportEachSignal(server.url)
+        expect(new Set(server.requests.map(({ path }) => path))).toStrictEqual(everySignalPath)
+        for (const { headers } of server.requests) {
+          expect(headers["x-api-key"]).toBe("synthetic-key")
+          for (const header of Object.values(environmentHeaders)) expect(headers).not.toHaveProperty(header)
+        }
+      }),
+    10_000
+  )
 
   it.live(
     "reach an http collector directly, not through a proxy the process environment names",
@@ -156,7 +160,7 @@ describe("Releasing the telemetry layer", () => {
       expect(server.requests.map(({ path }) => path)).toContain("/v1/traces")
     }))
 
-  it.live("waits at most 3 seconds for a collector that never answers", () =>
+  it.live("SPEC-START-017: waits at most 3 seconds for a collector that never answers", () =>
     Effect.gen(function*() {
       const server = yield* fakeCollector({ behavior: "silent-after-first" })
       const millis = yield* releaseMillis(

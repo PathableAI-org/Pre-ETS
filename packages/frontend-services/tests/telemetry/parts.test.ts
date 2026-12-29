@@ -68,7 +68,7 @@ describe("A part of telemetry that cannot start", () => {
       ["instrumentation", "Instrumentation"]
     ] as const
   ) {
-    it.live(`fails naming ${part} and no value when the ${constructor} throws`, () =>
+    it.live(`SPEC-START-019: fails naming ${part} and no value when the ${constructor} throws`, () =>
       Effect.gen(function*() {
         broken.state.constructor = constructor
         const failure = yield* Effect.flip(Layer.build(telemetryLayer(settings)))

@@ -62,14 +62,14 @@ describe("The collector's health check", () => {
       ["rejects what the request holds", 400, "RequestNotAccepted"]
     ] as const
   ) {
-    it.live(`fails with ${reason} when the collector ${name}`, () =>
+    it.live(`SPEC-START-019: fails with ${reason} when the collector ${name}`, () =>
       Effect.gen(function*() {
         const failure = yield* Effect.flip(attemptAgainst(behavior))
         expect(failure.reason).toBe(reason)
       }), exporterTimeout)
   }
 
-  it.live("fails with NoAnswerInTime when nothing listens", () =>
+  it.live("SPEC-START-019: fails with NoAnswerInTime when nothing listens", () =>
     Effect.gen(function*() {
       const port = yield* unusedPort
       const failure = yield* Effect.flip(attempt(new URL(`http://127.0.0.1:${port.toString()}`)))
@@ -98,7 +98,7 @@ describe("The pipeline's types", () => {
 describe("The browser tracing settings", () => {
   it.effect("are absent with telemetry off", () =>
     Effect.gen(function*() {
-      // That nothing is contacted with telemetry off is a test of the whole pipeline, which configures an endpoint.
+      // That nothing is contacted with telemetry off is the pipeline's SPEC-START-020 test, which configures an endpoint.
       const browserTracing = yield* Telemetry.use(({ check }) => check).pipe(
         Effect.andThen(BrowserTracing),
         Effect.provide(telemetryLayer({ disabled: true }))

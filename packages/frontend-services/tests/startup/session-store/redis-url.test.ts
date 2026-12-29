@@ -38,26 +38,26 @@ describe("The session store address", () => {
     expect(decodeUrl(new URL(written))).toStrictEqual(Result.succeed(address))
   })
 
-  it.prop([plain, fc.constantFrom("/", "/0")])("refuses a path", (written, path) => {
+  it.prop([plain, fc.constantFrom("/", "/0")])("SPEC-CONFIG-026: refuses a path", (written, path) => {
     expect(refused(`${written}${path}`)).toBe(true)
   })
 
   it.prop([plain, fc.constantFrom("?db=1", "?a", "#a", "?db=1#a")])(
-    "refuses a query or fragment",
+    "SPEC-CONFIG-026: refuses a query or fragment",
     (written, part) => {
       expect(refused(`${written}${part}`)).toBe(true)
     }
   )
 
   it.prop([plain, fc.constantFrom("user@", ":secret@", "user:secret@")])(
-    "refuses a user name or password",
+    "SPEC-CONFIG-024: refuses a user name or password",
     (written, userinfo) => {
       expect(refused(written.replace("://", `://${userinfo}`))).toBe(true)
     }
   )
 
   it.prop([redisAddress.chain((address) => plainlyWrittenAddress({ ...address, port: undefined }))])(
-    "refuses port 0",
+    "SPEC-CONFIG-004: refuses port 0",
     (written) => {
       expect(refused(`${written}:0`)).toBe(true)
     }
@@ -66,11 +66,11 @@ describe("The session store address", () => {
   // Schemes a URL does not treat specially, so that each takes every generated host.
   const otherScheme = fc.constantFrom("redi://", "redisss://", "redis+tls://", "tcp://")
 
-  it.prop([plain, otherScheme])("refuses another scheme", (written, scheme) => {
+  it.prop([plain, otherScheme])("SPEC-CONFIG-026: refuses another scheme", (written, scheme) => {
     expect(refused(written.replace(/^rediss?:\/\//i, scheme))).toBe(true)
   })
 
-  it.each(["redis:", "redis://", "rediss://"])("refuses %s, which has no host", (written) => {
+  it.each(["redis:", "redis://", "rediss://"])("SPEC-CONFIG-004: refuses %s, which has no host", (written) => {
     expect(refused(written)).toBe(true)
   })
 
@@ -81,7 +81,7 @@ describe("The session store address", () => {
     "redis://2001:db8::10",
     "redis://[192.0.2.10]",
     "redis://[2001:db8]"
-  ])("refuses %s", (written) => {
+  ])("SPEC-CONFIG-004: refuses %s", (written) => {
     expect(Result.isFailure(decode(written))).toBe(true)
   })
 })
