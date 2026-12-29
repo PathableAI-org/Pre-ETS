@@ -158,7 +158,7 @@ describe("The health check runner", () => {
   }
 
   it.effect(
-    "SPEC-START-016: ends every listed check within 10 seconds, naming each service that did not answer and why",
+    "names every listed service that did not answer, each with its reason",
     () =>
       Effect.gen(function*() {
         const services = Layer.mergeAll(
