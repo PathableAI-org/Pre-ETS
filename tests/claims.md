@@ -25,12 +25,14 @@ change that builds the code removes it. A row gives the claim ID, the part that 
 | SPEC-START-038     | all                                                                                           | A start that writes its process output                                      |
 | SPEC-HEALTH-001    | all                                                                                           | A health check that reports every failure of every service it is given      |
 | SPEC-HEALTH-002    | all                                                                                           | A health check that reports every failure of every service it is given      |
-| SPEC-CONFIG-021    | The application's own start                                                                   | The application starting through the startup pipeline, which only tests run |
-| SPEC-CONFIG-022    | The application's own start                                                                   | The application starting through the startup pipeline, which only tests run |
 | SPEC-CONFIG-023    | The application's own start                                                                   | The application starting through the startup pipeline, which only tests run |
 | SPEC-CONFIG-024    | The application's own start                                                                   | The application starting through the startup pipeline, which only tests run |
 | SPEC-CONFIG-025    | all                                                                                           | Tests that observe where a container sends a credential                     |
 | SPEC-CONFIG-026    | The application's own start                                                                   | The application starting through the startup pipeline, which only tests run |
+| SPEC-CONFIG-027    | all                                                                                           | A startup pipeline that judges an address by the environment                |
+| SPEC-CONFIG-028    | all                                                                                           | A startup pipeline that judges an address by the environment                |
+| SPEC-CONFIG-029    | all                                                                                           | A startup pipeline that judges an address by the environment                |
+| SPEC-CONFIG-030    | all                                                                                           | A startup pipeline that judges an address by the environment                |
 | SPEC-TELEMETRY-006 | The application's own start                                                                   | The application starting through the startup pipeline, which only tests run |
 | SPEC-TELEMETRY-006 | Header names that differ only in case                                                         | A startup pipeline that gives one header for names that differ only in case |
 | SPEC-TELEMETRY-010 | all                                                                                           | A running container that reports telemetry it cannot deliver                |
@@ -41,9 +43,11 @@ change that builds the code removes it. A row gives the claim ID, the part that 
 | SPEC-TELEMETRY-017 | all                                                                                           | A running container that serves requests while its collector is lost        |
 | SPEC-TELEMETRY-018 | The application's own start                                                                   | The application starting through the startup pipeline, which only tests run |
 | SPEC-SYS-003       | all                                                                                           | Tests that read what the server and the browser export and write            |
-| SPEC-SYS-004       | all                                                                                           | Tests that observe what a container sends to each kind of service           |
-| SPEC-SYS-005       | all                                                                                           | Tests that observe what a container sends to an address a service gave it   |
-| SPEC-SYS-006       | all                                                                                           | Tests that observe how a container reaches its session store                |
+| SPEC-SYS-007       | all                                                                                           | Tests that observe what a container sends to each kind of service           |
+| SPEC-SYS-008       | all                                                                                           | Tests that observe what a container sends to an address a service gave it   |
+| SPEC-SYS-009       | all                                                                                           | Tests that observe how a container reaches its session store                |
+| SPEC-SYS-010       | all                                                                                           | Tests that observe what a container sends to a service it cannot verify     |
+| SPEC-SYS-011       | all                                                                                           | Tests that observe what a container sends when a protected connection fails |
 | SPEC-PIPE-005      | The application's own start                                                                   | The application starting through the startup pipeline, which only tests run |
 | SPEC-LOGGING-006   | all                                                                                           | A Start logging stage and log export                                        |
 

@@ -90,8 +90,9 @@ SPEC-CONFIG-004 uses these definitions and follows from these properties:
   it has none. Deployment tools often write an empty value for a setting left blank, and an operator who leaves one blank
   means to set nothing. A value of whitespace alone is not empty. An operator would notice this choice. It is not promised,
   because no contract needs it.
-- Whether a setting is valid depends only on its own value and the values of the settings it depends on, so a value rule
-  never reads a setting no stage uses (SPEC-CONFIG-003). Those settings have the same setting owner. No
+- Whether a setting is valid depends only on its own value, the values of the settings it depends on and the
+  [environment](#how-settings-are-written) system configuration says the deployment is in, so a value rule never reads a
+  setting no stage uses (SPEC-CONFIG-003). Those settings have the same setting owner. No
   setting's validity depends on a setting with another setting owner, so each setting owner's settings can be read, and
   changed, on their own. An operator would notice this choice. It is kept free to change, so that a later rule may tie
   two setting owners' settings together, such as one lifetime that must outlast another.
@@ -157,24 +158,35 @@ SPEC-CONFIG-004, and the parts of SPEC-CONFIG-003 and 020 that read which stage 
   to, so a rule beyond the parser would only refuse an address that reaches the intended service.
 - A host is a loopback host, as the [glossary](../../../GLOSSARY.md) defines it. An IPv6 host is in brackets, however its
   address is written, such as `[::1]` or `[0:0:0:0:0:0:0:1]`. The application cannot tell where any other host runs.
+- System configuration says which environment the deployment is in, a local development environment or a deployed
+  environment, as the [glossary](../../../GLOSSARY.md) defines them. The environment is what system configuration says as
+  a whole and has no setting owner, so any contribution's value rules may read it without reading another setting
+  owner's setting. Every stage can read it, because it comes with
+  the system configuration a start is given, so it needs no stage of its own. It never decides whether a setting is
+  required or used.
 - An external service's address carries no credential (SPEC-CONFIG-024). A credential sits only in a credential setting, where the application knows to keep it out of what it
   shows. Operators would notice this choice, since they write the address. It is not promised, because
   PREETS-SECURITY-003 already promises what operators rely on, no credential in what a failed start reports. Keeping credentials out of an
   address does not make it fit to show: it may hold an IP address or a port, which PREETS-SECURITY-003 AC2 keeps out of
   application log output.
 - A **credential setting sent to a service**, such as a password, is only sent over a connection that is protected in
-  transit or a same-machine connection (SPEC-SYS-004). It is never sent over another when that one fails, nor to an
-  address the service names in its reply (SPEC-CONFIG-025). Protection in transit needs the service verified as the one its address
+  transit, a same-machine connection or a local development connection (SPEC-SYS-007), and a failed
+  protected connection never leads to an unprotected one (SPEC-SYS-011). It is never sent to an address the service names
+  in its reply (SPEC-CONFIG-025). Protection in transit needs the service verified as the one its address
   names before the credential is sent. A connection that uses TLS is verified as the host its address names, and no
-  setting turns that verification off. So system configuration never pairs a set credential with an address that neither
-  uses TLS nor names a loopback host. Each contribution says which of the two settings is then the invalid one.
-- That rule is stricter than PREETS-SECURITY-004 in four ways. The requirement accepts
+  setting turns that verification off. So in a deployed environment system configuration never pairs a set credential with an address that neither
+  uses TLS nor names a loopback host. Each contribution says which of the two settings is then the invalid one. In a
+  local development environment, whether an address or a credential is valid never depends on whether the address
+  asks for a protected connection (SPEC-CONFIG-029 and SPEC-CONFIG-030). Developers would notice that choice. It is kept
+  free to change, not promised, because a later version may ask a developer to choose it for each service.
+- The rule for a deployed environment is stricter than PREETS-SECURITY-004 in four ways, and the last holds in every
+  environment. The requirement accepts
   refusing the connection instead of the start; system configuration is fixed for the deployment's lifetime, so a
   credential the address cannot carry could never be sent, and a refused start tells an operator so at once. It
   also allows protection by the hosting platform, and a same-machine connection to a host that is not loopback, such
   as another container on the same host; the application cannot detect either, so such a deployment uses an address
   with TLS. And it allows sending the credential to a learned address that came safely
-  (SPEC-SYS-005); never sending it to an address the service names in its reply keeps it at the address the operator
+  (SPEC-SYS-008); never sending it to an address the service names in its reply keeps it at the address the operator
   set, with no reply to judge. Operators would notice the stricter rule when a start fails, or when a session store
   that sends its clients to other addresses cannot be used. It is kept free to change, not promised, because a later
   version may give them a way to say that the platform protects the connection, or may need such a session store.
@@ -202,8 +214,8 @@ SPEC-CONFIG-004, and the parts of SPEC-CONFIG-003 and 020 that read which stage 
 
 SPEC-CONFIG-008 follows from these properties:
 
-- Validate system configuration judges each setting by its own value and the values of the settings it depends on. It
-  never asks anything a setting names, such as a service or a directory, whether it answers, accepts the setting or
+- Validate system configuration judges each setting by its own value, the values of the settings it depends on and
+  the environment. It never asks anything a setting names, such as a service or a directory, whether it answers, accepts the setting or
   exists.
 - So a bad setting and a service that cannot answer are always told apart: a container that does not start because a
   service a setting names cannot answer started with valid system configuration, and the
@@ -270,7 +282,7 @@ run severalSettingsAtFault { followsWhatItDependsOn and some c: SystemConfigurat
   with room for every setting and setting owner the contributions declare. A contribution's own file checks its own
   settings within its stated scope. A setting's value is an atom; its contribution's value rules decide whether it is
   valid.
-- **Rules, not models.** SPEC-CONFIG-002, 005, 007, 008, 012 and 021 to 026 are about a setting's value, so they are properties and named examples in each contribution and the composition file, reviewed and
+- **Rules, not models.** SPEC-CONFIG-002, 005, 007, 008, 012 and 023 to 030 are about a setting's value, so they are properties and named examples in each contribution and the composition file, reviewed and
   not tool-checked, for tests of the code to derive from. So are the named examples for the checked claims.
   SPEC-CONFIG-002 and 005 are also checked in [system/start.md](../system/start.md) for their given half.
 - **Assumed, not modeled:** a stage acts only on what valid system configuration gives it. That is why a setting no stage
@@ -286,6 +298,7 @@ run severalSettingsAtFault { followsWhatItDependsOn and some c: SystemConfigurat
   stage uses that is invalid, makes system configuration invalid, whichever contribution declares it. A setting no stage uses never
   makes it invalid (SPEC-CONFIG-003).
 - **Not covered:** a credential presented to an identity provider and the addresses a provider gives
-  (SPEC-SYS-004 and SPEC-SYS-005), because a tenant file names the provider and no start reaches it; secrets a setting would hold, and where a secret lives; switches for local development that no
+  (SPEC-SYS-007 and SPEC-SYS-008), because a tenant file names the provider and no start reaches it; secrets a setting would hold, and where a secret lives; how system configuration
+  says which environment the deployment is in, and what holds when it does not say; switches for local development that no
   contribution declares; where the environment's variables come from; and what a start that stops on invalid system configuration
   reports, which the [startup result](result.md#what-a-start-writes-to-the-process-output) says.

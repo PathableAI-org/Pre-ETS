@@ -19,6 +19,30 @@ One running copy of the Pre-ETS application in a deployment. A deployment may ru
 serve a request for any tenant.
 _Avoid_: Node, server, instance, pod
 
+**Environment**:
+Where a deployment runs, as its system configuration says: a local development environment or a deployed environment.
+Nothing else about the deployment decides which.
+_Avoid_: Runtime mode, stage
+
+**Local development environment**:
+An environment that a deployment's system configuration says is one for local development. It is the only kind of
+environment that can have a local development connection.
+_Avoid_: Local environment, development mode
+
+**Deployed environment**:
+An environment that a deployment's system configuration says is a deployed one.
+_Avoid_: Production, when any deployed environment is meant
+
+**Development credential**:
+A credential that a local development environment uses to reach a service or to sign in, such as the password of a
+synthetic user. It may be published with the code. PREETS-SECURITY-004 says what it must not let its
+holder do.
+_Avoid_: Test secret, local secret
+
+**Synthetic user**:
+A made-up user, for developing or testing Pre-ETS, who stands for no real person.
+_Avoid_: Demo user, test account
+
 **Operator**:
 A person on our team who maintains a deployment's system configuration and tenant files.
 
@@ -76,16 +100,16 @@ The one part of the system that declares a setting and its rules: logging, telem
 session store.
 
 **Phase**:
-One kind of run of a deployment, with its own subject, environment and result: startup, one run for each container's
+One kind of run of a deployment, with its own subject, assumptions and result: startup, one run for each container's
 start, and request, one run for each request. The startup phase hands a result to the request phase only through the
 phase boundary. The spec files that follow this split are in [the spec rules](.agents/planning.md#specs).
 
 **Request environment**:
 What every request assumes of a started deployment: the resolution mode and the setting its rule applies, the
 configuration directory, the cache lifetime, the sign-in transaction lifetime and the session store. It may also hold a
-collector, which no request needs. It is well-formed when a request has what it needs. It is not a deployed
-environment, where a release is deployed.
-_Avoid_: Environment, when a deployed environment could be meant
+collector, which no request needs. It is well-formed when a request has what it needs. It is not the
+environment a deployment runs in.
+_Avoid_: Environment
 
 **Startup result**:
 What a container's completed start gives: the valid system configuration it started with and the values it gives each
@@ -200,9 +224,19 @@ name returns is not one. PREETS-SECURITY-004 says when a deployment may send a s
 A connection from a container to a service whose traffic never leaves the machine the container runs on. A service that
 is itself packaged to run in isolation has one when it runs on the same host as the container and their traffic stays
 on that host; on two hosts of one cluster they do not. A developer's own computer is one machine, together with any
-virtual machine on it that runs its local services. In a deployed environment, each virtual machine is a machine of its
-own.
+virtual machine on it that runs its local services. Any other virtual machine is a machine of its own.
 _Avoid_: Local connection, internal connection
+
+**Asks for a protected connection**:
+Said of an address that says the connection must be encrypted, as one that starts with `https://` or `rediss://` does.
+Any other address asks for an unprotected connection. Each address decides only for the connection made to it.
+_Avoid_: Secure address
+
+**Local development connection**:
+A connection to a service from a deployment in a local development environment, when the address it uses, whether
+configured or learned, asks for an unprotected connection. The service may run on any machine. An
+address used because a protected connection failed never makes one. PREETS-SECURITY-004 and PREETS-SECURITY-005 allow it.
+_Avoid_: Insecure connection, local connection
 
 **Loopback host**:
 A host that always means the machine the container runs on: `localhost`, an IPv4 address from `127.0.0.0` to

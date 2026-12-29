@@ -146,76 +146,106 @@ SPEC-SYS-003 follows from these properties:
 
 ### Properties
 
-SPEC-SYS-004 follows from the first three properties, and SPEC-SYS-005 from the last:
+SPEC-SYS-007 follows from the first, second, fifth and sixth properties, SPEC-SYS-010 from the third, SPEC-SYS-011 from
+the fourth, and SPEC-SYS-008 from the last:
 
 - The rule covers every service credential, whichever part of the system sends it: the session store password, the
   collector headers, an identity provider client secret, and a value issued for one person's sign-in, such as an
   authorization code or an access token.
-- A service that cannot be verified gets no service credential, unless the connection to it is a same-machine
-  connection. When a protected connection fails, the credential is not sent over another one.
-- Where the service runs and the path the traffic takes decide which connections are allowed. No setting that says an
-  environment is local changes that, and a private network alone is not enough.
+- A service that cannot be verified gets no service credential, unless its address asks for an unprotected connection
+  and the connection is a same-machine connection or a local development connection.
+- An address that asks for a protected connection gets a protected one to the verified service, or no credential, on the
+  same machine and in local development too, so a developer who tests a protected connection sees what a deployed
+  environment would do. The [session store's connection](#how-the-session-store-is-reached) follows the same rule.
+- A failed protected connection never leads to an unprotected one, on the same machine included. Falling back would give
+  the credential away exactly when someone interferes with the protected connection, and in local development would hide
+  that it is broken.
+- For a service whose address asks for an unprotected connection, in a deployed environment, where the service runs and
+  the path the traffic takes decide which connections are allowed, and a private network alone is not enough.
+- In a local development environment, a service whose address asks for an unprotected connection gets the credential
+  wherever it runs. A development credential may be published with the code, and a developer whose work is not about
+  protecting connections should not have to set one up.
 - A learned address is trusted only as far as the way it came. The connection to the address must still be one
-  SPEC-SYS-004 allows.
+  SPEC-SYS-007 allows.
 
 ### Named examples
 
-SPEC-SYS-004: each example is one connection that a service credential would be sent over.
+SPEC-SYS-007, SPEC-SYS-010 and SPEC-SYS-011: each example is one connection that a service credential would be sent over, in a deployed
+environment unless it says otherwise.
 
-| Connection                                                                                    | Sent? | Why                                                    |
-| --------------------------------------------------------------------------------------------- | ----- | ------------------------------------------------------ |
-| To a session store on another machine, encrypted, with the store verified first               | Yes   | It is protected in transit                             |
-| To a collector beside the container on one machine, not encrypted                             | Yes   | It is a same-machine connection                        |
-| To a session store on another machine in a private network, not encrypted                     | No    | A private network alone does not protect it            |
-| To a session store on another virtual machine of the same physical host, not encrypted        | No    | Each deployed virtual machine is a machine of its own  |
-| To a session store on another machine, encrypted, with a certificate for another name         | No    | The store is not verified                              |
-| To a session store whose protected connection fails, while it also accepts an unprotected one | No    | The credential never falls back                        |
-| To an identity provider on another machine, not encrypted, with a person's authorization code | No    | A value issued for one sign-in is a service credential |
+| Connection                                                                                                          | Sent? | Why                                                                                |
+| ------------------------------------------------------------------------------------------------------------------- | ----- | ---------------------------------------------------------------------------------- |
+| To a session store on another machine, encrypted, with the store verified first                                     | Yes   | It is protected in transit                                                         |
+| To a collector beside the container on one machine, not encrypted                                                   | Yes   | It is a same-machine connection                                                    |
+| To a session store on another machine in a private network, not encrypted                                           | No    | A private network alone does not protect it                                        |
+| To a session store on another virtual machine of the same physical host, not encrypted                              | No    | Each deployed virtual machine is a machine of its own                              |
+| To a session store on another machine, encrypted, with a certificate for another name                               | No    | The store is not verified                                                          |
+| To a session store whose protected connection fails, while it also accepts an unprotected one                       | No    | The credential never falls back                                                    |
+| To an identity provider on another machine, not encrypted, with a person's authorization code                       | No    | A value issued for one sign-in is a service credential                             |
+| To a collector beside the container on one machine, over TLS, with a certificate that cannot be verified            | No    | The address asks for a protected connection, so being on one machine is not enough |
+| To a collector's `http://localhost` address, after the connection to its `https://localhost` address failed         | No    | The credential never falls back, though it would stay on one machine               |
+| In local development, to a session store on another machine, not encrypted                                          | Yes   | It is a local development connection                                               |
+| In local development, to an identity provider on the developer's own computer, not encrypted                        | Yes   | It is a same-machine connection                                                    |
+| In local development, to an `http://` token address that a provider reached over `https://` gave                    | Yes   | Each address decides for its own connection                                        |
+| In local development, to a session store over TLS, with a certificate for another name                              | No    | The address asks for a protected connection, and the store is not verified         |
+| In local development, to a session store whose protected connection fails, while it also accepts an unprotected one | No    | The credential never falls back                                                    |
 
-SPEC-SYS-005: in each example an identity provider's published description of itself gives the address of its token
+SPEC-SYS-008: in each example an identity provider's published description of itself gives the address of its token
 service, and the connection to that address is protected in transit.
 
-| How the description came                                         | Client secret sent there? | Why                                       |
-| ---------------------------------------------------------------- | ------------------------- | ----------------------------------------- |
-| From the verified provider, over a connection nobody could alter | Yes                       | The address is the provider's own         |
-| Over an unencrypted connection from another machine              | No                        | Someone on the path could have altered it |
-| From a service that was not verified                             | No                        | An impostor could have given the address  |
-| Over a same-machine connection                                   | Yes                       | Nobody else was on the path               |
+| How the description came                                                                             | Client secret sent there? | Why                                         |
+| ---------------------------------------------------------------------------------------------------- | ------------------------- | ------------------------------------------- |
+| From the verified provider, over a connection on whose protected path nobody could alter the address | Yes                       | The address is the provider's own           |
+| In a deployed environment, over an unencrypted connection from another machine                       | No                        | Someone on the path could have altered it   |
+| From another machine whose address asks for a protected connection, but that was not verified        | No                        | An impostor could have given the address    |
+| Over a same-machine connection                                                                       | Yes                       | Nobody else was on the path                 |
+| In local development, over an unencrypted connection from another machine                            | Yes                       | It came over a local development connection |
 
 ### Limits
 
-- **Rules, not models.** SPEC-SYS-004 and SPEC-SYS-005 are reviewed against their properties and examples and not
+- **Rules, not models.** SPEC-SYS-007, SPEC-SYS-008, SPEC-SYS-010 and SPEC-SYS-011 are reviewed against their properties and examples and not
   tool-checked, for tests of the code to derive from.
 - **Not covered:** what the system does instead when it does not send a credential. A start with one its address cannot
-  carry is refused (SPEC-CONFIG-021 and SPEC-CONFIG-022).
+  carry is refused (SPEC-CONFIG-027 and SPEC-CONFIG-028).
+- **Not covered:** what a development credential gives access to (PREETS-SECURITY-004 AC5). No container can tell which
+  other environments accept a credential, so an assessment of the credentials shows it.
 
 ## How the session store is reached
 
 ### Properties
 
-SPEC-SYS-006 follows from these properties:
+SPEC-SYS-009 follows from these properties:
 
 - The rule holds with a password and without one, because what the store holds needs protecting either way: who is signed
   in, and the one-time values of a sign-in in progress.
-- It covers every connection to the store, those of a start's check and of every request alike. When a protected connection
-  fails, no other one is used.
-- Where the store runs decides whether a plain connection is allowed, never a setting that says the environment is local.
+- It covers every connection to the store, those of a start's check and of every request alike. When the session store address asks for
+  a protected connection, only a protected one to the verified store is used, on the same machine and in local development
+  too. An address the store gives that asks for one gets only a protected one as well.
+- For a store whose address asks for an unprotected connection, in a deployed environment, where the store runs decides
+  whether a plain connection is allowed. In a local development
+  environment, a store whose address asks for a plain connection is reached over one wherever it runs.
 
 ### Named examples
 
-Each example is a session store that asks for no password.
+Each example is a session store that asks for no password, in a deployed environment unless it says otherwise.
 
-| Session store                                                                            | Reached? | Why                                         |
-| ---------------------------------------------------------------------------------------- | -------- | ------------------------------------------- |
-| On the developer's own computer, not encrypted                                           | Yes      | It is a same-machine connection             |
-| Beside the container in one pod or task, not encrypted                                   | Yes      | It is a same-machine connection             |
-| On another machine, encrypted, with the store verified first                             | Yes      | Nobody on the path can read or alter it     |
-| Run by another organization, encrypted and verified up to its entry point, not behind it | Yes      | The protected path ends at the entry point  |
-| On another machine, reached through a proxy that passes the traffic on unencrypted       | No       | The protected path runs to the store        |
-| On another machine in a private network, not encrypted                                   | No       | Someone on the network can read or alter it |
-| On another machine, encrypted, with a certificate for another name                       | No       | The store is not verified                   |
+| Session store                                                                                                | Reached? | Why                                                       |
+| ------------------------------------------------------------------------------------------------------------ | -------- | --------------------------------------------------------- |
+| On the developer's own computer, not encrypted                                                               | Yes      | It is a same-machine connection                           |
+| Beside the container in one pod or task, not encrypted                                                       | Yes      | It is a same-machine connection                           |
+| On another machine, encrypted, with the store verified first                                                 | Yes      | Nobody on the path can read or alter it                   |
+| Run by another organization, encrypted and verified up to its entry point, not behind it                     | Yes      | The protected path ends at the entry point                |
+| On another machine, reached through a proxy that passes the traffic on unencrypted                           | No       | The protected path runs to the store                      |
+| On another machine in a private network, not encrypted                                                       | No       | Someone on the network can read or alter it               |
+| On another machine, encrypted, with a certificate for another name                                           | No       | The store is not verified                                 |
+| On the developer's own computer, at a plain address, after the connection to its `rediss://` address failed  | No       | The session store address asks for a protected connection |
+| On the developer's own computer, encrypted, with a certificate that cannot be verified                       | No       | The address asks for a protected connection               |
+| In local development, on another machine, not encrypted                                                      | Yes      | It is a local development connection                      |
+| In local development, on another machine, whose protected connection fails while it also accepts a plain one | No       | No unprotected connection is used instead                 |
 
 ### Limits
 
-- **Rules, not models.** SPEC-SYS-006 is reviewed against its properties and examples and not tool-checked, for tests of
-  the code to derive from. The startup phase refuses an address that could not keep it (SPEC-CONFIG-021).
+- **Rules, not models.** SPEC-SYS-009 is reviewed against its properties and examples and not tool-checked, for tests of
+  the code to derive from. The startup phase refuses an address that could not keep it (SPEC-CONFIG-027).
+- **Not covered:** that the session store of a local development environment holds data of synthetic users only
+  (PREETS-SECURITY-005 AC3). No container can tell a synthetic user from a real person, so an assessment shows it.
