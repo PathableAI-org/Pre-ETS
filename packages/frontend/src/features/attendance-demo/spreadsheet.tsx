@@ -23,16 +23,20 @@ export function ImportPanel({ cancel, onsite = false, start }: ImportProps) {
   const [busy, setBusy] = useState(false)
   const [sheets, setSheets] = useState<Sheet[]>([])
   const [error, setError] = useState("")
-  async function choose(file: File) {
+  async function choose(file: File, input: HTMLInputElement) {
     setSheets([])
     setError("")
     setBusy(true)
     try {
       setSheets(await readRoster(file))
     } catch (problem) {
+      input.value = ""
       setError(problem instanceof Error ? problem.message : "Choose another Excel or CSV file.")
     } finally {
       setBusy(false)
+      requestAnimationFrame(() => {
+        if (document.activeElement === document.body) input.focus()
+      })
     }
   }
   return (
@@ -55,7 +59,7 @@ export function ImportPanel({ cancel, onsite = false, start }: ImportProps) {
           id="sheet-file"
           onChange={(event) => {
             const file = event.currentTarget.files?.[0]
-            if (file) void choose(file)
+            if (file) void choose(file, event.currentTarget)
           }}
           type="file"
         />
