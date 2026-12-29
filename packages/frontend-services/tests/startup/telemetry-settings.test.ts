@@ -57,7 +57,9 @@ describe("The telemetry settings", () => {
 
     for (const value of ["TRUE", "maybe"]) {
       it.effect(
-        `SPEC-CONFIG-004, SPEC-TELEMETRY-008: names the switch ${JSON.stringify(value)} and not the unset endpoint`,
+        `SPEC-CONFIG-004, SPEC-TELEMETRY-005, SPEC-TELEMETRY-008: names the switch ${
+          JSON.stringify(value)
+        } and not the unset endpoint`,
         () => expectNamed({ OTEL_SDK_DISABLED: value, REDIS_URL: storeUrl }, ["OTEL_SDK_DISABLED", "Invalid"])
       )
     }
