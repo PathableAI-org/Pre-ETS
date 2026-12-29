@@ -12,7 +12,7 @@ import {
 import { boundaryHost, isLoopbackByRule, writtenHost } from "../helpers/hosts.ts"
 
 const endpoint = "https://collector.example.test"
-const storeUrl = "redis://store.example.test"
+const storeUrl = "rediss://store.example.test"
 
 const base = { OTEL_EXPORTER_OTLP_ENDPOINT: endpoint, OTEL_SERVICE_NAME: "pre-ets-frontend", REDIS_URL: storeUrl }
 
@@ -188,20 +188,25 @@ describe("The telemetry settings", () => {
     writtenHost(host).map((written) => ({ host, url: `http://${written}:4318` }))
   )
 
-  fastCheck.prop([plainEndpoint])("takes headers over http:// exactly for a loopback host", ({ host, url }) => {
-    const env = { ...base, OTEL_EXPORTER_OTLP_ENDPOINT: url, OTEL_EXPORTER_OTLP_HEADERS: "x-api-key=k" }
-    const headers = Result.map(
-      Effect.runSync(Effect.result(validateConfiguration(env))),
-      ({ telemetry }) => telemetry.disabled ? undefined : telemetry.headers
-    )
-    expect(headers).toStrictEqual(
-      isLoopbackByRule(host)
-        ? Result.succeed({ "x-api-key": "k" })
-        : Result.fail(
-          new InvalidConfiguration({ settings: [{ problem: "Invalid", setting: "OTEL_EXPORTER_OTLP_HEADERS" }] })
-        )
-    )
-  })
+  // The pipeline applies the deployed environment's rule for headers to every start. Local development will take them
+  // for any host.
+  fastCheck.prop([plainEndpoint])(
+    "SPEC-CONFIG-028: takes headers over http:// exactly for a loopback host",
+    ({ host, url }) => {
+      const env = { ...base, OTEL_EXPORTER_OTLP_ENDPOINT: url, OTEL_EXPORTER_OTLP_HEADERS: "x-api-key=k" }
+      const headers = Result.map(
+        Effect.runSync(Effect.result(validateConfiguration(env))),
+        ({ telemetry }) => telemetry.disabled ? undefined : telemetry.headers
+      )
+      expect(headers).toStrictEqual(
+        isLoopbackByRule(host)
+          ? Result.succeed({ "x-api-key": "k" })
+          : Result.fail(
+            new InvalidConfiguration({ settings: [{ problem: "Invalid", setting: "OTEL_EXPORTER_OTLP_HEADERS" }] })
+          )
+      )
+    }
+  )
 
   describe("browser tracing switch (provisional)", () => {
     it.effect("turns browser tracing on when the switch is true", () =>

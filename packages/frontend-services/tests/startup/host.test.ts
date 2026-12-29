@@ -16,7 +16,7 @@ describe("A written host", () => {
 })
 
 describe("A loopback host", () => {
-  it.prop([boundaryHost])("is localhost, 127.0.0.0/8 or ::1 and nothing else", (host) => {
+  it.prop([boundaryHost])("SPEC-CONFIG-028: is localhost, 127.0.0.0/8 or ::1 and nothing else", (host) => {
     expect(isLoopbackHost(host)).toBe(isLoopbackByRule(host))
   })
 })
