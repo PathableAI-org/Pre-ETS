@@ -35,7 +35,8 @@ _Avoid_: Production, when any deployed environment is meant
 
 **Development credential**:
 A credential that a local development environment uses to reach a service or to sign in, such as the password of a
-synthetic user. It is not a secret. PREETS-SECURITY-004 says what it must not give access to.
+synthetic user. It may be published with the code. PREETS-SECURITY-004 says what it must not let its
+holder do.
 _Avoid_: Test secret, local secret
 
 **Synthetic user**:

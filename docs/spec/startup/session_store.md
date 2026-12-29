@@ -125,7 +125,7 @@ telemetry.
 
 ### Properties
 
-SPEC-CONFIG-026 follows from the second property, SPEC-CONFIG-021 from the third and SPEC-CONFIG-024 from the fifth; the others are the rules for the
+SPEC-CONFIG-026 follows from the second property, SPEC-CONFIG-027 and SPEC-CONFIG-029 from the third and SPEC-CONFIG-024 from the fifth; the others are the rules for the
 session store settings that SPEC-CONFIG-004 applies:
 
 - The session store address is required in every resolution mode and has no default: a deployment with no session store
@@ -139,11 +139,14 @@ session store settings that SPEC-CONFIG-004 applies:
   leading zeros, separated by dots. Any other host outside brackets is a name, as a `redis:` URL keeps the host as
   written. A port, when written, is from 1 to 65535. Letter case doesn't matter. Operators would notice which addresses
   are refused; this is kept free to change, because the form belongs to how a deployment reaches its store.
-- A `redis://` address is invalid unless its host is a loopback host, with a password or without one
-  (SPEC-CONFIG-021). So a developer's own session store needs neither TLS nor a password, and any other is reached
-  over TLS, which PREETS-SECURITY-005 asks for. Operators would notice that such an address is refused. It is kept
-  free to change, not promised, because it is stricter than that requirement: the application cannot tell where a host
-  that is not a loopback host runs, nor whether the hosting platform protects the connection.
+- In a deployed environment, a `redis://` address is invalid unless its host is a loopback host, with a password or
+  without one (SPEC-CONFIG-027). In a [local development environment](system_configuration.md#how-settings-are-written),
+  a `redis://` address may name any host, with a password or without one (SPEC-CONFIG-029), so a developer whose work is
+  not about protecting connections needs neither TLS nor to show where the store runs. Operators and developers would
+  notice which addresses are refused. The first rule is kept
+  free to change, not promised, because it is stricter than PREETS-SECURITY-005: the application cannot tell where a host
+  that is not a loopback host runs, nor whether the hosting platform protects the connection. The second is kept
+  free to change, because PREETS-SECURITY-005 allows such a connection and asks nobody to accept it.
 - The session store password is a [credential setting sent to a service](system_configuration.md#how-settings-are-written)
   at the session store address. Every valid address is one a password may be sent to.
 - The session store address is the [address of an external service](system_configuration.md#how-settings-are-written), so
@@ -156,7 +159,7 @@ session store settings that SPEC-CONFIG-004 applies:
 ### Named examples
 
 The session store settings are independent of the resolution mode, so these examples take a configuration that is
-otherwise valid.
+otherwise valid, in a deployed environment.
 
 | Session store address                     | Session store password | Valid? | Why                                                  |
 | ----------------------------------------- | ---------------------- | ------ | ---------------------------------------------------- |
@@ -194,6 +197,16 @@ otherwise valid.
 | `rediss://not a host`                     | none                   | No     | Not a host                                           |
 | `rediss://store.example.test`             | empty                  | Yes    | An empty password is no password                     |
 | `rediss://store.example.test`             | ` secret`              | Yes    | A password is used exactly as given                  |
+
+SPEC-CONFIG-027 and SPEC-CONFIG-029: each example takes a configuration that is otherwise valid, in each environment.
+
+| Session store address          | Session store password | Deployed | Local development | Why                                      |
+| ------------------------------ | ---------------------- | -------- | ----------------- | ---------------------------------------- |
+| `redis://store.example.test`   | none                   | No       | Yes               | Neither TLS nor a loopback host          |
+| `redis://store.example.test`   | set                    | No       | Yes               | A password changes nothing               |
+| `redis://127.0.0.1:6379`       | set                    | Yes      | Yes               | A loopback host                          |
+| `rediss://store.example.test`  | set                    | Yes      | Yes               | TLS, which local development may use too |
+| `redis://store.example.test/0` | none                   | No       | No                | A path is refused in every environment   |
 
 ## What valid system configuration gives
 

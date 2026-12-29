@@ -178,7 +178,8 @@ with telemetry on, unless its row says otherwise.
   against its property and examples, not checked.
 - **Witnesses run for 1,** one system configuration, as [Scope](#scope) says.
 - **Not covered:** what a runtime mode of `development` changes beyond the process output's format. No stage here reads
-  the runtime mode but Start logging, and whether a deployed environment may set it to `development` is not decided here.
+  the runtime mode but Start logging. How the runtime mode relates to the environment the deployment is in, and whether a
+  deployed environment may set it to `development`, are not decided here.
 - **Beyond the start.** The level and format Start logging fixes go on governing the process output once the deployment
   is started and running, which no phase models. The line that telemetry cannot deliver to its collector is written by
   a running process, so SPEC-TELEMETRY-010 and the first property of [the process output and

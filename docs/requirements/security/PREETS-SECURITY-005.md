@@ -24,9 +24,9 @@ store and the hosting platform does not carry the path to it, the path ends wher
 connection. Either the deployment or the platform encryption that protects the connection may verify the store.
 
 A connection must not be considered protected only because it runs over a private network. A local development
-connection is the one PREETS-SECURITY-004 defines, so a deployed environment has none. A deployment that cannot protect
-a connection it was configured to protect must not use an unprotected connection instead, a same-machine connection
-included, whichever environment it is in.
+connection is the one PREETS-SECURITY-004 defines, so a deployed environment has none. If the
+address a deployment was configured with for its session store asks for a protected connection, the deployment must use
+only a connection of the first kind listed above, whichever environment it is in.
 
 The session store of a deployment in a local development environment must not contain session or sign-in data of anyone
 but a synthetic user.
@@ -56,8 +56,8 @@ This is a product decision, not a direct regulatory duty.
    - a same-machine connection;
    - a local development connection.
 2. A deployment that cannot reach its session store over a connection that criterion 1 allows does not use another one.
-   One that cannot protect a connection it was configured to protect does not use an unprotected one instead, a
-   same-machine connection included.
+   When the store's address asks for a protected connection, the deployment uses only a connection of the first kind
+   criterion 1 lists.
 3. The session store of a deployment in a local development environment contains session and sign-in data of synthetic
    users only.
 
