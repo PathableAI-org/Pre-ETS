@@ -78,6 +78,8 @@ The **Verification Plan** follows from the earlier answers; confirm it last.
   2. Then run `/pathable-engineering:to-epic` to draft the spec issue.
   3. When the spec needs more than one pull request, run `/pathable-engineering:to-tickets`.
 - Milestone: run `/pathable-engineering:to-milestone`, then `/pathable-engineering:epic-milestone`.
+- Requirement with any classification but Operations: run `requirements-author` to propose it in a requirements pull
+  request.
 - Requirement with the Operations classification: run the `requirements` plugin's `write-requirement` skill to propose
   it in its own pull request. When it serves a requirement that is not yet accepted, it waits until that requirement's
   pull request merges.
@@ -200,6 +202,7 @@ The rules of the Operations classification beyond its row above. This is their o
   active and retired expectations, whatever their area, and never reused. An expectation keeps its ID when it moves.
   `OPS` is reserved for operations expectations and is never a requirement area token.
 - **Areas:** the plugin's five defaults: Diagnosis, Health, Deployment, Environments and Recovery.
+- **Front matter:** no `classifications`; the folder gives the classification.
 - **Template:** it allocates no ID.
 - **Retiring:** move the file to `docs/operations/deprecated/<area>/`, keeping the ID and historical content, with the
   reason and any replacement IDs.

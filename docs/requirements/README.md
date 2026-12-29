@@ -81,7 +81,9 @@ format. Do not duplicate Git-derived
 information in metadata. Acceptance criteria need no independent stable IDs; the requirement is the durable
 traceability unit.
 
-Beyond those, a requirement may add only these optional sections, each when a person approves its content:
+Beyond those and the extra fields and sections its classification has in the [planning
+file](../../.agents/planning.md#requirements), a requirement may add only these optional sections, each when a person
+approves its content:
 
 - **Owner / responsible boundary:** the role or boundary responsible for the contract.
 - **Design constraints:** a design choice a person explicitly approved, saying so. Preserve approved design choices;
@@ -94,10 +96,9 @@ its deprecation reason and replacements, and keeps its historical content, as [A
 says.
 
 Classifications describe the nature of the obligation; the [planning file](../../.agents/planning.md#requirements) lists
-the allowed ones. A file under `docs/operations/` has the Operations classification from its folder and lists none.
-The `requirement-writing` skill's Sections and its `sources.md` own what the Description,
-the acceptance criteria, the Rationale and Sources each hold: the Description and the criteria state the whole
-contract, the Rationale holds the reason, and Sources is optional and holds only links. The history of a decision
+the allowed ones and who relies on each. The `requirement-writing` skill's Sections and its `sources.md` own what the
+Description, the acceptance criteria, the Rationale and Sources each hold: the Description and the criteria state the
+whole contract, the Rationale holds the reason, and Sources is optional and holds only links. The history of a decision
 stays in the pull request, as [Authority and history](#authority-and-history) says.
 
 ## Writing rules
@@ -123,11 +124,10 @@ pull request titles and bodies never name a specific client or partner.
 
 ## Operator needs
 
-A requirement with any other classification states what users, API clients, and auditors rely on. What
-operators, on-call, or a developer deploying or setting up the system must detect, distinguish, measure, or do is an
-operations expectation: a requirement with the Operations classification, in its own file under `docs/operations/`. It
-serves the requirements it supports and is never a section of one of them. The
-[planning file](../../.agents/planning.md#operations) owns the Pre-ETS rules for expectations. A duty that answers to
+What the people who run or change the system must detect, distinguish, measure, or do is an operations expectation: a
+requirement with the Operations classification, in its own file. It serves the requirements it supports and is never a
+section of one of them. The [planning file](../../.agents/planning.md#requirements) owns who relies on each
+classification and the [Pre-ETS rules for expectations](../../.agents/planning.md#operations). A duty that answers to
 an auditor or regulator is never an expectation, even when operators carry it out.
 
 No requirement has an Observability section. The operator obligations that requirements once held in one are now

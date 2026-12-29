@@ -60,10 +60,10 @@ written. This is the test gate. Both run again once the code exists, because onl
 test fails when it should.
 
 The core roles take their rules from the plugin's role skills, so a change to them reaches every PathAble repository at
-once, and Pre-ETS adds only its own rules in [`.agents/roles/`](../../.agents/roles/). The
-comment, spec and test reviewers are plugin agents too. The other reviewers are repository agents in
-[`.claude/agents/`](../../.claude/agents/). [Code review](code-review.md) explains the code reviewer, and
-[the verification harness](verification-harness.md) explains the verifier.
+once, and Pre-ETS adds only its own rules in [`.agents/roles/`](../../.agents/roles/). The comment reviewer and the
+`formal-specs` and `requirements` reviewers are plugin agents too. The other reviewers are repository agents in
+[`.claude/agents/`](../../.claude/agents/). [Code review](code-review.md) explains the code reviewer, and [the
+verification harness](verification-harness.md) explains the verifier.
 
 The lead spends its more expensive model on judgment: making a task clear, then delegating it. Smaller models do well
 on work whose scope is clear, so the implementer starts on a cheaper setting and is raised only when a round shows it
