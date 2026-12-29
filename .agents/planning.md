@@ -191,9 +191,8 @@ The `requirements` plugin's skills (such as `requirement-writing` and `write-req
 
 ### Operations
 
-The rules of the Operations classification beyond its row above. This is their one owner; the
-[operations guide](../docs/operations/README.md) links here. A requirement with this classification is called an
-**operations expectation**.
+The rules for an [operations expectation](../GLOSSARY.md), a requirement with the Operations classification, beyond its
+row above. This is their one owner; the [operations guide](../docs/operations/README.md) links here.
 
 - **Layout:** one expectation per Markdown file, named by its ID alone, in its area's subfolder:
   `diagnosis/`, `health/`, `deployment/`, `environments/` or `recovery/`. The filesystem is the index; no list of
