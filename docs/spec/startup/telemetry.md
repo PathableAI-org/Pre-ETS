@@ -260,7 +260,7 @@ SPEC-TELEMETRY-010 follows from the first property, and SPEC-TELEMETRY-017 from 
 
 SPEC-TELEMETRY-005 and SPEC-TELEMETRY-008 follow from the first two properties, SPEC-TELEMETRY-011 from the third,
 SPEC-TELEMETRY-012 and SPEC-TELEMETRY-018 from the fourth, SPEC-CONFIG-024 from the sixth, SPEC-TELEMETRY-015 and
-SPEC-TELEMETRY-016 from the seventh, and SPEC-CONFIG-028 and SPEC-CONFIG-029 from the fifth. SPEC-CONFIG-004 applies them:
+SPEC-TELEMETRY-016 from the seventh, and SPEC-CONFIG-028 and SPEC-CONFIG-030 from the fifth. SPEC-CONFIG-004 applies them:
 
 - The telemetry switch holds one of two values, on and off, and is on unless it is set to off. It is written `true` to
   turn telemetry off and `false` to leave it on. Any other set value is invalid, so a mistyped switch stops the start rather than leaving the operator to guess which
@@ -282,7 +282,8 @@ SPEC-TELEMETRY-016 from the seventh, and SPEC-CONFIG-028 and SPEC-CONFIG-029 fro
   at the collector endpoint, so in a deployed environment set headers with an `http://` endpoint are invalid unless the
   endpoint's host is a loopback host (SPEC-CONFIG-028). In a [local development
   environment](system_configuration.md#how-settings-are-written) they are valid with an `http://` endpoint on any host
-  (SPEC-CONFIG-029), so a developer can use any collector without setting up TLS. The headers are judged once the endpoint gives a value, and the endpoint never becomes
+  (SPEC-CONFIG-030), so a developer can use any collector without setting up TLS. That is kept free to change for the
+  [reason every contribution shares](system_configuration.md#how-settings-are-written). The headers are judged once the endpoint gives a value, and the endpoint never becomes
   invalid because of them. An IPv6 host is written in brackets, as in any URL.
 - The collector endpoint is the [address of an external service](system_configuration.md#how-settings-are-written), so one
   with a user name or password is invalid (SPEC-CONFIG-024). The collector headers are telemetry's credential setting.
@@ -365,7 +366,7 @@ a configuration that is otherwise valid, with telemetry on and a valid collector
 | valid              | `x-team=1,x-team=2`                     | Yes    | `x-team` with `2`                             | The last pair with a name gives its value                                            |
 | valid              | `x-team=1,X-Team=2`                     | Yes    | `X-Team` with `2`                             | Case does not tell two header names apart                                            |
 
-SPEC-CONFIG-028 and SPEC-CONFIG-029: each example takes a configuration that is otherwise valid, with telemetry on and
+SPEC-CONFIG-028 and SPEC-CONFIG-030: each example takes a configuration that is otherwise valid, with telemetry on and
 collector headers set, and says whether the headers are valid in each environment.
 
 | Collector endpoint               | Deployed | Local development | Why                                 |

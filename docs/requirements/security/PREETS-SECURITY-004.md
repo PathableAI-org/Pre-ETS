@@ -52,10 +52,14 @@ several run on one physical host.
 An environment must be considered a local development environment if the deployment's system configuration says that it
 is one, and a deployed environment if the system configuration says that. Nothing else about the deployment decides it.
 
+An address must be considered to ask for a protected connection if it says that the connection must be encrypted. Any
+other address must be considered to ask for an unprotected connection. Each address decides only for the connection made
+to it.
+
 A connection must be considered a local development connection if all of the following hold:
 
 - the deployment is in a local development environment;
-- the address the deployment uses for the service, whether configured or learned, asks for an unprotected connection;
+- the address it uses, whether configured or learned, asks for an unprotected connection;
 - the deployment is not falling back to that address from a protected connection that failed.
 
 A connection must not be considered a local development connection if any of those conditions does not hold. The service
@@ -69,10 +73,11 @@ development credential must not let its holder do any of the following:
 - use a deployed environment;
 - read, add to or change anything a service holds for a deployed environment.
 
-If the address a deployment was configured with, or learned, for a service asks for a protected connection, the
-deployment must not send that service a credential over any connection that is not protected in transit, a same-machine
-connection included, whichever environment it is in. This requirement does not say whether the deployment then refuses
-to start or refuses the connection: either meets it, as long as the credential is not sent.
+If the address of a service, whether configured or learned, asks for a protected connection, a deployment must not send
+that service a credential over any connection that is not protected in transit, a same-machine connection included,
+whichever environment it is in. A deployment must not use another address for a service because a protected connection
+to it failed. This requirement does not say whether the deployment then refuses to start or refuses the connection:
+either meets it, as long as the credential is not sent.
 
 The rule applies whether or not the connection also carries ePHI. Apart from what it says of learned addresses, a
 connection that carries no service credential is outside it, and so is the browser's connection to the application.

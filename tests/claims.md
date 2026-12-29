@@ -32,6 +32,7 @@ change that builds the code removes it. A row gives the claim ID, the part that 
 | SPEC-CONFIG-027    | all                                                                                           | A startup pipeline that judges an address by the environment                |
 | SPEC-CONFIG-028    | all                                                                                           | A startup pipeline that judges an address by the environment                |
 | SPEC-CONFIG-029    | all                                                                                           | A startup pipeline that judges an address by the environment                |
+| SPEC-CONFIG-030    | all                                                                                           | A startup pipeline that judges an address by the environment                |
 | SPEC-TELEMETRY-006 | The application's own start                                                                   | The application starting through the startup pipeline, which only tests run |
 | SPEC-TELEMETRY-006 | Header names that differ only in case                                                         | A startup pipeline that gives one header for names that differ only in case |
 | SPEC-TELEMETRY-010 | all                                                                                           | A running container that reports telemetry it cannot deliver                |

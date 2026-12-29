@@ -146,7 +146,7 @@ session store settings that SPEC-CONFIG-004 applies:
   notice which addresses are refused. The first rule is kept
   free to change, not promised, because it is stricter than PREETS-SECURITY-005: the application cannot tell where a host
   that is not a loopback host runs, nor whether the hosting platform protects the connection. The second is kept
-  free to change, because PREETS-SECURITY-005 allows such a connection and asks nobody to accept it.
+  free to change for the [reason every contribution shares](system_configuration.md#how-settings-are-written).
 - The session store password is a [credential setting sent to a service](system_configuration.md#how-settings-are-written)
   at the session store address. Every valid address is one a password may be sent to.
 - The session store address is the [address of an external service](system_configuration.md#how-settings-are-written), so

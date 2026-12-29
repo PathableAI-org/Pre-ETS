@@ -161,8 +161,9 @@ SPEC-CONFIG-004, and the parts of SPEC-CONFIG-003 and 020 that read which stage 
 - System configuration says which environment the deployment is in, a local development environment or a deployed
   environment, as the [glossary](../../../GLOSSARY.md) defines them. The environment is what system configuration says as
   a whole and has no setting owner, so any contribution's value rules may read it without reading another setting
-  owner's setting. It is known before any setting is judged, telemetry's included, and it never decides whether a
-  setting is required or used.
+  owner's setting. Every stage can read it, because it comes with
+  the system configuration a start is given, so it needs no stage of its own. It never decides whether a setting is
+  required or used.
 - An external service's address carries no credential (SPEC-CONFIG-024). A credential sits only in a credential setting, where the application knows to keep it out of what it
   shows. Operators would notice this choice, since they write the address. It is not promised, because
   PREETS-SECURITY-003 already promises what operators rely on, no credential in what a failed start reports. Keeping credentials out of an
@@ -174,8 +175,9 @@ SPEC-CONFIG-004, and the parts of SPEC-CONFIG-003 and 020 that read which stage 
   names before the credential is sent. A connection that uses TLS is verified as the host its address names, and no
   setting turns that verification off. So in a deployed environment system configuration never pairs a set credential with an address that neither
   uses TLS nor names a loopback host. Each contribution says which of the two settings is then the invalid one. In a
-  local development environment, no address or credential is invalid because the address does not use TLS
-  (SPEC-CONFIG-029).
+  local development environment, whether an address or a credential is valid never depends on whether the address
+  asks for a protected connection (SPEC-CONFIG-029 and SPEC-CONFIG-030). Developers would notice that choice. It is kept
+  free to change, not promised, because a later version may ask a developer to choose it for each service.
 - The rule for a deployed environment is stricter than PREETS-SECURITY-004 in four ways, and the last holds in every
   environment. The requirement accepts
   refusing the connection instead of the start; system configuration is fixed for the deployment's lifetime, so a
@@ -279,7 +281,7 @@ run severalSettingsAtFault { followsWhatItDependsOn and some c: SystemConfigurat
   with room for every setting and setting owner the contributions declare. A contribution's own file checks its own
   settings within its stated scope. A setting's value is an atom; its contribution's value rules decide whether it is
   valid.
-- **Rules, not models.** SPEC-CONFIG-002, 005, 007, 008, 012 and 023 to 029 are about a setting's value, so they are properties and named examples in each contribution and the composition file, reviewed and
+- **Rules, not models.** SPEC-CONFIG-002, 005, 007, 008, 012 and 023 to 030 are about a setting's value, so they are properties and named examples in each contribution and the composition file, reviewed and
   not tool-checked, for tests of the code to derive from. So are the named examples for the checked claims.
   SPEC-CONFIG-002 and 005 are also checked in [system/start.md](../system/start.md) for their given half.
 - **Assumed, not modeled:** a stage acts only on what valid system configuration gives it. That is why a setting no stage

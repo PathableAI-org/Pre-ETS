@@ -227,9 +227,14 @@ on that host; on two hosts of one cluster they do not. A developer's own compute
 virtual machine on it that runs its local services. Any other virtual machine is a machine of its own.
 _Avoid_: Local connection, internal connection
 
+**Asks for a protected connection**:
+Said of an address that says the connection must be encrypted, as one that starts with `https://` or `rediss://` does.
+Any other address asks for an unprotected connection. Each address decides only for the connection made to it.
+_Avoid_: Secure address
+
 **Local development connection**:
-A connection to a service from a deployment in a local development environment, when the address the deployment uses for
-the service, whether configured or learned, asks for an unprotected connection. The service may run on any machine. An
+A connection to a service from a deployment in a local development environment, when the address it uses, whether
+configured or learned, asks for an unprotected connection. The service may run on any machine. An
 address used because a protected connection failed never makes one. PREETS-SECURITY-004 and PREETS-SECURITY-005 allow it.
 _Avoid_: Insecure connection, local connection
 
