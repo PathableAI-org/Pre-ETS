@@ -46,7 +46,8 @@ change that builds the code removes it. A row gives the claim ID, the part that 
 | SPEC-SYS-007       | all                                                                                           | Tests that observe what a container sends to each kind of service           |
 | SPEC-SYS-008       | all                                                                                           | Tests that observe what a container sends to an address a service gave it   |
 | SPEC-SYS-009       | all                                                                                           | Tests that observe how a container reaches its session store                |
-| SPEC-SYS-010       | all                                                                                           | Tests that observe what a container sends when a protected connection fails |
+| SPEC-SYS-010       | all                                                                                           | Tests that observe what a container sends to a service it cannot verify     |
+| SPEC-SYS-011       | all                                                                                           | Tests that observe what a container sends when a protected connection fails |
 | SPEC-PIPE-005      | The application's own start                                                                   | The application starting through the startup pipeline, which only tests run |
 | SPEC-LOGGING-006   | all                                                                                           | A Start logging stage and log export                                        |
 

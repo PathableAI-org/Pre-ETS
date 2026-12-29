@@ -146,17 +146,20 @@ SPEC-SYS-003 follows from these properties:
 
 ### Properties
 
-SPEC-SYS-007 follows from the first, second, fourth and fifth properties, SPEC-SYS-010 from the third, and SPEC-SYS-008
-from the last:
+SPEC-SYS-007 follows from the first, second, fifth and sixth properties, SPEC-SYS-010 from the third, SPEC-SYS-011 from
+the fourth, and SPEC-SYS-008 from the last:
 
 - The rule covers every service credential, whichever part of the system sends it: the session store password, the
   collector headers, an identity provider client secret, and a value issued for one person's sign-in, such as an
   authorization code or an access token.
 - A service that cannot be verified gets no service credential, unless its address asks for an unprotected connection
   and the connection is a same-machine connection or a local development connection.
-- SPEC-SYS-010 holds on the same machine and in local development too, so a developer who
-  tests a protected connection sees what a deployed environment would do. When the protected
-  connection fails, the credential is not sent to an address that asks for an unprotected connection instead. The [session store's connection](#how-the-session-store-is-reached) follows the same rule.
+- An address that asks for a protected connection gets a protected one to the verified service, or no credential, on the
+  same machine and in local development too, so a developer who tests a protected connection sees what a deployed
+  environment would do. The [session store's connection](#how-the-session-store-is-reached) follows the same rule.
+- A failed protected connection never leads to an unprotected one, on the same machine included. Falling back would give
+  the credential away exactly when someone interferes with the protected connection, and in local development would hide
+  that it is broken.
 - For a service whose address asks for an unprotected connection, in a deployed environment, where the service runs and
   the path the traffic takes decide which connections are allowed, and a private network alone is not enough.
 - In a local development environment, a service whose address asks for an unprotected connection gets the credential
@@ -167,7 +170,7 @@ from the last:
 
 ### Named examples
 
-SPEC-SYS-007 and SPEC-SYS-010: each example is one connection that a service credential would be sent over, in a deployed
+SPEC-SYS-007, SPEC-SYS-010 and SPEC-SYS-011: each example is one connection that a service credential would be sent over, in a deployed
 environment unless it says otherwise.
 
 | Connection                                                                                                          | Sent? | Why                                                                                |
@@ -180,6 +183,7 @@ environment unless it says otherwise.
 | To a session store whose protected connection fails, while it also accepts an unprotected one                       | No    | The credential never falls back                                                    |
 | To an identity provider on another machine, not encrypted, with a person's authorization code                       | No    | A value issued for one sign-in is a service credential                             |
 | To a collector beside the container on one machine, over TLS, with a certificate that cannot be verified            | No    | The address asks for a protected connection, so being on one machine is not enough |
+| To a collector's `http://localhost` address, after the connection to its `https://localhost` address failed         | No    | The credential never falls back, though it would stay on one machine               |
 | In local development, to a session store on another machine, not encrypted                                          | Yes   | It is a local development connection                                               |
 | In local development, to an identity provider on the developer's own computer, not encrypted                        | Yes   | It is a same-machine connection                                                    |
 | In local development, to an `http://` token address that a provider reached over `https://` gave                    | Yes   | Each address decides for its own connection                                        |
@@ -199,7 +203,7 @@ service, and the connection to that address is protected in transit.
 
 ### Limits
 
-- **Rules, not models.** SPEC-SYS-007, SPEC-SYS-008 and SPEC-SYS-010 are reviewed against their properties and examples and not
+- **Rules, not models.** SPEC-SYS-007, SPEC-SYS-008, SPEC-SYS-010 and SPEC-SYS-011 are reviewed against their properties and examples and not
   tool-checked, for tests of the code to derive from.
 - **Not covered:** what the system does instead when it does not send a credential. A start with one its address cannot
   carry is refused (SPEC-CONFIG-027 and SPEC-CONFIG-028).
