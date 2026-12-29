@@ -15,11 +15,19 @@ const serviceSettings: Record<ServiceName, (address: string) => Record<string, s
 
 export const settingsForService = (name: ServiceName, address: string) => serviceSettings[name](address)
 
-/** Static tenant resolution. The alias names a tenant file that a scenario may leave absent. */
+const staticAlias = "springfield"
+
+/** The name the static alias's tenant file has in the configuration directory. */
+export const tenantFileName = `${staticAlias}.json`
+
+/** The static alias's valid tenant file, in the directory the root README gives, relative to the repository root. */
+export const exampleTenantFile = `fixtures/tenant-config/${tenantFileName}`
+
+/** Static tenant resolution, for the alias that {@link tenantFileName} belongs to. */
 export const tenantSettings = (configurationDirectory: string) => ({
   TENANT_CONFIG_DIR: configurationDirectory,
   TENANT_RESOLUTION: "static",
-  TENANT_STATIC_ALIAS: "springfield"
+  TENANT_STATIC_ALIAS: staticAlias
 })
 
 /** Where the application listens. */

@@ -2,14 +2,15 @@
 
 import { Given } from "@cucumber/cucumber"
 import assert from "node:assert/strict"
-import { mkdtemp, rm } from "node:fs/promises"
+import { copyFile, mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 
 import type { AcceptanceWorld } from "../support/world.ts"
 
-import { settingsForService, tenantSettings } from "../support/application.ts"
+import { exampleTenantFile, settingsForService, tenantFileName, tenantSettings } from "../support/application.ts"
 import { type ServiceName, startService } from "../support/services.ts"
+import { repositoryRoot } from "../support/workspace-settings.ts"
 
 Given("a {service} that answers", async function(this: AcceptanceWorld, name: ServiceName) {
   const service = await startService(name)
@@ -17,9 +18,12 @@ Given("a {service} that answers", async function(this: AcceptanceWorld, name: Se
   this.serviceAddresses.set(name, service.address)
 })
 
-Given("a configuration directory with no tenant files", async function(this: AcceptanceWorld) {
+Given("a configuration directory that holds only a valid tenant file for the static alias", async function(
+  this: AcceptanceWorld
+) {
   const directory = await mkdtemp(join(tmpdir(), "preets-acceptance-"))
   this.cleanups.push(() => rm(directory, { force: true, recursive: true }))
+  await copyFile(join(repositoryRoot, exampleTenantFile), join(directory, tenantFileName))
   this.configurationDirectory = directory
 })
 

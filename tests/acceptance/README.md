@@ -31,7 +31,7 @@ pnpm test:acceptance                                 # builds the application, t
 pnpm test:acceptance:tags "@preets-ops-006-ac1"      # runs what the tag expression selects, without building
 ```
 
-A report, with the output of any process that did not serve, is written to `tests/acceptance/reports/acceptance.html`.
+A report, with the output of any process that failed a `Then` step, is written to `tests/acceptance/reports/acceptance.html`.
 The first run pulls the service images, which [`compose.yaml`](../../compose.yaml) pins.
 
 A new scenario is tagged with the spec claims it protects, such as `@SPEC-PIPE-005`, as the planning file's
@@ -56,7 +56,8 @@ ACCEPTANCE_START_COMMAND=false pnpm test:acceptance
 ```
 
 A start ends in one of three states: the process **exited**, it is **serving** (it answered an HTTP request with any
-response), or **neither** happened by the deadline.
+response), or **neither** happened by the deadline. Serving alone does not pass a scenario: `Then the container answers a
+request without a server error` also refuses a first answer whose status is 500 or above.
 
 ### Check steps without running them
 
@@ -76,7 +77,7 @@ dry run fails, so no scenario starts anything.
 ## The rule for steps
 
 Steps arrange things outside the process (services, directories, settings) and observe only its **output**, its **exit
-status** and whether its **port** answers. A step never reads or changes anything inside the application: no imports
+status** and what its **port** answers. A step never reads or changes anything inside the application: no imports
 from `packages/`, no test-only route, no reading its session store to learn what it did.
 
 The process gets the scenario's settings, plus `PATH` and `HOME`, and nothing else from the shell. The application
@@ -88,8 +89,9 @@ supply a setting a scenario leaves unset. Remove it, or expect it to affect the 
 The workspace takes nothing from the application's source, so that a scenario cannot agree with the code merely
 because it copied it. It may take what an operator is given: the root [`README.md`](../../README.md) and the
 application's example environment file. The start command comes from the root README. Each application setting's name
-comes from that README, or was found from the running process's own output, as the table says. Keep such knowledge in
-`support/application.ts`.
+comes from that README, or was found from the running process's own output, as the table says. The valid
+tenant file is a copy of the static alias's file in `fixtures/tenant-config`, the directory the root README gives. Keep
+such knowledge in `support/application.ts`.
 
 | Application setting           | Where its name comes from                                        |
 | ----------------------------- | ---------------------------------------------------------------- |
