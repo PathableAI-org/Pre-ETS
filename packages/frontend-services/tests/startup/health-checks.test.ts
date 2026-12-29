@@ -158,7 +158,7 @@ describe("The health check runner", () => {
   }
 
   it.effect(
-    "SPEC-START-016: names every listed service that did not answer, each with its reason",
+    "SPEC-START-016: ends every listed check within 10 seconds, naming each service that did not answer and why",
     () =>
       Effect.gen(function*() {
         const services = Layer.mergeAll(
@@ -176,7 +176,7 @@ describe("The health check runner", () => {
       })
   )
 
-  it.effect("SPEC-START-016: gives the listed checks their 10 seconds at the same time", () =>
+  it.effect("gives the listed checks their 10 seconds at the same time", () =>
     Effect.gen(function*() {
       const services = Layer.mergeAll(
         Layer.succeed(FirstService, redisCheck(Effect.never)),
