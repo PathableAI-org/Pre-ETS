@@ -124,7 +124,7 @@ export function ScheduleReview({ back, initial, mode, needsSetup, start }: Setup
       >
         Start new demo day
       </Button>
-      <Button onClick={back} type="button" variant="low-emphasis">Back to columns</Button>
+      <Button onClick={back} type="button" variant="low-emphasis">Back to columns (discard row edits)</Button>
     </Stack>
   )
 }
@@ -141,7 +141,7 @@ function EditCell(
   const value = entry.values[column]
   return (
     <FormGroup>
-      <Label htmlFor={id}>{column}{entry.suggested.includes(column) ? " (demo)" : ""}</Label>
+      <Label htmlFor={id}>{column}{entry.suggested.includes(column) ? " (demo)" : ""} · Row {entry.row}</Label>
       {options ?
         (
           <Select
@@ -194,7 +194,7 @@ function EditRow({ entry, problem, review, update }: EditorProps) {
     >
       <summary id={`review-${String(row)}`}>
         <span>
-          Row {row} · <strong>{values.Name}</strong>
+          Edit row {row} · <strong>{values.Name}</strong>
         </span>
         <small>
           {values["Participant ID"]} · {review.summary(entry)}
@@ -227,7 +227,18 @@ function ReviewSummary(
         <ul>
           {[...errors].slice(0, 5).map(([row, issue]) => (
             <li key={row}>
-              <a href={`#review-${String(row)}`}>Row {row}</a>: {issue}
+              <a
+                href={`#review-${String(row)}`}
+                onClick={(event) => {
+                  event.preventDefault()
+                  const summary = document.getElementById(`review-${String(row)}`)
+                  const details = summary?.closest("details")
+                  if (details) details.open = true
+                  summary?.focus()
+                }}
+              >
+                Edit row {row}
+              </a>: {issue}
             </li>
           ))}
         </ul>

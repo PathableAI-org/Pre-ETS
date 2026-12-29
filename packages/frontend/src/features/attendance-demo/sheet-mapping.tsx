@@ -120,6 +120,9 @@ function MatchColumns({ offset, onsite, sheet, start, titles }: ColumnProps) {
       <ScheduleReview
         back={() => {
           setDraft(null)
+          requestAnimationFrame(() => {
+            document.getElementById("match-Name")?.focus()
+          })
         }}
         initial={draft}
         mode={mode}
@@ -155,7 +158,8 @@ function MatchColumns({ offset, onsite, sheet, start, titles }: ColumnProps) {
 function SheetColumns({ onsite, sheet, start }: Pick<ColumnProps, "onsite" | "sheet" | "start">) {
   const [offset, setOffset] = useState(1)
   const first = sheet.data[Math.max(0, offset - 1)] ?? []
-  const titles = first.map((cell) => offset ? String(cell ?? "").trim() : "")
+  const width = sheet.data.reduce((max, row) => Math.max(max, row.length), first.length)
+  const titles = Array.from({ length: width }, (_, index) => offset ? String(first[index] ?? "").trim() : "")
   if (!sheet.data.length) return <Text role="alert">This sheet is empty. Choose another sheet or file.</Text>
   return (
     <Stack gap="md">

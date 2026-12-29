@@ -183,6 +183,13 @@ Use fictional data only. Profiles simulate roles without verifying identity.
 Files are read locally. Signing out keeps the roster and history in tab memory.
 Reset restores the starting roster. Reload also signs out.
 
+Every profile can open **Roster** to search the whole day by name, ID or
+counseling group. Scheduled counseling is separate from the last recorded
+attendance event. Neither verifies a participant’s current location. Open
+**History** for earlier entries and corrections; record changes in the assigned
+area. With this demo running locally on port 3031 and Chromium already available,
+run `pnpm test:cvr-demo` from the repository root for the browser checks.
+
 ### Local external services
 
 Docker Compose provides Redis, Keycloak, and Postgres while the application
