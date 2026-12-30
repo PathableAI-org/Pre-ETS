@@ -95,6 +95,11 @@ _Avoid_: Environment configuration, process configuration
 One named value of the system configuration, such as the resolution mode or the session store address. Each setting has
 one setting owner.
 
+**Environment variable**:
+A named value that a container is given when it starts. Each setting reaches a container as one; one that no setting
+owner declares is ignored.
+_Avoid_: Environment, when a variable is meant
+
 **Setting owner**:
 The one part of the system that declares a setting and its rules: logging, telemetry, tenant resolution, sign-in or the
 session store.
