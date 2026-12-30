@@ -137,8 +137,17 @@ const givenHeadersArb = Arbitrary.array(
  */
 export const settings = {
   NODE_ENV: {
-    /** SPEC-CONFIG-004 */
-    invalid: literals("staging", "prod", "Production", " test", "production "),
+    /** SPEC-CONFIG-004, SPEC-CONFIG-031: near misses of `development` among them, which never give its rules. */
+    invalid: literals(
+      "staging",
+      "prod",
+      "Production",
+      " test",
+      "production ",
+      "Development",
+      " development",
+      "development "
+    ),
     /** SPEC-CONFIG-004 */
     valid: asWritten(literals("production", "development", "test"))
   },
@@ -267,8 +276,7 @@ const telemetryOff = { OTEL_SDK_DISABLED: { gives: "true", text: "true" } }
 
 /**
  * What an override can make invalid, and the changes to another field that make it valid again, the first choice first.
- * Only `NODE_ENV` set to `development` says that the environment is a local development one, as issue #1011 decides; the
- * spec does not say yet.
+ * SPEC-CONFIG-031: only `NODE_ENV` set to `development` says that the environment is a local development one.
  */
 const rules: readonly {
   readonly isBroken: (text: (name: keyof Fields) => string | undefined) => boolean

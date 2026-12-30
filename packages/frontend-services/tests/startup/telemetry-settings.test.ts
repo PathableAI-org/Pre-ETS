@@ -228,10 +228,9 @@ describe("The telemetry settings", () => {
     writtenHost(host).map((written) => ({ host, url: `http://${written}:4318` }))
   )
 
-  // The pipeline applies the deployed environment's rule for headers to every start, here and in the address tests
-  // below. Local development will take them for any host.
+  // No runtime mode is set here or in the address tests below, so the environment is a deployed one.
   fastCheck.prop([plainEndpoint])(
-    "SPEC-CONFIG-028: takes headers over http:// exactly for a loopback host",
+    "SPEC-CONFIG-028, SPEC-CONFIG-031: takes headers over http:// exactly for a loopback host",
     ({ host, url }) => {
       const env = { ...base, OTEL_EXPORTER_OTLP_ENDPOINT: url, OTEL_EXPORTER_OTLP_HEADERS: "x-api-key=k" }
       const headers = Result.map(
@@ -249,7 +248,7 @@ describe("The telemetry settings", () => {
   )
 
   for (const address of ["10.0.0.5", "172.16.0.1", "192.168.0.1", "0.0.0.0"]) {
-    it.effect(`SPEC-CONFIG-028: refuses headers over http:// to ${address}, which is no loopback host`, () =>
+    it.effect(`SPEC-CONFIG-028, SPEC-CONFIG-031: refuses headers over http:// to ${address}, which is no loopback host`, () =>
       expectNamed(
         { ...base, OTEL_EXPORTER_OTLP_ENDPOINT: `http://${address}:4318`, OTEL_EXPORTER_OTLP_HEADERS: "x-api-key=k" },
         ["OTEL_EXPORTER_OTLP_HEADERS", "Invalid"]
