@@ -1,15 +1,13 @@
 /**
- * Arbitrary configurations for the startup pipeline, asked for by the state of the settings a test is about:
+ * Arbitrary configurations for the startup pipeline. Every field of `configuration()` is arbitrary and valid. A test
+ * overrides the fields it is about, each with a literal or with an arbitrary, so what it overrides is what decides the
+ * outcome:
  *
  * ```ts
- * configuration({ REDIS_URL: "invalid", REDIS_PASSWORD: ["unset", "valid"] })
+ * configuration({ OTEL_SDK_DISABLED: "false", OTEL_EXPORTER_OTLP_ENDPOINT: settings.OTEL_EXPORTER_OTLP_ENDPOINT.invalid })
  * ```
  *
- * Only the settings named are generated. Every other one keeps its value in `usual`, so a run spends nothing on it and
- * a failure does not show a random value that means nothing. The test itself says what the configuration must give.
- *
- * The states restate the value rules of docs/spec/startup, not what the pipeline does. A state that depends on another
- * setting is named for its own part of the rule: an `unprotected` address is one that a credential may not go to.
+ * The arbitraries restate the value rules of docs/spec/startup, not what the pipeline does.
  */
 import { Arbitrary, Schema } from "effect"
 
@@ -25,23 +23,14 @@ import {
 import { literals, oneOf } from "./arbitrary.ts"
 import { badHeadersArb, headersWithNonPairArb, headersWithUndecodablePairArb } from "./collector-headers.ts"
 
-/** A setting as an operator writes it, beside what it gives. `text` is `undefined` when it is unset. */
-interface Written<A> {
+/** Valid text as an operator writes it, beside what it gives. */
+export interface Written<A> {
   readonly gives: A
   readonly text: string | undefined
 }
 
-/** Text that gives nothing, since it is refused. */
-const refused = Arbitrary.map((text: string): Written<undefined> => ({ gives: undefined, text }))
-
 /** Text used exactly as given. */
 const asWritten = Arbitrary.map((text: string): Written<string> => ({ gives: text, text }))
-
-/** The states every setting has. SPEC-CONFIG-023: an empty one gives what an unset one does. */
-const absent = {
-  empty: Arbitrary.Constant<Written<undefined>>({ gives: undefined, text: "" }),
-  unset: Arbitrary.Constant<Written<undefined>>({ gives: undefined, text: undefined })
-}
 
 // Session store: docs/spec/startup/session_store.md
 
@@ -110,99 +99,124 @@ const headersArb = Arbitrary.array(
 )
 
 /**
- * Each setting's states. A setting that takes any text has no `invalid`, so asking for it does not compile. Where few
- * values are valid, a few near misses are enough of the invalid ones.
+ * The arbitraries of each setting, to override a field with. One that takes any text has no `invalid`. Where few values
+ * are valid, a few near misses are enough of the invalid ones.
+ *
+ * @internal
  */
-const settings = {
+export const settings = {
   NODE_ENV: {
-    ...absent,
-    invalid: refused(literals("staging", "Production", " test")),
+    invalid: literals("staging", "Production", " test"),
     valid: asWritten(literals("production", "development", "test"))
   },
   OTEL_EXPORTER_OTLP_ENDPOINT: {
-    ...absent,
-    invalid: refused(badEndpointArb),
-    /** SPEC-CONFIG-028: valid, and in a deployed environment no headers may go to it. */
+    invalid: badEndpointArb,
+    /** SPEC-CONFIG-028: valid, but in a deployed environment no headers may go to it. */
     unprotected: collectorEndpoint(unprotectedOriginArb(http)),
     /** Valid with headers or without them. */
     valid: collectorEndpoint(protectedOriginArb(http))
   },
   OTEL_EXPORTER_OTLP_HEADERS: {
-    ...absent,
     /** SPEC-TELEMETRY-015, SPEC-TELEMETRY-016: any mistake. */
-    invalid: refused(badHeadersArb),
+    invalid: badHeadersArb,
     /** SPEC-TELEMETRY-015 */
-    notPairs: refused(headersWithNonPairArb),
+    notPairs: headersWithNonPairArb,
     /** SPEC-TELEMETRY-016: an empty name, or malformed percent-encoding. */
-    undecodable: refused(headersWithUndecodablePairArb),
+    undecodable: headersWithUndecodablePairArb,
     valid: headersArb
   },
   OTEL_SDK_DISABLED: {
-    ...absent,
-    invalid: refused(literals("maybe", "TRUE", "1", " true", "true ")),
-    off: asWritten(literals("true")),
-    on: asWritten(literals("false"))
+    invalid: literals("maybe", "TRUE", "1", " true", "true "),
+    valid: asWritten(literals("false", "true"))
   },
-  REDIS_PASSWORD: { ...absent, valid: asWritten(passwordArb) },
+  REDIS_PASSWORD: { valid: asWritten(passwordArb) },
   REDIS_URL: {
-    ...absent,
-    invalid: refused(badStoreAddressArb),
+    invalid: badStoreAddressArb,
     /** SPEC-CONFIG-027: invalid in a deployed environment. */
     unprotected: storeAddress(unprotectedOriginArb(redis)),
     valid: storeAddress(protectedOriginArb(redis))
   }
 }
 
-type Settings = typeof settings
+const unset = Arbitrary.Constant<Written<undefined>>({ gives: undefined, text: undefined })
 
-/** The settings a test does not name. What is not here is unset. The service name is no setting of the spec's. */
-const usual = {
-  OTEL_EXPORTER_OTLP_ENDPOINT: "https://collector.example.test",
-  OTEL_SERVICE_NAME: "pre-ets-frontend",
-  REDIS_URL: "rediss://store.example.test"
-}
-
-/** One state for each setting named, or several, each as likely as the others and the simplest first. */
-type States = { readonly [K in keyof Settings]?: keyof Settings[K] | readonly (keyof Settings[K])[] }
-
-type StateOf<Choice> = Choice extends readonly (infer State)[] ? State : Choice
-
-type GivenBy<S, State> = State extends keyof S ? S[State] extends Arbitrary.Arbitrary<Written<infer A>> ? A : never
-  : never
-
-export interface Configuration<S extends States> {
-  readonly env: Readonly<Record<string, string>>
-  /** What each setting named gives, `undefined` for one that is unset or invalid. */
-  readonly gives: { readonly [K in keyof S]: K extends keyof Settings ? GivenBy<Settings[K], StateOf<S[K]>> : never }
-}
-
-const inState = (setting: string, choice: string | readonly string[]): Arbitrary.Arbitrary<Written<unknown>> => {
-  const states: Readonly<Record<string, Readonly<Record<string, Arbitrary.Arbitrary<Written<unknown>>>>>> = settings
-  const names = typeof choice === "string" ? [choice] : choice
-  return oneOf(Object.fromEntries(names.flatMap((name) => {
-    const state = states[setting]?.[name]
-    return state === undefined ? [] : [[name, state]]
-  })))
-}
+const optional = <A>(valid: Arbitrary.Arbitrary<Written<A>>) =>
+  oneOf<string, Written<A> | Written<undefined>>({ unset, valid })
 
 /**
- * A configuration with the settings named in the states given, and every other setting at its usual value.
+ * Every field where a test does not override it: set and valid, or unset where it may be. An address is one that a
+ * credential may go to, so the fields are valid together however they are drawn.
+ */
+const fields = {
+  NODE_ENV: optional(settings.NODE_ENV.valid),
+  OTEL_EXPORTER_OTLP_ENDPOINT: settings.OTEL_EXPORTER_OTLP_ENDPOINT.valid,
+  OTEL_EXPORTER_OTLP_HEADERS: optional(settings.OTEL_EXPORTER_OTLP_HEADERS.valid),
+  OTEL_SDK_DISABLED: optional(settings.OTEL_SDK_DISABLED.valid),
+  REDIS_PASSWORD: optional(settings.REDIS_PASSWORD.valid),
+  REDIS_URL: settings.REDIS_URL.valid,
+  // The pipeline reads these too, but they are no settings of the spec's, so it has no rules for them.
+  BROWSER_TRACING_ENABLED: optional(asWritten(literals("false", "true"))),
+  OTEL_RESOURCE_ATTRIBUTES: optional(asWritten(literals("service.instance.id=one", "team=a,service.instance.id=b"))),
+  OTEL_SERVICE_NAME: asWritten(literals("pre-ets-frontend", "another service")),
+  OTEL_SERVICE_VERSION: optional(asWritten(literals("1.2.3"))),
+  TELEMETRY_EXPORT_TIMING: optional(asWritten(literals("batch", "immediate")))
+}
+
+export type Fields = typeof fields
+
+/** A literal, `undefined` to leave the field unset, or an arbitrary of either or of a setting's written values. */
+export type Override =
+  | string
+  | undefined
+  | Arbitrary.Arbitrary<string | undefined>
+  | Arbitrary.Arbitrary<Written<unknown>>
+
+export type Overrides = { readonly [K in keyof Fields]?: Override }
+
+export type GivenBy<Field> = Field extends Arbitrary.Arbitrary<Written<infer A>> ? A : never
+
+/** Every field that says what it gives. One overridden with plain text does not: the test knows what it wrote. */
+export type Given<O> = {
+  readonly [
+    K in keyof Fields as K extends keyof O ? O[K] extends Arbitrary.Arbitrary<Written<unknown>> ? K : never : K
+  ]: K extends keyof O ? GivenBy<O[K]> : GivenBy<Fields[K]>
+}
+
+export interface Configuration<O> {
+  readonly env: Readonly<Record<string, string>>
+  readonly gives: Given<O>
+}
+
+type Field = Written<unknown> | { readonly text: string | undefined }
+
+const plain = (text: string | undefined): Field => ({ text })
+
+const field = (override: Override): Arbitrary.Arbitrary<Field> =>
+  Arbitrary.isArbitrary(override)
+    ? Arbitrary.map(
+      override as Arbitrary.Arbitrary<Written<unknown> | string | undefined>,
+      (value) => typeof value === "object" ? value : plain(value)
+    )
+    : Arbitrary.Constant(plain(override))
+
+/**
+ * A configuration whose every field is arbitrary and valid, but for the ones overridden. The others do not follow an
+ * override: headers may be set beside an endpoint overridden with an unprotected one, so such a test overrides both.
  *
  * @internal
  */
-export const configuration = <const S extends States>(states: S): Arbitrary.Arbitrary<Configuration<S>> =>
-  Arbitrary.all(
-    Object.fromEntries(Object.entries(states).map(([setting, choice]) => [setting, inState(setting, choice)]))
-  ).pipe(
-    Arbitrary.map((written) => {
-      const texts: Readonly<Record<string, string | undefined>> = {
-        ...usual,
-        ...Object.fromEntries(Object.entries(written).map(([setting, { text }]) => [setting, text]))
-      }
-      const env = Object.entries(texts).filter(([, text]) => text !== undefined)
+export const configuration = <const O = unknown>(
+  overrides?: O & Overrides & Readonly<Record<Exclude<keyof O, keyof Fields>, never>>
+): Arbitrary.Arbitrary<Configuration<O>> => {
+  const overridden = Object.entries(overrides ?? {}).map(([name, override]) => [name, field(override)] as const)
+  const all: Readonly<Record<string, Arbitrary.Arbitrary<Field>>> = { ...fields, ...Object.fromEntries(overridden) }
+  return Arbitrary.all(all).pipe(
+    Arbitrary.map((drawn) => {
+      const entries = Object.entries(drawn)
       return {
-        env: Object.fromEntries(env),
-        gives: Object.fromEntries(Object.entries(written).map(([setting, { gives }]) => [setting, gives]))
-      } as Configuration<S>
+        env: Object.fromEntries(entries.flatMap(([name, { text }]) => text === undefined ? [] : [[name, text]])),
+        gives: Object.fromEntries(entries.flatMap(([name, one]) => "gives" in one ? [[name, one.gives]] : []))
+      } as Configuration<O>
     })
   )
+}
