@@ -188,6 +188,15 @@ describe("The telemetry settings", () => {
   )
 
   it.effect.prop(
+    "SPEC-TELEMETRY-005, SPEC-TELEMETRY-014: takes a missing endpoint with telemetry off",
+    [configuration({ OTEL_EXPORTER_OTLP_ENDPOINT: undefined })],
+    Effect.fnUntraced(function*([{ env }]) {
+      const { telemetry } = yield* validateConfiguration(env)
+      expect(telemetry).toStrictEqual({ disabled: true })
+    })
+  )
+
+  it.effect.prop(
     "SPEC-TELEMETRY-008: names an invalid switch alone, whatever the collector's settings",
     [
       configuration({

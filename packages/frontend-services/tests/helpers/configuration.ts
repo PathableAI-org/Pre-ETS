@@ -234,32 +234,55 @@ const isUnprotected = (address: string | undefined) =>
   /^\s*(?:redis|http):\/\/(?!(?:localhost|127(?:\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}|\[::1\])(?::\d*)?(?:[/?#]|$))/i
     .test(address)
 
+type Drawn = Readonly<Record<string, Field>>
+
+const development = { NODE_ENV: { gives: "development", text: "development" } }
+const noHeaders = { OTEL_EXPORTER_OTLP_HEADERS: { gives: undefined, text: undefined } }
+const telemetryOff = { OTEL_SDK_DISABLED: { gives: "true", text: "true" } }
+
 /**
- * Changes the fields that are not overridden to ones that are valid beside those that are. Only `NODE_ENV` set to
- * `development` says that the environment is a local development one, as issue #1011 decides; the spec does not say yet.
- * It runs after every field is drawn, so that a failure still shrinks each field on its own.
+ * What an override can make invalid, and the changes to another field that make it valid again, the first choice first.
+ * Only `NODE_ENV` set to `development` says that the environment is a local development one, as issue #1011 decides; the
+ * spec does not say yet.
  */
-const beside = (overrides: Overrides, drawn: Readonly<Record<string, Field>>): Readonly<Record<string, Field>> => {
-  const text = (name: keyof Fields) => drawn[name]?.text
-  const isDevelopment = text("NODE_ENV") === "development"
-  const isFree = (name: keyof Fields) => !Object.hasOwn(overrides, name)
-  const development: Readonly<Record<string, Field>> = { NODE_ENV: { gives: "development", text: "development" } }
-  // SPEC-CONFIG-027, SPEC-CONFIG-029
-  const storeNeedsDevelopment = isUnprotected(text("REDIS_URL"))
-  // SPEC-CONFIG-028, SPEC-CONFIG-030, and SPEC-TELEMETRY-014 for telemetry off
-  const headersNeedDevelopment = isUnprotected(text("OTEL_EXPORTER_OTLP_ENDPOINT")) &&
-    Boolean(text("OTEL_EXPORTER_OTLP_HEADERS")) && text("OTEL_SDK_DISABLED") !== "true"
-  if (isDevelopment || !(storeNeedsDevelopment || headersNeedDevelopment)) return drawn
-  if (isFree("NODE_ENV")) return { ...drawn, ...development }
-  return headersNeedDevelopment && isFree("OTEL_EXPORTER_OTLP_HEADERS")
-    ? { ...drawn, OTEL_EXPORTER_OTLP_HEADERS: { gives: undefined, text: undefined } }
-    : drawn
-}
+const rules: readonly {
+  readonly isBroken: (text: (name: keyof Fields) => string | undefined) => boolean
+  readonly repairs: readonly Drawn[]
+}[] = [
+  {
+    // SPEC-TELEMETRY-005, and SPEC-CONFIG-023 for an empty endpoint
+    isBroken: (text) => !text("OTEL_EXPORTER_OTLP_ENDPOINT") && text("OTEL_SDK_DISABLED") !== "true",
+    repairs: [telemetryOff]
+  },
+  {
+    // SPEC-CONFIG-027, SPEC-CONFIG-029
+    isBroken: (text) => isUnprotected(text("REDIS_URL")) && text("NODE_ENV") !== "development",
+    repairs: [development]
+  },
+  {
+    // SPEC-CONFIG-028, SPEC-CONFIG-030, and SPEC-TELEMETRY-014 for telemetry off
+    isBroken: (text) =>
+      isUnprotected(text("OTEL_EXPORTER_OTLP_ENDPOINT")) && Boolean(text("OTEL_EXPORTER_OTLP_HEADERS")) &&
+      text("OTEL_SDK_DISABLED") !== "true" && text("NODE_ENV") !== "development",
+    repairs: [development, noHeaders, telemetryOff]
+  }
+]
+
+/**
+ * Changes the fields that are not overridden to ones that are valid beside those that are. Where every field a rule
+ * could change is overridden, the test asked for an invalid configuration and gets it. It runs after every field is
+ * drawn, so that a failure still shrinks each field on its own.
+ */
+const beside = (overrides: Overrides, drawn: Drawn): Drawn =>
+  rules.reduce((fields, { isBroken, repairs }) => {
+    const repair = repairs.find((change) => Object.keys(change).every((name) => !Object.hasOwn(overrides, name)))
+    return isBroken((name) => fields[name]?.text) ? { ...fields, ...repair } : fields
+  }, drawn)
 
 /**
  * A configuration whose every field is arbitrary and valid, but for the ones overridden. The others follow the
- * overrides: beside an unencrypted session store address on another machine, `NODE_ENV` is `development`. A test of an
- * invalid pair overrides both fields.
+ * overrides: beside an unencrypted session store address on another machine, `NODE_ENV` is `development`, and without a
+ * collector endpoint telemetry is off. A test of an invalid pair overrides both fields.
  *
  * No address drawn here is itself unencrypted to another machine, since the pipeline does not follow the environment's
  * rules for one yet.
