@@ -166,7 +166,7 @@ describe("The telemetry settings", () => {
   )
 
   it.effect.prop(
-    "SPEC-TELEMETRY-016: names headers with whitespace at either end",
+    "SPEC-CONFIG-004, SPEC-TELEMETRY-016: names headers with whitespace at either end",
     [configuration({ OTEL_EXPORTER_OTLP_HEADERS: headers.outerSpace, OTEL_SDK_DISABLED: "false" })],
     ([{ env }]) => expectFaults(env, invalid("OTEL_EXPORTER_OTLP_HEADERS"))
   )
