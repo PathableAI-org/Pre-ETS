@@ -4,17 +4,9 @@
  * bad one breaks at least one of the rules that its valid counterpart keeps. The claim IDs name the spec claims whose
  * rules an arbitrary restates: when such a rule changes, so does the arbitrary, and the other way round.
  */
-import { Arbitrary, Record, Schema } from "effect"
+import { Arbitrary, Schema } from "effect"
 
-/** One of the options, each as likely as the others. */
-const oneOf = <K extends string, A>(options: Readonly<Record<K, Arbitrary.Arbitrary<A>>>) =>
-  Arbitrary.schema(Schema.Literals(Record.keys(options))).pipe(Arbitrary.flatMap((name) => options[name]))
-
-const literals = (...texts: readonly string[]) => Arbitrary.schema(Schema.Literals(texts))
-
-/** The parts one after another. */
-const joined = (...parts: readonly Arbitrary.Arbitrary<string>[]) =>
-  Arbitrary.all(parts).pipe(Arbitrary.map((texts) => texts.join("")))
+import { joined, literals, oneOf } from "./arbitrary.ts"
 
 const repeated = (part: Arbitrary.Arbitrary<string>, options: Arbitrary.ArrayOptions) =>
   Arbitrary.array(part, options).pipe(Arbitrary.map((texts) => texts.join("")))
