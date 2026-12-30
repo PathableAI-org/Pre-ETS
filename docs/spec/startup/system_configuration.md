@@ -160,12 +160,12 @@ SPEC-CONFIG-004, and the parts of SPEC-CONFIG-003 and 020 that read which stage 
 - A host is a loopback host, as the [glossary](../../../GLOSSARY.md) defines it. An IPv6 host is in brackets, however its
   address is written, such as `[::1]` or `[0:0:0:0:0:0:0:1]`. The application cannot tell where any other host runs.
 - System configuration always says which environment the deployment is in, a local development environment or a deployed
-  environment, as the [glossary](../../../GLOSSARY.md) defines them. [Logging's contribution](logging.md#the-environment)
-  says how (SPEC-CONFIG-031). The environment is read from one setting as it is written, set or not and valid or not, so
-  it is known before any setting is judged. Any contribution's value rules may read it, and it is the only thing they
-  may read that another setting owner's setting decides. Every stage can read it, because it comes with
-  the system configuration a start is given, so it needs no stage of its own. It never decides whether a setting is
-  required or used.
+  environment, as the [glossary](../../../GLOSSARY.md) defines them (SPEC-CONFIG-031). One setting says which, and the
+  contribution that declares that setting says how. The environment is read from the setting as it is written, set or
+  not and valid or not, so it is known before any setting is judged and needs no stage of its own. Any contribution's
+  value rules may read it, and it is the only thing they may read that another setting owner's setting decides. No
+  setting is required or used because of the environment itself. A setting that waits for an address is unused while the
+  environment makes that address invalid, as it is while the address is invalid for any other reason.
 - An external service's address carries no credential (SPEC-CONFIG-024). A credential sits only in a credential setting, where the application knows to keep it out of what it
   shows. Operators would notice this choice, since they write the address. It is not promised, because
   PREETS-SECURITY-003 already promises what operators rely on, no credential in what a failed start reports. Keeping credentials out of an
@@ -246,7 +246,8 @@ setting owner's settings.
 What a configuration gives is defined for every configuration, valid or not, so that a contribution can decide from it
 whether a setting that depends on another is required. A stage takes what a validation stage hands on: one that runs between the two
 validation stages takes what the settings judged first give, whatever any other setting holds, and every stage after both
-what valid system configuration gives. Only a stage that runs before any setting is judged takes its settings as written.
+what valid system configuration gives. Only a stage that runs before any setting is judged takes its settings as written, and only the
+[environment](#how-settings-are-written) is read from a setting as written by the stages that judge.
 
 ```alloy
 -- SPEC-CONFIG-020, SPEC-CONFIG-004: kept by the validation stages' hand-over of what each setting gives

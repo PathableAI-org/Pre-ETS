@@ -9,7 +9,7 @@ decide how the process output is written, which every stage of a start writes to
 one feature, is these settings' setting owner, and its contribution is a shared model. The runtime mode also says which
 [environment](#the-environment) the deployment is in. The Start logging stage of the
 [startup pipeline](pipeline.md) reads them before any setting is judged. Each claim's sentence is in the
-[claim map](README.md#logging-claims).
+[claim map](README.md#claim-map).
 
 ## The stage that uses them
 
@@ -22,7 +22,8 @@ the settings it names against every contribution's rules; which stage they reach
 
 - Start logging uses both settings in every system configuration and requires neither, so neither is ever missing.
 - Start logging is the one stage that reads settings as they are written rather than as valid system configuration gives
-  them, because it runs before any setting is judged (SPEC-START-024). What it does with a logging setting that is
+  them, because it runs before any setting is judged (SPEC-START-024). The two stages that judge settings also read the
+  runtime mode as it is written, for the [environment](#the-environment) alone. What it does with a logging setting that is
   unset or invalid is its fallback, below. The fallback never makes an invalid setting valid: it still stops the start at a
   validation stage, like any other invalid setting (SPEC-CONFIG-004).
 
@@ -136,40 +137,37 @@ owner's, so these examples take system configuration that is otherwise valid.
 
 ### Properties
 
-SPEC-CONFIG-031 follows from these properties:
+SPEC-CONFIG-031 follows from the first property:
 
 - The deployment is in a local development environment when the runtime mode is set to `development`, and in a deployed
-  environment when it is anything else: `production`, `test`, unset or invalid. So system configuration always says one
-  of the two, and nothing else about the deployment decides which.
-- Only a local development environment lets a credential travel unencrypted to another machine, so an operator has to ask
-  for it in so many words. A runtime mode that was left out or mistyped gives the stricter rules of a deployed
-  environment, never the looser ones.
+  environment when it is `production`, `test`, unset or invalid.
+- A local development environment has the looser rules: it lets a credential travel unencrypted to another machine. So
+  only an operator who asks for one gets one, and a runtime mode that was left out or mistyped never loosens a rule.
 - `test` gives a deployed environment, so that what is tested is what a deployment does.
-- An invalid runtime mode makes system configuration invalid by itself. The settings whose rules read the environment are
-  still judged, by the rules of a deployed environment, so an address those rules refuse is invalid as well. A start may
-  tell the error of either, as for any two invalid settings.
+- This contribution gives the environment to the two stages that judge settings, from the runtime mode as it is written.
+  An invalid runtime mode still makes system configuration invalid, and every setting whose rule reads the environment
+  is then judged by the rules of a deployed environment.
 - The environment is read from the runtime mode and not from a setting of its own, so that no two settings can disagree
   about whether a deployment is for development.
 - Operators and developers would notice which environment a runtime mode gives: a developer who leaves it unset is
-  refused an unencrypted address on another machine. It is kept free to change, not promised, because a later version may
-  give the environment a setting of its own.
+  refused an unencrypted session store address on another machine. It is kept free to change, not promised, because
+  PREETS-SECURITY-004 already promises what an auditor relies on, that system configuration alone says which environment
+  it is, and a later version may give the environment a setting of its own.
 
 ### Named examples
 
-SPEC-CONFIG-031: each example is otherwise valid. The session store address is `redis://store.example.test`, which is
-neither encrypted nor on a loopback host, and with telemetry off no other setting reads the environment.
+SPEC-CONFIG-031: the [composition file](../system/start.md#named-examples) shows what each environment changes for
+another setting owner's settings.
 
-| Runtime mode   | Environment       | At fault                            | Why                                        |
-| -------------- | ----------------- | ----------------------------------- | ------------------------------------------ |
-| `development`  | Local development | none                                | The one value that says so                 |
-| `production`   | Deployed          | Session store address               | Not `development`                          |
-| `test`         | Deployed          | Session store address               | Not `development`                          |
-| none           | Deployed          | Session store address               | A missing value never loosens a rule       |
-| empty          | Deployed          | Session store address               | Empty is unset                             |
-| `Development`  | Deployed          | Runtime mode, session store address | Lower case only, so it is an invalid value |
-| ` development` | Deployed          | Runtime mode, session store address | Whitespace makes a value invalid           |
-
-With `rediss://store.example.test` instead, only the runtime mode is at fault, in the last two rows.
+| Runtime mode   | Environment       | Why                                                   |
+| -------------- | ----------------- | ----------------------------------------------------- |
+| `development`  | Local development | The one value that asks for it                        |
+| `production`   | Deployed          | Not `development`                                     |
+| `test`         | Deployed          | Not `development`                                     |
+| none           | Deployed          | A missing value never loosens a rule                  |
+| empty          | Deployed          | Empty is unset                                        |
+| `Development`  | Deployed          | Lower case only, and an invalid value loosens no rule |
+| ` development` | Deployed          | Whitespace makes it invalid, which loosens no rule    |
 
 ## The process output and telemetry
 

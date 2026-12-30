@@ -53,8 +53,8 @@ Claims about the order of one container's start, how it runs its startup health 
 
 ### System configuration claims
 
-Claims about the system configuration a deployment starts with that its mechanism and the session store's contribution
-hold, which the [phase boundary](../system/start.md) checks together with every contribution. The claims of tenant
+Claims about the system configuration a deployment starts with that its mechanism and the contributions of the session
+store, telemetry and logging hold, which the [phase boundary](../system/start.md) checks together with every contribution. The claims of tenant
 resolution's and sign-in's settings are in their claim maps: [tenant resolution](../tenant_resolution/README.md#claim-map)
 holds SPEC-CONFIG-002 and 012, and [sign-in](../sign_in/README.md#claim-map) holds SPEC-CONFIG-005 and 007.
 
@@ -69,7 +69,7 @@ holds SPEC-CONFIG-002 and 012, and [sign-in](../sign_in/README.md#claim-map) hol
 | SPEC-CONFIG-028 | In a deployed environment, valid system configuration never gives collector headers with an address that neither asks for a protected connection nor names a loopback host | Computation | design, visible | [telemetry.md](telemetry.md)                                                                                                                    |
 | SPEC-CONFIG-029 | In a local development environment, whether a session store address is valid never depends on whether it asks for a protected connection                                   | Computation | design, visible | [session_store.md](session_store.md)                                                                                                            |
 | SPEC-CONFIG-030 | In a local development environment, whether collector headers are valid never depends on whether the collector endpoint asks for a protected connection                    | Computation | design, visible | [telemetry.md](telemetry.md)                                                                                                                    |
-| SPEC-CONFIG-031 | A deployment is always in a local development environment when its runtime mode is set to development, and never otherwise                                                 | Computation | design, visible | [logging.md](logging.md#the-environment)                                                                                                        |
+| SPEC-CONFIG-031 | A deployment is never in a local development environment unless its runtime mode is set to development                                                                     | Computation | design, visible | [logging.md](logging.md#the-environment); [system/start.md](../system/start.md#named-examples)                                                  |
 
 ### Telemetry claims
 
