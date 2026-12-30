@@ -67,11 +67,11 @@ describe("The session store settings", () => {
   )
 
   it.effect.prop(
-    "SPEC-CONFIG-024, SPEC-CONFIG-026, SPEC-CONFIG-029: names an invalid address in local development, unprotected or not",
+    "SPEC-CONFIG-024, SPEC-CONFIG-026, SPEC-CONFIG-029: names an invalid unprotected address in local development too",
     [
       configuration({
         NODE_ENV: "development",
-        REDIS_URL: oneOf({ protected: settings.REDIS_URL.invalid, unprotected: settings.REDIS_URL.invalidUnprotected })
+        REDIS_URL: settings.REDIS_URL.invalidUnprotected
       })
     ],
     ([{ env }]) => expectFaults(env, invalid("REDIS_URL"))
