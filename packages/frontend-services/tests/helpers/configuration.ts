@@ -19,11 +19,17 @@ import {
   badAddressArb,
   droppedPartsArb,
   protectedOriginArb,
+  type Schemes,
   unprotectedOriginArb,
   type WrittenOrigin
 } from "./addresses.ts"
 import { literals, oneOf } from "./arbitrary.ts"
-import { badHeadersArb, headersWithNonPairArb, headersWithUndecodablePairArb } from "./collector-headers.ts"
+import {
+  badHeadersArb,
+  headersWithNonPairArb,
+  headersWithOuterSpaceArb,
+  headersWithUndecodablePairArb
+} from "./collector-headers.ts"
 
 /** Valid text as an operator writes it, beside what it gives. */
 export interface Written<A> {
@@ -96,9 +102,10 @@ const visibleTextArb = Arbitrary.schema(Schema.String.check(Schema.isPattern(/^[
 
 /**
  * SPEC-TELEMETRY-015, SPEC-TELEMETRY-016: one `name=value` pair or more, percent-encoded. SPEC-TELEMETRY-006: what they
- * give, where a repeated name takes its last value.
+ * give, where a repeated name takes its last value. `collector-headers.ts` has a wider range of valid headers, without
+ * what they give.
  */
-const headersArb = Arbitrary.array(
+const givenHeadersArb = Arbitrary.array(
   Arbitrary.all([
     literals("x-api-key", "x-team", "authorization"),
     oneOf({ usual: literals("k", "", "a b", "a,b", "Basic a+b/c=="), any: visibleTextArb })
@@ -137,10 +144,12 @@ export const settings = {
     invalid: badHeadersArb,
     /** SPEC-TELEMETRY-015 */
     notPairs: headersWithNonPairArb,
+    /** SPEC-TELEMETRY-016: whitespace at either end, and no other mistake. */
+    outerSpace: headersWithOuterSpaceArb,
     /** SPEC-TELEMETRY-016: an empty name, or malformed percent-encoding. */
     undecodable: headersWithUndecodablePairArb,
     /** SPEC-TELEMETRY-006, SPEC-TELEMETRY-015, SPEC-TELEMETRY-016 */
-    valid: headersArb
+    valid: givenHeadersArb
   },
   OTEL_SDK_DISABLED: {
     /** SPEC-CONFIG-004, SPEC-TELEMETRY-008: neither on nor off. */
@@ -187,6 +196,7 @@ const fields = {
   TELEMETRY_EXPORT_TIMING: optional(asWritten(literals("batch", "immediate")))
 }
 
+/** Every field of a configuration, by the name of its variable. */
 export type Fields = typeof fields
 
 /** A literal, `undefined` to leave the field unset, or an arbitrary of either or of a setting's written values. */
@@ -196,8 +206,10 @@ export type Override =
   | Arbitrary.Arbitrary<string | undefined>
   | Arbitrary.Arbitrary<Written<unknown>>
 
+/** The fields a test is about. A field that is left out is drawn; one that is `undefined` is unset. */
 export type Overrides = { readonly [K in keyof Fields]?: Override }
 
+/** What a field's arbitrary gives beside its text. */
 export type GivenBy<Field> = Field extends Arbitrary.Arbitrary<Written<infer A>> ? A : never
 
 /** Every field that says what it gives. One overridden with plain text does not: the test knows what it wrote. */
@@ -207,6 +219,7 @@ export type Given<O> = {
   ]: K extends keyof O ? GivenBy<O[K]> : GivenBy<Fields[K]>
 }
 
+/** An environment as an operator writes it, beside what its fields give. */
 export interface Configuration<O> {
   readonly env: Readonly<Record<string, string>>
   readonly gives: Given<O>
@@ -224,15 +237,18 @@ const field = (override: Override): Arbitrary.Arbitrary<Field> =>
     )
     : Arbitrary.Constant(plain(override))
 
+const namesLoopback =
+  /^[^:]+:\/\/(?:localhost|127(?:\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}|\[::1\])(?::\d*)?(?:[/?#]|$)/
+
 /**
- * Whether an address asks for no TLS and does not plainly name a loopback host. It only decides what is drawn beside an
- * override, never what a test expects. A loopback host in a spelling it does not know counts as another machine, which
- * is safe: what is valid beside that is valid beside a loopback host too.
+ * Whether an address has the scheme that asks for no TLS and does not plainly name a loopback host. It only decides
+ * what is drawn beside an override, never what a test expects. A loopback host in a spelling it does not know counts as
+ * another machine, which is safe: what is valid beside that is valid beside a loopback host too.
  */
-const isUnprotected = (address: string | undefined) =>
-  address !== undefined &&
-  /^\s*(?:redis|http):\/\/(?!(?:localhost|127(?:\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}|\[::1\])(?::\d*)?(?:[/?#]|$))/i
-    .test(address)
+const isUnprotected = (address: string | undefined, { plain: scheme }: Schemes) => {
+  const text = (address ?? "").trim().toLowerCase()
+  return text.startsWith(`${scheme}://`) && !namesLoopback.test(text)
+}
 
 type Drawn = Readonly<Record<string, Field>>
 
@@ -256,13 +272,13 @@ const rules: readonly {
   },
   {
     // SPEC-CONFIG-027, SPEC-CONFIG-029
-    isBroken: (text) => isUnprotected(text("REDIS_URL")) && text("NODE_ENV") !== "development",
+    isBroken: (text) => isUnprotected(text("REDIS_URL"), redis) && text("NODE_ENV") !== "development",
     repairs: [development]
   },
   {
     // SPEC-CONFIG-028, SPEC-CONFIG-030, and SPEC-TELEMETRY-014 for telemetry off
     isBroken: (text) =>
-      isUnprotected(text("OTEL_EXPORTER_OTLP_ENDPOINT")) && Boolean(text("OTEL_EXPORTER_OTLP_HEADERS")) &&
+      isUnprotected(text("OTEL_EXPORTER_OTLP_ENDPOINT"), http) && Boolean(text("OTEL_EXPORTER_OTLP_HEADERS")) &&
       text("OTEL_SDK_DISABLED") !== "true" && text("NODE_ENV") !== "development",
     repairs: [development, noHeaders, telemetryOff]
   }
@@ -281,8 +297,15 @@ const beside = (overrides: Overrides, drawn: Drawn): Drawn =>
 
 /**
  * A configuration whose every field is arbitrary and valid, but for the ones overridden. The others follow the
- * overrides: beside an unencrypted session store address on another machine, `NODE_ENV` is `development`, and without a
- * collector endpoint telemetry is off. A test of an invalid pair overrides both fields.
+ * overrides:
+ *
+ * - SPEC-CONFIG-027, SPEC-CONFIG-029: beside an unencrypted session store address on another machine, `NODE_ENV` is
+ *   `development`.
+ * - SPEC-CONFIG-028, SPEC-CONFIG-030: beside an unencrypted collector endpoint on another machine, `NODE_ENV` is
+ *   `development`, or no headers are set, or telemetry is off, whichever of these is not overridden first.
+ * - SPEC-TELEMETRY-005: without a collector endpoint, telemetry is off.
+ *
+ * A test of an invalid combination overrides every field that could change to make it valid.
  *
  * No address drawn here is itself unencrypted to another machine, since the pipeline does not follow the environment's
  * rules for one yet.

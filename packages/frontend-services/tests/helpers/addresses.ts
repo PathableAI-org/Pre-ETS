@@ -3,6 +3,8 @@
  * docs/spec/startup/system_configuration.md. The meaning is built with the text and never read back from it, so no
  * parser of the product's decides what a test expects. The claim IDs name the spec claims whose rules an arbitrary
  * restates: when such a rule changes, so does the arbitrary, and the other way round.
+ *
+ * `hosts.ts` generates the same rules with fast-check for the older tests, so a change to a host rule goes in both.
  */
 import { Arbitrary, Result, Schema } from "effect"
 import * as NetAddress from "effect/net/NetAddress"
@@ -11,8 +13,9 @@ import type { Host } from "../../src/startup.ts"
 
 import { literals, oneOf } from "./arbitrary.ts"
 
+/** A host as an operator writes it, beside what it means. */
 export interface WrittenHost {
-  /** The host as a URL parser writes it back. */
+  /** The host as an `http` URL gives it back. A `redis` URL keeps the case of a name. */
   readonly canonical: string
   readonly host: Host
   readonly text: string
@@ -21,7 +24,7 @@ export interface WrittenHost {
 const int = (minimum: number, maximum: number) =>
   Arbitrary.schema(Schema.Int.check(Schema.isBetween({ maximum, minimum })))
 
-// No label starts with `x`, so none is read as a punycode or hexadecimal label.
+// Every label starts with a letter and has no hyphen, so none is read as a number or as punycode.
 const wordArb = Arbitrary.schema(Schema.String.check(Schema.isPattern(/^[a-wyz][a-z0-9]{0,8}$/)))
 
 const nameArb = (name: Arbitrary.Arbitrary<string>) =>
@@ -88,6 +91,7 @@ const portArb = oneOf<string, number | undefined>({
   any: int(1, 65_535)
 })
 
+/** An address as an operator writes it, up to its port, beside what it means. */
 export interface WrittenOrigin {
   readonly host: WrittenHost
   readonly port: number | undefined
@@ -96,6 +100,7 @@ export interface WrittenOrigin {
   readonly tls: boolean
 }
 
+/** The two schemes of a service's address, without `:`: the one that asks for TLS and the one that does not. */
 export interface Schemes {
   readonly plain: string
   readonly tls: string

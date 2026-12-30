@@ -221,6 +221,17 @@ const anyHeadersArb = oneOf({ valid: headersArb, withBadPair: headersWithBadPair
 const outerSpaceArb = literals(" ", "\t", "\n", "\u00a0")
 
 /**
+ * SPEC-TELEMETRY-016: headers whose only mistake is whitespace around the whole setting, or that are whitespace alone.
+ *
+ * @internal
+ */
+export const headersWithOuterSpaceArb = oneOf({
+  after: joined(headersArb, outerSpaceArb),
+  before: joined(outerSpaceArb, headersArb),
+  blank: outerSpaceArb
+})
+
+/**
  * SPEC-TELEMETRY-016: a space beside a name, which is part of the name. Decoders often trim it, so it has its own place among the mistakes
  * and is not left to `badNameCharacterArb`.
  */

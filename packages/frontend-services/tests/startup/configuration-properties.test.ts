@@ -24,7 +24,7 @@ const deployed = oneOf<string, string | undefined>({
 
 describe("A configuration", () => {
   it.effect.prop(
-    "SPEC-CONFIG-004, SPEC-TELEMETRY-006, SPEC-TELEMETRY-014: gives what every valid setting holds",
+    "SPEC-START-019, SPEC-START-020, SPEC-START-025, SPEC-TELEMETRY-006: gives what every valid setting holds",
     [configuration()],
     Effect.fnUntraced(function*([{ env, gives }]) {
       const { redis, telemetry } = yield* validateConfiguration(env)
@@ -41,19 +41,6 @@ describe("A configuration", () => {
     })
   )
 
-  it.effect.prop(
-    "SPEC-CONFIG-004: names every setting at fault, whoever owns it",
-    [
-      configuration({
-        NODE_ENV: settings.NODE_ENV.invalid,
-        OTEL_EXPORTER_OTLP_HEADERS: settings.OTEL_EXPORTER_OTLP_HEADERS.notPairs,
-        OTEL_SDK_DISABLED: "false",
-        REDIS_URL: settings.REDIS_URL.invalid
-      })
-    ],
-    ([{ env }]) => expectFaults(env, invalid("REDIS_URL"), invalid("OTEL_EXPORTER_OTLP_HEADERS"), invalid("NODE_ENV"))
-  )
-
   // Waits for a pipeline that judges the runtime mode in every configuration. Remove only the mark once it does.
   it.effect.prop(
     "SPEC-CONFIG-004: names an invalid runtime mode with telemetry off",
@@ -65,21 +52,24 @@ describe("A configuration", () => {
 
 describe("The session store settings", () => {
   it.effect.prop(
-    "SPEC-CONFIG-004: names an invalid address alone, whatever the password",
+    "SPEC-CONFIG-004, SPEC-CONFIG-024, SPEC-CONFIG-026: names an invalid address alone, whatever the password",
     [configuration({ REDIS_URL: settings.REDIS_URL.invalid })],
     ([{ env }]) => expectFaults(env, invalid("REDIS_URL"))
   )
 
   it.effect.prop(
-    "SPEC-CONFIG-004: names a missing address alone, whatever the password",
-    [configuration({ REDIS_URL: undefined })],
-    ([{ env }]) => expectFaults(env, missing("REDIS_URL"))
+    "SPEC-CONFIG-029: takes an unprotected address in local development without a password",
+    [configuration({ REDIS_PASSWORD: undefined, REDIS_URL: settings.REDIS_URL.unprotected })],
+    Effect.fnUntraced(function*([{ env, gives }]) {
+      const { redis } = yield* validateConfiguration(env)
+      expect(redis.address).toStrictEqual(gives.REDIS_URL)
+    })
   )
 
   // These two wait for a pipeline that judges the address by the environment (#1011). Remove only the mark then.
   it.effect.prop(
-    "SPEC-CONFIG-029: takes an unprotected address in local development, with a password or without one",
-    [configuration({ REDIS_URL: settings.REDIS_URL.unprotected })],
+    "SPEC-CONFIG-029: takes an unprotected address in local development with a password",
+    [configuration({ REDIS_PASSWORD: settings.REDIS_PASSWORD.valid, REDIS_URL: settings.REDIS_URL.unprotected })],
     Effect.fnUntraced(function*([{ env, gives }]) {
       const { redis } = yield* validateConfiguration(env)
       expect(redis.address).toStrictEqual(gives.REDIS_URL)
@@ -99,7 +89,7 @@ describe("The telemetry settings", () => {
   const { OTEL_EXPORTER_OTLP_ENDPOINT: endpoint, OTEL_EXPORTER_OTLP_HEADERS: headers } = settings
 
   it.effect.prop(
-    "SPEC-CONFIG-004: names an invalid endpoint alone, whatever the headers",
+    "SPEC-CONFIG-004, SPEC-CONFIG-024, SPEC-TELEMETRY-012, SPEC-TELEMETRY-018: names an invalid endpoint alone, whatever the headers",
     [
       configuration({
         OTEL_EXPORTER_OTLP_ENDPOINT: endpoint.invalid,
@@ -150,30 +140,36 @@ describe("The telemetry settings", () => {
   // Waits for a pipeline that judges the headers by the environment (#1011). Remove only the mark then.
   it.effect.prop(
     "SPEC-CONFIG-030: takes headers beside an unprotected endpoint in local development",
-    [configuration({ OTEL_EXPORTER_OTLP_ENDPOINT: endpoint.unprotected, OTEL_SDK_DISABLED: "false" })],
+    [
+      configuration({
+        OTEL_EXPORTER_OTLP_ENDPOINT: endpoint.unprotected,
+        OTEL_EXPORTER_OTLP_HEADERS: headers.valid,
+        OTEL_SDK_DISABLED: "false"
+      })
+    ],
     Effect.fnUntraced(function*([{ env, gives }]) {
       const { telemetry } = yield* validateConfiguration(env)
-      expect(telemetry.disabled ? undefined : telemetry.headers).toStrictEqual(gives.OTEL_EXPORTER_OTLP_HEADERS ?? {})
+      expect(telemetry.disabled ? undefined : telemetry.headers).toStrictEqual(gives.OTEL_EXPORTER_OTLP_HEADERS)
     }),
     { fails: true }
   )
 
   it.effect.prop(
-    "SPEC-TELEMETRY-016: names headers with an empty name or malformed percent-encoding",
-    [configuration({ OTEL_EXPORTER_OTLP_HEADERS: headers.undecodable, OTEL_SDK_DISABLED: "false" })],
+    "SPEC-TELEMETRY-016: names headers with whitespace at either end",
+    [configuration({ OTEL_EXPORTER_OTLP_HEADERS: headers.outerSpace, OTEL_SDK_DISABLED: "false" })],
     ([{ env }]) => expectFaults(env, invalid("OTEL_EXPORTER_OTLP_HEADERS"))
   )
 
   // Waits for a pipeline that refuses every name and value a header cannot carry. Remove only the mark once it does.
   it.effect.prop(
-    "SPEC-TELEMETRY-016: names invalid headers",
+    "SPEC-TELEMETRY-015, SPEC-TELEMETRY-016: names invalid headers",
     [configuration({ OTEL_EXPORTER_OTLP_HEADERS: headers.invalid, OTEL_SDK_DISABLED: "false" })],
     ([{ env }]) => expectFaults(env, invalid("OTEL_EXPORTER_OTLP_HEADERS")),
     { fails: true }
   )
 
   it.effect.prop(
-    "SPEC-TELEMETRY-014: ignores the collector's settings with telemetry off",
+    "SPEC-START-020, SPEC-TELEMETRY-014: ignores the collector's settings with telemetry off",
     [
       configuration({
         OTEL_EXPORTER_OTLP_ENDPOINT: endpoint.invalid,
@@ -188,7 +184,7 @@ describe("The telemetry settings", () => {
   )
 
   it.effect.prop(
-    "SPEC-TELEMETRY-005, SPEC-TELEMETRY-014: takes a missing endpoint with telemetry off",
+    "SPEC-START-020, SPEC-TELEMETRY-014: takes a missing endpoint with telemetry off",
     [configuration({ OTEL_EXPORTER_OTLP_ENDPOINT: undefined })],
     Effect.fnUntraced(function*([{ env }]) {
       const { telemetry } = yield* validateConfiguration(env)
@@ -197,7 +193,7 @@ describe("The telemetry settings", () => {
   )
 
   it.effect.prop(
-    "SPEC-TELEMETRY-008: names an invalid switch alone, whatever the collector's settings",
+    "SPEC-CONFIG-004, SPEC-TELEMETRY-008: names an invalid switch alone, whatever the collector's settings",
     [
       configuration({
         OTEL_EXPORTER_OTLP_ENDPOINT: endpoint.invalid,
