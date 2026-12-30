@@ -91,6 +91,14 @@ describe("A configuration", () => {
     })
   )
 
+  it.effect.prop(
+    "SPEC-START-025: is judged the same beside a variable the pipeline does not read",
+    [configuration()],
+    Effect.fnUntraced(function*([{ env }]) {
+      expect(yield* judged({ ...env, PATH: "/usr/bin" })).toStrictEqual(yield* judged(env))
+    })
+  )
+
   // Waits for a pipeline that judges the runtime mode in every configuration. Remove only the mark once it does.
   it.effect.prop(
     "SPEC-CONFIG-004: names an invalid runtime mode with telemetry off",
