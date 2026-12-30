@@ -39,14 +39,15 @@ task name or identifier; a namespace or deployment name; a cloud account, region
 identifier; and a service-instance identifier. They may carry a file path too, such as
 one in a stack trace.
 
-A name, identifier or file path that is allowed must not contain any other value listed above, with two exceptions: one
-that says where the server runs may contain the IP address of the machine it names, and a file path may contain the name
-of the process owner.
+A name, identifier or file path that is allowed, whether the system makes it itself or is given it from outside, must not
+contain any other value listed above unless any of the following is true:
 
-The system must not put a listed value into a name, identifier or file path that it makes itself. It is not required to
-look for one in a name, identifier or file path that it is given from outside, such as a setting's value or the name of
-the machine it runs on. Keeping listed values out of those is the duty of whoever chooses them, such as the operator who
-sets a setting.
+- it says where the server runs, and the value is the IP address of the machine the server runs on;
+- it is a file path, and the value is the name of the process owner.
+
+The system must keep this rule for a name, identifier or file path that it makes itself. Whoever chooses one that the
+system is given from outside, such as the operator who sets a setting or names the machine the system runs on, must keep
+the rule for that one, and the system need not look for a listed value in it.
 
 Telemetry and log output may point to a person, whether or not they are a user, only by an identifier that
 meets all of the following:
@@ -93,11 +94,12 @@ deployed environment's telemetry.
 ## Acceptance criteria
 
 1. Exported traces, metrics and logs from the server and from the browser contain none of the values the Description
-   lists, other than what the Description allows and a value inside a name, identifier or file path that the system was
-   given from outside.
+   lists, other than the following:
+   - what the Description allows, including the two exceptions it makes for a name, identifier or file path, whether the
+     system made it itself or was given it from outside;
+   - any other value inside a name, identifier or file path that the system was given from outside.
 2. Application log output, such as the console, contains none of the values the Description lists, whatever its
-   destination, other than what the Description allows and a value inside a name, identifier or file path that the system
-   was given from outside.
+   destination, other than what criterion 1 leaves out.
 3. Criteria 1 and 2 hold in every environment the system runs in, including local development and the local verification
    mode.
 4. Criteria 1 and 2 hold whatever produced the signal, including framework and library instrumentation.
