@@ -1,5 +1,5 @@
 /** The first step: judge a plain environment record. */
-import { Brand, ConfigProvider, Effect, Result, Schema } from "effect"
+import { Brand, ConfigProvider, Effect, Record, Result, Schema } from "effect"
 
 import { type EnvironmentRecord, EnvironmentSettings } from "./environment.js"
 import { collect, InvalidConfiguration } from "./invalid-configuration.js"
@@ -16,10 +16,11 @@ const validConfiguration = Brand.nominal<ValidConfiguration>()
 
 export const validateConfiguration = Effect.fnUntraced(
   function*(env: EnvironmentRecord): Effect.fn.Return<ValidConfiguration, InvalidConfiguration> {
+    // SPEC-CONFIG-023: an empty value is exactly as if it had not been provided. One of whitespace alone is not empty.
+    const set = Record.filter(env, (value) => value !== "")
     // Every variable is an optional string, as the record's are, so a decode failure here is a defect.
-    const written = yield* Effect.orDie(Schema.decodeUnknownEffect(EnvironmentSettings)(env))
-    // An empty value is set and invalid, not absent.
-    const provider = ConfigProvider.fromEnvRecord(env, { preserveEmptyStrings: true })
+    const written = yield* Effect.orDie(Schema.decodeUnknownEffect(EnvironmentSettings)(set))
+    const provider = ConfigProvider.fromEnvRecord(set)
     const redis = yield* judgeSessionStore(provider)
     const judged = collect({ redis, telemetry: judgeTelemetry(written) })
     if (Result.isSuccess(judged)) return validConfiguration(judged.success)

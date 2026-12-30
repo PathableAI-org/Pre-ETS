@@ -100,14 +100,12 @@ describe("A configuration", () => {
   )
 })
 
-// These wait for a pipeline that takes an empty value as unset.
 describe("An empty variable", () => {
   for (const variable of variables.filter((name) => listed[name])) {
     it.effect.prop(
       `SPEC-CONFIG-023: gives the same result as an unset one for ${variable}`,
       [withOtherEmpty],
-      ([[{ env }, others]]) => expectEmptyAsUnset(env, [variable, ...others]),
-      { fails: true }
+      ([[{ env }, others]]) => expectEmptyAsUnset(env, [variable, ...others])
     )
   }
 
@@ -115,16 +113,14 @@ describe("An empty variable", () => {
     it.effect.prop(
       `gives the same result as an unset one for ${variable}`,
       [withOtherEmpty],
-      ([[{ env }, others]]) => expectEmptyAsUnset(env, [variable, ...others]),
-      { fails: true }
+      ([[{ env }, others]]) => expectEmptyAsUnset(env, [variable, ...others])
     )
   }
 
   it.effect.prop(
     "SPEC-CONFIG-004, SPEC-CONFIG-023: is named as missing where it is the session store address, whatever the password",
     [configuration({ REDIS_URL: "" })],
-    ([{ env }]) => expectFaults(env, missing("REDIS_URL")),
-    { fails: true }
+    ([{ env }]) => expectFaults(env, missing("REDIS_URL"))
   )
 
   it.effect.prop(
@@ -133,8 +129,7 @@ describe("An empty variable", () => {
     Effect.fnUntraced(function*([{ env }]) {
       const { redis } = yield* validateConfiguration(env)
       expect(redis.password).toBeUndefined()
-    }),
-    { fails: true }
+    })
   )
 
   it.effect.prop(
@@ -143,8 +138,7 @@ describe("An empty variable", () => {
     Effect.fnUntraced(function*([{ env }]) {
       const { telemetry } = yield* validateConfiguration(env)
       expect(telemetry.disabled).toBe(false)
-    }),
-    { fails: true }
+    })
   )
 
   it.effect.prop(
@@ -158,8 +152,7 @@ describe("An empty variable", () => {
         })
       })
     ],
-    ([{ env }]) => expectFaults(env, missing("OTEL_EXPORTER_OTLP_ENDPOINT")),
-    { fails: true }
+    ([{ env }]) => expectFaults(env, missing("OTEL_EXPORTER_OTLP_ENDPOINT"))
   )
 
   it.effect.prop(
@@ -168,8 +161,7 @@ describe("An empty variable", () => {
     Effect.fnUntraced(function*([{ env }]) {
       const { telemetry } = yield* validateConfiguration(env)
       expect(telemetry.disabled ? undefined : telemetry.headers).toStrictEqual({})
-    }),
-    { fails: true }
+    })
   )
 
   it.effect.prop(
@@ -179,8 +171,7 @@ describe("An empty variable", () => {
       const { telemetry } = yield* validateConfiguration(env)
       expect(telemetry.disabled).toBe(false)
       expect(!telemetry.disabled && telemetry.browserTracing).toBeUndefined()
-    }),
-    { fails: true }
+    })
   )
 })
 
