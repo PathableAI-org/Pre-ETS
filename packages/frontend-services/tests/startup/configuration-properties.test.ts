@@ -16,7 +16,10 @@ const expectFaults = Effect.fnUntraced(function*(env: EnvironmentRecord, first: 
   expect(failure).toStrictEqual(new InvalidConfiguration({ settings: [first, ...others] }))
 })
 
-/** That a setting is among those at fault, where the spec leaves open which others are named beside it. */
+/**
+ * That a setting is among those at fault. The spec lets a start tell the error of any one of them. This relies on the
+ * pipeline's own rule of naming every one at once, which configuration.test.ts holds.
+ */
 const expectFaultAmong = Effect.fnUntraced(function*(env: EnvironmentRecord, fault: Fault) {
   const result = yield* Effect.result(validateConfiguration(env))
   expect(Result.isFailure(result) ? result.failure.settings : []).toContainEqual(fault)
@@ -58,7 +61,10 @@ const judged = (env: EnvironmentRecord) =>
     })))
   )
 
-/** Addresses valid in every environment, and ones valid in local development only, which `configuration` then draws. */
+/**
+ * Addresses with TLS or a loopback host, and unprotected ones. Where an unprotected one would make the configuration
+ * invalid, `configuration` draws local development.
+ */
 const anyAddress = {
   OTEL_EXPORTER_OTLP_ENDPOINT: oneOf({
     valid: settings.OTEL_EXPORTER_OTLP_ENDPOINT.valid,
@@ -207,7 +213,7 @@ describe("The session store settings", () => {
   )
 
   it.effect.prop(
-    "SPEC-CONFIG-024, SPEC-CONFIG-026, SPEC-CONFIG-029: names an invalid unprotected address in local development too",
+    "SPEC-CONFIG-004, SPEC-CONFIG-024, SPEC-CONFIG-026, SPEC-CONFIG-029: names an invalid unprotected address in local development too",
     [
       configuration({
         NODE_ENV: "development",

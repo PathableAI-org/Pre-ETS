@@ -86,6 +86,7 @@ const judgeCollector = Effect.fnUntraced(function*(
       undefined
     ),
     resourceAttributes: yield* optional(provider, "OTEL_RESOURCE_ATTRIBUTES", Schema.String, ""),
+    // The fallback only picks the default export timing. SPEC-CONFIG-031: an unset mode is never local development.
     nodeEnv: yield* optional(
       provider,
       "NODE_ENV",

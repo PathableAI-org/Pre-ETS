@@ -19,9 +19,9 @@ const base = {
 
 const validate = (env: EnvironmentRecord) => Effect.runSync(Effect.result(validateConfiguration({ ...base, ...env })))
 
-/** The whole failure, so that a field holding a value would not compare equal. */
-const named = (setting: "REDIS_PASSWORD" | "REDIS_URL", problem: "Invalid" | "Missing") =>
-  Result.fail(new InvalidConfiguration({ settings: [{ problem, setting }] }))
+/** The whole failure, naming the address alone, so that a field holding a value would not compare equal. */
+const named = (problem: "Invalid" | "Missing") =>
+  Result.fail(new InvalidConfiguration({ settings: [{ problem, setting: "REDIS_URL" }] }))
 
 const givenPassword = (env: EnvironmentRecord) =>
   Result.map(validate(env), ({ redis }) => redis.password === undefined ? undefined : Redacted.value(redis.password))
@@ -31,7 +31,7 @@ describe("The session store settings", () => {
     expectTypeOf<SessionStoreSettings>().toExtend<RedisSettings>()
   })
 
-  it("gives the address and no password when none is set", () => {
+  it("SPEC-START-019: gives the address and no password when none is set", () => {
     const result = validate({ REDIS_URL: "redis://localhost:6379" })
     expect(Result.map(result, ({ redis }) => redis)).toStrictEqual(Result.succeed({
       address: { host: nameHost("localhost"), port: 6379, tls: false },
@@ -42,17 +42,17 @@ describe("The session store settings", () => {
   it.each([undefined, "secret", ""])(
     "SPEC-CONFIG-004: names an unset address as missing, with password %j",
     (password) => {
-      expect(validate({ REDIS_PASSWORD: password })).toStrictEqual(named("REDIS_URL", "Missing"))
+      expect(validate({ REDIS_PASSWORD: password })).toStrictEqual(named("Missing"))
     }
   )
 
   it("SPEC-CONFIG-004: names an address of one space as invalid, not missing", () => {
-    expect(validate({ REDIS_URL: " " })).toStrictEqual(named("REDIS_URL", "Invalid"))
+    expect(validate({ REDIS_URL: " " })).toStrictEqual(named("Invalid"))
   })
 
   it.each(["secret", ""])("SPEC-CONFIG-004: names an invalid address alone, with password %j", (password) => {
     expect(validate({ REDIS_PASSWORD: password, REDIS_URL: "rediss://not a host" }))
-      .toStrictEqual(named("REDIS_URL", "Invalid"))
+      .toStrictEqual(named("Invalid"))
   })
 
   // The first two rows are named examples in docs/spec/startup/session_store.md.
@@ -69,7 +69,7 @@ describe("The session store settings", () => {
     "SPEC-CONFIG-027, SPEC-CONFIG-031: names redis://127.1, which is a name and no loopback host, with password %j",
     (password) => {
       expect(validate({ REDIS_PASSWORD: password, REDIS_URL: "redis://127.1" }))
-        .toStrictEqual(named("REDIS_URL", "Invalid"))
+        .toStrictEqual(named("Invalid"))
     }
   )
 
@@ -84,7 +84,7 @@ describe("The session store settings", () => {
         .toStrictEqual(
           isLoopbackByRule(host)
             ? Result.succeed({ host, port: undefined, tls: false })
-            : named("REDIS_URL", "Invalid")
+            : named("Invalid")
         )
     }
   )

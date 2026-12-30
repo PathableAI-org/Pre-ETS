@@ -16,7 +16,8 @@ const validConfiguration = Brand.nominal<ValidConfiguration>()
 
 /**
  * SPEC-CONFIG-031: whether the environment is a local development one, which only `development` says. An unset or invalid
- * runtime mode gives the stricter rules of a deployed environment. That an invalid one is at fault is judged apart.
+ * runtime mode gives the stricter rules of a deployed environment. An invalid one is itself at fault, which only
+ * `judgeTelemetry` reports, and only while telemetry is on.
  */
 const isLocalDevelopment = (provider: ConfigProvider.ConfigProvider): Effect.Effect<boolean> =>
   Effect.map(required(provider, "NODE_ENV", Schema.Literal("development")), Result.isSuccess)
