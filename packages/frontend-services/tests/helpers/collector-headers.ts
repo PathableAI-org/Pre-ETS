@@ -4,17 +4,9 @@
  * bad one breaks at least one of the rules that its valid counterpart keeps. The claim IDs name the spec claims whose
  * rules an arbitrary restates: when such a rule changes, so does the arbitrary, and the other way round.
  */
-import { Arbitrary, Record, Schema } from "effect"
+import { Arbitrary, Schema } from "effect"
 
-/** One of the options, each as likely as the others. */
-const oneOf = <K extends string, A>(options: Readonly<Record<K, Arbitrary.Arbitrary<A>>>) =>
-  Arbitrary.schema(Schema.Literals(Record.keys(options))).pipe(Arbitrary.flatMap((name) => options[name]))
-
-const literals = (...texts: readonly string[]) => Arbitrary.schema(Schema.Literals(texts))
-
-/** The parts one after another. */
-const joined = (...parts: readonly Arbitrary.Arbitrary<string>[]) =>
-  Arbitrary.all(parts).pipe(Arbitrary.map((texts) => texts.join("")))
+import { joined, literals, oneOf } from "./arbitrary.ts"
 
 const repeated = (part: Arbitrary.Arbitrary<string>, options: Arbitrary.ArrayOptions) =>
   Arbitrary.array(part, options).pipe(Arbitrary.map((texts) => texts.join("")))
@@ -229,6 +221,17 @@ const anyHeadersArb = oneOf({ valid: headersArb, withBadPair: headersWithBadPair
 const outerSpaceArb = literals(" ", "\t", "\n", "\u00a0")
 
 /**
+ * SPEC-TELEMETRY-016: headers whose only mistake is whitespace around the whole setting, or that are whitespace alone.
+ *
+ * @internal
+ */
+export const headersWithOuterSpaceArb = oneOf({
+  after: joined(headersArb, outerSpaceArb),
+  before: joined(outerSpaceArb, headersArb),
+  blank: outerSpaceArb
+})
+
+/**
  * SPEC-TELEMETRY-016: a space beside a name, which is part of the name. Decoders often trim it, so it has its own place among the mistakes
  * and is not left to `badNameCharacterArb`.
  */
@@ -239,6 +242,14 @@ const headersWithSpacedName = (value: Arbitrary.Arbitrary<string>) =>
   })
 
 /**
+ * SPEC-TELEMETRY-016: a pair with a bad value, and then a good pair of the same name, whose value would replace it. A
+ * reader that checks only the values it keeps misses the mistake.
+ */
+const badValueThenRepeatArb = Arbitrary.all([nameArb, badValueArb, valueArb]).pipe(
+  Arbitrary.map(([name, bad, good]) => `${name}=${bad},${name}=${good}`)
+)
+
+/**
  * SPEC-TELEMETRY-015, SPEC-TELEMETRY-016: headers with one mistake or more, whitespace around the whole setting among
  * them.
  *
@@ -247,6 +258,7 @@ const headersWithSpacedName = (value: Arbitrary.Arbitrary<string>) =>
 export const badHeadersArb = oneOf({
   badPair: headersWithBadPairArb,
   blank: outerSpaceArb,
+  hiddenByRepeat: badValueThenRepeatArb,
   spaceAfter: joined(anyHeadersArb, outerSpaceArb),
   spaceBefore: joined(outerSpaceArb, anyHeadersArb),
   spacedName: headersWithSpacedName(valueArb)
