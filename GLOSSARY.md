@@ -574,6 +574,11 @@ The credential setting that holds the name and value pairs a container sends the
 collector asks for them. It is ignored with telemetry off.
 _Avoid_: OTLP headers
 
+**Service name**:
+The name that telemetry carries for the application that sent it. The application sets its own, so it is not a setting of
+the system configuration.
+_Avoid_: Application name
+
 **Telemetry part**:
 One of the four parts of telemetry that start at a container's start: tracing, log export, metrics and
 instrumentation. Log export is the part that sends log records through telemetry.

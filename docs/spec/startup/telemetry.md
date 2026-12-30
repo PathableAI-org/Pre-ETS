@@ -232,6 +232,28 @@ SPEC-START-010: each example has valid telemetry settings with telemetry on, and
   on the process output, which works without telemetry (PREETS-OPS-010).
 - What that telemetry carries is held to SPEC-SYS-003, as every signal is.
 
+## The service name
+
+SPEC-TELEMETRY-019 follows from these properties:
+
+- The service name is `pre-ets-frontend`. It is fixed in the application and is not a setting, because every container
+  runs the same application and an operator has nothing to choose.
+- Traces, logs and metrics all carry it, whichever telemetry part sends them, so one search finds everything a container
+  sent.
+- A variable that telemetry tools commonly read a service name from, such as `OTEL_SERVICE_NAME`, is ignored like every
+  variable [no contribution declares](system_configuration.md#every-setting-a-stage-uses). It never changes the name and
+  never makes system configuration invalid.
+- Operators would notice the name, since they search telemetry by it. It is kept free to change, not promised, because no
+  operations expectation says what telemetry is searched by.
+
+| `OTEL_SERVICE_NAME` | Start     | Service name       | Why                             |
+| ------------------- | --------- | ------------------ | ------------------------------- |
+| none                | Completes | `pre-ets-frontend` | No setting is missing           |
+| empty               | Completes | `pre-ets-frontend` | Not a setting, so it is ignored |
+| `another-service`   | Completes | `pre-ets-frontend` | Not a setting, so it is ignored |
+
+Each example has an otherwise valid system configuration, with telemetry on, and every service answers.
+
 ## Telemetry that is not delivered
 
 SPEC-TELEMETRY-010 follows from the first property, and SPEC-TELEMETRY-017 from the second and third:
@@ -424,7 +446,7 @@ SPEC-TELEMETRY-006: each example has an otherwise valid system configuration.
 ## Limits
 
 - **Rules, not models.** The value rules and named examples here, SPEC-TELEMETRY-012, SPEC-TELEMETRY-015, SPEC-TELEMETRY-016, SPEC-TELEMETRY-018,
-  SPEC-TELEMETRY-010, SPEC-TELEMETRY-017, SPEC-TELEMETRY-011, SPEC-START-010 and SPEC-START-017, and the rules for the
+  SPEC-TELEMETRY-010, SPEC-TELEMETRY-017, SPEC-TELEMETRY-011, SPEC-TELEMETRY-019, SPEC-START-010 and SPEC-START-017, and the rules for the
   collector's startup health check are reviewed and not tool-checked, for tests of the code to derive from. The model tells no two endpoints or headers
   apart, so SPEC-TELEMETRY-006 is checked for whether a value is given, not for which one. Nor does it tie the value the
   telemetry switch gives to the one that was set, so SPEC-TELEMETRY-005 and SPEC-TELEMETRY-008 are checked for a switch that
@@ -439,6 +461,7 @@ SPEC-TELEMETRY-006: each example has an otherwise valid system configuration.
 - **Not covered:** how telemetry chooses when it sends what it holds, which none of its settings governs. Start
   telemetry's row of the [composition file](../system/start.md)'s stage table names only telemetry's three settings, so
   it never reads the runtime mode.
+- **Not covered:** the service name of the backend's telemetry, and of the browser's.
 - **Not covered:** where the browser sends its telemetry, and which settings it uses; what an orderly stop delivers
   (PREETS-OPS-012); what a signal may carry, which SPEC-SYS-003 says for every part of the system; and how
   soon a container notices that telemetry is not delivered.
