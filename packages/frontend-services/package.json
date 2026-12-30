@@ -48,7 +48,7 @@
     "server-only": "0.0.1"
   },
   "devDependencies": {
-    "@effect/tsgo": "0.80.0",
+    "@effect/tsgo": "0.81.1",
     "@effect/vitest": "catalog:effect",
     "@fast-check/vitest": "0.6.2",
     "@types/react": "19.3.4",

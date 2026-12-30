@@ -22,7 +22,7 @@
     "pg": "8.23.1"
   },
   "devDependencies": {
-    "@effect/tsgo": "0.80.0",
+    "@effect/tsgo": "0.81.1",
     "@types/pg": "8.23.1",
     "oxlint": "1.99.0"
   }
