@@ -2,7 +2,7 @@ import { describe, expect, it } from "@effect/vitest"
 import { Arbitrary, Effect, Redacted } from "effect"
 
 import { type EnvironmentRecord, InvalidConfiguration, validateConfiguration } from "../../src/startup.ts"
-import { oneOf } from "../helpers/arbitrary.ts"
+import { literals, oneOf } from "../helpers/arbitrary.ts"
 import { configuration, settings } from "../helpers/configuration.ts"
 
 type Fault = InvalidConfiguration["settings"][number]
@@ -14,6 +14,12 @@ const missing = (setting: Fault["setting"]): Fault => ({ problem: "Missing", set
 const expectFaults = Effect.fnUntraced(function*(env: EnvironmentRecord, first: Fault, ...others: readonly Fault[]) {
   const failure = yield* Effect.flip(validateConfiguration(env))
   expect(failure).toStrictEqual(new InvalidConfiguration({ settings: [first, ...others] }))
+})
+
+/** Every runtime mode but `development`, which alone says the environment is a local development one. */
+const deployed = oneOf<string, string | undefined>({
+  unset: Arbitrary.Constant(undefined),
+  set: literals("production", "test")
 })
 
 describe("A configuration", () => {
@@ -70,10 +76,20 @@ describe("The session store settings", () => {
     ([{ env }]) => expectFaults(env, missing("REDIS_URL"))
   )
 
-  // Waits for a pipeline that judges the address by the environment. Remove only the mark once it does.
+  // These two wait for a pipeline that judges the address by the environment (#1011). Remove only the mark then.
   it.effect.prop(
-    "SPEC-CONFIG-027: names an unprotected address, with a password or without one",
+    "SPEC-CONFIG-029: takes an unprotected address in local development, with a password or without one",
     [configuration({ REDIS_URL: settings.REDIS_URL.unprotected })],
+    Effect.fnUntraced(function*([{ env, gives }]) {
+      const { redis } = yield* validateConfiguration(env)
+      expect(redis.address).toStrictEqual(gives.REDIS_URL)
+    }),
+    { fails: true }
+  )
+
+  it.effect.prop(
+    "SPEC-CONFIG-027: names an unprotected address in a deployed environment, with a password or without one",
+    [configuration({ NODE_ENV: deployed, REDIS_URL: settings.REDIS_URL.unprotected })],
     ([{ env }]) => expectFaults(env, invalid("REDIS_URL")),
     { fails: true }
   )
@@ -104,11 +120,11 @@ describe("The telemetry settings", () => {
   )
 
   it.effect.prop(
-    "SPEC-TELEMETRY-006: gives an unprotected endpoint when no headers are set",
+    "SPEC-TELEMETRY-006: gives an unprotected endpoint in a deployed environment, where no headers may go to it",
     [
       configuration({
+        NODE_ENV: deployed,
         OTEL_EXPORTER_OTLP_ENDPOINT: endpoint.unprotected,
-        OTEL_EXPORTER_OTLP_HEADERS: undefined,
         OTEL_SDK_DISABLED: "false"
       })
     ],
@@ -119,15 +135,27 @@ describe("The telemetry settings", () => {
   )
 
   it.effect.prop(
-    "SPEC-CONFIG-028: names valid headers beside an unprotected endpoint",
+    "SPEC-CONFIG-028: names valid headers beside an unprotected endpoint in a deployed environment",
     [
       configuration({
+        NODE_ENV: deployed,
         OTEL_EXPORTER_OTLP_ENDPOINT: endpoint.unprotected,
         OTEL_EXPORTER_OTLP_HEADERS: headers.valid,
         OTEL_SDK_DISABLED: "false"
       })
     ],
     ([{ env }]) => expectFaults(env, invalid("OTEL_EXPORTER_OTLP_HEADERS"))
+  )
+
+  // Waits for a pipeline that judges the headers by the environment (#1011). Remove only the mark then.
+  it.effect.prop(
+    "SPEC-CONFIG-030: takes headers beside an unprotected endpoint in local development",
+    [configuration({ OTEL_EXPORTER_OTLP_ENDPOINT: endpoint.unprotected, OTEL_SDK_DISABLED: "false" })],
+    Effect.fnUntraced(function*([{ env, gives }]) {
+      const { telemetry } = yield* validateConfiguration(env)
+      expect(telemetry.disabled ? undefined : telemetry.headers).toStrictEqual(gives.OTEL_EXPORTER_OTLP_HEADERS ?? {})
+    }),
+    { fails: true }
   )
 
   it.effect.prop(

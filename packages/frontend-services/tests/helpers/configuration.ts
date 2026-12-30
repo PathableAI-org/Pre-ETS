@@ -1,13 +1,15 @@
 /**
  * Arbitrary configurations for the startup pipeline. Every field of `configuration()` is arbitrary and valid. A test
- * overrides the fields it is about, each with a literal or with an arbitrary, so what it overrides is what decides the
- * outcome:
+ * overrides the fields it is about, each with a literal or with an arbitrary, and the others stay valid beside them, so
+ * what it overrides is what decides the outcome:
  *
  * ```ts
  * configuration({ OTEL_SDK_DISABLED: "false", OTEL_EXPORTER_OTLP_ENDPOINT: settings.OTEL_EXPORTER_OTLP_ENDPOINT.invalid })
  * ```
  *
- * The arbitraries restate the value rules of docs/spec/startup, not what the pipeline does.
+ * The arbitraries restate the value rules of docs/spec/startup, not what the pipeline does. The claim IDs name the spec
+ * claims whose rules an arbitrary restates: when such a rule changes, so does the arbitrary, and the other way round.
+ * SPEC-CONFIG-004 stands for a value rule that has no claim of its own.
  */
 import { Arbitrary, Schema } from "effect"
 
@@ -36,6 +38,7 @@ const asWritten = Arbitrary.map((text: string): Written<string> => ({ gives: tex
 
 const redis = { plain: "redis", tls: "rediss" }
 
+/** SPEC-CONFIG-004, SPEC-CONFIG-026: a scheme, a host and perhaps a port, and nothing else that is not empty. */
 const storeAddress = (origin: Arbitrary.Arbitrary<WrittenOrigin>) =>
   Arbitrary.all([origin, droppedPartsArb]).pipe(
     Arbitrary.map(([{ host, port, text, tls }, dropped]): Written<RedisURL> => ({
@@ -44,17 +47,20 @@ const storeAddress = (origin: Arbitrary.Arbitrary<WrittenOrigin>) =>
     }))
   )
 
+/** SPEC-CONFIG-004, SPEC-CONFIG-024, SPEC-CONFIG-026: an address with a mistake, whatever the environment. */
 const badStoreAddressArb = oneOf({
   shared: badAddressArb(redis),
   // SPEC-CONFIG-026: only a session store's address refuses a path.
   path: Arbitrary.all([protectedOriginArb(redis), literals("/", "/0")]).pipe(
     Arbitrary.map(([origin, path]) => `${origin.text}${path}`)
   ),
+  // SPEC-CONFIG-004: a port is from 1 to 65535.
   portZero: literals("rediss://store.example.test:0"),
+  // SPEC-CONFIG-026
   scheme: literals("http://store.example.test", "https://store.example.test")
 })
 
-/** Any text, whitespace included. */
+/** SPEC-CONFIG-004: any text is a valid password, whitespace included. An empty one is unset, by SPEC-CONFIG-023. */
 const passwordArb = oneOf({
   usual: literals("secret", " secret", "secret ", " "),
   any: Arbitrary.schema(Schema.NonEmptyString)
@@ -66,6 +72,7 @@ const http = { plain: "http", tls: "https" }
 
 const defaultPort = (tls: boolean) => tls ? 443 : 80
 
+/** SPEC-TELEMETRY-012, SPEC-TELEMETRY-018: an `http` or `https` URL with a host, and perhaps a port and a path. */
 const collectorEndpoint = (origin: Arbitrary.Arbitrary<WrittenOrigin>) =>
   Arbitrary.all([origin, literals("", "/otlp"), droppedPartsArb]).pipe(
     Arbitrary.map(([{ host, port, text, tls }, path, dropped]): Written<string> => ({
@@ -76,15 +83,21 @@ const collectorEndpoint = (origin: Arbitrary.Arbitrary<WrittenOrigin>) =>
     }))
   )
 
+/** SPEC-CONFIG-024, SPEC-TELEMETRY-012, SPEC-TELEMETRY-018: an endpoint with a mistake. */
 const badEndpointArb = oneOf({
   shared: badAddressArb(http),
+  // SPEC-TELEMETRY-012
   path: literals("/telemetry"),
+  // SPEC-TELEMETRY-018
   scheme: literals("redis://collector.example.test", "collector.example.test:4318")
 })
 
 const visibleTextArb = Arbitrary.schema(Schema.String.check(Schema.isPattern(/^[!-~]{1,12}$/)))
 
-/** One pair or more. A repeated name takes its last value. */
+/**
+ * SPEC-TELEMETRY-015, SPEC-TELEMETRY-016: one `name=value` pair or more, percent-encoded. SPEC-TELEMETRY-006: what they
+ * give, where a repeated name takes its last value.
+ */
 const headersArb = Arbitrary.array(
   Arbitrary.all([
     literals("x-api-key", "x-team", "authorization"),
@@ -106,14 +119,17 @@ const headersArb = Arbitrary.array(
  */
 export const settings = {
   NODE_ENV: {
+    /** SPEC-CONFIG-004 */
     invalid: literals("staging", "Production", " test"),
+    /** SPEC-CONFIG-004 */
     valid: asWritten(literals("production", "development", "test"))
   },
   OTEL_EXPORTER_OTLP_ENDPOINT: {
+    /** SPEC-CONFIG-024, SPEC-TELEMETRY-012, SPEC-TELEMETRY-018 */
     invalid: badEndpointArb,
-    /** SPEC-CONFIG-028: valid, but in a deployed environment no headers may go to it. */
+    /** SPEC-CONFIG-028, SPEC-CONFIG-030: headers may go to it in a local development environment only. */
     unprotected: collectorEndpoint(unprotectedOriginArb(http)),
-    /** Valid with headers or without them. */
+    /** SPEC-CONFIG-028, SPEC-TELEMETRY-012, SPEC-TELEMETRY-018: valid with headers or without them. */
     valid: collectorEndpoint(protectedOriginArb(http))
   },
   OTEL_EXPORTER_OTLP_HEADERS: {
@@ -123,29 +139,38 @@ export const settings = {
     notPairs: headersWithNonPairArb,
     /** SPEC-TELEMETRY-016: an empty name, or malformed percent-encoding. */
     undecodable: headersWithUndecodablePairArb,
+    /** SPEC-TELEMETRY-006, SPEC-TELEMETRY-015, SPEC-TELEMETRY-016 */
     valid: headersArb
   },
   OTEL_SDK_DISABLED: {
+    /** SPEC-CONFIG-004, SPEC-TELEMETRY-008: neither on nor off. */
     invalid: literals("maybe", "TRUE", "1", " true", "true "),
+    /** SPEC-TELEMETRY-008: `true` turns telemetry off. */
     valid: asWritten(literals("false", "true"))
   },
-  REDIS_PASSWORD: { valid: asWritten(passwordArb) },
+  REDIS_PASSWORD: {
+    /** SPEC-CONFIG-004 */
+    valid: asWritten(passwordArb)
+  },
   REDIS_URL: {
+    /** SPEC-CONFIG-004, SPEC-CONFIG-024, SPEC-CONFIG-026 */
     invalid: badStoreAddressArb,
-    /** SPEC-CONFIG-027: invalid in a deployed environment. */
+    /** SPEC-CONFIG-027, SPEC-CONFIG-029: valid in a local development environment only. */
     unprotected: storeAddress(unprotectedOriginArb(redis)),
+    /** SPEC-CONFIG-026, SPEC-CONFIG-027: valid in every environment. */
     valid: storeAddress(protectedOriginArb(redis))
   }
 }
 
+/** A field left out, which is valid for an optional one. */
 const unset = Arbitrary.Constant<Written<undefined>>({ gives: undefined, text: undefined })
 
 const optional = <A>(valid: Arbitrary.Arbitrary<Written<A>>) =>
   oneOf<string, Written<A> | Written<undefined>>({ unset, valid })
 
 /**
- * Every field where a test does not override it: set and valid, or unset where it may be. An address is one that a
- * credential may go to, so the fields are valid together however they are drawn.
+ * SPEC-CONFIG-004: every field where a test does not override it, set and valid, or unset where it may be. An address
+ * is one that a credential may go to, so the fields are valid together however they are drawn.
  */
 const fields = {
   NODE_ENV: optional(settings.NODE_ENV.valid),
@@ -200,8 +225,43 @@ const field = (override: Override): Arbitrary.Arbitrary<Field> =>
     : Arbitrary.Constant(plain(override))
 
 /**
- * A configuration whose every field is arbitrary and valid, but for the ones overridden. The others do not follow an
- * override: headers may be set beside an endpoint overridden with an unprotected one, so such a test overrides both.
+ * Whether an address asks for no TLS and does not plainly name a loopback host. It only decides what is drawn beside an
+ * override, never what a test expects. A loopback host in a spelling it does not know counts as another machine, which
+ * is safe: what is valid beside that is valid beside a loopback host too.
+ */
+const isUnprotected = (address: string | undefined) =>
+  address !== undefined &&
+  /^\s*(?:redis|http):\/\/(?!(?:localhost|127(?:\.\d+){3}|\[::1\])(?::\d*)?(?:[/?#]|$))/i.test(address)
+
+/**
+ * Changes the fields that are not overridden to ones that are valid beside those that are. Only `NODE_ENV` set to
+ * `development` says that the environment is a local development one, as issue #1011 decides; the spec does not say yet.
+ * It runs after every field is drawn, so that a failure still shrinks each field on its own.
+ */
+const beside = (overrides: Overrides, drawn: Readonly<Record<string, Field>>): Readonly<Record<string, Field>> => {
+  const text = (name: keyof Fields) => drawn[name]?.text
+  const isDevelopment = text("NODE_ENV") === "development"
+  const isFree = (name: keyof Fields) => !Object.hasOwn(overrides, name)
+  const development: Readonly<Record<string, Field>> = { NODE_ENV: { gives: "development", text: "development" } }
+  // SPEC-CONFIG-027, SPEC-CONFIG-029
+  const storeNeedsDevelopment = isUnprotected(text("REDIS_URL"))
+  // SPEC-CONFIG-028, SPEC-CONFIG-030, and SPEC-TELEMETRY-014 for telemetry off
+  const headersNeedDevelopment = isUnprotected(text("OTEL_EXPORTER_OTLP_ENDPOINT")) &&
+    Boolean(text("OTEL_EXPORTER_OTLP_HEADERS")) && text("OTEL_SDK_DISABLED") !== "true"
+  if (isDevelopment || !(storeNeedsDevelopment || headersNeedDevelopment)) return drawn
+  if (isFree("NODE_ENV")) return { ...drawn, ...development }
+  return headersNeedDevelopment && isFree("OTEL_EXPORTER_OTLP_HEADERS")
+    ? { ...drawn, OTEL_EXPORTER_OTLP_HEADERS: { gives: undefined, text: undefined } }
+    : drawn
+}
+
+/**
+ * A configuration whose every field is arbitrary and valid, but for the ones overridden. The others follow the
+ * overrides: beside an unencrypted session store address on another machine, `NODE_ENV` is `development`. A test of an
+ * invalid pair overrides both fields.
+ *
+ * No address drawn here is itself unencrypted to another machine, since the pipeline does not follow the environment's
+ * rules for one yet.
  *
  * @internal
  */
@@ -212,7 +272,7 @@ export const configuration = <const O = unknown>(
   const all: Readonly<Record<string, Arbitrary.Arbitrary<Field>>> = { ...fields, ...Object.fromEntries(overridden) }
   return Arbitrary.all(all).pipe(
     Arbitrary.map((drawn) => {
-      const entries = Object.entries(drawn)
+      const entries = Object.entries(beside(overrides ?? {}, drawn))
       return {
         env: Object.fromEntries(entries.flatMap(([name, { text }]) => text === undefined ? [] : [[name, text]])),
         gives: Object.fromEntries(entries.flatMap(([name, one]) => "gives" in one ? [[name, one.gives]] : []))

@@ -1,7 +1,8 @@
 /**
  * Arbitrary hosts and URLs as an operator writes them, each beside what it means, by "How settings are written" in
  * docs/spec/startup/system_configuration.md. The meaning is built with the text and never read back from it, so no
- * parser of the product's decides what a test expects.
+ * parser of the product's decides what a test expects. The claim IDs name the spec claims whose rules an arbitrary
+ * restates: when such a rule changes, so does the arbitrary, and the other way round.
  */
 import { Arbitrary, Result, Schema } from "effect"
 import * as NetAddress from "effect/net/NetAddress"
@@ -54,14 +55,16 @@ const ipv6Arb = (segments: NetAddress.Ipv6Segments, canonical: string, ...others
     }))
   )
 
-/** A loopback host: `localhost`, `127.0.0.0/8` or `::1`. */
+/** SPEC-CONFIG-027, SPEC-CONFIG-028: a loopback host, which is `localhost`, `127.0.0.0/8` or `::1`. */
 const loopbackHostArb = oneOf({
   name: nameArb(Arbitrary.Constant("localhost")),
   ipv4: ipv4Arb(Arbitrary.Constant(127)),
   ipv6: ipv6Arb([0, 0, 0, 0, 0, 0, 0, 1], "[::1]", "[0:0:0:0:0:0:0:1]", "[0000::0001]")
 })
 
-/** Any other host, those that a careless check takes for a loopback host among them. */
+/**
+ * SPEC-CONFIG-027, SPEC-CONFIG-028: any other host, those that a careless check takes for a loopback host among them.
+ */
 const remoteHostArb = oneOf({
   name: nameArb(wordArb.pipe(Arbitrary.map((word) => `${word}.example.test`))),
   nearLoopbackName: nameArb(oneOf({
@@ -78,6 +81,7 @@ const remoteHostArb = oneOf({
   })
 })
 
+/** SPEC-CONFIG-004: a port is from 1 to 65535, when it is written. */
 const portArb = oneOf<string, number | undefined>({
   none: Arbitrary.Constant(undefined),
   usual: Arbitrary.schema(Schema.Literals([6379, 4318])),
@@ -107,7 +111,10 @@ const originArb = (scheme: string, tls: boolean, host: Arbitrary.Arbitrary<Writt
     }))
   )
 
-/** SPEC-SYS-007: an address a credential may be sent to, over TLS or to a loopback host. */
+/**
+ * SPEC-CONFIG-027, SPEC-CONFIG-028: an address that asks for TLS or names a loopback host, so a credential may go to it
+ * in every environment.
+ */
 export const protectedOriginArb = ({ plain, tls }: Schemes) =>
   oneOf({
     tls: originArb(tls, true, remoteHostArb),
@@ -115,12 +122,18 @@ export const protectedOriginArb = ({ plain, tls }: Schemes) =>
     tlsLoopback: originArb(tls, true, loopbackHostArb)
   })
 
-/** SPEC-SYS-007: an address a credential would travel to unprotected. */
+/**
+ * SPEC-CONFIG-027, SPEC-CONFIG-028: an address that neither asks for TLS nor names a loopback host. SPEC-CONFIG-029,
+ * SPEC-CONFIG-030: only a local development environment takes it for a session store or beside headers.
+ */
 export const unprotectedOriginArb = ({ plain }: Schemes) => originArb(plain, false, remoteHostArb)
 
 /**
- * The mistakes any service's address can have, by the rules both contributions share: a query, a fragment, a
- * credential, a port out of range, or no host at all.
+ * The mistakes any service's address can have, by the rules both contributions share:
+ *
+ * - SPEC-CONFIG-024: a user name or password.
+ * - SPEC-CONFIG-026, SPEC-TELEMETRY-018: another scheme, or a query or fragment that is not empty.
+ * - SPEC-CONFIG-004, SPEC-TELEMETRY-012: no URL at all, no host, or a port that is no number up to 65535.
  */
 export const badAddressArb = (schemes: Schemes) => {
   const withPart = (...parts: readonly string[]) =>
@@ -147,5 +160,8 @@ export const badAddressArb = (schemes: Schemes) => {
   })
 }
 
-/** Endings and beginnings a URL parser drops, which never make an address invalid. */
+/**
+ * SPEC-CONFIG-026, SPEC-TELEMETRY-018: an empty query or fragment, which is none. SPEC-CONFIG-004: a space before the
+ * address, which a URL parser drops. None of them makes an address invalid.
+ */
 export const droppedPartsArb = Arbitrary.all({ after: literals("", "?", "#", "?#"), before: literals("", " ") })
