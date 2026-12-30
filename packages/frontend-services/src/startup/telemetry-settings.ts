@@ -46,10 +46,13 @@ const CollectorEndpoint = Schema.URLFromString.check(
   encode: SchemaGetter.transform((url) => url)
 }))
 
-/** Headers are refused where the endpoint would send them unprotected to another machine. */
-const collectorHeaders = (endpoint: URL) =>
+/**
+ * SPEC-CONFIG-028, SPEC-CONFIG-030: in a deployed environment, headers are refused where the endpoint would send them
+ * unprotected to another machine.
+ */
+const collectorHeaders = (endpoint: URL, localDevelopment: boolean) =>
   Schema.String.check(
-    Schema.makeFilter(() => endpoint.protocol === "https:" || isLoopbackHost(hostFromUrl(endpoint)))
+    Schema.makeFilter(() => localDevelopment || endpoint.protocol === "https:" || isLoopbackHost(hostFromUrl(endpoint)))
   ).pipe(
     Schema.decodeTo(HeaderPairs),
     Schema.decodeTo(Schema.Array(Schema.Tuple([Schema.NonEmptyString, Schema.String])))
@@ -58,7 +61,8 @@ const collectorHeaders = (endpoint: URL) =>
 const Switch = Schema.Literals(["true", "false"])
 
 const judgeCollector = Effect.fnUntraced(function*(
-  provider: ConfigProvider.ConfigProvider
+  provider: ConfigProvider.ConfigProvider,
+  localDevelopment: boolean
 ): Effect.fn.Return<Judged<TelemetrySettings>> {
   const endpoint = yield* required(provider, "OTEL_EXPORTER_OTLP_ENDPOINT", CollectorEndpoint)
   const judged = collect({
@@ -66,7 +70,12 @@ const judgeCollector = Effect.fnUntraced(function*(
     // The headers' rule reads the endpoint, so they wait for a valid one.
     headers: Result.isFailure(endpoint)
       ? Result.succeed([])
-      : yield* optional(provider, "OTEL_EXPORTER_OTLP_HEADERS", collectorHeaders(endpoint.success), []),
+      : yield* optional(
+        provider,
+        "OTEL_EXPORTER_OTLP_HEADERS",
+        collectorHeaders(endpoint.success, localDevelopment),
+        []
+      ),
     browserTracing: yield* optional(provider, "BROWSER_TRACING_ENABLED", Switch, "false" as const),
     serviceName: yield* required(provider, "OTEL_SERVICE_NAME", Schema.String),
     serviceVersion: yield* optional(provider, "OTEL_SERVICE_VERSION", Schema.String, "UNKNOWN"),
@@ -111,9 +120,10 @@ const judgeCollector = Effect.fnUntraced(function*(
 
 /** With telemetry off no collector setting is read, whatever it holds. */
 export const judgeTelemetry = Effect.fnUntraced(function*(
-  provider: ConfigProvider.ConfigProvider
+  provider: ConfigProvider.ConfigProvider,
+  localDevelopment: boolean
 ): Effect.fn.Return<Judged<TelemetrySettings>> {
   const off = yield* optional(provider, "OTEL_SDK_DISABLED", Switch, "false" as const)
   if (Result.isFailure(off)) return Result.fail(off.failure)
-  return off.success === "true" ? Result.succeed({ disabled: true }) : yield* judgeCollector(provider)
+  return off.success === "true" ? Result.succeed({ disabled: true }) : yield* judgeCollector(provider, localDevelopment)
 })

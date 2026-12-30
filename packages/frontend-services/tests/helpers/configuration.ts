@@ -62,13 +62,13 @@ const badStoreAddressArb = oneOf({
 })
 
 /**
- * SPEC-CONFIG-024, SPEC-CONFIG-026: an address that is unencrypted to another machine and has a part no address may
- * have, so it is invalid in every environment.
+ * SPEC-CONFIG-004, SPEC-CONFIG-024, SPEC-CONFIG-026: an address that is unencrypted to another machine and has a part or
+ * a port no address may have, so it is invalid in every environment.
  */
 const badUnprotectedStoreAddressArb = Arbitrary.all([
   unprotectedOriginArb(redis),
   oneOf({
-    ending: literals("/0", "/", "?db=1", "#a").pipe(Arbitrary.map((ending) => ({ credential: "", ending }))),
+    ending: literals("/0", "/", "?db=1", "#a", ":0").pipe(Arbitrary.map((ending) => ({ credential: "", ending }))),
     credential: literals("user:secret@", "user@", ":secret@").pipe(
       Arbitrary.map((credential) => ({ credential, ending: "" }))
     )
@@ -324,8 +324,7 @@ const beside = (overrides: Overrides, drawn: Drawn): Drawn =>
  *
  * A test of an invalid combination overrides every field that could change to make it valid.
  *
- * No address drawn here is itself unencrypted to another machine, since the pipeline does not follow the environment's
- * rules for one yet.
+ * No address drawn here is itself unencrypted to another machine, so that it stays valid where a test sets `NODE_ENV`.
  *
  * @internal
  */

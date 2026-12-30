@@ -64,9 +64,8 @@ describe("The session store settings", () => {
     expect(givenPassword({ REDIS_PASSWORD: password, REDIS_URL: url })).toStrictEqual(Result.succeed(password))
   })
 
-  // These two set no runtime mode, so the environment is a deployed one. They wait for a pipeline that judges the address
-  // by the environment (#1011). Remove only the marks then.
-  it.fails.each([undefined, "secret"])(
+  // These two set no runtime mode, so the environment is a deployed one.
+  it.each([undefined, "secret"])(
     "SPEC-CONFIG-027, SPEC-CONFIG-031: names redis://127.1, which is a name and no loopback host, with password %j",
     (password) => {
       expect(validate({ REDIS_PASSWORD: password, REDIS_URL: "redis://127.1" }))
@@ -78,7 +77,7 @@ describe("The session store settings", () => {
     writtenAddress({ host, port: undefined, tls: false }).map((url) => ({ host, url }))
   )
 
-  it.fails.prop([plain, fc.constantFrom(undefined, "secret")])(
+  it.prop([plain, fc.constantFrom(undefined, "secret")])(
     "SPEC-CONFIG-027, SPEC-CONFIG-031: takes an address over redis:// exactly for a loopback host, whatever the password",
     ({ host, url }, password) => {
       expect(Result.map(validate({ REDIS_PASSWORD: password, REDIS_URL: url }), ({ redis }) => redis.address))
