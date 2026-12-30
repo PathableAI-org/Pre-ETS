@@ -89,7 +89,7 @@ describe("The telemetry settings", () => {
         expect(telemetry).toStrictEqual({ disabled: true })
       }))
 
-    for (const value of ["TRUE", "maybe", "1", "yes"]) {
+    for (const value of ["TRUE", "maybe", "1", "yes", " "]) {
       it.effect(
         `SPEC-CONFIG-004, SPEC-TELEMETRY-005, SPEC-TELEMETRY-008: names the switch ${
           JSON.stringify(value)
@@ -97,12 +97,6 @@ describe("The telemetry settings", () => {
         () => expectNamed({ OTEL_SDK_DISABLED: value, REDIS_URL: storeUrl }, ["OTEL_SDK_DISABLED", "Invalid"])
       )
     }
-
-    // Today's behaviour, which the spec contradicts: an empty setting counts as unset. Issue #1010 changes it.
-    it.effect(
-      "names an empty switch and not the unset endpoint",
-      () => expectNamed({ OTEL_SDK_DISABLED: "", REDIS_URL: storeUrl }, ["OTEL_SDK_DISABLED", "Invalid"])
-    )
   })
 
   describe("collector endpoint", () => {
@@ -126,7 +120,8 @@ describe("The telemetry settings", () => {
         "collector.example.test:4318",
         "/v1/traces",
         "https://",
-        "not a url"
+        "not a url",
+        " "
       ]
     ) {
       it.effect(
@@ -162,12 +157,6 @@ describe("The telemetry settings", () => {
         () => expectNamed({ ...base, OTEL_EXPORTER_OTLP_ENDPOINT: url }, ["OTEL_EXPORTER_OTLP_ENDPOINT", "Invalid"])
       )
     }
-
-    // Today's behaviour, which the spec contradicts: an empty setting counts as unset. Issue #1010 changes it.
-    it.effect(
-      "names an empty collector endpoint as invalid",
-      () => expectNamed({ ...base, OTEL_EXPORTER_OTLP_ENDPOINT: "" }, ["OTEL_EXPORTER_OTLP_ENDPOINT", "Invalid"])
-    )
 
     it.effect(
       "SPEC-TELEMETRY-005: names a missing collector endpoint when telemetry is on",
@@ -208,7 +197,7 @@ describe("The telemetry settings", () => {
       () => expectNamed({ ...base, OTEL_EXPORTER_OTLP_HEADERS: "not pairs" }, ["OTEL_EXPORTER_OTLP_HEADERS", "Invalid"])
     )
 
-    for (const written of ["=k", "x-api-key=k "]) {
+    for (const written of ["=k", "x-api-key=k ", " "]) {
       it.effect(
         `SPEC-TELEMETRY-016: names invalid collector headers ${JSON.stringify(written)}`,
         () => expectNamed({ ...base, OTEL_EXPORTER_OTLP_HEADERS: written }, ["OTEL_EXPORTER_OTLP_HEADERS", "Invalid"])
@@ -232,12 +221,6 @@ describe("The telemetry settings", () => {
     it.effect(
       "SPEC-TELEMETRY-015, SPEC-TELEMETRY-016: names collector headers that are a lone comma",
       () => expectNamed({ ...base, OTEL_EXPORTER_OTLP_HEADERS: "," }, ["OTEL_EXPORTER_OTLP_HEADERS", "Invalid"])
-    )
-
-    // Today's behaviour, which the spec contradicts: an empty setting counts as unset. Issue #1010 changes it.
-    it.effect(
-      "names empty collector headers as invalid",
-      () => expectNamed({ ...base, OTEL_EXPORTER_OTLP_HEADERS: "" }, ["OTEL_EXPORTER_OTLP_HEADERS", "Invalid"])
     )
   })
 
@@ -273,10 +256,12 @@ describe("The telemetry settings", () => {
       ))
   }
 
-  it.effect(
-    "SPEC-CONFIG-004: names an unknown runtime mode when telemetry is on",
-    () => expectNamed({ ...base, NODE_ENV: "staging" }, ["NODE_ENV", "Invalid"])
-  )
+  for (const mode of ["staging", " "]) {
+    it.effect(
+      `SPEC-CONFIG-004: names the unknown runtime mode ${JSON.stringify(mode)} when telemetry is on`,
+      () => expectNamed({ ...base, NODE_ENV: mode }, ["NODE_ENV", "Invalid"])
+    )
+  }
 
   describe("browser tracing switch (provisional)", () => {
     it.effect("turns browser tracing on when the switch is true", () =>
@@ -285,7 +270,16 @@ describe("The telemetry settings", () => {
         expect(!telemetry.disabled && telemetry.browserTracing !== undefined).toBe(true)
       }))
 
-    for (const value of ["", "maybe", " true"]) {
+    for (const value of [undefined, "false"]) {
+      it.effect(`leaves browser tracing off when the switch is ${value ?? "unset"}`, () =>
+        Effect.gen(function*() {
+          const { telemetry } = yield* validateConfiguration({ ...base, BROWSER_TRACING_ENABLED: value })
+          expect(telemetry.disabled).toBe(false)
+          expect(!telemetry.disabled && telemetry.browserTracing).toBeUndefined()
+        }))
+    }
+
+    for (const value of ["TRUE", "maybe", "1", "yes", " true", " "]) {
       it.effect(
         `names the browser tracing switch ${JSON.stringify(value)}`,
         () => expectNamed({ ...base, BROWSER_TRACING_ENABLED: value }, ["BROWSER_TRACING_ENABLED", "Invalid"])

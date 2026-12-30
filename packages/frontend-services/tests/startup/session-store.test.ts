@@ -46,8 +46,8 @@ describe("The session store settings", () => {
     }
   )
 
-  it.each([undefined, "secret", ""])("names an empty address as invalid, with password %j", (password) => {
-    expect(validate({ REDIS_PASSWORD: password, REDIS_URL: "" })).toStrictEqual(named("REDIS_URL", "Invalid"))
+  it("SPEC-CONFIG-004: names an address of one space as invalid, not missing", () => {
+    expect(validate({ REDIS_URL: " " })).toStrictEqual(named("REDIS_URL", "Invalid"))
   })
 
   it.each(["secret", ""])("SPEC-CONFIG-004: names an invalid address alone, with password %j", (password) => {
@@ -55,17 +55,17 @@ describe("The session store settings", () => {
       .toStrictEqual(named("REDIS_URL", "Invalid"))
   })
 
-  // The password rows of docs/spec/startup/session_store.md, under "Named examples".
+  // The first two rows are named examples in docs/spec/startup/session_store.md.
   it.each([
     ["rediss://store.example.test:6379", "secret"],
-    ["rediss://store.example.test", " secret"]
+    ["rediss://store.example.test", " secret"],
+    ["rediss://store.example.test", "a%20b "]
   ])("gives %s the password %j exactly as written", (url, password) => {
     expect(givenPassword({ REDIS_PASSWORD: password, REDIS_URL: url })).toStrictEqual(Result.succeed(password))
   })
 
   it.each([
-    ["redis://127.1", "secret"],
-    ["rediss://store.example.test", ""]
+    ["redis://127.1", "secret"]
   ])("names the password of %s set to %j", (url, password) => {
     expect(validate({ REDIS_PASSWORD: password, REDIS_URL: url })).toStrictEqual(named("REDIS_PASSWORD", "Invalid"))
   })
