@@ -24,12 +24,7 @@ import {
   type WrittenOrigin
 } from "./addresses.ts"
 import { literals, oneOf } from "./arbitrary.ts"
-import {
-  badHeadersArb,
-  headersWithNonPairArb,
-  headersWithOuterSpaceArb,
-  headersWithUndecodablePairArb
-} from "./collector-headers.ts"
+import { badHeadersArb, headersWithOuterSpaceArb } from "./collector-headers.ts"
 
 /** Valid text as an operator writes it, beside what it gives. */
 export interface Written<A> {
@@ -142,12 +137,8 @@ export const settings = {
   OTEL_EXPORTER_OTLP_HEADERS: {
     /** SPEC-TELEMETRY-015, SPEC-TELEMETRY-016: any mistake. */
     invalid: badHeadersArb,
-    /** SPEC-TELEMETRY-015 */
-    notPairs: headersWithNonPairArb,
     /** SPEC-TELEMETRY-016: whitespace at either end, and no other mistake. */
     outerSpace: headersWithOuterSpaceArb,
-    /** SPEC-TELEMETRY-016: an empty name, or malformed percent-encoding. */
-    undecodable: headersWithUndecodablePairArb,
     /** SPEC-TELEMETRY-006, SPEC-TELEMETRY-015, SPEC-TELEMETRY-016 */
     valid: givenHeadersArb
   },
