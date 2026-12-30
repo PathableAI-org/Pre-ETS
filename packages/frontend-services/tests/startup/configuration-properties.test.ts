@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@effect/vitest"
-import { Arbitrary, Effect, Redacted } from "effect"
+import { Arbitrary, Effect, Record, Redacted, Result, Struct } from "effect"
 
 import { type EnvironmentRecord, InvalidConfiguration, validateConfiguration } from "../../src/startup.ts"
 import { literals, oneOf } from "../helpers/arbitrary.ts"
@@ -20,6 +20,56 @@ const expectFaults = Effect.fnUntraced(function*(env: EnvironmentRecord, first: 
 const deployed = oneOf<string, string | undefined>({
   unset: Arbitrary.Constant(undefined),
   set: literals("production", "test")
+})
+
+/**
+ * Every variable the pipeline reads, and whether docs/spec/system/start.md lists it under "The environment variables".
+ * One that it does not list is no setting in the spec's sense, so no claim speaks of it.
+ */
+const listed = {
+  REDIS_URL: true,
+  REDIS_PASSWORD: true,
+  OTEL_SDK_DISABLED: true,
+  OTEL_EXPORTER_OTLP_ENDPOINT: true,
+  OTEL_EXPORTER_OTLP_HEADERS: true,
+  BROWSER_TRACING_ENABLED: false,
+  OTEL_SERVICE_NAME: false,
+  OTEL_SERVICE_VERSION: false,
+  TELEMETRY_EXPORT_TIMING: false,
+  OTEL_RESOURCE_ATTRIBUTES: false,
+  NODE_ENV: true
+} satisfies Record<Fault["setting"], boolean>
+
+const variables = Struct.keys(listed)
+
+/** The whole result, with the password unwrapped, since two `Redacted` values compare equal whatever they hold. */
+const judged = (env: EnvironmentRecord) =>
+  Effect.result(validateConfiguration(env)).pipe(
+    Effect.map(Result.map(({ redis, telemetry }) => ({
+      redis: { ...redis, password: redis.password && Redacted.value(redis.password) },
+      telemetry
+    })))
+  )
+
+/** Protected or not, since an address of another machine without TLS takes no credential, and an empty one is none. */
+const anyAddress = {
+  OTEL_EXPORTER_OTLP_ENDPOINT: oneOf({
+    valid: settings.OTEL_EXPORTER_OTLP_ENDPOINT.valid,
+    unprotected: settings.OTEL_EXPORTER_OTLP_ENDPOINT.unprotected
+  }),
+  REDIS_URL: oneOf({ valid: settings.REDIS_URL.valid, unprotected: settings.REDIS_URL.unprotected })
+}
+
+/** A configuration, and up to two more variables to leave empty, since an operator may leave several blank. */
+const withOtherEmpty = Arbitrary.all([
+  configuration(anyAddress),
+  Arbitrary.array(literals(...variables), { maxLength: 2 })
+])
+
+const expectEmptyAsUnset = Effect.fnUntraced(function*(env: EnvironmentRecord, empty: readonly string[]) {
+  const unset = Record.filter(env, (_, name) => !empty.includes(name))
+  expect(yield* judged({ ...unset, ...Object.fromEntries(empty.map((name) => [name, ""])) }))
+    .toStrictEqual(yield* judged(unset))
 })
 
 describe("A configuration", () => {
@@ -46,6 +96,90 @@ describe("A configuration", () => {
     "SPEC-CONFIG-004: names an invalid runtime mode with telemetry off",
     [configuration({ NODE_ENV: settings.NODE_ENV.invalid, OTEL_SDK_DISABLED: "true" })],
     ([{ env }]) => expectFaults(env, invalid("NODE_ENV")),
+    { fails: true }
+  )
+})
+
+// These wait for a pipeline that takes an empty value as unset.
+describe("An empty variable", () => {
+  for (const variable of variables.filter((name) => listed[name])) {
+    it.effect.prop(
+      `SPEC-CONFIG-023: gives the same result as an unset one for ${variable}`,
+      [withOtherEmpty],
+      ([[{ env }, others]]) => expectEmptyAsUnset(env, [variable, ...others]),
+      { fails: true }
+    )
+  }
+
+  for (const variable of variables.filter((name) => !listed[name])) {
+    it.effect.prop(
+      `gives the same result as an unset one for ${variable}`,
+      [withOtherEmpty],
+      ([[{ env }, others]]) => expectEmptyAsUnset(env, [variable, ...others]),
+      { fails: true }
+    )
+  }
+
+  it.effect.prop(
+    "SPEC-CONFIG-004, SPEC-CONFIG-023: is named as missing where it is the session store address, whatever the password",
+    [configuration({ REDIS_URL: "" })],
+    ([{ env }]) => expectFaults(env, missing("REDIS_URL")),
+    { fails: true }
+  )
+
+  it.effect.prop(
+    "SPEC-CONFIG-023: gives no password where it is the session store password",
+    [configuration({ REDIS_PASSWORD: "" })],
+    Effect.fnUntraced(function*([{ env }]) {
+      const { redis } = yield* validateConfiguration(env)
+      expect(redis.password).toBeUndefined()
+    }),
+    { fails: true }
+  )
+
+  it.effect.prop(
+    "SPEC-CONFIG-023, SPEC-TELEMETRY-008: leaves telemetry on where it is the telemetry switch",
+    [configuration({ OTEL_SDK_DISABLED: "" })],
+    Effect.fnUntraced(function*([{ env }]) {
+      const { telemetry } = yield* validateConfiguration(env)
+      expect(telemetry.disabled).toBe(false)
+    }),
+    { fails: true }
+  )
+
+  it.effect.prop(
+    "SPEC-CONFIG-023, SPEC-TELEMETRY-005: is named as missing where it is the collector endpoint, with telemetry on",
+    [
+      configuration({
+        OTEL_EXPORTER_OTLP_ENDPOINT: "",
+        OTEL_SDK_DISABLED: oneOf<string, string | undefined>({
+          unset: Arbitrary.Constant(undefined),
+          set: literals("false")
+        })
+      })
+    ],
+    ([{ env }]) => expectFaults(env, missing("OTEL_EXPORTER_OTLP_ENDPOINT")),
+    { fails: true }
+  )
+
+  it.effect.prop(
+    "SPEC-CONFIG-023, SPEC-TELEMETRY-006: gives no headers where it is the collector headers",
+    [configuration({ OTEL_EXPORTER_OTLP_HEADERS: "", OTEL_SDK_DISABLED: "false" })],
+    Effect.fnUntraced(function*([{ env }]) {
+      const { telemetry } = yield* validateConfiguration(env)
+      expect(telemetry.disabled ? undefined : telemetry.headers).toStrictEqual({})
+    }),
+    { fails: true }
+  )
+
+  it.effect.prop(
+    "leaves browser tracing off where it is the browser tracing switch",
+    [configuration({ BROWSER_TRACING_ENABLED: "", OTEL_SDK_DISABLED: "false" })],
+    Effect.fnUntraced(function*([{ env }]) {
+      const { telemetry } = yield* validateConfiguration(env)
+      expect(telemetry.disabled).toBe(false)
+      expect(!telemetry.disabled && telemetry.browserTracing).toBeUndefined()
+    }),
     { fails: true }
   )
 })

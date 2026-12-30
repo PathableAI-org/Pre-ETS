@@ -47,19 +47,21 @@ describe("The startup pipeline", () => {
     expect(Duration.toMillis(failedStartSendLimit)).toBe(3000)
   })
 
-  it.live("asks no service when the configuration is invalid", () =>
+  it.live("asks no service when a telemetry setting is invalid", () =>
     Effect.gen(function*() {
       const redis = yield* fakeRedis()
       const collector = yield* fakeCollector()
       const failure = yield* Effect.flip(started({
         OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href,
+        OTEL_EXPORTER_OTLP_HEADERS: "not pairs",
         OTEL_SERVICE_NAME: serviceName,
-        REDIS_PASSWORD: "",
         REDIS_URL: redis.url.href
       }))
       expect(failure).toStrictEqual(
         new StartupFailed({
-          reason: new InvalidConfiguration({ settings: [{ problem: "Invalid", setting: "REDIS_PASSWORD" }] })
+          reason: new InvalidConfiguration({
+            settings: [{ problem: "Invalid", setting: "OTEL_EXPORTER_OTLP_HEADERS" }]
+          })
         })
       )
       expect(redis.connections()).toBe(0)
