@@ -66,6 +66,17 @@ describe("The session store settings", () => {
     })
   )
 
+  it.effect.prop(
+    "SPEC-CONFIG-024, SPEC-CONFIG-026, SPEC-CONFIG-029: names an invalid address in local development, unprotected or not",
+    [
+      configuration({
+        NODE_ENV: "development",
+        REDIS_URL: oneOf({ protected: settings.REDIS_URL.invalid, unprotected: settings.REDIS_URL.invalidUnprotected })
+      })
+    ],
+    ([{ env }]) => expectFaults(env, invalid("REDIS_URL"))
+  )
+
   // These two wait for a pipeline that judges the address by the environment (#1011). Remove only the mark then.
   it.effect.prop(
     "SPEC-CONFIG-029: takes an unprotected address in local development with a password",
@@ -81,7 +92,7 @@ describe("The session store settings", () => {
     "SPEC-CONFIG-027: names an unprotected address in a deployed environment, with a password or without one",
     [configuration({ NODE_ENV: deployed, REDIS_URL: settings.REDIS_URL.unprotected })],
     ([{ env }]) => expectFaults(env, invalid("REDIS_URL")),
-    { fails: true }
+    { arbitrary: { runs: 500 }, fails: true }
   )
 })
 
@@ -165,7 +176,8 @@ describe("The telemetry settings", () => {
     "SPEC-TELEMETRY-015, SPEC-TELEMETRY-016: names invalid headers",
     [configuration({ OTEL_EXPORTER_OTLP_HEADERS: headers.invalid, OTEL_SDK_DISABLED: "false" })],
     ([{ env }]) => expectFaults(env, invalid("OTEL_EXPORTER_OTLP_HEADERS")),
-    { fails: true }
+    // The headers can be wrong in dozens of ways, and one of them alone comes up in few runs.
+    { arbitrary: { runs: 5000 }, fails: true, timeout: 20_000 }
   )
 
   it.effect.prop(

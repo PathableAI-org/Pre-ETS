@@ -36,17 +36,17 @@ const nameArb = (name: Arbitrary.Arbitrary<string>) =>
     }))
   )
 
+const ipv4Host = (...octets: readonly [number, number, number, number]): WrittenHost => {
+  const text = octets.join(".")
+  return {
+    canonical: text,
+    host: { _tag: "IpAddress", address: Result.getOrThrow(NetAddress.ipv4FromOctets(octets)) },
+    text
+  }
+}
+
 const ipv4Arb = (first: Arbitrary.Arbitrary<number>) =>
-  Arbitrary.all([first, int(0, 255), int(0, 255), int(0, 255)]).pipe(
-    Arbitrary.map((octets): WrittenHost => {
-      const text = octets.join(".")
-      return {
-        canonical: text,
-        host: { _tag: "IpAddress", address: Result.getOrThrow(NetAddress.ipv4FromOctets(octets)) },
-        text
-      }
-    })
-  )
+  Arbitrary.all([first, int(0, 255), int(0, 255), int(0, 255)]).pipe(Arbitrary.map((octets) => ipv4Host(...octets)))
 
 /** One IPv6 address in each of the spellings given, the first of them the one a URL parser writes back. */
 const ipv6Arb = (segments: NetAddress.Ipv6Segments, canonical: string, ...others: readonly string[]) =>
@@ -78,6 +78,14 @@ const remoteHostArb = oneOf({
   })),
   ipv4: ipv4Arb(oneOf({ below: int(0, 126), above: int(128, 255) })),
   ipv6: ipv6Arb([0x2001, 0xdb8, 0, 0, 0, 0, 0, 0x10], "[2001:db8::10]", "[2001:DB8:0:0:0:0:0:10]"),
+  // The addresses of every interface and of private networks, which lists of local hosts often hold.
+  localLooking: oneOf({
+    everyIpv4: Arbitrary.Constant(ipv4Host(0, 0, 0, 0)),
+    everyIpv6: ipv6Arb([0, 0, 0, 0, 0, 0, 0, 0], "[::]"),
+    private10: Arbitrary.Constant(ipv4Host(10, 0, 0, 5)),
+    private172: Arbitrary.Constant(ipv4Host(172, 16, 0, 1)),
+    private192: Arbitrary.Constant(ipv4Host(192, 168, 0, 1))
+  }),
   nearLoopbackIpv6: oneOf({
     next: ipv6Arb([0, 0, 0, 0, 0, 0, 0, 2], "[::2]"),
     mapped: ipv6Arb([0, 0, 0, 0, 0, 0xffff, 0x7f00, 1], "[::ffff:7f00:1]", "[::ffff:127.0.0.1]")

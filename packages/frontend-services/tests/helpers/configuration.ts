@@ -58,8 +58,24 @@ const badStoreAddressArb = oneOf({
   // SPEC-CONFIG-004: a port is from 1 to 65535.
   portZero: literals("rediss://store.example.test:0"),
   // SPEC-CONFIG-026
-  scheme: literals("http://store.example.test", "https://store.example.test")
+  scheme: literals("tcp://store.example.test", "http://store.example.test", "https://store.example.test")
 })
+
+/**
+ * SPEC-CONFIG-024, SPEC-CONFIG-026: an address that is unencrypted to another machine and has a part no address may
+ * have, so it is invalid in every environment.
+ */
+const badUnprotectedStoreAddressArb = Arbitrary.all([
+  unprotectedOriginArb(redis),
+  oneOf({
+    ending: literals("/0", "/", "?db=1", "#a").pipe(Arbitrary.map((ending) => ({ credential: "", ending }))),
+    credential: literals("user:secret@", "user@", ":secret@").pipe(
+      Arbitrary.map((credential) => ({ credential, ending: "" }))
+    )
+  })
+]).pipe(
+  Arbitrary.map(([{ text }, { credential, ending }]) => `${text.replace("://", `://${credential}`)}${ending}`)
+)
 
 /** SPEC-CONFIG-004: any text is a valid password, whitespace included. An empty one is unset, by SPEC-CONFIG-023. */
 const passwordArb = oneOf({
@@ -122,7 +138,7 @@ const givenHeadersArb = Arbitrary.array(
 export const settings = {
   NODE_ENV: {
     /** SPEC-CONFIG-004 */
-    invalid: literals("staging", "Production", " test"),
+    invalid: literals("staging", "prod", "Production", " test", "production "),
     /** SPEC-CONFIG-004 */
     valid: asWritten(literals("production", "development", "test"))
   },
@@ -155,6 +171,8 @@ export const settings = {
   REDIS_URL: {
     /** SPEC-CONFIG-004, SPEC-CONFIG-024, SPEC-CONFIG-026 */
     invalid: badStoreAddressArb,
+    /** SPEC-CONFIG-024, SPEC-CONFIG-026: invalid in a local development environment too. */
+    invalidUnprotected: badUnprotectedStoreAddressArb,
     /** SPEC-CONFIG-027, SPEC-CONFIG-029: valid in a local development environment only. */
     unprotected: storeAddress(unprotectedOriginArb(redis)),
     /** SPEC-CONFIG-026, SPEC-CONFIG-027: valid in every environment. */

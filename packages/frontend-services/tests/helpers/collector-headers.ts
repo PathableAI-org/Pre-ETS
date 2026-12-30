@@ -242,6 +242,14 @@ const headersWithSpacedName = (value: Arbitrary.Arbitrary<string>) =>
   })
 
 /**
+ * SPEC-TELEMETRY-016: a pair with a bad value, and then a good pair of the same name, whose value would replace it. A
+ * reader that checks only the values it keeps misses the mistake.
+ */
+const badValueThenRepeatArb = Arbitrary.all([nameArb, badValueArb, valueArb]).pipe(
+  Arbitrary.map(([name, bad, good]) => `${name}=${bad},${name}=${good}`)
+)
+
+/**
  * SPEC-TELEMETRY-015, SPEC-TELEMETRY-016: headers with one mistake or more, whitespace around the whole setting among
  * them.
  *
@@ -250,6 +258,7 @@ const headersWithSpacedName = (value: Arbitrary.Arbitrary<string>) =>
 export const badHeadersArb = oneOf({
   badPair: headersWithBadPairArb,
   blank: outerSpaceArb,
+  hiddenByRepeat: badValueThenRepeatArb,
   spaceAfter: joined(anyHeadersArb, outerSpaceArb),
   spaceBefore: joined(outerSpaceArb, anyHeadersArb),
   spacedName: headersWithSpacedName(valueArb)
