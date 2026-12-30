@@ -1,17 +1,19 @@
 /**
- * Arbitrary whole environments for the startup pipeline, each beside what validating it must give.
+ * Arbitrary configurations for the startup pipeline, asked for by the state of the settings a test is about:
  *
- * Every setting owner of docs/spec/startup has its own contribution here, valid or faulty by construction: the branch
- * that builds the text also says the outcome, so no second judge of written settings is needed. The spec lets no
- * setting's validity depend on another owner's, so an environment is one contribution of each owner, and its faults
- * are theirs together. A setting that depends on another is written in the same branch as the one it depends on.
+ * ```ts
+ * configuration({ REDIS_URL: "invalid", REDIS_PASSWORD: ["unset", "valid"] })
+ * ```
  *
- * Each arbitrary covers what the spec and the pipeline agree on. Where the pipeline does not follow the spec yet, the
- * environments are in `pending`, with the spec's outcome.
+ * Only the settings named are generated. Every other one keeps its value in `usual`, so a run spends nothing on it and
+ * a failure does not show a random value that means nothing. The test itself says what the configuration must give.
+ *
+ * The states restate the value rules of docs/spec/startup, not what the pipeline does. A state that depends on another
+ * setting is named for its own part of the rule: an `unprotected` address is one that a credential may not go to.
  */
 import { Arbitrary, Schema } from "effect"
 
-import type { InvalidConfiguration, RedisURL } from "../../src/startup.ts"
+import type { RedisURL } from "../../src/startup.ts"
 
 import {
   badAddressArb,
@@ -20,78 +22,38 @@ import {
   unprotectedOriginArb,
   type WrittenOrigin
 } from "./addresses.ts"
-import { joined, literals, oneOf } from "./arbitrary.ts"
-import { badHeadersArb, headersArb, headersWithNonPairArb, headersWithUndecodablePairArb } from "./collector-headers.ts"
+import { literals, oneOf } from "./arbitrary.ts"
+import { badHeadersArb, headersWithNonPairArb, headersWithUndecodablePairArb } from "./collector-headers.ts"
 
-export type Fault = InvalidConfiguration["settings"][number]
-
-/** The variables of the environment variable table that the pipeline reads. The others it reads are no settings. */
-const settings = [
-  "NODE_ENV",
-  "OTEL_SDK_DISABLED",
-  "OTEL_EXPORTER_OTLP_ENDPOINT",
-  "OTEL_EXPORTER_OTLP_HEADERS",
-  "REDIS_URL",
-  "REDIS_PASSWORD"
-] as const satisfies readonly Fault["setting"][]
-
-/** The written settings. An unset one has no key. */
-type Written = Readonly<Partial<Record<typeof settings[number], string>>>
-
-interface Valid<A> {
-  readonly env: Written
+/** A setting as an operator writes it, beside what it gives. `text` is `undefined` when it is unset. */
+interface Written<A> {
   readonly gives: A
+  readonly text: string | undefined
 }
 
-interface Faulty {
-  readonly env: Written
-  readonly faults: readonly Fault[]
+/** Text that gives nothing, since it is refused. */
+const refused = Arbitrary.map((text: string): Written<undefined> => ({ gives: undefined, text }))
+
+/** Text used exactly as given. */
+const asWritten = Arbitrary.map((text: string): Written<string> => ({ gives: text, text }))
+
+/** The states every setting has. SPEC-CONFIG-023: an empty one gives what an unset one does. */
+const absent = {
+  empty: Arbitrary.Constant<Written<undefined>>({ gives: undefined, text: "" }),
+  unset: Arbitrary.Constant<Written<undefined>>({ gives: undefined, text: undefined })
 }
-
-const invalid = (setting: Fault["setting"]): Fault => ({ problem: "Invalid", setting })
-const missing = (setting: Fault["setting"]): Fault => ({ problem: "Missing", setting })
-
-/** Writes the settings that have a text, and leaves out the unset ones. */
-const write = (texts: { readonly [K in keyof Written]: string | undefined }): Written =>
-  Object.fromEntries(Object.entries(texts).filter(([, text]) => text !== undefined))
-
-const unset = Arbitrary.Constant(undefined)
-
-const orUnset = (text: Arbitrary.Arbitrary<string>) => oneOf<string, string | undefined>({ unset, set: text })
-
-/** One contribution's faulty environments, all naming the same faults. */
-const faulty = (
-  faults: readonly Fault[],
-  texts: { readonly [K in keyof Written]: Arbitrary.Arbitrary<string | undefined> }
-): Arbitrary.Arbitrary<Faulty> =>
-  Arbitrary.all(texts).pipe(Arbitrary.map((written) => ({ env: write(written), faults })))
 
 // Session store: docs/spec/startup/session_store.md
 
-export interface GivenStore {
-  readonly address: RedisURL
-  readonly password: string | undefined
-}
-
 const redis = { plain: "redis", tls: "rediss" }
 
-/** Any text, used exactly as given, whitespace included. */
-const passwordArb = oneOf({
-  usual: literals("secret", " secret", "secret ", " "),
-  any: Arbitrary.schema(Schema.NonEmptyString)
-})
-
-const storeGiven = (origin: WrittenOrigin, password: string | undefined): GivenStore => ({
-  address: { host: origin.host.host, port: origin.port, tls: origin.tls },
-  password
-})
-
-const validStoreArb = Arbitrary.all([protectedOriginArb(redis), droppedPartsArb, orUnset(passwordArb)]).pipe(
-  Arbitrary.map(([origin, dropped, password]): Valid<GivenStore> => ({
-    env: write({ REDIS_PASSWORD: password, REDIS_URL: `${dropped.before}${origin.text}${dropped.after}` }),
-    gives: storeGiven(origin, password)
-  }))
-)
+const storeAddress = (origin: Arbitrary.Arbitrary<WrittenOrigin>) =>
+  Arbitrary.all([origin, droppedPartsArb]).pipe(
+    Arbitrary.map(([{ host, port, text, tls }, dropped]): Written<RedisURL> => ({
+      gives: { host: host.host, port, tls },
+      text: `${dropped.before}${text}${dropped.after}`
+    }))
+  )
 
 const badStoreAddressArb = oneOf({
   shared: badAddressArb(redis),
@@ -103,21 +65,27 @@ const badStoreAddressArb = oneOf({
   scheme: literals("http://store.example.test", "https://store.example.test")
 })
 
-/** SPEC-CONFIG-004: the password waits for a valid address, so the address is the only fault, whatever it holds. */
-const faultyStoreArb = oneOf({
-  missing: faulty([missing("REDIS_URL")], { REDIS_PASSWORD: orUnset(passwordArb) }),
-  invalid: faulty([invalid("REDIS_URL")], { REDIS_PASSWORD: orUnset(passwordArb), REDIS_URL: badStoreAddressArb })
+/** Any text, whitespace included. */
+const passwordArb = oneOf({
+  usual: literals("secret", " secret", "secret ", " "),
+  any: Arbitrary.schema(Schema.NonEmptyString)
 })
 
 // Telemetry: docs/spec/startup/telemetry.md
 
-export type GivenTelemetry = { readonly endpoint: string; readonly headers: Readonly<Record<string, string>> } | "off"
-
 const http = { plain: "http", tls: "https" }
 
-const switchOnArb = oneOf<string, string | undefined>({ unset, on: Arbitrary.Constant("false") })
+const defaultPort = (tls: boolean) => tls ? 443 : 80
 
-const badSwitchArb = literals("maybe", "TRUE", "1", " true", "true ")
+const collectorEndpoint = (origin: Arbitrary.Arbitrary<WrittenOrigin>) =>
+  Arbitrary.all([origin, literals("", "/otlp"), droppedPartsArb]).pipe(
+    Arbitrary.map(([{ host, port, text, tls }, path, dropped]): Written<string> => ({
+      gives: `${tls ? "https" : "http"}://${host.canonical}${
+        port === undefined || port === defaultPort(tls) ? "" : `:${port.toString()}`
+      }${path || "/"}`,
+      text: `${dropped.before}${text}${path}${dropped.after}`
+    }))
+  )
 
 const badEndpointArb = oneOf({
   shared: badAddressArb(http),
@@ -127,232 +95,114 @@ const badEndpointArb = oneOf({
 
 const visibleTextArb = Arbitrary.schema(Schema.String.check(Schema.isPattern(/^[!-~]{1,12}$/)))
 
-/** Headers with what they give. A repeated name takes its last value. */
-const givenHeadersArb = Arbitrary.array(
+/** One pair or more. A repeated name takes its last value. */
+const headersArb = Arbitrary.array(
   Arbitrary.all([
     literals("x-api-key", "x-team", "authorization"),
     oneOf({ usual: literals("k", "", "a b", "a,b", "Basic a+b/c=="), any: visibleTextArb })
   ]),
   { maxLength: 3, minLength: 1 }
 ).pipe(
-  Arbitrary.map((pairs) => ({
+  Arbitrary.map((pairs): Written<Readonly<Record<string, string>>> => ({
     gives: Object.fromEntries(pairs),
     text: pairs.map(([name, value]) => `${name}=${encodeURIComponent(value)}`).join(",")
   }))
 )
 
-/** Bad for a reason the pipeline refuses today. The rest of `badHeadersArb` is in `pending`. */
-const refusedHeadersArb = oneOf({
-  noPair: headersWithNonPairArb,
-  undecodable: headersWithUndecodablePairArb,
-  spaceAround: oneOf({
-    after: joined(headersArb, literals(" ", "\t", "\u00a0")),
-    before: joined(literals(" ", "\t", "\u00a0"), headersArb)
-  })
-})
+/**
+ * Each setting's states. A setting that takes any text has no `invalid`, so asking for it does not compile. Where few
+ * values are valid, a few near misses are enough of the invalid ones.
+ */
+const settings = {
+  NODE_ENV: {
+    ...absent,
+    invalid: refused(literals("staging", "Production", " test")),
+    valid: asWritten(literals("production", "development", "test"))
+  },
+  OTEL_EXPORTER_OTLP_ENDPOINT: {
+    ...absent,
+    invalid: refused(badEndpointArb),
+    /** SPEC-CONFIG-028: valid, and in a deployed environment no headers may go to it. */
+    unprotected: collectorEndpoint(unprotectedOriginArb(http)),
+    /** Valid with headers or without them. */
+    valid: collectorEndpoint(protectedOriginArb(http))
+  },
+  OTEL_EXPORTER_OTLP_HEADERS: {
+    ...absent,
+    /** SPEC-TELEMETRY-015, SPEC-TELEMETRY-016: any mistake. */
+    invalid: refused(badHeadersArb),
+    /** SPEC-TELEMETRY-015 */
+    notPairs: refused(headersWithNonPairArb),
+    /** SPEC-TELEMETRY-016: an empty name, or malformed percent-encoding. */
+    undecodable: refused(headersWithUndecodablePairArb),
+    valid: headersArb
+  },
+  OTEL_SDK_DISABLED: {
+    ...absent,
+    invalid: refused(literals("maybe", "TRUE", "1", " true", "true ")),
+    off: asWritten(literals("true")),
+    on: asWritten(literals("false"))
+  },
+  REDIS_PASSWORD: { ...absent, valid: asWritten(passwordArb) },
+  REDIS_URL: {
+    ...absent,
+    invalid: refused(badStoreAddressArb),
+    /** SPEC-CONFIG-027: invalid in a deployed environment. */
+    unprotected: storeAddress(unprotectedOriginArb(redis)),
+    valid: storeAddress(protectedOriginArb(redis))
+  }
+}
 
-/** Whatever the collector's settings hold where nothing reads them. */
-const ignoredEndpointArb = oneOf<string, string | undefined>({
-  unset,
-  bad: badEndpointArb,
-  good: protectedOriginArb(http).pipe(Arbitrary.map(({ text }) => text))
-})
-const ignoredHeadersArb = oneOf<string, string | undefined>({ unset, bad: badHeadersArb, good: headersArb })
+type Settings = typeof settings
 
-const defaultPort = (tls: boolean) => tls ? 443 : 80
+/** The settings a test does not name. What is not here is unset. The service name is no setting of the spec's. */
+const usual = {
+  OTEL_EXPORTER_OTLP_ENDPOINT: "https://collector.example.test",
+  OTEL_SERVICE_NAME: "pre-ets-frontend",
+  REDIS_URL: "rediss://store.example.test"
+}
 
-const endpointArb = (origin: Arbitrary.Arbitrary<WrittenOrigin>) =>
-  Arbitrary.all([origin, literals("", "/otlp"), droppedPartsArb]).pipe(
-    Arbitrary.map(([{ host, port, text, tls }, path, dropped]) => ({
-      gives: `${tls ? "https" : "http"}://${host.canonical}${
-        port === undefined || port === defaultPort(tls) ? "" : `:${port.toString()}`
-      }${path || "/"}`,
-      text: `${dropped.before}${text}${path}${dropped.after}`
-    }))
-  )
+/** One state for each setting named, or several, each as likely as the others and the simplest first. */
+type States = { readonly [K in keyof Settings]?: keyof Settings[K] | readonly (keyof Settings[K])[] }
 
-const noHeaders = Arbitrary.Constant({ gives: {}, text: undefined })
+type StateOf<Choice> = Choice extends readonly (infer State)[] ? State : Choice
 
-const telemetryOn = (
-  origin: Arbitrary.Arbitrary<WrittenOrigin>,
-  headers: Arbitrary.Arbitrary<{ readonly gives: Readonly<Record<string, string>>; readonly text: string | undefined }>
-) =>
-  Arbitrary.all([switchOnArb, endpointArb(origin), headers]).pipe(
-    Arbitrary.map(([off, endpoint, written]): Valid<GivenTelemetry> => ({
-      env: write({
-        OTEL_EXPORTER_OTLP_ENDPOINT: endpoint.text,
-        OTEL_EXPORTER_OTLP_HEADERS: written.text,
-        OTEL_SDK_DISABLED: off
-      }),
-      gives: { endpoint: endpoint.gives, headers: written.gives }
-    }))
-  )
+type GivenBy<S, State> = State extends keyof S ? S[State] extends Arbitrary.Arbitrary<Written<infer A>> ? A : never
+  : never
 
-const validTelemetryOnArb = oneOf({
-  noHeaders: telemetryOn(protectedOriginArb(http), noHeaders),
-  headers: telemetryOn(protectedOriginArb(http), givenHeadersArb),
-  // SPEC-CONFIG-028 refuses an unprotected collector only the headers.
-  unprotected: telemetryOn(unprotectedOriginArb(http), noHeaders)
-})
-
-/** SPEC-TELEMETRY-014, SPEC-CONFIG-003: with telemetry off the collector's settings are ignored. */
-const telemetryOffArb = Arbitrary.all([ignoredEndpointArb, ignoredHeadersArb]).pipe(
-  Arbitrary.map(([endpoint, headers]): Valid<GivenTelemetry> => ({
-    env: write({
-      OTEL_EXPORTER_OTLP_ENDPOINT: endpoint,
-      OTEL_EXPORTER_OTLP_HEADERS: headers,
-      OTEL_SDK_DISABLED: "true"
-    }),
-    gives: "off"
-  }))
-)
-
-const validTelemetryArb = oneOf({ on: validTelemetryOnArb, off: telemetryOffArb })
-
-const faultyTelemetryOnArb = oneOf({
-  // SPEC-TELEMETRY-005; the headers wait for the endpoint here and below.
-  endpointMissing: faulty([missing("OTEL_EXPORTER_OTLP_ENDPOINT")], {
-    OTEL_EXPORTER_OTLP_HEADERS: ignoredHeadersArb,
-    OTEL_SDK_DISABLED: switchOnArb
-  }),
-  endpointInvalid: faulty([invalid("OTEL_EXPORTER_OTLP_ENDPOINT")], {
-    OTEL_EXPORTER_OTLP_ENDPOINT: badEndpointArb,
-    OTEL_EXPORTER_OTLP_HEADERS: ignoredHeadersArb,
-    OTEL_SDK_DISABLED: switchOnArb
-  }),
-  // SPEC-TELEMETRY-015, SPEC-TELEMETRY-016
-  headersInvalid: faulty([invalid("OTEL_EXPORTER_OTLP_HEADERS")], {
-    OTEL_EXPORTER_OTLP_ENDPOINT: protectedOriginArb(http).pipe(Arbitrary.map(({ text }) => text)),
-    OTEL_EXPORTER_OTLP_HEADERS: refusedHeadersArb,
-    OTEL_SDK_DISABLED: switchOnArb
-  }),
-  // SPEC-CONFIG-028, by the deployed environment's rule, which the pipeline applies to every start
-  headersUnprotected: faulty([invalid("OTEL_EXPORTER_OTLP_HEADERS")], {
-    OTEL_EXPORTER_OTLP_ENDPOINT: unprotectedOriginArb(http).pipe(Arbitrary.map(({ text }) => text)),
-    OTEL_EXPORTER_OTLP_HEADERS: headersArb,
-    OTEL_SDK_DISABLED: switchOnArb
-  })
-})
-
-const faultyTelemetryArb = oneOf({
-  on: faultyTelemetryOnArb,
-  // SPEC-TELEMETRY-008: the collector's settings wait for the switch.
-  switchInvalid: faulty([invalid("OTEL_SDK_DISABLED")], {
-    OTEL_EXPORTER_OTLP_ENDPOINT: ignoredEndpointArb,
-    OTEL_EXPORTER_OTLP_HEADERS: ignoredHeadersArb,
-    OTEL_SDK_DISABLED: badSwitchArb
-  })
-})
-
-// Logging: docs/spec/startup/logging.md
-
-const validModeArb = orUnset(literals("production", "development", "test")).pipe(
-  Arbitrary.map((mode): Valid<undefined> => ({ env: write({ NODE_ENV: mode }), gives: undefined }))
-)
-
-const badModeArb = faulty([invalid("NODE_ENV")], { NODE_ENV: literals("staging", "Production", " test") })
-
-// Whole environments
-
-/** Not a setting, but the pipeline still requires it with telemetry on. */
-const provisional = { OTEL_SERVICE_NAME: "pre-ets-frontend" }
-
-export interface ValidEnvironment {
+export interface Configuration<S extends States> {
   readonly env: Readonly<Record<string, string>>
-  readonly store: GivenStore
-  readonly telemetry: GivenTelemetry
+  /** What each setting named gives, `undefined` for one that is unset or invalid. */
+  readonly gives: { readonly [K in keyof S]: K extends keyof Settings ? GivenBy<Settings[K], StateOf<S[K]>> : never }
 }
 
-export interface FaultyEnvironment {
-  readonly env: Readonly<Record<string, string>>
-  /** In no particular order: the spec gives none. */
-  readonly faults: readonly Fault[]
+const inState = (setting: string, choice: string | readonly string[]): Arbitrary.Arbitrary<Written<unknown>> => {
+  const states: Readonly<Record<string, Readonly<Record<string, Arbitrary.Arbitrary<Written<unknown>>>>>> = settings
+  const names = typeof choice === "string" ? [choice] : choice
+  return oneOf(Object.fromEntries(names.flatMap((name) => {
+    const state = states[setting]?.[name]
+    return state === undefined ? [] : [[name, state]]
+  })))
 }
 
 /**
- * A whole environment that is valid, and what it gives.
+ * A configuration with the settings named in the states given, and every other setting at its usual value.
  *
  * @internal
  */
-export const validEnvironmentArb = Arbitrary.all([validStoreArb, validTelemetryArb, validModeArb]).pipe(
-  Arbitrary.map(([store, telemetry, mode]): ValidEnvironment => ({
-    env: { ...provisional, ...store.env, ...telemetry.env, ...mode.env },
-    store: store.gives,
-    telemetry: telemetry.gives
-  }))
-)
-
-type AnyContribution = Arbitrary.Arbitrary<Faulty | Valid<unknown>>
-
-const environment = (...contributions: readonly AnyContribution[]) =>
-  Arbitrary.all(contributions).pipe(
-    Arbitrary.map((parts): FaultyEnvironment => ({
-      env: { ...provisional, ...Object.fromEntries(parts.flatMap(({ env }) => Object.entries(env))) },
-      faults: parts.flatMap((part) => "faults" in part ? part.faults : [])
-    }))
+export const configuration = <const S extends States>(states: S): Arbitrary.Arbitrary<Configuration<S>> =>
+  Arbitrary.all(
+    Object.fromEntries(Object.entries(states).map(([setting, choice]) => [setting, inState(setting, choice)]))
+  ).pipe(
+    Arbitrary.map((written) => {
+      const texts: Readonly<Record<string, string | undefined>> = {
+        ...usual,
+        ...Object.fromEntries(Object.entries(written).map(([setting, { text }]) => [setting, text]))
+      }
+      const env = Object.entries(texts).filter(([, text]) => text !== undefined)
+      return {
+        env: Object.fromEntries(env),
+        gives: Object.fromEntries(Object.entries(written).map(([setting, { gives }]) => [setting, gives]))
+      } as Configuration<S>
+    })
   )
-
-const either = <A, B>(valid: Arbitrary.Arbitrary<A>, bad: Arbitrary.Arbitrary<B>) =>
-  oneOf<string, A | B>({ valid, faulty: bad })
-
-/**
- * SPEC-CONFIG-004: a whole environment with one fault or more, and every one of them. One owner's contribution is
- * always faulty and the others may be, so nothing is generated and thrown away.
- *
- * @internal
- */
-export const faultyEnvironmentArb = oneOf({
-  store: environment(faultyStoreArb, either(validTelemetryArb, faultyTelemetryArb), validModeArb),
-  telemetry: environment(either(validStoreArb, faultyStoreArb), faultyTelemetryArb, validModeArb),
-  // The pipeline judges the runtime mode only with telemetry on; see `pending`.
-  mode: environment(
-    either(validStoreArb, faultyStoreArb),
-    either(validTelemetryOnArb, faultyTelemetryOnArb),
-    badModeArb
-  )
-})
-
-/** Writes an empty value for some of the settings an environment leaves unset, always one at least. */
-const withEmptySettings = <A extends { readonly env: Readonly<Record<string, string>> }>(
-  self: Arbitrary.Arbitrary<A>
-) =>
-  Arbitrary.all([self, Arbitrary.array(Arbitrary.schema(Schema.Literals(settings)), { maxLength: 4, minLength: 1 })])
-    .pipe(
-      Arbitrary.map(([environment, names]) => ({
-        ...environment,
-        env: { ...Object.fromEntries(names.map((name) => [name, ""])), ...environment.env }
-      })),
-      Arbitrary.filter(({ env }) => Object.values(env).includes(""))
-    )
-
-/**
- * Environments whose outcome the spec decides and the pipeline does not reach yet, by the claim it waits for. When the
- * pipeline follows a claim, its entry moves into the contributions above.
- *
- * @internal
- */
-export const pending = {
-  /** SPEC-CONFIG-004: the runtime mode is judged in every environment. */
-  modeWithTelemetryOff: environment(validStoreArb, telemetryOffArb, badModeArb),
-  /** SPEC-CONFIG-023: an empty setting is an unset one, so writing one changes no outcome. */
-  emptyInFaulty: withEmptySettings(faultyEnvironmentArb),
-  emptyInValid: withEmptySettings(validEnvironmentArb),
-  /** SPEC-TELEMETRY-016: a header's name or value holds a character it cannot. */
-  headerCharacters: environment(
-    validStoreArb,
-    faulty([invalid("OTEL_EXPORTER_OTLP_HEADERS")], {
-      OTEL_EXPORTER_OTLP_ENDPOINT: Arbitrary.Constant("https://collector.example.test"),
-      OTEL_EXPORTER_OTLP_HEADERS: badHeadersArb
-    }),
-    validModeArb
-  ),
-  /** SPEC-CONFIG-027: in a deployed environment the address itself is at fault, with a password or without one. */
-  unprotectedStore: environment(
-    faulty([invalid("REDIS_URL")], {
-      REDIS_PASSWORD: orUnset(passwordArb),
-      REDIS_URL: unprotectedOriginArb(redis).pipe(Arbitrary.map(({ text }) => text))
-    }),
-    validTelemetryArb,
-    validModeArb
-  )
-}
