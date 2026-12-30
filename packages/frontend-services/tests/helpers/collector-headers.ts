@@ -153,14 +153,19 @@ const commaArb = Arbitrary.Constant(",")
 /** SPEC-TELEMETRY-015: `name=value`. */
 const pairArb = joined(nameArb, equalsArb, valueArb)
 
-/** SPEC-TELEMETRY-015, SPEC-TELEMETRY-016: a pair with no `=`, no text at all, or a mistake in its name or value. */
-const badPairArb = oneOf({
+/** SPEC-TELEMETRY-015: what is no `name=value` pair. */
+const notPairMistakes = {
   empty: Arbitrary.Constant(""),
   // Percent-encoded, the `=` is part of the name and ends nothing.
   encodedEquals: joined(nameArb, literals("%3D"), valueArb),
+  noEquals: nameArb
+}
+
+/** SPEC-TELEMETRY-015, SPEC-TELEMETRY-016: a pair with no `=`, no text at all, or a mistake in its name or value. */
+const badPairArb = oneOf({
+  ...notPairMistakes,
   name: joined(badNameArb, equalsArb, valueArb),
   nameAndValue: joined(badNameArb, equalsArb, badValueArb),
-  noEquals: nameArb,
   value: joined(nameArb, equalsArb, badValueArb)
 })
 
@@ -177,13 +182,46 @@ export const headersArb = Arbitrary.array(pairArb, { maxLength: 4, minLength: 1 
 
 const otherPairsArb = Arbitrary.array(oneOf({ bad: badPairArb, valid: pairArb }), { maxLength: 1 })
 
-const among = (pair: Arbitrary.Arbitrary<string>) =>
-  Arbitrary.all([otherPairsArb, pair, otherPairsArb]).pipe(
+const among = (pair: Arbitrary.Arbitrary<string>, others = otherPairsArb) =>
+  Arbitrary.all([others, pair, others]).pipe(
     Arbitrary.map(([before, one, after]) => [...before, one, ...after].join(","))
   )
 
 // An empty pair alone would be an empty setting, which is valid, so it becomes two.
-const headersWithBadPairArb = among(badPairArb).pipe(Arbitrary.map((headers) => headers || ","))
+const orTwoEmptyPairs = Arbitrary.map((headers: string) => headers || ",")
+
+const headersWithBadPairArb = among(badPairArb).pipe(orTwoEmptyPairs)
+
+const validPairsArb = Arbitrary.array(pairArb, { maxLength: 1 })
+
+/**
+ * SPEC-TELEMETRY-015: headers in which one pair is no `name=value` pair and every other is valid. An empty one that
+ * stands alone becomes `,`, which is two.
+ *
+ * @internal
+ */
+export const headersWithNonPairArb = among(
+  // A value's own `=` would end the name after the encoded one, which makes a pair.
+  oneOf(notPairMistakes).pipe(Arbitrary.filter((text) => !text.includes("="))),
+  validPairsArb
+).pipe(orTwoEmptyPairs)
+
+/**
+ * SPEC-TELEMETRY-016: headers in which one pair has an empty name, or malformed percent-encoding in its name or value,
+ * and every other is valid. It holds no character that a header cannot carry.
+ *
+ * @internal
+ */
+export const headersWithUndecodablePairArb = among(
+  oneOf({
+    emptyName: joined(equalsArb, valueArb),
+    nameCutEncoding: joined(nameMistakes(someNameCharactersArb).cutEncoding, equalsArb, valueArb),
+    nameEncoding: joined(nameMistakes(someNameCharactersArb).encoding, equalsArb, valueArb),
+    valueCutEncoding: joined(nameArb, equalsArb, valueMistakes(valueArb).cutEncoding),
+    valueEncoding: joined(nameArb, equalsArb, valueMistakes(valueArb).encoding)
+  }),
+  validPairsArb
+)
 
 const anyHeadersArb = oneOf({ valid: headersArb, withBadPair: headersWithBadPairArb })
 

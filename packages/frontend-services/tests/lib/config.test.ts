@@ -1,9 +1,10 @@
 import { assert, it } from "@effect/vitest"
-import { Cause, Config, ConfigProvider, Duration, Effect, Exit, Option, Redacted, Schema } from "effect"
+import { Cause, Config, ConfigProvider, Duration, Effect, Exit, Option, Redacted, Result, Schema } from "effect"
 import { inspect } from "node:util"
-import { describe } from "vitest"
+import { describe, vi } from "vitest"
 
 import { type OtelSettings, StartupConfig } from "../../src/config.ts"
+import { loadProcessStartup } from "../../src/runtime.ts"
 import { badHeadersArb, badSecretHeadersArb, headersArb, secret } from "../helpers/collector-headers.ts"
 
 const BaseConfigProvider = ConfigProvider.fromUnknown({
@@ -297,6 +298,22 @@ describe("StartupConfig settings", () => {
         })
       })
     })
+  })
+
+  describe(".tenant resolution mode", () => {
+    it.effect.each(
+      [
+        ["a missing", withoutKeys("TENANT_RESOLUTION")],
+        ["an unknown", withConfigOverrides({ TENANT_RESOLUTION: "subdomain" })]
+      ] as const
+    )("refuses %s resolution mode and names the setting", ([, provider]) =>
+      Effect.gen(function*() {
+        const exit = yield* Effect.exit(StartupConfig).pipe(
+          Effect.provideService(ConfigProvider.ConfigProvider, provider)
+        )
+        assert.isTrue(configError(exit))
+        assert.include(failureText(exit), "TENANT_RESOLUTION")
+      }))
   })
 
   describe(".redis", () => {
@@ -606,11 +623,15 @@ describe("StartupConfig collector headers", () => {
     }))
 
   it.effect.prop(
-    "turns telemetry off on true, ignoring bad headers and a missing endpoint",
-    [badHeadersArb],
-    ([headers]) =>
+    "turns telemetry off on true, ignoring bad headers, with a valid endpoint or none",
+    [badHeadersArb, Schema.Boolean],
+    ([headers, withEndpoint]) =>
       Effect.gen(function*() {
-        const exit = yield* startupWith({ OTEL_EXPORTER_OTLP_HEADERS: headers, OTEL_SDK_DISABLED: "true" })
+        const exit = yield* startupWith({
+          OTEL_EXPORTER_OTLP_ENDPOINT: withEndpoint ? otelOn.OTEL_EXPORTER_OTLP_ENDPOINT : undefined,
+          OTEL_EXPORTER_OTLP_HEADERS: headers,
+          OTEL_SDK_DISABLED: "true"
+        })
         assert.deepStrictEqual(otelOf(exit), { disabled: true })
       })
   )
@@ -866,4 +887,44 @@ describe("StartupConfig export timing", () => {
         assert.include(failureText(exit), "TELEMETRY_EXPORT_TIMING")
       })
   )
+})
+
+/** The settings a start cannot do without, telemetry being on. */
+const requiredEnv = {
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://127.0.0.1:4318/",
+  OTEL_SERVICE_NAME: "pre-ets-frontend",
+  TENANT_CONFIG_DIR: "/absolute/path/to/packages/frontend/fixtures/tenant-config",
+  TENANT_RESOLUTION: "static",
+  TENANT_STATIC_ALIAS: "springfield"
+}
+
+const optionalSettings = [
+  "BASE_HOSTNAME",
+  "BROWSER_TRACING_ENABLED",
+  "LOG_LEVEL",
+  "NODE_ENV",
+  "OIDC_ALLOW_INSECURE_LOOPBACK",
+  "OIDC_CALLBACK_ORIGINS_JSON",
+  "OIDC_CLIENT_SECRETS_JSON",
+  "OIDC_TX_KEY_PREFIX",
+  "OIDC_TX_TTL_SECONDS",
+  "OTEL_EXPORTER_OTLP_HEADERS",
+  "OTEL_RESOURCE_ATTRIBUTES",
+  "OTEL_SDK_DISABLED",
+  "OTEL_SERVICE_VERSION",
+  "REDIS_URL",
+  "SESSION_KEY_PREFIX",
+  "TELEMETRY_EXPORT_TIMING"
+]
+
+describe("The read of the process environment a start makes", () => {
+  // `loadProcessStartup` keeps the environment of its first read, so this file reads it once.
+  it.effect("counts an empty optional setting as unset", () =>
+    Effect.gen(function*() {
+      yield* Effect.addFinalizer(() => Effect.sync(() => vi.unstubAllEnvs()))
+      for (const [name, value] of Object.entries(requiredEnv)) vi.stubEnv(name, value)
+      for (const name of optionalSettings) vi.stubEnv(name, "")
+      const unset = yield* StartupConfig.parse(ConfigProvider.fromUnknown(requiredEnv))
+      assert.deepStrictEqual(yield* Effect.result(loadProcessStartup), Result.succeed(unset))
+    }))
 })

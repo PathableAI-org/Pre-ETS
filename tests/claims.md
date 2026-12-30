@@ -8,6 +8,10 @@ The record the [Tests](../.agents/planning.md#tests) section of the planning fil
 A claim whose code is not built and that no marked test holds. The change that adds the claim adds its row, and the
 change that builds the code removes it. A row gives the claim ID, the part that waits (or "all") and what it waits for.
 
+Tests of today's application, such as the settings tests in `packages/frontend-services/tests/lib/config.test.ts`, cite
+no claim, even where a claim states the rule they protect. So where a row names only the startup pipeline, or a claim has no
+row, that does not show that a cited test protects the application's own start.
+
 | Claim              | Part that waits                                                                                                                                                      | Waits for                                                                                        |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | SPEC-START-001     | The application's own start                                                                                                                                          | The application starting through the startup pipeline, which only tests run                      |
