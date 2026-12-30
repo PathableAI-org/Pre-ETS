@@ -1,10 +1,11 @@
-/** What is wrong with a configuration. No field can hold a setting's value. */
-import { Array as Arr, Result, Schema, Struct } from "effect"
+/** How one setting is read from a `ConfigProvider`, and what is wrong with a configuration. */
+import { Array as Arr, Config, type ConfigProvider, Effect, Option, Result, Schema } from "effect"
 
-import { EnvironmentSettings } from "./environment.js"
+import { settingNames } from "./environment.js"
 
-const SettingName = Schema.Literals(Struct.keys(EnvironmentSettings.fields))
+const SettingName = Schema.Literals(settingNames)
 
+/** No field can hold a setting's value. */
 export class InvalidConfiguration extends Schema.TaggedError<InvalidConfiguration>()("InvalidConfiguration", {
   settings: Schema.NonEmptyArray(Schema.Struct({
     problem: Schema.Literals(["Missing", "Invalid"]),
@@ -23,3 +24,38 @@ export const collect = <const R extends Record<string, Judged<unknown>>>(judged:
   const problems = Object.values(judged).flatMap((result) => Result.isFailure(result) ? result.failure : [])
   return Arr.isArrayNonEmpty(problems) ? Result.fail(problems) : Result.all(judged)
 }
+
+/**
+ * Reads one setting at a time, since `Config.all` stops at the first failure. A problem names the setting and drops the
+ * error, which holds what was written.
+ */
+const read = <A>(
+  provider: ConfigProvider.ConfigProvider,
+  setting: Problem["setting"],
+  schema: Schema.Codec<A, string>
+) =>
+  Config.option(Config.schema(schema, setting)).parse(provider).pipe(
+    Effect.result,
+    Effect.map(Result.mapError(() => [{ problem: "Invalid" as const, setting }] as const))
+  )
+
+export const required = <A>(
+  provider: ConfigProvider.ConfigProvider,
+  setting: Problem["setting"],
+  schema: Schema.Codec<A, string>
+): Effect.Effect<Judged<A>> =>
+  Effect.map(
+    read(provider, setting, schema),
+    Result.flatMap(Option.match({
+      onNone: () => Result.fail([{ problem: "Missing" as const, setting }] as const),
+      onSome: (value) => Result.succeed(value)
+    }))
+  )
+
+export const optional = <A, B>(
+  provider: ConfigProvider.ConfigProvider,
+  setting: Problem["setting"],
+  schema: Schema.Codec<A, string>,
+  fallback: B
+): Effect.Effect<Judged<A | B>> =>
+  Effect.map(read(provider, setting, schema), Result.map(Option.getOrElse(() => fallback)))

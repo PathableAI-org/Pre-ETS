@@ -1,11 +1,9 @@
-/** The telemetry settings: the codecs of the collector's, and how each is read from the environment record. */
-import { Option, Result, Schema, SchemaGetter } from "effect"
-
-import type { EnvironmentSettings } from "./environment.js"
+/** The telemetry settings: the codecs of the collector's, and how they are judged together. */
+import { type ConfigProvider, Effect, Option, Result, Schema, SchemaGetter } from "effect"
 
 import { effectiveExportTiming, type ExportTiming, HeaderPairs, serviceInstanceId } from "../config.js"
 import { hostFromUrl, isLoopbackHost } from "./host.js"
-import { collect, type Judged, type Problem } from "./invalid-configuration.js"
+import { collect, type Judged, optional, required } from "./invalid-configuration.js"
 
 /**
  * What valid configuration gives for telemetry: off, or on with where and how the server sends it. `browserTracing` is
@@ -28,22 +26,6 @@ export type TelemetrySettings =
     readonly serviceName: string
     readonly serviceVersion: string
   }
-
-const judge = <A>(setting: Problem["setting"], schema: Schema.Codec<A, string>, written: string): Judged<A> =>
-  Result.mapError(Schema.decodeUnknownResult(schema)(written), () => [{ problem: "Invalid" as const, setting }])
-
-const required = <A>(
-  setting: Problem["setting"],
-  schema: Schema.Codec<A, string>,
-  written: string | undefined
-): Judged<A> => written === undefined ? Result.fail([{ problem: "Missing", setting }]) : judge(setting, schema, written)
-
-const optional = <A, B>(
-  setting: Problem["setting"],
-  schema: Schema.Codec<A, string>,
-  written: string | undefined,
-  fallback: B
-): Judged<A | B> => written === undefined ? Result.succeed(fallback) : judge(setting, schema, written)
 
 /**
  * An `http` or `https` URL with no user name, password, query or fragment. An empty `?` or `#` counts as none, and the
@@ -75,38 +57,30 @@ const collectorHeaders = (endpoint: URL) =>
 
 const Switch = Schema.Literals(["true", "false"])
 
-const judgeCollector = (env: typeof EnvironmentSettings.Type): Judged<TelemetrySettings> => {
-  const endpoint = required("OTEL_EXPORTER_OTLP_ENDPOINT", CollectorEndpoint, env.OTEL_EXPORTER_OTLP_ENDPOINT)
+const judgeCollector = Effect.fnUntraced(function*(
+  provider: ConfigProvider.ConfigProvider
+): Effect.fn.Return<Judged<TelemetrySettings>> {
+  const endpoint = yield* required(provider, "OTEL_EXPORTER_OTLP_ENDPOINT", CollectorEndpoint)
   const judged = collect({
     endpoint,
     // The headers' rule reads the endpoint, so they wait for a valid one.
     headers: Result.isFailure(endpoint)
       ? Result.succeed([])
-      : optional(
-        "OTEL_EXPORTER_OTLP_HEADERS",
-        collectorHeaders(endpoint.success),
-        env.OTEL_EXPORTER_OTLP_HEADERS,
-        []
-      ),
-    browserTracing: optional("BROWSER_TRACING_ENABLED", Switch, env.BROWSER_TRACING_ENABLED, "false" as const),
-    serviceName: required("OTEL_SERVICE_NAME", Schema.String, env.OTEL_SERVICE_NAME),
-    serviceVersion: optional("OTEL_SERVICE_VERSION", Schema.String, env.OTEL_SERVICE_VERSION, "UNKNOWN"),
-    exportTiming: optional(
+      : yield* optional(provider, "OTEL_EXPORTER_OTLP_HEADERS", collectorHeaders(endpoint.success), []),
+    browserTracing: yield* optional(provider, "BROWSER_TRACING_ENABLED", Switch, "false" as const),
+    serviceName: yield* required(provider, "OTEL_SERVICE_NAME", Schema.String),
+    serviceVersion: yield* optional(provider, "OTEL_SERVICE_VERSION", Schema.String, "UNKNOWN"),
+    exportTiming: yield* optional(
+      provider,
       "TELEMETRY_EXPORT_TIMING",
       Schema.Literals(["immediate", "batch"]),
-      env.TELEMETRY_EXPORT_TIMING,
       undefined
     ),
-    resourceAttributes: optional(
-      "OTEL_RESOURCE_ATTRIBUTES",
-      Schema.String,
-      env.OTEL_RESOURCE_ATTRIBUTES,
-      ""
-    ),
-    nodeEnv: optional(
+    resourceAttributes: yield* optional(provider, "OTEL_RESOURCE_ATTRIBUTES", Schema.String, ""),
+    nodeEnv: yield* optional(
+      provider,
       "NODE_ENV",
       Schema.Literals(["development", "production", "test"]),
-      env.NODE_ENV,
       "development" as const
     )
   })
@@ -133,11 +107,13 @@ const judgeCollector = (env: typeof EnvironmentSettings.Type): Judged<TelemetryS
       serviceVersion: settings.serviceVersion
     }
   })
-}
+})
 
 /** With telemetry off no collector setting is read, whatever it holds. */
-export const judgeTelemetry = (env: typeof EnvironmentSettings.Type): Judged<TelemetrySettings> =>
-  Result.flatMap(
-    optional("OTEL_SDK_DISABLED", Switch, env.OTEL_SDK_DISABLED, "false" as const),
-    (off) => off === "true" ? Result.succeed({ disabled: true }) : judgeCollector(env)
-  )
+export const judgeTelemetry = Effect.fnUntraced(function*(
+  provider: ConfigProvider.ConfigProvider
+): Effect.fn.Return<Judged<TelemetrySettings>> {
+  const off = yield* optional(provider, "OTEL_SDK_DISABLED", Switch, "false" as const)
+  if (Result.isFailure(off)) return Result.fail(off.failure)
+  return off.success === "true" ? Result.succeed({ disabled: true }) : yield* judgeCollector(provider)
+})
