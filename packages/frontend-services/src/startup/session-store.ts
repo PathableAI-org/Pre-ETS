@@ -16,7 +16,7 @@ export interface SessionStoreSettings {
 
 /** A password is refused where the address would send it unprotected to another machine. */
 const password = ({ host, tls }: RedisURL) =>
-  Schema.NonEmptyString.check(Schema.makeFilter(() => tls || isLoopbackHost(host))).pipe(
+  Schema.String.check(Schema.makeFilter(() => tls || isLoopbackHost(host))).pipe(
     Schema.decodeTo(Schema.Redacted(Schema.String), {
       decode: SchemaGetter.transform((value) => Redacted.make(value)),
       encode: SchemaGetter.transform((value) => Redacted.value(value))

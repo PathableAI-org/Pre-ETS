@@ -89,8 +89,8 @@ const judgeCollector = (env: typeof EnvironmentSettings.Type): Judged<TelemetryS
         []
       ),
     browserTracing: optional("BROWSER_TRACING_ENABLED", Switch, env.BROWSER_TRACING_ENABLED, "false" as const),
-    serviceName: required("OTEL_SERVICE_NAME", Schema.NonEmptyString, env.OTEL_SERVICE_NAME),
-    serviceVersion: optional("OTEL_SERVICE_VERSION", Schema.NonEmptyString, env.OTEL_SERVICE_VERSION, "UNKNOWN"),
+    serviceName: required("OTEL_SERVICE_NAME", Schema.String, env.OTEL_SERVICE_NAME),
+    serviceVersion: optional("OTEL_SERVICE_VERSION", Schema.String, env.OTEL_SERVICE_VERSION, "UNKNOWN"),
     exportTiming: optional(
       "TELEMETRY_EXPORT_TIMING",
       Schema.Literals(["immediate", "batch"]),
@@ -99,7 +99,7 @@ const judgeCollector = (env: typeof EnvironmentSettings.Type): Judged<TelemetryS
     ),
     resourceAttributes: optional(
       "OTEL_RESOURCE_ATTRIBUTES",
-      Schema.NonEmptyString,
+      Schema.String,
       env.OTEL_RESOURCE_ATTRIBUTES,
       ""
     ),

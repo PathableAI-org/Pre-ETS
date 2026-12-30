@@ -55,7 +55,7 @@ describe("The session store settings", () => {
       .toStrictEqual(named("REDIS_URL", "Invalid"))
   })
 
-  // The password rows of docs/spec/startup/session_store.md, under "Named examples".
+  // The first two rows are named examples in docs/spec/startup/session_store.md.
   it.each([
     ["rediss://store.example.test:6379", "secret"],
     ["rediss://store.example.test", " secret"],
