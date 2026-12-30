@@ -6,7 +6,8 @@ title: Logging settings
 
 Logging's contribution to the [system configuration](system_configuration.md): the log level and the runtime mode. They
 decide how the process output is written, which every stage of a start writes to, so logging, not any
-one feature, is these settings' setting owner, and its contribution is a shared model. The Start logging stage of the
+one feature, is these settings' setting owner, and its contribution is a shared model. The runtime mode also says which
+[environment](#the-environment) the deployment is in. The Start logging stage of the
 [startup pipeline](pipeline.md) reads them before any setting is judged. Each claim's sentence is in the
 [claim map](README.md#logging-claims).
 
@@ -131,6 +132,45 @@ owner's, so these examples take system configuration that is otherwise valid.
 | `debug`   | none          | Info          | JSON           | Fails     | The level is written exactly so                     |
 | none      | `Development` | Info          | JSON           | Fails     | Lower case only, and an invalid mode writes JSON    |
 
+## The environment
+
+### Properties
+
+SPEC-CONFIG-031 follows from these properties:
+
+- The deployment is in a local development environment when the runtime mode is set to `development`, and in a deployed
+  environment when it is anything else: `production`, `test`, unset or invalid. So system configuration always says one
+  of the two, and nothing else about the deployment decides which.
+- Only a local development environment lets a credential travel unencrypted to another machine, so an operator has to ask
+  for it in so many words. A runtime mode that was left out or mistyped gives the stricter rules of a deployed
+  environment, never the looser ones.
+- `test` gives a deployed environment, so that what is tested is what a deployment does.
+- An invalid runtime mode makes system configuration invalid by itself. The settings whose rules read the environment are
+  still judged, by the rules of a deployed environment, so an address those rules refuse is invalid as well. A start may
+  tell the error of either, as for any two invalid settings.
+- The environment is read from the runtime mode and not from a setting of its own, so that no two settings can disagree
+  about whether a deployment is for development.
+- Operators and developers would notice which environment a runtime mode gives: a developer who leaves it unset is
+  refused an unencrypted address on another machine. It is kept free to change, not promised, because a later version may
+  give the environment a setting of its own.
+
+### Named examples
+
+SPEC-CONFIG-031: each example is otherwise valid. The session store address is `redis://store.example.test`, which is
+neither encrypted nor on a loopback host, and with telemetry off no other setting reads the environment.
+
+| Runtime mode   | Environment       | At fault                            | Why                                        |
+| -------------- | ----------------- | ----------------------------------- | ------------------------------------------ |
+| `development`  | Local development | none                                | The one value that says so                 |
+| `production`   | Deployed          | Session store address               | Not `development`                          |
+| `test`         | Deployed          | Session store address               | Not `development`                          |
+| none           | Deployed          | Session store address               | A missing value never loosens a rule       |
+| empty          | Deployed          | Session store address               | Empty is unset                             |
+| `Development`  | Deployed          | Runtime mode, session store address | Lower case only, so it is an invalid value |
+| ` development` | Deployed          | Runtime mode, session store address | Whitespace makes a value invalid           |
+
+With `rediss://store.example.test` instead, only the runtime mode is at fault, in the last two rows.
+
 ## The process output and telemetry
 
 ### Properties
@@ -177,9 +217,11 @@ with telemetry on, unless its row says otherwise.
   no design step comes between writing a record and sending it that a wrong order could break. So this claim is reviewed
   against its property and examples, not checked.
 - **Witnesses run for 1,** one system configuration, as [Scope](#scope) says.
-- **Not covered:** what a runtime mode of `development` changes beyond the process output's format. No stage here reads
-  the runtime mode but Start logging. How the runtime mode relates to the environment the deployment is in, and whether a
-  deployed environment may set it to `development`, are not decided here.
+- **Not covered:** what a runtime mode of `development` changes beyond the process output's format and the
+  [environment](#the-environment). Whoever sets it on a deployment that serves real users gets the rules of a local
+  development environment, and nothing here detects that.
+- **Not modeled:** the environment. The model tells no two runtime modes apart, and SPEC-CONFIG-031 is a rule for one
+  value, reviewed and not tool-checked, for tests of the code to derive from.
 - **Beyond the start.** The level and format Start logging fixes go on governing the process output once the deployment
   is started and running, which no phase models. The line that telemetry cannot deliver to its collector is written by
   a running process, so SPEC-TELEMETRY-010 and the first property of [the process output and

@@ -92,11 +92,12 @@ SPEC-CONFIG-004 uses these definitions and follows from these properties:
   because no contract needs it.
 - Whether a setting is valid depends only on its own value, the values of the settings it depends on and the
   [environment](#how-settings-are-written) system configuration says the deployment is in, so a value rule never reads a
-  setting no stage uses (SPEC-CONFIG-003). Those settings have the same setting owner. No
+  setting no stage uses (SPEC-CONFIG-003). Those settings have the same setting owner. But for the environment, no
   setting's validity depends on a setting with another setting owner, so each setting owner's settings can be read, and
   changed, on their own. An operator would notice this choice. It is kept free to change, so that a later rule may tie
   two setting owners' settings together, such as one lifetime that must outlast another.
-- Because no setting's validity depends on another setting owner's, one setting owner's settings can be judged before
+- Because no setting's validity depends on another setting owner's, but for the environment, which is known before any
+  setting is judged, one setting owner's settings can be judged before
   every other's without changing whether any setting is valid. The
   [startup pipeline](pipeline.md) says whose are judged first, and why.
 - A stage that runs before any setting is judged reads its settings as they are written, and has a fallback for one that
@@ -158,10 +159,11 @@ SPEC-CONFIG-004, and the parts of SPEC-CONFIG-003 and 020 that read which stage 
   to, so a rule beyond the parser would only refuse an address that reaches the intended service.
 - A host is a loopback host, as the [glossary](../../../GLOSSARY.md) defines it. An IPv6 host is in brackets, however its
   address is written, such as `[::1]` or `[0:0:0:0:0:0:0:1]`. The application cannot tell where any other host runs.
-- System configuration says which environment the deployment is in, a local development environment or a deployed
-  environment, as the [glossary](../../../GLOSSARY.md) defines them. The environment is what system configuration says as
-  a whole and has no setting owner, so any contribution's value rules may read it without reading another setting
-  owner's setting. Every stage can read it, because it comes with
+- System configuration always says which environment the deployment is in, a local development environment or a deployed
+  environment, as the [glossary](../../../GLOSSARY.md) defines them. [Logging's contribution](logging.md#the-environment)
+  says how (SPEC-CONFIG-031). The environment is read from one setting as it is written, set or not and valid or not, so
+  it is known before any setting is judged. Any contribution's value rules may read it, and it is the only thing they
+  may read that another setting owner's setting decides. Every stage can read it, because it comes with
   the system configuration a start is given, so it needs no stage of its own. It never decides whether a setting is
   required or used.
 - An external service's address carries no credential (SPEC-CONFIG-024). A credential sits only in a credential setting, where the application knows to keep it out of what it
@@ -282,7 +284,7 @@ run severalSettingsAtFault { followsWhatItDependsOn and some c: SystemConfigurat
   with room for every setting and setting owner the contributions declare. A contribution's own file checks its own
   settings within its stated scope. A setting's value is an atom; its contribution's value rules decide whether it is
   valid.
-- **Rules, not models.** SPEC-CONFIG-002, 005, 007, 008, 012 and 023 to 030 are about a setting's value, so they are properties and named examples in each contribution and the composition file, reviewed and
+- **Rules, not models.** SPEC-CONFIG-002, 005, 007, 008, 012 and 023 to 031 are about a setting's value, so they are properties and named examples in each contribution and the composition file, reviewed and
   not tool-checked, for tests of the code to derive from. So are the named examples for the checked claims.
   SPEC-CONFIG-002 and 005 are also checked in [system/start.md](../system/start.md) for their given half.
 - **Assumed, not modeled:** a stage acts only on what valid system configuration gives it. That is why a setting no stage
@@ -298,7 +300,6 @@ run severalSettingsAtFault { followsWhatItDependsOn and some c: SystemConfigurat
   stage uses that is invalid, makes system configuration invalid, whichever contribution declares it. A setting no stage uses never
   makes it invalid (SPEC-CONFIG-003).
 - **Not covered:** a credential presented to an identity provider and the addresses a provider gives
-  (SPEC-SYS-007 and SPEC-SYS-008), because a tenant file names the provider and no start reaches it; secrets a setting would hold, and where a secret lives; how system configuration
-  says which environment the deployment is in, and what holds when it does not say; switches for local development that no
+  (SPEC-SYS-007 and SPEC-SYS-008), because a tenant file names the provider and no start reaches it; secrets a setting would hold, and where a secret lives; switches for local development that no
   contribution declares; where the environment's variables come from; and what a start that stops on invalid system configuration
   reports, which the [startup result](result.md#what-a-start-writes-to-the-process-output) says.

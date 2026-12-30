@@ -205,9 +205,8 @@ variable follows the shared rules of [how settings are written](../startup/syste
 | `REDIS_URL`                    | Session store address        | Session store     | Required in every system configuration                                     | `rediss://host[:port]`, which is TLS, or `redis://host[:port]`, in a deployed environment to a loopback host only | [Value rules](../startup/session_store.md#value-rules)                                    |
 | `REDIS_PASSWORD`               | Session store password       | Session store     | Optional, used once the session store address gives a value                | Any text, used exactly as given                                                                                   | [Value rules](../startup/session_store.md#value-rules)                                    |
 
-The service name is not a setting: the application sets its own. The table does not say how a deployment's system
-configuration says which [environment](../startup/system_configuration.md#how-settings-are-written) it is in, which is
-[not covered](../startup/system_configuration.md#limits).
+The service name is not a setting: the application sets its own. The runtime mode also says which
+[environment](../startup/logging.md#the-environment) the deployment is in, a deployed one when it is unset.
 
 ## What each built environment holds
 
