@@ -92,7 +92,7 @@ export interface WrittenOrigin {
   readonly tls: boolean
 }
 
-interface Schemes {
+export interface Schemes {
   readonly plain: string
   readonly tls: string
 }
