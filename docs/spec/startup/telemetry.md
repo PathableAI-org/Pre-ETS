@@ -314,7 +314,7 @@ SPEC-TELEMETRY-016 from the seventh, and SPEC-CONFIG-028 and SPEC-CONFIG-030 fro
 
 ### Named examples
 
-SPEC-TELEMETRY-012, SPEC-TELEMETRY-018 and SPEC-CONFIG-024: telemetry's settings are independent of every other setting owner's, so these examples take a
+SPEC-TELEMETRY-012, SPEC-TELEMETRY-018 and SPEC-CONFIG-024: whether a collector endpoint is valid is independent of every other setting owner's settings, so these examples take a
 configuration that is otherwise valid, with the telemetry switch and the collector headers unset.
 
 | Collector endpoint                           | Valid? | Why                                               |

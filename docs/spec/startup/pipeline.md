@@ -38,8 +38,9 @@ external service has answered.
   gives its fallback, and one that is invalid stops the start at a validation stage, like any other
   setting (SPEC-LOGGING-001). Everything a start reports from here on is in the process output (SPEC-START-024).
 - **Validate telemetry settings** applies the [system configuration](system_configuration.md) rules to telemetry's
-  settings. When they are valid it gives valid telemetry settings, whatever any other setting holds. When they are not,
-  telemetry cannot start, so the start stops here.
+  settings. When they are valid it gives valid telemetry settings, whatever any other setting holds but for the
+  [environment](system_configuration.md#how-settings-are-written). When they are not, telemetry cannot start, so the
+  start stops here.
 - **Start telemetry** starts sending telemetry to the collector with what valid telemetry settings give, as
   [telemetry's settings](telemetry.md) say (SPEC-TELEMETRY-006). Each part of telemetry starts on its own
   (SPEC-START-010), and once telemetry has started, the process output's log records are also sent through it

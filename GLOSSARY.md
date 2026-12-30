@@ -182,7 +182,7 @@ _Avoid_: Log line, log message
 **Runtime mode**:
 The setting of the system configuration that says whether a container runs for development, production or test, and so
 whether the process output is written in the pretty format, for a person, or the JSON format, one log record a line,
-for a machine.
+for a machine. It also says which environment the deployment is in.
 _Avoid_: Environment, node environment
 
 **Phase boundary**:

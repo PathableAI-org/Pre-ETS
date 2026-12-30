@@ -103,7 +103,9 @@ pred differOnlyInUnused[c, d: SystemConfiguration] {
 ```
 
 SPEC-CONFIG-013: every setting depends only on settings with its own setting owner, and is required or used according to
-their values alone. Only this file opens every contribution, so only here can a setting that depends on another
+their values alone. The [environment](../startup/system_configuration.md#how-settings-are-written) can only make a value
+invalid. A session store password that waits for an address the environment refuses is unused because of the address, not
+because of the runtime mode. Only this file opens every contribution, so only here can a setting that depends on another
 setting owner's setting be seen. A base hostname required because of the session store password fails this check,
 whether or not its contribution lists the password among the settings it depends on. Keeping each setting owner's
 settings to itself lets each be read, and changed, without another's: changing a session store setting never makes a
@@ -205,9 +207,8 @@ variable follows the shared rules of [how settings are written](../startup/syste
 | `REDIS_URL`                    | Session store address        | Session store     | Required in every system configuration                                     | `rediss://host[:port]`, which is TLS, or `redis://host[:port]`, in a deployed environment to a loopback host only | [Value rules](../startup/session_store.md#value-rules)                                    |
 | `REDIS_PASSWORD`               | Session store password       | Session store     | Optional, used once the session store address gives a value                | Any text, used exactly as given                                                                                   | [Value rules](../startup/session_store.md#value-rules)                                    |
 
-The service name is not a setting: the application sets its own. The table does not say how a deployment's system
-configuration says which [environment](../startup/system_configuration.md#how-settings-are-written) it is in, which is
-[not covered](../startup/system_configuration.md#limits).
+The service name is not a setting: the application sets its own. The runtime mode also says which
+[environment](../startup/logging.md#the-environment) the deployment is in, a deployed one when it is unset.
 
 ## What each built environment holds
 
@@ -419,6 +420,22 @@ any one of them.
 | Host            | valid                   | Base hostname `example.test`, telemetry switch `maybe`, collector endpoint unset                  | Telemetry switch                            | The endpoint waits for the switch          |
 | Host            | valid                   | Base hostname `example.test`, log level `bogus`                                                   | Log level                                   | A logging setting is judged like any other |
 
+SPEC-CONFIG-031, with SPEC-CONFIG-027 to SPEC-CONFIG-030: each example is otherwise valid, with telemetry on, and the
+addresses it names are unencrypted and on another machine. A start stops at the first stage that finds a setting at
+fault, and telemetry's settings are judged first, so with a mistyped runtime mode and collector headers at fault it tells
+the error of the headers.
+
+| Runtime mode  | Unencrypted address on another machine | At fault                            | Why                                            |
+| ------------- | -------------------------------------- | ----------------------------------- | ---------------------------------------------- |
+| `development` | Session store                          | none                                | A local development environment                |
+| `development` | Collector, with headers set            | none                                | A local development environment                |
+| none          | Session store                          | Session store address               | A missing runtime mode gives a deployed one    |
+| `test`        | Session store                          | Session store address               | Only `development` gives a local one           |
+| none          | Collector, with headers set            | Collector headers                   | The headers are at fault, never the endpoint   |
+| `Development` | none                                   | Runtime mode                        | Lower case only                                |
+| `Development` | Session store                          | Runtime mode, session store address | An invalid runtime mode gives a deployed one   |
+| `Development` | Collector, with headers set            | Runtime mode, collector headers     | The same for the headers, which are told first |
+
 SPEC-CONFIG-008: each example is otherwise valid. The start that has it fails later, when a stage asks the service, as
 the [startup health checks](../startup/health_checks.md) say, or reads the directory, as the
 [tenant file check](../startup/tenant_files.md) says. One can serve instead: a session store that asks for no password
@@ -501,8 +518,13 @@ run everyHandlerReachableThroughReceiveRequest { all h: Handler | h.accepts in s
 - **Not covered:** which settings each handler reads.
 - **One started deployment.** The model has no container, so the checks of SPEC-PIPE-005 take the started deployment
   behind a request to be that of the container that receives it.
-- **The logging settings need no bridge.** No request claim reads them, and that Start logging is the stage they reach
-  is this file's stage table, reviewed against logging's, as for Start telemetry below.
+- **The logging settings need no bridge.** No request claim reads the log level or how the process output is written, and
+  that Start logging is the stage they reach is this file's stage table, reviewed against logging's, as for Start
+  telemetry below.
+- **Reviewed, not checked:** that a request and a start see the same [environment](../startup/logging.md#the-environment).
+  The runtime mode says which it is, and SPEC-SYS-007 to SPEC-SYS-009 read it for connections made while a request is
+  served. `builds` does not relate it, because the model tells no two runtime modes apart. It cannot differ, because a
+  deployment keeps its system configuration for its lifetime.
 - **SPEC-CONFIG-020 and Start logging.** `unusedSettingIsNeverGiven` holds that system configuration gives no
   unused setting, and a stage acts only on what it is given. Start logging reads its settings as written instead;
   that it reads only the log level and the runtime mode is its row of the stage table, reviewed and not checked.
