@@ -50,12 +50,12 @@
         "docs/spec/scripts/**"
       ],
       "rules": {
-        "complexity-crap": "off"
+        "high-crap-score": "off"
       }
     }
   ],
   "rules": {
-    "unused-dependencies": "error"
+    "unused-dependency": "error"
   },
   "framework": [
     {

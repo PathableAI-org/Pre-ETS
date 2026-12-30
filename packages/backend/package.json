@@ -12,7 +12,7 @@
     "format:check": "dprint check",
     "format:write": "dprint fmt",
     "fallow:health": "fallow health --complexity",
-    "fallow:unused": "fallow dead-code",
+    "fallow:unused": "fallow dead-code && fallow architecture",
     "fallow:audit": "fallow audit --gate new-only --gate-marker backend"
   },
   "dependencies": {

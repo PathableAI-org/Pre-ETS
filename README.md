@@ -305,7 +305,7 @@ exact versions.
 Each workspace's agent guidance holds its architectural boundaries and the Fallow
 commands for them, such as the frontend's
 [Fallow boundaries](packages/frontend/AGENTS.md#fallow-boundaries). Shared configuration
-uses semantic duplication mode. Similar-code review is advisory.
+uses loose duplication mode. Similar-code review is advisory.
 
 Run `pnpm check:unused` for dead-code, dependency, and architecture findings, and
 `pnpm check:health` for function complexity. Each root command runs the matching

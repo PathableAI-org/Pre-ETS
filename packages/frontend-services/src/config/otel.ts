@@ -44,7 +44,7 @@ const serviceVersion = Config.NonEmptyString("OTEL_SERVICE_VERSION")
 const exportTiming = Config.option(Config.Literals(["immediate", "batch"], "TELEMETRY_EXPORT_TIMING"))
 
 /** Decodes a setting so that no error shows the value it was given. */
-type WithoutEcho = <A>(name: string, codec: Schema.Codec<A, string>) => Config.Config<A>
+export type WithoutEcho = <A>(name: string, codec: Schema.Codec<A, string>) => Config.Config<A>
 
 /** Exactly `true` or `false`; any other spelling fails startup. An empty value counts as absent. */
 const disabled = Config.Literals(["true", "false"], "OTEL_SDK_DISABLED").pipe(
