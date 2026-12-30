@@ -74,7 +74,8 @@ const remoteHostArb = oneOf({
     prefixed: wordArb.pipe(Arbitrary.map((word) => `${word}localhost`)),
     subdomain: wordArb.pipe(Arbitrary.map((word) => `${word}.localhost`)),
     domain: wordArb.pipe(Arbitrary.map((word) => `localhost.${word}`)),
-    number: wordArb.pipe(Arbitrary.map((word) => `127.${word}`))
+    number: wordArb.pipe(Arbitrary.map((word) => `127.${word}`)),
+    finalDot: Arbitrary.Constant("localhost.")
   })),
   ipv4: ipv4Arb(oneOf({ below: int(0, 126), above: int(128, 255) })),
   ipv6: ipv6Arb([0x2001, 0xdb8, 0, 0, 0, 0, 0, 0x10], "[2001:db8::10]", "[2001:DB8:0:0:0:0:0:10]"),
@@ -88,7 +89,8 @@ const remoteHostArb = oneOf({
   }),
   nearLoopbackIpv6: oneOf({
     next: ipv6Arb([0, 0, 0, 0, 0, 0, 0, 2], "[::2]"),
-    mapped: ipv6Arb([0, 0, 0, 0, 0, 0xffff, 0x7f00, 1], "[::ffff:7f00:1]", "[::ffff:127.0.0.1]")
+    mapped: ipv6Arb([0, 0, 0, 0, 0, 0xffff, 0x7f00, 1], "[::ffff:7f00:1]", "[::ffff:127.0.0.1]"),
+    compatible: ipv6Arb([0, 0, 0, 0, 0, 0, 0x7f00, 1], "[::7f00:1]", "[::127.0.0.1]")
   })
 })
 

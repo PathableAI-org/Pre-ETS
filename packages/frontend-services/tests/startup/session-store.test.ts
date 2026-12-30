@@ -19,9 +19,9 @@ const base = {
 
 const validate = (env: EnvironmentRecord) => Effect.runSync(Effect.result(validateConfiguration({ ...base, ...env })))
 
-/** The whole failure, so that a field holding a value would not compare equal. */
-const named = (setting: "REDIS_PASSWORD" | "REDIS_URL", problem: "Invalid" | "Missing") =>
-  Result.fail(new InvalidConfiguration({ settings: [{ problem, setting }] }))
+/** The whole failure, naming the address alone, so that a field holding a value would not compare equal. */
+const named = (problem: "Invalid" | "Missing") =>
+  Result.fail(new InvalidConfiguration({ settings: [{ problem, setting: "REDIS_URL" }] }))
 
 const givenPassword = (env: EnvironmentRecord) =>
   Result.map(validate(env), ({ redis }) => redis.password === undefined ? undefined : Redacted.value(redis.password))
@@ -31,10 +31,10 @@ describe("The session store settings", () => {
     expectTypeOf<SessionStoreSettings>().toExtend<RedisSettings>()
   })
 
-  it("gives the address and no password when none is set", () => {
-    const result = validate({ REDIS_URL: "redis://store.example.test:6379" })
+  it("SPEC-START-019: gives the address and no password when none is set", () => {
+    const result = validate({ REDIS_URL: "redis://localhost:6379" })
     expect(Result.map(result, ({ redis }) => redis)).toStrictEqual(Result.succeed({
-      address: { host: nameHost("store.example.test"), port: 6379, tls: false },
+      address: { host: nameHost("localhost"), port: 6379, tls: false },
       password: undefined
     }))
   })
@@ -42,17 +42,17 @@ describe("The session store settings", () => {
   it.each([undefined, "secret", ""])(
     "SPEC-CONFIG-004: names an unset address as missing, with password %j",
     (password) => {
-      expect(validate({ REDIS_PASSWORD: password })).toStrictEqual(named("REDIS_URL", "Missing"))
+      expect(validate({ REDIS_PASSWORD: password })).toStrictEqual(named("Missing"))
     }
   )
 
   it("SPEC-CONFIG-004: names an address of one space as invalid, not missing", () => {
-    expect(validate({ REDIS_URL: " " })).toStrictEqual(named("REDIS_URL", "Invalid"))
+    expect(validate({ REDIS_URL: " " })).toStrictEqual(named("Invalid"))
   })
 
   it.each(["secret", ""])("SPEC-CONFIG-004: names an invalid address alone, with password %j", (password) => {
-    expect(validate({ REDIS_PASSWORD: password, REDIS_URL: "redis://not a host" }))
-      .toStrictEqual(named("REDIS_URL", "Invalid"))
+    expect(validate({ REDIS_PASSWORD: password, REDIS_URL: "rediss://not a host" }))
+      .toStrictEqual(named("Invalid"))
   })
 
   // The first two rows are named examples in docs/spec/startup/session_store.md.
@@ -64,21 +64,30 @@ describe("The session store settings", () => {
     expect(givenPassword({ REDIS_PASSWORD: password, REDIS_URL: url })).toStrictEqual(Result.succeed(password))
   })
 
-  it.each([
-    ["redis://127.1", "secret"]
-  ])("names the password of %s set to %j", (url, password) => {
-    expect(validate({ REDIS_PASSWORD: password, REDIS_URL: url })).toStrictEqual(named("REDIS_PASSWORD", "Invalid"))
-  })
+  // These two set no runtime mode, so the environment is a deployed one.
+  it.each([undefined, "secret"])(
+    "SPEC-CONFIG-027, SPEC-CONFIG-031: names redis://127.1, which is a name and no loopback host, with password %j",
+    (password) => {
+      expect(validate({ REDIS_PASSWORD: password, REDIS_URL: "redis://127.1" }))
+        .toStrictEqual(named("Invalid"))
+    }
+  )
 
   const plain = boundaryHost.chain((host) =>
     writtenAddress({ host, port: undefined, tls: false }).map((url) => ({ host, url }))
   )
 
-  it.prop([plain])("takes a password over redis:// exactly for a loopback host", ({ host, url }) => {
-    expect(givenPassword({ REDIS_PASSWORD: "secret", REDIS_URL: url })).toStrictEqual(
-      isLoopbackByRule(host) ? Result.succeed("secret") : named("REDIS_PASSWORD", "Invalid")
-    )
-  })
+  it.prop([plain, fc.constantFrom(undefined, "secret")])(
+    "SPEC-CONFIG-027, SPEC-CONFIG-031: takes an address over redis:// exactly for a loopback host, whatever the password",
+    ({ host, url }, password) => {
+      expect(Result.map(validate({ REDIS_PASSWORD: password, REDIS_URL: url }), ({ redis }) => redis.address))
+        .toStrictEqual(
+          isLoopbackByRule(host)
+            ? Result.succeed({ host, port: undefined, tls: false })
+            : named("Invalid")
+        )
+    }
+  )
 
   // No setting name or tag holds the marker.
   const marker = "zqxj7"

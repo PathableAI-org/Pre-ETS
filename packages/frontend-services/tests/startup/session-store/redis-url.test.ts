@@ -33,10 +33,13 @@ describe("The session store address", () => {
     )
   })
 
-  it.prop([valid])("reads every spelling as the structure it was written from", ({ address, written }) => {
-    expect(decode(written)).toStrictEqual(Result.succeed(address))
-    expect(decodeUrl(new URL(written))).toStrictEqual(Result.succeed(address))
-  })
+  it.prop([valid])(
+    "SPEC-START-019: reads every spelling as the structure it was written from",
+    ({ address, written }) => {
+      expect(decode(written)).toStrictEqual(Result.succeed(address))
+      expect(decodeUrl(new URL(written))).toStrictEqual(Result.succeed(address))
+    }
+  )
 
   it.prop([plain, fc.constantFrom("/", "/0")])("SPEC-CONFIG-026: refuses a path", (written, path) => {
     expect(refused(`${written}${path}`)).toBe(true)

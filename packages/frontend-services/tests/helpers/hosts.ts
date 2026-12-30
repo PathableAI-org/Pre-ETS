@@ -35,7 +35,8 @@ const segments: fc.Arbitrary<NetAddress.Ipv6Segments> = fc.oneof(
     [0, 0, 0, 0, 0, 0, 0, 1],
     [0, 0, 0, 0, 0, 0, 0, 2],
     [1, 0, 0, 0, 0, 0, 0, 1],
-    [0, 0, 0, 0, 0, 0xffff, 0x7f00, 1]
+    [0, 0, 0, 0, 0, 0xffff, 0x7f00, 1],
+    [0, 0, 0, 0, 0, 0, 0x7f00, 1]
   ),
   fc.tuple(segment, segment, segment, segment, segment, segment, segment, segment)
 )
@@ -45,7 +46,7 @@ const word = fc.stringMatching(/^[a-wyz][a-z0-9]{0,8}$/)
 
 /** Names on both sides of the loopback rule, each one that an `http` URL takes too. */
 const boundaryName = fc.oneof(
-  fc.constant("localhost"),
+  fc.constantFrom("localhost", "localhost."),
   word,
   word.map((prefix) => `${prefix}localhost`),
   word.map((prefix) => `${prefix}.localhost`),

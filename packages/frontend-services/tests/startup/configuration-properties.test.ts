@@ -16,9 +16,19 @@ const expectFaults = Effect.fnUntraced(function*(env: EnvironmentRecord, first: 
   expect(failure).toStrictEqual(new InvalidConfiguration({ settings: [first, ...others] }))
 })
 
+/**
+ * That a setting is among those at fault. The spec lets a start tell the error of any one of them. This relies on the
+ * pipeline's own rule of naming every one at once, which configuration.test.ts holds.
+ */
+const expectFaultAmong = Effect.fnUntraced(function*(env: EnvironmentRecord, fault: Fault) {
+  const result = yield* Effect.result(validateConfiguration(env))
+  expect(Result.isFailure(result) ? result.failure.settings : []).toContainEqual(fault)
+})
+
 /** Every runtime mode but `development`, which alone says the environment is a local development one. */
 const deployed = oneOf<string, string | undefined>({
   unset: Arbitrary.Constant(undefined),
+  empty: Arbitrary.Constant(""),
   set: literals("production", "test")
 })
 
@@ -51,7 +61,10 @@ const judged = (env: EnvironmentRecord) =>
     })))
   )
 
-/** Protected or not, since an address of another machine without TLS takes no credential, and an empty one is none. */
+/**
+ * Addresses with TLS or a loopback host, and unprotected ones. Where an unprotected one would make the configuration
+ * invalid, `configuration` draws local development.
+ */
 const anyAddress = {
   OTEL_EXPORTER_OTLP_ENDPOINT: oneOf({
     valid: settings.OTEL_EXPORTER_OTLP_ENDPOINT.valid,
@@ -74,8 +87,8 @@ const expectEmptyAsUnset = Effect.fnUntraced(function*(env: EnvironmentRecord, e
 
 describe("A configuration", () => {
   it.effect.prop(
-    "SPEC-START-019, SPEC-START-020, SPEC-START-025, SPEC-TELEMETRY-006: gives what every valid setting holds",
-    [configuration()],
+    "SPEC-CONFIG-029, SPEC-CONFIG-030, SPEC-START-019, SPEC-START-020, SPEC-START-025, SPEC-TELEMETRY-006: gives what every valid setting holds",
+    [configuration(anyAddress)],
     Effect.fnUntraced(function*([{ env, gives }]) {
       const { redis, telemetry } = yield* validateConfiguration(env)
       expect({ ...redis, password: redis.password && Redacted.value(redis.password) }).toStrictEqual({
@@ -200,7 +213,7 @@ describe("The session store settings", () => {
   )
 
   it.effect.prop(
-    "SPEC-CONFIG-024, SPEC-CONFIG-026, SPEC-CONFIG-029: names an invalid unprotected address in local development too",
+    "SPEC-CONFIG-004, SPEC-CONFIG-024, SPEC-CONFIG-026, SPEC-CONFIG-029: names an invalid unprotected address in local development too",
     [
       configuration({
         NODE_ENV: "development",
@@ -210,22 +223,26 @@ describe("The session store settings", () => {
     ([{ env }]) => expectFaults(env, invalid("REDIS_URL"))
   )
 
-  // These two wait for a pipeline that judges the address by the environment (#1011). Remove only the mark then.
   it.effect.prop(
     "SPEC-CONFIG-029: takes an unprotected address in local development with a password",
     [configuration({ REDIS_PASSWORD: settings.REDIS_PASSWORD.valid, REDIS_URL: settings.REDIS_URL.unprotected })],
     Effect.fnUntraced(function*([{ env, gives }]) {
       const { redis } = yield* validateConfiguration(env)
       expect(redis.address).toStrictEqual(gives.REDIS_URL)
-    }),
-    { fails: true }
+    })
   )
 
   it.effect.prop(
-    "SPEC-CONFIG-027: names an unprotected address in a deployed environment, with a password or without one",
+    "SPEC-CONFIG-027, SPEC-CONFIG-031: names an unprotected address in a deployed environment, with a password or without one",
     [configuration({ NODE_ENV: deployed, REDIS_URL: settings.REDIS_URL.unprotected })],
     ([{ env }]) => expectFaults(env, invalid("REDIS_URL")),
-    { arbitrary: { runs: 500 }, fails: true }
+    { arbitrary: { runs: 500 } }
+  )
+
+  it.effect.prop(
+    "SPEC-CONFIG-027, SPEC-CONFIG-031: names an unprotected address beside an invalid runtime mode",
+    [configuration({ NODE_ENV: settings.NODE_ENV.invalid, REDIS_URL: settings.REDIS_URL.unprotected })],
+    ([{ env }]) => expectFaultAmong(env, invalid("REDIS_URL"))
   )
 })
 
@@ -269,7 +286,7 @@ describe("The telemetry settings", () => {
   )
 
   it.effect.prop(
-    "SPEC-CONFIG-028: names valid headers beside an unprotected endpoint in a deployed environment",
+    "SPEC-CONFIG-028, SPEC-CONFIG-031: names valid headers beside an unprotected endpoint in a deployed environment",
     [
       configuration({
         NODE_ENV: deployed,
@@ -281,7 +298,32 @@ describe("The telemetry settings", () => {
     ([{ env }]) => expectFaults(env, invalid("OTEL_EXPORTER_OTLP_HEADERS"))
   )
 
-  // Waits for a pipeline that judges the headers by the environment (#1011). Remove only the mark then.
+  it.effect.prop(
+    "SPEC-CONFIG-031: names valid headers beside an unprotected endpoint and an invalid runtime mode",
+    [
+      configuration({
+        NODE_ENV: settings.NODE_ENV.invalid,
+        OTEL_EXPORTER_OTLP_ENDPOINT: endpoint.unprotected,
+        OTEL_EXPORTER_OTLP_HEADERS: headers.valid,
+        OTEL_SDK_DISABLED: "false"
+      })
+    ],
+    ([{ env }]) => expectFaultAmong(env, invalid("OTEL_EXPORTER_OTLP_HEADERS"))
+  )
+
+  it.effect.prop(
+    "SPEC-CONFIG-030, SPEC-TELEMETRY-015, SPEC-TELEMETRY-016: names invalid headers beside an unprotected endpoint in local development too",
+    [
+      configuration({
+        NODE_ENV: "development",
+        OTEL_EXPORTER_OTLP_ENDPOINT: endpoint.unprotected,
+        OTEL_EXPORTER_OTLP_HEADERS: literals("=k", "not pairs", "x-api-key=a%2", "x-api-key=k "),
+        OTEL_SDK_DISABLED: "false"
+      })
+    ],
+    ([{ env }]) => expectFaults(env, invalid("OTEL_EXPORTER_OTLP_HEADERS"))
+  )
+
   it.effect.prop(
     "SPEC-CONFIG-030: takes headers beside an unprotected endpoint in local development",
     [
@@ -294,8 +336,7 @@ describe("The telemetry settings", () => {
     Effect.fnUntraced(function*([{ env, gives }]) {
       const { telemetry } = yield* validateConfiguration(env)
       expect(telemetry.disabled ? undefined : telemetry.headers).toStrictEqual(gives.OTEL_EXPORTER_OTLP_HEADERS)
-    }),
-    { fails: true }
+    })
   )
 
   it.effect.prop(
