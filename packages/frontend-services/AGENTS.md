@@ -62,8 +62,8 @@ temporary `poc` and `poc-config` zones hold the startup proof of concept, which 
 may import, until it replaces `src/config.ts`. `poc-config` is its configuration modules,
 which never import a service and which no service imports; `poc` is its pipeline, which
 imports both. List
-them with `pnpm --filter @pathableai/pre-ets-frontend-services exec fallow list --boundaries`.
-Run `pnpm --filter @pathableai/pre-ets-frontend-services exec fallow architecture --boundaries`
+them with `pnpm --filter @pathableai/pre-ets-frontend-services exec fallow project boundaries`.
+Run `pnpm --filter @pathableai/pre-ets-frontend-services exec fallow architecture --only-rules boundaries`
 when adding a module. A new file must join a zone. Do not add a Bulletproof preset
 here; the Next app owns Bulletproof feature folders.
 

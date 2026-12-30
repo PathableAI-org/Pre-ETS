@@ -1125,7 +1125,8 @@ export class TabCoordination {
       this.#lastSubmission = Date.now()
       return
     }
-    if ((this.#hintOverride ?? readCurrentHint() ?? this.#tag) === this.#tag) {
+    // Without a hint, nothing names another session.
+    if ([undefined, this.#tag].includes(this.#hintOverride ?? readCurrentHint())) {
       this.#lastSubmission = Date.now()
       return
     }

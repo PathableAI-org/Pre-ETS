@@ -8,7 +8,7 @@
     "src/index.ts"
   ],
   "rules": {
-    "unused-dependencies": "error"
+    "unused-dependency": "error"
   },
   "boundaries": {
     "zones": [

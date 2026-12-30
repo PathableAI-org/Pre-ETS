@@ -32,7 +32,7 @@
     "test:telemetry": "node scripts/test-telemetry.ts",
     "test:tooling": "node --test \"tests/tooling/*.test.ts\"",
     "fallow:health": "fallow health --complexity",
-    "fallow:unused": "fallow dead-code",
+    "fallow:unused": "fallow dead-code && fallow architecture",
     "fallow:audit": "fallow audit --gate new-only --gate-marker root"
   },
   "dependencies": {
@@ -49,7 +49,7 @@
     "cspell": "10.7.0",
     "dprint": "0.67.2",
     "dprint-plugin-yaml": "0.6.0",
-    "fallow": "3.59.1",
+    "fallow": "4.1.0",
     "fallow-type-aware": "4.1.0",
     "gherkin-refine": "2.0.0",
     "github-slugger": "2.0.0",

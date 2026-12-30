@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/fallow/schema.json",
-  "minimumVersion": "3.34.1",
+  "minimumVersion": "4.0.0",
   "ignoreBinaries": ["dprint", "fallow", "tsc"],
   // Fallow reports an unused export tagged @internal, @alpha or @beta like any other. By default those tags hide it.
   "keepExportTags": ["public"],
@@ -9,8 +9,22 @@
     "projects": ["tsconfig.json"],
     "require": "best-effort"
   },
-  "duplicates": {
-    "mode": "semantic"
+  "duplication": {
+    "mode": "loose",
+    "ignoreSymlinks": false,
+    "normalization": {
+      "ignoreStringValues": true,
+      "ignoreNumericValues": true,
+      "consistentIdentifiers": false
+    },
+    // Fallow 4 leaves every detected test file out by default. This keeps test support code in and only *.test.* out.
+    "tests": {
+      "ignore": false
+    },
+    "ignore": ["**/*.test.*"]
+  },
+  "security": {
+    "candidates": ["security-sinks", "server-leaks"]
   },
   "similarCode": {
     "ignore": ["**/.next/**", "**/dist/**", "**/coverage/**", "**/build/**"]
@@ -23,10 +37,21 @@
     "suggestInlineSuppression": false
   },
   "rules": {
-    "complexity-cyclomatic": "error",
-    "complexity-cognitive": "error",
-    "complexity-crap": "error",
-    "private-type-leaks": "error",
-    "require-suppression-reason": "error"
+    "high-cyclomatic-complexity": "error",
+    "high-cognitive-complexity": "error",
+    "high-crap-score": "error",
+    "private-type-leak": "error",
+    "missing-suppression-reason": "error",
+    // Fallow 4 lowers these to warnings by default, which would stop them failing the checks.
+    "duplicate-export": "error",
+    "dynamic-segment-name-conflict": "error",
+    "long-file": "error",
+    "misconfigured-dependency-override": "error",
+    "route-collision": "error",
+    "unresolved-catalog-reference": "error",
+    "unresolved-import": "error",
+    "unused-class-member": "error",
+    "unused-enum-member": "error",
+    "unused-file": "error"
   }
 }

@@ -4,6 +4,6 @@
   "ignoreDependencies": ["@effect/tsgo"],
   "entry": ["src/main.ts"],
   "rules": {
-    "unused-dependencies": "error"
+    "unused-dependency": "error"
   }
 }

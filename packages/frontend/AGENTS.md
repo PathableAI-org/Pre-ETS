@@ -52,7 +52,7 @@ pnpm --filter @pathableai/pre-ets-frontend exec fallow guard src/features/onsite
 ```
 
 Follow the zone and allowed directions that command reports. List the zone map
-with `pnpm --filter @pathableai/pre-ets-frontend exec fallow list --boundaries`.
+with `pnpm --filter @pathableai/pre-ets-frontend exec fallow project boundaries`.
 The root [module boundaries](../../AGENTS.md#module-boundaries) still apply where
 Bulletproof allows an import, and say what to do when the preset disagrees with
 them.
