@@ -96,8 +96,8 @@ SPEC-CONFIG-004 uses these definitions and follows from these properties:
   setting's validity depends on a setting with another setting owner, so each setting owner's settings can be read, and
   changed, on their own. An operator would notice this choice. It is kept free to change, so that a later rule may tie
   two setting owners' settings together, such as one lifetime that must outlast another.
-- Because no setting's validity depends on another setting owner's, but for the environment, which is known before any
-  setting is judged, one setting owner's settings can be judged before
+- Because no setting's validity depends on another setting owner's, but for the
+  [environment](#how-settings-are-written), one setting owner's settings can be judged before
   every other's without changing whether any setting is valid. The
   [startup pipeline](pipeline.md) says whose are judged first, and why.
 - A stage that runs before any setting is judged reads its settings as they are written, and has a fallback for one that
@@ -246,8 +246,8 @@ setting owner's settings.
 What a configuration gives is defined for every configuration, valid or not, so that a contribution can decide from it
 whether a setting that depends on another is required. A stage takes what a validation stage hands on: one that runs between the two
 validation stages takes what the settings judged first give, whatever any other setting holds, and every stage after both
-what valid system configuration gives. Only a stage that runs before any setting is judged takes its settings as written, and only the
-[environment](#how-settings-are-written) is read from a setting as written by the stages that judge.
+what valid system configuration gives. Only a stage that runs before any setting is judged takes its settings as written, but for the
+[environment](#how-settings-are-written).
 
 ```alloy
 -- SPEC-CONFIG-020, SPEC-CONFIG-004: kept by the validation stages' hand-over of what each setting gives

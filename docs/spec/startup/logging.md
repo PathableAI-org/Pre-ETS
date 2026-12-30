@@ -21,11 +21,10 @@ the settings it names against every contribution's rules; which stage they reach
 | Start logging | Log level; runtime mode |
 
 - Start logging uses both settings in every system configuration and requires neither, so neither is ever missing.
-- Start logging is the one stage that reads settings as they are written rather than as valid system configuration gives
-  them, because it runs before any setting is judged (SPEC-START-024). The two stages that judge settings also read the
-  runtime mode as it is written, for the [environment](#the-environment) alone. What it does with a logging setting that is
-  unset or invalid is its fallback, below. The fallback never makes an invalid setting valid: it still stops the start at a
-  validation stage, like any other invalid setting (SPEC-CONFIG-004).
+- But for the [environment](#the-environment), Start logging alone reads settings as they are written rather than as
+  valid system configuration gives them, because it runs before any setting is judged (SPEC-START-024). What it does
+  with a logging setting that is unset or invalid is its fallback, below. The fallback never makes an invalid setting
+  valid: it still stops the start at a validation stage, like any other invalid setting (SPEC-CONFIG-004).
 
 ## The settings in the model
 
@@ -141,12 +140,14 @@ SPEC-CONFIG-031 follows from the first property:
 
 - The deployment is in a local development environment when the runtime mode is set to `development`, and in a deployed
   environment when it is `production`, `test`, unset or invalid.
-- A local development environment has the looser rules: it lets a credential travel unencrypted to another machine. So
-  only an operator who asks for one gets one, and a runtime mode that was left out or mistyped never loosens a rule.
+- A local development environment has the looser rules: it lets a credential, and session and sign-in data, travel
+  unencrypted to another machine. So only an operator who asks for one gets one, and a runtime mode that was left out or
+  mistyped never loosens a rule.
 - `test` gives a deployed environment, so that what is tested is what a deployment does.
-- This contribution gives the environment to the two stages that judge settings, from the runtime mode as it is written.
-  An invalid runtime mode still makes system configuration invalid, and every setting whose rule reads the environment
-  is then judged by the rules of a deployed environment.
+- This contribution gives the environment to the stages that judge settings, as [how settings are
+  written](system_configuration.md#how-settings-are-written) says. An invalid runtime mode still makes system
+  configuration invalid, and every setting whose rule reads the environment is then judged by the rules of a deployed
+  environment.
 - The environment is read from the runtime mode and not from a setting of its own, so that no two settings can disagree
   about whether a deployment is for development.
 - Operators and developers would notice which environment a runtime mode gives: a developer who leaves it unset is
@@ -217,7 +218,8 @@ with telemetry on, unless its row says otherwise.
 - **Witnesses run for 1,** one system configuration, as [Scope](#scope) says.
 - **Not covered:** what a runtime mode of `development` changes beyond the process output's format and the
   [environment](#the-environment). Whoever sets it on a deployment that serves real users gets the rules of a local
-  development environment, and nothing here detects that.
+  development environment, and nothing here detects that. PREETS-SECURITY-005 AC3 allows such an environment's session
+  store only the data of synthetic users.
 - **Not modeled:** the environment. The model tells no two runtime modes apart, and SPEC-CONFIG-031 is a rule for one
   value, reviewed and not tool-checked, for tests of the code to derive from.
 - **Beyond the start.** The level and format Start logging fixes go on governing the process output once the deployment
