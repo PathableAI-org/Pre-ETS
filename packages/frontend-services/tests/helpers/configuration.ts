@@ -231,7 +231,8 @@ const field = (override: Override): Arbitrary.Arbitrary<Field> =>
  */
 const isUnprotected = (address: string | undefined) =>
   address !== undefined &&
-  /^\s*(?:redis|http):\/\/(?!(?:localhost|127(?:\.\d+){3}|\[::1\])(?::\d*)?(?:[/?#]|$))/i.test(address)
+  /^\s*(?:redis|http):\/\/(?!(?:localhost|127(?:\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}|\[::1\])(?::\d*)?(?:[/?#]|$))/i
+    .test(address)
 
 /**
  * Changes the fields that are not overridden to ones that are valid beside those that are. Only `NODE_ENV` set to
