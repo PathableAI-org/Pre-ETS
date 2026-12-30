@@ -22,6 +22,7 @@ const password = ({ host, tls }: RedisURL) =>
     })
   )
 
+/** Names the address alone when it is missing or invalid, and otherwise the password when it is invalid. */
 export const judgeSessionStore = Effect.fnUntraced(
   function*(provider: ConfigProvider.ConfigProvider): Effect.fn.Return<Judged<SessionStoreSettings>> {
     const address = yield* required(provider, "REDIS_URL", RedisURLFromString)

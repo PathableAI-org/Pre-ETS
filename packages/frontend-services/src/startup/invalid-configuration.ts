@@ -39,6 +39,7 @@ const read = <A>(
     Effect.map(Result.mapError(() => [{ problem: "Invalid" as const, setting }] as const))
   )
 
+/** A setting that must be set. Unset or empty, it is missing. */
 export const required = <A>(
   provider: ConfigProvider.ConfigProvider,
   setting: Problem["setting"],
@@ -52,6 +53,7 @@ export const required = <A>(
     }))
   )
 
+/** A setting that gives `fallback` when it is unset or empty. A value that breaks its rule is still invalid. */
 export const optional = <A, B>(
   provider: ConfigProvider.ConfigProvider,
   setting: Problem["setting"],
