@@ -50,6 +50,12 @@
       "matchUpdateTypes": ["lockFileMaintenance"],
       "minimumReleaseAge": null,
     },
+    {
+      "description": "Give @effect/tsgo time to support each oxlint release: it accepts only listed oxlint versions but declares no peer range, so Renovate cannot see an unsupported pair.",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["oxlint"],
+      "minimumReleaseAge": "7 days",
+    },
     // Residual first; later groupName rules select the owning dependency set.
     {
       "description": "Group remaining non-major pnpm workspace dependency updates into a reviewable batch.",

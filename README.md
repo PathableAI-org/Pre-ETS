@@ -414,10 +414,10 @@ cooldown when it regenerates the lockfile.
 Non-major lint updates include TypeScript, `@effect/tsgo`, `oxlint`, `oxlint-tsgolint`
 and the ESLint plugins that oxlint loads, so the compiler and lint integrations can be
 reviewed together: each `@effect/tsgo` release supports only listed TypeScript and
-oxlint versions. dprint and its plugins, Prettier and its plugins, and Git hook
-tooling
-have separate update groups. OpenTelemetry API, SDK, experimental packages,
-instrumentation, and semantic conventions share one group, including majors, so
+oxlint versions. Renovate waits seven days before proposing an oxlint release, so that
+an `@effect/tsgo` release supporting it is usually available first. dprint and its plugins,
+Prettier and its plugins, and Git hook tooling have separate update groups.
+OpenTelemetry API, SDK, experimental packages, instrumentation, and semantic conventions share one group, including majors, so
 a single release line is updated together. `@effect/opentelemetry` remains in
 the Effect group. OpenTelemetry versions must stay inside that wrapper's peer
 ranges, and packages it does not name, such as `sdk-node`, the OTLP exporters,
@@ -433,8 +433,8 @@ the types major aligned with the supported runtime. A catalog does not constrain
 transitive dependency resolutions; add a scoped override only when a concrete
 compatible dependency edge needs it.
 
-npm updates wait one day plus a one-hour publication buffer before becoming
-eligible. pnpm enforces the one-day release age for direct and transitive
+npm updates other than oxlint wait one day plus a one-hour publication buffer before
+becoming eligible. pnpm enforces the one-day release age for direct and transitive
 dependencies; Renovate runs `pnpm dedupe` after lockfile updates. An independently
 published transitive dependency can still delay installation. Wait for it to age
 instead of routinely adding release-age exceptions.
