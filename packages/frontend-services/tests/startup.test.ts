@@ -19,6 +19,7 @@ import {
 import { Telemetry } from "../src/telemetry.ts"
 import { fakeCollector, fakeRedis } from "./helpers/local-servers.ts"
 import { enableOtelSdk } from "./helpers/otel-sdk-enabled.ts"
+import { started } from "./helpers/startup.ts"
 
 enableOtelSdk()
 
@@ -26,8 +27,6 @@ enableOtelSdk()
 const timeout = 20_000
 
 const serviceName = "pre-ets-frontend"
-
-const started = (env: EnvironmentRecord) => Effect.acquireRelease(start(env), (runtime) => runtime.disposeEffect)
 
 /** What must not compile. `pnpm typecheck` judges these assertions; running them shows nothing more. */
 describe("The pipeline's types", () => {

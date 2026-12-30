@@ -60,7 +60,7 @@ describe("The telemetry settings", () => {
         ["http://collector.example.test", "x-api-key=k"]
       ] as const
     ) {
-      it.effect(`SPEC-TELEMETRY-014: ignores the headers ${headers} beside ${url} when telemetry is off`, () =>
+      it.effect(`SPEC-START-020, SPEC-TELEMETRY-014: ignores the headers ${headers} beside ${url} when telemetry is off`, () =>
         Effect.gen(function*() {
           const { telemetry } = yield* validateConfiguration({
             ...base,

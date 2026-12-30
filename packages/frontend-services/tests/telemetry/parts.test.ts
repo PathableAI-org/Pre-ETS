@@ -11,10 +11,11 @@ import { Effect, Layer, Result } from "effect"
 import { beforeEach, vi } from "vitest"
 
 import type { OtelEnabled } from "../../src/config.ts"
-import { type EnvironmentRecord, InvalidConfiguration, start, StartupFailed } from "../../src/startup.ts"
+import { type EnvironmentRecord, InvalidConfiguration, StartupFailed } from "../../src/startup.ts"
 import { TelemetryFailedToStart, telemetryLayer } from "../../src/telemetry.ts"
 import { fakeCollector, fakeRedis } from "../helpers/local-servers.ts"
 import { enableOtelSdk } from "../helpers/otel-sdk-enabled.ts"
+import { started } from "../helpers/startup.ts"
 
 enableOtelSdk()
 
@@ -69,8 +70,6 @@ const settings: OtelEnabled = {
   serviceName: "pre-ets-frontend",
   serviceVersion: "UNKNOWN"
 }
-
-const started = (env: EnvironmentRecord) => Effect.acquireRelease(start(env), (runtime) => runtime.disposeEffect)
 
 /** A whole start against working fake servers, with `overrides` over valid settings. */
 const startedAgainstFakes = Effect.fnUntraced(function*(overrides: EnvironmentRecord = {}) {
