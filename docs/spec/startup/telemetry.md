@@ -240,19 +240,21 @@ SPEC-TELEMETRY-019 follows from these properties:
   runs the same application and an operator has nothing to choose.
 - Traces, logs and metrics all carry it, whichever telemetry part sends them, so one search finds everything a container
   sent.
-- A variable that telemetry tools commonly read a service name from, such as `OTEL_SERVICE_NAME`, is ignored like every
-  variable [no contribution declares](system_configuration.md#every-setting-a-stage-uses). It never changes the name and
-  never makes system configuration invalid.
+- The variables that telemetry tools commonly read a sender's name and other attributes from, `OTEL_SERVICE_NAME` and
+  `OTEL_RESOURCE_ATTRIBUTES`, are ignored like every variable
+  [no contribution declares](system_configuration.md#every-setting-a-stage-uses). They never change the name, add nothing
+  to telemetry and never make system configuration invalid.
 - Operators would notice the name, since they search telemetry by it. It is kept free to change, not promised, because no
   operations expectation says what telemetry is searched by.
 
-| `OTEL_SERVICE_NAME` | Start     | Service name       | Why                             |
-| ------------------- | --------- | ------------------ | ------------------------------- |
-| none                | Completes | `pre-ets-frontend` | No setting is missing           |
-| empty               | Completes | `pre-ets-frontend` | Not a setting, so it is ignored |
-| `another-service`   | Completes | `pre-ets-frontend` | Not a setting, so it is ignored |
+SPEC-TELEMETRY-019: each example has valid system configuration, with telemetry on, and every service answers.
 
-Each example has an otherwise valid system configuration, with telemetry on, and every service answers.
+| Environment variable                                             | Start     | Service name       | Why                   |
+| ---------------------------------------------------------------- | --------- | ------------------ | --------------------- |
+| Neither variable                                                 | Completes | `pre-ets-frontend` | No setting is missing |
+| `OTEL_SERVICE_NAME` empty                                        | Completes | `pre-ets-frontend` | It is ignored         |
+| `OTEL_SERVICE_NAME` set to `another-service`                     | Completes | `pre-ets-frontend` | It is ignored         |
+| `OTEL_RESOURCE_ATTRIBUTES` set to `service.name=another-service` | Completes | `pre-ets-frontend` | It is ignored         |
 
 ## Telemetry that is not delivered
 
