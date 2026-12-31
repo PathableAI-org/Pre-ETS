@@ -46,14 +46,15 @@ contain any other value listed above unless any of the following is true:
   or of the container, pod or task it runs in;
 - it is a file path, and the value is the name of the process owner.
 
-An IP address must be considered in a readable form if a reader can see the address in it, as in `10.0.1.23` or
+A form of an IP address must be considered a readable form if a reader can see the address in it, as in `10.0.1.23` or
 `ip-10-0-1-23`. A digest of an address, or an encoding that hides it, is not a readable form.
 
 The system must keep this rule for what it adds itself to a name, identifier or file path of these kinds. Whoever chooses
 one that the system is given from outside, whole or as a part of one it makes, such as the operator who sets a setting or
-names the machine the system runs on, must keep the rule for that one.
+names the machine the system runs on, must keep the rule for that one. Whoever names a tenant must keep listed values out
+of its name and alias.
 
-The system need not look for a listed value in any of the following, which telemetry and log output may carry as it is:
+The system need not look for a listed value in any of the following:
 
 - a file path, or a name or identifier that says where the server runs, if the system is given it from outside;
 - the host name of a service the server calls;
@@ -61,8 +62,8 @@ The system need not look for a listed value in any of the following, which telem
 - the name or alias of a tenant;
 - any of these that the system uses as a part of a name, identifier or file path that it makes itself.
 
-A listed value inside any other name or identifier from outside, such as a request identifier that a client sends, is
-still excluded.
+Telemetry and log output may carry each of these as it is. A listed value inside any other name or identifier from
+outside, such as a request identifier that a client sends, is still excluded.
 
 Telemetry and log output may point to a person, whether or not they are a user, only by an identifier that
 meets all of the following:
@@ -97,21 +98,24 @@ stay covered, as does the local verification mode.
 
 Telemetry and log output leave the application's access controls: they reach observability backends, consoles and the
 people and tools that read them. A credential, token, session identifier or sign-in value found there lets its reader
-act as a person or session. Personal information, or an encoding, digest or traceable part of a listed value, links records to a
-person or a session. A query string can carry any of these values. A client's network
-address and its browser's details can point to a person. A command line can hold a secret. The server's other process
-details and its network addresses help a reader target the system, and an operator does not need them on their own to find
-where it runs. The names and identifiers that do say where the server runs are allowed, because an operator needs them to trace a
+act as a person or session. Personal information, or an encoding, digest or traceable part of a listed value, links
+records to a person or a session. A query string can carry any of these values. A client's network address and its
+browser's details can point to a person. A command line can hold a secret. The server's other process details and its
+network addresses help a reader target the system, and an operator does not need them on their own to find where it
+runs. The names and identifiers that do say where the server runs are allowed, because an operator needs them to trace a
 problem to the copy of the system that had it. Platforms commonly build a host or node name from an address, and a home
-directory from its owner's name. Banning the two values there would take away names and paths the operator needs to trace
-a problem. Looking for a listed value inside every such name would need the system to
-know every person's name and every address, so the person who chooses a name from outside keeps them out. An operator also needs to trace a failed request to its session and to the person it was about. An identifier that is only a key into the application's own storage lets them do that, while someone who has the
-output alone learns nothing about who the person is. It is still information about a person, so it does not make the
-output safe to publish. A violation discloses one of these values to everyone who can read the output, and an auditor finds it there.
-The rule holds in every environment and for every producer of a signal. Output from local development and the local
-verification mode is read by developers and agents and copied into issues, pull requests and other shared records. A
-value emitted there, or by instrumentation the team did not write, reaches those records as surely as it reaches a
-deployed environment's telemetry.
+directory from its owner's name. Banning the two values there would take away names and paths the operator needs to
+trace a problem. Looking for a listed value inside every such name would need the system to know every person's name and
+every address, so the person who names a place where the server runs, a file path or a tenant keeps them out. The host
+names of called services, request hosts and tenant names appear as they are because an operator needs to tell which
+service, host or tenant a problem concerned. An operator also needs to trace a failed request to its session and to the
+person it was about. An identifier that is only a key into the application's own storage lets them do that, while
+someone who has the output alone learns nothing about who the person is. It is still information about a person, so it
+does not make the output safe to publish. A violation discloses one of these values to everyone who can read the output,
+and an auditor finds it there. The rule holds in every environment and for every producer of a signal. Output from local
+development and the local verification mode is read by developers and agents and copied into issues, pull requests and
+other shared records. A value emitted there, or by instrumentation the team did not write, reaches those records as
+surely as it reaches a deployed environment's telemetry.
 
 ## Acceptance criteria
 
@@ -134,20 +138,21 @@ deployed environment's telemetry.
 
 Runtime telemetry and log assessment in the local verification mode, with synthetic users, in a run in which the browser
 exports telemetry. Evidence covers sign-in, a request to a protected resource, a request with a query string, a request
-whose client sends an identifier that holds a synthetic listed value, logout and session expiry. It reads the exported server and browser traces, metrics and logs and the captured application log
-output of the server and the browser. It shows that none of the following appears in them: the run's own credentials,
-tokens, cookie values and session identifiers, sign-in values, query strings and
-personal information, that of a synthetic person who never signs in included; any encoding or digest of any of them, or
-part from which one can be traced; and the network addresses, process details, user agent and platform of the machines
-that ran it, apart from the exceptions the Description makes. It also shows that
-each identifier that points to a person is one the application made, at random, apart from the same exceptions. The assessment is one-off, with its result recorded in the
-pull request of each delivery that changes instrumentation, logging, or a dependency or framework that emits telemetry
-or log output; it is not a durable test. Limits: each result holds only for the revision assessed, so a dependency or
-framework upgrade that changes instrumentation is not covered until it is assessed; it covers only the staged flows, so
-failure paths such as a denied or unavailable sign-in callback are not covered; browser evidence covers only what the
-browser exports when it exports telemetry; it finds a digest only for the digest algorithms and encodings it searches;
-it shows the output of a local process, not a deployed environment's telemetry pipeline or log destinations; and it
-covers local development only where local development shares the local verification mode's instrumentation.
+whose client sends an identifier that holds a synthetic listed value, logout and session expiry. It reads the exported
+server and browser traces, metrics and logs and the captured application log output of the server and the browser. It
+shows that none of the following appears in them: the run's own credentials, tokens, cookie values and session
+identifiers, sign-in values, query strings and personal information, that of a synthetic person who never signs in
+included; any encoding or digest of any of them, or part from which one can be traced; the listed value in the client's
+identifier; and the network addresses, process details, user agent and platform of the machines that ran it, apart from
+the exceptions the Description makes. It also shows that each identifier that points to a person is one the application
+made, at random, apart from the same exceptions. The assessment is one-off, with its result recorded in the pull request
+of each delivery that changes instrumentation, logging, or a dependency or framework that emits telemetry or log output;
+it is not a durable test. Limits: each result holds only for the revision assessed, so a dependency or framework upgrade
+that changes instrumentation is not covered until it is assessed; it covers only the staged flows, so failure paths such
+as a denied or unavailable sign-in callback are not covered; browser evidence covers only what the browser exports when
+it exports telemetry; it finds a digest only for the digest algorithms and encodings it searches; it shows the output of
+a local process, not a deployed environment's telemetry pipeline or log destinations; and it covers local development
+only where local development shares the local verification mode's instrumentation.
 
 ## Open questions
 
