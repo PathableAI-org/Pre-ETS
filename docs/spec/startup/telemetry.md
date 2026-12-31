@@ -236,16 +236,16 @@ SPEC-START-010: each example has valid telemetry settings with telemetry on, and
 
 SPEC-TELEMETRY-019 follows from these properties:
 
-- The service name is `pre-ets-frontend`. It is fixed in the application and is not a setting, because every container
-  runs the same application and an operator has nothing to choose.
+- The service name is fixed in the application and is not a setting, because every container runs the same application and
+  an operator has nothing to choose.
 - Traces, logs and metrics all carry it, whichever telemetry part sends them, so one search finds everything a container
   sent.
 - The variables that telemetry tools commonly read a sender's name and other attributes from, `OTEL_SERVICE_NAME` and
   `OTEL_RESOURCE_ATTRIBUTES`, are ignored like every variable
   [no contribution declares](system_configuration.md#every-setting-a-stage-uses). They never change the name, add nothing
   to telemetry and never make system configuration invalid.
-- Operators would notice the name, since they search telemetry by it. It is kept free to change, not promised, because no
-  operations expectation says what telemetry is searched by.
+- Operators would notice the name, since they search telemetry by it, and that attributes they set are ignored. Both are
+  kept free to change, not promised, because no operations expectation says what telemetry is searched by.
 
 SPEC-TELEMETRY-019: each example has valid system configuration, with telemetry on, and every service answers.
 
@@ -468,7 +468,7 @@ SPEC-TELEMETRY-006: each example has an otherwise valid system configuration.
   it never reads the runtime mode.
 - **Not covered:** the service name of telemetry that no container sends, which is the backend's and the browser's.
 - **Not covered:** anything else telemetry says of its sender, such as the application's version or which container sent
-  it.
+  it, except that neither variable above adds to it.
 - **Not covered:** where the browser sends its telemetry, and which settings it uses; what an orderly stop delivers
   (PREETS-OPS-012); what a signal may carry, which SPEC-SYS-003 says for every part of the system; and how
   soon a container notices that telemetry is not delivered.
