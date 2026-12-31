@@ -248,7 +248,6 @@ const starting = Effect.fnUntraced(function*(collector: URL, env: EnvironmentRec
   const configuration = yield* validateConfiguration({
     OTEL_EXPORTER_OTLP_ENDPOINT: collector.href,
     OTEL_EXPORTER_OTLP_HEADERS: "x-api-key=synthetic-key",
-    OTEL_SERVICE_NAME: "pre-ets-frontend",
     REDIS_URL: redis.url.href,
     ...env
   })

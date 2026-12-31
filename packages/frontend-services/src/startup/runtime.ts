@@ -1,5 +1,5 @@
 /** The second step: build the runtime, contacting no service. */
-import { Brand, Effect, Layer, ManagedRuntime, Schema } from "effect"
+import { Brand, ConfigProvider, Effect, Layer, ManagedRuntime, Schema } from "effect"
 
 import type { BrowserTracing } from "../observability.js"
 import type { ValidConfiguration } from "./configuration.js"
@@ -23,12 +23,18 @@ const startingRuntime = Brand.nominal<StartingRuntime>()
 
 const isTelemetryFailure = Schema.is(TelemetryFailedToStart)
 
+/**
+ * What reads `Config` while the services are built finds nothing, so the Effect OpenTelemetry bridge takes no resource
+ * attribute from `OTEL_RESOURCE_ATTRIBUTES`. A library that reads `process.env` itself, as the OpenTelemetry Node SDK
+ * does, is not affected.
+ */
+const noEnvironment = ConfigProvider.layer(ConfigProvider.fromEnvRecord({}))
+
 export const buildRuntime = Effect.fnUntraced(
   function*(configuration: ValidConfiguration): Effect.fn.Return<StartingRuntime, StartupFailed> {
     // A started runtime has no build error left, so the layer's failure crosses the build as a defect.
-    const runtime = ManagedRuntime.make(Layer.orDie(
-      Layer.merge(telemetryLayer(configuration.telemetry), RedisService.layer(configuration.redis))
-    ))
+    const services = Layer.merge(telemetryLayer(configuration.telemetry), RedisService.layer(configuration.redis))
+    const runtime = ManagedRuntime.make(Layer.orDie(services).pipe(Layer.provide(noEnvironment)))
     yield* runtime.contextEffect.pipe(
       Effect.onError(() => runtime.disposeEffect),
       Effect.catchDefect((defect) =>

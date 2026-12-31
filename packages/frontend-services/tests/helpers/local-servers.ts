@@ -251,6 +251,7 @@ export const tlsServer = Effect.fnUntraced(function*(
 })
 
 interface CollectorRequest {
+  readonly body: Buffer
   readonly bytes: number
   readonly headers: Readonly<Record<string, string | string[] | undefined>>
   readonly path: string
@@ -272,11 +273,13 @@ export const fakeCollector = Effect.fnUntraced(function*(options: FakeCollectorO
   const server = createHttpServer((request, response) => {
     options.contacts?.push(`collector:${request.url ?? ""}`)
     let bytes = 0
+    const chunks: Buffer[] = []
     request.on("data", (chunk: Buffer) => {
       bytes += chunk.length
+      chunks.push(chunk)
     })
     request.on("end", () => {
-      requests.push({ bytes, headers: request.headers, path: request.url ?? "" })
+      requests.push({ body: Buffer.concat(chunks), bytes, headers: request.headers, path: request.url ?? "" })
       if (behavior === "silent-after-first" && requests.length > 1) return
       if (behavior === "garbage") {
         request.socket.end("+PONG\r\n")

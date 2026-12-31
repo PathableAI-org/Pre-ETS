@@ -2,7 +2,7 @@
 import { Brand, ConfigProvider, Effect, Result, Schema } from "effect"
 
 import type { EnvironmentRecord } from "./environment.js"
-import { collect, InvalidConfiguration, required } from "./invalid-configuration.js"
+import { collect, InvalidConfiguration, optional } from "./invalid-configuration.js"
 import { judgeSessionStore, type SessionStoreSettings } from "./session-store.js"
 import { judgeTelemetry, type TelemetrySettings } from "./telemetry-settings.js"
 
@@ -14,24 +14,28 @@ export type ValidConfiguration = Brand.Branded<
 
 const validConfiguration = Brand.nominal<ValidConfiguration>()
 
-/**
- * SPEC-CONFIG-031: whether the environment is a local development one, which only `development` says. An unset or invalid
- * runtime mode gives the stricter rules of a deployed environment. An invalid one is itself at fault, which only
- * `judgeTelemetry` reports, and only while telemetry is on.
- */
-const isLocalDevelopment = (provider: ConfigProvider.ConfigProvider): Effect.Effect<boolean> =>
-  Effect.map(required(provider, "NODE_ENV", Schema.Literal("development")), Result.isSuccess)
+const RuntimeMode = Schema.Literals(["development", "production", "test"])
 
 export const validateConfiguration = Effect.fnUntraced(
   function*(env: EnvironmentRecord): Effect.fn.Return<ValidConfiguration, InvalidConfiguration> {
     // SPEC-CONFIG-023: the provider reads an empty value as unset. One of whitespace alone is not empty.
     const provider = ConfigProvider.fromEnvRecord(env)
-    const localDevelopment = yield* isLocalDevelopment(provider)
+    // SPEC-CONFIG-004: judged in every configuration, whatever the telemetry switch says.
+    const judgedMode = yield* optional(provider, "NODE_ENV", RuntimeMode, undefined)
+    // SPEC-CONFIG-031: only `development` says local development. An invalid mode counts as unset here, so the other
+    // settings get the rules of a deployed environment.
+    const mode = Result.getOrElse(judgedMode, () => undefined)
+    const localDevelopment = mode === "development"
     const judged = collect({
       redis: yield* judgeSessionStore(provider, localDevelopment),
-      telemetry: yield* judgeTelemetry(provider, localDevelopment)
+      telemetry: yield* judgeTelemetry(provider, localDevelopment, mode),
+      // Last, so that its fault is named in the order of `settingNames`.
+      mode: judgedMode
     })
-    if (Result.isSuccess(judged)) return validConfiguration(judged.success)
+    if (Result.isSuccess(judged)) {
+      const { redis, telemetry } = judged.success
+      return validConfiguration({ redis, telemetry })
+    }
     return yield* new InvalidConfiguration({ settings: judged.failure })
   }
 )

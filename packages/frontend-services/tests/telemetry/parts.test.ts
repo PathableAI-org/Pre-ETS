@@ -77,7 +77,6 @@ const startedAgainstFakes = Effect.fnUntraced(function*(overrides: EnvironmentRe
   const collector = yield* fakeCollector()
   return yield* Effect.result(started({
     OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href,
-    OTEL_SERVICE_NAME: "pre-ets-frontend",
     REDIS_URL: redis.url.href,
     ...overrides
   }))

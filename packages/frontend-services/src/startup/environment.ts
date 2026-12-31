@@ -6,8 +6,8 @@ export type EnvironmentRecord = Parameters<typeof ConfigProvider.fromEnvRecord>[
 
 /**
  * The variables the validate step reads, in table order, which is the order failures name them. The first five are in
- * the environment variable table's order. The rest are provisional: `BROWSER_TRACING_ENABLED` and the other variables
- * today's startup reads for the telemetry settings.
+ * the environment variable table's order. `NODE_ENV` is a setting the spec lists too. The others are provisional:
+ * variables today's startup reads that the spec does not list.
  */
 export const settingNames = [
   "REDIS_URL",
@@ -16,9 +16,7 @@ export const settingNames = [
   "OTEL_EXPORTER_OTLP_ENDPOINT",
   "OTEL_EXPORTER_OTLP_HEADERS",
   "BROWSER_TRACING_ENABLED",
-  "OTEL_SERVICE_NAME",
   "OTEL_SERVICE_VERSION",
   "TELEMETRY_EXPORT_TIMING",
-  "OTEL_RESOURCE_ATTRIBUTES",
   "NODE_ENV"
 ] as const

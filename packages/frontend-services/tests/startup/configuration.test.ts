@@ -11,7 +11,6 @@ describe("Validating the configuration", () => {
         const failure = yield* Effect.flip(validateConfiguration({
           BROWSER_TRACING_ENABLED: "maybe",
           OTEL_EXPORTER_OTLP_ENDPOINT: "collector.example.test:4318",
-          OTEL_SERVICE_NAME: "pre-ets-frontend",
           REDIS_PASSWORD: "",
           REDIS_URL: "rediss://user:secret@store.example.test"
         }))

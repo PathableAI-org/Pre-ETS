@@ -95,7 +95,7 @@ const resourceAttribute = (entry: string): readonly [string, string] | undefined
  * contributes nothing, so the browser never carries a run identifier the server's own spans lack. `pnpm test:telemetry`
  * reads entries the same way (scripts/test-run.ts); change both when the SDK's detector changes.
  */
-export const serviceInstanceId = (list: string): string | undefined => {
+const serviceInstanceId = (list: string): string | undefined => {
   const entries = list.split(",").filter((entry) => entry.trim() !== "").map(resourceAttribute)
   if (entries.includes(undefined)) return undefined
   return entries.filter((entry) => entry?.[0] === "service.instance.id").at(-1)?.[1]
