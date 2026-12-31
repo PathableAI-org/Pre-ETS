@@ -73,9 +73,9 @@ holds SPEC-CONFIG-002 and 012, and [sign-in](../sign_in/README.md#claim-map) hol
 
 ### Telemetry claims
 
-Claims about telemetry's settings and what the process output says of telemetry, held by its contribution to the system
-configuration. SPEC-TELEMETRY-010 and SPEC-TELEMETRY-017 are about a container after its start, which no phase models, so they are held as
-rules. The
+Claims about telemetry's settings, the service name telemetry carries and what the process output says of telemetry, held
+by its contribution to the system configuration. SPEC-TELEMETRY-010, SPEC-TELEMETRY-017 and SPEC-TELEMETRY-019 are also about a
+container after its start, which no phase models, so they are held as rules. The
 [phase boundary](../system/start.md#settings-each-stage-requires-and-uses) checks that contribution with every other one.
 
 | ID                 | Claim                                                                                                                                                                                                                             | Shape       | Serves                  | Held by                                                                                                                 |
@@ -91,6 +91,7 @@ rules. The
 | SPEC-TELEMETRY-016 | Collector headers that are set but hold no pair, or hold a pair with an empty name, a name or a value that a header cannot carry, a value that holds a character beyond ASCII, or malformed percent-encoding, are never valid     | Computation | design, visible         | [telemetry.md](telemetry.md)                                                                                            |
 | SPEC-TELEMETRY-017 | The loss of its collector never makes a running container stop, or answer a request differently                                                                                                                                   | Computation | PREETS-OPS-015 AC1, AC2 | [telemetry.md](telemetry.md#telemetry-that-is-not-delivered)                                                            |
 | SPEC-TELEMETRY-018 | A collector endpoint that has a scheme other than `http` or `https`, or has a query string or fragment that is not empty, is never valid                                                                                          | Computation | design, visible         | [telemetry.md](telemetry.md)                                                                                            |
+| SPEC-TELEMETRY-019 | All telemetry a container sends always carries the service name `pre-ets-frontend`, whatever its environment variables hold                                                                                                       | Computation | design, visible         | [telemetry.md](telemetry.md#the-service-name)                                                                           |
 
 ### Logging claims
 
@@ -108,7 +109,7 @@ Claims about logging's settings and the process output, held by logging's contri
 
 - **Each file's own limits:** what a file leaves out, and how big its checks were, is in its Limits section, and what the
   checks of the whole start leave out is in the [composition file](../system/start.md#limits).
-- **Not covered:** how a container behaves after its start, but for what the process output says and that a lost collector
-  never stops it (SPEC-TELEMETRY-010, SPEC-TELEMETRY-017).
+- **Not covered:** how a container behaves after its start, but for what the process output says, that a lost collector
+  never stops it and the service name its telemetry carries (SPEC-TELEMETRY-010, SPEC-TELEMETRY-017, SPEC-TELEMETRY-019).
 - **Not covered:** whether the earlier deployment keeps serving when a new one does not start (PREETS-OPS-006 AC2),
   because whatever replaces a deployment keeps that, not a start.
