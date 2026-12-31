@@ -39,15 +39,19 @@ task name or identifier; a namespace or deployment name; a cloud account, region
 identifier; and a service-instance identifier. They may carry a file path too, such as
 one in a stack trace.
 
-A name, identifier or file path that is allowed, whether the system makes it itself or is given it from outside, must not
+A name, identifier or file path of these kinds, whether the system makes it itself or is given it from outside, must not
 contain any other value listed above unless any of the following is true:
 
-- it says where the server runs, and the value is the IP address of the machine the server runs on;
+- it says where the server runs, and the value is the IP address of the machine the server runs on, or of the container,
+  pod or task it runs in, in a form that shows the address to a reader, such as `10.0.1.23` or `ip-10-0-1-23`. A digest
+  of the address, or an encoding that hides it, is not such a form;
 - it is a file path, and the value is the name of the process owner.
 
-The system must keep this rule for a name, identifier or file path that it makes itself. Whoever chooses one that the
-system is given from outside, such as the operator who sets a setting or names the machine the system runs on, must keep
-the rule for that one, and the system need not look for a listed value in it.
+The system must keep this rule for a name, identifier or file path of these kinds that it makes itself. Whoever chooses
+one that the system is given from outside, such as the operator who sets a setting or names the machine the system runs
+on, must keep the rule for that one. The system need not look for a listed value in a name, identifier or file path of
+these kinds that it is given from outside. Any other name or identifier from outside, such as a request identifier that
+a client sends, has no exception.
 
 Telemetry and log output may point to a person, whether or not they are a user, only by an identifier that
 meets all of the following:
@@ -55,6 +59,10 @@ meets all of the following:
 - the application made it for that person;
 - it is random, and not derived from any information about the person;
 - on its own it does not identify the person, who can be found only by looking it up in the application's own storage.
+
+This limit does not apply to a value inside a file path, or inside a name or identifier that says where the server runs,
+if the exception for the process owner allows the value or the system was given that path, name or identifier from
+outside.
 
 What the system emits is all of the following:
 
@@ -94,18 +102,20 @@ deployed environment's telemetry.
 ## Acceptance criteria
 
 1. Exported traces, metrics and logs from the server and from the browser contain none of the values the Description
-   lists, other than the following:
+   lists, other than any of the following:
    - what the Description allows, including the two exceptions it makes for a name, identifier or file path, whether the
      system made it itself or was given it from outside;
-   - any other value inside a name, identifier or file path that the system was given from outside.
+   - any other value inside a file path, or inside a name or identifier that says where the server runs, that the system
+     was given from outside.
 2. Application log output, such as the console, contains none of the values the Description lists, whatever its
-   destination, other than what criterion 1 leaves out.
+   destination, other than the values that criterion 1's list allows.
 3. Criteria 1 and 2 hold in every environment the system runs in, including local development and the local verification
    mode.
 4. Criteria 1 and 2 hold whatever produced the signal, including framework and library instrumentation.
 5. Where telemetry or application log output points to a person, outside the audit, access and activity records that
-   PREETS-HIPAA-002, PREETS-HIPAA-004 and PREETS-HIPAA-008 require, it does so only by an identifier that meets every
-   condition the Description lists.
+   PREETS-HIPAA-002, PREETS-HIPAA-004 and PREETS-HIPAA-008 require, and other than by a value inside a name, identifier
+   or file path that criterion 1's list allows, it does so only by an identifier that meets every condition the
+   Description lists.
 
 ## Verification Plan
 
@@ -117,7 +127,7 @@ tokens, cookie values and session identifiers, sign-in values, query strings and
 personal information, that of a synthetic person who never signs in included; any encoding or digest of any of them, or
 part from which one can be traced; and the network addresses, process details, user agent and platform of the machines
 that ran it, apart from the exceptions the Description makes. It also shows that
-each identifier that points to a person is one the application made, at random. The assessment is one-off, with its result recorded in the
+each identifier that points to a person is one the application made, at random, apart from the same exceptions. The assessment is one-off, with its result recorded in the
 pull request of each delivery that changes instrumentation, logging, or a dependency or framework that emits telemetry
 or log output; it is not a durable test. Limits: each result holds only for the revision assessed, so a dependency or
 framework upgrade that changes instrumentation is not covered until it is assessed; it covers only the staged flows, so
