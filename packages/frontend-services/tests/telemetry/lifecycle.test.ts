@@ -1,10 +1,10 @@
 /** What building and releasing the telemetry layer does to the process and to the collector. */
 import { describe, expect, it } from "@effect/vitest"
 import { Effect, Layer, Metric } from "effect"
-import { vi } from "vitest"
 
 import type { OtelEnabled } from "../../src/config.ts"
 import { Telemetry, telemetryLayer } from "../../src/telemetry.ts"
+import { setEnvironment } from "../helpers/environment.ts"
 import { fakeCollector, recordingServer, unusedPort } from "../helpers/local-servers.ts"
 import { allGlobals, globals, heldSpan } from "../helpers/otel-globals.ts"
 import { enableOtelSdk } from "../helpers/otel-sdk-enabled.ts"
@@ -78,21 +78,6 @@ const environmentHeaders = {
   OTEL_EXPORTER_OTLP_METRICS_HEADERS: "x-environment-metrics",
   OTEL_EXPORTER_OTLP_TRACES_HEADERS: "x-environment-traces"
 }
-
-/** Sets each variable, or unsets it where the value is `undefined`, until the scope closes. */
-const setEnvironment = (variables: Readonly<Record<string, string | undefined>>) =>
-  Effect.forEach(
-    Object.entries(variables),
-    ([variable, value]) =>
-      Effect.acquireRelease(
-        Effect.sync(() => {
-          const previous = process.env[variable]
-          vi.stubEnv(variable, value)
-          return previous
-        }),
-        (previous) => Effect.sync(() => vi.stubEnv(variable, previous))
-      )
-  )
 
 /** Sends a log record, a metric and a span through the layer, which the release flushes. */
 const exportEachSignal = (endpoint: URL) =>

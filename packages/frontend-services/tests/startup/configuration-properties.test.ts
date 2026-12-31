@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@effect/vitest"
-import { Arbitrary, Effect, Record, Redacted, Result, Struct } from "effect"
+import { Arbitrary, Effect, Record, Redacted, Result, Schema, Struct } from "effect"
 
 import { type EnvironmentRecord, InvalidConfiguration, validateConfiguration } from "../../src/startup.ts"
 import { literals, oneOf } from "../helpers/arbitrary.ts"
@@ -117,6 +117,55 @@ describe("A configuration", () => {
     "SPEC-CONFIG-004: names an invalid runtime mode with telemetry off",
     [configuration({ NODE_ENV: settings.NODE_ENV.invalid, OTEL_SDK_DISABLED: "true" })],
     ([{ env }]) => expectFaults(env, invalid("NODE_ENV")),
+    { fails: true }
+  )
+
+  it.effect.prop(
+    "SPEC-CONFIG-004: names an invalid runtime mode with telemetry on",
+    [configuration({ NODE_ENV: settings.NODE_ENV.invalid, OTEL_SDK_DISABLED: "false" })],
+    ([{ env }]) => expectFaults(env, invalid("NODE_ENV"))
+  )
+
+  // Waits for a pipeline that gives the service name itself. Remove only the mark once it does.
+  it.effect.prop(
+    "SPEC-START-025, SPEC-TELEMETRY-019: is judged the same whatever OTEL_SERVICE_NAME holds",
+    [
+      configuration({
+        OTEL_SERVICE_NAME: oneOf<string, string | undefined>({
+          unset: Arbitrary.Constant(undefined),
+          empty: Arbitrary.Constant(""),
+          any: Arbitrary.schema(Schema.String)
+        })
+      })
+    ],
+    Effect.fnUntraced(function*([{ env }]) {
+      const result = yield* judged(env)
+      expect(result).toStrictEqual(yield* judged({ ...env, OTEL_SERVICE_NAME: "pre-ets-frontend" }))
+      expect(Result.isSuccess(result)).toBe(true)
+    }),
+    { fails: true }
+  )
+
+  // Waits for a pipeline that does not read OTEL_RESOURCE_ATTRIBUTES. Remove only the mark once it does.
+  it.effect.prop(
+    "SPEC-START-025: is judged the same whatever OTEL_RESOURCE_ATTRIBUTES holds",
+    [
+      // Telemetry and browser tracing are on, since only their settings could hold anything from the attributes.
+      configuration({
+        BROWSER_TRACING_ENABLED: "true",
+        OTEL_RESOURCE_ATTRIBUTES: undefined,
+        OTEL_SDK_DISABLED: "false"
+      }),
+      oneOf({
+        usual: literals("service.instance.id=one", "team=a,service.instance.id=b", "service.version=1.2.3"),
+        any: Arbitrary.schema(Schema.String)
+      })
+    ],
+    Effect.fnUntraced(function*([{ env }, attributes]) {
+      const result = yield* judged({ ...env, OTEL_RESOURCE_ATTRIBUTES: attributes })
+      expect(result).toStrictEqual(yield* judged(env))
+      expect(Result.isSuccess(result)).toBe(true)
+    }),
     { fails: true }
   )
 })

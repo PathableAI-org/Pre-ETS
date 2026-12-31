@@ -146,7 +146,11 @@ export const settings = {
       "production ",
       "Development",
       " development",
-      "development "
+      "development ",
+      " ",
+      "Test",
+      "PRODUCTION",
+      "null"
     ),
     /** SPEC-CONFIG-004 */
     valid: asWritten(literals("production", "development", "test"))
