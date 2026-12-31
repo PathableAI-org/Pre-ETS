@@ -31,18 +31,19 @@ const collectorCheck = (check: HealthCheck) =>
   Telemetry.of({ check, retries: "service", serviceName: collectorServiceName })
 
 /**
- * Records a failed part through the bridge's `services`, then fails. Only the part's name is emitted.
+ * Fails with `failure` after recording it through the bridge's `services`. What is sent holds the part's name and
+ * this error's own stack trace, never what the part threw.
  *
- * Span `Startup.startTelemetry`, made only for a failed start. `preets.outcome`: `failed_to_start`. Attribute:
- * `preets.telemetry.part`, also on the log record `Telemetry failed to start` inside it.
+ * Span `Startup.startTelemetry`, made only for a failed start, which ends as an error. `preets.outcome`:
+ * `failed_to_start`. Attribute: `preets.telemetry.part`, also on the log record `Telemetry failed to start` inside it.
  */
-const failStart = <R>(part: TelemetryFailedToStart["part"], services: Context.Context<R>) =>
+const failStart = <R>(failure: TelemetryFailedToStart, services: Context.Context<R>) =>
   Effect.logError("Telemetry failed to start").pipe(
-    Effect.annotateLogs("preets.telemetry.part", part),
+    Effect.annotateLogs("preets.telemetry.part", failure.part),
     Effect.andThen(annotateOutcome("failed_to_start")),
-    Effect.withSpan("Startup.startTelemetry", { attributes: { "preets.telemetry.part": part } }),
-    Effect.provideContext(services),
-    Effect.andThen(Effect.fail(new TelemetryFailedToStart({ part })))
+    Effect.andThen(Effect.fail(failure)),
+    Effect.withSpan("Startup.startTelemetry", { attributes: { "preets.telemetry.part": failure.part } }),
+    Effect.provideContext(services)
   )
 
 /**
@@ -64,21 +65,22 @@ const startTelemetry = Effect.fnUntraced(function*(settings: OtelEnabled) {
         Effect.timeoutOption(failedStartSendLimit)
       )
     }))
-  const { configuration, tracing } = yield* startNodeSdk(settings, instrumentations).pipe(
+  const { configuration, parts } = yield* startNodeSdk(settings, instrumentations).pipe(
     Scope.provide(scope)
   )
   const services = yield* Layer.buildWithScope(
     NodeSdk.layer(() => ({ ...configuration, shutdownTimeout: failedStartSendLimit })),
     scope
   )
-  if (Result.isFailure(tracing)) return yield* failStart(tracing.failure, services)
-  const { exporter, spanProcessor } = tracing.success
+  if (Result.isFailure(parts)) return yield* failStart(parts.failure, services)
+  const { exporter, spanProcessor } = parts.success.tracing
   return Context.add(services, Telemetry, collectorCheck(startSpanCheck(exporter, spanProcessor)))
 })
 
 /**
- * The server's export and the browser tracing settings. Building it contacts nothing. With telemetry on, the check
- * sends the start span and maps its export's result to one of the four reasons.
+ * The server's export and the browser tracing settings. Building it contacts nothing, unless a part cannot start: the
+ * failure is then sent to the collector. With telemetry on, the check sends the start span and maps its export's result to
+ * one of the four reasons.
  */
 export const telemetryLayer = (
   settings: OtelSettings

@@ -30,7 +30,7 @@ import { BatchLogRecordProcessor, SimpleLogRecordProcessor } from "@opentelemetr
 import { PeriodicExportingMetricReader } from "@opentelemetry/sdk-metrics"
 import * as otelSdk from "@opentelemetry/sdk-node"
 import { BatchSpanProcessor, type ReadableSpan, SimpleSpanProcessor, type SpanExporter } from "@opentelemetry/sdk-trace"
-import { Effect, Result, Schema } from "effect"
+import { Array as Arr, Effect, Result, Schema } from "effect"
 
 import type { OtelEnabled } from "../config.js"
 
@@ -46,14 +46,9 @@ export class TelemetryFailedToStart extends Schema.TaggedError<TelemetryFailedTo
   part: Schema.Literals(["Tracing", "Logging", "Metrics", "Instrumentation"])
 }) {}
 
-type Part = TelemetryFailedToStart["part"]
-
-/** Runs one part's constructors. A throw adds the part to `failed`; the cause is dropped, as it may hold settings. */
-const attempt = <A>(part: Part, failed: Part[], construct: () => A): A | undefined =>
-  Result.getOrElse(Result.try(construct), () => {
-    failed.push(part)
-    return undefined
-  })
+/** Runs one part's constructors. The cause is dropped: it may hold what the part was given. */
+const startPart = <A>(part: TelemetryFailedToStart["part"], construct: () => A) =>
+  Result.try({ catch: () => new TelemetryFailedToStart({ part }), try: construct })
 
 /**
  * `immediate` exports each span and log record on its own; its in-flight limit is lifted because the simple processors
@@ -179,77 +174,63 @@ export const resetGlobals = (): void => {
 }
 
 /**
- * Attempts every part, whichever fail. `failed` lists the failed ones in the order attempted. Instrumentations are
- * enabled by their constructors, so each one built is recorded in `enabled`, also when a later one throws.
- */
-const buildParts = (settings: OtelEnabled, enabled: { disable(): void }[]) => {
-  const failed: Part[] = []
-  const tracing = attempt("Tracing", failed, () => makeSpanProcessor(settings))
-  const logRecordProcessor = attempt("Logging", failed, () => makeLogRecordProcessor(settings))
-  const readers = attempt("Metrics", failed, () => makeMetricReaders(settings))
-  const instrumentations = attempt("Instrumentation", failed, () =>
-    instrumentationConstructors.map((construct) => {
-      const instrumentation = construct()
-      enabled.push(instrumentation)
-      return instrumentation
-    }))
-  return {
-    failed,
-    instrumentations: instrumentations ?? [],
-    logRecordProcessors: logRecordProcessor === undefined ? [] : [logRecordProcessor],
-    readers,
-    spanProcessors: tracing === undefined ? [] : [tracing.spanProcessor],
-    tracing
-  }
-}
-
-/**
- * Builds every part that can be built and starts the global Node SDK with them into the current scope, which shuts them
- * down. A throw from the Node SDK counts as Instrumentation. The caller disables what is in `enabled`.
+ * Starts every part that can start, and the global Node SDK with them, into the current scope, which shuts them down. A
+ * throw from the Node SDK counts as Instrumentation. Instrumentations are enabled by their constructors, so each one
+ * built is recorded in `enabled` for the caller to disable, also when a later one throws.
  *
- * Returns the Effect bridge's configuration for the parts that started, and `tracing`: the health check's pair, or the
- * first failed part. The Node SDK also reads `OTEL_SDK_DISABLED` from the process environment: when that says off while
+ * Returns the Effect bridge's configuration for the parts that started, and `parts`: every part, or the error of the
+ * first that failed. The Node SDK also reads `OTEL_SDK_DISABLED` from the process environment: when that says off while
  * `settings` say on, it starts nothing and the collector's check ends with NoAnswerInTime. Startup decodes `settings`
  * from the same variable, so they agree there.
  */
 export const startNodeSdk = Effect.fnUntraced(function*(settings: OtelEnabled, enabled: { disable(): void }[]) {
-  const { failed, instrumentations, logRecordProcessors, readers, spanProcessors, tracing } = buildParts(
-    settings,
-    enabled
-  )
-  const sdk = attempt("Instrumentation", failed, () =>
+  const tracing = startPart("Tracing", () => makeSpanProcessor(settings))
+  const logging = startPart("Logging", () => makeLogRecordProcessor(settings))
+  const metricReaders = startPart("Metrics", () => makeMetricReaders(settings))
+  const instrumentation = startPart("Instrumentation", () =>
+    instrumentationConstructors.map((construct) => {
+      const built = construct()
+      enabled.push(built)
+      return built
+    }))
+  const spanProcessors = Arr.getSuccesses([tracing]).map(({ spanProcessor }) => spanProcessor)
+  const logRecordProcessors = Arr.getSuccesses([logging])
+  const readers = Arr.getSuccesses([metricReaders])
+
+  const sdk = startPart("Instrumentation", () =>
     new otelSdk.NodeSDK({
-      // Each list is given even when empty: for a list left out, the SDK builds its own from the process environment.
-      instrumentations,
+      instrumentations: Arr.getSuccesses([instrumentation]).flat(),
+      // These three are given even when empty: for one left out, the SDK builds its own from the process environment.
       logRecordProcessors,
-      metricReaders: readers === undefined ? [] : [readers.global],
+      metricReaders: readers.map(({ global }) => global),
+      spanProcessors,
       // No detector runs, not even one `OTEL_NODE_RESOURCE_DETECTORS` names: the environment ones would let variables
       // change the resource, and see observability/sdk.ts for what the host and process ones would export.
       resourceDetectors: [],
-      serviceName: settings.serviceName,
-      spanProcessors
+      serviceName: settings.serviceName
     }))
-  if (sdk !== undefined) yield* Effect.addFinalizer(() => Effect.ignoreCause(Effect.promise(() => sdk.shutdown())))
-  const started = attempt("Instrumentation", failed, () => {
-    sdk?.start()
-    return sdk
-  })
-  if (started === undefined && readers !== undefined) {
-    // The Node SDK's shutdown covers this reader only once its start has reached it.
-    yield* Effect.addFinalizer(() => Effect.ignoreCause(Effect.promise(() => readers.global.shutdown())))
+  // Registered before the start, which can throw with some of its providers already made.
+  if (Result.isSuccess(sdk)) {
+    yield* Effect.addFinalizer(() => Effect.ignoreCause(Effect.promise(() => sdk.success.shutdown())))
   }
-  const [failedPart] = failed
+  const running = Result.flatMap(sdk, (made) =>
+    startPart("Instrumentation", () => {
+      made.start()
+    }))
+  if (Result.isFailure(running)) {
+    // The Node SDK's shutdown covers this reader only once its start has reached it.
+    for (const { global } of readers) {
+      yield* Effect.addFinalizer(() => Effect.ignoreCause(Effect.promise(() => global.shutdown())))
+    }
+  }
   return {
     configuration: {
       loggerMergeWithExisting: true,
       logRecordProcessor: logRecordProcessors,
-      metricReader: readers === undefined ? [] : [readers.bridge],
+      metricReader: readers.map(({ bridge }) => bridge),
       resource: { serviceName: settings.serviceName, serviceVersion: settings.serviceVersion },
       spanProcessor: spanProcessors
     } satisfies NodeSdk.Configuration,
-    // A missing pair means Tracing failed, which is then the first failed part.
-    tracing: tracing === undefined || failedPart !== undefined
-      ? Result.fail(failedPart ?? "Tracing")
-      : Result.succeed(tracing)
+    parts: Result.all({ tracing, logging, metricReaders, instrumentation, running })
   }
 })

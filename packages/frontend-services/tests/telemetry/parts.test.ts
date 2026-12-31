@@ -121,8 +121,9 @@ vi.mock("@opentelemetry/sdk-node", async (original) => {
         super(...args)
       }
 
-      // The real start runs first, so there is something to release.
+      // The real start runs first, so there is something to release, except where a test needs a start that made nothing.
       override start() {
+        broken.throwIfBroken("Node SDK start at once")
         super.start()
         if (broken.state.useGlobals) {
           trace.getTracer("test").startSpan("synthetic span").end()
@@ -268,7 +269,7 @@ const brokenExporters = [
   ["trace, log and metric exporters", exporters]
 ] as const
 
-/** Both ways the global Node SDK can fail to start: before it registers anything, and after. */
+/** Two ways the global Node SDK can fail to start: in its constructor, and once it has registered everything. */
 const brokenNodeSdk = ["Node SDK constructor", "Node SDK start"] as const
 
 describe("The parts of telemetry that can start", () => {
@@ -384,7 +385,8 @@ describe("A start with a part of telemetry that cannot start", () => {
       ["runtime instrumentation", ["runtime instrumentation"], exporters],
       ["trace and log exporters", ["trace exporter", "log exporter"], ["metric exporter"]],
       ["global Node SDK (constructor)", ["Node SDK constructor"], exporters],
-      ["global Node SDK (start)", ["Node SDK start"], exporters]
+      ["global Node SDK (start)", ["Node SDK start"], exporters],
+      ["global Node SDK (start, at once)", ["Node SDK start at once"], exporters]
     ] as const
   ) {
     it.live(`shuts down every exporter that started when the ${name} cannot start`, () =>
