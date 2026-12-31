@@ -13,8 +13,7 @@ import {
 import { boundaryHost, isLoopbackByRule, nameHost, writtenAddress } from "../helpers/hosts.ts"
 
 const base = {
-  OTEL_EXPORTER_OTLP_ENDPOINT: "https://collector.example.test",
-  OTEL_SERVICE_NAME: "pre-ets-frontend"
+  OTEL_EXPORTER_OTLP_ENDPOINT: "https://collector.example.test"
 }
 
 const validate = (env: EnvironmentRecord) => Effect.runSync(Effect.result(validateConfiguration({ ...base, ...env })))

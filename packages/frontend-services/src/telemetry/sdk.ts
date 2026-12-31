@@ -26,7 +26,6 @@ import {
   ProtobufTraceSerializer,
   TraceExporterMetricsHelper
 } from "@opentelemetry/otlp-transformer"
-import { resourceAttributesEnvDetector, serviceNameEnvDetector } from "@opentelemetry/resources"
 import { BatchLogRecordProcessor, SimpleLogRecordProcessor } from "@opentelemetry/sdk-logs"
 import { PeriodicExportingMetricReader } from "@opentelemetry/sdk-metrics"
 import * as otelSdk from "@opentelemetry/sdk-node"
@@ -198,8 +197,10 @@ export const startNodeSdk = Effect.fnUntraced(function*(settings: OtelEnabled, e
       instrumentations,
       logRecordProcessors: [logRecordProcessor],
       metricReaders: [readers.global],
-      // Only the environment detectors run; see observability/sdk.ts for what the others would export.
-      resourceDetectors: [resourceAttributesEnvDetector, serviceNameEnvDetector],
+      // No detector runs, not even one `OTEL_NODE_RESOURCE_DETECTORS` names: the environment ones would let variables
+      // change the resource, and see observability/sdk.ts for what the host and process ones would export.
+      resourceDetectors: [],
+      serviceName: settings.serviceName,
       spanProcessors: [spanProcessor]
     }))
   yield* Effect.addFinalizer(() => Effect.ignoreCause(Effect.promise(() => sdk.shutdown())))

@@ -18,7 +18,7 @@ enableOtelSdk()
 
 /**
  * Effect's default ConfigProvider copies `process.env` once, at its first read in the process, and the Effect bridge
- * reads that copy. So the process is launched with values that must not reach telemetry, set before the imports so that
+ * would read that copy. So the process is launched with values that must not reach telemetry, set before the imports so that
  * no read can come first. Every test of the file sends beside them, whatever it sets afterwards.
  */
 const launched = vi.hoisted(() => {
@@ -74,7 +74,7 @@ const sentBy = Effect.fnUntraced(function*(variables: Variables) {
     OTEL_RESOURCE_ATTRIBUTES: yield* Config.String("OTEL_RESOURCE_ATTRIBUTES").pipe(Config.withDefault("unread")),
     OTEL_SERVICE_NAME: yield* Config.String("OTEL_SERVICE_NAME").pipe(Config.withDefault("unread"))
   }).toStrictEqual(launched)
-  // The Node SDK reads `process.env` as it is now, and the pipeline reads the record.
+  // A library that reads `process.env` when it starts sees these, and the pipeline reads the record.
   yield* setEnvironment(set)
   const redis = yield* fakeRedis()
   const collector = yield* fakeCollector()
@@ -109,9 +109,8 @@ const environments: readonly (readonly [string, Variables])[] = [
 ]
 
 describe("The telemetry a container sends", () => {
-  // Waits for a pipeline that gives the service name itself. Remove only the mark once it does.
   for (const [environment, variables] of environments) {
-    it.live.fails(
+    it.live(
       `SPEC-START-025, SPEC-TELEMETRY-019: completes and carries the service name pre-ets-frontend with ${environment}`,
       () =>
         Effect.gen(function*() {
@@ -124,8 +123,7 @@ describe("The telemetry a container sends", () => {
     )
   }
 
-  // Waits for telemetry that takes no attribute from OTEL_RESOURCE_ATTRIBUTES. Remove only the mark once it does.
-  it.live.fails(
+  it.live(
     "carries no attribute that OTEL_RESOURCE_ATTRIBUTES names",
     () =>
       Effect.gen(function*() {

@@ -1,7 +1,7 @@
 /** The telemetry settings: the codecs of the collector's, and how they are judged together. */
 import { type ConfigProvider, Effect, Option, Result, Schema, SchemaGetter } from "effect"
 
-import { effectiveExportTiming, type ExportTiming, HeaderPairs, serviceInstanceId } from "../config.js"
+import { type AppEnv, effectiveExportTiming, type ExportTiming, HeaderPairs } from "../config.js"
 import { hostFromUrl, isLoopbackHost } from "./host.js"
 import { collect, type Judged, optional, required } from "./invalid-configuration.js"
 
@@ -15,7 +15,6 @@ export type TelemetrySettings =
     readonly browserTracing: {
       readonly endpoint: URL
       readonly exportTiming: ExportTiming
-      readonly serviceInstanceId: string | undefined
       readonly serviceName: string
       readonly serviceVersion: string
     } | undefined
@@ -26,6 +25,9 @@ export type TelemetrySettings =
     readonly serviceName: string
     readonly serviceVersion: string
   }
+
+/** SPEC-TELEMETRY-019: fixed here, so no variable changes it. */
+const serviceName = "pre-ets-frontend"
 
 /**
  * An `http` or `https` URL with no user name, password, query or fragment. An empty `?` or `#` counts as none, and the
@@ -62,7 +64,7 @@ const Switch = Schema.Literals(["true", "false"])
 
 const judgeCollector = Effect.fnUntraced(function*(
   provider: ConfigProvider.ConfigProvider,
-  localDevelopment: boolean
+  mode: AppEnv | undefined
 ): Effect.fn.Return<Judged<TelemetrySettings>> {
   const endpoint = yield* required(provider, "OTEL_EXPORTER_OTLP_ENDPOINT", CollectorEndpoint)
   const judged = collect({
@@ -73,42 +75,33 @@ const judgeCollector = Effect.fnUntraced(function*(
       : yield* optional(
         provider,
         "OTEL_EXPORTER_OTLP_HEADERS",
-        collectorHeaders(endpoint.success, localDevelopment),
+        collectorHeaders(endpoint.success, mode === "development"),
         []
       ),
     browserTracing: yield* optional(provider, "BROWSER_TRACING_ENABLED", Switch, "false" as const),
-    serviceName: yield* required(provider, "OTEL_SERVICE_NAME", Schema.String),
     serviceVersion: yield* optional(provider, "OTEL_SERVICE_VERSION", Schema.String, "UNKNOWN"),
     exportTiming: yield* optional(
       provider,
       "TELEMETRY_EXPORT_TIMING",
       Schema.Literals(["immediate", "batch"]),
       undefined
-    ),
-    resourceAttributes: yield* optional(provider, "OTEL_RESOURCE_ATTRIBUTES", Schema.String, ""),
-    // The fallback only picks the default export timing. SPEC-CONFIG-031: an unset mode is never local development.
-    nodeEnv: yield* optional(
-      provider,
-      "NODE_ENV",
-      Schema.Literals(["development", "production", "test"]),
-      "development" as const
     )
   })
   return Result.map(judged, (settings) => {
     const server = {
       endpoint: settings.endpoint,
       exportTiming: effectiveExportTiming({
-        env: settings.nodeEnv,
+        // An unset mode picks the timing of `development`, though its rules are a deployed environment's.
+        env: mode ?? "development",
         exportTiming: Option.fromUndefinedOr(settings.exportTiming)
       }),
-      serviceName: settings.serviceName
+      serviceName
     }
     return {
       ...server,
       browserTracing: settings.browserTracing === "true"
         ? {
           ...server,
-          serviceInstanceId: serviceInstanceId(settings.resourceAttributes),
           serviceVersion: settings.serviceVersion
         }
         : undefined,
@@ -122,9 +115,9 @@ const judgeCollector = Effect.fnUntraced(function*(
 /** With telemetry off no collector setting is read, whatever it holds. */
 export const judgeTelemetry = Effect.fnUntraced(function*(
   provider: ConfigProvider.ConfigProvider,
-  localDevelopment: boolean
+  mode: AppEnv | undefined
 ): Effect.fn.Return<Judged<TelemetrySettings>> {
   const off = yield* optional(provider, "OTEL_SDK_DISABLED", Switch, "false" as const)
   if (Result.isFailure(off)) return Result.fail(off.failure)
-  return off.success === "true" ? Result.succeed({ disabled: true }) : yield* judgeCollector(provider, localDevelopment)
+  return off.success === "true" ? Result.succeed({ disabled: true }) : yield* judgeCollector(provider, mode)
 })

@@ -15,7 +15,7 @@ import { boundaryHost, isLoopbackByRule, writtenHost } from "../helpers/hosts.ts
 const endpoint = "https://collector.example.test"
 const storeUrl = "rediss://store.example.test"
 
-const base = { OTEL_EXPORTER_OTLP_ENDPOINT: endpoint, OTEL_SERVICE_NAME: "pre-ets-frontend", REDIS_URL: storeUrl }
+const base = { OTEL_EXPORTER_OTLP_ENDPOINT: endpoint, REDIS_URL: storeUrl }
 
 type Setting = InvalidConfiguration["settings"][number]["setting"]
 type Named = readonly [Setting, "Invalid" | "Missing"]
@@ -162,7 +162,7 @@ describe("The telemetry settings", () => {
       "SPEC-TELEMETRY-005: names a missing collector endpoint when telemetry is on",
       () =>
         expectNamed(
-          { OTEL_SERVICE_NAME: "pre-ets-frontend", REDIS_URL: storeUrl },
+          { REDIS_URL: storeUrl },
           ["OTEL_EXPORTER_OTLP_ENDPOINT", "Missing"]
         )
     )

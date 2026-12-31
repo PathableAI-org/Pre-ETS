@@ -212,10 +212,11 @@ const fields = {
   REDIS_URL: settings.REDIS_URL.valid,
   // The pipeline reads these too, but they are no settings of the spec's, so it has no rules for them.
   BROWSER_TRACING_ENABLED: optional(asWritten(literals("false", "true"))),
-  OTEL_RESOURCE_ATTRIBUTES: optional(asWritten(literals("service.instance.id=one", "team=a,service.instance.id=b"))),
-  OTEL_SERVICE_NAME: asWritten(literals("pre-ets-frontend", "another service")),
   OTEL_SERVICE_VERSION: optional(asWritten(literals("1.2.3"))),
-  TELEMETRY_EXPORT_TIMING: optional(asWritten(literals("batch", "immediate")))
+  TELEMETRY_EXPORT_TIMING: optional(asWritten(literals("batch", "immediate"))),
+  // The pipeline ignores these two. They are drawn so that a test can override them.
+  OTEL_RESOURCE_ATTRIBUTES: optional(asWritten(literals("service.instance.id=one", "team=a,service.instance.id=b"))),
+  OTEL_SERVICE_NAME: optional(asWritten(literals("pre-ets-frontend", "another service")))
 }
 
 /** Every field of a configuration, by the name of its variable. */

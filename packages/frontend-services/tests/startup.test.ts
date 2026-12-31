@@ -26,8 +26,6 @@ enableOtelSdk()
 /** Above the health check time limit, so that a check that retries until its limit still finishes. */
 const timeout = 20_000
 
-const serviceName = "pre-ets-frontend"
-
 /** What must not compile. `pnpm typecheck` judges these assertions; running them shows nothing more. */
 describe("The pipeline's types", () => {
   it("SPEC-START-011: takes each step's input only from the step before it", () => {
@@ -54,7 +52,6 @@ describe("The startup pipeline", () => {
       const failure = yield* Effect.flip(started({
         OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href,
         OTEL_EXPORTER_OTLP_HEADERS: "not pairs",
-        OTEL_SERVICE_NAME: serviceName,
         REDIS_URL: redis.url.href
       }))
       expect(failure).toStrictEqual(
@@ -77,7 +74,6 @@ describe("The startup pipeline", () => {
         const failure = yield* Effect.flip(
           started({
             OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href,
-            OTEL_SERVICE_NAME: serviceName,
             REDIS_URL: redis.url.href
           })
         )
@@ -96,7 +92,6 @@ describe("The startup pipeline", () => {
       const collector = yield* fakeCollector({ contacts })
       yield* started({
         OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href,
-        OTEL_SERVICE_NAME: serviceName,
         REDIS_URL: redis.url.href
       })
       expect(contacts[0]).toBe("collector:/v1/traces")
@@ -115,7 +110,6 @@ describe("The startup pipeline", () => {
         const failure = yield* Effect.flip(
           start({
             OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href,
-            OTEL_SERVICE_NAME: serviceName,
             REDIS_URL: redis.url.href
           })
         )
@@ -143,7 +137,6 @@ describe("The startup pipeline", () => {
         const failure = yield* Effect.flip(
           started({
             OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href,
-            OTEL_SERVICE_NAME: serviceName,
             REDIS_URL: redis.url.href
           })
         )
@@ -169,7 +162,6 @@ describe("The startup pipeline", () => {
           BROWSER_TRACING_ENABLED: "true",
           OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href,
           OTEL_SDK_DISABLED: "true",
-          OTEL_SERVICE_NAME: serviceName,
           REDIS_URL: redis.url.href
         })
         const context = yield* runtime.contextEffect
@@ -189,7 +181,6 @@ describe("The startup pipeline", () => {
         yield* started({
           OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href,
           OTEL_EXPORTER_OTLP_HEADERS: "Authorization=Basic dXNlcjpwdw==,x-team=7",
-          OTEL_SERVICE_NAME: serviceName,
           REDIS_URL: redis.url.href
         })
         const requests = [...collector.requests]
@@ -207,7 +198,6 @@ describe("The startup pipeline", () => {
       const collector = yield* fakeCollector()
       const outcome = yield* Effect.result(started({
         OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href,
-        OTEL_SERVICE_NAME: serviceName,
         REDIS_PASSWORD: "another",
         REDIS_URL: redis.url.href
       }))
@@ -224,7 +214,6 @@ describe("The startup pipeline", () => {
       const collector = yield* fakeCollector()
       const outcome = yield* Effect.result(started({
         OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href,
-        OTEL_SERVICE_NAME: serviceName,
         REDIS_PASSWORD: "secret",
         REDIS_URL: redis.url.href
       }))
@@ -238,7 +227,6 @@ describe("The startup pipeline", () => {
       const collector = yield* fakeCollector()
       const runtime = yield* started({
         OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href,
-        OTEL_SERVICE_NAME: serviceName,
         REDIS_URL: redis.url.href
       })
       const service = Context.get(yield* runtime.contextEffect, RedisService)

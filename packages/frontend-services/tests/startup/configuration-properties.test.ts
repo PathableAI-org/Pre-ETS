@@ -43,10 +43,8 @@ const listed = {
   OTEL_EXPORTER_OTLP_ENDPOINT: true,
   OTEL_EXPORTER_OTLP_HEADERS: true,
   BROWSER_TRACING_ENABLED: false,
-  OTEL_SERVICE_NAME: false,
   OTEL_SERVICE_VERSION: false,
   TELEMETRY_EXPORT_TIMING: false,
-  OTEL_RESOURCE_ATTRIBUTES: false,
   NODE_ENV: true
 } satisfies Record<Fault["setting"], boolean>
 
@@ -112,12 +110,10 @@ describe("A configuration", () => {
     })
   )
 
-  // Waits for a pipeline that judges the runtime mode in every configuration. Remove only the mark once it does.
   it.effect.prop(
     "SPEC-CONFIG-004: names an invalid runtime mode with telemetry off",
     [configuration({ NODE_ENV: settings.NODE_ENV.invalid, OTEL_SDK_DISABLED: "true" })],
-    ([{ env }]) => expectFaults(env, invalid("NODE_ENV")),
-    { fails: true }
+    ([{ env }]) => expectFaults(env, invalid("NODE_ENV"))
   )
 
   it.effect.prop(
@@ -126,7 +122,6 @@ describe("A configuration", () => {
     ([{ env }]) => expectFaults(env, invalid("NODE_ENV"))
   )
 
-  // Waits for a pipeline that gives the service name itself. Remove only the mark once it does.
   it.effect.prop(
     "SPEC-START-025, SPEC-TELEMETRY-019: is judged the same whatever OTEL_SERVICE_NAME holds",
     [
@@ -142,11 +137,9 @@ describe("A configuration", () => {
       const result = yield* judged(env)
       expect(result).toStrictEqual(yield* judged({ ...env, OTEL_SERVICE_NAME: "pre-ets-frontend" }))
       expect(Result.isSuccess(result)).toBe(true)
-    }),
-    { fails: true }
+    })
   )
 
-  // Waits for a pipeline that does not read OTEL_RESOURCE_ATTRIBUTES. Remove only the mark once it does.
   it.effect.prop(
     "SPEC-START-025: is judged the same whatever OTEL_RESOURCE_ATTRIBUTES holds",
     [
@@ -165,8 +158,7 @@ describe("A configuration", () => {
       const result = yield* judged({ ...env, OTEL_RESOURCE_ATTRIBUTES: attributes })
       expect(result).toStrictEqual(yield* judged(env))
       expect(Result.isSuccess(result)).toBe(true)
-    }),
-    { fails: true }
+    })
   )
 })
 
