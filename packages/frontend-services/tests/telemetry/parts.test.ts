@@ -282,7 +282,7 @@ describe("The parts of telemetry that can start", () => {
     ] as const
   ) {
     for (const signal of signals) {
-      it.live.fails(
+      it.live(
         `SPEC-START-010: the collector receives ${signal} when the ${name} cannot start`,
         () =>
           Effect.gen(function*() {
@@ -295,7 +295,7 @@ describe("The parts of telemetry that can start", () => {
   }
 
   for (const [name, names] of brokenExporters) {
-    it.live.fails(
+    it.live(
       `SPEC-START-010: starts every instrumentation when the ${name} cannot start`,
       () =>
         Effect.gen(function*() {
@@ -319,7 +319,7 @@ describe("The parts of telemetry that can start", () => {
       ["metric exporter", "/v1/traces", "synthetic span"]
     ] as const
   ) {
-    it.live.fails(
+    it.live(
       `SPEC-START-010: what an instrumentation emits reaches ${path} when the ${name} cannot start`,
       () =>
         Effect.gen(function*() {
@@ -334,7 +334,7 @@ describe("The parts of telemetry that can start", () => {
 
   for (const name of brokenNodeSdk) {
     for (const signal of ["logs", "traces", "metrics"]) {
-      it.live.fails(
+      it.live(
         `SPEC-START-010: the collector receives ${signal} when the global ${name} throws`,
         () =>
           Effect.gen(function*() {
@@ -346,7 +346,7 @@ describe("The parts of telemetry that can start", () => {
     }
 
     // Logs, traces and metrics still leave without the global Node SDK. What an operator loses is instrumentation.
-    it.live.fails(
+    it.live(
       `SPEC-START-019: fails the start naming Instrumentation when the global ${name} throws`,
       () =>
         Effect.gen(function*() {
@@ -387,7 +387,7 @@ describe("A start with a part of telemetry that cannot start", () => {
       ["global Node SDK (start)", ["Node SDK start"], exporters]
     ] as const
   ) {
-    it.live.fails(`shuts down every exporter that started when the ${name} cannot start`, () =>
+    it.live(`shuts down every exporter that started when the ${name} cannot start`, () =>
       Effect.gen(function*() {
         yield* startedBroken(names)
         expect(new Set(broken.state.delegates.map((delegate) => delegate.name))).toStrictEqual(new Set(expected))
@@ -429,7 +429,7 @@ describe("The telemetry a start sends about a part that cannot start", () => {
       ["metric exporter and global Node SDK", ["metric exporter", "Node SDK constructor"]]
     ] as const
   ) {
-    it.live.fails(
+    it.live(
       `records the part the error names in one log record when the ${name} cannot start`,
       () =>
         Effect.gen(function*() {
@@ -453,7 +453,7 @@ describe("The telemetry a start sends about a part that cannot start", () => {
       ["metric exporter and global Node SDK", ["metric exporter", "Node SDK constructor"]]
     ] as const
   ) {
-    it.live.fails(
+    it.live(
       `records the part the error names on one span when the ${name} cannot start`,
       () =>
         Effect.gen(function*() {
@@ -480,7 +480,7 @@ describe("The telemetry a start sends about a part that cannot start", () => {
       ["Node SDK start", "/v1/logs", "Telemetry failed to start"]
     ] as const
   ) {
-    it.live.fails(
+    it.live(
       `SPEC-SYS-003: sends no collector header value when the ${name} cannot start`,
       () =>
         Effect.gen(function*() {
@@ -503,7 +503,7 @@ describe("The telemetry a start sends about a part that cannot start", () => {
       ["trace exporter", "batch"]
     ] as const
   ) {
-    it.live.fails(
+    it.live(
       `SPEC-START-017: waits at most 3 seconds for a collector that never replies when the ${name} cannot start, with ${timing} export`,
       () =>
         Effect.gen(function*() {
