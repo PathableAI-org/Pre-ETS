@@ -45,6 +45,15 @@ const PUBLIC_DOCUMENT_PATHS: ReadonlySet<string> = new Set(["/auth/callback", "/
 const PUBLIC_ROOT = "/_test"
 const PUBLIC_PREFIX = "/_test/"
 const PUBLIC_METHODS: ReadonlySet<string> = new Set(["GET", "HEAD"])
+/** Read-only, synthetic demo pages have no session or runtime dependency in development. */
+const DEMO_DOCUMENT_PATHS: ReadonlySet<string> = new Set([
+  "/demo/arrival",
+  "/demo/classroom",
+  "/demo/mobility",
+  "/demo/overview",
+  "/demo/transportation",
+  "/demo/worksite"
+])
 
 /**
  * Next may decode the path again when routing, so an encoded `/`, `\`, or `.` under the public prefix could reach a
@@ -88,7 +97,9 @@ const isTestPath = (pathname: string) =>
 
 const isPublic = (method: string, pathname: string, headers: Headers) =>
   !isServerActionCandidate(method, headers) &&
-  (isTestPath(pathname) || (PUBLIC_METHODS.has(method) && PUBLIC_DOCUMENT_PATHS.has(pathname)))
+  (isTestPath(pathname) || (PUBLIC_METHODS.has(method) && (
+    PUBLIC_DOCUMENT_PATHS.has(pathname) || (process.env.NODE_ENV === "development" && DEMO_DOCUMENT_PATHS.has(pathname))
+  )))
 
 /**
  * Only a `GET`/`HEAD` navigation without an action is a document entry; anything else, including a request without
