@@ -64,6 +64,7 @@ const Switch = Schema.Literals(["true", "false"])
 
 const judgeCollector = Effect.fnUntraced(function*(
   provider: ConfigProvider.ConfigProvider,
+  localDevelopment: boolean,
   mode: AppEnv | undefined
 ): Effect.fn.Return<Judged<TelemetrySettings>> {
   const endpoint = yield* required(provider, "OTEL_EXPORTER_OTLP_ENDPOINT", CollectorEndpoint)
@@ -75,7 +76,7 @@ const judgeCollector = Effect.fnUntraced(function*(
       : yield* optional(
         provider,
         "OTEL_EXPORTER_OTLP_HEADERS",
-        collectorHeaders(endpoint.success, mode === "development"),
+        collectorHeaders(endpoint.success, localDevelopment),
         []
       ),
     browserTracing: yield* optional(provider, "BROWSER_TRACING_ENABLED", Switch, "false" as const),
@@ -115,9 +116,12 @@ const judgeCollector = Effect.fnUntraced(function*(
 /** With telemetry off no collector setting is read, whatever it holds. */
 export const judgeTelemetry = Effect.fnUntraced(function*(
   provider: ConfigProvider.ConfigProvider,
+  localDevelopment: boolean,
   mode: AppEnv | undefined
 ): Effect.fn.Return<Judged<TelemetrySettings>> {
   const off = yield* optional(provider, "OTEL_SDK_DISABLED", Switch, "false" as const)
   if (Result.isFailure(off)) return Result.fail(off.failure)
-  return off.success === "true" ? Result.succeed({ disabled: true }) : yield* judgeCollector(provider, mode)
+  return off.success === "true"
+    ? Result.succeed({ disabled: true })
+    : yield* judgeCollector(provider, localDevelopment, mode)
 })

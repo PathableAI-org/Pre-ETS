@@ -24,9 +24,9 @@ const startingRuntime = Brand.nominal<StartingRuntime>()
 const isTelemetryFailure = Schema.is(TelemetryFailedToStart)
 
 /**
- * The runtime takes its settings from the valid configuration alone, never from the process environment. A library that
- * reads `Config` while a service is built, as the Effect OpenTelemetry bridge does for resource attributes, finds
- * nothing.
+ * What reads `Config` while the services are built finds nothing, so the Effect OpenTelemetry bridge takes no resource
+ * attribute from `OTEL_RESOURCE_ATTRIBUTES`. A library that reads `process.env` itself, as the OpenTelemetry Node SDK
+ * does, is not affected.
  */
 const noEnvironment = ConfigProvider.layer(ConfigProvider.fromEnvRecord({}))
 

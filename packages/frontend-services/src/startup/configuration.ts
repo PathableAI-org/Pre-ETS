@@ -28,7 +28,7 @@ export const validateConfiguration = Effect.fnUntraced(
     const localDevelopment = mode === "development"
     const judged = collect({
       redis: yield* judgeSessionStore(provider, localDevelopment),
-      telemetry: yield* judgeTelemetry(provider, mode),
+      telemetry: yield* judgeTelemetry(provider, localDevelopment, mode),
       // Last, so that its fault is named in the order of `settingNames`.
       mode: judgedMode
     })
