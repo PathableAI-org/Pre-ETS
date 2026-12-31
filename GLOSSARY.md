@@ -570,6 +570,11 @@ _Avoid_: Observability data, monitoring
 The service outside Pre-ETS that receives its telemetry.
 _Avoid_: Telemetry backend
 
+**Available for an orderly stop**:
+What the collector is for a stop during which it accepts all the telemetry the process sends it, for as long and as soon
+as PREETS-OPS-012 sets. One that only takes a connection is not.
+_Avoid_: Reachable, which leaves open whether telemetry is accepted
+
 **Telemetry switch**:
 The setting of the system configuration that turns telemetry on or off. Telemetry is on unless it is set to off.
 _Avoid_: Telemetry toggle, telemetry flag
