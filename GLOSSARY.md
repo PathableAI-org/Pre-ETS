@@ -171,6 +171,11 @@ How long a failed start waits for the collector to accept the telemetry it still
 startup spec sets its value. It is not the telemetry delivery limit, which is an orderly stop's.
 _Avoid_: Flush timeout
 
+**Readable form**:
+A form of an IP address in which a reader can see the address, such as `10.0.1.23` or `ip-10-0-1-23`. A digest of the
+address, or an encoding that hides it, is not one.
+_Avoid_: Plain address, raw address
+
 **Process output**:
 What a container's own process writes, which an operator can read before telemetry has started and without it. It is
 application log output, so PREETS-SECURITY-003 says what it never carries.
