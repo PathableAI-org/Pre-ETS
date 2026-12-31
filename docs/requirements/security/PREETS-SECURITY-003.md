@@ -42,16 +42,27 @@ one in a stack trace.
 A name, identifier or file path of these kinds, whether the system makes it itself or is given it from outside, must not
 contain any other value listed above unless any of the following is true:
 
-- it says where the server runs, and the value is the IP address of the machine the server runs on, or of the container,
-  pod or task it runs in, in a form that shows the address to a reader, such as `10.0.1.23` or `ip-10-0-1-23`. A digest
-  of the address, or an encoding that hides it, is not such a form;
+- it says where the server runs, and the value is the IP address, in a readable form, of the machine the server runs on
+  or of the container, pod or task it runs in;
 - it is a file path, and the value is the name of the process owner.
 
-The system must keep this rule for a name, identifier or file path of these kinds that it makes itself. Whoever chooses
-one that the system is given from outside, such as the operator who sets a setting or names the machine the system runs
-on, must keep the rule for that one. The system need not look for a listed value in a name, identifier or file path of
-these kinds that it is given from outside. Any other name or identifier from outside, such as a request identifier that
-a client sends, has no exception.
+An IP address must be considered in a readable form if a reader can see the address in it, as in `10.0.1.23` or
+`ip-10-0-1-23`. A digest of an address, or an encoding that hides it, is not a readable form.
+
+The system must keep this rule for what it adds itself to a name, identifier or file path of these kinds. Whoever chooses
+one that the system is given from outside, whole or as a part of one it makes, such as the operator who sets a setting or
+names the machine the system runs on, must keep the rule for that one.
+
+The system need not look for a listed value in any of the following, which telemetry and log output may carry as it is:
+
+- a file path, or a name or identifier that says where the server runs, if the system is given it from outside;
+- the host name of a service the server calls;
+- a request host that is a name;
+- the name or alias of a tenant;
+- any of these that the system uses as a part of a name, identifier or file path that it makes itself.
+
+A listed value inside any other name or identifier from outside, such as a request identifier that a client sends, is
+still excluded.
 
 Telemetry and log output may point to a person, whether or not they are a user, only by an identifier that
 meets all of the following:
@@ -60,9 +71,10 @@ meets all of the following:
 - it is random, and not derived from any information about the person;
 - on its own it does not identify the person, who can be found only by looking it up in the application's own storage.
 
-This limit does not apply to a value inside a file path, or inside a name or identifier that says where the server runs,
-if the exception for the process owner allows the value or the system was given that path, name or identifier from
-outside.
+This limit does not apply to a value if any of the following is true:
+
+- one of the two exceptions above allows it;
+- it is inside a name, identifier or file path in which the system need not look for a listed value.
 
 What the system emits is all of the following:
 
@@ -88,9 +100,11 @@ people and tools that read them. A credential, token, session identifier or sign
 act as a person or session. Personal information, or an encoding, digest or traceable part of a listed value, links records to a
 person or a session. A query string can carry any of these values. A client's network
 address and its browser's details can point to a person. A command line can hold a secret. The server's other process
-details and its network addresses help a reader target the system, and an operator does not need them to find where it
-runs. The names and identifiers that do say where the server runs are allowed, because an operator needs them to trace a
-problem to the copy of the system that had it. Looking for a listed value inside every such name would need the system to
+details and its network addresses help a reader target the system, and an operator does not need them on their own to find
+where it runs. The names and identifiers that do say where the server runs are allowed, because an operator needs them to trace a
+problem to the copy of the system that had it. Platforms commonly build a host or node name from an address, and a home
+directory from its owner's name. Banning the two values there would take away names and paths the operator needs to trace
+a problem. Looking for a listed value inside every such name would need the system to
 know every person's name and every address, so the person who chooses a name from outside keeps them out. An operator also needs to trace a failed request to its session and to the person it was about. An identifier that is only a key into the application's own storage lets them do that, while someone who has the
 output alone learns nothing about who the person is. It is still information about a person, so it does not make the
 output safe to publish. A violation discloses one of these values to everyone who can read the output, and an auditor finds it there.
@@ -105,8 +119,7 @@ deployed environment's telemetry.
    lists, other than any of the following:
    - what the Description allows, including the two exceptions it makes for a name, identifier or file path, whether the
      system made it itself or was given it from outside;
-   - any other value inside a file path, or inside a name or identifier that says where the server runs, that the system
-     was given from outside.
+   - any other value inside a name, identifier or file path in which the Description says the system need not look for one.
 2. Application log output, such as the console, contains none of the values the Description lists, whatever its
    destination, other than the values that criterion 1's list allows.
 3. Criteria 1 and 2 hold in every environment the system runs in, including local development and the local verification
@@ -120,8 +133,8 @@ deployed environment's telemetry.
 ## Verification Plan
 
 Runtime telemetry and log assessment in the local verification mode, with synthetic users, in a run in which the browser
-exports telemetry. Evidence covers sign-in, a request to a protected resource, a request with a query string, logout and
-session expiry. It reads the exported server and browser traces, metrics and logs and the captured application log
+exports telemetry. Evidence covers sign-in, a request to a protected resource, a request with a query string, a request
+whose client sends an identifier that holds a synthetic listed value, logout and session expiry. It reads the exported server and browser traces, metrics and logs and the captured application log
 output of the server and the browser. It shows that none of the following appears in them: the run's own credentials,
 tokens, cookie values and session identifiers, sign-in values, query strings and
 personal information, that of a synthetic person who never signs in included; any encoding or digest of any of them, or

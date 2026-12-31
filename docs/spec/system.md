@@ -120,24 +120,26 @@ SPEC-SYS-003 follows from these properties:
   writes itself, so a value is taken out, or never recorded, wherever it comes from.
 - What is excluded, and what is allowed, is what PREETS-SECURITY-003 says. Its exceptions for a file path, or for a
   name or identifier that says where the server runs, hold whether the system makes that one itself or is given it from
-  outside. One the system makes itself always keeps to that. One it is given from outside is written as it is, and nothing
-  looks for an excluded value in it: whoever chose it keeps to that. Any other name or identifier from outside gets no
-  such pass. No setting and no log level changes it.
+  outside. What the system adds to one itself always keeps to that. One it is given from outside, whole or as a part of one
+  it makes, is written as it is, and nothing looks for an excluded value in it: whoever chose it keeps to that. The host
+  name of a service the server calls, a request host that is a name, and a tenant's name or alias are written as they are
+  too. An excluded value inside any other name or identifier from outside never appears. No setting and no log level
+  changes it.
 
 ### Named examples
 
-| What happens                                                                      | What it may carry                                                                             | What it never carries                                                                                     |
-| --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| A request whose query string holds a person's name succeeds                       | That it succeeded, and the server's host name                                                 | The query string, the name in it, the client's IP address and port                                        |
-| A request in a session fails                                                      | The application's own random identifier for its user, or for the person the request was about | The session identifier, the user's name and email address                                                 |
-| A tenant file is malformed, in a directory an operator named after a person       | The file's path, as the operator set it                                                       | The contents of the file, or the name of a person other than the process owner in a path the system makes |
-| A framework traces a request that carries a cookie                                | That the request was served                                                                   | The cookie's value                                                                                        |
-| A sign-in fails, and the identity provider's error repeats a token                | That the sign-in failed, and for which tenant                                                 | The token, the authorization code, the person's subject                                                   |
-| A running container's session store refuses its password                          | The session store's name, and the error's stack trace with its file paths                     | The password, and any encoding or digest of it                                                            |
-| A script fails in the browser                                                     | The error and its stack trace                                                                 | An access token, the browser's user agent                                                                 |
-| The system builds its service-instance identifier from its container's IP address | The identifier, with that IP address readable in it                                           | A port, a hash of that address, or the IP address of a machine the server does not run on                 |
-| A client sends a request identifier with an IP address in it                      | That the request was served                                                                   | The IP address in the identifier                                                                          |
-| A library adds details of its process to every signal it exports                  | A container or task identifier                                                                | The process ID, the process owner, the command line                                                       |
+| What happens                                                                      | What it may carry                                                                             | What it never carries                                                                                              |
+| --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| A request whose query string holds a person's name succeeds                       | That it succeeded, and the server's host name                                                 | The query string, the name in it, the client's IP address and port                                                 |
+| A request in a session fails                                                      | The application's own random identifier for its user, or for the person the request was about | The session identifier, the user's name and email address                                                          |
+| A tenant file is malformed, in a directory an operator named after a person       | The file's path, as the operator set it                                                       | The contents of the file, or the name of a person other than the process owner in what the system adds to the path |
+| A framework traces a request that carries a cookie                                | That the request was served                                                                   | The cookie's value                                                                                                 |
+| A sign-in fails, and the identity provider's error repeats a token                | That the sign-in failed, and for which tenant                                                 | The token, the authorization code, the person's subject                                                            |
+| A running container's session store refuses its password                          | The session store's name, and the error's stack trace with its file paths                     | The password, and any encoding or digest of it                                                                     |
+| A script fails in the browser                                                     | The error and its stack trace                                                                 | An access token, the browser's user agent                                                                          |
+| The system builds its service-instance identifier from its container's IP address | The identifier, with that IP address readable in it                                           | A port, a hash of that address, or the IP address of a machine the server does not run on                          |
+| A client sends a request identifier with an IP address in it                      | That the request was served                                                                   | The IP address in the identifier                                                                                   |
+| A library adds details of its process to every signal it exports                  | A container or task identifier                                                                | The process ID, the process owner, the command line                                                                |
 
 ### Limits
 
