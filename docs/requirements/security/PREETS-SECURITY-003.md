@@ -4,7 +4,7 @@ classifications:
   - Security
 ---
 
-# Keep credentials, session and sign-in values, personal information and network addresses out of telemetry and logs
+# Keep secrets, session and sign-in values, personal information and network addresses out of telemetry and logs
 
 ## Owner / responsible boundary
 
@@ -14,7 +14,8 @@ Every part of the system, in the server or the browser, that emits telemetry or 
 
 An auditor, or anyone who can read what the system emits, finds none of the following values in it:
 
-- credentials, API keys, and the values of Authorization and Cookie headers;
+- secrets, such as passwords, keys and tokens, and the values of Authorization and Cookie headers. A user name is not a
+  secret, as the glossary defines one. A user name that identifies a person is still personal information;
 - session identifiers and other cookie values. A session identifier is the value a browser presents to name its session,
   as the glossary defines it, which lets a reader act as the session. An opaque per-session identifier generated only
   for telemetry, which cannot be used to act as the session, is not a session identifier;
@@ -66,11 +67,11 @@ Telemetry and log output may carry each of these as it is. A listed value inside
 outside, such as a request identifier that a client sends, is still excluded.
 
 A failed start's telemetry may carry, in a span attribute, the value of a setting as the operator wrote it, such as the
-session store address, unless the setting is a credential setting. This holds whatever made the start fail, and whether
-or not the value is valid. The value of a credential setting, such as the session store password or the collector
-headers, is still excluded. The system need not look for a listed value in a value it carries this way. An operator must
-keep secrets out of the value of every setting that is not a credential setting. The value of a setting gets no such
-allowance anywhere else, such as in a log record, a metric or application log output.
+session store address with its host and port, unless the setting is a credential setting. This holds whatever made the
+start fail, and whether or not the value is valid. The value of a credential setting, such as the session store password
+or the collector headers, is still excluded. The system need not look for a listed value in a value it carries this way.
+An operator must keep secrets out of the value of every setting that is not a credential setting. The value of a setting
+gets no such allowance anywhere else, such as in a log record, a metric or application log output.
 
 Telemetry and log output may point to a person, whether or not they are a user, only by an identifier that
 meets all of the following:
@@ -105,28 +106,27 @@ stay covered, as does the local verification mode.
 ## Rationale
 
 Telemetry and log output leave the application's access controls: they reach observability backends, consoles and the
-people and tools that read them. A credential, token, session identifier or sign-in value found there lets its reader
-act as a person or session. Personal information, or an encoding, digest or traceable part of a listed value, links
-records to a person or a session. A query string can carry any of these values. A client's network address and its
-browser's details can point to a person. A command line can hold a secret. The server's other process details and its
-network addresses help a reader target the system, and an operator does not need them on their own to find where it
-runs. The names and identifiers that do say where the server runs are allowed, because an operator needs them to trace a
-problem to the copy of the system that had it. Platforms commonly build a host or node name from an address, and a home
-directory from its owner's name. Banning the two values there would take away names and paths the operator needs to
-trace a problem. Looking for a listed value inside every such name would need the system to know every person's name and
-every address, so the person who names a place where the server runs, a file path or a tenant keeps them out. The host
-names of called services, request hosts and tenant names appear as they are because an operator needs to tell which
-service, host or tenant a problem concerned. An operator whose start failed needs to see what was written in a setting
-to find a mistake in it, such as a malformed address or a wrong port. The operator who writes a setting knows what is in
-it, so the operator keeps secrets out, and a secret has a credential setting to go in, whose value is never shown. An
-operator also needs to trace a failed request to its session and to the person it was about. An identifier that is only
-a key into the application's own storage lets them do that, while someone who has the output alone learns nothing about
-who the person is. It is still information about a person, so it does not make the output safe to publish. A violation
-discloses one of these values to everyone who can read the output, and an auditor finds it there. The rule holds in
-every environment and for every producer of a signal. Output from local development and the local verification mode is
-read by developers and agents and copied into issues, pull requests and other shared records. A value emitted there, or
-by instrumentation the team did not write, reaches those records as surely as it reaches a deployed environment's
-telemetry.
+people and tools that read them. A secret, session identifier or sign-in value found there lets its reader act as a
+person or session. Personal information, or an encoding, digest or traceable part of a listed value, links records to a
+person or a session. A query string can carry any of these values. A client's network address and its browser's details
+can point to a person. A command line can hold a secret. The server's other process details and its network addresses
+help a reader target the system, and an operator does not need them on their own to find where it runs. The names and
+identifiers that do say where the server runs are allowed, because an operator needs them to trace a problem to the copy
+of the system that had it. Platforms commonly build a host or node name from an address, and a home directory from its
+owner's name. Banning the two values there would take away names and paths the operator needs to trace a problem.
+Looking for a listed value inside every such name would need the system to know every person's name and every address,
+so the person who names a place where the server runs, a file path or a tenant keeps them out. The host names of called
+services, request hosts and tenant names appear as they are because an operator needs to tell which service, host or
+tenant a problem concerned. An operator whose start failed needs to see what was written in a setting to find a mistake
+in it, such as a malformed address or a wrong port. The operator who writes a setting knows what is in it, so the
+operator keeps secrets out, and a secret has a credential setting to go in, whose value is never shown. An operator also
+needs to trace a failed request to its session and to the person it was about. An identifier that is only a key into the
+application's own storage lets them do that, while someone who has the output alone learns nothing about who the person
+is. It is still information about a person, so it does not make the output safe to publish. A violation discloses one of
+these values to everyone who can read the output, and an auditor finds it there. The rule holds in every environment and
+for every producer of a signal. Output from local development and the local verification mode is read by developers and
+agents and copied into issues, pull requests and other shared records. A value emitted there, or by instrumentation the
+team did not write, reaches those records as surely as it reaches a deployed environment's telemetry.
 
 ## Acceptance criteria
 
@@ -156,10 +156,10 @@ whose client sends an identifier that holds a synthetic listed value, logout, se
 the session store password and the collector headers set: one with an invalid session store address, and one whose
 session store does not answer at a valid address. It reads the exported server and browser traces, metrics and logs and
 the captured application log output of the server and the browser. It shows that none of the following appears in them:
-the run's own credentials, tokens, cookie values and session identifiers, sign-in values, query strings and personal
-information, that of a synthetic person who never signs in included; any encoding or digest of any of them, or part from
-which one can be traced; the listed value in the client's identifier; and the network addresses, process details, user
-agent and platform of the machines that ran it, apart from the exceptions the Description makes. It also shows that each
+the run's own secrets, cookie values and session identifiers, sign-in values, query strings and personal information,
+that of a synthetic person who never signs in included; any encoding or digest of any of them, or part from which one
+can be traced; the listed value in the client's identifier; and the network addresses, process details, user agent and
+platform of the machines that ran it, apart from the exceptions the Description makes. It also shows that each
 identifier that points to a person is one the application made, at random, apart from the same exceptions. For each
 failed start, it shows that the address as written appears nowhere but in a span attribute, and that the values of the
 two credential settings appear nowhere. The assessment is one-off, with its result recorded in the pull request of each
