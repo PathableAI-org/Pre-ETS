@@ -1,4 +1,4 @@
-/** The second step: build the runtime, contacting no service. */
+/** The second step: build the runtime. It contacts no service, unless a failed part of telemetry is sent to the collector. */
 import { Brand, ConfigProvider, Effect, Layer, ManagedRuntime, Schema } from "effect"
 
 import type { BrowserTracing } from "../observability.js"
