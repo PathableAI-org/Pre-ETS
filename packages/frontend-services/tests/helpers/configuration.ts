@@ -512,7 +512,7 @@ const telemetryFault = (setting: Setting, problem: Fault["problem"]) =>
  * environment: under every runtime mode but `development`, near misses of it among them. Every other setting is valid
  * or not.
  */
-export const unprotectedHeaders = configuration({
+const unprotectedHeaders = configuration({
   ...anyOtherSettings,
   NODE_ENV: oneOf<string, string | undefined>({
     unset: Arbitrary.Constant(undefined),

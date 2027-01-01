@@ -16,7 +16,7 @@ import { beforeEach, vi } from "vitest"
 import type { OtelEnabled } from "../../src/config.ts"
 import { type EnvironmentRecord, InvalidConfiguration, start, StartupFailed } from "../../src/startup.ts"
 import { TelemetryFailedToStart, telemetryLayer } from "../../src/telemetry.ts"
-import { faultInTelemetry, unprotectedHeaders } from "../helpers/configuration.ts"
+import { faultInTelemetry } from "../helpers/configuration.ts"
 import { setEnvironment } from "../helpers/environment.ts"
 import { fakeCollector, fakeRedis, recordingServer } from "../helpers/local-servers.ts"
 import { allGlobals, globals } from "../helpers/otel-globals.ts"
@@ -259,17 +259,11 @@ describe("A start with an invalid telemetry setting", () => {
     expect(broken.state.constructed).toStrictEqual([])
   })
 
+  // Among them are headers a deployed environment refuses to send unencrypted, which the looser rule of a local
+  // development one would let out before the start failed.
   it.live.prop(
-    "SPEC-START-011: starts no part of telemetry, whatever the other settings hold",
+    "SPEC-START-011, SPEC-CONFIG-031: starts no part of telemetry, whatever the other settings hold",
     [faultInTelemetry],
-    ([{ env }]) => expectNothingStarted(env),
-    manyRuns
-  )
-
-  // Judged only by the looser rule of a local development environment, telemetry would start and send the headers.
-  it.live.prop(
-    "SPEC-START-011, SPEC-CONFIG-031: starts no part of telemetry when a deployed one would send headers unencrypted",
-    [unprotectedHeaders],
     ([{ env }]) => expectNothingStarted(env),
     manyRuns
   )

@@ -333,7 +333,8 @@ describe("A start with settings at fault that are not telemetry's", () => {
     ([{ env, faults }]) =>
       Effect.scoped(Effect.gen(function*() {
         const redis = yield* fakeRedis()
-        const collector = yield* fakeCollector()
+        // It refuses, since a start that checked its collector before it judged these settings would tell that instead.
+        const collector = yield* fakeCollector({ behavior: 401 })
         // The local Redis's own address, so that a contact would be seen, and with a path where it is to be invalid.
         const store = faults.find(({ setting }) => setting === "REDIS_URL")?.problem
         const address = { Invalid: `${redis.url.href}/0`, Missing: undefined, none: redis.url.href }[store ?? "none"]
@@ -454,11 +455,16 @@ describe("What a start that fails on its settings sends", () => {
     expect(formsOf(marker(collector.url)).filter((form) => sent.some((body) => body.includes(form)))).toStrictEqual([])
   })
 
-  /** With an address that parses as a URL, and with one that does not, whose parts no parser can take out. */
+  /**
+   * With an invalid address that parses as a URL, one that no parser takes apart, one with an IP address, and a valid one
+   * beside another setting at fault.
+   */
   const expectNothingOf = (marker: Marker, paths: readonly string[]) =>
     Effect.forEach([
       "redis://qzuser7:qzurlpass7@qzhost7.example.test:47017/qzpath7",
-      "redis://qzuser7:qzurlpass7@qzhost7.example.test:47017/qzpath7 x"
+      "redis://qzuser7:qzurlpass7@qzhost7.example.test:47017x/qzpath7",
+      "rediss://192.0.2.77:47017/qzpath7",
+      "rediss://192.0.2.77:47017"
     ], (address) => expectNothingOfIn(marker, paths, address))
 
   const outsideSpans = ["/v1/logs", "/v1/metrics"]
@@ -480,6 +486,7 @@ describe("What a start that fails on its settings sends", () => {
   const addressParts: readonly (readonly [string, Marker])[] = [
     ["the password in the session store address", () => "qzurlpass7"],
     ["the port in the session store address", () => "47017"],
+    ["the IP address in the session store address", () => "192.0.2.77"],
     ["the collector endpoint's IP address", ({ hostname }) => hostname],
     ["the collector endpoint's port", ({ port }) => port]
   ]
@@ -492,7 +499,8 @@ describe("What a start that fails on its settings sends", () => {
     )
   }
 
-  // The claim lets a span carry an address as written. This start names the setting and leaves out its value.
+  // SPEC-SYS-003 lets a span carry an address as written. Until a start sends it on purpose, in an attribute an operator
+  // can look for, no part of one should turn up there by accident.
   for (
     const [name, marker] of [
       ...addressParts,
@@ -597,16 +605,24 @@ describe("The export timing of a started runtime", () => {
           const { collector, outcome } = yield* startedWith(() => environment)
           const runtime = yield* Effect.fromResult(outcome)
           const sent = () => ({
+            effectLogs: occurrences(bodies(collector, "/v1/logs"), stringValueTag, "held Effect log"),
+            effectSpans: occurrences(bodies(collector, "/v1/traces"), spanNameTag, "held Effect span"),
             logs: occurrences(bodies(collector, "/v1/logs"), stringValueTag, "held log record"),
             spans: occurrences(bodies(collector, "/v1/traces"), spanNameTag, "held")
           })
+          const all = (count: number) => ({ effectLogs: count, effectSpans: count, logs: count, spans: count })
+          // Through the OpenTelemetry globals, as a library does, and through Effect, as the application does.
           yield* heldSpan
+          yield* Effect.log("held Effect log").pipe(
+            Effect.withSpan("held Effect span"),
+            Effect.provide(yield* runtime.contextEffect)
+          )
           logs.getLogger("test").emit({ body: "held log record" })
           // Far longer than an immediate export takes, and far shorter than a batch waits.
           yield* Effect.sleep("500 millis")
-          expect(sent()).toStrictEqual(timing === "batch" ? { logs: 0, spans: 0 } : { logs: 1, spans: 1 })
+          expect(sent()).toStrictEqual(all(timing === "batch" ? 0 : 1))
           yield* runtime.disposeEffect
-          expect(sent()).toStrictEqual({ logs: 1, spans: 1 })
+          expect(sent()).toStrictEqual(all(1))
         }),
       timeout
     )
