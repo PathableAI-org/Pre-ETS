@@ -4,10 +4,10 @@ import { Brand, ConfigProvider, Effect, Result, Schema } from "effect"
 import type { EnvironmentRecord } from "./environment.js"
 import { collect, InvalidConfiguration, optional } from "./invalid-configuration.js"
 import { judgeSessionStore } from "./session-store.js"
-import { judgeBrowserTracing, judgeTelemetry, type TelemetrySettings } from "./telemetry-settings.js"
+import { judgeBrowserTracing, judgeTelemetry, type ServerTelemetrySettings } from "./telemetry-settings.js"
 
 /** SPEC-START-011: made only by `validateTelemetrySettings`, and the only thing `startTelemetry` takes. */
-export type ValidTelemetrySettings = Brand.Branded<TelemetrySettings, "ValidTelemetrySettings">
+export type ValidTelemetrySettings = Brand.Branded<ServerTelemetrySettings, "ValidTelemetrySettings">
 
 const validTelemetrySettings = Brand.nominal<ValidTelemetrySettings>()
 

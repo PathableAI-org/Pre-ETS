@@ -71,13 +71,11 @@ export const start = (
   validateTelemetrySettings(env).pipe(
     Effect.mapError((reason) => new StartupFailed({ reason })),
     Effect.flatMap((settings) =>
-      // Nothing can interrupt between a started telemetry and the release being attached to what follows.
-      Effect.uninterruptibleMask((restore) =>
-        restore(startTelemetry(settings)).pipe(
-          Effect.flatMap((telemetry) =>
-            restore(startServices(telemetry, env)).pipe(Effect.onError(() => telemetry.runtime.disposeEffect))
-          )
-        )
+      // Holds telemetry from the moment it has started until the start completes.
+      Effect.acquireUseRelease(
+        startTelemetry(settings),
+        (telemetry) => startServices(telemetry, env),
+        (telemetry, exit) => Exit.isSuccess(exit) ? Effect.void : telemetry.runtime.disposeEffect
       )
     )
   )

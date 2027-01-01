@@ -4,6 +4,7 @@
  */
 import { Brand, ConfigProvider, Effect, Layer, ManagedRuntime, Record, Schema } from "effect"
 
+import type { BrowserTracingSettings, OtelSettings } from "../config.js"
 import type { EnvironmentRecord } from "./environment.js"
 
 import { annotateOutcome, BrowserTracing } from "../observability.js"
@@ -13,7 +14,6 @@ import { judgeSystemConfiguration, type ValidTelemetrySettings } from "./configu
 import { StartupFailed } from "./failure.js"
 import type { InvalidConfiguration } from "./invalid-configuration.js"
 import type { SessionStoreSettings } from "./session-store.js"
-import type { TelemetrySettings } from "./telemetry-settings.js"
 
 export type StartupServices = RedisService | Telemetry | BrowserTracing
 
@@ -43,7 +43,7 @@ const startedTelemetry = Brand.nominal<StartedTelemetry>()
 /** SPEC-PIPE-001: made only by `validateSystemConfiguration`, and the only thing `buildRuntime` takes. */
 export type ValidConfiguration = Brand.Branded<
   {
-    readonly browserTracing: Extract<TelemetrySettings, { readonly disabled: false }>["browserTracing"]
+    readonly browserTracing: BrowserTracingSettings | undefined
     readonly redis: SessionStoreSettings
     readonly telemetry: StartedTelemetry
   },
@@ -61,6 +61,12 @@ const isTelemetryFailure = Schema.is(TelemetryFailedToStart)
  */
 const noEnvironment = ConfigProvider.layer(ConfigProvider.fromEnvRecord({}))
 
+/** The whole of the telemetry settings, which the layers of telemetry and of browser tracing take. */
+const withBrowserTracing = (
+  settings: ValidTelemetrySettings,
+  browserTracing: BrowserTracingSettings | undefined
+): OtelSettings => settings.disabled ? settings : { ...settings, browserTracing }
+
 /**
  * Starts telemetry with its valid settings, and contacts nothing unless a part cannot start. A failure or an interruption
  * releases what had started. After success the caller releases it.
@@ -68,7 +74,10 @@ const noEnvironment = ConfigProvider.layer(ConfigProvider.fromEnvRecord({}))
 export const startTelemetry = Effect.fnUntraced(
   function*(settings: ValidTelemetrySettings): Effect.fn.Return<StartedTelemetry, StartupFailed> {
     // A started runtime has no build error left, so the layer's failure crosses the build as a defect.
-    const runtime = ManagedRuntime.make(Layer.orDie(telemetryLayer(settings)).pipe(Layer.provide(noEnvironment)))
+    const runtime = ManagedRuntime.make(
+      // Browser tracing is not judged yet. `buildRuntime` gives the runtime its settings.
+      Layer.orDie(telemetryLayer(withBrowserTracing(settings, undefined))).pipe(Layer.provide(noEnvironment))
+    )
     yield* runtime.contextEffect.pipe(
       Effect.onError(() => runtime.disposeEffect),
       Effect.catchDefect((defect) =>
@@ -129,20 +138,19 @@ export const validateSystemConfiguration = (
     Effect.catch((failure) => failValidation(failure, telemetry, env))
   )
 
-/** Builds the services over started telemetry. The runtime then owns telemetry, and a failed build releases it. */
+/** Builds the services over started telemetry. The runtime then owns telemetry, and a build that dies releases it. */
 export const buildRuntime = Effect.fnUntraced(
-  function*(configuration: ValidConfiguration): Effect.fn.Return<StartingRuntime, StartupFailed> {
+  function*(configuration: ValidConfiguration): Effect.fn.Return<StartingRuntime> {
     const { browserTracing, redis, telemetry } = configuration
-    const settings = telemetry.settings.disabled ? telemetry.settings : { ...telemetry.settings, browserTracing }
     // Telemetry's whole context, so that Effect's tracer and loggers go with its service.
     const held = Layer.effectContext(
       Effect.andThen(Effect.addFinalizer(() => telemetry.runtime.disposeEffect), telemetry.runtime.contextEffect)
     )
-    // Redis is built over telemetry, so it is released first. The browser tracing settings replace the unjudged ones
-    // telemetry started with, and their warning stays out of the export.
+    // Redis is built over telemetry, so it is released first. The browser tracing settings replace the
+    // `undefined` telemetry started with, and their warning stays out of the export.
     const services = Layer.merge(
       RedisService.layer(redis).pipe(Layer.provideMerge(held)),
-      BrowserTracing.layer(settings)
+      BrowserTracing.layer(withBrowserTracing(telemetry.settings, browserTracing))
     )
     const runtime = ManagedRuntime.make(services.pipe(Layer.provide(noEnvironment)))
     yield* runtime.contextEffect.pipe(

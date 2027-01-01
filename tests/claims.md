@@ -59,6 +59,7 @@ row, that does not show that a cited test protects the application's own start.
 | SPEC-SYS-009       | all                                                                                                                     | Tests that observe how a container reaches its session store                |
 | SPEC-SYS-010       | all                                                                                                                     | Tests that observe what a container sends to a service it cannot verify     |
 | SPEC-SYS-011       | all                                                                                                                     | Tests that observe what a container sends when a protected connection fails |
+| SPEC-PIPE-001      | The application's own start                                                                                             | The application starting through the startup pipeline, which only tests run |
 | SPEC-PIPE-005      | The application's own start                                                                                             | The application starting through the startup pipeline, which only tests run |
 | SPEC-LOGGING-006   | all                                                                                                                     | A Start logging stage and log export                                        |
 

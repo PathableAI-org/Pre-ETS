@@ -564,6 +564,16 @@ describe("A start with telemetry off", () => {
     wholeStarts
   )
 
+  it.live("SPEC-START-019: still fails when Redis refuses", () =>
+    Effect.gen(function*() {
+      // Asks for a password that is not set.
+      const redis = yield* fakeRedis({ password: "secret" })
+      const failure = yield* Effect.flip(started({ OTEL_SDK_DISABLED: "true", REDIS_URL: redis.url.href }))
+      expect(failure.reason).toStrictEqual(
+        new ServicesDidNotAnswer({ services: [{ reason: "RefusedCredentials", service: "redis" }] })
+      )
+    }), timeout)
+
   it.live.prop(
     "SPEC-START-020: names only the settings at fault and contacts no collector",
     [faultsWithTelemetryOff],

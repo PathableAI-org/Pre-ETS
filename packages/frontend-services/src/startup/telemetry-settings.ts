@@ -7,7 +7,7 @@ import { collect, type Judged, optional, required } from "./invalid-configuratio
 
 /**
  * What valid configuration gives for telemetry: off, or on with where and how the server sends it. `browserTracing` is
- * `undefined` when browser tracing is off or not yet judged.
+ * `undefined` when browser tracing is off.
  */
 export type TelemetrySettings =
   | { readonly disabled: true }
@@ -25,6 +25,11 @@ export type TelemetrySettings =
     readonly serviceName: string
     readonly serviceVersion: string
   }
+
+/** What telemetry starts with. It holds no browser tracing settings, which are judged only once telemetry has started. */
+export type ServerTelemetrySettings =
+  | Extract<TelemetrySettings, { readonly disabled: true }>
+  | Omit<Extract<TelemetrySettings, { readonly disabled: false }>, "browserTracing">
 
 /** SPEC-TELEMETRY-019: fixed here, so no variable changes it. */
 const serviceName = "pre-ets-frontend"
@@ -68,7 +73,7 @@ const judgeCollector = Effect.fnUntraced(function*(
   provider: ConfigProvider.ConfigProvider,
   localDevelopment: boolean,
   mode: AppEnv | undefined
-): Effect.fn.Return<Judged<TelemetrySettings>> {
+): Effect.fn.Return<Judged<ServerTelemetrySettings>> {
   const endpoint = yield* required(provider, "OTEL_EXPORTER_OTLP_ENDPOINT", CollectorEndpoint)
   const judged = collect({
     endpoint,
@@ -89,7 +94,6 @@ const judgeCollector = Effect.fnUntraced(function*(
     () => undefined
   )
   return Result.map(judged, (settings) => ({
-    browserTracing: undefined,
     disabled: false as const,
     endpoint: settings.endpoint,
     exportTiming: effectiveExportTiming({
@@ -108,7 +112,7 @@ export const judgeTelemetry = Effect.fnUntraced(function*(
   provider: ConfigProvider.ConfigProvider,
   localDevelopment: boolean,
   mode: AppEnv | undefined
-): Effect.fn.Return<Judged<TelemetrySettings>> {
+): Effect.fn.Return<Judged<ServerTelemetrySettings>> {
   const off = yield* optional(provider, "OTEL_SDK_DISABLED", Switch, "false" as const)
   if (Result.isFailure(off)) return Result.fail(off.failure)
   return off.success === "true"
@@ -122,7 +126,7 @@ export const judgeTelemetry = Effect.fnUntraced(function*(
  */
 export const judgeBrowserTracing = Effect.fnUntraced(function*(
   provider: ConfigProvider.ConfigProvider,
-  telemetry: TelemetrySettings
+  telemetry: ServerTelemetrySettings
 ) {
   if (telemetry.disabled) return { browserTracing: Result.succeed(undefined), exportTiming: Result.succeed(undefined) }
   const { endpoint, exportTiming, serviceName, serviceVersion } = telemetry
