@@ -85,6 +85,8 @@ An event recorded on a span counts whatever it records, such as an error or a re
 such as that of a log record in exported logs or application log output, of a metric or of the source of the telemetry,
 is not span text.
 
+A setting's value may stand inside longer span text, such as an error's message.
+
 Telemetry and log output may point to a person, whether or not they are a user, only by an identifier that
 meets all of the following:
 

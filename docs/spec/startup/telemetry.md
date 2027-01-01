@@ -185,7 +185,7 @@ and the [startup health checks](health_checks.md) say when a start makes that re
 
 SPEC-SYS-003: each example is a failed start with telemetry on and the collector headers set, whose
 error repeats the endpoint and the headers. What the start reports carries none of the values under Never carries, in the process
-output or through telemetry.
+output or through telemetry, with one exception: span text may hold the endpoint as written. The headers appear nowhere.
 
 | Collector endpoint                    | What fails          | Stage told      | Never carries                                 |
 | ------------------------------------- | ------------------- | --------------- | --------------------------------------------- |

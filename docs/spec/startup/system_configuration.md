@@ -168,9 +168,10 @@ SPEC-CONFIG-004, and the parts of SPEC-CONFIG-003 and 020 that read which stage 
   environment makes that address invalid, as it is while the address is invalid for any other reason.
 - An external service's address carries no credential (SPEC-CONFIG-024). A credential sits only in a credential setting, where the application knows to keep it out of what it
   shows. Operators would notice this choice, since they write the address. It is not promised, because
-  PREETS-SECURITY-003 already promises what operators rely on, no credential in what a failed start reports. Keeping credentials out of an
-  address does not make it fit to show: it may hold an IP address or a port, which PREETS-SECURITY-003 AC2 keeps out of
-  application log output.
+  PREETS-SECURITY-003 leaves keeping secrets out of an address to the operator, and refusing one only tells them of the
+  mistake. The refused address may still appear as written in the span text of the failed start's telemetry. It is
+  not fit to show elsewhere, credential or not: it may hold an IP address or a port, which PREETS-SECURITY-003 AC2 keeps
+  out of application log output.
 - A **credential setting sent to a service**, such as a password, is only sent over a connection that is protected in
   transit, a same-machine connection or a local development connection (SPEC-SYS-007), and a failed
   protected connection never leads to an unprotected one (SPEC-SYS-011). It is never sent to an address the service names
