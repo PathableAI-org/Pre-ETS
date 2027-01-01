@@ -16,6 +16,7 @@ import { beforeEach, vi } from "vitest"
 import type { OtelEnabled } from "../../src/config.ts"
 import { type EnvironmentRecord, InvalidConfiguration, start, StartupFailed } from "../../src/startup.ts"
 import { TelemetryFailedToStart, telemetryLayer } from "../../src/telemetry.ts"
+import { faultInTelemetry, unprotectedHeaders } from "../helpers/configuration.ts"
 import { setEnvironment } from "../helpers/environment.ts"
 import { fakeCollector, fakeRedis, recordingServer } from "../helpers/local-servers.ts"
 import { allGlobals, globals } from "../helpers/otel-globals.ts"
@@ -231,22 +232,15 @@ describe("A part of telemetry that cannot start", () => {
   }
 })
 
-/** One telemetry setting that is wrong: what it is, the override, and the fault it gives. */
-const wrongTelemetrySettings = [
-  ["an invalid switch", { OTEL_SDK_DISABLED: "maybe" }, "OTEL_SDK_DISABLED", "Invalid"],
-  ["a missing endpoint", { OTEL_EXPORTER_OTLP_ENDPOINT: undefined }, "OTEL_EXPORTER_OTLP_ENDPOINT", "Missing"],
-  ["an invalid endpoint", { OTEL_EXPORTER_OTLP_ENDPOINT: "not a url" }, "OTEL_EXPORTER_OTLP_ENDPOINT", "Invalid"],
-  [
-    "an endpoint with a user name",
-    { OTEL_EXPORTER_OTLP_ENDPOINT: "http://user@127.0.0.1:1" },
-    "OTEL_EXPORTER_OTLP_ENDPOINT",
-    "Invalid"
-  ],
-  ["bad headers", { OTEL_EXPORTER_OTLP_HEADERS: "not pairs" }, "OTEL_EXPORTER_OTLP_HEADERS", "Invalid"]
-] as const
-
 describe("A start with an invalid telemetry setting", () => {
-  for (const [wrong, overrides, setting, problem] of wrongTelemetrySettings) {
+  for (
+    const [wrong, overrides, setting, problem] of [
+      ["an invalid switch", { OTEL_SDK_DISABLED: "maybe" }, "OTEL_SDK_DISABLED", "Invalid"],
+      ["a missing endpoint", { OTEL_EXPORTER_OTLP_ENDPOINT: undefined }, "OTEL_EXPORTER_OTLP_ENDPOINT", "Missing"],
+      ["an invalid endpoint", { OTEL_EXPORTER_OTLP_ENDPOINT: "not a url" }, "OTEL_EXPORTER_OTLP_ENDPOINT", "Invalid"],
+      ["bad headers", { OTEL_EXPORTER_OTLP_HEADERS: "not pairs" }, "OTEL_EXPORTER_OTLP_HEADERS", "Invalid"]
+    ] as const
+  ) {
     it.live(`SPEC-START-011: starts no part of telemetry with ${wrong}`, () =>
       Effect.gen(function*() {
         const outcome = yield* startedAgainstFakes(overrides)
@@ -256,29 +250,29 @@ describe("A start with an invalid telemetry setting", () => {
         expect(broken.state.constructed).toStrictEqual([])
       }))
   }
-  for (const [wrong, overrides] of wrongTelemetrySettings) {
-    it.live(`SPEC-START-011: starts no part of telemetry with ${wrong} beside an invalid session store address`, () =>
-      Effect.gen(function*() {
-        yield* startedAgainstFakes({ ...overrides, REDIS_URL: "not a url" })
-        expect(broken.state.constructed).toStrictEqual([])
-      }))
-  }
-})
 
-describe("A start whose collector headers would cross the network unencrypted", () => {
+  // One mistake among those drawn, such as an endpoint with a user name alone, comes up in one run of 200.
+  const manyRuns = { arbitrary: { runs: 1000 }, timeout: 20_000 }
+
+  const expectNothingStarted = Effect.fnUntraced(function*(env: EnvironmentRecord) {
+    expect(Result.isFailure(yield* Effect.result(Effect.scoped(started(env))))).toBe(true)
+    expect(broken.state.constructed).toStrictEqual([])
+  })
+
+  it.live.prop(
+    "SPEC-START-011: starts no part of telemetry, whatever the other settings hold",
+    [faultInTelemetry],
+    ([{ env }]) => expectNothingStarted(env),
+    manyRuns
+  )
+
   // Judged only by the looser rule of a local development environment, telemetry would start and send the headers.
-  for (const mode of [undefined, "production", "test", "Development"]) {
-    it.live(`SPEC-START-011, SPEC-CONFIG-031: starts no part of telemetry with the runtime mode ${mode ?? "unset"}`, () =>
-      Effect.gen(function*() {
-        const outcome = yield* startedAgainstFakes({
-          NODE_ENV: mode,
-          OTEL_EXPORTER_OTLP_ENDPOINT: "http://collector.example.test:4318",
-          OTEL_EXPORTER_OTLP_HEADERS: "x-api-key=synthetic-key"
-        })
-        expect(Result.isFailure(outcome)).toBe(true)
-        expect(broken.state.constructed).toStrictEqual([])
-      }))
-  }
+  it.live.prop(
+    "SPEC-START-011, SPEC-CONFIG-031: starts no part of telemetry when a deployed one would send headers unencrypted",
+    [unprotectedHeaders],
+    ([{ env }]) => expectNothingStarted(env),
+    manyRuns
+  )
 })
 
 const exporters = ["trace exporter", "log exporter", "metric exporter"]

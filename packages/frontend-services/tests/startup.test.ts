@@ -1,7 +1,7 @@
 /** The whole pipeline: only what joining the steps adds. Each step's own rules are tested beside that step. */
 import { describe, expect, expectTypeOf, it } from "@effect/vitest"
 import { logs } from "@opentelemetry/api"
-import { type Brand, Context, Duration, Effect, Result } from "effect"
+import { type Brand, Context, Duration, Effect, Record, Result } from "effect"
 
 import { BrowserTracing } from "../src/observability.ts"
 import { RedisService } from "../src/redis.ts"
@@ -24,6 +24,13 @@ import {
   type ValidTelemetrySettings
 } from "../src/startup.ts"
 import { Telemetry } from "../src/telemetry.ts"
+import {
+  faultsBesideTelemetry,
+  faultsWithTelemetryOff,
+  type Faulty,
+  listedFaultsBesideTelemetry,
+  telemetryOffConfiguration
+} from "./helpers/configuration.ts"
 import { fakeCollector, fakeRedis, recordingServer } from "./helpers/local-servers.ts"
 import { heldSpan } from "./helpers/otel-globals.ts"
 import { enableOtelSdk } from "./helpers/otel-sdk-enabled.ts"
@@ -270,39 +277,6 @@ describe("The startup pipeline", () => {
     }), timeout)
 })
 
-/** Settings that are not telemetry's and are at fault, over a collector and a Redis that both work. */
-const otherFaults = [
-  {
-    fault: { problem: "Invalid", setting: "REDIS_URL" },
-    name: "a session store address with a path",
-    overrides: (redis: URL): EnvironmentRecord => ({ REDIS_URL: `redis://127.0.0.1:${redis.port}/0` })
-  },
-  {
-    fault: { problem: "Missing", setting: "REDIS_URL" },
-    name: "no session store address",
-    overrides: (): EnvironmentRecord => ({ REDIS_URL: undefined })
-  },
-  {
-    fault: { problem: "Invalid", setting: "NODE_ENV" },
-    name: "an unknown runtime mode",
-    overrides: (): EnvironmentRecord => ({ NODE_ENV: "staging" })
-  }
-] as const
-
-/** Settings at fault that the spec does not list, so no claim speaks of them. Telemetry starts with default timing. */
-const unlistedFaults = [
-  {
-    fault: { problem: "Invalid", setting: "BROWSER_TRACING_ENABLED" },
-    name: "an invalid browser tracing switch",
-    overrides: (): EnvironmentRecord => ({ BROWSER_TRACING_ENABLED: "maybe" })
-  },
-  {
-    fault: { problem: "Invalid", setting: "TELEMETRY_EXPORT_TIMING" },
-    name: "an invalid export timing",
-    overrides: (): EnvironmentRecord => ({ TELEMETRY_EXPORT_TIMING: "sometimes" })
-  }
-] as const
-
 /** A whole start with telemetry on, and `overrides` over settings that work. */
 const startedWith = Effect.fnUntraced(function*(overrides: (redis: URL) => EnvironmentRecord) {
   const redis = yield* fakeRedis()
@@ -318,146 +292,126 @@ const startedWith = Effect.fnUntraced(function*(overrides: (redis: URL) => Envir
 const invalidRecord = "System configuration is invalid"
 const invalidSpan = "Startup.validateSystemConfiguration"
 
-describe("A start with an invalid setting that is not telemetry's", () => {
-  for (const { name, overrides } of otherFaults) {
-    it.live(
-      `SPEC-START-008: sends the collector the failure as a log record with ${name}`,
-      () =>
-        Effect.gen(function*() {
-          const { collector } = yield* startedWith(overrides)
-          expect(occurrences(bodies(collector, "/v1/logs"), stringValueTag, invalidRecord)).toBeGreaterThan(0)
-        }),
-      { fails: true, timeout }
-    )
+/** What a start with `env` sent a local collector, which stands in for its endpoint. Everything of it is released. */
+const reported = (env: EnvironmentRecord) =>
+  Effect.scoped(Effect.gen(function*() {
+    const collector = yield* fakeCollector()
+    yield* Effect.result(started({ ...env, OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href }))
+    return { logs: bodies(collector, "/v1/logs"), traces: bodies(collector, "/v1/traces") }
+  }))
 
-    it.live(
-      `SPEC-START-008: sends the collector the failure as a span with ${name}`,
-      () =>
-        Effect.gen(function*() {
-          const { collector } = yield* startedWith(overrides)
-          expect(occurrences(bodies(collector, "/v1/traces"), spanNameTag, invalidSpan)).toBeGreaterThan(0)
-        }),
-      { fails: true, timeout }
-    )
-  }
+/** For a property whose every run is a whole start, which takes some tens of milliseconds. */
+const wholeStarts = 30_000
+const waiting = { fails: true, timeout: wholeStarts }
 
-  for (const { fault, name, overrides } of unlistedFaults) {
-    it.live(
-      `sends the collector one log record and one span that name the setting with ${name}`,
-      () =>
-        Effect.gen(function*() {
-          const { collector } = yield* startedWith(overrides)
-          const logs = bodies(collector, "/v1/logs")
-          const traces = bodies(collector, "/v1/traces")
-          expect(occurrences(logs, stringValueTag, invalidRecord)).toBe(1)
-          expect(occurrences(traces, spanNameTag, invalidSpan)).toBe(1)
-          // The span holds the name twice when the log record is also an event on it.
-          expect(
-            [logs, traces].map((
-              body
-            ) => [...new Set(resourceAttributeValues(body, "preets.configuration.settings_at_fault"))])
-          ).toStrictEqual([[fault.setting], [fault.setting]])
-        }),
-      { fails: true, timeout }
-    )
-  }
+const settingsAtFault = "preets.configuration.settings_at_fault"
 
-  const expectStopped = Effect.fnUntraced(
-    function*({ fault, overrides }: (typeof otherFaults | typeof unlistedFaults)[number]) {
-      const { outcome, redis } = yield* startedWith(overrides)
-      expect(outcome).toStrictEqual(
-        Result.fail(new StartupFailed({ reason: new InvalidConfiguration({ settings: [fault] }) }))
-      )
-      expect(redis.connections()).toBe(0)
-    }
+describe("A start with settings at fault that are not telemetry's", () => {
+  it.live.prop(
+    "SPEC-START-008: sends the collector the failure as a log record",
+    [listedFaultsBesideTelemetry],
+    Effect.fnUntraced(function*([{ env }]) {
+      const { logs } = yield* reported(env)
+      expect(occurrences(logs, stringValueTag, invalidRecord)).toBeGreaterThan(0)
+    }),
+    waiting
   )
 
-  for (const faulty of otherFaults) {
-    it.live(
-      `SPEC-START-001, SPEC-CONFIG-004: never contacts Redis and names the setting with ${faulty.name}`,
-      () => expectStopped(faulty),
-      timeout
-    )
-  }
+  it.live.prop(
+    "SPEC-START-008: sends the collector the failure as a span",
+    [listedFaultsBesideTelemetry],
+    Effect.fnUntraced(function*([{ env }]) {
+      const { traces } = yield* reported(env)
+      expect(occurrences(traces, spanNameTag, invalidSpan)).toBeGreaterThan(0)
+    }),
+    waiting
+  )
 
-  for (const faulty of unlistedFaults) {
-    it.live(
-      `SPEC-START-001: never contacts Redis and names the setting with ${faulty.name}`,
-      () => expectStopped(faulty),
-      timeout
-    )
-  }
+  it.live.prop(
+    "SPEC-START-001, SPEC-CONFIG-004: never contacts Redis, and names the settings",
+    [faultsBesideTelemetry],
+    ([{ env, faults }]) =>
+      Effect.scoped(Effect.gen(function*() {
+        const redis = yield* fakeRedis()
+        const collector = yield* fakeCollector()
+        // The local Redis's own address, so that a contact would be seen, and with a path where it is to be invalid.
+        const store = faults.find(({ setting }) => setting === "REDIS_URL")?.problem
+        const address = { Invalid: `${redis.url.href}/0`, Missing: undefined, none: redis.url.href }[store ?? "none"]
+        const failure = yield* Effect.flip(
+          started({ ...env, OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href, REDIS_URL: address })
+        )
+        expect(failure).toStrictEqual(new StartupFailed({ reason: new InvalidConfiguration({ settings: faults }) }))
+        expect(redis.connections()).toBe(0)
+      })),
+    wholeStarts
+  )
 })
 
 // An operator searches the collector for these names and attributes to find which settings stopped a start.
 describe("The telemetry a start sends about settings at fault", () => {
+  const names = (faults: Faulty["faults"]) => faults.map(({ setting }) => setting).join(",")
+
+  it.live.prop(
+    "names them on one log record",
+    [faultsBesideTelemetry],
+    Effect.fnUntraced(function*([{ env, faults }]) {
+      const { logs } = yield* reported(env)
+      expect(occurrences(logs, stringValueTag, invalidRecord)).toBe(1)
+      expect(resourceAttributeValues(logs, settingsAtFault)).toStrictEqual([names(faults)])
+    }),
+    waiting
+  )
+
+  it.live.prop(
+    "names them on one span, whose outcome is invalid",
+    [faultsBesideTelemetry],
+    Effect.fnUntraced(function*([{ env, faults }]) {
+      const { traces } = yield* reported(env)
+      expect(occurrences(traces, spanNameTag, invalidSpan)).toBe(1)
+      // A log record made inside the span is also an event on it, after the span's own attributes.
+      const [attributes = ""] = traces.toString("latin1").split(invalidRecord)
+      const own = Buffer.from(attributes, "latin1")
+      expect(resourceAttributeValues(own, settingsAtFault)).toStrictEqual([names(faults)])
+      expect(resourceAttributeValues(own, "preets.outcome")).toStrictEqual(["invalid"])
+    }),
+    waiting
+  )
+})
+
+/** The settings whose value the span carries when they are at fault, each with its attribute. */
+const sentValues = {
+  NODE_ENV: "preets.configuration.node_env",
+  BROWSER_TRACING_ENABLED: "preets.configuration.browser_tracing_enabled",
+  TELEMETRY_EXPORT_TIMING: "preets.configuration.telemetry_export_timing"
+} as const
+
+// An operator reads on the span exactly what was written, for the settings that hold no secret and no address.
+describe("The values a start sends of settings at fault", () => {
+  it.live.prop(
+    "are on the span as they were written, and no valid setting's value is",
+    [faultsBesideTelemetry],
+    Effect.fnUntraced(function*([{ env, faults }]) {
+      const { traces } = yield* reported(env)
+      expect(Record.map(sentValues, (attribute) => resourceAttributeValues(traces, attribute))).toStrictEqual(
+        Record.map(sentValues, (_, name) => faults.some(({ setting }) => setting === name) ? [env[name]] : [])
+      )
+    }),
+    waiting
+  )
+
+  // Fixed text, since a generated value as short as `1` would be found in any log record.
   for (
-    const [names, overrides] of [
-      ["REDIS_URL", { REDIS_URL: "not a url" }],
-      ["REDIS_URL,NODE_ENV", { NODE_ENV: "staging", REDIS_URL: undefined }]
+    const [setting, written] of [
+      ["NODE_ENV", "QzMode7 "],
+      ["BROWSER_TRACING_ENABLED", "QzSwitch7 "],
+      ["TELEMETRY_EXPORT_TIMING", " qztiming7"]
     ] as const
   ) {
     it.live(
-      `names ${names} on one log record`,
+      `are not in the log record, for ${setting}`,
       () =>
         Effect.gen(function*() {
-          const { collector } = yield* startedWith(() => overrides)
-          const body = bodies(collector, "/v1/logs")
-          expect(occurrences(body, stringValueTag, invalidRecord)).toBe(1)
-          expect(resourceAttributeValues(body, "preets.configuration.settings_at_fault")).toStrictEqual([names])
-        }),
-      { fails: true, timeout }
-    )
-
-    it.live(
-      `names ${names} on one span, whose outcome is invalid`,
-      () =>
-        Effect.gen(function*() {
-          const { collector } = yield* startedWith(() => overrides)
-          const body = bodies(collector, "/v1/traces")
-          expect(occurrences(body, spanNameTag, invalidSpan)).toBe(1)
-          // A log record made inside the span is also an event on it, after the span's own attributes.
-          const [attributes = ""] = body.toString("latin1").split(invalidRecord)
-          const own = Buffer.from(attributes, "latin1")
-          expect(resourceAttributeValues(own, "preets.configuration.settings_at_fault")).toStrictEqual([names])
-          expect(resourceAttributeValues(own, "preets.outcome")).toStrictEqual(["invalid"])
-        }),
-      { fails: true, timeout }
-    )
-  }
-})
-
-/** The settings whose value the span carries when they are at fault, each with its attribute, a good and a bad value. */
-const sentValues = [
-  ["NODE_ENV", "preets.configuration.node_env", "production", "QzMode7 "],
-  ["BROWSER_TRACING_ENABLED", "preets.configuration.browser_tracing_enabled", "false", "QzSwitch7 "],
-  ["TELEMETRY_EXPORT_TIMING", "preets.configuration.telemetry_export_timing", "immediate", " qztiming7"]
-] as const
-
-// An operator reads on the span exactly what was written, spaces and capitals included, for the settings that hold no secret and no address.
-describe("The values a start sends of settings at fault", () => {
-  const good = Object.fromEntries(sentValues.map(([setting, , valid]) => [setting, valid]))
-
-  for (const [setting, attribute, , written] of sentValues) {
-    it.live(
-      `gives the value of ${setting} on the span, and of no setting that is valid`,
-      () =>
-        Effect.gen(function*() {
-          const { collector } = yield* startedWith(() => ({ ...good, [setting]: written }))
-          const body = bodies(collector, "/v1/traces")
-          expect(Object.fromEntries(sentValues.map(([, name]) => [name, resourceAttributeValues(body, name)])))
-            .toStrictEqual(
-              Object.fromEntries(sentValues.map(([, name]) => [name, name === attribute ? [written] : []]))
-            )
-        }),
-      { fails: true, timeout }
-    )
-
-    it.live(
-      `keeps the value of ${setting} out of the log record`,
-      () =>
-        Effect.gen(function*() {
-          const { collector } = yield* startedWith(() => ({ ...good, [setting]: written }))
+          const { collector } = yield* startedWith(() => ({ [setting]: written }))
           const body = bodies(collector, "/v1/logs")
           // The record was sent, so the absence below is not silence.
           expect(occurrences(body, stringValueTag, invalidRecord)).toBeGreaterThan(0)
@@ -466,21 +420,6 @@ describe("The values a start sends of settings at fault", () => {
       { fails: true, timeout }
     )
   }
-
-  it.live(
-    "gives the value of each setting at fault on the span, when several are",
-    () =>
-      Effect.gen(function*() {
-        const { collector } = yield* startedWith(() => ({
-          ...Object.fromEntries(sentValues.map(([setting, , , written]) => [setting, written])),
-          REDIS_URL: undefined
-        }))
-        const body = bodies(collector, "/v1/traces")
-        expect(sentValues.map(([, attribute]) => resourceAttributeValues(body, attribute)))
-          .toStrictEqual(sentValues.map(([, , , written]) => [written]))
-      }),
-    { fails: true, timeout }
-  )
 })
 
 /** How protobuf writes `value` as an attribute's integer, since a number would not be found as text. */
@@ -591,39 +530,47 @@ describe("A start that fails on its settings", () => {
       { fails: true, timeout: 15_000 }
     )
   }
-
-  it.live(
-    "SPEC-START-020: fails and contacts no collector with telemetry off and an invalid session store address",
-    () =>
-      Effect.gen(function*() {
-        const { collector, outcome } = yield* startedWith(() => ({ OTEL_SDK_DISABLED: "true", REDIS_URL: "not a url" }))
-        expect(outcome).toStrictEqual(
-          Result.fail(
-            new StartupFailed({
-              reason: new InvalidConfiguration({ settings: [{ problem: "Invalid", setting: "REDIS_URL" }] })
-            })
-          )
-        )
-        expect(collector.connections()).toBe(0)
-      }),
-    timeout
-  )
 })
 
 // An operator who turns telemetry off changes one setting and leaves the others as they are.
 describe("A start with telemetry off", () => {
-  it.live(
-    "SPEC-START-025: completes whatever the browser tracing switch and the export timing hold",
-    () =>
-      Effect.gen(function*() {
-        const { outcome } = yield* startedWith(() => ({
-          BROWSER_TRACING_ENABLED: "maybe",
-          OTEL_SDK_DISABLED: "true",
-          TELEMETRY_EXPORT_TIMING: "sometimes"
+  /** The local collector's address where `env` has one that parses, so that a contact would be seen. */
+  const endpointOf = (env: EnvironmentRecord, collector: URL) =>
+    URL.canParse(env.OTEL_EXPORTER_OTLP_ENDPOINT ?? "") ? collector.href : env.OTEL_EXPORTER_OTLP_ENDPOINT
+
+  it.live.prop(
+    "SPEC-START-020, SPEC-START-025: completes and contacts no collector, whatever telemetry's other settings hold",
+    [telemetryOffConfiguration],
+    ([{ env }]) =>
+      Effect.scoped(Effect.gen(function*() {
+        const redis = yield* fakeRedis()
+        const collector = yield* fakeCollector()
+        const outcome = yield* Effect.result(started({
+          ...env,
+          OTEL_EXPORTER_OTLP_ENDPOINT: endpointOf(env, collector.url),
+          // The local Redis asks for none.
+          REDIS_PASSWORD: undefined,
+          REDIS_URL: redis.url.href
         }))
-        expect(Result.isSuccess(outcome)).toBe(true)
-      }),
-    timeout
+        expect(Result.map(outcome, () => "completed")).toStrictEqual(Result.succeed("completed"))
+        expect(collector.connections()).toBe(0)
+      })),
+    wholeStarts
+  )
+
+  it.live.prop(
+    "SPEC-START-020: names only the settings at fault and contacts no collector",
+    [faultsWithTelemetryOff],
+    ([{ env, faults }]) =>
+      Effect.scoped(Effect.gen(function*() {
+        const collector = yield* fakeCollector()
+        const failure = yield* Effect.flip(
+          started({ ...env, OTEL_EXPORTER_OTLP_ENDPOINT: endpointOf(env, collector.url) })
+        )
+        expect(failure).toStrictEqual(new StartupFailed({ reason: new InvalidConfiguration({ settings: faults }) }))
+        expect(collector.connections()).toBe(0)
+      })),
+    wholeStarts
   )
 })
 

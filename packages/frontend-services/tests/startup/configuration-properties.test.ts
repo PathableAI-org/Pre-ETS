@@ -3,10 +3,14 @@ import { Arbitrary, Effect, Record, Redacted, Result, Schema, Struct } from "eff
 
 import { type EnvironmentRecord, InvalidConfiguration } from "../../src/startup.ts"
 import { literals, oneOf } from "../helpers/arbitrary.ts"
-import { configuration, settings } from "../helpers/configuration.ts"
+import {
+  configuration,
+  type Fault,
+  faultsBesideTelemetry,
+  faultsWithTelemetryOff,
+  settings
+} from "../helpers/configuration.ts"
 import { validated } from "../helpers/startup.ts"
-
-type Fault = InvalidConfiguration["settings"][number]
 
 const invalid = (setting: Fault["setting"]): Fault => ({ problem: "Invalid", setting })
 const missing = (setting: Fault["setting"]): Fault => ({ problem: "Missing", setting })
@@ -19,8 +23,8 @@ const expectFaults = Effect.fnUntraced(function*(env: EnvironmentRecord, first: 
 
 /**
  * That a setting is among those at fault. The spec lets a start tell the error of any one of them. This relies on the
- * pipeline's own rule that one validation names every setting it finds at fault at once, which configuration.test.ts
- * holds.
+ * pipeline's own rule that one validation names every setting it finds at fault at once, which the tests of
+ * settings at fault beside valid telemetry settings hold.
  */
 const expectFaultAmong = Effect.fnUntraced(function*(env: EnvironmentRecord, fault: Fault) {
   const result = yield* Effect.result(validated(env))
@@ -162,6 +166,21 @@ describe("A configuration", () => {
       expect(result).toStrictEqual(yield* judged(env))
       expect(Result.isSuccess(result)).toBe(true)
     })
+  )
+})
+
+// An operator corrects what the error names, so it names every one at once, always in the order of `settingNames`.
+describe("Settings at fault beside valid telemetry settings", () => {
+  it.effect.prop(
+    "are all named at once, in a fixed order, with telemetry on",
+    [faultsBesideTelemetry],
+    ([{ env, faults }]) => expectFaults(env, ...faults)
+  )
+
+  it.effect.prop(
+    "are all named at once, in a fixed order, with telemetry off, which ignores the settings it does not use",
+    [faultsWithTelemetryOff],
+    ([{ env, faults }]) => expectFaults(env, ...faults)
   )
 })
 
