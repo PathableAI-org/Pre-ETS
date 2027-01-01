@@ -175,11 +175,16 @@ or a tenant file.
 
 A host name or directory you put in a setting, and a tenant's name or alias, can
 appear in logs and telemetry as you wrote it, and nothing looks for private
-values in it. Never put personal information, a credential or an IP address
+values in it. Never put personal information, a secret or an IP address
 inside such a name.
 [PREETS-SECURITY-003](docs/requirements/security/PREETS-SECURITY-003.md) lists
 what to keep out. An address setting may be an IP address, such as
-`redis://127.0.0.1:6379`, because the application keeps those out of its output.
+`redis://127.0.0.1:6379`.
+
+When a start fails, its telemetry may carry any setting exactly as you wrote it,
+apart from the credential settings, `REDIS_PASSWORD` and
+`OTEL_EXPORTER_OTLP_HEADERS`. Never put a secret in another setting, such as a
+password in `REDIS_URL`.
 
 `GET /_test/tenant-config` returns the selected tenant JSON. Host mode requires
 `BASE_HOSTNAME` and reads `{alias}.${BASE_HOSTNAME}`. See
