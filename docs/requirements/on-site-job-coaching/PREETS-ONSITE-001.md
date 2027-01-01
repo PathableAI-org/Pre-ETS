@@ -36,9 +36,3 @@ Starting with known identity and time reduces paperwork before documenting the v
 ## Open questions
 
 Which source owns participant information, and the minimal interaction that associates a record with the correct participant without replacing participant management, are unresolved. Whether one record can involve multiple participants is a discovery question; this requirement covers a single participant without asserting that multiple participants are prohibited. Whether a coach can create a record on behalf of another coach, coach reassignment, and any distinction between a record's creator and its service provider are discovery questions. The outcome of a start request with no identified participant waits for the participant-association decision.
-
-## Verification Plan
-
-Application Gherkin/BDD evidence demonstrates participant-associated creation, automatic capture of the authenticated coach and current start time, and creation without an end time or narratives. The claim is bounded by the participant-source and association decisions in Open questions; it does not establish participant-management integration beyond the selected scope.
-
-Unresolved verification conditions follow the Open questions.

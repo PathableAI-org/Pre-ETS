@@ -61,30 +61,3 @@ requirement, not yet written. Connection-loss behavior includes the warning, exp
 resume, concealment of protected content, an offline browser-expiration policy and disabling input outside
 server-dependent data-input forms. [PREETS-ONSITE-009](../data-input/PREETS-ONSITE-009.md) covers heartbeat connectivity
 and disabled inputs for server-dependent data-input forms.
-
-## Verification Plan
-
-Browser Gherkin exercises semantic controls and raw movement with controllable time, observing authoritative renewal or expiration. HTTP/application evidence must distinguish deliberate page fetches and form submissions from automatic
-background requests. Browser evidence must establish authoritative renewal from meaningful clicks, typing,
-keyboard/touch interaction, and user-driven focus changes, including exclusion of programmatic focus changes
-and raw mouse movement. With controllable time, browser evidence must establish that interaction with no in-page
-activity communication in the previous activity communication window, including interaction in another sharing tab,
-and interaction less than one activity communication window before the deadline renew immediately; that repeated
-interaction within an open window, including interaction after its first renewal completes, is coalesced; that
-coalesced interaction renews no later than one activity communication window after it occurs; and that Continue and
-logout reach the server at once, never coalesced. Merely observing a browser event or network call is insufficient.
-
-Application evidence must establish real OIDC redirects, callbacks, session creation, tenant binding, and recovery.
-Controlled authentication seams may support other outcomes only with independently established authentication behavior
-and documented assumptions. Fabricated store records do not establish login. Browser observations are needed for user
-experience; finite application observations do not establish every environment.
-
-Compatibility evidence is provider-neutral, against the repository's Compose Keycloak service and its tracked realm,
-which are the current development and test environment. Passing local Keycloak scenarios does not establish Microsoft
-behavior or universal OIDC-provider compatibility. Microsoft compatibility is not claimed without a real Microsoft
-execution; this limitation is accepted by maintainer decision until a real client is available for discovery of the
-Microsoft product, tenant and any broker topology. A broker chain needs its own freshness evidence before compatibility
-is claimed.
-
-Connectivity-loss input and heartbeat evidence
-belong to PREETS-ONSITE-009 where it applies and are not claimed by this contract. Unresolved verification conditions follow the Open questions above.

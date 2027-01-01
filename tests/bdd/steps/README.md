@@ -50,7 +50,7 @@ the owning file's steps, never by importing it.
 Expiration and recovery journeys wait in real time for the server's idle deadline; the server clock, the session
 store, and application responses are never controlled. Steps may control only the page's clock through
 Playwright, and only to arrange a condition that the cited claim, the requirement it serves or a still-cited
-requirement names, or that requirement's approved verification plan: a suspended tab returning, a device waking, or a
+requirement names: a suspended tab returning, a device waking, or a
 skewed or corrected client clock.
 
 - `suspendTimers.beforeLoad` installs the clock before the page loads; `suspendTimers.afterLoad` pauses it right

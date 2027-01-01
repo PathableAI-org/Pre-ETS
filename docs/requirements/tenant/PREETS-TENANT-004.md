@@ -85,7 +85,3 @@ A consumer can receive the parsed configuration whole because tenant configurati
 ## Open questions
 
 None.
-
-## Verification Plan
-
-Running-application HTTP and configuration-consuming behavior evidence must establish alias-to-file correspondence and no fallback, including interleaved tenants. Evidence must distinguish directory access failures with a selected alias, static missing-file failures, and unreadable/malformed selected-file failures in both modes (HTTP 500), and those from host missing-file failures and hosts that select no alias, including during a directory outage (ordinary HTTP 404). Running-application evidence with a short cache lifetime and more than one container must show that an edit, a fix, an added file and a broken file each take effect for requests after the lifetime; that failure outcomes are observed once no cached configuration remains; that a request served while its file changes uses one configuration throughout; and that requests succeed from the tenant files while the cache is unavailable. Failure-outcome evidence that changes files between requests holds only if it waits out or empties the cache. Expected configuration must be independent of the application response. An error message alone does not establish status; configuration assessment alone does not establish application behavior. No unresolved verification question is identified.

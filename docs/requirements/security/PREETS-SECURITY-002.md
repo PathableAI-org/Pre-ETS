@@ -36,9 +36,3 @@ none of it being there. The obligation is a safeguard informed by HIPAA, not a d
    - test fixtures;
    - seed data;
    - database migrations.
-
-## Verification Plan
-
-Repository-content assessment must establish that tracked examples, test fixtures, seed data and migrations contain no
-production credentials, production tenant data, or PHI. The assessment covers the tracked content at a named revision; it does
-not establish the contents of untracked local files or of deployed systems.

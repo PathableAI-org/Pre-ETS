@@ -14,7 +14,7 @@ Write and review the Description and each criterion as the guide's Writing rules
 implementation detail beyond an explicitly approved design constraint, and every threshold or condition a named term.
 Keep only the optional sections the guide's Requirement format section allows, and remove the ones that do not apply.
 Fill the Description, criteria, Rationale, Sources and Open questions as that section says.
-It allows no Delivery references, Implementation dependencies or Observability section.
+It allows no Delivery references, Implementation dependencies, Observability or Verification Plan section.
 
 ## Description
 
@@ -36,12 +36,6 @@ It allows no Delivery references, Implementation dependencies or Observability s
 3. <When several conditions apply: an outcome that holds if all of the following are true:>
    - <named condition>
    - <named condition>
-
-## Verification Plan
-
-<What must be demonstrated, expected external evidence category, intended claim, known assumptions/limits,
-and unresolved verification questions. Do not write test steps or internal
-module-testing strategies. For an explicit human exception, record the decision and human-provided reason.>
 
 ## Open questions
 

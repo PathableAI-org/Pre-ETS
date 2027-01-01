@@ -47,9 +47,3 @@ The maintainer explicitly approved these design choices.
 - How will externally managed configuration producers integrate the shared schema validation, and how will
   secret material placed inside otherwise allowed text fields be controlled? The planned runtime and CI checks
   do not establish the safety of all externally supplied content.
-
-## Verification Plan
-
-Semantic configuration and data-flow assessment and externally meaningful configuration validation must establish absence of secret-bearing configuration fields, separation of server-only secret resolution, and absence of synthetic resolved secrets and provider credentials in tenant configuration. Evidence must consider field meaning and nested structures rather than names alone; a separate server-only secret provider is compatible with this contract.
-
-Fixture conformance and validator behavior do not establish safety of every externally managed or deployed configuration. Schema enforcement cannot detect every secret pasted into allowed text. Concrete provider integration remains deferred; the producer/content-control questions in Open questions limit the claim.

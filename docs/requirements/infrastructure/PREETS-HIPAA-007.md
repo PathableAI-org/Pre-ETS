@@ -42,9 +42,3 @@ Application records that outlive the application process under [PREETS-ONSITE-00
 ## Open questions
 
 The approved backup scope and the approved recovery targets are not yet chosen. Backup scope/frequency, retention, acceptable data loss, restore-time targets, recovery-point selection, dependencies such as schema and keys, and infrastructure behavior needed for protected emergency continuity. Provider responsibilities, emergency-mode staffing and procedures, human recovery procedures, critical-business-operation selection, and contingency review programs remain deferred operational work. No zero-data-loss or continuous-availability guarantee is selected.
-
-## Verification Plan
-
-Deployed backup and restoration evidence with synthetic protected datasets demonstrates exact copies and restoration into replacement storage after a controlled loss of the primary store, preserving identities, associations, values, and deletion state. Measured backup-frequency, recovery-point and restore-time evidence shows whether behavior meets the approved recovery targets, and access observations demonstrate protection after restoration. Scope, retention, keys/schema, and recovery targets must be decided before execution; configuration, reloads, and ordinary process restart alone do not establish backup recovery. Recovery evidence does not establish emergency authorization under [PREETS-HIPAA-008](../security/PREETS-HIPAA-008.md), rights fulfilment under [PREETS-HIPAA-012](../security/PREETS-HIPAA-012.md), or HIPAA compliance.
-
-Unresolved verification conditions follow the Open questions.

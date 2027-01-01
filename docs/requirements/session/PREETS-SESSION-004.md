@@ -45,28 +45,3 @@ requirement, not yet written. Connection-loss behavior includes the warning, exp
 resume, concealment of protected content, an offline browser-expiration policy and disabling input outside
 server-dependent data-input forms. [PREETS-ONSITE-009](../data-input/PREETS-ONSITE-009.md) covers heartbeat connectivity
 and disabled inputs for server-dependent data-input forms.
-
-## Verification Plan
-
-Actual HTTP redirect evidence and browser Gherkin establish tenant-specific automatic sign-in for missing
-sessions and fresh entry after expiration through new tabs, existing-tab refresh, and browser back/forward
-navigation, including when the old stored record has been removed. Browser-history evidence must establish
-that an expired session cannot regain protected use through restored page state.
-A new tab with a still-valid session must join it under PREETS-SESSION-010 rather than start independent sign-in.
-Separate running-tab and Server Action evidence must establish the explicit recovery paths without treating
-all requests as fresh entry. Real-provider evidence with an existing SSO session must establish fresh
-authentication for both first-time entry and expired fresh entry, including absent/removed old records,
-and denial for stale or unconfirmed freshness under PREETS-SESSION-013.
-Automatic redirects or a newly created application session alone do not establish authentication freshness.
-
-Application evidence must establish real OIDC redirects, callbacks, session creation, tenant binding, and recovery.
-Controlled authentication seams may support other outcomes only with independently established authentication behavior
-and documented assumptions. Fabricated store records do not establish login. Browser observations are needed for user
-experience; finite application observations do not establish every environment.
-
-Compatibility evidence is provider-neutral, against the repository's Compose Keycloak service and its tracked realm,
-which are the current development and test environment. Passing local Keycloak scenarios does not establish Microsoft
-behavior or universal OIDC-provider compatibility. Microsoft compatibility is not claimed without a real Microsoft
-execution; this limitation is accepted by maintainer decision until a real client is available for discovery of the
-Microsoft product, tenant and any broker topology. A broker chain needs its own freshness evidence before compatibility
-is claimed.

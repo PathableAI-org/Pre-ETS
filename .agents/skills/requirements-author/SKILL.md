@@ -7,7 +7,7 @@ description: Interactively create or update durable Pre-ETS behavioral requireme
 
 Read the [requirements guide](../../../docs/requirements/README.md) and
 [requirement template](../../../docs/requirements/templates/area.md). The guide owns format, Git/PR authority,
-ID continuity, operator needs, verification, and evidence ownership. Apply the confidentiality rule its
+ID continuity, operator needs, and evidence ownership. Apply the confidentiality rule its
 [Public-source attribution](../../../docs/requirements/README.md#public-source-attribution) section points to.
 
 ## Develop the contract
@@ -28,11 +28,10 @@ ID continuity, operator needs, verification, and evidence ownership. Apply the c
 5. Fill the Description, criteria, Rationale and Sources as the guide's
    [Requirement format](../../../docs/requirements/README.md#requirement-format) says; do not ask for or record the
    history of a decision, which the pull request holds. Assess multiple classifications,
-   hard dependencies, cross-domain implications,
-   and high-level external verification expectations. Route an operator need to an operations expectation, as the
+   hard dependencies, and cross-domain implications. Route an operator need to an operations expectation, as the
    guide's [Operator needs](../../../docs/requirements/README.md#operator-needs) says; never add an Observability
-   section. Use the `review-evidence` skill to assess claims; leave internal
-   testing strategies to engineering. Honor documented human verification-plan exceptions without inventing reasons.
+   or Verification Plan section. Use the `review-evidence` skill to assess claims; leave testing
+   strategies to engineering.
 6. Recognize sufficient clarity. Proactively recommend finalizing and identify non-blocking uncertainties;
    do not keep asking speculative questions. Present the completed draft for human review.
 7. Write according to original task authorization and human direction after drafting and human review are
@@ -42,9 +41,7 @@ ID continuity, operator needs, verification, and evidence ownership. Apply the c
 ## Revise and finish
 
 Before modifying an existing requirement, explain material impacts on its behavioral contract, dependent
-requirements, the operations expectations that serve it, verification expectations, existing evidence
-relationships, and other domains.
-Normally update the verification plan alongside changed criteria, respecting human exceptions.
+requirements, the operations expectations that serve it, existing evidence relationships, and other domains.
 Identify evidence potentially invalidated by revision. Group logically dependent changes; avoid unrelated bundles.
 
 Use one ID-named file per contract and minimal frontmatter. Check ID uniqueness across active and deprecated

@@ -33,10 +33,3 @@ outage goes unnoticed unless the operator can see it.
 1. For each request that obtains tenant configuration, an operator can tell which one of the following supplied it:
    the cache, the tenant file because no cached configuration remained for the selected alias, or the tenant file
    because the cache was unavailable.
-
-## Verification Plan
-
-Runtime telemetry check in the local verification mode. Evidence covers a request served from the cache, one served
-from the tenant file, and one served from the tenant file during a cache outage, and shows that an operator can tell
-from exported telemetry alone which source each request's configuration came from and that the cache was unavailable.
-Limit: it shows the diagnostic leaves a local process, not that a deployed environment's telemetry displays it.

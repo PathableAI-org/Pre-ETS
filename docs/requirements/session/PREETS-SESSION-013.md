@@ -84,38 +84,3 @@ requirement, not yet written. Connection-loss behavior includes the warning, exp
 resume, concealment of protected content, an offline browser-expiration policy and disabling input outside
 server-dependent data-input forms. [PREETS-ONSITE-009](../data-input/PREETS-ONSITE-009.md) covers heartbeat connectivity
 and disabled inputs for server-dependent data-input forms.
-
-## Verification Plan
-
-OIDC contract/integration checks observe the request for fresh authentication that the design constraints name and
-the confirmation of fresh authentication from the ID token's authentication time, including stale and missing
-evidence and cancellation under AC8's bounds and the freshness tolerance, with an authentication time just inside and
-just outside each bound. They also establish that a tenant whose identity provider omits the authentication time or
-returns a stale one has its sign-in denied, with no fallback (AC10). Focused real-provider browser Gherkin with an existing SSO session demonstrates fresh authentication and new-session recovery; a mocked callback alone cannot establish provider behavior. Exercise both explicit recovery and automatic
-post-expiration entry through new tabs, refresh, and browser history with existing provider SSO, including
-removed old-session records. Also exercise a first-time application visit with an existing provider SSO
-session and no prior application-session record: fresh authentication is required. Confirm that an existing
-valid application session is reused without starting a new sign-in. Establish fresh-event evidence, denial
-for stale/missing evidence, and continued denial of the old session; a redirect or a new session identifier alone is
-insufficient.
-
-Provider behavior must be assessed using the common tenant-configured OIDC contract. The repository
-Compose Keycloak environment supports current development/test evidence; Microsoft is a first-class
-compatibility scenario with the same freshness and failure expectations. Exercise existing SSO and any relevant broker chain against the actual integration;
-record unexecuted provider scenarios as limitations rather than treating them as passing evidence.
-With the local Keycloak, cancellation at the credential step is exercised by leaving the step unanswered while the identity provider holds a
-single sign-on session; a
-cancellation the provider reports from that step is emulated, because the local Keycloak's re-authentication step
-offers no cancel control; this limitation is accepted by maintainer decision.
-
-Application evidence must establish real OIDC redirects, callbacks, session creation, tenant binding, and recovery.
-Controlled authentication seams may support other outcomes only with independently established authentication behavior
-and documented assumptions. Fabricated store records do not establish login. Browser observations are needed for user
-experience; finite application observations do not establish every environment.
-
-Compatibility evidence is provider-neutral, against the repository's Compose Keycloak service and its tracked realm,
-which are the current development and test environment. Passing local Keycloak scenarios does not establish Microsoft
-behavior or universal OIDC-provider compatibility. Microsoft compatibility is not claimed without a real Microsoft
-execution; this limitation is accepted by maintainer decision until a real client is available for discovery of the
-Microsoft product, tenant and any broker topology. A broker chain needs its own freshness evidence before compatibility
-is claimed.

@@ -36,9 +36,3 @@ The service record can be corrected as understanding develops without importing 
 ## Open questions
 
 Participant-association correction and coach reassignment are not settled. How a successful creation or update is acknowledged, when edits are saved, failed writes and retries, concurrent edits, and the handling of unsaved values and pending writes are undecided. Which approvals or signatures apply to later reports is a discovery question.
-
-## Verification Plan
-
-Application and browser Gherkin/BDD evidence demonstrates reopening and updating the same non-deleted record’s times and optional narratives, including after end capture, without submission, approval, signatures, or locking, and independent entry, revision, and clearing of each narrative. The claim is bounded by the save, conflict, and failure contracts in Open questions; participant correction and coach reassignment remain outside this claim.
-
-Unresolved verification conditions follow the Open questions.

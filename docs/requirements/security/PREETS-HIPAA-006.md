@@ -61,9 +61,3 @@ appropriate. Addressable does not mean optional. These obligations are regulator
 ## Open questions
 
 The approved application confidentiality safeguards are not yet decided. Permitted browser persistence, cache lifecycle, application key-access behavior, and handling of incomplete values after access loss. Approval of encryption/alternative treatment, key-custody staffing, and human device procedures remain deferred operational work.
-
-## Verification Plan
-
-Application/client and transport observations with synthetic protected data demonstrate the approved application confidentiality safeguards for browser caches/storage, supported exports, transfers, and application key access, including access loss, connectivity recovery, and subsequent shared-device use. Denied identities cannot access protected application contents or keys. Cache lifecycle and access-loss policies bound the claim; this evidence does not establish backup or platform key-management safeguards, or HIPAA compliance.
-
-Unresolved verification conditions follow the Open questions.

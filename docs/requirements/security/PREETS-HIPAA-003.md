@@ -43,9 +43,3 @@ These obligations are regulatory requirements: they serve the Privacy Rule's per
 ## Open questions
 
 The approved permitted-use policy is not yet decided. Software field/recipient mapping, telemetry allowlists, and behavior when an approved policy is unavailable or changes. Approval of purposes, recipients, disclosure authority, and legal exceptions is deferred operational work; implementation needs the applicable approved policy.
-
-## Verification Plan
-
-Application/output evidence with synthetic protected data demonstrates permitted-use and recipient enforcement and minimum-necessary exposure where applicable across the named software outputs. Policy assessment supplies the basis for purposes and exceptions; inspection alone does not establish runtime enforcement. The approved policy and field/recipient mappings are prerequisites to execution, and software evidence does not establish legal approval of that policy or HIPAA compliance.
-
-Unresolved verification conditions follow the Open questions.

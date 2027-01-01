@@ -13,8 +13,7 @@ change by risk. The plugin holds the reasoning; read it there. This guide explai
 
 - **The product definition.** The [durable requirements](../requirements/README.md) say what a user, client or auditor
   can expect, the [specs](../spec/README.md) define the system's technical behavior, and the
-  [operations expectations](../operations/README.md) say what the people who run the system rely on. Each requirement
-  carries its own verification plan.
+  [operations expectations](../operations/README.md) say what the people who run the system rely on.
 - **Evidence by risk.** Each task's risk decides which reviewers run and whether a verifier must observe the running
   head, so evidence grows where a mistake would cost most. The orchestrate skill's
   [risk reference](../../.agents/skills/orchestrate/risk.md) holds the matrix, and

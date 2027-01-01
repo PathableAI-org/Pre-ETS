@@ -28,9 +28,3 @@ The coach can capture the end without watching the clock while retaining the abi
 ## Open questions
 
 Date/time interpretation, time zones, overnight visits, invalid ordering, validation and failure outcomes, repeat end actions, and concurrent changes are undecided. No rounding, service-hour calculation, or billable-time rule is established.
-
-## Verification Plan
-
-Application and browser Gherkin/BDD evidence demonstrates explicit end capture, correction of both service times, retention of successful corrections on reopening, and continued editing without submission or approval. Date/time, validation, repeated-action, and concurrency decisions remain verification conditions; no billable-time or duration-calculation claim is made.
-
-Unresolved verification conditions follow the Open questions.

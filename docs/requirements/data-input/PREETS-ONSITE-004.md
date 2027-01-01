@@ -37,9 +37,3 @@ Once a workflow record has been successfully created, incomplete optional values
 ## Open questions
 
 Save interaction, save acknowledgement, failure/retry outcomes, and concurrency behavior are undecided. This promise does not establish durability for every unsaved keystroke, autosave, offline operation, or an offline queue. Deletion visibility follows [PREETS-ONSITE-007](PREETS-ONSITE-007.md).
-
-## Verification Plan
-
-Application/persistence evidence demonstrates retrieval of successfully created and updated records, including incomplete records, after browser closure, a fresh authenticated session, and a backend restart or equivalent process replacement. Identity, associations, and recorded values must survive without submission or approval. Real persistence is needed for the process-boundary claim; browser reloads, simulated adapters, and session changes alone do not establish it. This evidence does not establish durability of unsaved input, backup recovery, or disaster tolerance. Evidence is specific to the exercised workflow and its application and persistence boundary; verification in one adopting workflow does not by itself verify another.
-
-Unresolved verification conditions follow the Open questions.

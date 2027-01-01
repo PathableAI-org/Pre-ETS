@@ -162,29 +162,6 @@ team did not write, reaches those records as surely as it reaches a deployed env
    or file path, or in the value of a setting, that criterion 1's list allows, it does so only by an identifier
    that meets every condition the Description lists.
 
-## Verification Plan
-
-Runtime telemetry and log assessment in the local verification mode, with synthetic users, in a run in which the browser
-exports telemetry. Evidence covers sign-in, a request to a protected resource, a request with a query string, a request
-whose client sends an identifier that holds a synthetic listed value, logout, session expiry, and two failed starts with
-the session store password and the collector headers set: one with an invalid session store address, and one whose
-session store does not answer at a valid address. It reads the exported server and browser traces, metrics and logs and
-the captured application log output of the server and the browser. It shows that none of the following appears in them:
-the run's own secrets, cookie values and session identifiers, sign-in values, query strings and personal information,
-that of a synthetic person who never signs in included; any encoding or digest of any of them, or part from which one
-can be traced; the listed value in the client's identifier; and the network addresses, process details, user agent and
-platform of the machines that ran it, apart from the exceptions the Description makes. It also shows that each
-identifier that points to a person is one the application made, at random, apart from the same exceptions. For each
-failed start, it shows that the address as written appears nowhere but in span text, and that the values of the
-two credential settings appear nowhere. The assessment is one-off, with its result recorded in the pull request of each
-delivery that changes instrumentation, logging, or a dependency or framework that emits telemetry or log output; it is
-not a durable test. Limits: each result holds only for the revision assessed, so a dependency or framework upgrade that
-changes instrumentation is not covered until it is assessed; it covers only the staged flows, so failure paths such as a
-denied or unavailable sign-in callback are not covered; browser evidence covers only what the browser exports when it
-exports telemetry; it finds a digest only for the digest algorithms and encodings it searches; it shows the output of a
-local process, not a deployed environment's telemetry pipeline or log destinations; and it covers local development only
-where local development shares the local verification mode's instrumentation.
-
 ## Open questions
 
 - "Local verification mode", "local development", "application log output" and "audit, access and

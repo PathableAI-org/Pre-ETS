@@ -53,9 +53,3 @@ policy, and this requirement adds none. These obligations are regulatory require
 ## Open questions
 
 The approved emergency authorization is not yet decided. Emergency authorization contract, grant/revocation propagation, eligible records including incomplete/deleted records, access to incomplete work after interruption, and the retrieval interface. Human emergency authority, request approval, and automatic-logoff assessment are deferred operational work; no new end-user emergency interface is selected.
-
-## Verification Plan
-
-Application/HTTP evidence demonstrates emergency retrieval within the approved emergency authorization, with individually traceable identity and an audit record for every retrieval. It covers out-of-scope, cross-tenant, expired, revoked, and unauthorized requests plus session loss/recovery. Emergency authorization and eligible-record scope remain verification conditions; recovery of the deployed infrastructure does not establish emergency authorization; and this evidence neither grants ordinary coach access nor establishes human emergency procedures or HIPAA compliance.
-
-Unresolved verification conditions follow the Open questions.

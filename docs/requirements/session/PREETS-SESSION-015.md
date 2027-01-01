@@ -49,23 +49,6 @@ the person has no other way to find out that it has been repaired.
 3. The Login action of a refused sign-in starts a new sign-in. Once PREETS-SECURITY-004 allows every connection that
    sign-in needs, the earlier refusal does not stop it from completing.
 
-## Verification Plan
-
-Application evidence at the HTTP boundary, with synthetic credentials and stand-in identity providers that the
-application takes to be on another machine, must show the outcome of a refused sign-in at each step: one refused before
-the browser is sent to the identity provider, and one refused at the callback. For each, it shows HTTP 500 with a Login
-action, an answer that says the sign-in did not succeed and reports neither success nor a denial, no established
-session, and no admission to a protected resource afterwards. Browser evidence shows that the Login action starts a new
-sign-in and that, once PREETS-SECURITY-004 allows the connections it needs, that sign-in completes.
-
-The evidence must establish that the deployment refused the connection, rather than that the stand-in did not answer,
-because the person sees the same outcome at the callback for both.
-
-Limits: the evidence covers only the reasons for refusal, and the connections refused, that it stages at each
-step. A stand-in identity provider does not establish the behavior of any real provider. The evidence does not show
-that a deployed environment refuses the connections PREETS-SECURITY-004 does not allow; that requirement's own evidence
-does.
-
 ## Open questions
 
 - What a person gets when the identity provider does not answer before the browser is sent to it. PREETS-SESSION-006 AC5

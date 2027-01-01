@@ -17,7 +17,7 @@ Feature: Fresh Log in from expired-session recovery and the expiration modal
   cancellation is the error return the provider sends when a visitor declines, because the
   tracked realm's cancellation client would keep the synthetic user's grant, and the provider's
   authentication step offers no cancel control; that emulation is a limitation
-  PREETS-SESSION-013's Verification Plan accepts. An unreachable
+  accepted by maintainer decision. An unreachable
   provider is a refused connection, because stopping the shared provider is outside the runner.
   The realm's stale authentication-time client cannot establish the session that expires, so
   stale and missing authentication time from these entry points are not established here; the

@@ -68,8 +68,6 @@ For any other requirement, use the kind's default tree.
 5. **Where the obligation comes from**: attributable sources, under the
    [public-source attribution](../docs/requirements/README.md#public-source-attribution) rule.
 
-The **Verification Plan** follows from the earlier answers; confirm it last.
-
 ## After grilling
 
 - Delivery:
@@ -168,7 +166,6 @@ The `requirements` plugin's skills (such as `requirement-writing` and `write-req
   [organization and discovery](../docs/requirements/README.md#organization-and-discovery).
 - **Template:** [`docs/requirements/templates/area.md`](../docs/requirements/templates/area.md):
   [requirement format](../docs/requirements/README.md#requirement-format).
-- Verification Plan: on
 - Retired folder: `docs/requirements/deprecated/`
 - Retired folder: `docs/operations/deprecated/`
 - **Retiring:** [authority and history](../docs/requirements/README.md#authority-and-history).
@@ -208,7 +205,7 @@ row above. This is their one owner; the [operations guide](../docs/operations/RE
 - **Serves:** IDs of requirements with any other classification.
 - **Extra rules:**
   - The [requirements guide](../docs/requirements/README.md) applies to expectations as to any other requirement for
-    authority by merge, public-source attribution, verification plans, evidence ownership, and its ban on structural
+    authority by merge, public-source attribution, evidence ownership, and its ban on structural
     validators.
   - Engineering design says which signal meets an expectation: the
     [verification harness](verification-harness.md#telemetry-conventions) owns the telemetry conventions and the

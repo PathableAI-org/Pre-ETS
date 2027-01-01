@@ -40,9 +40,3 @@ Coaches need continuity across visits; deferring team access must not silently g
 ## Open questions
 
 Record-list presentation and navigation are undecided. The observable form of a denial, beyond what AC6 sets, is undecided. Supervisor/team visibility, role hierarchy, team membership, and organizational sharing policies are deferred and need their own discovery and authorization decisions; this requirement grants no such access. What makes a record the user’s own depends on the undecided participant-association correction and coach reassignment question recorded in [PREETS-ONSITE-006](PREETS-ONSITE-006.md).
-
-## Verification Plan
-
-Application/HTTP Gherkin evidence demonstrates owner-only discovery and direct access within the authenticated tenant, and denial for same-tenant non-owners and cross-tenant users. It covers reads, end capture, time/narrative changes, deletion, and undo, including bypass of ordinary views. Authorized observations of state after denied mutations establish unchanged associations, values, and deletion status; responses establish no content disclosure. Deleted-record undo denial does not decide owner access outside immediate undo.
-
-Unresolved verification conditions follow the Open questions.

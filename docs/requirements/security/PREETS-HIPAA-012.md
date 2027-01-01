@@ -49,9 +49,3 @@ These obligations are regulatory requirements: they serve HIPAA's individual-rig
 ## Open questions
 
 The approved rights-fulfillment authorization and the approved designated-record-set scope are not yet decided. Designated-record-set and disclosure-category contract, authorized retrieval/amendment/accounting interface, copy format, amendment linkage, and failure outcomes. Human request verification, rights decisions, response deadlines, and contract allocation are deferred operational work; no participant portal or routine supervisor-sharing policy is selected.
-
-## Verification Plan
-
-Application evidence demonstrates authorized record retrieval/copy, accepted amendment linkage in subsequent retrieval, and disclosure-accounting fields for disclosures subject to accounting within the accounting window, including retained ordinarily deleted records, and an audit record for each use of these capabilities. Denial evidence covers unauthorized and out-of-scope access and unchanged state after denied amendments. Designated-record-set, disclosure-category, authorization, and interface decisions remain conditions; recovery of the deployed infrastructure does not establish fulfillment of an individual's rights, and this evidence does not establish human rights decisions, response-deadline compliance or HIPAA compliance.
-
-Unresolved verification conditions follow the Open questions.

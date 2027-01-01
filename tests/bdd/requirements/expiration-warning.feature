@@ -23,8 +23,7 @@ Feature: Expiration warning in every sharing tab, closed only by a renewal
   end at their deadline with no dialog before it.
   Not established here: the default and disabled policies' other settings, invalid settings, and
   policy adoption; what assistive technology announces, which the accessibility tree does
-  not show and which, by the maintainer decision in PREETS-SESSION-011's
-  Verification Plan, no evidence is required to observe.
+  not show and which, by maintainer decision, no evidence is required to observe.
 
   Background:
     Given production tenant sites for Springfield and Shelbyville

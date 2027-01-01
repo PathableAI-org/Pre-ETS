@@ -47,13 +47,13 @@ such an outage, before the stop is asked for, is not lost by the stop.
 
 ## Sources
 
-- Decision: Maintainer decisions on 2026-12-12, made while planning the operations expectations of the
-  [historical documents migration spec](https://github.com/PathableAI-org/Pre-ETS/issues/743) by interview and
-  recorded in that spec's In scope and Out of scope. The maintainer accepted that an orderly stop delivers the
-  telemetry of every request served before the stop within the telemetry delivery limit, that the stop finishes and
-  reports success within the stop deadline even when the collector cannot be reached and only the telemetry not yet
-  delivered is lost, the values of both limits, that this expectation serves no requirement, and this verification
-  plan. The maintainer decided that draining requests that arrive during an orderly stop is out of scope.
+- Decision: Maintainer decisions on 2026-12-12, made while planning the operations expectations of the [historical
+  documents migration spec](https://github.com/PathableAI-org/Pre-ETS/issues/743) by interview and recorded in that
+  spec's In scope and Out of scope. The maintainer accepted that an orderly stop delivers the telemetry of every request
+  served before the stop within the telemetry delivery limit, that the stop finishes and reports success within the stop
+  deadline even when the collector cannot be reached and only the telemetry not yet delivered is lost, the values of
+  both limits, and that this expectation serves no requirement. The maintainer decided that draining requests that
+  arrive during an orderly stop is out of scope.
 - Decision: Maintainer decisions on 2026-12-13, made while delivering this expectation for
   [#717](https://github.com/PathableAI-org/Pre-ETS/issues/717), in answer to its operations review. The stop delivers
   the telemetry the process still holds when the stop is asked for, so telemetry already lost during an earlier
@@ -77,14 +77,3 @@ such an outage, before the stop is asked for, is not lost by the stop.
 
 - Telemetry delivery limit: 3 seconds
 - Stop deadline: 10 seconds
-
-## Verification Plan
-
-Check in the local verification mode. Requests are served, and then the process is asked to stop in an orderly way, once
-with the collector available for the stop and once with the collector unreachable. Evidence shows that, in the first
-run, the telemetry of every request served before the stop reaches the collector within the telemetry delivery limit,
-for each kind of telemetry the process records for a request, and that, in both runs, the process finishes and reports
-success within the stop deadline. The check is one-off, with its result recorded in the pull request that delivers it.
-Limits: it does not show how a deployed environment asks a process to stop; it does not stage a collector that refuses
-telemetry, never replies, replies too slowly, or is lost or comes back during the stop; and it is not a durable test
-suite.

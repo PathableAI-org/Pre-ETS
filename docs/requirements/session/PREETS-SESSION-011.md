@@ -75,34 +75,3 @@ server-dependent data-input forms. [PREETS-ONSITE-009](../data-input/PREETS-ONSI
 and disabled inputs for server-dependent data-input forms.
 
 Whether a warning already open when a tab was suspended stays shown until the server answers on resume is undecided.
-
-## Verification Plan
-
-Configuration-boundary and application/browser evidence establish the omitted-warning default across
-allowed idle intervals, including a warning the default warning lead before the deadline under the default idle
-timeout (at 25 minutes of inactivity with the current values) and no pre-expiration warning at an idle timeout not
-greater than the default warning lead. Explicit `0` must suppress warnings at any permitted idle
-interval while retaining authoritative expiration, protected-content concealment, and explicit recovery.
-Verify that default-disabled warnings also retain normal expiration. Configuration evidence must establish the whole-minute warning-lead domain, including positive integers below
-the effective timeout, and rejection of negative, fractional, nonnumeric, and equal-to-or-greater-than-timeout
-values. Actual tenant-consuming application requests must demonstrate schema-invalid tenant rejection under
-PREETS-TENANT-004, with no default substitution or fallback. Enabled warnings must occur the warning lead before
-the deadline. Browser Gherkin uses controllable time to establish focus movement into the warning, visible focus, keyboard continuation, blocked keyboard and pointer interaction with background content, appropriate focus restoration, cross-tab opening and dismissal within the synchronization bound, resumed-tab warning behavior (confirmation before any warning, including a tab whose session was renewed elsewhere), and authoritative renewal. Browser evidence reads the rendered accessibility tree to establish AC5's programmatic exposure: a modal dialog whose accessible name identifies it and whose accessible description carries its explanation, and Continue as a button with an accessible name. Screen-reader and other assistive-technology observations are not required, by maintainer decision, because no screen-reader testing capability is available, so AC5 is a
-programmatic contract; the accessibility tree does not establish what a particular screen reader announces, and the contract does not claim it. Integrated boundary checks cover late continuation races. Application and multi-tab evidence must establish
-adoption of a changed warning lead on a renewal, including transitions into
-or out of disabled warnings through explicit `0` and the default for an idle timeout not greater than the default warning lead. Independent sessions may retain
-different settings until their respective renewals, as the Rationale accepts.
-
-Application evidence must establish real OIDC redirects, callbacks, session creation, tenant binding, and recovery.
-Controlled authentication seams may support other outcomes only with independently established authentication behavior
-and documented assumptions. Fabricated store records do not establish login. Browser observations are needed for user
-experience; finite application observations do not establish every environment.
-
-Compatibility evidence is provider-neutral, against the repository's Compose Keycloak service and its tracked realm,
-which are the current development and test environment. Passing local Keycloak scenarios does not establish Microsoft
-behavior or universal OIDC-provider compatibility. Microsoft compatibility is not claimed without a real Microsoft
-execution; this limitation is accepted by maintainer decision until a real client is available for discovery of the
-Microsoft product, tenant and any broker topology. A broker chain needs its own freshness evidence before compatibility
-is claimed.
-
-Unresolved verification conditions follow the Open questions above.

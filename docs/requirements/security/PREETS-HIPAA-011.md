@@ -44,9 +44,3 @@ Enforcing the approved retention policy is a product decision informed by HIPAA,
 ## Open questions
 
 The approved retention policy and the approved application copy scope are not yet decided. Approved retention/hold contract, disposal authority, application copy scope, interaction, failure outcomes, and effect on retained audit information. Setting legal/contract retention schedules, maintaining Security Rule compliance documents under 45 CFR 164.316, and physical media sanitization are deferred operational work. No retention duration or general trash interface is selected.
-
-## Verification Plan
-
-Application/persistence evidence demonstrates protection of retained and ordinarily deleted records, enforcement of holds and retention policy, and permitted final disposal with an audit record for every disposal. Denied or policy-conflicting disposal leaves records and associations unchanged. Approved policy and copy scope bound the claim; application removal does not establish destruction of infrastructure copies or physical media, and software evidence does not establish HIPAA compliance.
-
-Unresolved verification conditions follow the Open questions.

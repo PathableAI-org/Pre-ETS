@@ -24,7 +24,7 @@ and a deployed check covers only the routes it probes.
 
 - Decision: Maintainer approval on 2026-10-03, for
   [PREETS-INFRA-001](../../requirements/infrastructure/PREETS-INFRA-001.md), established this deployment gate in that
-  requirement's Verification Plan. Maintainer direction on 2026-12-11 moved it here, unchanged in meaning, because
+  requirement. Maintainer direction on 2026-12-11 moved it here, unchanged in meaning, because
   only the team shipping a change notices it.
 - Decision: Maintainer decision on 2026-12-12 has this expectation say "test seams" instead of "test routes", matching
   PREETS-INFRA-001; the expectation is unchanged in meaning.
@@ -35,11 +35,3 @@ and a deployed check covers only the routes it probes.
    bypassable one, is rejected before it is applied.
 2. A production deployment is reported as succeeded only once a check against every deployed production ingress has
    shown test seams blocked before they reach the application; otherwise it is reported as failed.
-
-## Verification Plan
-
-Workflow and policy check of the deployment pipeline configuration must show the policy check ordered before
-infrastructure is applied and the deployed ingress check required for deployment success. A policy check run against
-a plan with a missing or bypassable test-seam block must show the change rejected. A deployed-environment check must
-show a deployment that fails the ingress check reported as failed. The deployment environment and its entry points
-remain verification context to supply.

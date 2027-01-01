@@ -33,11 +33,3 @@ process still holds.
    cause and however long it lasts.
 2. While it cannot deliver telemetry, the container gives each request the same answer as it would with the collector
    available, though the answer may take longer.
-
-## Verification Plan
-
-A running-application check in the local verification mode. Requests are served with the collector available, then with the
-collector stopped, and then with a collector that accepts connections and never replies. Evidence shows that the process
-keeps running and that the same requests get the same answers in all three. Limits: the check lasts minutes, so it does
-not show an outage of days; that telemetry waiting to be sent cannot use up the container's memory has to be shown from
-the limit on how much of it the container holds.
