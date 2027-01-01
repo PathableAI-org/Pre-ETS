@@ -65,6 +65,13 @@ The system need not look for a listed value in any of the following:
 Telemetry and log output may carry each of these as it is. A listed value inside any other name or identifier from
 outside, such as a request identifier that a client sends, is still excluded.
 
+A failed start's telemetry may carry, in a span attribute, the value of a setting as the operator wrote it, such as the
+session store address, unless the setting is a credential setting. This holds whatever made the start fail, and whether
+or not the value is valid. The value of a credential setting, such as the session store password or the collector
+headers, is still excluded. The system need not look for a listed value in a value it carries this way. An operator must
+keep secrets out of the value of every setting that is not a credential setting. The value of a setting gets no such
+allowance anywhere else, such as in a log record, a metric or application log output.
+
 Telemetry and log output may point to a person, whether or not they are a user, only by an identifier that
 meets all of the following:
 
@@ -75,7 +82,8 @@ meets all of the following:
 This limit does not apply to a value if any of the following is true:
 
 - one of the two exceptions above allows it;
-- it is inside a name, identifier or file path in which the system need not look for a listed value.
+- it is inside a name, identifier or file path in which the system need not look for a listed value;
+- it is in the value of a setting, where a failed start's telemetry may carry that value.
 
 What the system emits is all of the following:
 
@@ -108,14 +116,17 @@ directory from its owner's name. Banning the two values there would take away na
 trace a problem. Looking for a listed value inside every such name would need the system to know every person's name and
 every address, so the person who names a place where the server runs, a file path or a tenant keeps them out. The host
 names of called services, request hosts and tenant names appear as they are because an operator needs to tell which
-service, host or tenant a problem concerned. An operator also needs to trace a failed request to its session and to the
-person it was about. An identifier that is only a key into the application's own storage lets them do that, while
-someone who has the output alone learns nothing about who the person is. It is still information about a person, so it
-does not make the output safe to publish. A violation discloses one of these values to everyone who can read the output,
-and an auditor finds it there. The rule holds in every environment and for every producer of a signal. Output from local
-development and the local verification mode is read by developers and agents and copied into issues, pull requests and
-other shared records. A value emitted there, or by instrumentation the team did not write, reaches those records as
-surely as it reaches a deployed environment's telemetry.
+service, host or tenant a problem concerned. An operator whose start failed needs to see what was written in a setting
+to find a mistake in it, such as a malformed address or a wrong port. The operator who writes a setting knows what is in
+it, so the operator keeps secrets out, and a secret has a credential setting to go in, whose value is never shown. An
+operator also needs to trace a failed request to its session and to the person it was about. An identifier that is only
+a key into the application's own storage lets them do that, while someone who has the output alone learns nothing about
+who the person is. It is still information about a person, so it does not make the output safe to publish. A violation
+discloses one of these values to everyone who can read the output, and an auditor finds it there. The rule holds in
+every environment and for every producer of a signal. Output from local development and the local verification mode is
+read by developers and agents and copied into issues, pull requests and other shared records. A value emitted there, or
+by instrumentation the team did not write, reaches those records as surely as it reaches a deployed environment's
+telemetry.
 
 ## Acceptance criteria
 
@@ -123,36 +134,42 @@ surely as it reaches a deployed environment's telemetry.
    lists, other than any of the following:
    - what the Description allows, including the two exceptions it makes for a name, identifier or file path, whether the
      system made it itself or was given it from outside;
-   - any other value inside a name, identifier or file path in which the Description says the system need not look for one.
+   - any other value inside a name, identifier or file path in which the Description says the system need not look for
+     one;
+   - in a span attribute of a failed start's telemetry, the value, as the operator wrote it, of a setting that is not
+     a credential setting.
 2. Application log output, such as the console, contains none of the values the Description lists, whatever its
-   destination, other than the values that criterion 1's list allows.
+   destination, other than the values that the first two items of criterion 1's list allow.
 3. Criteria 1 and 2 hold in every environment the system runs in, including local development and the local verification
    mode.
 4. Criteria 1 and 2 hold whatever produced the signal, including framework and library instrumentation.
 5. Where telemetry or application log output points to a person, outside the audit, access and activity records that
    PREETS-HIPAA-002, PREETS-HIPAA-004 and PREETS-HIPAA-008 require, and other than by a value inside a name, identifier
-   or file path that criterion 1's list allows, it does so only by an identifier that meets every condition the
-   Description lists.
+   or file path, or in the value of a setting, that criterion 1's list allows, it does so only by an identifier
+   that meets every condition the Description lists.
 
 ## Verification Plan
 
 Runtime telemetry and log assessment in the local verification mode, with synthetic users, in a run in which the browser
 exports telemetry. Evidence covers sign-in, a request to a protected resource, a request with a query string, a request
-whose client sends an identifier that holds a synthetic listed value, logout and session expiry. It reads the exported
-server and browser traces, metrics and logs and the captured application log output of the server and the browser. It
-shows that none of the following appears in them: the run's own credentials, tokens, cookie values and session
-identifiers, sign-in values, query strings and personal information, that of a synthetic person who never signs in
-included; any encoding or digest of any of them, or part from which one can be traced; the listed value in the client's
-identifier; and the network addresses, process details, user agent and platform of the machines that ran it, apart from
-the exceptions the Description makes. It also shows that each identifier that points to a person is one the application
-made, at random, apart from the same exceptions. The assessment is one-off, with its result recorded in the pull request
-of each delivery that changes instrumentation, logging, or a dependency or framework that emits telemetry or log output;
-it is not a durable test. Limits: each result holds only for the revision assessed, so a dependency or framework upgrade
-that changes instrumentation is not covered until it is assessed; it covers only the staged flows, so failure paths such
-as a denied or unavailable sign-in callback are not covered; browser evidence covers only what the browser exports when
-it exports telemetry; it finds a digest only for the digest algorithms and encodings it searches; it shows the output of
-a local process, not a deployed environment's telemetry pipeline or log destinations; and it covers local development
-only where local development shares the local verification mode's instrumentation.
+whose client sends an identifier that holds a synthetic listed value, logout, session expiry, and two failed starts with
+the session store password and the collector headers set: one with an invalid session store address, and one whose
+session store does not answer at a valid address. It reads the exported server and browser traces, metrics and logs and
+the captured application log output of the server and the browser. It shows that none of the following appears in them:
+the run's own credentials, tokens, cookie values and session identifiers, sign-in values, query strings and personal
+information, that of a synthetic person who never signs in included; any encoding or digest of any of them, or part from
+which one can be traced; the listed value in the client's identifier; and the network addresses, process details, user
+agent and platform of the machines that ran it, apart from the exceptions the Description makes. It also shows that each
+identifier that points to a person is one the application made, at random, apart from the same exceptions. For each
+failed start, it shows that the address as written appears nowhere but in a span attribute, and that the values of the
+two credential settings appear nowhere. The assessment is one-off, with its result recorded in the pull request of each
+delivery that changes instrumentation, logging, or a dependency or framework that emits telemetry or log output; it is
+not a durable test. Limits: each result holds only for the revision assessed, so a dependency or framework upgrade that
+changes instrumentation is not covered until it is assessed; it covers only the staged flows, so failure paths such as a
+denied or unavailable sign-in callback are not covered; browser evidence covers only what the browser exports when it
+exports telemetry; it finds a digest only for the digest algorithms and encodings it searches; it shows the output of a
+local process, not a deployed environment's telemetry pipeline or log destinations; and it covers local development only
+where local development shares the local verification mode's instrumentation.
 
 ## Open questions
 
@@ -160,3 +177,8 @@ only where local development shares the local verification mode's instrumentatio
   activity records" have no glossary entry yet.
 - Whether the values kept out of the audit, access and activity records are kept out of a record that is not telemetry or
   log output, such as one held only in the application's own storage. To be settled when the audit log is designed.
+
+## Design constraints
+
+- A failed start's telemetry carries the value of a setting only in a span attribute. A maintainer explicitly
+  approved this choice.
