@@ -595,7 +595,7 @@ describe("A part of telemetry that cannot start, beside a setting that is not te
             parts.map((part) => Result.fail(new StartupFailed({ reason: new TelemetryFailedToStart({ part }) })))
           ).toContainEqual(outcome)
         }),
-      { fails: true, timeout: 10_000 }
+      { timeout: 10_000 }
     )
 
     for (const [path, tag, record] of carriers) {
@@ -608,7 +608,7 @@ describe("A part of telemetry that cannot start, beside a setting that is not te
             const { collector } = yield* startedBroken(names, invalidStore)
             expect(occurrences(bodies(collector, path), tag, record)).toBeGreaterThan(0)
           }),
-        { fails: true, timeout: 10_000 }
+        { timeout: 10_000 }
       )
     }
   }
@@ -624,7 +624,7 @@ describe("A start that stops once telemetry has started", () => {
         expect(new Set(broken.state.delegates.map((delegate) => delegate.name))).toStrictEqual(new Set(exporters))
         expect(broken.state.delegates.filter(({ shutDown }) => !shutDown)).toStrictEqual([])
       }),
-    { fails: true, timeout: 10_000 }
+    { timeout: 10_000 }
   )
 
   it.live(
@@ -637,7 +637,7 @@ describe("A start that stops once telemetry has started", () => {
         expect(stillEnabled()).toStrictEqual([])
         expect(globals()).toStrictEqual(allGlobals(false))
       }),
-    { fails: true, timeout: 10_000 }
+    { timeout: 10_000 }
   )
 
   /**
@@ -693,7 +693,7 @@ describe("A start that stops once telemetry has started", () => {
         )
         expect(redis.connections()).toBe(0)
       }),
-    { fails: true, timeout: 10_000 }
+    { timeout: 10_000 }
   )
 
   it.live(

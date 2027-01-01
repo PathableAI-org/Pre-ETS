@@ -302,7 +302,7 @@ const reported = (env: EnvironmentRecord) =>
 
 /** For a property whose every run is a whole start, which takes some tens of milliseconds. */
 const wholeStarts = 30_000
-const waiting = { fails: true, timeout: wholeStarts }
+const waiting = { timeout: wholeStarts }
 
 const settingsAtFault = "preets.configuration.settings_at_fault"
 
@@ -424,7 +424,7 @@ describe("The values a start sends of settings at fault", () => {
           expect(occurrences(body, stringValueTag, invalidRecord)).toBeGreaterThan(0)
           expect(body.toString("latin1").toLowerCase()).not.toContain(written.trim().toLowerCase())
         }),
-      { fails: true, timeout }
+      { timeout }
     )
   }
 })
@@ -485,7 +485,7 @@ describe("What a start that fails on its settings sends", () => {
     it.live(
       `SPEC-SYS-003: holds nothing of ${name}`,
       () => expectNothingOf(() => marker, everywhere),
-      { fails: true, timeout }
+      { timeout }
     )
   }
 
@@ -501,7 +501,7 @@ describe("What a start that fails on its settings sends", () => {
     it.live(
       `SPEC-SYS-003: holds nothing of ${name} outside its spans`,
       () => expectNothingOf(marker, outsideSpans),
-      { fails: true, timeout }
+      { timeout }
     )
   }
 
@@ -510,7 +510,7 @@ describe("What a start that fails on its settings sends", () => {
     it.live(
       `sends nothing of ${name}, in its spans either`,
       () => expectNothingOf(marker, everywhere),
-      { fails: true, timeout }
+      { timeout }
     )
   }
 })
@@ -533,7 +533,7 @@ describe("A start that fails on its settings", () => {
           expect(server.connections()).toBeGreaterThan(0)
           expect(millis).toBeLessThan(4500)
         }),
-      { fails: true, timeout: 15_000 }
+      { timeout: 15_000 }
     )
   }
 })

@@ -25,7 +25,7 @@ describe("Validating the configuration", () => {
     [faultInTelemetry],
     ([{ env, faults }]) => expectFaults(env, ...faults),
     // One mistake among those drawn, such as an endpoint with a user name alone, comes up in one run of 200.
-    { arbitrary: { runs: 1000 }, fails: true, timeout: 20_000 }
+    { arbitrary: { runs: 1000 }, timeout: 20_000 }
   )
 
   // The row of docs/spec/system/start.md's environment examples for a collector with headers set.
@@ -41,7 +41,7 @@ describe("Validating the configuration", () => {
         },
         { problem: "Invalid", setting: "OTEL_EXPORTER_OTLP_HEADERS" }
       ),
-    { fails: true, timeout: 10_000 }
+    { timeout: 10_000 }
   )
 
   // Fixed text, since a generated value as short as `a` would be found in any error.
