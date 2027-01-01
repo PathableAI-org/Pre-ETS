@@ -381,12 +381,13 @@ describe("The telemetry a start sends about settings at fault", () => {
 
 /** The settings whose value the span carries when they are at fault, each with its attribute. */
 const sentValues = {
+  REDIS_URL: "preets.configuration.redis_url",
   NODE_ENV: "preets.configuration.node_env",
   BROWSER_TRACING_ENABLED: "preets.configuration.browser_tracing_enabled",
   TELEMETRY_EXPORT_TIMING: "preets.configuration.telemetry_export_timing"
 } as const
 
-// An operator reads on the span exactly what was written, for the settings that hold no secret and no address.
+// An operator reads on the span exactly what was written, in every such setting but a credential setting.
 describe("The values a start sends of settings at fault", () => {
   it.live.prop(
     "are on the span as they were written, and no valid setting's value is",
@@ -394,7 +395,11 @@ describe("The values a start sends of settings at fault", () => {
     Effect.fnUntraced(function*([{ env, faults }]) {
       const { traces } = yield* reported(env)
       expect(Record.map(sentValues, (attribute) => resourceAttributeValues(traces, attribute))).toStrictEqual(
-        Record.map(sentValues, (_, name) => faults.some(({ setting }) => setting === name) ? [env[name]] : [])
+        Record.map(
+          sentValues,
+          (_, name) =>
+            faults.some(({ problem, setting }) => setting === name && problem === "Invalid") ? [env[name]] : []
+        )
       )
     }),
     waiting
@@ -403,6 +408,7 @@ describe("The values a start sends of settings at fault", () => {
   // Fixed text, since a generated value as short as `1` would be found in any log record.
   for (
     const [setting, written] of [
+      ["REDIS_URL", "qzstore7 "],
       ["NODE_ENV", "QzMode7 "],
       ["BROWSER_TRACING_ENABLED", "QzSwitch7 "],
       ["TELEMETRY_EXPORT_TIMING", " qztiming7"]
@@ -499,18 +505,10 @@ describe("What a start that fails on its settings sends", () => {
     )
   }
 
-  // SPEC-SYS-003 lets a span carry an address as written. Until a start sends it on purpose, in an attribute an operator
-  // can look for, no part of one should turn up there by accident.
-  for (
-    const [name, marker] of [
-      ...addressParts,
-      ["the user in the session store address", () => "qzuser7"],
-      ["the host in the session store address", () => "qzhost7.example.test"],
-      ["the path in the session store address", () => "qzpath7"]
-    ] as const
-  ) {
+  // SPEC-SYS-003 lets a span carry the endpoint too. This start has no reason to send it, since it is not at fault.
+  for (const [name, marker] of addressParts.filter(([name]) => name.startsWith("the collector endpoint's"))) {
     it.live(
-      `sends no address, in its spans either: nothing of ${name}`,
+      `sends nothing of ${name}, in its spans either`,
       () => expectNothingOf(marker, everywhere),
       { fails: true, timeout }
     )
