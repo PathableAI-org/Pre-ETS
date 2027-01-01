@@ -14,6 +14,15 @@ export type ValidConfiguration = Brand.Branded<
 
 const validConfiguration = Brand.nominal<ValidConfiguration>()
 
+/** SPEC-START-011: made only by `validateTelemetrySettings`, and the only thing `startTelemetry` takes. */
+export type ValidTelemetrySettings = Brand.Branded<TelemetrySettings, "ValidTelemetrySettings">
+
+/** Judges telemetry's settings alone. Not built: it dies. */
+export const validateTelemetrySettings = (
+  _env: EnvironmentRecord
+): Effect.Effect<ValidTelemetrySettings, InvalidConfiguration> =>
+  Effect.die(new Error("validateTelemetrySettings is not built"))
+
 const RuntimeMode = Schema.Literals(["development", "production", "test"])
 
 export const validateConfiguration = Effect.fnUntraced(

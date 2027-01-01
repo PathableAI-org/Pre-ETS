@@ -1,16 +1,16 @@
 import { describe, expect, it } from "@effect/vitest"
 import { Effect } from "effect"
 
-import { buildRuntime, type EnvironmentRecord, validateConfiguration } from "../../src/startup.ts"
+import type { EnvironmentRecord } from "../../src/startup.ts"
 import { fakeCollector, fakeRedis, unusedPort } from "../helpers/local-servers.ts"
 import { enableOtelSdk } from "../helpers/otel-sdk-enabled.ts"
+import { built } from "../helpers/startup.ts"
 
 enableOtelSdk()
 
 /** Builds the runtime and its services, released with the test's scope. */
 const build = (env: EnvironmentRecord) =>
-  validateConfiguration(env).pipe(
-    Effect.flatMap(buildRuntime),
+  built(env).pipe(
     Effect.tap(({ runtime }) => Effect.addFinalizer(() => runtime.disposeEffect)),
     Effect.tap(({ runtime }) => runtime.contextEffect)
   )

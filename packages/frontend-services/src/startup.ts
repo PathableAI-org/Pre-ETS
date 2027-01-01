@@ -12,7 +12,12 @@ import { StartupFailed } from "./startup/failure.js"
 import { runHealthChecks } from "./startup/health-checks.js"
 import { buildRuntime } from "./startup/runtime.js"
 
-export { validateConfiguration, type ValidConfiguration } from "./startup/configuration.js"
+export {
+  validateConfiguration,
+  validateTelemetrySettings,
+  type ValidConfiguration,
+  type ValidTelemetrySettings
+} from "./startup/configuration.js"
 export type { EnvironmentRecord } from "./startup/environment.js"
 export { ServicesDidNotAnswer, StartupFailed } from "./startup/failure.js"
 export {
@@ -24,7 +29,14 @@ export {
 } from "./startup/health-checks.js"
 export { Host, hostFromText, hostFromUrl, isLoopbackHost } from "./startup/host.js"
 export { InvalidConfiguration } from "./startup/invalid-configuration.js"
-export { buildRuntime, type StartingRuntime, type StartupServices } from "./startup/runtime.js"
+export {
+  buildRuntime,
+  type StartedTelemetry,
+  type StartingRuntime,
+  startTelemetry,
+  type StartupServices,
+  validateSystemConfiguration
+} from "./startup/runtime.js"
 export {
   type RedisURL,
   RedisURLFromString,

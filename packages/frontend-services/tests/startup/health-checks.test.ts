@@ -12,7 +12,6 @@ import {
 import { BrowserTracing } from "../../src/observability.ts"
 import { RedisService } from "../../src/redis.ts"
 import {
-  buildRuntime,
   checkHealth,
   checkServices,
   type EnvironmentRecord,
@@ -22,13 +21,13 @@ import {
   runHealthChecks,
   ServicesDidNotAnswer,
   StartupFailed,
-  type StartupServices,
-  validateConfiguration
+  type StartupServices
 } from "../../src/startup.ts"
 import type { Telemetry } from "../../src/telemetry.ts"
 import { fakeCollector, fakeRedis } from "../helpers/local-servers.ts"
 import { allGlobals, globals, heldSpan } from "../helpers/otel-globals.ts"
 import { enableOtelSdk } from "../helpers/otel-sdk-enabled.ts"
+import { built } from "../helpers/startup.ts"
 
 enableOtelSdk()
 
@@ -245,13 +244,15 @@ describe("The health check runner", () => {
 /** Builds the runtime for a collector and a Redis, with what else the record sets, released with the test's scope. */
 const starting = Effect.fnUntraced(function*(collector: URL, env: EnvironmentRecord = {}) {
   const redis = yield* fakeRedis()
-  const configuration = yield* validateConfiguration({
-    OTEL_EXPORTER_OTLP_ENDPOINT: collector.href,
-    OTEL_EXPORTER_OTLP_HEADERS: "x-api-key=synthetic-key",
-    REDIS_URL: redis.url.href,
-    ...env
-  })
-  return yield* Effect.acquireRelease(buildRuntime(configuration), ({ runtime }) => runtime.disposeEffect)
+  return yield* Effect.acquireRelease(
+    built({
+      OTEL_EXPORTER_OTLP_ENDPOINT: collector.href,
+      OTEL_EXPORTER_OTLP_HEADERS: "x-api-key=synthetic-key",
+      REDIS_URL: redis.url.href,
+      ...env
+    }),
+    ({ runtime }) => runtime.disposeEffect
+  )
 })
 
 const refusedBy = (reason: FailureReason) =>

@@ -16,3 +16,21 @@ export const resourceAttributeValues = (body: Buffer, key: string): readonly str
   }
   return values
 }
+
+/** The bodies sent to `path`, as one. */
+export const bodies = (collector: { readonly requests: readonly { body: Buffer; path: string }[] }, path: string) =>
+  Buffer.concat(collector.requests.filter((request) => request.path === path).map(({ body }) => body))
+
+/** How often `body` holds the protobuf string field `tag` with exactly `text`, which is shorter than 128 bytes. */
+export const occurrences = (body: Buffer, tag: number, text: string) => {
+  const field = Buffer.from([tag, text.length, ...Buffer.from(text)])
+  let count = 0
+  for (let at = body.indexOf(field); at !== -1; at = body.indexOf(field, at + 1)) count += 1
+  return count
+}
+
+/** The tag of an `AnyValue`'s string, such as a log record's body. */
+export const stringValueTag = 0x0a
+
+/** The tag of a span's name. */
+export const spanNameTag = 0x2a

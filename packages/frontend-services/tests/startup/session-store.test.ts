@@ -4,19 +4,15 @@ import { describe, expect, expectTypeOf } from "vitest"
 
 import type { RedisSettings } from "../../src/redis.ts"
 
-import {
-  type EnvironmentRecord,
-  InvalidConfiguration,
-  type SessionStoreSettings,
-  validateConfiguration
-} from "../../src/startup.ts"
+import { type EnvironmentRecord, InvalidConfiguration, type SessionStoreSettings } from "../../src/startup.ts"
 import { boundaryHost, isLoopbackByRule, nameHost, writtenAddress } from "../helpers/hosts.ts"
+import { validated } from "../helpers/startup.ts"
 
 const base = {
   OTEL_EXPORTER_OTLP_ENDPOINT: "https://collector.example.test"
 }
 
-const validate = (env: EnvironmentRecord) => Effect.runSync(Effect.result(validateConfiguration({ ...base, ...env })))
+const validate = (env: EnvironmentRecord) => Effect.runSync(Effect.result(validated({ ...base, ...env })))
 
 /** The whole failure, naming the address alone, so that a field holding a value would not compare equal. */
 const named = (problem: "Invalid" | "Missing") =>
@@ -104,7 +100,7 @@ describe("The session store settings", () => {
   )
 
   it.prop([refusedSettings])("fails without holding what was written", (env) => {
-    const exit = Effect.runSyncExit(validateConfiguration({ ...base, ...env }))
+    const exit = Effect.runSyncExit(validated({ ...base, ...env }))
     expect(Exit.isFailure(exit)).toBe(true)
     if (Exit.isFailure(exit)) {
       const shown = [JSON.stringify(exit), String(Cause.squash(exit.cause)), Cause.pretty(exit.cause)].join("\n")

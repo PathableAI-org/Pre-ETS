@@ -2,11 +2,13 @@
 import { Brand, ConfigProvider, Effect, Layer, ManagedRuntime, Schema } from "effect"
 
 import type { BrowserTracing } from "../observability.js"
-import type { ValidConfiguration } from "./configuration.js"
+import type { ValidConfiguration, ValidTelemetrySettings } from "./configuration.js"
+import type { EnvironmentRecord } from "./environment.js"
 
 import { RedisService } from "../redis.js"
 import { type Telemetry, TelemetryFailedToStart, telemetryLayer } from "../telemetry.js"
 import { StartupFailed } from "./failure.js"
+import type { InvalidConfiguration } from "./invalid-configuration.js"
 
 export type StartupServices = RedisService | Telemetry | BrowserTracing
 
@@ -20,6 +22,24 @@ export type StartingRuntime = Brand.Branded<
 >
 
 const startingRuntime = Brand.nominal<StartingRuntime>()
+
+/** Telemetry started, or is off. Made only by `startTelemetry`. SPEC-START-008. */
+export type StartedTelemetry = Brand.Branded<
+  { readonly runtime: ManagedRuntime.ManagedRuntime<Telemetry, never> },
+  "StartedTelemetry"
+>
+
+/** Starts telemetry with its valid settings. Not built: it dies. */
+export const startTelemetry = (
+  _settings: ValidTelemetrySettings
+): Effect.Effect<StartedTelemetry, StartupFailed> => Effect.die(new Error("startTelemetry is not built"))
+
+/** Judges every setting but telemetry's, once telemetry has started. Not built: it dies. */
+export const validateSystemConfiguration = (
+  _telemetry: StartedTelemetry,
+  _env: EnvironmentRecord
+): Effect.Effect<ValidConfiguration, InvalidConfiguration> =>
+  Effect.die(new Error("validateSystemConfiguration is not built"))
 
 const isTelemetryFailure = Schema.is(TelemetryFailedToStart)
 
