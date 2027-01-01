@@ -4,7 +4,7 @@
  */
 import { Brand, ConfigProvider, Effect, Layer, ManagedRuntime, Record, Schema } from "effect"
 
-import type { BrowserTracingSettings, OtelSettings } from "../config.js"
+import type { BrowserTracingSettings } from "../config.js"
 import type { EnvironmentRecord } from "./environment.js"
 
 import { annotateOutcome, BrowserTracing } from "../observability.js"
@@ -14,6 +14,7 @@ import { judgeSystemConfiguration, type ValidTelemetrySettings } from "./configu
 import { StartupFailed } from "./failure.js"
 import type { InvalidConfiguration } from "./invalid-configuration.js"
 import type { SessionStoreSettings } from "./session-store.js"
+import type { TelemetrySettings } from "./telemetry-settings.js"
 
 export type StartupServices = RedisService | Telemetry | BrowserTracing
 
@@ -61,11 +62,11 @@ const isTelemetryFailure = Schema.is(TelemetryFailedToStart)
  */
 const noEnvironment = ConfigProvider.layer(ConfigProvider.fromEnvRecord({}))
 
-/** The whole of the telemetry settings, which the layers of telemetry and of browser tracing take. */
+/** Valid telemetry settings with the browser tracing settings beside them. */
 const withBrowserTracing = (
   settings: ValidTelemetrySettings,
   browserTracing: BrowserTracingSettings | undefined
-): OtelSettings => settings.disabled ? settings : { ...settings, browserTracing }
+): TelemetrySettings => settings.disabled ? settings : { ...settings, browserTracing }
 
 /**
  * Starts telemetry with its valid settings, and contacts nothing unless a part cannot start. A failure or an interruption

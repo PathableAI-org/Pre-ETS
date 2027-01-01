@@ -6,8 +6,8 @@ import { hostFromUrl, isLoopbackHost } from "./host.js"
 import { collect, type Judged, optional, required } from "./invalid-configuration.js"
 
 /**
- * What valid configuration gives for telemetry: off, or on with where and how the server sends it. `browserTracing` is
- * `undefined` when browser tracing is off.
+ * What the layers of telemetry and of browser tracing take: off, or on with where and how the server sends it.
+ * `browserTracing` is `undefined` when browser tracing is off, and while telemetry starts.
  */
 export type TelemetrySettings =
   | { readonly disabled: true }
@@ -26,7 +26,10 @@ export type TelemetrySettings =
     readonly serviceVersion: string
   }
 
-/** What telemetry starts with. It holds no browser tracing settings, which are judged only once telemetry has started. */
+/**
+ * What telemetry's own validation gives. It holds no browser tracing settings, which are judged only once telemetry has
+ * started.
+ */
 export type ServerTelemetrySettings =
   | Extract<TelemetrySettings, { readonly disabled: true }>
   | Omit<Extract<TelemetrySettings, { readonly disabled: false }>, "browserTracing">
