@@ -75,12 +75,15 @@ gets no such allowance anywhere else, such as in a log record, a metric or appli
 
 A text in a trace must be considered span text if it is any of the following:
 
-- the name, the status message or an attribute of a span;
-- the name or an attribute of an event recorded on a span, such as an event that records an error or one that repeats a
-  log record.
+- the name of a span;
+- the status message of a span;
+- an attribute of a span;
+- the name of an event recorded on a span;
+- an attribute of an event recorded on a span.
 
-Any other text, such as that of a log record in exported logs or application log output, of a metric or of the source of
-the telemetry, is not span text.
+An event recorded on a span counts whatever it records, such as an error or a repeated log record. Any other text,
+such as that of a log record in exported logs or application log output, of a metric or of the source of the telemetry,
+is not span text.
 
 Telemetry and log output may point to a person, whether or not they are a user, only by an identifier that
 meets all of the following:
