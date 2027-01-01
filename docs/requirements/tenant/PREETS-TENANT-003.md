@@ -58,7 +58,3 @@ accidentally select another tenant.
 ## Open questions
 
 None.
-
-## Verification Plan
-
-Application HTTP and browser/BDD evidence must establish tenant selection and configuration application across two distinguishable tenants, interleaved requests, host and static modes, and the specified request classes. Application HTTP evidence must also establish host equivalence (letter case, one final dot, and in-range ports select the same tenant) and that hosts whose alias is not a valid hostname label select no tenant. Tenant-independent requests must remain outside the resolution obligation. No unresolved verification question is identified beyond the contract's stated scope.

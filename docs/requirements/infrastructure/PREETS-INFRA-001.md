@@ -43,18 +43,3 @@ not establish that external production access is blocked.
 ## Open questions
 
 None.
-
-## Verification Plan
-
-Pre-deployment policy-as-code assessment of the planned production infrastructure must establish blocking coverage and
-precedence for every production frontend ingress, all methods, and the test seam path prefix. Policy validation must
-demonstrate rejection of missing or bypassable controls. Post-deployment HTTP evidence against every deployed
-production ingress must establish actual blocking of each listed test seam and of paths under the test seam path
-prefix that no route serves, absence of tenant configuration disclosure, and rejection before forwarding. A permitted application request provides evidence that general
-unreachability is not mistaken for blocking.
-
-Policy assessment and deployed results establish different claims: a policy check of planned infrastructure does not
-establish that the deployed environment matches it. A 404 alone does not locate rejection at ingress; finite probes
-alone do not establish every route and method combination, and probes of the listed test seams do not reach a test
-seam missing from the list. The deployment environment and its entry points remain
-verification context to supply.

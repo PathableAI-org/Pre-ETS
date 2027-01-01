@@ -91,23 +91,6 @@ that a deployment none of whose containers starts leaves the earlier deployment 
    - its configuration directory is not usable;
    - it runs in static mode and the static alias has no tenant file.
 
-## Verification Plan
-
-Startup check in the local verification mode must show that a container whose tenant files are all valid starts when its
-system configuration is valid and its startup health checks pass; that each of the following prevents a container from
-starting: invalid system configuration, a session store that cannot be reached, with telemetry on, a collector that
-cannot be reached from the start, one malformed tenant file among valid ones, one unreadable tenant file among valid
-ones, a configuration directory that does not exist and, in static mode, a static alias with no tenant file; and that a container of a deployment keeps
-serving while another, added to it later, fails its start. A deployed-environment check must show that a deployment
-that fails to start, once for invalid system configuration, once for a failed startup health check and once
-for a malformed tenant file in every container, leaves the earlier deployment serving, and that two deployments running side by side with different
-configuration for one alias each serve their own. The deployed check covers the aliases and the deployment environment
-it exercises; a local startup check does not show how a deployed environment replaces one deployment with another.
-Telemetry that fails to start for a cause other than its collector, a service that refuses the deployment's
-credentials, gives an answer that cannot be read or does not accept the request for another cause, a start that fails
-for a cause other than its system configuration, a startup health check or the tenant file check, and a container that fails when it is
-restarted, are not staged.
-
 ## Open questions
 
 - Whether the earlier deployment keeps serving when only some of the new deployment's containers start. It is left

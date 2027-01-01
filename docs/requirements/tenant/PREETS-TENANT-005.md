@@ -49,7 +49,3 @@ Invalid tenant navigation must look like an ordinary missing page and must not e
 ## Open questions
 
 None.
-
-## Verification Plan
-
-HTTP and browser/BDD evidence must establish both invalid-host failure categories as actual HTTP 404 with no fallback and the ordinary missing-page experience, including a host that selects no alias while the configuration directory is unusable. Evidence must distinguish static-mode host exemption from the configuration failures governed by PREETS-TENANT-004. Multiple distinguishable tenants are needed to detect fallback; rendered wording alone does not establish status. No unresolved verification question is identified.

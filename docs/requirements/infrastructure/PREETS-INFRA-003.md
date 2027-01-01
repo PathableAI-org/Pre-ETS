@@ -36,9 +36,3 @@ These protections hold for infrastructure whatever the application does; the app
 ## Open questions
 
 The approved infrastructure confidentiality protections are not yet decided. Selected storage/transport protection contract, infrastructure identities, algorithms, key-access/rotation behavior, and failure outcomes. Human key custody, approval of addressable controls, and provider responsibility allocation remain deferred operational work.
-
-## Verification Plan
-
-Deployed configuration assessments and runtime storage/transport/key-access evidence demonstrate the approved infrastructure confidentiality protections across primary storage, backups, infrastructure transfers, and replacement recovery environments. Authorized, unauthorized, and revoked identity observations establish access restrictions. Configuration and runtime observations support distinct claims; chosen safeguards, identities, rotation, and failure policy remain unresolved, and software evidence does not establish operational approval or provider responsibility allocation.
-
-Unresolved verification conditions follow the Open questions.

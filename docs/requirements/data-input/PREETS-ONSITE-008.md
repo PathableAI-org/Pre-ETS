@@ -34,9 +34,3 @@ An accidental deletion can be reversed in the workflow without introducing a gen
 ## Open questions
 
 Undo duration, interaction and accessibility (keyboard, focus, and announcements), navigation/session-expiry behavior, and failed undo outcomes are undecided. A later recovery interface is out of scope.
-
-## Verification Plan
-
-Browser Gherkin/BDD and application/persistence evidence demonstrates the immediate undo opportunity and restoration of the same record, with associations and values intact and authorized review/editing available again. Duration, accessibility, navigation, session-expiry, and failure decisions remain verification conditions; no later recovery interface is implied. Evidence is specific to the exercised workflow; verification in one adopting workflow does not by itself verify another.
-
-Unresolved verification conditions follow the Open questions.

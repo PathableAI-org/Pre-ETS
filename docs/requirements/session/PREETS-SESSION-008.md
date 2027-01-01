@@ -50,26 +50,3 @@ requirement, not yet written. Connection-loss behavior includes the warning, exp
 resume, concealment of protected content, an offline browser-expiration policy and disabling input outside
 server-dependent data-input forms. [PREETS-ONSITE-009](../data-input/PREETS-ONSITE-009.md) covers heartbeat connectivity
 and disabled inputs for server-dependent data-input forms.
-
-## Verification Plan
-
-External configuration assessment and application HTTP evidence must establish the whole-minute domain from the minimum through the maximum idle timeout, the default idle timeout for an omitted setting, the PREETS-TENANT-004 malformed-file outcome for actual requests of a
-tenant whose configuration sets an invalid explicit idle timeout, without default substitution (evidence that changes
-the file between requests waits out or empties the cached configuration, as PREETS-TENANT-004's plan says), initial and renewed deadlines, no revival at or after expiration, and enforcement independent of browser timers. Evidence must include cross-instance and concurrent renewal/expiration conditions and distinguish qualifying activity from background traffic. Internal transformation evidence alone does not establish stored enforcement or protected access. Evidence must include changes to the tenant's idle timeout and warning lead between renewals: an
-unrenewed session retains its established deadline, while a qualifying renewal before that deadline applies
-the then-effective policy. Exercise independently active sessions adopting the change at different renewals
-and establish that a later configuration increase cannot revive a session already expired under its
-authoritative deadline. Temporary policy differences during this gradual propagation are accepted, not a
-claim of simultaneous configuration rollout.
-
-Application evidence must establish real OIDC redirects, callbacks, session creation, tenant binding, and recovery.
-Controlled authentication seams may support other outcomes only with independently established authentication behavior
-and documented assumptions. Fabricated store records do not establish login. Browser observations are needed for user
-experience; finite application observations do not establish every environment.
-
-Compatibility evidence is provider-neutral, against the repository's Compose Keycloak service and its tracked realm,
-which are the current development and test environment. Passing local Keycloak scenarios does not establish Microsoft
-behavior or universal OIDC-provider compatibility. Microsoft compatibility is not claimed without a real Microsoft
-execution; this limitation is accepted by maintainer decision until a real client is available for discovery of the
-Microsoft product, tenant and any broker topology. A broker chain needs its own freshness evidence before compatibility
-is claimed.

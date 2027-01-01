@@ -36,19 +36,3 @@ server-dependent data-input forms. [PREETS-ONSITE-009](../data-input/PREETS-ONSI
 and disabled inputs for server-dependent data-input forms.
 
 Whether the 403 page is rendered directly or reached through navigation remains a delivery decision; forbidden access must retain HTTP 403 semantics.
-
-## Verification Plan
-
-HTTP/application and browser/BDD evidence must establish independent request-tenant resolution, matching-tenant access subject to other checks, and actual HTTP 403 plus the forbidden experience for mismatches. Cookie host isolation alone does not establish independent tenant/session comparison. The 403 navigation/rendering choice remains unresolved without changing required HTTP semantics.
-
-Application evidence must establish real OIDC redirects, callbacks, session creation, tenant binding, and recovery.
-Controlled authentication seams may support other outcomes only with independently established authentication behavior
-and documented assumptions. Fabricated store records do not establish login. Browser observations are needed for user
-experience; finite application observations do not establish every environment.
-
-Compatibility evidence is provider-neutral, against the repository's Compose Keycloak service and its tracked realm,
-which are the current development and test environment. Passing local Keycloak scenarios does not establish Microsoft
-behavior or universal OIDC-provider compatibility. Microsoft compatibility is not claimed without a real Microsoft
-execution; this limitation is accepted by maintainer decision until a real client is available for discovery of the
-Microsoft product, tenant and any broker topology. A broker chain needs its own freshness evidence before compatibility
-is claimed.

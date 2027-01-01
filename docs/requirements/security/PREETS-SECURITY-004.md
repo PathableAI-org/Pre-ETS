@@ -139,51 +139,9 @@ or not a credential crosses them, so both requirements can apply to one connecti
    - use a deployed environment;
    - read, add to or change anything a service holds for a deployed environment.
 
-## Verification Plan
-
-A local check and a deployed environment support different claims, and neither replaces the other.
-
-**What a local check can show.** Runtime observation at the application's boundary, with a synthetic credential for each
-kind of service the deployment calls, shows how the application itself behaves toward services that stand in for ones on
-another machine. With a system configuration that says the environment is a deployed one, evidence covers a service that
-is verified over a protected connection, one that offers no protection, one that cannot be verified as the configured
-service, one at a learned address that someone could have altered, one at a learned address that came from a service
-that was not verified, and a protected connection that fails while an unprotected one is available. It shows that the
-credential reaches only the first. With a system configuration that says the environment is a local development one,
-evidence shows that the credential reaches a service whose address asks for an unprotected connection, at a configured
-and at a learned address, and that it does not reach a service whose address asks for a protected connection when that
-service cannot be verified or when that connection fails while an unprotected one is available. Limits: the stand-ins
-may run on the same machine as the application, so the check shows how the application treats a service it takes to be
-on another machine, not a connection between two machines; it covers only the kinds of service staged; and it shows
-nothing about where a deployed service runs or about encryption a hosting platform adds.
-
-**What needs evidence from a deployed environment.** A configuration assessment shows which environment the system
-configuration of each deployment says it is in. An assessment of the development credentials, those published with the
-code included, shows that no deployed environment accepts one and that none lets its holder read, add to or change what
-a service holds for a deployed environment. A configuration assessment together with a deployed-environment check shows,
-for each service the deployment sends a credential to, which part of criterion 1 its connection meets. For a
-same-machine connection, the evidence shows that the service runs on the same machine and that the traffic stays there.
-For a connection that relies on platform encryption, the application's own settings show nothing, so the evidence comes
-from the platform and shows all of the following:
-
-- where the encryption starts and ends, and that no part of the protected path is left out;
-- that nobody who can observe or alter that path can learn the credential;
-- that the service is verified as the one the deployment was configured to reach before the credential is sent.
-
-Without all of these, the evidence supports no claim that the connection is protected in transit.
-
-For each learned address the deployment sends a credential to, the evidence also shows which part of criterion 2's
-condition the address meets. When the connection it came over relies on platform encryption, the same platform evidence
-covers that connection, and also shows that nobody could have altered the address on its protected path.
-
-Limits: each result holds for the environment and configuration assessed, at the time it was assessed; a configuration
-assessment alone does not show that the running environment matches it; a platform provider's own statement shows what
-the platform is designed to do, not that this deployment uses it that way; and nothing here shows how another
-organization protects a credential behind the point where it accepts the connection.
-
 ## Open questions
 
 - Which environment a deployment is in when its system configuration does not say, or whether such a system
   configuration is invalid.
-- What a chosen hosting platform can supply as the evidence for platform encryption that the Verification Plan asks for.
+- What a chosen hosting platform can supply as evidence that its platform encryption protects a connection in transit.
   No platform is chosen yet.

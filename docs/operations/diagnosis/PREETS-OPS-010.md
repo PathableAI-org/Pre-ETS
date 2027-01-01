@@ -45,25 +45,22 @@ serves.
 - Decision: Maintainer decisions on 2026-12-12, made while planning the operations expectations of the [historical
   documents migration spec](https://github.com/PathableAI-org/Pre-ETS/issues/743) by interview and recorded in that
   spec's In scope and Out of scope. The maintainer accepted the three outcomes an operator tells apart, that they are
-  told from the process's own output, which works before telemetry has started and without it, that this expectation
-  serves no requirement, and this verification plan's three cases. The maintainer decided against carrying over the
+  told from the process's own output, which works before telemetry has started and without it, and that this
+  expectation serves no requirement. The maintainer decided against carrying over the
   historical rule that deployed environments never use immediate telemetry export, because export timing is a tuning
   choice, not something an operator relies on.
 - Decision: Maintainer decisions on 2026-12-13, made while delivering this expectation for
-  [#713](https://github.com/PathableAI-org/Pre-ETS/issues/713), in answer to its operations review. The output names
-  the setting or the service that failed, rather than one of a fixed list of causes, and the verification plan stages
-  two causes other than telemetry. A missing or malformed telemetry setting is a failure of telemetry to start
-  (replaced on 2026-12-20, below), and a collector unreachable from process start is telemetry that started but cannot
-  deliver (replaced on 2026-12-22, below). When no setting or service is at fault, the output names which part of
-  telemetry, or of the start, failed. The output that tells these outcomes apart or names what failed carries no
-  credential, such as a telemetry header value or a session store password; the rule covers that diagnostic output
-  only.
+  [#713](https://github.com/PathableAI-org/Pre-ETS/issues/713), in answer to its operations review. The output names the
+  setting or the service that failed, rather than one of a fixed list of causes. A missing or malformed telemetry
+  setting is a failure of telemetry to start (replaced on 2026-12-20, below), and a collector unreachable from process
+  start is telemetry that started but cannot deliver (replaced on 2026-12-22, below). When no setting or service is at
+  fault, the output names which part of telemetry, or of the start, failed. The output that tells these outcomes apart
+  or names what failed carries no credential, such as a telemetry header value or a session store password; the rule
+  covers that diagnostic output only.
 - Decision: Maintainer decision on 2026-12-20. A missing or malformed telemetry setting, such as the collector's
   address, is invalid system configuration and is named like any other setting, with no separate telemetry outcome.
   Telemetry failing to start means a part of telemetry could not start although its settings are valid. This replaces
-  the 2026-12-13 decision that a missing or malformed telemetry setting is a failure of telemetry to start. The
-  maintainer accepted that the verification plan then stages no case of telemetry failing to start, so the second
-  criterion and that outcome of the first have no planned evidence until such a case can be staged.
+  the 2026-12-13 decision that a missing or malformed telemetry setting is a failure of telemetry to start.
 - Decision: Maintainer decisions on 2026-12-22. Telemetry is on unless a setting turns it off, and the output says when
   it is off. With telemetry on, a collector that does not answer at the start fails the start, and the output names it,
   so telemetry that started but cannot deliver covers only a collector lost after the start. This replaces the
@@ -93,18 +90,3 @@ serves.
    own output.
 4. An operator can tell from the process's own output when a deployment runs with telemetry off. A deployment whose
    operator has not turned telemetry off runs with it on.
-
-## Verification Plan
-
-Check in the local verification mode that reads the process's own output alone. With telemetry on, evidence covers a start
-with an invalid setting, a start with the session store unreachable, a start with the collector unreachable, a start with a
-malformed tenant file, a start that cannot begin to serve because its port is taken, and a running process whose collector
-is then stopped. At least one of these leaves the setting that turns telemetry on or off unset. Evidence also covers a
-start with telemetry off and no collector endpoint, which is not a failed start.
-
-It shows, from that output alone, that an operator can tell which step failed in each failed start and see an error for it,
-that telemetry cannot be delivered, and that telemetry is off. The evidence for PREETS-SECURITY-003 covers what the output
-never carries. The check is one-off, with its result recorded in the pull request that delivers it.
-
-Limits: it does not show what a deployed environment captures from process output; telemetry failing to start is not
-staged; a start on which more than one step fails is not staged; and it is not a durable test suite.

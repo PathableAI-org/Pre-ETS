@@ -37,9 +37,3 @@ These rules cover the copies infrastructure owns; retention and disposal of appl
 ## Open questions
 
 The approved copy retention policy, the approved infrastructure copy scope, and the approved post-restore disposal handling are not yet decided. Infrastructure copy inventory, retention/hold contract and granularity, authorized disposal, deletion failure outcomes, evidence from externally managed storage, and post-restore handling of intervening disposals. Legal/contract retention schedules and physical media sanitization remain deferred operational work; no blanket six-year service-record retention is selected.
-
-## Verification Plan
-
-Deployed storage/backup evidence demonstrates protection of retained copies, hold and retention enforcement, and authorized eligible disposal, including after application deletion. Restoration evidence demonstrates the approved post-restore disposal handling of intervening disposals before application exposure. Disposal evidence identifies the copy scope and result, and copy-specific results bound the disposal claim. Policy, inventory, granularity, failure, and restore-handling decisions remain conditions; application deletion or expiry configuration alone does not establish copy destruction or physical-media sanitization.
-
-Unresolved verification conditions follow the Open questions.

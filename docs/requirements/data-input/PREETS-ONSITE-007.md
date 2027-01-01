@@ -36,9 +36,3 @@ Users can remove unwanted records while preserving the possibility of undo and f
 ## Open questions
 
 Direct access to a deleted record, retention period, later recovery, purge authority, and permanent deletion policy remain unresolved; no mechanism for any of them is selected. Immediate undo is specified separately in [PREETS-ONSITE-008](PREETS-ONSITE-008.md).
-
-## Verification Plan
-
-Application/persistence evidence demonstrates that ordinary deletion removes a record from ordinary views across reload and a fresh session while preserving its identity, associations, and values in persistent storage. UI absence alone cannot establish preservation. This evidence does not decide direct deleted-record access, retention duration, later recovery, or final disposal. Evidence is specific to the exercised workflow; verification in one adopting workflow does not by itself verify another.
-
-Unresolved verification conditions follow the Open questions.

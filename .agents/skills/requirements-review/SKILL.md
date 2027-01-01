@@ -1,6 +1,6 @@
 ---
 name: requirements-review
-description: Independently review Pre-ETS behavioral contracts, sources, dependencies, operator needs, verification plans, and evidence implications; report without editing by default.
+description: Independently review Pre-ETS behavioral contracts, sources, dependencies, operator needs, and evidence implications; report without editing by default.
 ---
 
 # Requirements review
@@ -27,9 +27,8 @@ Independently assess:
 - Operator needs: flag an obligation in the wrong classification, as the `requirements` plugin's `requirement-writing`
   skill says, by who relies on each classification in the [planning file](../../planning.md#requirements). Flag an added
   Observability section, as the guide's [Operator needs](../../../docs/requirements/README.md#operator-needs) says.
-- Verification plans: external claims, evidence categories, assumptions, known limits, unresolved questions,
-  and coverage of criteria. Respect explicit human omissions and their supplied rationale;
-  do not enforce a formal triviality threshold or repeatedly flag authorized exceptions.
+- Verification: flag an added Verification Plan section, as the guide's [Requirement
+  format](../../../docs/requirements/README.md#requirement-format) says; never report a missing one.
 - ID continuity, ID-only filenames, frontmatter, domain ownership, historical content, deprecation reasons,
   replacements, and links. Check Git/PR history for authority; status fields and implementation are not authority.
 - Existing evidence potentially affected by changed contracts. Use the `review-evidence` skill and

@@ -28,8 +28,8 @@ configuration, whether the selected tenant's or another's.
 ## Sources
 
 - Decision: Maintainer decisions on 2026-12-11, made while planning this expectation by interview. The maintainer
-  accepted the outcomes an operator tells apart, the selected alias, the rule that no diagnostic record carries a
-  tenant file's contents, and this verification plan.
+  accepted the outcomes an operator tells apart, the selected alias, and the rule that no diagnostic record carries a
+  tenant file's contents.
 - [PREETS-TENANT-004](../../requirements/tenant/PREETS-TENANT-004.md), whose Description says that when a selected
   tenant file is missing in static mode, unreadable or malformed, "the tenant exists, and its configuration is a
   defect for operators to fix".
@@ -43,14 +43,3 @@ configuration, whether the selected tenant's or another's.
 2. For each such request that selected an alias, an operator can tell which alias it selected.
 3. No diagnostic record of a request that ends as tenant not found or as a configuration failure carries the contents
    of any tenant file.
-
-## Verification Plan
-
-Runtime telemetry check in the local verification mode, starting with no cached configuration for the aliases used.
-Evidence covers a request for each of the five causes that host mode can give, in host mode, and a request for the
-static alias with no tenant file, in static mode, and shows that an operator can tell from exported telemetry alone which cause ended each request and,
-where an alias was selected, which alias. Tenant files used by the check hold distinctive marker values, including a
-malformed file, and the evidence shows that none of them appears in the exported telemetry of those requests. The
-check is one-off, with its result recorded in the pull request that delivers it. Limits: it shows the diagnostic
-leaves a local process, not that a deployed environment's telemetry displays it; static mode is covered only through its missing-file cause, though an unusable directory and
-an unreadable or malformed file can also occur there; and it is not a durable test suite.

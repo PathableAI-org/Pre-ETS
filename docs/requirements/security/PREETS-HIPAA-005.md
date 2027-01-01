@@ -36,9 +36,3 @@ appropriate. Addressable does not mean optional. These obligations are regulator
 
 The approved integrity controls and the approved write-failure and concurrency outcomes are not yet decided. Atomicity, concurrency, retry/deduplication, failure outcomes, and integrity verification mechanisms. This contract does not select universal rollback,
 atomicity, or a conflict-resolution strategy.
-
-## Verification Plan
-
-Application/persistence and transmission evidence demonstrates that unauthorized writes leave protected records and associations unchanged, and that interrupted and conflicting writes preserve integrity under the approved write-failure and concurrency outcomes. It also demonstrates preservation of intended record state and associations through successful updates, deletion, and undo. Real adapters are needed for claims about their behavior. The atomicity, concurrency, retry, and failure contracts remain unresolved. Operational assessment of addressable specifications is deferred separately, and software evidence establishes neither it nor HIPAA compliance.
-
-Unresolved verification conditions follow the Open questions.

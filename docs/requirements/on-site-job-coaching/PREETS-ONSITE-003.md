@@ -34,9 +34,3 @@ These fields preserve familiar visit-log meaning without adding unsupported mand
 ## Open questions
 
 Which forms and fields are current and mandatory for the source provider is unvalidated; optionality is the product decision for this requirement, not a claim of compliance with every paper-reporting obligation. Content limits and failure outcomes are undecided.
-
-## Verification Plan
-
-Application and browser Gherkin/BDD evidence demonstrates independent entry, revision, clearing, and omission of each narrative, including creation and end capture with all narratives empty. Evidence covers the selected content limits and failure outcomes once decided; it does not validate the source provider’s mandatory-field policy.
-
-Unresolved verification conditions follow the Open questions.

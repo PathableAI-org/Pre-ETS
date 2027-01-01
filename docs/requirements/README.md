@@ -75,7 +75,7 @@ dependencies:
 ```
 
 This example illustrates syntax, not a decision to establish a dependency. Keep substantive content in Markdown:
-a human-readable title, Description, Rationale, Acceptance criteria and Verification Plan, plus the optional Sources
+a human-readable title, Description, Rationale and Acceptance criteria, plus the optional Sources
 and Open questions sections, each holding what the `requirements` plugin's `requirement-writing` skill sets out in its
 format. Do not duplicate Git-derived
 information in metadata. Acceptance criteria need no independent stable IDs; the requirement is the durable
@@ -91,7 +91,8 @@ approves its content:
 
 A requirement has no Delivery references or Implementation dependencies section: epics and child issues own their
 links to requirements, and sequencing belongs to the `pathable-engineering` plugin's planning flows. It has no
-Observability section either, as [Operator needs](#operator-needs) says. A retired requirement in `deprecated/` adds
+Observability section either, as [Operator needs](#operator-needs) says, and no Verification Plan section: how a
+contract will be verified is not part of it. A retired requirement in `deprecated/` adds
 its deprecation reason and replacements, and keeps its historical content, as [Authority and history](#authority-and-history)
 says.
 
@@ -133,43 +134,14 @@ an auditor or regulator is never an expectation, even when operators carry it ou
 No requirement has an Observability section. The operator obligations that requirements once held in one are now
 operations expectations; do not add the section to a new or changed requirement.
 
-## Verification plans
-
-Each requirement owns a high-level plan for expected external evidence. Describe what must be demonstrated,
-the evidence category, its intended claim, known limitations or assumptions, and unresolved verification questions.
-Appropriate categories include application Gherkin/BDD, manual procedures, runtime observability and alert
-validation, static analysis of externally meaningful properties, policy-as-code, infrastructure configuration
-assessments, and deployed-environment checks. The distinction is externally meaningful claims, not static versus
-dynamic or automated versus manual evidence. Do not prescribe unit tests, property tests, internal module strategies,
-test steps, functions, generators, or detailed implementation instructions. Engineering testing guidance owns those.
-
-A plan may reference a manual document or describe one to create, or summarize a Gherkin feature's purpose without
-writing scenarios. Name known limits without exhaustive speculative gaps: a Terraform policy check, for example,
-does not necessarily prove the deployed environment matches configuration.
-When criteria change, normally revise the plan in the same PR and identify existing evidence that
-may no longer support the contract.
-
-A human may explicitly decide a plan is unnecessary or premature. Record the exception and human-provided reason:
-
-```markdown
-## Verification Plan
-
-Omitted by explicit maintainer decision.
-
-Reason: [Human-provided rationale]
-```
-
-Do not invent a justification or enforce an agent-defined test of triviality. Respect documented human exceptions,
-including during revision and review. Omission establishes neither implementation nor verification.
-
 ## Evidence ownership and traceability
 
 The planning file's [Tests](../../.agents/planning.md#tests) section says what an automated test cites. This section
 covers evidence outside the automated tests, and the tests that still cite a requirement until they are moved to claims.
 
-Evidence artifacts own their relationships to requirement IDs. Requirements describe expected evidence; do not
-maintain a synchronized inventory of implemented tests or execution results in them. Evidence intentionally
-created to verify a requirement must reference its ID; other evidence may do so when appropriate. Not every test
+Evidence artifacts own their relationships to requirement IDs. Requirements do not describe expected evidence, and
+hold no inventory of implemented tests or execution results. When criteria change, identify existing evidence that may
+no longer support the contract. Evidence intentionally created to verify a requirement must reference its ID; other evidence may do so when appropriate. Not every test
 needs a requirement reference. New relationships require human approval before becoming authoritative. Agents may
 propose incidental relationships in a PR for human review, but must not silently authorize inferred relationships.
 
@@ -198,7 +170,7 @@ Stop for human decisions on conflicts with accepted requirements, material ambig
 conditions, or changes to established obligations. Resolve minor editorial ambiguity directly. Finalize once the
 contract is sufficiently clear; surface non-blocking uncertainty without endless speculative questioning.
 
-Explain material changes to the contract, dependents, the operations expectations that serve it, verification,
+Explain material changes to the contract, dependents, the operations expectations that serve it,
 existing evidence, and other domains before editing an existing requirement. Group logically dependent changes in
 a PR; do not bundle unrelated changes just because they share a domain. Missing implementation or evidence is a legitimate gap, not a defect in
 a clear contract.

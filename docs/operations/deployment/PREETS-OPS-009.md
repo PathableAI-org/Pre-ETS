@@ -33,13 +33,11 @@ ingress must keep, the client's host, and leaves that gate as it is.
 - Decision: Maintainer decisions on 2026-12-12, made while planning
   [spec #743](https://github.com/PathableAI-org/Pre-ETS/issues/743) by interview. The maintainer accepted that every
   production ingress delivers the host the client sent, port included; that this one rule serves both tenant
-  selection under PREETS-TENANT-003 and the sign-in callback-origin check under PREETS-SESSION-002; that the request
-  scheme at ingress and how the application reads the request host are outside it; and a verification plan of
-  two checks as durable deployment gates whose consumer is every production deployment, both gaps until a
-  deployment pipeline exists.
+  selection under PREETS-TENANT-003 and the sign-in callback-origin check under PREETS-SESSION-002; and that the request
+  scheme at ingress and how the application reads the request host are outside it.
 - Decision: Maintainer decision on 2026-12-13, in review of this expectation, keeps the rule as the first criterion
-  and adds the two deployment gates as criteria beside it, as [PREETS-OPS-004](PREETS-OPS-004.md) states its gates,
-  with a verification plan that shows each gate working. No requirement is to be written for the rule.
+  and adds the two deployment gates as criteria beside it, as [PREETS-OPS-004](PREETS-OPS-004.md) states its gates.
+  No requirement is to be written for the rule.
 
 ## Acceptance criteria
 
@@ -51,20 +49,3 @@ ingress must keep, the client's host, and leaves that gate as it is.
 3. A production deployment is reported as succeeded only once a check against every deployed production ingress has
    shown criterion 1 holding, for a request whose host names a port and for one whose host names none; otherwise it
    is reported as failed.
-
-## Verification Plan
-
-Two checks, each a durable deployment gate whose consumer is every production deployment, as
-[PREETS-OPS-004](PREETS-OPS-004.md)'s are:
-
-- A policy check of planned infrastructure. Run against a plan in which a production ingress rewrites the request
-  host, adds or drops its port, or changes its port, it must show the change rejected. A workflow and policy check of
-  the deployment pipeline configuration must show it ordered before infrastructure is applied.
-- A deployed-environment check against every production ingress. It must show that the application receives the host
-  the client sent, port included, for a request whose host names a port and for one whose host names none. A workflow
-  and policy check of the deployment pipeline configuration must show it required for deployment success, and a
-  deployment that fails it must be shown reported as failed.
-
-Both are gaps until a deployment pipeline exists. The deployed check covers the ingresses and hosts it probes; the
-policy check covers the planned infrastructure it reads, not what was deployed. The deployment environment, its entry
-points and how the deployed check observes the host the application receives remain verification context to supply.

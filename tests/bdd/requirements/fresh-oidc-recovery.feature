@@ -13,7 +13,7 @@ Feature: Fresh tenant OIDC recovery with a new session
   step unanswered and opening the application again starts a new login, shows nothing protected,
   and holds no usable session, and a later login succeeds; the step offers no cancel control, so
   a cancellation the provider reports from it is not established here, a limitation
-  PREETS-SESSION-013's Verification Plan accepts. It does not establish
+  accepted by maintainer decision. It does not establish
   re-entry after natural idle expiry (fresh-entry-after-expiry.feature), missing or stale
   provider evidence at this boundary (module evidence; a stale return with a single sign-on
   session held is in tenant-oidc-callback.feature), Log in from expired-session recovery content

@@ -34,12 +34,6 @@ destination. This template allocates no ID and establishes no obligation.
 
 <Optional. Each named value a criterion uses, such as "- Rollback time: <value>". Omit when no criterion names one.>
 
-## Verification Plan
-
-<What must be demonstrated, the evidence category (telemetry check in the local verification mode, workflow or policy
-check, deployed-environment check, or manual drill), the intended claim, and known limits. For an explicit human
-exception, record the decision and human-provided reason.>
-
 ## Open questions
 
 <Optional unresolved decisions or source conflicts; omit when absent.>

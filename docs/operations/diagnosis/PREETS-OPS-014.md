@@ -47,11 +47,10 @@ where the deployment, not the service, ended the exchange.
   that one outcome of a violation cannot fit every service, because tenant files name the identity providers.
 - [#936](https://github.com/PathableAI-org/Pre-ETS/issues/936), which asked whether an identity provider connection
   refused after the start needs its own operations expectation.
-
 - Decision: Maintainer decisions on 2026-12-23, made while planning this expectation. The maintainer accepted the two
   refusal reasons an operator tells apart, the tenant, that a refusal at any step of a sign-in is covered and one the
-  hosting platform makes is not, the rule on what no diagnostic record carries, and this verification plan. The
-  maintainer also narrowed [PREETS-OPS-008](PREETS-OPS-008.md) so that it does not report a refusal as an outage.
+  hosting platform makes is not, and the rule on what no diagnostic record carries. The maintainer also narrowed
+  [PREETS-OPS-008](PREETS-OPS-008.md) so that it does not report a refusal as an outage.
 
 ## Acceptance criteria
 
@@ -63,19 +62,3 @@ where the deployment, not the service, ended the exchange.
    verified to be the one the tenant configuration names.
 3. No diagnostic record of such a refusal carries a service credential or any other value PREETS-SECURITY-003 keeps out
    of telemetry and logs.
-
-## Verification Plan
-
-Runtime check in the local verification mode, with synthetic credentials and stand-in identity providers that the
-application takes to be on another machine. Evidence covers, each for a different tenant, a sign-in whose identity
-provider offers no protected connection, one whose identity provider offers a protected connection but cannot be
-verified as the configured one, and one whose identity provider is stopped after login start. At least one refusal
-happens before the browser is sent to the identity provider and at least one at the callback. It shows that an operator
-can tell from exported telemetry alone the two refusals from each other and from the stopped provider, and which tenant
-each refusal was for. It also shows that no synthetic credential and no other value PREETS-SECURITY-003 excludes appears
-in the records of the refusals, in exported telemetry or in application log output. The check is one-off, with its
-result recorded in the pull request that delivers it. Limits: it shows the diagnostic leaves a local process, not that a
-deployed environment's telemetry displays it; each reason is not staged at each step; an identity provider that is
-stopped before the browser is sent to it is not staged; an identity provider at a learned address that does not count as
-verified is not staged; an identity provider that times out is not staged apart from one that is stopped; a connection
-the hosting platform refuses is not covered; and it is not a durable test suite.

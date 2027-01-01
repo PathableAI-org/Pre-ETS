@@ -60,9 +60,3 @@ Polling interval, timeout and failure/recovery thresholds; initial connectivity-
 failures count as connectivity failures; pending-write handling and the treatment of unsaved values; the scope
 of other actions during the disabled state; and focus/announcement behavior during failure and recovery are
 undecided. Offline editing or queuing is not established by this requirement.
-
-## Verification Plan
-
-Browser/application Gherkin evidence under controlled heartbeat communication failure and recovery demonstrates detection while the user is not acting on the form, input disabling across pointer, keyboard, and touch interaction, accessible communication, and re-enabling only with valid authenticated access. Browser evidence reads the rendered accessibility tree to establish the programmatic announcement and the disabled-state exposure, and keyboard evidence establishes focus under the selected interaction contract. Screen-reader and other assistive-technology observations are not required, by explicit maintainer decision, because no screen-reader testing capability is available; the accessibility tree does not establish what a particular screen reader announces, and the contract does not claim it. Authoritative session evidence demonstrates that automatic heartbeats do not renew idle expiry; independent write evidence distinguishes heartbeat reachability from successful persistence. Thresholds and failure scope remain unresolved; finite cases do not establish detection of every network or storage failure. Evidence is specific to the exercised form and workflow; verification in the workflow of one form does not by itself verify another.
-
-Unresolved verification conditions follow the Open questions.

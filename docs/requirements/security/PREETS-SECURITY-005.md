@@ -62,19 +62,3 @@ This is a product decision, not a direct regulatory duty.
    connection.
 3. The session store of a deployment in a local development environment contains session and sign-in data of synthetic
    users only.
-
-## Verification Plan
-
-A local check of the application at its boundary, with a system configuration that says the environment is a deployed
-one, must show, with no password set, that it uses a session store on the same machine over a plain connection and one
-it can verify over a protected connection, and that it refuses a store at another host that offers no protection and one
-that cannot be verified. It must also show that, when a protected connection fails while an unprotected one to the same
-store is available, the application does not use the unprotected one. With a system configuration that says the
-environment is a local development one, it must show that the application uses a store at another host whose address
-asks for an unprotected connection, and still does not fall back from a protected one. The same cases with a password
-set are shown by the evidence for PREETS-SECURITY-004. Limits: the stand-ins may run on the same machine as the
-application, so the check shows how the application treats a store it takes to be elsewhere, not a connection between
-two machines. A configuration assessment and a check of the deployed environment must show which part of criterion 1 its
-connection meets, where its protected path ends and, when the hosting platform protects it, what verifies the store. An
-assessment of local development must show that the users who can sign in to it are synthetic users, and that its session
-store is not one a deployed environment uses. Each result holds for the environment and time assessed.

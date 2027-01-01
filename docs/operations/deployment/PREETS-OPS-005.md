@@ -29,10 +29,3 @@ should not need a restart or a deployment step, which would tie routine tenant c
 
 1. Editing a tenant file needs no container restart and no other operator step for the edit to reach every container
    of the deployment within the bound PREETS-TENANT-004 AC7 sets.
-
-## Verification Plan
-
-Running-application check in the local verification mode, with a short cache lifetime and more than one container,
-must show that an edit takes effect on every container after the lifetime with no restart and no other operator step.
-Expected configuration must be independent of the application response. A local run with several containers does not
-show that a deployed environment shares its cache across containers in the same way.

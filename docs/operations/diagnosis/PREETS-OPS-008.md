@@ -31,8 +31,8 @@ digest that links records to them.
 ## Sources
 
 - Decision: Maintainer decisions on 2026-12-11, made while planning this expectation by interview. The maintainer
-  accepted the requests covered, the two outcomes an operator tells apart with no finer split, the tenant, the rule
-  that no diagnostic record carries session or sign-in values or a digest of one, and this verification plan.
+  accepted the requests covered, the two outcomes an operator tells apart with no finer split, the tenant, and the
+  rule that no diagnostic record carries session or sign-in values or a digest of one.
 - [PREETS-SESSION-006](../../requirements/session/PREETS-SESSION-006.md). Its AC4 answers a protected request that the shared session storage cannot answer for with
   HTTP 500 and keeps a logout from reporting success, and its AC5 answers a sign-in callback that the shared session
   storage or the tenant's identity provider cannot answer for with HTTP 500, so the client sees the same response for
@@ -50,18 +50,3 @@ digest that links records to them.
    tenant's identity provider did not answer.
 2. No diagnostic record of such a request carries a session identifier, a sign-in transaction's one-time values, an
    authorization code, an ID token or an identity claim, or a digest derived from any of them.
-
-## Verification Plan
-
-Runtime telemetry check in the local verification mode, reading exported telemetry alone. Evidence covers a request to a
-protected resource and a logout with the session store stopped, a sign-in callback with the session store stopped after
-login start, and a sign-in callback with the identity provider stopped after login start. It shows that an operator can
-tell from exported telemetry alone which service did not answer for each request and which tenant the request was for,
-and that none of the request's session identifier, the sign-in transaction's one-time values, the authorization code,
-the ID token, the identity claims, or a digest derived from any of them appears. The check is one-off, with its result
-recorded in the pull request that delivers it. Limits: it shows the diagnostic leaves a local process, not that a
-deployed environment's telemetry displays it; a session store that fails partway through a callback, such as at the
-session write after the sign-in transaction was consumed, is not staged; an identity provider that times out is not
-staged apart from one that refuses the connection; a session store that times out is not staged apart from one that
-refuses the connection; an answer that cannot be read, from either service, is not staged, though it counts as no
-answer; and it is not a durable test suite.

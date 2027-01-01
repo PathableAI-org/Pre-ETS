@@ -40,13 +40,3 @@ developer database or installing the data store or migration tools on the develo
 6. Migrations apply only when the developer runs the migration step; starting the local data store never applies them.
 7. Application processes run on the developer's machine, outside the repository's local services, which supply only
    the external services the processes use.
-
-## Verification Plan
-
-Manual local-environment check and configuration assessment must establish the password prerequisites, reachability
-from the developer's machine only, healthy start of the local data store, persistence across ordinary recreation,
-a schema left unmigrated by starting the data store, explicit ordered migration, non-reapplication of successful migrations, reconstruction from empty storage, and local services that supply only the external services while the application
-processes run on the developer's machine.
-Evidence must identify its local platform, revision, observed outcomes and limitations. It establishes the exercised
-local environment, not production durability, deployed behavior, application persistence or approval of a domain
-schema.

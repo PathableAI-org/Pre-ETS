@@ -50,9 +50,3 @@ These obligations are regulatory requirements: they serve those standards, a dir
 The approved access-rights policy does not yet decide role grants, revocation propagation, or privileged support access.
 
 The approved authentication assurance, the strength of identity verification that access requires, is not yet decided.
-
-## Verification Plan
-
-Application/HTTP evidence demonstrates enforcement for authorized, unauthorized, cross-tenant, and revoked identities on direct reads and mutations. Identity and activity observations distinguish individual human users within one tenant. The approved access-rights policy and the approved authentication assurance bound the claim. Denial evidence also covers a support or supervision identity with no approved software path, and an identity that holds only infrastructure access. Software evidence does not establish operational authorization procedures, the legal sufficiency of either policy, or HIPAA compliance.
-
-Unresolved verification conditions follow the Open questions.
