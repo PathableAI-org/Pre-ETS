@@ -34,3 +34,9 @@ export const stringValueTag = 0x0a
 
 /** The tag of a span's name. */
 export const spanNameTag = 0x2a
+
+/** The tag of the name of an event on a span. */
+export const eventNameTag = 0x12
+
+/** A span's status, when it is an error with no message. */
+export const errorStatus = Buffer.from([0x7a, 0x02, 0x18, 0x02])

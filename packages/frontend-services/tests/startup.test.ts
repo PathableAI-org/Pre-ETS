@@ -34,7 +34,15 @@ import {
 import { fakeCollector, fakeRedis, recordingServer } from "./helpers/local-servers.ts"
 import { heldSpan } from "./helpers/otel-globals.ts"
 import { enableOtelSdk } from "./helpers/otel-sdk-enabled.ts"
-import { bodies, occurrences, resourceAttributeValues, spanNameTag, stringValueTag } from "./helpers/otlp.ts"
+import {
+  bodies,
+  errorStatus,
+  eventNameTag,
+  occurrences,
+  resourceAttributeValues,
+  spanNameTag,
+  stringValueTag
+} from "./helpers/otlp.ts"
 import { started } from "./helpers/startup.ts"
 
 enableOtelSdk()
@@ -377,6 +385,17 @@ describe("The telemetry a start sends about settings at fault", () => {
     }),
     waiting
   )
+
+  it.live("ends that span as an error, with the failure as its one exception", () =>
+    Effect.gen(function*() {
+      const { traces } = yield* reported({ REDIS_URL: "not a url" })
+      expect(occurrences(traces, spanNameTag, invalidSpan)).toBe(1)
+      expect(traces.includes(errorStatus)).toBe(true)
+      expect(occurrences(traces, eventNameTag, "exception")).toBe(1)
+      expect(resourceAttributeValues(traces, "exception.type")).toStrictEqual(["InvalidConfiguration"])
+      // The start of the error's own stack trace.
+      expect(traces.toString("utf8")).toContain("InvalidConfiguration: \n    at ")
+    }))
 })
 
 /** The settings whose value the span carries when they are at fault, each with its attribute. */
