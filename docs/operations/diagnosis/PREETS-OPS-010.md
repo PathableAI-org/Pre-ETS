@@ -40,46 +40,6 @@ telemetry goes nowhere, or with telemetry turned off, looks silent, so the outpu
 taking traffic. [PREETS-OPS-008](PREETS-OPS-008.md) tells a session store outage apart for each request a running process
 serves.
 
-## Sources
-
-- Decision: Maintainer decisions on 2026-12-12, made while planning the operations expectations of the [historical
-  documents migration spec](https://github.com/PathableAI-org/Pre-ETS/issues/743) by interview and recorded in that
-  spec's In scope and Out of scope. The maintainer accepted the three outcomes an operator tells apart, that they are
-  told from the process's own output, which works before telemetry has started and without it, and that this
-  expectation serves no requirement. The maintainer decided against carrying over the
-  historical rule that deployed environments never use immediate telemetry export, because export timing is a tuning
-  choice, not something an operator relies on.
-- Decision: Maintainer decisions on 2026-12-13, made while delivering this expectation for
-  [#713](https://github.com/PathableAI-org/Pre-ETS/issues/713), in answer to its operations review. The output names the
-  setting or the service that failed, rather than one of a fixed list of causes. A missing or malformed telemetry
-  setting is a failure of telemetry to start (replaced on 2026-12-20, below), and a collector unreachable from process
-  start is telemetry that started but cannot deliver (replaced on 2026-12-22, below). When no setting or service is at
-  fault, the output names which part of telemetry, or of the start, failed. The output that tells these outcomes apart
-  or names what failed carries no credential, such as a telemetry header value or a session store password; the rule
-  covers that diagnostic output only.
-- Decision: Maintainer decision on 2026-12-20. A missing or malformed telemetry setting, such as the collector's
-  address, is invalid system configuration and is named like any other setting, with no separate telemetry outcome.
-  Telemetry failing to start means a part of telemetry could not start although its settings are valid. This replaces
-  the 2026-12-13 decision that a missing or malformed telemetry setting is a failure of telemetry to start.
-- Decision: Maintainer decisions on 2026-12-22. Telemetry is on unless a setting turns it off, and the output says when
-  it is off. With telemetry on, a collector that does not answer at the start fails the start, and the output names it,
-  so telemetry that started but cannot deliver covers only a collector lost after the start. This replaces the
-  2026-12-13 decision that a collector unreachable from process start is telemetry that started but cannot deliver. A
-  missing collector endpoint is invalid system configuration only when telemetry is on, which narrows the 2026-12-20
-  decision; with telemetry off, the collector endpoint and the collector headers are ignored. When a service made the
-  start fail, the output gives one of four reasons as well as its name: no answer in time, refused credentials, an
-  unreadable answer, or a request not accepted for another cause (replaced on 2026-12-26, below).
-- Decision: Maintainer decisions on 2026-12-26. When the output names a service as what made the start fail, it says that
-  the startup health check of that service failed; why it failed is not promised. This replaces the 2026-12-22 decision that the output
-  gives one of four reasons. When more than one setting, service or part of telemetry failed, naming one of them is
-  enough.
-- Decision: Maintainer decisions on 2026-12-27. The output tells which step of a start failed and the error that step
-  met, and nothing more exact is promised, so that no custom error translation is needed and the expectation stays true if
-  the application is rewritten in another language or framework. This replaces the earlier decisions on naming at least one
-  setting, service or part that failed, on telling a failed check of a service in set words, and on telling an invalid
-  telemetry setting apart from other failures of a start by name. A start that never ends is outside the expectation. What
-  the output never carries is left to PREETS-SECURITY-003.
-
 ## Acceptance criteria
 
 1. When a container's start ends in failure, an operator can tell from the process's own output at least one step of the

@@ -18,15 +18,6 @@ external services those processes use.
 Shared, repository-owned configuration and migrations make local database setup repeatable, without sharing a running
 developer database or installing the data store or migration tools on the developer's machine.
 
-## Sources
-
-- Repository decision: [Local Postgres migrations PR #113](https://github.com/PathableAI-org/Pre-ETS/pull/113), merged
-  into main, established this obligation as
-  [PREETS-INFRA-002](../../requirements/deprecated/infrastructure/PREETS-INFRA-002.md).
-- Decision: Maintainer decision on 2026-12-11 retires PREETS-INFRA-002, a local setup workflow that only developers
-  notice, in favor of this expectation. Its criteria 1 to 5 and its design constraints on explicit migration and
-  applications on the host moved here unchanged in meaning.
-
 ## Acceptance criteria
 
 1. A developer with the repository's local service tooling and generated, nonempty local passwords can start a healthy

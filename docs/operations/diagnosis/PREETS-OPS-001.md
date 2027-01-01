@@ -21,13 +21,6 @@ from the cache after an edit looks like an edit that failed to apply unless the 
 used. Requests keep succeeding while the cache is unavailable, because they read the tenant file instead, so a cache
 outage goes unnoticed unless the operator can see it.
 
-## Sources
-
-- Decision: Maintainer decisions on 2026-12-08, made while specifying tenant configuration caching for
-  [PREETS-TENANT-004](../../requirements/tenant/PREETS-TENANT-004.md), which established this obligation as that
-  requirement's Observability section. It moved here unchanged in meaning when requirements stopped holding operator
-  needs.
-
 ## Acceptance criteria
 
 1. For each request that obtains tenant configuration, an operator can tell which one of the following supplied it:

@@ -28,17 +28,6 @@ correct and its deployment wrong, and a deployed check covers only the hosts it 
 [PREETS-OPS-004](PREETS-OPS-004.md) gates the same ingress on test-seam blocking; this expectation adds what the
 ingress must keep, the client's host, and leaves that gate as it is.
 
-## Sources
-
-- Decision: Maintainer decisions on 2026-12-12, made while planning
-  [spec #743](https://github.com/PathableAI-org/Pre-ETS/issues/743) by interview. The maintainer accepted that every
-  production ingress delivers the host the client sent, port included; that this one rule serves both tenant
-  selection under PREETS-TENANT-003 and the sign-in callback-origin check under PREETS-SESSION-002; and that the request
-  scheme at ingress and how the application reads the request host are outside it.
-- Decision: Maintainer decision on 2026-12-13, in review of this expectation, keeps the rule as the first criterion
-  and adds the two deployment gates as criteria beside it, as [PREETS-OPS-004](PREETS-OPS-004.md) states its gates.
-  No requirement is to be written for the rule.
-
 ## Acceptance criteria
 
 1. For each request a production ingress forwards to the application, the application receives the request host the

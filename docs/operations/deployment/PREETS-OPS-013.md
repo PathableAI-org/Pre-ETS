@@ -29,23 +29,6 @@ one it replaces; this expectation adds that neither direction between adjacent r
 sessions, and leaves that rule as it is. It leaves every other deployment step, such as the gates of
 [PREETS-OPS-004](PREETS-OPS-004.md) and [PREETS-OPS-009](PREETS-OPS-009.md), as it is.
 
-## Sources
-
-- Decision: Maintainer decisions on 2026-12-12, made while planning
-  [spec #743](https://github.com/PathableAI-org/Pre-ETS/issues/743) by interview. The maintainer accepted that
-  deploying the next release or rolling back to the previous one needs no migration or other operator step for
-  sessions and sign-ins in progress to continue; that this is a Deployment expectation serving PREETS-SESSION-006,
-  whose amendment adds the adjacent release term; and that compatibility between releases further apart than adjacent
-  ones is not required.
-- Decision: Maintainer decisions on 2026-12-13, made for
-  [#714](https://github.com/PathableAI-org/Pre-ETS/issues/714) while amending PREETS-SESSION-006, define adjacent
-  releases and a rollback, and share the session store between the deployments of adjacent releases, side by side or
-  one after the other. The glossary defines both terms.
-- Decision: Maintainer decision on 2026-12-13, in review of this expectation, counts any step, whether a person runs
-  it or the deployment runs it on its own, such as a pipeline job, a pre-deploy hook or a one-off job. Criteria 3
-  and 4 state the rule that no step touches session state or sign-in transactions, and its gate, as
-  [PREETS-OPS-009](PREETS-OPS-009.md) states its gates.
-
 ## Acceptance criteria
 
 1. Deploying a newer release to replace the release deployed in an environment needs no migration or other step,

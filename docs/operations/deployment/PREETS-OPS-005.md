@@ -18,13 +18,6 @@ that PREETS-TENANT-004 bounds.
 Operators must be able to change a tenant's configuration without restarting the deployment. A single tenant's change
 should not need a restart or a deployment step, which would tie routine tenant changes to the release process.
 
-## Sources
-
-- Decision: Maintainer decisions on 2026-12-08, made while specifying tenant configuration caching for
-  [PREETS-TENANT-004](../../requirements/tenant/PREETS-TENANT-004.md), allow edits to tenant files without a restart.
-  Maintainer direction on 2026-12-11 moved this obligation here from PREETS-TENANT-004, unchanged in meaning, because
-  only operators notice it. On review the same day, the maintainer kept the cache lifetime bound in PREETS-TENANT-004.
-
 ## Acceptance criteria
 
 1. Editing a tenant file needs no container restart and no other operator step for the edit to reach every container

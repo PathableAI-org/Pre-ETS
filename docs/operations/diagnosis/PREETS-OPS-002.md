@@ -21,12 +21,6 @@ authentication the application asked for. Either makes the provider unsupported 
 closed, and an operator who cannot tell the two apart cannot say what to change. The diagnostic must not itself expose
 the tokens or identity data the denial was about.
 
-## Sources
-
-- Decision: Maintainer direction on 2026-11-09 resolving the freshness policy of
-  [PREETS-SESSION-013](../../requirements/session/PREETS-SESSION-013.md), whose AC9 and AC10 set the denials:
-  "Operator diagnostics distinguish missing from stale evidence without exposing tokens or claims."
-
 ## Acceptance criteria
 
 1. For every login that freshness confirmation denies, an operator can tell the tenant and which one of the following

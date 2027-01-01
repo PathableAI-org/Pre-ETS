@@ -20,15 +20,6 @@ The team must not learn from a production request that an infrastructure change 
 the plan and a check of the deployed ingress catch different failures: a plan can be correct and its deployment wrong,
 and a deployed check covers only the routes it probes.
 
-## Sources
-
-- Decision: Maintainer approval on 2026-10-03, for
-  [PREETS-INFRA-001](../../requirements/infrastructure/PREETS-INFRA-001.md), established this deployment gate in that
-  requirement. Maintainer direction on 2026-12-11 moved it here, unchanged in meaning, because
-  only the team shipping a change notices it.
-- Decision: Maintainer decision on 2026-12-12 has this expectation say "test seams" instead of "test routes", matching
-  PREETS-INFRA-001; the expectation is unchanged in meaning.
-
 ## Acceptance criteria
 
 1. A production infrastructure change whose plan leaves any production ingress without the test-seam block, or with a
