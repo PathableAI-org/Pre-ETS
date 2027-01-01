@@ -65,8 +65,6 @@ For any other requirement, use the kind's default tree.
    term whose value goes under Limits.
 4. **Which requirements it serves**: accepted requirement IDs merged into `main`, none retired; none for a
    cross-cutting need.
-5. **Where the obligation comes from**: attributable sources, under the
-   [public-source attribution](../docs/requirements/README.md#public-source-attribution) rule.
 
 ## After grilling
 

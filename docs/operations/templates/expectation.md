@@ -22,8 +22,8 @@ destination. This template allocates no ID and establishes no obligation.
 
 ## Sources
 
-- <Attributable source and relevant section or decision. Follow the requirements guide's public-source attribution
-  rule.>
+- <Optional, links only, as the requirements guide's Requirement format section says; omit when there is none. Follow
+  the guide's confidentiality rule.>
 
 ## Acceptance criteria
 
