@@ -28,20 +28,6 @@ operator who cannot tell the two apart, or which tenant is affected, cannot say 
 diagnostic must not itself expose the session and sign-in values the failed request handled, whether as they are or as a
 digest that links records to them.
 
-## Sources
-
-- Decision: Maintainer decisions on 2026-12-11, made while planning this expectation by interview. The maintainer
-  accepted the requests covered, the two outcomes an operator tells apart with no finer split, the tenant, and the
-  rule that no diagnostic record carries session or sign-in values or a digest of one.
-- [PREETS-SESSION-006](../../requirements/session/PREETS-SESSION-006.md). Its AC4 answers a protected request that the shared session storage cannot answer for with
-  HTTP 500 and keeps a logout from reporting success, and its AC5 answers a sign-in callback that the shared session
-  storage or the tenant's identity provider cannot answer for with HTTP 500, so the client sees the same response for
-  either cause.
-- Decision: Maintainer decision on 2026-12-23, made while planning [PREETS-OPS-014](PREETS-OPS-014.md). A callback is
-  covered only when it ends unavailable because one of the two services did not answer, so that a sign-in the
-  deployment itself refused is not reported as an identity provider outage. This narrows the 2026-12-11 decision on the
-  requests covered, which took in every callback that ends unavailable.
-
 ## Acceptance criteria
 
 1. For each request to a protected resource or logout whose session the session store cannot answer for, and each

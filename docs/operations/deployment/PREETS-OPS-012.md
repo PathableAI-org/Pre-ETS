@@ -45,26 +45,6 @@ expectation covers the stop of the deployment it replaces. [PREETS-OPS-010](../d
 operator tell that telemetry cannot reach its collector while the application keeps serving; telemetry lost during
 such an outage, before the stop is asked for, is not lost by the stop.
 
-## Sources
-
-- Decision: Maintainer decisions on 2026-12-12, made while planning the operations expectations of the [historical
-  documents migration spec](https://github.com/PathableAI-org/Pre-ETS/issues/743) by interview and recorded in that
-  spec's In scope and Out of scope. The maintainer accepted that an orderly stop delivers the telemetry of every request
-  served before the stop within the telemetry delivery limit, that the stop finishes and reports success within the stop
-  deadline even when the collector cannot be reached and only the telemetry not yet delivered is lost, the values of
-  both limits, and that this expectation serves no requirement. The maintainer decided that draining requests that
-  arrive during an orderly stop is out of scope.
-- Decision: Maintainer decisions on 2026-12-13, made while delivering this expectation for
-  [#717](https://github.com/PathableAI-org/Pre-ETS/issues/717), in answer to its operations review. The stop delivers
-  the telemetry the process still holds when the stop is asked for, so telemetry already lost during an earlier
-  collector outage is outside this expectation. Requests still being served when the stop is asked for are outside
-  this expectation. Every orderly stop finishes and reports success within the stop deadline, as the spec wrote it.
-  Telemetry means every kind the process records for a request.
-- Decision: Maintainer decisions on 2026-12-31. The delivery promise holds only if the collector accepts telemetry, not
-  merely a network connection, and does so throughout the telemetry delivery limit, not only when the stop is asked
-  for. Nothing is promised for a stop during which the collector accepts only part of the telemetry, or replies too
-  slowly to accept it within the limit.
-
 ## Acceptance criteria
 
 1. When a process makes an orderly stop, if the collector is available for that stop, the telemetry the process still

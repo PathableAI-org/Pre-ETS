@@ -25,15 +25,6 @@ the directory, the static alias's file, or the selected tenant file is at fault.
 apart, or which tenant is affected, cannot say what to change. The diagnostic must not itself expose a tenant's
 configuration, whether the selected tenant's or another's.
 
-## Sources
-
-- Decision: Maintainer decisions on 2026-12-11, made while planning this expectation by interview. The maintainer
-  accepted the outcomes an operator tells apart, the selected alias, and the rule that no diagnostic record carries a
-  tenant file's contents.
-- [PREETS-TENANT-004](../../requirements/tenant/PREETS-TENANT-004.md), whose Description says that when a selected
-  tenant file is missing in static mode, unreadable or malformed, "the tenant exists, and its configuration is a
-  defect for operators to fix".
-
 ## Acceptance criteria
 
 1. For each tenant-dependent request that ends as tenant not found or as a configuration failure, an operator can

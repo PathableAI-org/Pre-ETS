@@ -22,11 +22,6 @@ A start is different: [PREETS-OPS-006](../deployment/PREETS-OPS-006.md) says wha
 when it starts does. [PREETS-OPS-012](../deployment/PREETS-OPS-012.md) says what an orderly stop does with the telemetry the
 process still holds.
 
-## Sources
-
-- Decision: Maintainer decision on 2026-12-27. A running container that loses its
-  collector keeps serving, for any cause and however long the loss lasts, and telemetry that cannot be delivered may be lost. Answers may take longer meanwhile.
-
 ## Acceptance criteria
 
 1. A running container that can no longer deliver telemetry to its collector does not stop because of it, whatever the

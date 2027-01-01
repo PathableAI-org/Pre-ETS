@@ -40,18 +40,6 @@ refusal protected.
 [PREETS-OPS-008](PREETS-OPS-008.md) lets an operator tell which service did not answer; this expectation adds the case
 where the deployment, not the service, ended the exchange.
 
-## Sources
-
-- [PREETS-SECURITY-004](../../requirements/security/PREETS-SECURITY-004.md), whose fourth criterion has a deployment
-  not send a service's credential when it cannot reach the service over an allowed connection, and whose Rationale says
-  that one outcome of a violation cannot fit every service, because tenant files name the identity providers.
-- [#936](https://github.com/PathableAI-org/Pre-ETS/issues/936), which asked whether an identity provider connection
-  refused after the start needs its own operations expectation.
-- Decision: Maintainer decisions on 2026-12-23, made while planning this expectation. The maintainer accepted the two
-  refusal reasons an operator tells apart, the tenant, that a refusal at any step of a sign-in is covered and one the
-  hosting platform makes is not, and the rule on what no diagnostic record carries. The maintainer also narrowed
-  [PREETS-OPS-008](PREETS-OPS-008.md) so that it does not report a refusal as an outage.
-
 ## Acceptance criteria
 
 1. For each sign-in that stops because the deployment refused to use a connection to the tenant's identity provider, or
