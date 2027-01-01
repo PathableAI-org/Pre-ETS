@@ -73,6 +73,9 @@ or the collector headers, is still excluded. The system need not look for a list
 An operator must keep secrets out of the value of every setting that is not a credential setting. The value of a setting
 gets no such allowance anywhere else, such as in a log record, a metric or application log output.
 
+An attribute of an event recorded on a span, such as a recorded exception's message, must be considered a span attribute.
+The value may stand inside longer text there.
+
 Telemetry and log output may point to a person, whether or not they are a user, only by an identifier that
 meets all of the following:
 
@@ -180,5 +183,5 @@ where local development shares the local verification mode's instrumentation.
 
 ## Design constraints
 
-- A failed start's telemetry carries the value of a setting only in a span attribute. A maintainer explicitly
-  approved this choice.
+- A failed start's telemetry carries the value of a setting only in a span attribute, those of events recorded on the
+  span included. A maintainer explicitly approved this choice.
