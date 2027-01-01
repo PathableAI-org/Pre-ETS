@@ -606,6 +606,12 @@ One of the four parts of telemetry that start at a container's start: tracing, l
 instrumentation. Log export is the part that sends log records through telemetry.
 _Avoid_: Signal, when instrumentation could be meant; logging, for log export
 
+**Span attribute**:
+An attribute of a span in a trace, or of an event recorded on a span, such as an event that records an error or one that
+repeats a log record. Any other attribute, such as one of a log record in exported logs or application log output, of a
+metric or of the source of the telemetry, is not one.
+_Avoid_: Attribute, when a log record's or a metric's could be meant
+
 ## Service records
 
 **Coach**:

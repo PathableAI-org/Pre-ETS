@@ -73,6 +73,14 @@ or the collector headers, is still excluded. The system need not look for a list
 An operator must keep secrets out of the value of every setting that is not a credential setting. The value of a setting
 gets no such allowance anywhere else, such as in a log record, a metric or application log output.
 
+An attribute must be considered a span attribute if any of the following is true:
+
+- it belongs to a span;
+- it belongs to an event recorded on a span, such as an event that records an error or one that repeats a log record.
+
+Any other attribute, such as one of a log record in exported logs or application log output, of a metric or of the
+source of the telemetry, is not a span attribute.
+
 Telemetry and log output may point to a person, whether or not they are a user, only by an identifier that
 meets all of the following:
 
