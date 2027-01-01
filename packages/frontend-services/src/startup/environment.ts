@@ -5,8 +5,8 @@ import type { ConfigProvider } from "effect"
 export type EnvironmentRecord = Parameters<typeof ConfigProvider.fromEnvRecord>[0]
 
 /**
- * The variables the validate step reads, in table order, which is the order failures name them. The first five are in
- * the environment variable table's order. `NODE_ENV` is a setting the spec lists too. The others are provisional:
+ * The variables the pipeline reads, in the order failures name them, which is not the order of the spec's environment
+ * variable table. `BROWSER_TRACING_ENABLED`, `OTEL_SERVICE_VERSION` and `TELEMETRY_EXPORT_TIMING` are provisional:
  * variables today's startup reads that the spec does not list.
  */
 export const settingNames = [

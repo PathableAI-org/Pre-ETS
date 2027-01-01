@@ -10,17 +10,18 @@ import type * as ExportDelegateModule from "@opentelemetry/otlp-exporter-base/no
 import type * as SdkNodeModule from "@opentelemetry/sdk-node"
 
 import { isSpanContextValid, logs, metrics, trace } from "@opentelemetry/api"
-import { Effect, Layer, Metric, Result } from "effect"
+import { Effect, Exit, Fiber, Layer, Metric, Result } from "effect"
 import { beforeEach, vi } from "vitest"
 
 import type { OtelEnabled } from "../../src/config.ts"
-import { type EnvironmentRecord, InvalidConfiguration, StartupFailed } from "../../src/startup.ts"
+import { type EnvironmentRecord, InvalidConfiguration, start, StartupFailed } from "../../src/startup.ts"
 import { TelemetryFailedToStart, telemetryLayer } from "../../src/telemetry.ts"
+import { faultInTelemetry } from "../helpers/configuration.ts"
 import { setEnvironment } from "../helpers/environment.ts"
 import { fakeCollector, fakeRedis, recordingServer } from "../helpers/local-servers.ts"
 import { allGlobals, globals } from "../helpers/otel-globals.ts"
 import { enableOtelSdk } from "../helpers/otel-sdk-enabled.ts"
-import { resourceAttributeValues } from "../helpers/otlp.ts"
+import { bodies, occurrences, resourceAttributeValues, spanNameTag, stringValueTag } from "../helpers/otlp.ts"
 import { started } from "../helpers/startup.ts"
 
 enableOtelSdk()
@@ -32,6 +33,8 @@ const broken = vi.hoisted(() => {
     delegates: [] as { readonly name: string; shutDown: boolean }[],
     instrumentations: [] as { readonly instance: { isEnabled(): boolean }; readonly name: string; started: boolean }[],
     nodeSdkStarted: false,
+    /** Run once the Node SDK has started. */
+    onStarted: undefined as (() => void) | undefined,
     /** Whether a started Node SDK is sent one signal of each kind through the OpenTelemetry globals. */
     useGlobals: false
   }
@@ -132,6 +135,7 @@ vi.mock("@opentelemetry/sdk-node", async (original) => {
         }
         broken.throwIfBroken("Node SDK start")
         broken.state.nodeSdkStarted = true
+        broken.state.onStarted?.()
       }
     }
   }
@@ -165,32 +169,17 @@ const startedAgainstFakes = Effect.fnUntraced(function*(overrides: EnvironmentRe
 })
 
 /** A whole start with each of `names` broken and collector headers set, holding one Effect metric to export. */
-const startedBroken = Effect.fnUntraced(function*(names: readonly string[]) {
+const startedBroken = Effect.fnUntraced(function*(names: readonly string[], overrides: EnvironmentRecord = {}) {
   for (const name of names) broken.state.constructors.add(name)
   yield* Metric.update(Metric.counter("synthetic_count"), 1)
   const collector = yield* fakeCollector()
   // The parts' errors repeat only the key, not the whole header value.
   const { outcome, redis } = yield* startedAgainst(collector.url, {
-    OTEL_EXPORTER_OTLP_HEADERS: "x-api-key=Bearer%20synthetic-key"
+    OTEL_EXPORTER_OTLP_HEADERS: "x-api-key=Bearer%20synthetic-key",
+    ...overrides
   })
   return { collector, outcome, redis }
 })
-
-/** The bodies sent to `path`, as one. */
-const bodies = (collector: { readonly requests: readonly { body: Buffer; path: string }[] }, path: string) =>
-  Buffer.concat(collector.requests.filter((request) => request.path === path).map(({ body }) => body))
-
-/** How often `body` holds the protobuf string field `tag` with exactly `text`, which is shorter than 128 bytes. */
-const occurrences = (body: Buffer, tag: number, text: string) => {
-  const field = Buffer.from([tag, text.length, ...Buffer.from(text)])
-  let count = 0
-  for (let at = body.indexOf(field); at !== -1; at = body.indexOf(field, at + 1)) count += 1
-  return count
-}
-
-/** The tag of an `AnyValue`'s string, such as a log record's body, and of a span's name. */
-const stringValueTag = 0x0a
-const spanNameTag = 0x2a
 
 /** The part a failed start's error names, or undefined when it did not fail on telemetry. */
 const namedPart = (outcome: Effect.Success<ReturnType<typeof startedAgainstFakes>>) =>
@@ -198,12 +187,17 @@ const namedPart = (outcome: Effect.Success<ReturnType<typeof startedAgainstFakes
     ? outcome.failure.reason.part
     : undefined
 
+/** The names alone, since an assertion that fails on the instances themselves crashes the worker that prints them. */
+const stillEnabled = () =>
+  broken.state.instrumentations.filter(({ instance }) => instance.isEnabled()).map(({ name }) => name)
+
 beforeEach(() => {
   broken.state.constructed = []
   broken.state.constructors.clear()
   broken.state.delegates = []
   broken.state.instrumentations = []
   broken.state.nodeSdkStarted = false
+  broken.state.onStarted = undefined
   broken.state.useGlobals = false
 })
 
@@ -256,6 +250,23 @@ describe("A start with an invalid telemetry setting", () => {
         expect(broken.state.constructed).toStrictEqual([])
       }))
   }
+
+  // One mistake among those drawn, such as an endpoint with a user name alone, comes up in one run of 200.
+  const manyRuns = { arbitrary: { runs: 1000 }, timeout: 20_000 }
+
+  const expectNothingStarted = Effect.fnUntraced(function*(env: EnvironmentRecord) {
+    expect(Result.isFailure(yield* Effect.result(Effect.scoped(started(env))))).toBe(true)
+    expect(broken.state.constructed).toStrictEqual([])
+  })
+
+  // Among them are headers a deployed environment refuses to send unencrypted, which the looser rule of a local
+  // development one would let out before the start failed.
+  it.live.prop(
+    "SPEC-START-011, SPEC-CONFIG-031: starts no part of telemetry, whatever the other settings hold",
+    [faultInTelemetry],
+    ([{ env }]) => expectNothingStarted(env),
+    manyRuns
+  )
 })
 
 const exporters = ["trace exporter", "log exporter", "metric exporter"]
@@ -402,7 +413,7 @@ describe("A start with a part of telemetry that cannot start", () => {
         Effect.gen(function*() {
           const { outcome } = yield* startedBroken(names)
           expect(Result.isFailure(outcome)).toBe(true)
-          expect(broken.state.instrumentations.filter(({ instance }) => instance.isEnabled())).toStrictEqual([])
+          expect(stillEnabled()).toStrictEqual([])
           expect(globals()).toStrictEqual(allGlobals(false))
         }),
       10_000
@@ -545,4 +556,177 @@ describe("The telemetry a start sends about a part that cannot start", () => {
       10_000
     )
   }
+})
+
+/** The named examples of docs/spec/startup/telemetry.md's "Parts of telemetry" whose parts fail to start. */
+const partExamples = [
+  {
+    carriers: [["/v1/logs", stringValueTag, "Telemetry failed to start"]],
+    names: ["trace exporter"],
+    parts: ["Tracing"]
+  },
+  {
+    carriers: [["/v1/traces", spanNameTag, "Startup.startTelemetry"]],
+    names: ["log exporter"],
+    parts: ["Logging"]
+  },
+  // Only the process output can carry this one.
+  { carriers: [], names: ["trace exporter", "log exporter"], parts: ["Tracing", "Logging"] },
+  {
+    carriers: [
+      ["/v1/traces", spanNameTag, "Startup.startTelemetry"],
+      ["/v1/logs", stringValueTag, "Telemetry failed to start"]
+    ],
+    names: ["metric exporter"],
+    parts: ["Metrics"]
+  }
+] as const
+
+const invalidStore = { REDIS_URL: "not a url" }
+
+describe("A part of telemetry that cannot start, beside a setting that is not telemetry's and is invalid", () => {
+  for (const { carriers, names, parts } of partExamples) {
+    it.live(
+      `SPEC-START-008: fails naming a broken part when the ${names.join(" and ")} cannot start`,
+      () =>
+        Effect.gen(function*() {
+          const { outcome } = yield* startedBroken(names, invalidStore)
+          expect(
+            parts.map((part) => Result.fail(new StartupFailed({ reason: new TelemetryFailedToStart({ part }) })))
+          ).toContainEqual(outcome)
+        }),
+      { timeout: 10_000 }
+    )
+
+    for (const [path, tag, record] of carriers) {
+      it.live(
+        `SPEC-START-008, SPEC-START-010: the collector receives the failure on ${path} when the ${
+          names.join(" and ")
+        } cannot start`,
+        () =>
+          Effect.gen(function*() {
+            const { collector } = yield* startedBroken(names, invalidStore)
+            expect(occurrences(bodies(collector, path), tag, record)).toBeGreaterThan(0)
+          }),
+        { timeout: 10_000 }
+      )
+    }
+  }
+})
+
+// Whoever starts again in the same process, as every test here does, relies on a failed start leaving nothing behind.
+describe("A start that stops once telemetry has started", () => {
+  it.live(
+    "shuts down every exporter when the session store address is invalid",
+    () =>
+      Effect.gen(function*() {
+        yield* startedBroken([], invalidStore)
+        expect(new Set(broken.state.delegates.map((delegate) => delegate.name))).toStrictEqual(new Set(exporters))
+        expect(broken.state.delegates.filter(({ shutDown }) => !shutDown)).toStrictEqual([])
+      }),
+    { timeout: 10_000 }
+  )
+
+  it.live(
+    "leaves nothing enabled or registered when the session store address is invalid",
+    () =>
+      Effect.gen(function*() {
+        yield* startedBroken([], invalidStore)
+        expect(new Set(broken.state.instrumentations.map(({ name }) => name)))
+          .toStrictEqual(new Set(["HTTP instrumentation", "instrumentation", "runtime instrumentation"]))
+        expect(stillEnabled()).toStrictEqual([])
+        expect(globals()).toStrictEqual(allGlobals(false))
+      }),
+    { timeout: 10_000 }
+  )
+
+  /**
+   * Runs a start that `interrupt` interrupts, and expects nothing of telemetry to be left. It runs `start` itself, since
+   * acquiring the runtime in the test's scope would hold the interruption back.
+   */
+  const expectReleased = Effect.fnUntraced(
+    function*(env: (interrupt: () => void) => Effect.Effect<EnvironmentRecord>) {
+      let interrupted = false
+      const record = yield* env(() => {
+        interrupted = true
+        fiber.interruptUnsafe()
+      })
+      const fiber = yield* Effect.forkChild(start(record))
+      const exit = yield* Fiber.await(fiber)
+      // A start that completed after all would leave its telemetry to the next test.
+      if (Exit.isSuccess(exit)) yield* exit.value.disposeEffect
+      expect(interrupted).toBe(true)
+      expect(Exit.hasInterrupts(exit)).toBe(true)
+      expect(stillEnabled()).toStrictEqual([])
+      expect(broken.state.delegates.length).toBeGreaterThan(0)
+      expect(broken.state.delegates.filter(({ shutDown }) => !shutDown)).toStrictEqual([])
+      expect(globals()).toStrictEqual(allGlobals(false))
+    }
+  )
+
+  it.live("releases telemetry when the start is interrupted while telemetry starts", () =>
+    Effect.gen(function*() {
+      const redis = yield* fakeRedis()
+      const collector = yield* fakeCollector()
+      yield* expectReleased((interrupt) => {
+        broken.state.onStarted = interrupt
+        return Effect.succeed({ OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href, REDIS_URL: redis.url.href })
+      })
+      expect(redis.connections()).toBe(0)
+    }), 10_000)
+
+  it.live(
+    "SPEC-START-008: judges the other settings once telemetry has started, and releases it when interrupted there",
+    () =>
+      Effect.gen(function*() {
+        const redis = yield* fakeRedis()
+        const collector = yield* fakeCollector()
+        yield* expectReleased((interrupt) =>
+          Effect.succeed({
+            OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href,
+            // Read again once telemetry has started, because that is when the setting is judged.
+            get REDIS_URL() {
+              if (broken.state.nodeSdkStarted) interrupt()
+              return redis.url.href
+            }
+          })
+        )
+        expect(redis.connections()).toBe(0)
+      }),
+    { timeout: 10_000 }
+  )
+
+  it.live(
+    "releases telemetry when the start is interrupted while the collector is checked",
+    () =>
+      Effect.gen(function*() {
+        const redis = yield* fakeRedis()
+        // The collector tells of a request before it replies, so the interruption comes while the check waits.
+        const contacts: string[] = []
+        const collector = yield* fakeCollector({ contacts })
+        yield* expectReleased((interrupt) => {
+          contacts.push = (...paths) => {
+            interrupt()
+            return paths.length
+          }
+          return Effect.succeed({ OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href, REDIS_URL: redis.url.href })
+        })
+        expect(redis.connections()).toBe(0)
+      }),
+    10_000
+  )
+
+  it.live("releases telemetry when the start is interrupted while Redis is checked", () =>
+    Effect.gen(function*() {
+      const contacts: string[] = []
+      const redis = yield* fakeRedis({ contacts })
+      const collector = yield* fakeCollector()
+      yield* expectReleased((interrupt) => {
+        contacts.push = (...names) => {
+          interrupt()
+          return names.length
+        }
+        return Effect.succeed({ OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href, REDIS_URL: redis.url.href })
+      })
+    }), 10_000)
 })

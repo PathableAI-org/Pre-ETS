@@ -1,27 +1,33 @@
 import { describe, expect, it } from "@effect/vitest"
 import { Arbitrary, Effect, Record, Redacted, Result, Schema, Struct } from "effect"
 
-import { type EnvironmentRecord, InvalidConfiguration, validateConfiguration } from "../../src/startup.ts"
+import { type EnvironmentRecord, InvalidConfiguration } from "../../src/startup.ts"
 import { literals, oneOf } from "../helpers/arbitrary.ts"
-import { configuration, settings } from "../helpers/configuration.ts"
-
-type Fault = InvalidConfiguration["settings"][number]
+import {
+  configuration,
+  type Fault,
+  faultsBesideTelemetry,
+  faultsWithTelemetryOff,
+  settings
+} from "../helpers/configuration.ts"
+import { validated } from "../helpers/startup.ts"
 
 const invalid = (setting: Fault["setting"]): Fault => ({ problem: "Invalid", setting })
 const missing = (setting: Fault["setting"]): Fault => ({ problem: "Missing", setting })
 
 /** The whole failure, so that a field holding a value would not compare equal. */
 const expectFaults = Effect.fnUntraced(function*(env: EnvironmentRecord, first: Fault, ...others: readonly Fault[]) {
-  const failure = yield* Effect.flip(validateConfiguration(env))
+  const failure = yield* Effect.flip(validated(env))
   expect(failure).toStrictEqual(new InvalidConfiguration({ settings: [first, ...others] }))
 })
 
 /**
  * That a setting is among those at fault. The spec lets a start tell the error of any one of them. This relies on the
- * pipeline's own rule of naming every one at once, which configuration.test.ts holds.
+ * pipeline's own rule that one validation names every setting it finds at fault at once, which the tests of
+ * settings at fault beside valid telemetry settings hold.
  */
 const expectFaultAmong = Effect.fnUntraced(function*(env: EnvironmentRecord, fault: Fault) {
-  const result = yield* Effect.result(validateConfiguration(env))
+  const result = yield* Effect.result(validated(env))
   expect(Result.isFailure(result) ? result.failure.settings : []).toContainEqual(fault)
 })
 
@@ -52,8 +58,9 @@ const variables = Struct.keys(listed)
 
 /** The whole result, with the password unwrapped, since two `Redacted` values compare equal whatever they hold. */
 const judged = (env: EnvironmentRecord) =>
-  Effect.result(validateConfiguration(env)).pipe(
-    Effect.map(Result.map(({ redis, telemetry }) => ({
+  Effect.result(validated(env)).pipe(
+    Effect.map(Result.map(({ browserTracing, redis, telemetry }) => ({
+      browserTracing,
       redis: { ...redis, password: redis.password && Redacted.value(redis.password) },
       telemetry
     })))
@@ -88,7 +95,7 @@ describe("A configuration", () => {
     "SPEC-CONFIG-029, SPEC-CONFIG-030, SPEC-START-019, SPEC-START-020, SPEC-START-025, SPEC-TELEMETRY-006: gives what every valid setting holds",
     [configuration(anyAddress)],
     Effect.fnUntraced(function*([{ env, gives }]) {
-      const { redis, telemetry } = yield* validateConfiguration(env)
+      const { redis, telemetry } = yield* validated(env)
       expect({ ...redis, password: redis.password && Redacted.value(redis.password) }).toStrictEqual({
         address: gives.REDIS_URL,
         password: gives.REDIS_PASSWORD
@@ -162,6 +169,21 @@ describe("A configuration", () => {
   )
 })
 
+// An operator corrects what the error names, so it names every one at once, always in the order of `settingNames`.
+describe("Settings at fault beside valid telemetry settings", () => {
+  it.effect.prop(
+    "are all named at once, in a fixed order, with telemetry on",
+    [faultsBesideTelemetry],
+    ([{ env, faults }]) => expectFaults(env, ...faults)
+  )
+
+  it.effect.prop(
+    "are all named at once, in a fixed order, with telemetry off, which ignores the settings it does not use",
+    [faultsWithTelemetryOff],
+    ([{ env, faults }]) => expectFaults(env, ...faults)
+  )
+})
+
 describe("An empty variable", () => {
   for (const variable of variables.filter((name) => listed[name])) {
     it.effect.prop(
@@ -189,7 +211,7 @@ describe("An empty variable", () => {
     "SPEC-CONFIG-023: gives no password where it is the session store password",
     [configuration({ REDIS_PASSWORD: "" })],
     Effect.fnUntraced(function*([{ env }]) {
-      const { redis } = yield* validateConfiguration(env)
+      const { redis } = yield* validated(env)
       expect(redis.password).toBeUndefined()
     })
   )
@@ -198,7 +220,7 @@ describe("An empty variable", () => {
     "SPEC-CONFIG-023, SPEC-TELEMETRY-008: leaves telemetry on where it is the telemetry switch",
     [configuration({ OTEL_SDK_DISABLED: "" })],
     Effect.fnUntraced(function*([{ env }]) {
-      const { telemetry } = yield* validateConfiguration(env)
+      const { telemetry } = yield* validated(env)
       expect(telemetry.disabled).toBe(false)
     })
   )
@@ -221,7 +243,7 @@ describe("An empty variable", () => {
     "SPEC-CONFIG-023, SPEC-TELEMETRY-006: gives no headers where it is the collector headers",
     [configuration({ OTEL_EXPORTER_OTLP_HEADERS: "", OTEL_SDK_DISABLED: "false" })],
     Effect.fnUntraced(function*([{ env }]) {
-      const { telemetry } = yield* validateConfiguration(env)
+      const { telemetry } = yield* validated(env)
       expect(telemetry.disabled ? undefined : telemetry.headers).toStrictEqual({})
     })
   )
@@ -230,9 +252,9 @@ describe("An empty variable", () => {
     "leaves browser tracing off where it is the browser tracing switch",
     [configuration({ BROWSER_TRACING_ENABLED: "", OTEL_SDK_DISABLED: "false" })],
     Effect.fnUntraced(function*([{ env }]) {
-      const { telemetry } = yield* validateConfiguration(env)
+      const { browserTracing, telemetry } = yield* validated(env)
       expect(telemetry.disabled).toBe(false)
-      expect(!telemetry.disabled && telemetry.browserTracing).toBeUndefined()
+      expect(browserTracing).toBeUndefined()
     })
   )
 })
@@ -248,7 +270,7 @@ describe("The session store settings", () => {
     "SPEC-CONFIG-029: takes an unprotected address in local development without a password",
     [configuration({ REDIS_PASSWORD: undefined, REDIS_URL: settings.REDIS_URL.unprotected })],
     Effect.fnUntraced(function*([{ env, gives }]) {
-      const { redis } = yield* validateConfiguration(env)
+      const { redis } = yield* validated(env)
       expect(redis.address).toStrictEqual(gives.REDIS_URL)
     })
   )
@@ -268,7 +290,7 @@ describe("The session store settings", () => {
     "SPEC-CONFIG-029: takes an unprotected address in local development with a password",
     [configuration({ REDIS_PASSWORD: settings.REDIS_PASSWORD.valid, REDIS_URL: settings.REDIS_URL.unprotected })],
     Effect.fnUntraced(function*([{ env, gives }]) {
-      const { redis } = yield* validateConfiguration(env)
+      const { redis } = yield* validated(env)
       expect(redis.address).toStrictEqual(gives.REDIS_URL)
     })
   )
@@ -321,7 +343,7 @@ describe("The telemetry settings", () => {
       })
     ],
     Effect.fnUntraced(function*([{ env, gives }]) {
-      const { telemetry } = yield* validateConfiguration(env)
+      const { telemetry } = yield* validated(env)
       expect(!telemetry.disabled && telemetry.endpoint.href).toBe(gives.OTEL_EXPORTER_OTLP_ENDPOINT)
     })
   )
@@ -375,7 +397,7 @@ describe("The telemetry settings", () => {
       })
     ],
     Effect.fnUntraced(function*([{ env, gives }]) {
-      const { telemetry } = yield* validateConfiguration(env)
+      const { telemetry } = yield* validated(env)
       expect(telemetry.disabled ? undefined : telemetry.headers).toStrictEqual(gives.OTEL_EXPORTER_OTLP_HEADERS)
     })
   )
@@ -405,7 +427,7 @@ describe("The telemetry settings", () => {
       })
     ],
     Effect.fnUntraced(function*([{ env }]) {
-      const { telemetry } = yield* validateConfiguration(env)
+      const { telemetry } = yield* validated(env)
       expect(telemetry).toStrictEqual({ disabled: true })
     })
   )
@@ -414,7 +436,7 @@ describe("The telemetry settings", () => {
     "SPEC-START-020, SPEC-TELEMETRY-014: takes a missing endpoint with telemetry off",
     [configuration({ OTEL_EXPORTER_OTLP_ENDPOINT: undefined })],
     Effect.fnUntraced(function*([{ env }]) {
-      const { telemetry } = yield* validateConfiguration(env)
+      const { telemetry } = yield* validated(env)
       expect(telemetry).toStrictEqual({ disabled: true })
     })
   )

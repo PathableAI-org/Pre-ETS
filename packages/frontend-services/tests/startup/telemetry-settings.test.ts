@@ -3,14 +3,10 @@ import { it as fastCheck } from "@fast-check/vitest"
 import { Effect, Result } from "effect"
 
 import type { OtelSettings } from "../../src/config.ts"
-import {
-  type EnvironmentRecord,
-  InvalidConfiguration,
-  type TelemetrySettings,
-  validateConfiguration
-} from "../../src/startup.ts"
+import { type EnvironmentRecord, InvalidConfiguration, type TelemetrySettings } from "../../src/startup.ts"
 import { headersWithNonPairArb, headersWithUndecodablePairArb } from "../helpers/collector-headers.ts"
 import { boundaryHost, isLoopbackByRule, writtenHost } from "../helpers/hosts.ts"
+import { validated } from "../helpers/startup.ts"
 
 const endpoint = "https://collector.example.test"
 const storeUrl = "rediss://store.example.test"
@@ -24,7 +20,7 @@ const named = ([setting, problem]: Named) => ({ problem, setting })
 
 /** The whole failure, so that a field holding a value would not compare equal. */
 const expectNamed = Effect.fnUntraced(function*(env: EnvironmentRecord, first: Named, ...others: readonly Named[]) {
-  const failure = yield* Effect.flip(validateConfiguration(env))
+  const failure = yield* Effect.flip(validated(env))
   expect(failure).toStrictEqual(new InvalidConfiguration({ settings: [named(first), ...others.map(named)] }))
 })
 
@@ -37,7 +33,7 @@ describe("The telemetry settings", () => {
     for (const value of [undefined, "false"]) {
       it.effect(`SPEC-TELEMETRY-006, SPEC-TELEMETRY-008: leaves telemetry on when the switch is ${value ?? "unset"}`, () =>
         Effect.gen(function*() {
-          const { telemetry } = yield* validateConfiguration({ ...base, OTEL_SDK_DISABLED: value })
+          const { telemetry } = yield* validated({ ...base, OTEL_SDK_DISABLED: value })
           // The other enabled settings are not decided by the spec, so each decided part is checked on its own.
           expect(telemetry.disabled).toBe(false)
           expect(!telemetry.disabled && telemetry.endpoint.href).toBe(new URL(endpoint).href)
@@ -48,7 +44,7 @@ describe("The telemetry settings", () => {
     for (const mode of ["development", "production", "test"]) {
       it.effect(`SPEC-TELEMETRY-008: leaves telemetry on with the switch unset and NODE_ENV ${mode}`, () =>
         Effect.gen(function*() {
-          const { telemetry } = yield* validateConfiguration({ ...base, NODE_ENV: mode })
+          const { telemetry } = yield* validated({ ...base, NODE_ENV: mode })
           expect(telemetry.disabled).toBe(false)
         }))
     }
@@ -62,7 +58,7 @@ describe("The telemetry settings", () => {
     ) {
       it.effect(`SPEC-START-020, SPEC-TELEMETRY-014: ignores the headers ${headers} beside ${url} when telemetry is off`, () =>
         Effect.gen(function*() {
-          const { telemetry } = yield* validateConfiguration({
+          const { telemetry } = yield* validated({
             ...base,
             OTEL_EXPORTER_OTLP_ENDPOINT: url,
             OTEL_EXPORTER_OTLP_HEADERS: headers,
@@ -74,13 +70,13 @@ describe("The telemetry settings", () => {
 
     it.effect("SPEC-START-020, SPEC-TELEMETRY-014: takes telemetry off with no collector endpoint set", () =>
       Effect.gen(function*() {
-        const { telemetry } = yield* validateConfiguration({ OTEL_SDK_DISABLED: "true", REDIS_URL: storeUrl })
+        const { telemetry } = yield* validated({ OTEL_SDK_DISABLED: "true", REDIS_URL: storeUrl })
         expect(telemetry).toStrictEqual({ disabled: true })
       }))
 
     it.effect("SPEC-START-020, SPEC-TELEMETRY-014: ignores the collector's settings when telemetry is off", () =>
       Effect.gen(function*() {
-        const { telemetry } = yield* validateConfiguration({
+        const { telemetry } = yield* validated({
           OTEL_EXPORTER_OTLP_ENDPOINT: "collector.example.test:4318",
           OTEL_EXPORTER_OTLP_HEADERS: "",
           OTEL_SDK_DISABLED: "true",
@@ -110,7 +106,7 @@ describe("The telemetry settings", () => {
     ) {
       it.effect(`SPEC-TELEMETRY-006: gives the collector endpoint ${JSON.stringify(url)} as ${given}`, () =>
         Effect.gen(function*() {
-          const { telemetry } = yield* validateConfiguration({ ...base, OTEL_EXPORTER_OTLP_ENDPOINT: url })
+          const { telemetry } = yield* validated({ ...base, OTEL_EXPORTER_OTLP_ENDPOINT: url })
           expect(!telemetry.disabled && telemetry.endpoint.href).toBe(given)
         }))
     }
@@ -178,14 +174,14 @@ describe("The telemetry settings", () => {
     ) {
       it.effect(`SPEC-TELEMETRY-006: reads the collector headers ${written}`, () =>
         Effect.gen(function*() {
-          const { telemetry } = yield* validateConfiguration({ ...base, OTEL_EXPORTER_OTLP_HEADERS: written })
+          const { telemetry } = yield* validated({ ...base, OTEL_EXPORTER_OTLP_HEADERS: written })
           expect(telemetry.disabled ? undefined : telemetry.headers).toStrictEqual(expected)
         }))
     }
 
     it.effect("SPEC-TELEMETRY-006: gives a repeated collector header the value of its last pair", () =>
       Effect.gen(function*() {
-        const { telemetry } = yield* validateConfiguration({
+        const { telemetry } = yield* validated({
           ...base,
           OTEL_EXPORTER_OTLP_HEADERS: "x-team=1,x-team=2"
         })
@@ -234,7 +230,7 @@ describe("The telemetry settings", () => {
     ({ host, url }) => {
       const env = { ...base, OTEL_EXPORTER_OTLP_ENDPOINT: url, OTEL_EXPORTER_OTLP_HEADERS: "x-api-key=k" }
       const headers = Result.map(
-        Effect.runSync(Effect.result(validateConfiguration(env))),
+        Effect.runSync(Effect.result(validated(env))),
         ({ telemetry }) => telemetry.disabled ? undefined : telemetry.headers
       )
       expect(headers).toStrictEqual(
@@ -265,16 +261,16 @@ describe("The telemetry settings", () => {
   describe("browser tracing switch (provisional)", () => {
     it.effect("turns browser tracing on when the switch is true", () =>
       Effect.gen(function*() {
-        const { telemetry } = yield* validateConfiguration({ ...base, BROWSER_TRACING_ENABLED: "true" })
-        expect(!telemetry.disabled && telemetry.browserTracing !== undefined).toBe(true)
+        const { browserTracing } = yield* validated({ ...base, BROWSER_TRACING_ENABLED: "true" })
+        expect(browserTracing).toBeDefined()
       }))
 
     for (const value of [undefined, "false"]) {
       it.effect(`leaves browser tracing off when the switch is ${value ?? "unset"}`, () =>
         Effect.gen(function*() {
-          const { telemetry } = yield* validateConfiguration({ ...base, BROWSER_TRACING_ENABLED: value })
+          const { browserTracing, telemetry } = yield* validated({ ...base, BROWSER_TRACING_ENABLED: value })
           expect(telemetry.disabled).toBe(false)
-          expect(!telemetry.disabled && telemetry.browserTracing).toBeUndefined()
+          expect(browserTracing).toBeUndefined()
         }))
     }
 

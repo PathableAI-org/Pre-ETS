@@ -1,4 +1,4 @@
-/** The health check runner and the third step, which uses it. */
+/** The health check runner and the fifth step, which uses it. */
 import { Array as Arr, type Context, Duration, Effect, type ManagedRuntime, Ref, Result, Schedule } from "effect"
 
 import type { StartingRuntime, StartupServices } from "./runtime.js"

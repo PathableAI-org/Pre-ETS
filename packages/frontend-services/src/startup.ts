@@ -1,18 +1,23 @@
 /**
- * The startup pipeline: validate the configuration, build the runtime, run the health checks. Each step takes what only
- * the step before it makes. A proof of concept that only tests call.
+ * The startup pipeline: validate telemetry's settings, start telemetry, validate the system configuration, build the
+ * runtime, run the health checks. Each step takes what only the step before it makes. A proof of concept that only tests
+ * call.
  */
 import { Effect, Exit, type ManagedRuntime } from "effect"
 
 import type { EnvironmentRecord } from "./startup/environment.js"
 import type { StartupServices } from "./startup/runtime.js"
 
-import { validateConfiguration } from "./startup/configuration.js"
+import { validateTelemetrySettings } from "./startup/configuration.js"
 import { StartupFailed } from "./startup/failure.js"
 import { runHealthChecks } from "./startup/health-checks.js"
-import { buildRuntime } from "./startup/runtime.js"
+import { buildRuntime, type StartedTelemetry, startTelemetry, validateSystemConfiguration } from "./startup/runtime.js"
 
-export { validateConfiguration, type ValidConfiguration } from "./startup/configuration.js"
+export {
+  judgeSystemConfiguration,
+  validateTelemetrySettings,
+  type ValidTelemetrySettings
+} from "./startup/configuration.js"
 export type { EnvironmentRecord } from "./startup/environment.js"
 export { ServicesDidNotAnswer, StartupFailed } from "./startup/failure.js"
 export {
@@ -24,7 +29,15 @@ export {
 } from "./startup/health-checks.js"
 export { Host, hostFromText, hostFromUrl, isLoopbackHost } from "./startup/host.js"
 export { InvalidConfiguration } from "./startup/invalid-configuration.js"
-export { buildRuntime, type StartingRuntime, type StartupServices } from "./startup/runtime.js"
+export {
+  buildRuntime,
+  type StartedTelemetry,
+  type StartingRuntime,
+  startTelemetry,
+  type StartupServices,
+  validateSystemConfiguration,
+  type ValidConfiguration
+} from "./startup/runtime.js"
 export {
   type RedisURL,
   RedisURLFromString,
@@ -34,14 +47,9 @@ export {
 export type { TelemetrySettings } from "./startup/telemetry-settings.js"
 export { failedStartSendLimit } from "./telemetry.js"
 
-/**
- * Runs the three steps. A failure after the runtime is built sends the telemetry held, within `failedStartSendLimit`,
- * and releases everything the start opened.
- */
-export const start = (
-  env: EnvironmentRecord
-): Effect.Effect<ManagedRuntime.ManagedRuntime<StartupServices, never>, StartupFailed> =>
-  validateConfiguration(env).pipe(
+/** The steps that follow started telemetry, up to a runtime whose services answered. */
+const startServices = (telemetry: StartedTelemetry, env: EnvironmentRecord) =>
+  validateSystemConfiguration(telemetry, env).pipe(
     Effect.mapError((reason) => new StartupFailed({ reason })),
     Effect.flatMap((configuration) =>
       // Holds the built runtime until the checks own it, so an interruption between the steps releases it too.
@@ -49,6 +57,25 @@ export const start = (
         buildRuntime(configuration),
         runHealthChecks,
         ({ runtime }, exit) => Exit.isSuccess(exit) ? Effect.void : runtime.disposeEffect
+      )
+    )
+  )
+
+/**
+ * Runs the five steps. A failure or an interruption once telemetry has started releases everything the start opened, and
+ * sends the telemetry held within `failedStartSendLimit`.
+ */
+export const start = (
+  env: EnvironmentRecord
+): Effect.Effect<ManagedRuntime.ManagedRuntime<StartupServices, never>, StartupFailed> =>
+  validateTelemetrySettings(env).pipe(
+    Effect.mapError((reason) => new StartupFailed({ reason })),
+    Effect.flatMap((settings) =>
+      // Holds telemetry from the moment it has started until the start completes.
+      Effect.acquireUseRelease(
+        startTelemetry(settings),
+        (telemetry) => startServices(telemetry, env),
+        (telemetry, exit) => Exit.isSuccess(exit) ? Effect.void : telemetry.runtime.disposeEffect
       )
     )
   )

@@ -13,7 +13,7 @@
  */
 import { Arbitrary, Schema } from "effect"
 
-import type { RedisURL } from "../../src/startup.ts"
+import type { InvalidConfiguration, RedisURL } from "../../src/startup.ts"
 
 import {
   badAddressArb,
@@ -24,7 +24,12 @@ import {
   type WrittenOrigin
 } from "./addresses.ts"
 import { literals, oneOf } from "./arbitrary.ts"
-import { badHeadersArb, headersWithOuterSpaceArb } from "./collector-headers.ts"
+import {
+  badHeadersArb,
+  headersWithNonPairArb,
+  headersWithOuterSpaceArb,
+  headersWithUndecodablePairArb
+} from "./collector-headers.ts"
 
 /** Valid text as an operator writes it, beside what it gives. */
 export interface Written<A> {
@@ -129,6 +134,15 @@ const givenHeadersArb = Arbitrary.array(
   }))
 )
 
+/** Near misses of `values`, and any other printable text, as an operator may mistype one of a few words. */
+const notOneOf = (values: readonly string[], ...nearMisses: readonly string[]) =>
+  oneOf({
+    nearMiss: literals(...nearMisses),
+    any: Arbitrary.schema(Schema.String.check(Schema.isPattern(/^[ -~]{1,20}$/))).pipe(
+      Arbitrary.filter((text) => !values.includes(text))
+    )
+  })
+
 /**
  * The arbitraries of each setting, to override a field with. One that takes any text has no `invalid`. Where few values
  * are valid, a few near misses are enough of the invalid ones.
@@ -136,6 +150,11 @@ const givenHeadersArb = Arbitrary.array(
  * @internal
  */
 export const settings = {
+  // The pipeline judges this one and the export timing, but they are no settings of the spec's.
+  BROWSER_TRACING_ENABLED: {
+    invalid: notOneOf(["true", "false"], "maybe", "TRUE", " true", "false ", "1"),
+    valid: asWritten(literals("false", "true"))
+  },
   NODE_ENV: {
     /** SPEC-CONFIG-004, SPEC-CONFIG-031: near misses of `development` among them, which never give its rules. */
     invalid: literals(
@@ -190,6 +209,10 @@ export const settings = {
     unprotected: storeAddress(unprotectedOriginArb(redis)),
     /** SPEC-CONFIG-026, SPEC-CONFIG-027: valid in every environment. */
     valid: storeAddress(protectedOriginArb(redis))
+  },
+  TELEMETRY_EXPORT_TIMING: {
+    invalid: notOneOf(["batch", "immediate"], "sometimes", "Batch", " immediate", "batch "),
+    valid: asWritten(literals("batch", "immediate"))
   }
 }
 
@@ -211,9 +234,9 @@ const fields = {
   REDIS_PASSWORD: optional(settings.REDIS_PASSWORD.valid),
   REDIS_URL: settings.REDIS_URL.valid,
   // The pipeline reads these too, but they are no settings of the spec's, so it has no rules for them.
-  BROWSER_TRACING_ENABLED: optional(asWritten(literals("false", "true"))),
+  BROWSER_TRACING_ENABLED: optional(settings.BROWSER_TRACING_ENABLED.valid),
   OTEL_SERVICE_VERSION: optional(asWritten(literals("1.2.3"))),
-  TELEMETRY_EXPORT_TIMING: optional(asWritten(literals("batch", "immediate"))),
+  TELEMETRY_EXPORT_TIMING: optional(settings.TELEMETRY_EXPORT_TIMING.valid),
   // The pipeline ignores these two. They are drawn so that a test can override them.
   OTEL_RESOURCE_ATTRIBUTES: optional(asWritten(literals("service.instance.id=one", "team=a,service.instance.id=b"))),
   OTEL_SERVICE_NAME: optional(asWritten(literals("pre-ets-frontend", "another service")))
@@ -348,3 +371,187 @@ export const configuration = <const O = unknown>(
     })
   )
 }
+
+/** One setting at fault, as a failure names it. */
+export type Fault = InvalidConfiguration["settings"][number]
+
+type Setting = Fault["setting"]
+
+/** A field that may be at fault, and gives its fault, or `undefined` where it is valid. */
+const maybeAtFault = (
+  setting: Setting,
+  valid: Arbitrary.Arbitrary<Written<unknown>>,
+  faulty: Arbitrary.Arbitrary<string | undefined>
+) =>
+  oneOf<string, Written<Fault | undefined>>({
+    valid: Arbitrary.map(valid, ({ text }) => ({ gives: undefined, text })),
+    faulty: Arbitrary.map(faulty, (text) => ({
+      gives: { problem: text === undefined ? "Missing" : "Invalid", setting },
+      text
+    }))
+  })
+
+const mode = maybeAtFault("NODE_ENV", optional(settings.NODE_ENV.valid), settings.NODE_ENV.invalid)
+const store = maybeAtFault(
+  "REDIS_URL",
+  settings.REDIS_URL.valid,
+  oneOf<string, string | undefined>({ missing: Arbitrary.Constant(undefined), invalid: settings.REDIS_URL.invalid })
+)
+const unlisted = {
+  BROWSER_TRACING_ENABLED: maybeAtFault(
+    "BROWSER_TRACING_ENABLED",
+    optional(settings.BROWSER_TRACING_ENABLED.valid),
+    settings.BROWSER_TRACING_ENABLED.invalid
+  ),
+  TELEMETRY_EXPORT_TIMING: maybeAtFault(
+    "TELEMETRY_EXPORT_TIMING",
+    optional(settings.TELEMETRY_EXPORT_TIMING.valid),
+    settings.TELEMETRY_EXPORT_TIMING.invalid
+  )
+}
+
+/** An environment with at least one setting at fault, and every fault a start judges together with it, in its order. */
+export interface Faulty {
+  readonly env: Configuration<unknown>["env"]
+  readonly faults: readonly [Fault, ...Fault[]]
+}
+
+const faulty = (env: Configuration<unknown>["env"], faults: readonly (Fault | undefined)[]): Faulty | undefined => {
+  const [first, ...others] = faults.filter((fault) => fault !== undefined)
+  return first === undefined ? undefined : { env, faults: [first, ...others] }
+}
+
+const isFaulty = (drawn: Faulty | undefined): drawn is Faulty => drawn !== undefined
+
+/** The configurations with a fault in the settings the spec lists that are not telemetry's. */
+const listedFaults = (
+  drawn: Arbitrary.Arbitrary<{
+    readonly env: Configuration<unknown>["env"]
+    readonly gives: Readonly<Record<"NODE_ENV" | "REDIS_URL", Fault | undefined>>
+  }>
+) =>
+  drawn.pipe(
+    Arbitrary.map(({ env, gives }) => faulty(env, [gives.REDIS_URL, gives.NODE_ENV])),
+    Arbitrary.filter(isFaulty)
+  )
+
+/** The telemetry switch of a start with telemetry on. */
+const switchedOn = oneOf<string, string | undefined>({ unset: Arbitrary.Constant(undefined), on: literals("false") })
+
+/**
+ * Valid telemetry settings with telemetry on, and any of the other settings at fault, one or more. SPEC-START-008: the
+ * settings a start judges once telemetry has started.
+ */
+export const faultsBesideTelemetry: Arbitrary.Arbitrary<Faulty> = configuration({
+  ...unlisted,
+  NODE_ENV: mode,
+  OTEL_SDK_DISABLED: switchedOn,
+  REDIS_URL: store
+}).pipe(
+  Arbitrary.map(({ env, gives }) =>
+    faulty(env, [gives.REDIS_URL, gives.BROWSER_TRACING_ENABLED, gives.TELEMETRY_EXPORT_TIMING, gives.NODE_ENV])
+  ),
+  Arbitrary.filter(isFaulty)
+)
+
+/** As `faultsBesideTelemetry`, where only settings the spec lists are at fault. */
+export const listedFaultsBesideTelemetry: Arbitrary.Arbitrary<Faulty> = configuration({
+  NODE_ENV: mode,
+  OTEL_SDK_DISABLED: switchedOn,
+  REDIS_URL: store
+}).pipe(listedFaults)
+
+const anything = <A>(valid: Arbitrary.Arbitrary<Written<A>>, invalid: Arbitrary.Arbitrary<string>) =>
+  oneOf<string, string | undefined>({
+    unset: Arbitrary.Constant(undefined),
+    valid: Arbitrary.map(valid, ({ text }) => text),
+    invalid
+  })
+
+/** SPEC-START-020, SPEC-TELEMETRY-014: telemetry off, whatever its other settings hold, listed or not. */
+const collectorUnused = {
+  BROWSER_TRACING_ENABLED: anything(settings.BROWSER_TRACING_ENABLED.valid, settings.BROWSER_TRACING_ENABLED.invalid),
+  OTEL_EXPORTER_OTLP_ENDPOINT: anything(
+    settings.OTEL_EXPORTER_OTLP_ENDPOINT.valid,
+    settings.OTEL_EXPORTER_OTLP_ENDPOINT.invalid
+  ),
+  OTEL_EXPORTER_OTLP_HEADERS: anything(
+    settings.OTEL_EXPORTER_OTLP_HEADERS.valid,
+    settings.OTEL_EXPORTER_OTLP_HEADERS.invalid
+  ),
+  OTEL_SDK_DISABLED: "true",
+  TELEMETRY_EXPORT_TIMING: anything(settings.TELEMETRY_EXPORT_TIMING.valid, settings.TELEMETRY_EXPORT_TIMING.invalid)
+} as const
+
+/** Telemetry off, and every other setting valid. */
+export const telemetryOffConfiguration = configuration(collectorUnused)
+
+/** Telemetry off, and any of the settings a start still judges at fault, one or more. */
+export const faultsWithTelemetryOff: Arbitrary.Arbitrary<Faulty> = configuration({
+  ...collectorUnused,
+  NODE_ENV: mode,
+  REDIS_URL: store
+}).pipe(listedFaults)
+
+/** Every setting that is not telemetry's, valid or not. */
+const anyOtherSettings = {
+  BROWSER_TRACING_ENABLED: collectorUnused.BROWSER_TRACING_ENABLED,
+  NODE_ENV: anything(settings.NODE_ENV.valid, settings.NODE_ENV.invalid),
+  REDIS_URL: anything(settings.REDIS_URL.valid, settings.REDIS_URL.invalid),
+  TELEMETRY_EXPORT_TIMING: collectorUnused.TELEMETRY_EXPORT_TIMING
+}
+
+const telemetryFault = (setting: Setting, problem: Fault["problem"]) =>
+  Arbitrary.map(({ env }: { readonly env: Configuration<unknown>["env"] }): Faulty => ({
+    env,
+    faults: [{ problem, setting }]
+  }))
+
+/**
+ * SPEC-CONFIG-028, SPEC-CONFIG-031: valid headers that would go unencrypted to another machine, in a deployed
+ * environment: under every runtime mode but `development`, near misses of it among them. Every other setting is valid
+ * or not.
+ */
+const unprotectedHeaders = configuration({
+  ...anyOtherSettings,
+  NODE_ENV: oneOf<string, string | undefined>({
+    unset: Arbitrary.Constant(undefined),
+    valid: literals("production", "test"),
+    invalid: settings.NODE_ENV.invalid
+  }),
+  OTEL_EXPORTER_OTLP_ENDPOINT: settings.OTEL_EXPORTER_OTLP_ENDPOINT.unprotected,
+  OTEL_EXPORTER_OTLP_HEADERS: settings.OTEL_EXPORTER_OTLP_HEADERS.valid,
+  OTEL_SDK_DISABLED: switchedOn
+}).pipe(telemetryFault("OTEL_EXPORTER_OTLP_HEADERS", "Invalid"))
+
+/**
+ * One of telemetry's settings at fault, and every other setting valid or not. SPEC-TELEMETRY-014, SPEC-TELEMETRY-016:
+ * the settings that wait for the one at fault are never at fault beside it, so there is only ever one.
+ */
+export const faultInTelemetry: Arbitrary.Arbitrary<Faulty> = oneOf({
+  switch: configuration({
+    ...anyOtherSettings,
+    OTEL_EXPORTER_OTLP_ENDPOINT: collectorUnused.OTEL_EXPORTER_OTLP_ENDPOINT,
+    OTEL_EXPORTER_OTLP_HEADERS: collectorUnused.OTEL_EXPORTER_OTLP_HEADERS,
+    OTEL_SDK_DISABLED: settings.OTEL_SDK_DISABLED.invalid
+  }).pipe(telemetryFault("OTEL_SDK_DISABLED", "Invalid")),
+  missingEndpoint: configuration({
+    ...anyOtherSettings,
+    OTEL_EXPORTER_OTLP_ENDPOINT: undefined,
+    OTEL_EXPORTER_OTLP_HEADERS: collectorUnused.OTEL_EXPORTER_OTLP_HEADERS,
+    OTEL_SDK_DISABLED: switchedOn
+  }).pipe(telemetryFault("OTEL_EXPORTER_OTLP_ENDPOINT", "Missing")),
+  invalidEndpoint: configuration({
+    ...anyOtherSettings,
+    OTEL_EXPORTER_OTLP_ENDPOINT: settings.OTEL_EXPORTER_OTLP_ENDPOINT.invalid,
+    OTEL_EXPORTER_OTLP_HEADERS: collectorUnused.OTEL_EXPORTER_OTLP_HEADERS,
+    OTEL_SDK_DISABLED: switchedOn
+  }).pipe(telemetryFault("OTEL_EXPORTER_OTLP_ENDPOINT", "Invalid")),
+  invalidHeaders: configuration({
+    ...anyOtherSettings,
+    // Not `settings.OTEL_EXPORTER_OTLP_HEADERS.invalid`: the pipeline still accepts some characters a header cannot carry.
+    OTEL_EXPORTER_OTLP_HEADERS: oneOf({ nonPair: headersWithNonPairArb, undecodable: headersWithUndecodablePairArb }),
+    OTEL_SDK_DISABLED: switchedOn
+  }).pipe(telemetryFault("OTEL_EXPORTER_OTLP_HEADERS", "Invalid")),
+  unprotectedHeaders
+})
