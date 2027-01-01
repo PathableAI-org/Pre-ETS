@@ -66,15 +66,26 @@ The system need not look for a listed value in any of the following:
 Telemetry and log output may carry each of these as it is. A listed value inside any other name or identifier from
 outside, such as a request identifier that a client sends, is still excluded.
 
-A failed start's telemetry may carry, in a span attribute, the value of a setting as the operator wrote it, such as the
+A failed start's telemetry may carry, in span text, the value of a setting as the operator wrote it, such as the
 session store address with its host and port, unless the setting is a credential setting. This holds whatever made the
 start fail, and whether or not the value is valid. The value of a credential setting, such as the session store password
 or the collector headers, is still excluded. The system need not look for a listed value in a value it carries this way.
 An operator must keep secrets out of the value of every setting that is not a credential setting. The value of a setting
 gets no such allowance anywhere else, such as in a log record, a metric or application log output.
 
-An attribute of an event recorded on a span, such as a recorded exception's message, must be considered a span attribute.
-The value may stand inside longer text there.
+A text in a trace must be considered span text if it is any of the following:
+
+- the name of a span;
+- the status message of a span;
+- an attribute of a span;
+- the name of an event recorded on a span;
+- an attribute of an event recorded on a span.
+
+An event recorded on a span counts whatever it records, such as an error or a repeated log record. Any other text,
+such as that of a log record in exported logs or application log output, of a metric or of the source of the telemetry,
+is not span text.
+
+A setting's value may stand inside longer span text, such as an error's message.
 
 Telemetry and log output may point to a person, whether or not they are a user, only by an identifier that
 meets all of the following:
@@ -139,7 +150,7 @@ team did not write, reaches those records as surely as it reaches a deployed env
      system made it itself or was given it from outside;
    - any other value inside a name, identifier or file path in which the Description says the system need not look for
      one;
-   - in a span attribute of a failed start's telemetry, the value, as the operator wrote it, of a setting that is not
+   - in the span text of a failed start's telemetry, the value, as the operator wrote it, of a setting that is not
      a credential setting.
 2. Application log output, such as the console, contains none of the values the Description lists, whatever its
    destination, other than the values that the first two items of criterion 1's list allow.
@@ -164,7 +175,7 @@ that of a synthetic person who never signs in included; any encoding or digest o
 can be traced; the listed value in the client's identifier; and the network addresses, process details, user agent and
 platform of the machines that ran it, apart from the exceptions the Description makes. It also shows that each
 identifier that points to a person is one the application made, at random, apart from the same exceptions. For each
-failed start, it shows that the address as written appears nowhere but in a span attribute, and that the values of the
+failed start, it shows that the address as written appears nowhere but in span text, and that the values of the
 two credential settings appear nowhere. The assessment is one-off, with its result recorded in the pull request of each
 delivery that changes instrumentation, logging, or a dependency or framework that emits telemetry or log output; it is
 not a durable test. Limits: each result holds only for the revision assessed, so a dependency or framework upgrade that
@@ -183,5 +194,5 @@ where local development shares the local verification mode's instrumentation.
 
 ## Design constraints
 
-- A failed start's telemetry carries the value of a setting only in a span attribute, those of events recorded on the
-  span included. A maintainer explicitly approved this choice.
+- A failed start's telemetry carries the value of a setting only in span text. A maintainer explicitly
+  approved this choice.

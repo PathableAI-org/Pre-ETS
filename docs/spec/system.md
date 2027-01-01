@@ -125,8 +125,8 @@ SPEC-SYS-003 follows from these properties:
   name of a service the server calls, a request host that is a name, and a tenant's name or alias are written as they are
   too, whole or as a part of a name, identifier or file path the system makes. An excluded value inside any other name or
   identifier from outside never appears. No setting and no log level changes it.
-- A failed start's telemetry may carry the value of any setting but a credential setting as the operator wrote it, in an
-  attribute of a span or of an event recorded on one, and nothing looks for an excluded value in it: the operator keeps
+- A failed start's telemetry may carry the value of any setting but a credential setting as the operator wrote it, in span
+  text, and nothing looks for an excluded value in it: the operator keeps
   secrets out of such a setting. Its log records, its metrics and the process output get no such allowance.
 
 ### Named examples
@@ -138,7 +138,7 @@ SPEC-SYS-003 follows from these properties:
 | A tenant file is malformed, in a directory an operator named after a person                    | The file's path, with the directory as the operator set it and the tenant's alias             | The contents of the file, or any other person's name that the system adds to the path, except the process owner's |
 | A framework traces a request that carries a cookie                                             | That the request was served                                                                   | The cookie's value                                                                                                |
 | A sign-in fails, and the identity provider's error repeats a token                             | That the sign-in failed, and for which tenant                                                 | The token, the authorization code, the person's subject                                                           |
-| A start fails because nothing answers at its session store address, `rediss://192.0.2.10:6379` | That address as written, in an attribute of a span or of an event on it                       | The IP address or port in the process output, a log record or a metric; the session store password anywhere       |
+| A start fails because nothing answers at its session store address, `rediss://192.0.2.10:6379` | That address as written, in span text, such as the span's status message                      | The IP address or port in the process output, a log record or a metric; the session store password anywhere       |
 | A running container's session store refuses its password                                       | The session store's name, and the error's stack trace with its file paths                     | The password, and any encoding or digest of it                                                                    |
 | A script fails in the browser                                                                  | The error and its stack trace                                                                 | An access token, the browser's user agent                                                                         |
 | The system builds its service-instance identifier from its container's IP address              | The identifier, with that IP address readable in it                                           | A port, a hash of that address, or the IP address of a machine the server does not run on                         |
