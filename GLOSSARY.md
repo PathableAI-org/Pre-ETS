@@ -95,11 +95,6 @@ _Avoid_: Environment configuration, process configuration
 One named value of the system configuration, such as the resolution mode or the session store address. Each setting has
 one setting owner.
 
-**Setting at fault**:
-A setting whose invalid value made a container's start fail. A setting whose value is valid is not at fault, even if the
-service it names did not answer.
-_Avoid_: Bad setting, wrong setting
-
 **Environment variable**:
 A named value that a container is given when it starts. Each setting reaches a container as one; one that no setting
 owner declares is ignored.
