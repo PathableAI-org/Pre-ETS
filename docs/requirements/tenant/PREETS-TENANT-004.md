@@ -14,34 +14,13 @@ Frontend tenant configuration retrieval
 
 ## Description
 
-A frontend consumer must receive the parsed configuration corresponding to its selected tenant. A request must be
-considered uncached if it finds no cached configuration for its selected alias. A request that finds a cached
-configuration for its selected alias must use it. An uncached static-mode request whose selected configuration file
-does not exist must receive HTTP 500 Internal Server Error without fallback configuration.
+Each request gets the configuration of the tenant it selected, and never another tenant's. When that configuration can't
+be used, the request fails instead of falling back to another one. An operator's edit to a tenant file takes
+effect within a known time.
 
-An uncached request that has selected an alias must receive HTTP 500 if the configuration directory is not usable, in
-host mode and in static mode. A host-mode request whose host selects no alias must be considered a tenant not found
-under [PREETS-TENANT-005](PREETS-TENANT-005.md), even if the directory is unusable. An uncached host-mode request whose tenant file is missing
-from a usable directory must receive ordinary HTTP 404 without fallback, as for a tenant not found. An uncached request
-must receive HTTP 500 without fallback if any of the following is true:
+## Definitions
 
-- it is a static-mode request whose selected file is missing;
-- its selected tenant file is unreadable;
-- its selected tenant file is malformed.
-
-In each case the tenant exists, and its configuration is a defect for operators to fix. Malformed includes invalid
-JSON or configuration that fails the permitted schema. Distinguishing file failures need not use a separate
-configured-tenant registry.
-
-Parsed tenant configuration is cached and shared by every container of a deployment. A cached configuration must
-expire one cache lifetime after its tenant file was read, counted from when the read began, however late it was
-cached. Using a cached configuration must not extend that. An edit must reach every request for its tenant that starts
-more than one cache lifetime after it. Only parsed configuration may be cached. A tenant file that is added or fixed
-must take effect for the next uncached request for its alias. Every tenant-dependent step of one request must use the
-same configuration, even if the file changes during the request. A request must read its tenant file if the cache is
-unavailable. An unavailable cache must not by itself turn a request into a tenant not found or a configuration
-failure. The cache lifetime must be the one the system configuration sets, or the default cache lifetime if it sets
-none. The default cache lifetime must be 30 minutes.
+- **Default cache lifetime:** 30 minutes.
 
 ## Rationale
 
