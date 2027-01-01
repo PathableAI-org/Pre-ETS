@@ -86,6 +86,10 @@ file](../../.agents/planning.md#requirements), a requirement may add only these 
 approves its content:
 
 - **Owner / responsible boundary:** the role or boundary responsible for the contract.
+- **Definitions:** each term or limit that only this requirement uses. A term that several requirements use belongs in
+  the [glossary](../../GLOSSARY.md).
+- **Assumptions:** what the requirement relies on someone or something outside the system to do, and what the system
+  therefore does not do. It tells whoever writes the spec why no claim covers it.
 - **Design constraints:** a design choice a person explicitly approved, saying so. Preserve approved design choices;
   do not infer constraints from incidental code.
 
