@@ -113,7 +113,7 @@ themselves, never the providers they name.
 This is a product decision, not a direct regulatory duty. HIPAA's transmission security standard, which is about ePHI,
 informs it. [PREETS-INFRA-003](../infrastructure/PREETS-INFRA-003.md) protects network hops that contain ePHI, whether
 or not a credential crosses them, so both requirements can apply to one connection and neither replaces the other.
-[PREETS-SECURITY-003](PREETS-SECURITY-003.md) keeps credentials out of telemetry and logs, not off the network.
+[PREETS-SECURITY-003](PREETS-SECURITY-003.md) keeps secrets out of telemetry and logs, not off the network.
 
 ## Acceptance criteria
 

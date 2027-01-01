@@ -201,17 +201,24 @@ environment and holds the claims that span both phases. The spec file that holds
 [the spec rules](.agents/planning.md#specs).
 _Avoid_: Boundary, when the phase boundary could be meant
 
+**Secret**:
+A value that lets whoever holds it act as a person, a session or the system, or open what it protects, such as a
+password, a private key, an API key or a token. It is one even when it is published, as a development credential may be.
+A user name is not a secret. Say service credential for a secret a deployment presents to a service, and credential
+setting for a setting that holds one.
+_Avoid_: Sensitive value
+
 **Credential setting**:
 A setting of the system configuration whose value lets whoever holds it reach a service as the deployment, such as
 the session store password.
-_Avoid_: Secret setting, secret
+_Avoid_: Secret setting
 
 **Service credential**:
 A credential a deployment presents to a service it calls so that the service accepts it, wherever the deployment gets
 it from. The value of a credential setting is one; so is an identity provider client secret, which a tenant file names
 only by a lookup key; and so is a value issued for one person's sign-in, such as an authorization code or an access
 token.
-_Avoid_: Secret, API key
+_Avoid_: Service secret, API key
 
 **Protected path**:
 The part of a connection from a container to a service that must be protected. It starts at the machine the container
