@@ -67,7 +67,7 @@ describe("The session store settings", () => {
   // No setting name or tag holds the marker.
   const marker = "zqxj7"
   const refusedSettings = fc.oneof(
-    // An address that no parser takes apart.
+    // Any text, with a space and the marker after it. Most of it is no URL.
     fc.tuple(fc.string(), fc.string()).map(([before, after]) => ({
       env: { REDIS_PASSWORD: marker, REDIS_URL: `${before} ${marker}${after}` },
       hidden: [marker]

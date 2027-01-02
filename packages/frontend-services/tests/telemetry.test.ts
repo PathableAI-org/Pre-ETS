@@ -1,11 +1,13 @@
 import { describe, expect, expectTypeOf, it } from "@effect/vitest"
-import { Effect, type Layer, Result } from "effect"
+import { Cause, Effect, Exit, type Layer, Result } from "effect"
+import { inspect } from "node:util"
 
 import type { BrowserTracingSettings, OtelEnabled } from "../src/config.ts"
 import { BrowserTracing } from "../src/observability.ts"
 import { Telemetry, telemetryLayer } from "../src/telemetry.ts"
 import { fakeCollector, type FakeCollectorOptions, unusedPort } from "./helpers/local-servers.ts"
 import { enableOtelSdk } from "./helpers/otel-sdk-enabled.ts"
+import { everythingIn } from "./helpers/startup.ts"
 
 enableOtelSdk()
 
@@ -19,6 +21,7 @@ const settings = (endpoint: URL): OtelEnabled => {
   return { ...server, browserTracing: server, disabled: false, headers: { "x-api-key": "synthetic-key" } }
 }
 
+/** These tests are about the check: telemetry that does not start is not an outcome they expect. */
 const attempt = (endpoint: URL) =>
   Telemetry.use(({ check }) => check).pipe(
     Effect.provide(telemetryLayer(settings(endpoint))),
@@ -59,6 +62,31 @@ describe("The collector's health check", () => {
       const result = yield* Effect.result(attempt(new URL(`http://127.0.0.1:${port.toString()}`)))
       expect(Result.isFailure(result)).toBe(true)
     }), exporterTimeout)
+})
+
+describe("The error of a failed collector check", () => {
+  const failures = [
+    ["the collector refuses the credentials", Effect.map(fakeCollector({ behavior: 401 }), ({ port }) => port)],
+    ["nothing listens", unusedPort]
+  ] as const
+
+  // Whoever writes out why a start failed relies on this.
+  for (const [name, collectorPort] of failures) {
+    it.live(`holds no header value, IP address or port when ${name}`, () =>
+      Effect.gen(function*() {
+        const port = yield* collectorPort
+        const exit = yield* Effect.exit(attempt(new URL(`http://127.0.0.1:${port.toString()}`)))
+        expect(Exit.isFailure(exit)).toBe(true)
+        const failure = yield* Effect.flip(exit)
+        const shown = [
+          everythingIn(failure),
+          // `everythingIn` shows an IP address object as a number, which only its own inspection writes out.
+          inspect(failure, { depth: Number.POSITIVE_INFINITY, showHidden: true }),
+          Exit.isFailure(exit) ? Cause.pretty(exit.cause) : ""
+        ].join("\n")
+        for (const hidden of ["synthetic-key", "127.0.0.1", port.toString()]) expect(shown).not.toContain(hidden)
+      }), exporterTimeout)
+  }
 })
 
 /** What must not compile. `pnpm typecheck` judges these assertions; running them shows nothing more. */
