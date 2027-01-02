@@ -41,7 +41,7 @@
   },
   "devDependencies": {
     "@cucumber/cucumber": "13.3.0",
-    "@dprint/json": "0.28.3",
+    "@dprint/json": "0.28.4",
     "@dprint/markdown": "0.31.1",
     "@dprint/typescript": "0.104.2",
     "@effect/tsgo": "0.81.1",
