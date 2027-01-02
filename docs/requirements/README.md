@@ -99,8 +99,8 @@ says.
 Classifications describe the nature of the obligation; the [planning file](../../.agents/planning.md#requirements) lists
 the allowed ones and who relies on each. The `requirement-writing` skill's Sections and its `sources.md` own what each
 section holds: the acceptance criteria state every obligation, condition and exception, the Description says briefly who
-relies on the contract and what they get, Definitions holds the terms and limits that only this requirement uses, the
-Rationale holds the reason, and Sources holds only links. The history of a decision stays in the pull request, as
+relies on the contract and what they get, Definitions holds the named terms and limits that only this requirement uses,
+the Rationale holds the reason, and Sources holds only links. The history of a decision stays in the pull request, as
 [Authority and history](#authority-and-history) says.
 
 Many accepted requirements and expectations still state rules in their Description. Those rules stay part of the
@@ -119,9 +119,9 @@ rules and the review checklist. These three of them apply to every Pre-ETS requi
   The one exception is a design constraint a person explicitly approved, under Design constraints.
 - **Rule patterns.** The skill's Wording section says how each definition and acceptance criterion uses the `requirements`
   plugin's `rule-writing` skill, and which of its checks each one takes.
-  Name each threshold value and condition with a term. Define it under Definitions, or under Limits for a limit of an
-  operations expectation, when only one requirement uses it, and in the [glossary](../../GLOSSARY.md) when another
-  requirement or a spec uses it too.
+  Its Naming section says which numbers and conditions get a name; any other stays in its sentence. Define a named one
+  under Definitions, or under Limits for a limit of an operations expectation, when only one requirement uses it, and in
+  the [glossary](../../GLOSSARY.md) when another requirement or a spec uses it too.
 
 ## Public-source attribution
 
@@ -170,9 +170,12 @@ For BDD evidence, including its main-branch source rule, claim and requirement t
 
 ## Authoring and review
 
-The repository-local [author skill](../../.agents/skills/requirements-author/SKILL.md) supports interactive
-requirements development; the [review skill](../../.agents/skills/requirements-review/SKILL.md) independently
-assesses contracts and evidence implications. Inspect existing contracts and relevant engineering guidance first.
+Write, change or retire a requirement of any classification with the `requirements` plugin's
+`/requirements:write-requirement`. It drafts outside the branch, reviews the draft in separate passes, and shows a person
+the final text once, before it writes any file here. The passes for terms, sentence form and length run nowhere else.
+`/requirements:write-requirement review the terms` reviews the terms of every requirement instead. The repository-local
+[review skill](../../.agents/skills/requirements-review/SKILL.md) assesses accepted contracts and evidence implications
+without changing them. Inspect existing contracts and relevant engineering guidance first.
 Stop for human decisions on conflicts with accepted requirements, material ambiguity, failure policy, scope,
 conditions, or changes to established obligations. Resolve minor editorial ambiguity directly. Finalize once the
 contract is sufficiently clear; surface non-blocking uncertainty without endless speculative questioning.

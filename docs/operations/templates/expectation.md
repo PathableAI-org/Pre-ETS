@@ -37,11 +37,11 @@ title's. State no obligation, condition, exception, definition or limit here.>
 <The criteria state every obligation, condition and exception of the contract; no other section states one.>
 
 1. <An operator outcome: what they tell apart, see, or do. Name each outcome told apart; name no signal, span,
-   attribute, log field, metric, dashboard, tool, or test seam; put no number here.>
+   attribute, log field, metric, dashboard, tool, or test seam. Use the name of a limit that has one, not its value.>
 
 ## Limits
 
-<Optional. Each named value a criterion uses, such as "- Rollback time: <value>". Omit when no criterion names one.>
+<Optional. The value of each named limit, such as "- Rollback time: <value>". Omit when no criterion names one.>
 
 ## Open questions
 

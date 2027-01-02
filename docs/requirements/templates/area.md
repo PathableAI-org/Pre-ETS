@@ -32,7 +32,7 @@ obligation, condition, exception, definition or limit here.>
 
 ## Definitions
 
-- <Optional: a term or a limit that only this requirement uses, written as a rule, such as "A <thing> must be
+- <Optional: a named term or limit that only this requirement uses, written as a rule, such as "A <thing> must be
   considered <term> if <condition>." A term that another requirement or a spec uses too goes in the glossary instead.
   Omit when there is none.>
 
@@ -43,8 +43,8 @@ obligation, condition, exception, definition or limit here.>
 1. <An externally meaningful outcome under named conditions.>
 2. <A failure or boundary outcome.>
 3. <When several conditions apply: an outcome that holds if all of the following are true:>
-   - <named condition>
-   - <named condition>
+   - <condition>
+   - <condition>
 
 ## Open questions
 

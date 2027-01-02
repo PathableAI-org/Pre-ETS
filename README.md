@@ -386,8 +386,8 @@ Claude Code lead session sends through the reviewers before it pushes. Put perso
 overrides in the gitignored `.claude/settings.local.json`.
 
 The settings pin that marketplace's `ref` to the full 40-character SHA of one agent-plugins release commit, so every
-session resolves the same plugin versions: currently `458104bf278e8b3538f3397f2025e5474b8fab5d`, which carries
-`requirements` 0.9.0, `formal-specs` 1.3.0 and `pathable-engineering` 2.2.0. A cloud session starts from a cached
+session resolves the same plugin versions: currently `44c2773f23cd9b0adae43f8195aed32baa528100`, which carries
+`requirements` 0.11.0, `formal-specs` 1.3.0 and `pathable-engineering` 2.2.0. A cloud session starts from a cached
 environment that a new commit does not rebuild, so a SessionStart hook, `scripts/claude/plugin-pin-hook.ts`, compares
 the installed plugins with the pin, reinstalls them at the pinned commit when they differ, and warns when that fails. It
 does nothing outside a cloud session. To bump the plugins:
@@ -615,8 +615,8 @@ Claude Code can load it. Add the symlink when adding a repository-owned skill.
 ## Durable requirements
 
 The [requirements register](docs/requirements/README.md) provides a single-requirement template, stable requirement IDs,
-Git/PR approval and external-evidence conventions, and the repository-local `requirements-author` and `requirements-review`
-skills.
+Git/PR approval and external-evidence conventions. Write or change a requirement with the `requirements` plugin's
+`/requirements:write-requirement`; the repository-local `requirements-review` skill reviews one without changing it.
 
 Plans are made with the `pathable-engineering` plugin's planning flows, which read the [planning file](.agents/planning.md).
 

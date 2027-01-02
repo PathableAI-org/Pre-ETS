@@ -61,24 +61,24 @@ For any other requirement, use the kind's default tree.
    told about has another classification: stop and route it as [Decisions](#decisions) says.
 2. **What they must tell apart**: the outcomes the person names and tells apart, or the state they rely on, with no
    signal named. Look up the outcomes in the accepted requirements and the [glossary](../GLOSSARY.md).
-3. **What a deploy or rollback must preserve**: ordering, compatibility between releases, and any limit, as a named
-   term whose value goes under Limits.
+3. **What a deploy or rollback must preserve**: ordering, compatibility between releases, and any limit. Naming in the
+   `requirements` plugin's `requirement-writing` skill says when a limit gets a name; the value of a named one goes
+   under Limits.
 4. **Which requirements it serves**: accepted requirement IDs merged into `main`, none retired; none for a
    cross-cutting need.
 
 ## After grilling
 
 - Delivery:
-  1. If the delivery needs new or changed behavior that no accepted requirement covers, run `requirements-author` to
-     propose it in a requirements pull request. Delivery scope waits until that pull request merges.
+  1. If the delivery needs new or changed behavior that no accepted requirement covers, run
+     `/requirements:write-requirement` to propose it in a requirements pull request. Delivery scope waits until that
+     pull request merges.
   2. Then run `/pathable-engineering:to-epic` to draft the spec issue.
   3. When the spec needs more than one pull request, run `/pathable-engineering:to-tickets`.
 - Milestone: run `/pathable-engineering:to-milestone`, then `/pathable-engineering:epic-milestone`.
-- Requirement with any classification but Operations: run `requirements-author` to propose it in a requirements pull
-  request.
-- Requirement with the Operations classification: run the `requirements` plugin's `write-requirement` skill to propose
-  it in its own pull request. When it serves a requirement that is not yet accepted, it waits until that requirement's
-  pull request merges.
+- Requirement: run `/requirements:write-requirement` to propose it in a requirements pull request. One with the
+  Operations classification gets its own pull request, and when it serves a requirement that is not yet accepted, it
+  waits until that requirement's pull request merges.
 
 ## Issues
 
@@ -132,11 +132,11 @@ retained.
 
 Route each decision to its owner:
 
-- **Product behavior**: a new or changed requirement, proposed through the `requirements-author` skill in a
+- **Product behavior**: a new or changed requirement, proposed through `/requirements:write-requirement` in a
   requirements pull request. Never edit a requirement directly.
 - **What operators, on-call or a developer running the system rely on**: a new or changed operations expectation,
-  proposed through the `requirements` plugin's `write-requirement` skill, which serves the requirements it
-  supports. It is never a section of another requirement.
+  proposed through `/requirements:write-requirement`, which serves the requirements it supports. It is never a
+  section of another requirement.
 - **Design**: a design claim goes to the formal specs, and a design note to the owning workspace's `AGENTS.md`, in
   the change that makes the design true.
 - **Process, roles, models or tooling**: the agent-facing owner that the
