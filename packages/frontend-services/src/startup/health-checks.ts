@@ -15,7 +15,7 @@ import { Telemetry } from "../telemetry.js"
 import { type ServiceName, ServicesDidNotAnswer, StartupFailed } from "./failure.js"
 
 /** The services a start checks: the collector first, then the rest. Adding a service means adding its tag at the end. */
-export const healthCheckedServices = [Telemetry, RedisService] as const
+const healthCheckedServices = [Telemetry, RedisService] as const
 
 export { healthCheckTimeLimit } from "../health-check.js"
 
@@ -29,8 +29,8 @@ const healthCheckRetryPause = Duration.seconds(1)
  * Runs one check within the time limit. A check whose `retries` is `"runner"` is retried within that limit; one whose
  * `retries` is `"service"` is attempted once, since it retries on its own.
  *
- * docs/spec/startup/health_checks.md leaves how often a check retries, and which reason is given when its attempts fail
- * for different reasons, under "Not decided here". These are provisional engineering choices for that gap:
+ * docs/spec/health_check/pipeline.md leaves how often a check retries under "Not decided here", and the spec has no
+ * reasons to give when attempts fail differently. These are provisional engineering choices for that gap:
  * `NoAnswerInTime` and `RequestNotAccepted` are retried after a pause of 1 second, while `RefusedCredentials` and
  * `UnreadableAnswer` end the check at once. The reason given is that of the last attempt that finished, and
  * `NoAnswerInTime` when none finished within the limit.

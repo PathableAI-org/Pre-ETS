@@ -4,7 +4,10 @@ import { Duration, type Effect, Schema } from "effect"
 /** Each check's time in total, every retry included (docs/spec/startup/health_checks.md). */
 export const healthCheckTimeLimit = Duration.seconds(10)
 
-/** Why a check failed, the four reasons of docs/spec/startup/health_checks.md. */
+/**
+ * Why a check failed, in this module's own words: the spec tells no failures of a check apart. The health check runner
+ * decides from the reason whether it asks the service again.
+ */
 export const FailureReason = Schema.Literals([
   "NoAnswerInTime",
   "RefusedCredentials",
@@ -33,8 +36,7 @@ export type Retries = "runner" | "service"
 
 /**
  * The fields a service's built shape, its Context service type, carries. `check` belongs to the built service, so any
- * setup happens when its layer builds it. Listing a service with the runner checks these fields at compile time, and
- * each service's test asserts that its shape satisfies this interface.
+ * setup happens when its layer builds it. Listing a service with the runner checks these fields at compile time.
  */
 export interface HealthChecked<Name extends string> {
   readonly check: HealthCheck

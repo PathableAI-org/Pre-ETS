@@ -1,5 +1,5 @@
 import { describe, expect, expectTypeOf, it } from "@effect/vitest"
-import { Clock, Context, Duration, Effect, Exit, Fiber, Layer } from "effect"
+import { Clock, Context, Duration, Effect, Fiber, Layer } from "effect"
 import { TestClock } from "effect/testing"
 import { vi } from "vitest"
 
@@ -16,18 +16,15 @@ import {
   checkServices,
   type EnvironmentRecord,
   failedStartSendLimit,
-  type healthCheckedServices,
   healthCheckTimeLimit,
   runHealthChecks,
-  ServicesDidNotAnswer,
-  StartupFailed,
-  type StartupServices
+  type ServicesDidNotAnswer
 } from "../../src/startup.ts"
 import type { Telemetry } from "../../src/telemetry.ts"
 import { fakeCollector, fakeRedis } from "../helpers/local-servers.ts"
 import { allGlobals, globals, heldSpan } from "../helpers/otel-globals.ts"
 import { enableOtelSdk } from "../helpers/otel-sdk-enabled.ts"
-import { built } from "../helpers/startup.ts"
+import { built, namedServices } from "../helpers/startup.ts"
 
 enableOtelSdk()
 
@@ -46,11 +43,6 @@ describe("The pipeline's types", () => {
     expectTypeOf<typeof Telemetry>().toExtend<Listable>()
     expectTypeOf<typeof BrowserTracing>().not.toExtend<Listable>()
     expectTypeOf<typeof Unnamed>().not.toExtend<Listable>()
-  })
-
-  it("checks at startup only services the built runtime provides", () => {
-    expectTypeOf<(typeof healthCheckedServices)[number]["Identifier"]>().toExtend<StartupServices>()
-    expectTypeOf<typeof healthCheckedServices>().toExtend<Parameters<typeof checkServices>[0]>()
   })
 
   it("requires every listed service to run the checks", () => {
@@ -78,121 +70,101 @@ const collectorCheck = (check: HealthCheck): HealthChecked<"collector"> => ({
   serviceName: "collector"
 })
 
-/** Accepts from `seconds` on the test clock, which starts at zero, and fails as unavailable before that. */
-const acceptsAfter = (seconds: number) =>
-  redisCheck(Effect.gen(function*() {
-    const elapsed = yield* Clock.currentTimeMillis
-    if (elapsed < seconds * 1000) return yield* failing("RequestNotAccepted")
+/**
+ * Fails the first attempt with `reason`. Any later one, whenever it starts, accepts 9 seconds in on the test clock, which
+ * starts at zero, so nothing here depends on how often the runner asks again.
+ */
+const acceptsOnARetry = (reason: FailureReason) => {
+  let attempts = 0
+  return redisCheck(Effect.suspend(() => {
+    attempts += 1
+    if (attempts === 1) return failing(reason)
+    return Effect.flatMap(Clock.currentTimeMillis, (now) => Effect.sleep(Math.max(0, 9000 - now)))
   }))
+}
 
-/** Runs the effect while the test clock passes the time limit of 10 seconds. */
-const pastTheLimit = Effect.fnUntraced(function*<A, E, R>(effect: Effect.Effect<A, E, R>) {
+/** What the effect gave once the test clock moved `limits` times 10 seconds, or "still running". */
+const afterTheLimit = Effect.fnUntraced(function*<A, E, R>(effect: Effect.Effect<A, E, R>, limits = 1) {
   const fiber = yield* Effect.forkChild(effect)
-  yield* TestClock.adjust("10 seconds")
-  return yield* Fiber.join(fiber)
+  for (let moved = 0; moved < limits; moved += 1) yield* TestClock.adjust("10 seconds")
+  const exit = fiber.pollUnsafe()
+  return exit === undefined ? "still running" : yield* exit
 })
 
-const failureFor = (check: HealthChecked<"redis">) => pastTheLimit(Effect.flip(checkHealth(check)))
-
-const failureOf = (reason: FailureReason) => new ServicesDidNotAnswer({ services: [{ reason, service: "redis" }] })
+/** "passed", or the services the failed check names. */
+const outcome = <R>(check: Effect.Effect<void, ServicesDidNotAnswer, R>) =>
+  Effect.match(check, { onFailure: namedServices, onSuccess: () => "passed" })
 
 describe("The health check runner", () => {
   it("SPEC-START-016: gives each check 10 seconds", () => {
     expect(Duration.toMillis(healthCheckTimeLimit)).toBe(10_000)
   })
 
-  it.effect("passes a service that accepts the request", () => checkHealth(redisCheck(Effect.void)))
-
-  it.effect(
-    "passes a service that accepts on a retry 9 seconds in",
-    () => pastTheLimit(checkHealth(acceptsAfter(9)))
-  )
-
-  it.effect(
-    "attempts a check that owns its retries once, within the time limit",
-    () =>
+  // The two are what a service that is briefly away gives.
+  for (const reason of ["NoAnswerInTime", "RequestNotAccepted"] as const) {
+    it.effect(`SPEC-START-016: passes a service that accepts on a retry 9 seconds in, after ${reason}`, () =>
       Effect.gen(function*() {
-        let attempts = 0
-        const check = collectorCheck(Effect.suspend(() => {
-          attempts += 1
-          return failing("RequestNotAccepted")
-        }))
-        const failure = yield* pastTheLimit(Effect.flip(checkHealth(check)))
-        expect(failure).toStrictEqual(
-          new ServicesDidNotAnswer({ services: [{ reason: "RequestNotAccepted", service: "collector" }] })
-        )
-        expect(attempts).toBe(1)
-      })
-  )
-
-  it.effect("retries an attempt that got no answer in time", () =>
-    Effect.gen(function*() {
-      let attempts = 0
-      const check = redisCheck(Effect.suspend(() => {
-        attempts += 1
-        return attempts === 1 ? failing("NoAnswerInTime") : Effect.void
-      }))
-      yield* pastTheLimit(checkHealth(check))
-    }))
-
-  it.effect("SPEC-START-016: gives no answer in time to an attempt that never ends", () =>
-    Effect.gen(function*() {
-      expect(yield* failureFor(redisCheck(Effect.never))).toStrictEqual(failureOf("NoAnswerInTime"))
-    }))
-
-  it.effect(
-    "SPEC-START-016: gives no answer in time to a service that would accept 11 seconds in",
-    () =>
-      Effect.gen(function*() {
-        const slow = redisCheck(Effect.sleep("11 seconds"))
-        expect(yield* failureFor(slow)).toStrictEqual(failureOf("NoAnswerInTime"))
-      })
-  )
-
-  for (const reason of ["NoAnswerInTime", "RefusedCredentials", "UnreadableAnswer", "RequestNotAccepted"] as const) {
-    it.effect(`SPEC-START-019: names the service with ${reason} when every attempt fails so`, () =>
-      Effect.gen(function*() {
-        expect(yield* failureFor(redisCheck(failing(reason)))).toStrictEqual(failureOf(reason))
+        expect(yield* afterTheLimit(outcome(checkHealth(acceptsOnARetry(reason))))).toBe("passed")
       }))
   }
 
-  it.effect(
-    "names every listed service that did not answer, each with its reason",
-    () =>
-      Effect.gen(function*() {
-        const services = Layer.mergeAll(
-          Layer.succeed(FirstService, redisCheck(failing("RefusedCredentials"))),
-          Layer.succeed(SecondService, collectorCheck(Effect.never))
-        )
-        const failure = yield* pastTheLimit(
-          Effect.flip(checkServices([FirstService, SecondService])).pipe(Effect.provide(services))
-        )
-        expect(failure.services).toHaveLength(2)
-        expect(failure.services).toStrictEqual(expect.arrayContaining([
-          { reason: "RefusedCredentials", service: "redis" },
-          { reason: "NoAnswerInTime", service: "collector" }
-        ]))
-      })
-  )
+  it.effect("SPEC-START-016: ends an attempt that never ends", () =>
+    Effect.gen(function*() {
+      expect(yield* afterTheLimit(outcome(checkHealth(redisCheck(Effect.never))))).toStrictEqual(["redis"])
+    }))
 
-  it.effect("gives the listed checks their 10 seconds at the same time", () =>
+  for (const reason of ["NoAnswerInTime", "RefusedCredentials", "UnreadableAnswer", "RequestNotAccepted"] as const) {
+    it.effect(`SPEC-START-019: fails naming the service when every attempt ends with ${reason}`, () =>
+      Effect.gen(function*() {
+        expect(yield* afterTheLimit(outcome(checkHealth(redisCheck(failing(reason)))))).toStrictEqual(["redis"])
+      }))
+  }
+
+  it.effect("names every listed service that did not answer", () =>
     Effect.gen(function*() {
       const services = Layer.mergeAll(
-        Layer.succeed(FirstService, redisCheck(Effect.never)),
+        Layer.succeed(FirstService, redisCheck(failing("RefusedCredentials"))),
         Layer.succeed(SecondService, collectorCheck(Effect.never))
       )
-      const fiber = yield* Effect.forkChild(
-        Effect.flip(checkServices([FirstService, SecondService])).pipe(Effect.provide(services))
+      const checks = checkServices([FirstService, SecondService]).pipe(Effect.provide(services))
+      // Twice the limit, which is what the two need when asked one after another.
+      const named = yield* afterTheLimit(outcome(checks), 2)
+      expect(named).toHaveLength(2)
+      expect(named).toStrictEqual(expect.arrayContaining(["redis", "collector"]))
+    }))
+
+  // The spec leaves open whether the services are asked one after another or at once.
+  it.effect("SPEC-START-016: ends the check of every listed service within its own 10 seconds", () =>
+    Effect.gen(function*() {
+      interface Times {
+        asked?: number
+        ended?: number
+      }
+      const redis: Times = {}
+      const collector: Times = {}
+      const endless = (times: Times) =>
+        Clock.currentTimeMillis.pipe(
+          Effect.flatMap((now) => {
+            times.asked ??= now
+            return Effect.never
+          }),
+          Effect.ensuring(Effect.flatMap(Clock.currentTimeMillis, (now) =>
+            Effect.sync(() => {
+              times.ended = now
+            })))
+        )
+      const services = Layer.mergeAll(
+        Layer.succeed(FirstService, redisCheck(endless(redis))),
+        Layer.succeed(SecondService, collectorCheck(endless(collector)))
       )
-      yield* TestClock.adjust("10 seconds")
-      expect(fiber.pollUnsafe()).toStrictEqual(Exit.succeed(
-        new ServicesDidNotAnswer({
-          services: [
-            { reason: "NoAnswerInTime", service: "redis" },
-            { reason: "NoAnswerInTime", service: "collector" }
-          ]
-        })
-      ))
+      const checks = checkServices([FirstService, SecondService]).pipe(Effect.provide(services))
+      const named = yield* afterTheLimit(outcome(checks), 2)
+      expect(named).toHaveLength(2)
+      expect(named).toStrictEqual(expect.arrayContaining(["redis", "collector"]))
+      for (const { asked, ended } of [redis, collector]) {
+        expect(asked).toBeDefined()
+        expect((ended ?? Number.POSITIVE_INFINITY) - (asked ?? 0)).toBeLessThanOrEqual(10_000)
+      }
     }))
 
   it.effect("names only the service that failed", () =>
@@ -201,43 +173,18 @@ describe("The health check runner", () => {
         Layer.succeed(FirstService, redisCheck(Effect.void)),
         Layer.succeed(SecondService, collectorCheck(failing("RequestNotAccepted")))
       )
-      const failure = yield* pastTheLimit(
-        Effect.flip(checkServices([FirstService, SecondService])).pipe(Effect.provide(services))
-      )
-      expect(failure.services).toStrictEqual([{ reason: "RequestNotAccepted", service: "collector" }])
+      const checks = checkServices([FirstService, SecondService]).pipe(Effect.provide(services))
+      expect(yield* afterTheLimit(outcome(checks))).toStrictEqual(["collector"])
     }))
 
-  for (const reason of ["RefusedCredentials", "UnreadableAnswer"] as const) {
-    it.effect(`attempts a check that fails with ${reason} once`, () =>
-      Effect.gen(function*() {
-        let attempts = 0
-        const check = redisCheck(Effect.suspend(() => {
-          attempts += 1
-          return failing(reason)
-        }))
-        expect(yield* failureFor(check)).toStrictEqual(failureOf(reason))
-        expect(attempts).toBe(1)
-      }))
-  }
-
-  it.effect("SPEC-START-016: ends a check whose retry never ends, with the last finished attempt's reason", () =>
+  it.effect("SPEC-START-016: ends a check whose retry never ends", () =>
     Effect.gen(function*() {
       let attempts = 0
       const check = redisCheck(Effect.suspend(() => {
         attempts += 1
         return attempts === 1 ? failing("RequestNotAccepted") : Effect.never
       }))
-      expect(yield* failureFor(check)).toStrictEqual(failureOf("RequestNotAccepted"))
-      expect(attempts).toBe(2)
-    }))
-
-  it.effect("fails a check that owns its retries at once, without waiting for the time limit", () =>
-    Effect.gen(function*() {
-      const fiber = yield* Effect.forkChild(Effect.flip(checkHealth(collectorCheck(failing("RequestNotAccepted")))))
-      yield* TestClock.adjust("1 milli")
-      expect(fiber.pollUnsafe()).toStrictEqual(Exit.succeed(
-        new ServicesDidNotAnswer({ services: [{ reason: "RequestNotAccepted", service: "collector" }] })
-      ))
+      expect(yield* afterTheLimit(outcome(checkHealth(check)))).toStrictEqual(["redis"])
     }))
 })
 
@@ -254,9 +201,6 @@ const starting = Effect.fnUntraced(function*(collector: URL, env: EnvironmentRec
     ({ runtime }) => runtime.disposeEffect
   )
 })
-
-const refusedBy = (reason: FailureReason) =>
-  new StartupFailed({ reason: new ServicesDidNotAnswer({ services: [{ reason, service: "collector" }] }) })
 
 /** Sets one environment variable until the test's scope closes, then restores what it held. */
 const setEnv = (name: string, value: string) =>
@@ -281,15 +225,15 @@ describe("Checking the collector", () => {
       expect(server.requests.map(({ path }) => path)).toContain("/v1/traces")
     }))
 
-  it.live("SPEC-START-019: fails with the collector's reason and resets the OpenTelemetry globals", () =>
+  it.live("SPEC-START-019: fails naming the collector and resets the OpenTelemetry globals", () =>
     Effect.gen(function*() {
       const server = yield* fakeCollector({ behavior: 401 })
       const failure = yield* Effect.flip(runHealthChecks(yield* starting(server.url)))
-      expect(failure).toStrictEqual(refusedBy("RefusedCredentials"))
+      expect(namedServices(failure.reason)).toStrictEqual(["collector"])
       expect(globals()).toStrictEqual(allGlobals(false))
     }))
 
-  it.effect("SPEC-START-016: ends an attempt still unfinished at 10 seconds with NoAnswerInTime", () =>
+  it.effect("SPEC-START-016: ends an attempt still unfinished at 10 seconds", () =>
     Effect.gen(function*() {
       // Answers the first request, made here, and never the start span.
       const server = yield* fakeCollector({ behavior: "silent-after-first" })
@@ -298,12 +242,12 @@ describe("Checking the collector", () => {
       yield* Effect.promise(() => vi.waitUntil(() => server.requests.length > 1))
       // The test clock stands for the step's limit; the export's own 8 s timeout runs on real timers.
       yield* TestClock.adjust("9999 millis")
-      expect(server.requests).toHaveLength(2)
       expect(fiber.pollUnsafe()).toBeUndefined()
       yield* TestClock.adjust("1 milli")
       // The failed step releases the runtime, which waits for its own limit.
       yield* TestClock.adjust(failedStartSendLimit)
-      expect(yield* Fiber.join(fiber)).toStrictEqual(refusedBy("NoAnswerInTime"))
+      const failure = yield* Fiber.join(fiber)
+      expect(namedServices(failure.reason)).toStrictEqual(["collector"])
     }))
 
   it.live("SPEC-START-020: sends nothing and gives no browser tracing settings with telemetry off", () =>

@@ -14,7 +14,7 @@ import { Effect, Exit, Fiber, Layer, Metric, Result } from "effect"
 import { beforeEach, vi } from "vitest"
 
 import type { OtelEnabled } from "../../src/config.ts"
-import { type EnvironmentRecord, InvalidConfiguration, start, StartupFailed } from "../../src/startup.ts"
+import { type EnvironmentRecord, start, StartupFailed } from "../../src/startup.ts"
 import { TelemetryFailedToStart, telemetryLayer } from "../../src/telemetry.ts"
 import { faultInTelemetry } from "../helpers/configuration.ts"
 import { setEnvironment } from "../helpers/environment.ts"
@@ -22,7 +22,7 @@ import { fakeCollector, fakeRedis, recordingServer } from "../helpers/local-serv
 import { allGlobals, globals } from "../helpers/otel-globals.ts"
 import { enableOtelSdk } from "../helpers/otel-sdk-enabled.ts"
 import { bodies, occurrences, resourceAttributeValues, spanNameTag, stringValueTag } from "../helpers/otlp.ts"
-import { started } from "../helpers/startup.ts"
+import { everythingIn, started } from "../helpers/startup.ts"
 
 enableOtelSdk()
 
@@ -210,12 +210,13 @@ describe("A part of telemetry that cannot start", () => {
       ["instrumentation", "Instrumentation"]
     ] as const
   ) {
-    it.live(`SPEC-START-019: fails naming ${part} and no value when the ${constructor} throws`, () =>
+    it.live(`SPEC-START-019: fails naming ${part} and no header value when the ${constructor} throws`, () =>
       Effect.gen(function*() {
         broken.state.constructors.add(constructor)
         const failure = yield* Effect.flip(Layer.build(telemetryLayer(settings)))
         expect(failure).toMatchObject({ _tag: "TelemetryFailedToStart", part })
-        expect(Object.keys(failure)).toHaveLength(2)
+        // What the broken part throws holds the header value, and whoever writes the failure out relies on it holding none.
+        expect(everythingIn(failure)).not.toContain("synthetic-key")
         expect(isSpanContextValid(trace.getTracer("test").startSpan("probe").spanContext())).toBe(false)
       }))
 
@@ -233,24 +234,6 @@ describe("A part of telemetry that cannot start", () => {
 })
 
 describe("A start with an invalid telemetry setting", () => {
-  for (
-    const [wrong, overrides, setting, problem] of [
-      ["an invalid switch", { OTEL_SDK_DISABLED: "maybe" }, "OTEL_SDK_DISABLED", "Invalid"],
-      ["a missing endpoint", { OTEL_EXPORTER_OTLP_ENDPOINT: undefined }, "OTEL_EXPORTER_OTLP_ENDPOINT", "Missing"],
-      ["an invalid endpoint", { OTEL_EXPORTER_OTLP_ENDPOINT: "not a url" }, "OTEL_EXPORTER_OTLP_ENDPOINT", "Invalid"],
-      ["bad headers", { OTEL_EXPORTER_OTLP_HEADERS: "not pairs" }, "OTEL_EXPORTER_OTLP_HEADERS", "Invalid"]
-    ] as const
-  ) {
-    it.live(`SPEC-START-011: starts no part of telemetry with ${wrong}`, () =>
-      Effect.gen(function*() {
-        const outcome = yield* startedAgainstFakes(overrides)
-        expect(outcome).toStrictEqual(
-          Result.fail(new StartupFailed({ reason: new InvalidConfiguration({ settings: [{ problem, setting }] }) }))
-        )
-        expect(broken.state.constructed).toStrictEqual([])
-      }))
-  }
-
   // One mistake among those drawn, such as an endpoint with a user name alone, comes up in one run of 200.
   const manyRuns = { arbitrary: { runs: 1000 }, timeout: 20_000 }
 

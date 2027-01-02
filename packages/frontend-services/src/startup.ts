@@ -20,13 +20,7 @@ export {
 } from "./startup/configuration.js"
 export type { EnvironmentRecord } from "./startup/environment.js"
 export { ServicesDidNotAnswer, StartupFailed } from "./startup/failure.js"
-export {
-  checkHealth,
-  checkServices,
-  healthCheckedServices,
-  healthCheckTimeLimit,
-  runHealthChecks
-} from "./startup/health-checks.js"
+export { checkHealth, checkServices, healthCheckTimeLimit, runHealthChecks } from "./startup/health-checks.js"
 export { Host, hostFromText, hostFromUrl, isLoopbackHost } from "./startup/host.js"
 export { InvalidConfiguration } from "./startup/invalid-configuration.js"
 export {

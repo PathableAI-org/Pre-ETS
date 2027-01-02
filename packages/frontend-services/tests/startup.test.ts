@@ -11,7 +11,6 @@ import {
   failedStartSendLimit,
   InvalidConfiguration,
   type runHealthChecks,
-  ServicesDidNotAnswer,
   start,
   type StartedTelemetry,
   type StartingRuntime,
@@ -43,7 +42,7 @@ import {
   spanNameTag,
   stringValueTag
 } from "./helpers/otlp.ts"
-import { started } from "./helpers/startup.ts"
+import { namedServices, started } from "./helpers/startup.ts"
 
 enableOtelSdk()
 
@@ -56,11 +55,6 @@ describe("The pipeline's types", () => {
     expectTypeOf<EnvironmentRecord>().not.toExtend<Parameters<typeof buildRuntime>[0]>()
     expectTypeOf<EnvironmentRecord>().not.toExtend<Parameters<typeof runHealthChecks>[0]>()
     expectTypeOf<ValidConfiguration>().not.toExtend<Parameters<typeof runHealthChecks>[0]>()
-  })
-
-  it("builds a starting runtime, which a valid configuration is not", () => {
-    expectTypeOf<Effect.Success<ReturnType<typeof buildRuntime>>>().toEqualTypeOf<StartingRuntime>()
-    expectTypeOf<ValidConfiguration>().not.toExtend<StartingRuntime>()
   })
 
   it("SPEC-START-011: starts telemetry only with validated telemetry settings", () => {
@@ -127,9 +121,7 @@ describe("The startup pipeline", () => {
             REDIS_URL: redis.url.href
           })
         )
-        expect(failure.reason).toStrictEqual(
-          new ServicesDidNotAnswer({ services: [{ reason: "RefusedCredentials", service: "collector" }] })
-        )
+        expect(namedServices(failure.reason)).toStrictEqual(["collector"])
         expect(redis.connections()).toBe(0)
       }),
     timeout
@@ -163,9 +155,7 @@ describe("The startup pipeline", () => {
             REDIS_URL: redis.url.href
           })
         )
-        expect(failure.reason).toStrictEqual(
-          new ServicesDidNotAnswer({ services: [{ reason: "RefusedCredentials", service: "redis" }] })
-        )
+        expect(namedServices(failure.reason)).toStrictEqual(["redis"])
         expect(redis.connections()).toBeGreaterThan(0)
         yield* redis.closed
         yield* collector.closed
@@ -191,9 +181,7 @@ describe("The startup pipeline", () => {
           })
         )
         const finished = performance.now()
-        expect(failure.reason).toStrictEqual(
-          new ServicesDidNotAnswer({ services: [{ reason: "RefusedCredentials", service: "redis" }] })
-        )
+        expect(namedServices(failure.reason)).toStrictEqual(["redis"])
         // The unanswered send happened, so the limit is what ended the wait.
         expect(contacts.slice(contacts.lastIndexOf("redis") + 1)).toContain("collector:/v1/traces")
         // Timed from the last Redis command, because how long the check retries is not decided. The margin is 1.5 s.
@@ -246,16 +234,12 @@ describe("The startup pipeline", () => {
     Effect.gen(function*() {
       const redis = yield* fakeRedis({ password: "secret" })
       const collector = yield* fakeCollector()
-      const outcome = yield* Effect.result(started({
+      const failure = yield* Effect.flip(started({
         OTEL_EXPORTER_OTLP_ENDPOINT: collector.url.href,
         REDIS_PASSWORD: "another",
         REDIS_URL: redis.url.href
       }))
-      expect(outcome).toStrictEqual(Result.fail(
-        new StartupFailed({
-          reason: new ServicesDidNotAnswer({ services: [{ reason: "RefusedCredentials", service: "redis" }] })
-        })
-      ))
+      expect(namedServices(failure.reason)).toStrictEqual(["redis"])
     }), timeout)
 
   it.live("SPEC-START-019: gives Redis the password that is set", () =>
@@ -588,9 +572,7 @@ describe("A start with telemetry off", () => {
       // Asks for a password that is not set.
       const redis = yield* fakeRedis({ password: "secret" })
       const failure = yield* Effect.flip(started({ OTEL_SDK_DISABLED: "true", REDIS_URL: redis.url.href }))
-      expect(failure.reason).toStrictEqual(
-        new ServicesDidNotAnswer({ services: [{ reason: "RefusedCredentials", service: "redis" }] })
-      )
+      expect(namedServices(failure.reason)).toStrictEqual(["redis"])
     }), timeout)
 
   it.live.prop(

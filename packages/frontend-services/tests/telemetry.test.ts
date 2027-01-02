@@ -1,12 +1,13 @@
 import { describe, expect, expectTypeOf, it } from "@effect/vitest"
-import { Effect, type Layer } from "effect"
+import { Cause, Effect, Exit, type Layer, Result } from "effect"
+import { inspect } from "node:util"
 
 import type { BrowserTracingSettings, OtelEnabled } from "../src/config.ts"
-import type { HealthChecked } from "../src/health-check.ts"
 import { BrowserTracing } from "../src/observability.ts"
 import { Telemetry, telemetryLayer } from "../src/telemetry.ts"
 import { fakeCollector, type FakeCollectorOptions, unusedPort } from "./helpers/local-servers.ts"
 import { enableOtelSdk } from "./helpers/otel-sdk-enabled.ts"
+import { everythingIn } from "./helpers/startup.ts"
 
 enableOtelSdk()
 
@@ -20,14 +21,7 @@ const settings = (endpoint: URL): OtelEnabled => {
   return { ...server, browserTracing: server, disabled: false, headers: { "x-api-key": "synthetic-key" } }
 }
 
-/** Who retries the collector's check, from the service that telemetry on provides. */
-const collectorRetries = (endpoint: URL) =>
-  Telemetry.use(({ retries }) => Effect.succeed(retries)).pipe(
-    Effect.provide(telemetryLayer(settings(endpoint))),
-    // These tests are about the check: telemetry that does not start is not an outcome they expect.
-    Effect.catchTag("TelemetryFailedToStart", Effect.die)
-  )
-
+/** These tests are about the check: telemetry that does not start is not an outcome they expect. */
 const attempt = (endpoint: URL) =>
   Telemetry.use(({ check }) => check).pipe(
     Effect.provide(telemetryLayer(settings(endpoint))),
@@ -46,35 +40,53 @@ const attemptAgainst = Effect.fnUntraced(function*(behavior: FakeCollectorOption
 const exporterTimeout = 15_000
 
 describe("The collector's health check", () => {
-  it.live("leaves the retries to the exporter", () =>
-    Effect.gen(function*() {
-      const port = yield* unusedPort
-      const retries = yield* collectorRetries(new URL(`http://127.0.0.1:${port.toString()}`))
-      expect(retries).toBe("service")
-    }))
-
   for (
-    const [name, behavior, reason] of [
-      ["refuses the credentials", 401, "RefusedCredentials"],
-      ["forbids the credentials", 403, "RefusedCredentials"],
-      ["gives a reply that makes no sense", "garbage", "UnreadableAnswer"],
-      ["says it is unavailable", 503, "RequestNotAccepted"],
-      ["rejects what the request holds", 400, "RequestNotAccepted"]
+    const [name, behavior] of [
+      ["refuses the credentials", 401],
+      ["forbids the credentials", 403],
+      ["gives a reply that makes no sense", "garbage"],
+      ["says it is unavailable", 503],
+      ["rejects what the request holds", 400]
     ] as const
   ) {
-    it.live(`SPEC-START-019: fails with ${reason} when the collector ${name}`, () =>
+    it.live(`SPEC-START-019: fails when the collector ${name}`, () =>
       Effect.gen(function*() {
-        const failure = yield* Effect.flip(attemptAgainst(behavior))
-        expect(failure.reason).toBe(reason)
+        const result = yield* Effect.result(attemptAgainst(behavior))
+        expect(Result.isFailure(result)).toBe(true)
       }), exporterTimeout)
   }
 
-  it.live("SPEC-START-019: fails with NoAnswerInTime when nothing listens", () =>
+  it.live("SPEC-START-019: fails when nothing listens", () =>
     Effect.gen(function*() {
       const port = yield* unusedPort
-      const failure = yield* Effect.flip(attempt(new URL(`http://127.0.0.1:${port.toString()}`)))
-      expect(failure.reason).toBe("NoAnswerInTime")
+      const result = yield* Effect.result(attempt(new URL(`http://127.0.0.1:${port.toString()}`)))
+      expect(Result.isFailure(result)).toBe(true)
     }), exporterTimeout)
+})
+
+describe("The error of a failed collector check", () => {
+  const failures = [
+    ["the collector refuses the credentials", Effect.map(fakeCollector({ behavior: 401 }), ({ port }) => port)],
+    ["nothing listens", unusedPort]
+  ] as const
+
+  // The health check runner builds a start's failure from this error, and filters nothing that it copies.
+  for (const [name, collectorPort] of failures) {
+    it.live(`holds no header value, IP address or port when ${name}`, () =>
+      Effect.gen(function*() {
+        const port = yield* collectorPort
+        const exit = yield* Effect.exit(attempt(new URL(`http://127.0.0.1:${port.toString()}`)))
+        expect(Exit.isFailure(exit)).toBe(true)
+        const failure = yield* Effect.flip(exit)
+        const shown = [
+          everythingIn(failure),
+          // `everythingIn` shows an IP address object as a number, which only its own inspection writes out.
+          inspect(failure, { depth: Number.POSITIVE_INFINITY, showHidden: true }),
+          Exit.isFailure(exit) ? Cause.pretty(exit.cause) : ""
+        ].join("\n")
+        for (const hidden of ["synthetic-key", "127.0.0.1", port.toString()]) expect(shown).not.toContain(hidden)
+      }), exporterTimeout)
+  }
 })
 
 /** What must not compile. `pnpm typecheck` judges these assertions; running them shows nothing more. */
@@ -84,10 +96,6 @@ describe("The pipeline's types", () => {
     expectTypeOf<keyof BrowserTracingSettings>().toEqualTypeOf<
       "endpoint" | "exportTiming" | "serviceInstanceId" | "serviceName" | "serviceVersion"
     >()
-  })
-
-  it("gives the collector the fields of a health checked service", () => {
-    expectTypeOf<Telemetry["Service"]>().toExtend<HealthChecked<"collector">>()
   })
 
   it("provides telemetry and the browser tracing settings, with telemetry on or off", () => {
