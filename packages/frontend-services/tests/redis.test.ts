@@ -271,7 +271,7 @@ describe("A failed Redis health check", () => {
     ]
   ] as const
 
-  // Whoever writes out why a start failed relies on this.
+  // The health check runner builds a start's failure from this error, and filters nothing that it copies.
   for (const [name, scheme, serverPort] of failures) {
     it.live(`holds no password, IP address or port after ${name}`, () =>
       Effect.gen(function*() {

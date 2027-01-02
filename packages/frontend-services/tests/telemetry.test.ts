@@ -70,7 +70,7 @@ describe("The error of a failed collector check", () => {
     ["nothing listens", unusedPort]
   ] as const
 
-  // Whoever writes out why a start failed relies on this.
+  // The health check runner builds a start's failure from this error, and filters nothing that it copies.
   for (const [name, collectorPort] of failures) {
     it.live(`holds no header value, IP address or port when ${name}`, () =>
       Effect.gen(function*() {
