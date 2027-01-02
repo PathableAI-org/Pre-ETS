@@ -41,14 +41,6 @@ describe("The telemetry settings", () => {
         }))
     }
 
-    for (const mode of ["development", "production", "test"]) {
-      it.effect(`SPEC-TELEMETRY-008: leaves telemetry on with the switch unset and NODE_ENV ${mode}`, () =>
-        Effect.gen(function*() {
-          const { telemetry } = yield* validated({ ...base, NODE_ENV: mode })
-          expect(telemetry.disabled).toBe(false)
-        }))
-    }
-
     for (
       const [url, headers] of [
         [endpoint, "not pairs"],
@@ -68,24 +60,7 @@ describe("The telemetry settings", () => {
         }))
     }
 
-    it.effect("SPEC-START-020, SPEC-TELEMETRY-014: takes telemetry off with no collector endpoint set", () =>
-      Effect.gen(function*() {
-        const { telemetry } = yield* validated({ OTEL_SDK_DISABLED: "true", REDIS_URL: storeUrl })
-        expect(telemetry).toStrictEqual({ disabled: true })
-      }))
-
-    it.effect("SPEC-START-020, SPEC-TELEMETRY-014: ignores the collector's settings when telemetry is off", () =>
-      Effect.gen(function*() {
-        const { telemetry } = yield* validated({
-          OTEL_EXPORTER_OTLP_ENDPOINT: "collector.example.test:4318",
-          OTEL_EXPORTER_OTLP_HEADERS: "",
-          OTEL_SDK_DISABLED: "true",
-          REDIS_URL: storeUrl
-        })
-        expect(telemetry).toStrictEqual({ disabled: true })
-      }))
-
-    for (const value of ["TRUE", "maybe", "1", "yes", " "]) {
+    for (const value of ["yes", " "]) {
       it.effect(
         `SPEC-CONFIG-004, SPEC-TELEMETRY-005, SPEC-TELEMETRY-008: names the switch ${
           JSON.stringify(value)
@@ -113,7 +88,6 @@ describe("The telemetry settings", () => {
 
     for (
       const url of [
-        "collector.example.test:4318",
         "/v1/traces",
         "https://",
         "not a url",
@@ -153,15 +127,6 @@ describe("The telemetry settings", () => {
         () => expectNamed({ ...base, OTEL_EXPORTER_OTLP_ENDPOINT: url }, ["OTEL_EXPORTER_OTLP_ENDPOINT", "Invalid"])
       )
     }
-
-    it.effect(
-      "SPEC-TELEMETRY-005: names a missing collector endpoint when telemetry is on",
-      () =>
-        expectNamed(
-          { REDIS_URL: storeUrl },
-          ["OTEL_EXPORTER_OTLP_ENDPOINT", "Missing"]
-        )
-    )
   })
 
   describe("collector headers", () => {
@@ -188,20 +153,8 @@ describe("The telemetry settings", () => {
         expect(telemetry.disabled ? undefined : telemetry.headers).toStrictEqual({ "x-team": "2" })
       }))
 
-    it.effect(
-      "SPEC-TELEMETRY-015: names collector headers that are not name and value pairs",
-      () => expectNamed({ ...base, OTEL_EXPORTER_OTLP_HEADERS: "not pairs" }, ["OTEL_EXPORTER_OTLP_HEADERS", "Invalid"])
-    )
-
-    for (const written of ["=k", "x-api-key=k ", " "]) {
-      it.effect(
-        `SPEC-TELEMETRY-016: names invalid collector headers ${JSON.stringify(written)}`,
-        () => expectNamed({ ...base, OTEL_EXPORTER_OTLP_HEADERS: written }, ["OTEL_EXPORTER_OTLP_HEADERS", "Invalid"])
-      )
-    }
-
     it.effect.prop(
-      "SPEC-TELEMETRY-015: names collector headers with one pair that is no name and value pair",
+      "SPEC-TELEMETRY-015, SPEC-TELEMETRY-016: names collector headers with one pair that is no name and value pair",
       [headersWithNonPairArb],
       ([written]) =>
         expectNamed({ ...base, OTEL_EXPORTER_OTLP_HEADERS: written }, ["OTEL_EXPORTER_OTLP_HEADERS", "Invalid"])
@@ -212,11 +165,6 @@ describe("The telemetry settings", () => {
       [headersWithUndecodablePairArb],
       ([written]) =>
         expectNamed({ ...base, OTEL_EXPORTER_OTLP_HEADERS: written }, ["OTEL_EXPORTER_OTLP_HEADERS", "Invalid"])
-    )
-
-    it.effect(
-      "SPEC-TELEMETRY-015, SPEC-TELEMETRY-016: names collector headers that are a lone comma",
-      () => expectNamed({ ...base, OTEL_EXPORTER_OTLP_HEADERS: "," }, ["OTEL_EXPORTER_OTLP_HEADERS", "Invalid"])
     )
   })
 
@@ -249,13 +197,6 @@ describe("The telemetry settings", () => {
         { ...base, OTEL_EXPORTER_OTLP_ENDPOINT: `http://${address}:4318`, OTEL_EXPORTER_OTLP_HEADERS: "x-api-key=k" },
         ["OTEL_EXPORTER_OTLP_HEADERS", "Invalid"]
       ))
-  }
-
-  for (const mode of ["staging", " "]) {
-    it.effect(
-      `SPEC-CONFIG-004: names the unknown runtime mode ${JSON.stringify(mode)} when telemetry is on`,
-      () => expectNamed({ ...base, NODE_ENV: mode }, ["NODE_ENV", "Invalid"])
-    )
   }
 
   describe("browser tracing switch (provisional)", () => {

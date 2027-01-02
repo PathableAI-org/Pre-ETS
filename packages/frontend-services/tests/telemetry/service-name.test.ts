@@ -124,7 +124,7 @@ describe("The telemetry a container sends", () => {
   }
 
   it.live(
-    "carries no attribute that OTEL_RESOURCE_ATTRIBUTES names",
+    "SPEC-TELEMETRY-019: carries no attribute that OTEL_RESOURCE_ATTRIBUTES names",
     () =>
       Effect.gen(function*() {
         const { browser, requests } = yield* sentBy({

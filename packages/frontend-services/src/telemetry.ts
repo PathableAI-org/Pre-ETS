@@ -80,7 +80,7 @@ const startTelemetry = Effect.fnUntraced(function*(settings: OtelEnabled) {
 /**
  * The server's export and the browser tracing settings. Building it contacts nothing, unless a part cannot start: the
  * failure is then sent to the collector. With telemetry on, the check sends the start span and maps its export's result to
- * one of the four reasons.
+ * a `FailureReason`.
  */
 export const telemetryLayer = (
   settings: OtelSettings

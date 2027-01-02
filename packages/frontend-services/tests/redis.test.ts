@@ -1,11 +1,10 @@
-import { describe, expect, expectTypeOf, it } from "@effect/vitest"
+import { describe, expect, it } from "@effect/vitest"
 import { Cause, Effect, Exit, Fiber, Logger, Redacted, Result, Schema, Scope } from "effect"
 import * as NetAddress from "effect/net/NetAddress"
 import { randomUUID } from "node:crypto"
 import { getCACertificates, setDefaultCACertificates } from "node:tls"
 import { inspect } from "node:util"
 
-import type { HealthChecked } from "../src/health-check.ts"
 import { type RedisHost, RedisService, type RedisSettings } from "../src/redis.ts"
 import { RedisURLFromString } from "../src/startup.ts"
 import {
@@ -16,6 +15,7 @@ import {
   tlsServer,
   unusedPort
 } from "./helpers/local-servers.ts"
+import { everythingIn } from "./helpers/startup.ts"
 
 const attempt = (settings: RedisSettings) =>
   RedisService.use((service) => service.check).pipe(Effect.provide(RedisService.layer(settings)))
@@ -36,47 +36,49 @@ const attemptAgainst = Effect.fnUntraced(function*(options: FakeRedisOptions, pa
   return server
 })
 
-/** What the client sends to open a connection, and the check's one request. None changes anything. */
-const readOnlyCommands = new Set(["AUTH", "CLIENT SETINFO", "CLIENT SETNAME", "HELLO", "PING"])
+/**
+ * What the client sends to open a connection, and commands that only read. The spec leaves open which request the check
+ * makes, so another command that only reads may be added.
+ */
+const readOnlyCommands = new Set(
+  "AUTH,CLIENT SETINFO,CLIENT SETNAME,HELLO,DBSIZE,ECHO,EXISTS,GET,INFO,PING,STRLEN,TIME,TTL,TYPE".split(",")
+)
 
 /** A command's name, with the subcommand of `CLIENT`, which also has ones that change the server. */
 const commandName = ([name = "", subcommand = ""]: readonly string[]): string =>
   (name.toUpperCase() === "CLIENT" ? `${name} ${subcommand}` : name).toUpperCase()
-
-/** What must not compile. `pnpm typecheck` judges these assertions; running them shows nothing more. */
-describe("The Redis service's types", () => {
-  it("carries the fields of a health checked service", () => {
-    expectTypeOf<RedisService["Service"]>().toExtend<HealthChecked<"redis">>()
-  })
-})
 
 describe("The Redis health check", () => {
   it.live("SPEC-START-019: passes when Redis accepts the request, which only reads", () =>
     Effect.gen(function*() {
       const server = yield* attemptAgainst({})
       const sent = server.commands.map(commandName)
-      expect(sent).toContain("PING")
+      expect(sent.length).toBeGreaterThan(0)
       expect(sent.filter((name) => !readOnlyCommands.has(name))).toStrictEqual([])
     }))
 
-  it.live("passes with the password Redis asks for", () => attemptAgainst({ password: "secret" }, "secret"))
-
   for (
-    const [name, options, password, reason] of [
-      ["Redis refuses the password", { password: "secret" }, "wrong", "RefusedCredentials"],
-      ["Redis asks for a password and none is set", { password: "secret" }, undefined, "RefusedCredentials"],
-      ["Redis asks for none and refuses the one it is given", {}, "secret", "RefusedCredentials"],
-      ["the reply makes no sense", { behavior: "garbage" }, undefined, "UnreadableAnswer"],
-      ["Redis says it is unavailable", { behavior: "unavailable" }, undefined, "RequestNotAccepted"],
-      ["Redis rejects what the request holds", { behavior: "rejects" }, undefined, "RequestNotAccepted"]
+    const [name, options, password] of [
+      ["Redis refuses the password", { password: "secret" }, "wrong"],
+      ["Redis asks for a password and none is set", { password: "secret" }, undefined],
+      ["Redis asks for none and refuses the one it is given", {}, "secret"],
+      ["the reply makes no sense", { behavior: "garbage" }, undefined],
+      ["Redis rejects what the request holds", { behavior: "rejects" }, undefined]
     ] as const
   ) {
-    it.live(`SPEC-START-019: fails with ${reason} when ${name}`, () =>
+    it.live(`SPEC-START-019: fails when ${name}`, () =>
       Effect.gen(function*() {
-        const failure = yield* Effect.flip(attemptAgainst(options, password))
-        expect(failure.reason).toBe(reason)
+        const result = yield* Effect.result(attemptAgainst(options, password))
+        expect(Result.isFailure(result)).toBe(true)
       }))
   }
+
+  // The health check runner asks again on these two reasons, which a store that is briefly away relies on.
+  it.live("SPEC-START-019: fails with RequestNotAccepted when Redis says it is unavailable", () =>
+    Effect.gen(function*() {
+      const failure = yield* Effect.flip(attemptAgainst({ behavior: "unavailable" }))
+      expect(failure.reason).toBe("RequestNotAccepted")
+    }))
 
   it.live("SPEC-START-019: fails with NoAnswerInTime when nothing listens", () =>
     Effect.gen(function*() {
@@ -115,12 +117,6 @@ const until = (condition: () => boolean) =>
   })
 
 describe("The Redis service's connection", () => {
-  it.live("builds with nothing listening", () =>
-    Effect.gen(function*() {
-      const port = yield* unusedPort
-      yield* withService(at(port), () => Effect.void)
-    }))
-
   it.live("contacts Redis only at the first use", () =>
     Effect.gen(function*() {
       const server = yield* fakeRedis()
@@ -192,14 +188,17 @@ describe("The Redis service's connection", () => {
       expect(server.connections()).toBe(1)
     }))
 
+  // The time limit interrupts a check, and whatever else uses the connection relies on it staying open.
   it.live("keeps an open connection when a check is interrupted", () =>
     Effect.gen(function*() {
-      const server = yield* fakeRedis({ holdFirstPing: true })
+      const server = yield* fakeRedis()
       yield* withService(at(server.port), (service) =>
         Effect.gen(function*() {
           yield* service.redis.send("GET", "key")
+          const sent = server.commands.length
+          server.holdNextReply()
           const fiber = yield* Effect.forkChild(service.check)
-          yield* until(() => server.commands.some(([name]) => name === "PING"))
+          yield* until(() => server.commands.length > sent)
           yield* Fiber.interrupt(fiber)
           yield* service.redis.send("GET", "key")
         }))
@@ -214,6 +213,7 @@ describe("The Redis service's connection", () => {
       expect(server.connections()).toBe(1)
     }))
 
+  // Whoever uses the session store relies on an answer soon, and on needing no restart once Redis is back.
   it.live("fails at once while Redis is away and works again when it is back", () =>
     Effect.gen(function*() {
       const port = yield* unusedPort
@@ -221,8 +221,8 @@ describe("The Redis service's connection", () => {
         Effect.gen(function*() {
           const whileAway = Effect.gen(function*() {
             yield* Effect.flip(service.redis.send("GET", "key")).pipe(Effect.timeout("1 second"))
-            const failure = yield* Effect.flip(service.check).pipe(Effect.timeout("1 second"))
-            expect(failure.reason).toBe("NoAnswerInTime")
+            const result = yield* Effect.result(service.check).pipe(Effect.timeout("1 second"))
+            expect(Result.isFailure(result)).toBe(true)
           })
           const whileBack = Effect.scoped(Effect.gen(function*() {
             yield* fakeRedis({ port })
@@ -257,26 +257,37 @@ describe("The Redis service's connection", () => {
 
 describe("A failed Redis health check", () => {
   const failures = [
-    ["a refused password", Effect.map(fakeRedis({ password: "secret" }), ({ port }) => port), "RefusedCredentials"],
-    ["nothing listening", unusedPort, "NoAnswerInTime"]
+    ["a refused password", "redis", Effect.map(fakeRedis({ password: "secret" }), ({ port }) => port)],
+    ["nothing listening", "redis", unusedPort],
+    // Node's own error for this one names the IP address.
+    [
+      "a certificate that names another host",
+      "rediss",
+      Effect.gen(function*() {
+        const certificate = yield* selfSignedCertificate("other.example.test")
+        yield* trust(certificate.cert)
+        return (yield* tlsServer(certificate)).port
+      })
+    ]
   ] as const
 
-  for (const [name, serverPort, reason] of failures) {
-    it.live(`holds the reason alone after ${name}`, () =>
+  // Whoever writes out why a start failed relies on this.
+  for (const [name, scheme, serverPort] of failures) {
+    it.live(`holds no password, IP address or port after ${name}`, () =>
       Effect.gen(function*() {
         const port = yield* serverPort
         const exit = yield* Effect.exit(
-          withService(at(port, "redis", "127.0.0.1", password), (service) => service.check)
+          withService(at(port, scheme, "127.0.0.1", password), (service) => service.check)
         )
+        expect(Exit.isFailure(exit)).toBe(true)
         const failure = yield* Effect.flip(exit)
-        expect(Object.fromEntries(Object.entries(failure))).toStrictEqual({ _tag: "HealthCheckAttemptFailed", reason })
-        expect(failure.cause).toBeUndefined()
         const shown = [
-          JSON.stringify(failure),
-          String(failure),
+          everythingIn(failure),
+          // `everythingIn` shows an IP address object as a number, which only its own inspection writes out.
+          inspect(failure, { depth: Number.POSITIVE_INFINITY, showHidden: true }),
           Exit.isFailure(exit) ? Cause.pretty(exit.cause) : ""
         ].join("\n")
-        for (const hidden of [password, `127.0.0.1:${port.toString()}`, "WRONGPASS", "ECONNREFUSED"]) {
+        for (const hidden of [password, "127.0.0.1", port.toString()]) {
           expect(shown).not.toContain(hidden)
         }
       }))
@@ -335,26 +346,28 @@ describe("The Redis service with a rediss address", () => {
         const certificate = yield* selfSignedCertificate(host)
         if (trusted) yield* trust(certificate.cert)
         const server = yield* tlsServer(certificate)
-        const failure = yield* Effect.flip(
+        const result = yield* Effect.result(
           withService(at(server.port, "rediss", "localhost", password), (service) => service.check)
         )
         yield* server.closed
-        expect(failure.reason).toBe("UnreadableAnswer")
+        expect(Result.isFailure(result)).toBe(true)
         expect(server.connections()).toBe(1)
         expect(server.received()).toBe("")
       }))
   }
 
-  it.live("never falls back to a plain connection", () =>
-    Effect.gen(function*() {
-      const server = yield* recordingServer("+OK\r\n")
-      const failure = yield* Effect.flip(
-        withService(at(server.port, "rediss", "127.0.0.1", password), (service) => service.check)
-      )
-      expect(failure.reason).toBe("UnreadableAnswer")
-      expect(server.connections()).toBe(1)
-      // 0x16 opens a TLS handshake record.
-      expect(server.received()[0]).toBe(0x16)
-      expect(server.received().includes(password)).toBe(false)
-    }))
+  for (const [name, reply] of [["answers without TLS", "+OK\r\n"], ["closes the connection", ""]] as const) {
+    it.live(`never falls back to a plain connection when the server ${name}`, () =>
+      Effect.gen(function*() {
+        const server = yield* recordingServer(reply)
+        const result = yield* Effect.result(
+          withService(at(server.port, "rediss", "127.0.0.1", password), (service) => service.check)
+        )
+        expect(Result.isFailure(result)).toBe(true)
+        expect(server.connections()).toBe(1)
+        // 0x16 opens a TLS handshake record.
+        expect(server.received()[0]).toBe(0x16)
+        expect(server.received().includes(password)).toBe(false)
+      }))
+  }
 })

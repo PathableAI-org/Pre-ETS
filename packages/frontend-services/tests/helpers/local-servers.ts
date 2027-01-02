@@ -65,8 +65,6 @@ export interface FakeRedisOptions {
   readonly behavior?: "garbage" | "rejects" | "unavailable" | undefined
   /** Receives `"redis"` for each connection and each command, to compare the order of contacts across servers. */
   readonly contacts?: string[] | undefined
-  /** Holds back the reply to the first `PING` until the next command arrives, then sends both in order. */
-  readonly holdFirstPing?: boolean | undefined
   /** The port to listen on, to bring a stopped server back on the same address. */
   readonly port?: number | undefined
   /** When set, the server asks for this password. When not, it refuses any password it is given. */
@@ -163,7 +161,7 @@ export const fakeRedis = Effect.fnUntraced(function*(options: FakeRedisOptions =
   const commands: string[][] = []
   const store = new Map<string, string>()
   let lastContact: number | undefined
-  let hold = options.holdFirstPing === true
+  let hold = false
   let held = ""
   const server = createTcpServer((socket) => {
     options.contacts?.push("redis")
@@ -182,7 +180,7 @@ export const fakeRedis = Effect.fnUntraced(function*(options: FakeRedisOptions =
         lastContact = performance.now()
         commands.push(command)
         const answer = reply(command)
-        if (hold && command[0]?.toUpperCase() === "PING") {
+        if (hold) {
           hold = false
           held = answer
           continue
@@ -195,7 +193,17 @@ export const fakeRedis = Effect.fnUntraced(function*(options: FakeRedisOptions =
   const running = yield* serve(server, options.port)
   /** When the last command arrived, on the `performance.now()` clock. */
   const lastContactAt = () => lastContact
-  return { ...running, commands, lastContactAt, url: new URL(`redis://127.0.0.1:${running.port.toString()}`) }
+  /** Holds back the reply to the next command until the one after it arrives, then sends both in order. */
+  const holdNextReply = () => {
+    hold = true
+  }
+  return {
+    ...running,
+    commands,
+    holdNextReply,
+    lastContactAt,
+    url: new URL(`redis://127.0.0.1:${running.port.toString()}`)
+  }
 })
 
 /** A server that records the bytes each connection sends and replies with `reply`, or never replies. */
