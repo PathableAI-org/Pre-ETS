@@ -25,7 +25,7 @@ ID continuity, operator needs, and evidence ownership. Apply the confidentiality
 4. Incorporate human decisions. Check success and failure outcomes, selectors, mode qualifiers, prerequisites,
    and broad quantifiers. Preserve explicitly approved design choices and scope. Split only independently
    meaningful obligations; technical or evidence boundaries alone do not justify fragmentation.
-5. Fill the Description, criteria, Rationale and Sources as the guide's
+5. Fill the Description, Definitions, criteria, Rationale and Sources as the guide's
    [Requirement format](../../../docs/requirements/README.md#requirement-format) says; do not ask for or record the
    history of a decision, which the pull request holds. Assess multiple classifications,
    hard dependencies, and cross-domain implications. Route an operator need to an operations expectation, as the
@@ -42,7 +42,10 @@ ID continuity, operator needs, and evidence ownership. Apply the confidentiality
 
 Before modifying an existing requirement, explain material impacts on its behavioral contract, dependent
 requirements, the operations expectations that serve it, existing evidence relationships, and other domains.
-Identify evidence potentially invalidated by revision. Group logically dependent changes; avoid unrelated bundles.
+Identify evidence potentially invalidated by revision. When the revision moves a rule out of the Description, list each
+moved or dropped rule and wait for the person's approval before editing the file, as Rules in an accepted Description in
+the `ids-and-lifecycle.md` of the `requirements` plugin's `requirement-writing` skill says.
+Group logically dependent changes; avoid unrelated bundles.
 
 Use one ID-named file per contract and minimal frontmatter. Check ID uniqueness across active and deprecated
 history, missing/circular/deprecated prerequisites, accuracy of any Sources links, and relative links. Propose deprecation by

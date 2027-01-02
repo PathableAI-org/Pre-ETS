@@ -75,7 +75,7 @@ dependencies:
 ```
 
 This example illustrates syntax, not a decision to establish a dependency. Keep substantive content in Markdown:
-a human-readable title, Description, Rationale and Acceptance criteria, plus the optional Sources
+a human-readable title, Description, Rationale and Acceptance criteria, plus the optional Definitions, Sources
 and Open questions sections, each holding what the `requirements` plugin's `requirement-writing` skill sets out in its
 format. Do not duplicate Git-derived
 information in metadata. Acceptance criteria need no independent stable IDs; the requirement is the durable
@@ -97,10 +97,15 @@ its deprecation reason and replacements, and keeps its historical content, as [A
 says.
 
 Classifications describe the nature of the obligation; the [planning file](../../.agents/planning.md#requirements) lists
-the allowed ones and who relies on each. The `requirement-writing` skill's Sections and its `sources.md` own what the
-Description, the acceptance criteria, the Rationale and Sources each hold: the Description and the criteria state the
-whole contract, the Rationale holds the reason, and Sources is optional and holds only links. The history of a decision
-stays in the pull request, as [Authority and history](#authority-and-history) says.
+the allowed ones and who relies on each. The `requirement-writing` skill's Sections and its `sources.md` own what each
+section holds: the acceptance criteria state every obligation, condition and exception, the Description says briefly who
+relies on the contract and what they get, Definitions holds the terms and limits that only this requirement uses, the
+Rationale holds the reason, and Sources holds only links. The history of a decision stays in the pull request, as
+[Authority and history](#authority-and-history) says.
+
+Many accepted requirements and expectations still state rules in their Description. Those rules stay part of the
+contract until a change to that file moves them, as Rules in an accepted Description in the skill's
+`ids-and-lifecycle.md` says: a person approves the list of moved and dropped rules before the file is edited.
 
 ## Writing rules
 
@@ -112,9 +117,11 @@ rules and the review checklist. These three of them apply to every Pre-ETS requi
   names the outcome; the seam is only how a test reaches it for now.
 - **No implementation.** A requirement names no tables, endpoints, libraries, metric or setting names, or test steps.
   The one exception is a design constraint a person explicitly approved, under Design constraints.
-- **Rule patterns.** The skill's Wording section says which sentences of the Description and the acceptance criteria
-  take a sentence form of the `requirements` plugin's `rule-writing` skill, and which of its checks each sentence takes.
-  Record each term that names a threshold value or a condition in the [glossary](../../GLOSSARY.md).
+- **Rule patterns.** The skill's Wording section says how each definition and acceptance criterion uses the `requirements`
+  plugin's `rule-writing` skill, and which of its checks each one takes.
+  Name each threshold value and condition with a term. Define it under Definitions, or under Limits for a limit of an
+  operations expectation, when only one requirement uses it, and in the [glossary](../../GLOSSARY.md) when another
+  requirement or a spec uses it too.
 
 ## Public-source attribution
 

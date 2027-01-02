@@ -18,9 +18,9 @@ Independently assess:
   and failure outcomes, and criteria that distinguish meaningful violations. Split only independently meaningful
   obligations; do not demand fragmentation by component, criterion, or evidence type.
 - Sources, rationale, and classifications: judge them by the guide's [Requirement
-  format](../../../docs/requirements/README.md#requirement-format), and by the Sources and The whole contract items of
-  the `requirements` plugin's `requirement-writing` `review-checklist.md`. A rule stated only in Sources is blocking;
-  any other Sources finding is advisory. Flag unsupported legal assertions. An inaccessible linked document limits
+  format](../../../docs/requirements/README.md#requirement-format), and by the Sources, The whole contract,
+  Description, Definitions and Moved rules items of the `requirements` plugin's `requirement-writing`
+  `review-checklist.md`. A rule stated only in Sources is blocking; any other Sources finding is advisory. Flag unsupported legal assertions. An inaccessible linked document limits
   assessment; it does not alone invalidate the link. Preserve approved design constraints.
 - Duplicates, conflicts, and dependencies: hard prerequisites, missing IDs, cycles, deprecated prerequisites,
   hidden cross-domain implications, and effects on dependent contracts. Do not automatically split or relocate.
