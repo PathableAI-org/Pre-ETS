@@ -45,6 +45,6 @@ an invalid contract. Missing optional references are not defects. State assessme
 execution results; if no defects are found, say so.
 
 Do not edit by default or automatically rewrite accepted behavior to resolve substantive questions.
-Requested corrections must preserve IDs, history, and human authority and follow the authoring workflow where
-product decisions are needed. Review adds no automatic commits, GitHub mutations, product/test implementation,
-structural validators, or RTM.
+Requested corrections must preserve IDs, history, and human authority and go through
+`/requirements:write-requirement`, which a person runs. Review adds no automatic commits, GitHub mutations,
+product/test implementation, structural validators, or RTM.

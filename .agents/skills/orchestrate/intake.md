@@ -60,7 +60,7 @@ caller started you, send your interview questions where [Callers](fresh-context.
    procedure from the acceptance criteria. Look facts up yourself, as that skill says.
 
    Stop, write nothing and point the person on when the answers show the goal needs:
-   - new or changed behavior that no accepted requirement covers: the `requirements-author` skill;
+   - new or changed behavior that no accepted requirement covers: `/requirements:write-requirement`;
    - a feature with no spec: `/pathable-engineering:grill-me`, then `/pathable-engineering:to-epic`.
 
    Intake never stands in for the [requirements](../../../docs/requirements/README.md) workflow or the
